@@ -627,8 +627,17 @@ never fall back to classic captions; malformed selected content reports a failur
 while V08 still performs its history/scoring/continuation tail. Conquest history
 is supplied by the summary, independently of this narrative; native prose needs
 no classic SLAM animation tail input. Native owner archives and replay retain the
-selected catalog. Saving during an outcome remains unsupported. Ending artwork,
-video and the distinct classic no-video CENTAURI prompt are separate consumers.
+selected catalog. Saving during an outcome remains unsupported. Ending artwork and the distinct classic no-video CENTAURI prompt are separate consumers.
+
+Optional video resources `ending.defeat-video` and `ending.arrival-video` bind
+those two semantic endings. A declared resource must have kind `video`; absent,
+empty or wrongly typed input produces a media-unavailable diagnostic while the
+outcome remains operable. The admitted player decodes the complete resource
+from frame zero, with embedded audio where supported. The native catalog never
+borrows a classic/stock movie. Competing arrival and conquest have no video ID
+in this profile. Only an authenticated current ending notice can expose its
+resource to the desktop player. Playback completion, failure, Skip and Replay
+leave Continue and V08 game effects with their owner.
 
 ### 6.2 Production advice
 

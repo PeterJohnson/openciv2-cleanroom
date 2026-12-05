@@ -4624,7 +4624,8 @@ native saves already retain the selected classic file; restoration never opens
 its old path. Pending outcomes retain their existing save rejection.
 
 `Formats/Content/EndingTextContent` owns the native ending registry and typed
-`EndingTextValues`. `EndingKind` is shared by the two content adapters.
+`EndingTextValues`. Contracts owns the semantic `EndingKind` shared by both
+content adapters and the private outcome notice.
 `NativeScenarioBinding` selects native messages and calendar formatting through
 `GameReportServices`; it disables the classic caption provider. The native reader
 validates the reached fragment, retains Unicode/literal tokens, and refuses
@@ -4632,4 +4633,26 @@ interactive controls or missing semantic values. The outcome captures text once,
 including the selected native dates in its summary, and handles `ContentException`
 through the same V08 failure tail. Settled native archives and replay already
 retain the package; this adds no archive version or pending-save domain.
-Ending artwork/video and the classic no-video CENTAURI adapter remain separate.
+Movie binding is described below; ending artwork and the classic no-video
+CENTAURI adapter remain separate.
+
+
+### Private ending movies
+
+`EndingPresentation` reads only the exact current ending notice for the local
+participant/observer, behind owner and hotseat privacy guards. It exposes optional
+native video resources without classic fallback. The desktop resource adapter
+otherwise selects `ClassicEndingVideos`, captured from the installation home and
+carried by OC2EVD01/OC2GRC06 plus replay OC2ENV07. Explicit absence is preserved
+through resource publications, save/restore and replay; no ending stock movie is
+invented. Competing-arrival and conquest notices do not select an AVI.
+
+`DialogMovieView` shares revocable frame delivery, decoder diagnostics and purely
+cosmetic Skip/Replay between heralds and endings. `HeraldVideoView` supplies the
+first two authored ranges; `EndingVideoView` plays the complete file from frame
+zero. The dialog cancels media on accepted replies, changed identities, conceal,
+timer expiry or detachment. The existing Continue action alone drives V08's
+history and arrival Keep playing or defeat Quit tail. Pending outcomes remain
+unsupported by native checkpoint codecs; the ending identity must not be dropped
+from an otherwise encodable interaction. Original ending artwork/portraits and
+the classic no-video CENTAURI prompt adapter remain separate consumers.

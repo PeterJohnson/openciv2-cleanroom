@@ -153,7 +153,7 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                     throw new InvalidDataException("Ending text exceeds the supported message bound");
                 }
 
-                notice = OutcomeText.Notice(prompt);
+                notice = OutcomeText.Notice(prompt) with { Ending = Kind };
             }
             catch (Exception error) when (error is InvalidDataException or IOException or TextException or ContentException)
             { return completed = new(CommandStatus.Failed, Code: "ending_text_unavailable"); }
@@ -163,10 +163,12 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
         return new(CommandStatus.AwaitingInteraction, Interaction: notice);
     }
 
+    private EndingKind Kind => reason == EndReason.Conquest ? EndingKind.Conquest : reason == EndReason.Defeat ? EndingKind.Defeat
+        : competing ? EndingKind.CompetingArrival : EndingKind.Arrival;
+
     private string? PrepareNarrative(OperationContext context)
     {
-        var kind = reason == EndReason.Conquest ? EndingKind.Conquest : reason == EndReason.Defeat ? EndingKind.Defeat
-            : competing ? EndingKind.CompetingArrival : EndingKind.Arrival;
+        var kind = Kind;
         if (nativeEndingText is not null)
         {
             var state = context.World;

@@ -68,7 +68,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private bool updating;
     private bool exportingScenario;
     private bool pauseForControl;
-    private bool suppressHerald;
+    private bool suppressDialogMovies;
     private readonly Func<Task<string?>>? chooseScenarioPath;
     private readonly Func<string, CoreSaveStatus>? exportScenario;
     private bool positioned;
@@ -95,7 +95,8 @@ internal sealed partial class SinglePlayerView : UserControl
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
             council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null,
-            heraldContent: identity => !suppressHerald && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null);
+            heraldContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null,
+            endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
@@ -349,7 +350,7 @@ internal sealed partial class SinglePlayerView : UserControl
     {
         if (boundPlayer is not null)
         { throw new InvalidOperationException("Conceal the previous binding before attaching another seat"); }
-        suppressHerald = false;
+        suppressDialogMovies = false;
         boundPlayer = owner.Player ?? throw new InvalidOperationException("The incoming player is not authenticated");
         panel.Bind(boundPlayer);
         commands.ItemsSource = panel.View.Commands.Select(command => command.Name).ToArray();
@@ -357,7 +358,7 @@ internal sealed partial class SinglePlayerView : UserControl
         Refresh();
     }
     internal void CloseCityForTimer()
-    { suppressHerald = true; dialog.StopHerald(); cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
+    { suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }

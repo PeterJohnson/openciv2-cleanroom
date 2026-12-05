@@ -1,4 +1,5 @@
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;

@@ -4962,3 +4962,19 @@ a fresh owner in the same process. This does not qualify a cold-process pending
 outcome or naturally earned spaceship victory. Native arrival unit tests cover
 both ruler selections and annual/monthly formatter routing; malformed native
 content must preserve V08's history and Keep playing tail.
+
+
+The ending suite also checks `ClassicEndingVideos` capture, retained absence,
+present-empty input, bounds, canonical OC2EVD01/OC2GRC06 encoding, backward
+reading and immutable resource replacements. `EndingMediaPresentationTests`
+exercises both actual V08 movie identities, private current-interaction admission,
+read-only world/RNG behavior and native resource selection without classic
+fallback. `--ending-ui-checks` adds original/native automatic movies, real desktop
+ordinary save/load after source deletion, native owner restoration, Skip/Replay,
+late-frame revocation and the actual arrival/defeat continuation tails. Set
+`OC2_TEST_COUNCIL_VIDEO` to the existing authored four-frame AVI fixture to run
+the real decoder branch as well; an injected decoder failure always runs.
+The full advisor/media suites also regress herald behavior after sharing the
+revocable player. Editor archive checks cover ordinary/native replay retention
+of captured ending bytes and canonical older envelopes. These tests qualify
+cosmetic playback and its caller join, not physical audio or original imagery.

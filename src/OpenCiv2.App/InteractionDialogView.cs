@@ -31,6 +31,8 @@ internal sealed class InteractionDialogView : UserControl
     private readonly CityReportView city = new();
     private readonly CouncilVideoView video;
     private readonly HeraldVideoView herald;
+    private readonly EndingVideoView ending;
+    private readonly Func<DialogIdentity, EndingMovieMedia?>? endingContent;
     private readonly Func<DialogIdentity, HeraldMovieMedia?>? heraldContent;
     private readonly Func<DialogIdentity, CouncilPresentation?>? council;
     private readonly TextBox? replyInput;
@@ -51,12 +53,15 @@ internal sealed class InteractionDialogView : UserControl
 
     public InteractionDialogView(SessionPanel session, bool pinnedFonts, bool consoleReplies = false, RuleIconSource? icons = null,
         Func<DialogIdentity, CouncilPresentation?>? council = null, IPresentationVideo? videoPlayer = null,
-        Func<DialogIdentity, HeraldMovieMedia?>? heraldContent = null)
+        Func<DialogIdentity, HeraldMovieMedia?>? heraldContent = null,
+        Func<DialogIdentity, EndingMovieMedia?>? endingContent = null)
     {
         this.session = session;
         this.icons = icons;
         this.council = council;
         this.heraldContent = heraldContent;
+        this.endingContent = endingContent;
+        ending = new(videoPlayer, SeamApp.AudioDecoder);
         herald = new(videoPlayer, SeamApp.AudioDecoder);
         video = new(videoPlayer) { IsVisible = false };
         IsVisible = false;
@@ -76,7 +81,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 14, Children = { title, prompt, history, city, video, herald, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 14, Children = { title, prompt, history, city, video, herald, ending, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -134,7 +139,7 @@ internal sealed class InteractionDialogView : UserControl
         }
     }
 
-    internal void StopHerald() => herald.Show(null, null);
+    internal void StopMovies() { herald.Show(null, null); ending.Show(null, null); }
 
     internal void Conceal(Control fallback)
     {
@@ -158,6 +163,7 @@ internal sealed class InteractionDialogView : UserControl
         {
             video.Show(null, null);
             herald.Show(null, null);
+            ending.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
             displayed = null;
@@ -253,7 +259,9 @@ internal sealed class InteractionDialogView : UserControl
         prompt.Text = view.Spec.Prompt;
         var advice = view.Submitted ? null : council?.Invoke(view.Identity);
         video.Show(view.Submitted ? null : view.Identity, advice);
-        bool showHerald = !view.Submitted && advice is null;
+        var movie = !view.Submitted && advice is null ? endingContent?.Invoke(view.Identity) : null;
+        ending.Show(movie is null ? null : view.Identity, movie);
+        bool showHerald = !view.Submitted && advice is null && movie is null;
         herald.Show(showHerald ? view.Identity : null, showHerald ? heraldContent?.Invoke(view.Identity) : null);
         history.Show(view.Spec.PowerHistory);
         city.Show(view.Spec.CityReport);
@@ -318,6 +326,7 @@ internal sealed class InteractionDialogView : UserControl
         {
             video.Show(null, null);
             herald.Show(null, null);
+            ending.Show(null, null);
         }
 
         Responded?.Invoke();

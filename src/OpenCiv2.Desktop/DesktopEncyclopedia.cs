@@ -16,6 +16,7 @@ internal static class DesktopEncyclopedia
         owner.ConfigureCredits(context => Credits(context, resources));
         owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
             ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));
+        owner.ConfigureEndingMovies(ending => Ending(ending, resources()));
         owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
             ? new(movie.Path, bytes, movie.Soundtrack) : null);
     }
@@ -25,8 +26,20 @@ internal static class DesktopEncyclopedia
         owner.ConfigureCredits(context => Credits(context, resources));
         owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
             ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));
+        owner.ConfigureEndingMovies(ending => Ending(ending, resources()));
         owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
             ? new(movie.Path, bytes, movie.Soundtrack) : null);
+    }
+
+    private static EndingMovieMedia Ending(EndingPresentation ending, ClassicGameplayResources resources)
+    {
+        if (ending.NativeContent)
+        {
+            var video = ending.NativeVideo;
+            return new(ending, video?.Id ?? "", video?.File.Bytes, Diagnostic: ending.Diagnostic);
+        }
+        var movie = resources.EndingVideos.Read(ending.Kind);
+        return new(ending, movie?.Path ?? "", movie?.Bytes, movie?.Soundtrack);
     }
 
     private static CreditsPages Credits(CreditsContext context, Func<ClassicGameplayResources> resources)

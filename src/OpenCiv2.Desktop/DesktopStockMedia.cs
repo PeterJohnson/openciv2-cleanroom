@@ -50,7 +50,7 @@ internal static class DesktopStockMedia
         });
         var captured = new ClassicWonderVideos(movies);
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured, resources.HeraldVideos) : resources;
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured, resources.HeraldVideos, resources.EndingVideos) : resources;
     }
 
     private static ClassicGameplayResources AddStockHeraldVideos(ClassicGameplayResources resources)
@@ -75,7 +75,7 @@ internal static class DesktopStockMedia
         });
         var captured = new ClassicHeraldVideos(movies);
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, resources.WonderVideos, captured) : resources;
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, resources.WonderVideos, captured, resources.EndingVideos) : resources;
     }
 
     internal static ClassicGameplayResources CaptureAdditional(ClassicGameplayResources resources,
@@ -117,7 +117,7 @@ internal static class DesktopStockMedia
             return wave with { Bytes = bytes };
         }).ToArray();
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos, resources.HeraldVideos) : resources;
+            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos, resources.HeraldVideos, resources.EndingVideos) : resources;
     }
     private static byte[] EncodeWave(PcmAudio pcm)
     {

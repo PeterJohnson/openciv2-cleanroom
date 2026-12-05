@@ -1,6 +1,6 @@
-namespace OpenCiv2.Formats.Content;
+using OpenCiv2.Contracts;
 
-public enum EndingKind { Defeat, Arrival, CompetingArrival, Conquest }
+namespace OpenCiv2.Formats.Content;
 
 /// <summary>P10 ending information supplied by the outcome owner. Null means the
 /// selected ending has no value for that parameter; resources cannot invent it.</summary>

@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01/02/03/04
+# Classic gameplay continuation resources: OC2GRC01–06
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -45,10 +45,11 @@ which asks for a wave outside the captured set.
 All integer fields are little endian. A string is an i32 UTF-16 code-unit count
 followed by that many u16 values, without a terminator. Strings cannot contain NUL
 and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum, the
-OC2CVD01 and OC2WVD01 maxima and three four-byte component lengths. Version 1 retains its previous component limits.
+OC2CVD01, OC2WVD01, OC2HVD01 and OC2EVD01 maxima and five four-byte component lengths. Version 1 retains its previous component limits.
 
 1. Eight ASCII bytes `OC2GRC01`, `OC2GRC02` when only accepted graphics are
-   present, `OC2GRC03` when council movie inputs are captured, or `OC2GRC04` when wonder movie inputs are captured.
+   present, `OC2GRC03` for captured council inputs, `OC2GRC04` for wonder inputs,
+   `OC2GRC05` for herald inputs, or `OC2GRC06` for ending inputs.
 2. Eight strings, in order: native resolver working context; text working
    directory; text search directory; text home directory; text extension; mission
    filename; scenario media directory; home media directory.
@@ -60,10 +61,12 @@ OC2CVD01 and OC2WVD01 maxima and three four-byte component lengths. Version 1 re
    ordinal path order. Each record contains a path string and an i32 byte count;
    -1 means absent, otherwise exactly that many bytes follow. A present wave may
    be empty. Combined wave bytes cannot exceed 64 MiB.
-5. Versions 2–4: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; versions 3–4 permit an empty archive. Version 1 has no graphics field.
-6. Versions 3–4: i32 byte length and an OC2CVD01 archive as defined below. Version 3 requires a captured set; version 4 permits a legacy uncaptured council set.
-7. Version 4 only: i32 byte length and a captured OC2WVD01 wonder archive.
-8. SHA-256 of all preceding bytes, as 32 raw bytes.
+5. Versions 2–6: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; versions 3–6 permit an empty archive. Version 1 has no graphics field.
+6. Versions 3–6: i32 byte length and an OC2CVD01 archive as defined below. Version 3 requires a captured set; versions 4–6 permit a legacy uncaptured council set.
+7. Versions 4–6: i32 byte length and an OC2WVD01 wonder archive; version 4 requires a captured set.
+8. Versions 5–6: i32 byte length and an OC2HVD01 herald archive; version 5 requires a captured set.
+9. Version 6: i32 byte length and a captured OC2EVD01 ending archive.
+10. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
 unknown versions, checksum failures and trailing data are rejected. Decode is
@@ -174,3 +177,32 @@ This archive retains selected input content, not playback position. Desktop
 movie requests are cosmetic and discarded on owner restoration; completed C06
 effects remain in the engine save. Unsupported gameplay save boundaries remain
 unsupported. There is no new Core movie checkpoint or gameplay response.
+
+
+## Captured ending movies
+
+P10's two AVI inputs are captured from the selected installation home:
+`LOSER.AVI` for defeat and `VIDEO/WINWIN.AVI` for successful arrival. The native
+resolver preserves relative and case-insensitive lookup behavior. Defeat does not
+search a scenario subdirectory. Competing arrival and conquest have no AVI mapping.
+Missing files, present-empty files and legacy uncaptured input remain distinct.
+No stock movie is invented. Changes to graphics, waves or scenario folders retain
+these installation-bound selections. Restoration never opens stored paths.
+
+OC2EVD01 has its eight-byte signature, an i32 entry count (zero for legacy
+uncaptured or two for captured), then defeat and arrival records. Each record is
+an enclosing-format path string, a nullable video blob and nullable soundtrack
+blob. Blobs have an i32 length (-1 absent, zero empty) followed by that many bytes;
+a soundtrack requires a video. SHA-256 of all preceding bytes ends the component.
+Combined payloads are limited to 128 MiB, and the component maximum is
+`128 MiB + 2 * (32768 * 2 + 12) + 44` bytes. Invalid counts, lengths, paths,
+checksums, over-budget payloads and trailing data reject.
+
+OC2GRC06 appends an i32 length and captured OC2EVD01 component after OC2HVD01.
+Earlier council, wonder and herald components may be legacy uncaptured sets.
+The envelope maximum adds `ClassicEndingVideos.MaximumBytes + 4` to the version-5
+bound. Old versions remain canonical and do not acquire ending resources during
+restoration. The same closure travels through ordinary replay and native replay
+environments. Playback position is cosmetic; pending V08 outcomes remain unsavable.
+Presentation may show the complete movie alongside retained captions without
+reproducing original background-resource composition or caption frame timing.

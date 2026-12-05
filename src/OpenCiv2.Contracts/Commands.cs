@@ -135,6 +135,7 @@ public sealed record InteractionSpec(string Prompt, ParticipantId? Recipient, Co
     public PowerHistoryReport? PowerHistory { get; init; }
     public CityManagementReport? CityReport { get; init; }
     public InteractionTextInput? TextInput { get; init; }
+    public EndingKind? Ending { get; init; }
 }
 public sealed record Interaction(
     InteractionId Id,

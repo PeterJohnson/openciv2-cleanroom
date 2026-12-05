@@ -30,6 +30,20 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
 
         heraldMovie = read;
     }
+    private Func<EndingPresentation, EndingMovieMedia?>? endingMovie;
+    public EndingMovieMedia? ReadEnding(CommandId command, InteractionId interaction) => disposed || endingMovie is null
+        ? null : Game.ReadEnding(command, interaction) is { } audience ? endingMovie(audience) : null;
+    public void ConfigureEndingMovies(Func<EndingPresentation, EndingMovieMedia?> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (endingMovie is not null)
+        {
+            throw new InvalidOperationException("Desktop ending movies already attached");
+        }
+
+        endingMovie = read;
+    }
     private Func<int, WonderMovieMedia?>? wonderMovie;
     public WonderMovieMedia? ReadWonderMovie(int wonder) => disposed ? null : wonderMovie?.Invoke(wonder);
     public void ConfigureWonderMovies(Func<int, WonderMovieMedia?> read)

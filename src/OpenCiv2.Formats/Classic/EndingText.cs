@@ -1,6 +1,6 @@
 using System.Text;
 using OpenCiv2.Base;
-using OpenCiv2.Formats.Content;
+using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Formats.Classic;
 

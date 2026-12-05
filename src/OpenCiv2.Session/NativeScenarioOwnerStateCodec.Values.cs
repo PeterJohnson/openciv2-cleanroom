@@ -2162,6 +2162,8 @@ public static partial class NativeScenarioOwnerStateCodec
         Flag(output, value is not null);
         if (value is null)
         { return; }
+        if (value.Ending is not null)
+        { throw new InvalidDataException("Ending interactions do not support checkpoint restoration"); }
         Write(output, Required(value.Prompt));
         Write(output, value.Recipient);
         Write(output, value.Target);

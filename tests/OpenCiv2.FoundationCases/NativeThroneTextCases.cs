@@ -68,13 +68,14 @@ public static partial class FoundationSuite
 
     public static void WithNativeThroneReadyOwner(Action<SinglePlayerGame, SessionRuntime> action) =>
         WithNativeThroneOwner(action, null);
-    private static void WithNativeThroneOwner(Action<SinglePlayerGame, SessionRuntime> action, Action<JsonObject>? edit)
+    private static void WithNativeThroneOwner(Action<SinglePlayerGame, SessionRuntime> action, Action<JsonObject>? edit, Action<PackInput>? resources = null)
     {
         using var f = new LoadedOwnerFixture();
         var selection = NativeOwnerSelection(f, [], configure: pack =>
         {
             var document = NativeThroneDocument(); edit?.Invoke(document);
             pack.Manifest["files"]!["text"]!["en"] = pack.Source("throne.en.json", document.ToJsonString());
+            resources?.Invoke(pack);
         });
         using var game = StartNativeOwner(f, selection);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);

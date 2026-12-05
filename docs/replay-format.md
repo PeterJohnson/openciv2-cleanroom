@@ -596,7 +596,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05/OC2ENV06 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05/OC2ENV06/OC2ENV07 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -1506,3 +1506,22 @@ Replay and restore use these captured selections without opening stored paths or
 consulting a newer catalog. Environment and ordinary-media limits add
 `ClassicHeraldVideos.MaximumBytes + 4` to their wonder-era bounds. Transient
 playback position, Skip and Replay remain cosmetic, not engine replay inputs.
+
+
+### Captured ending video inputs
+
+OC2ENV07 extends OC2ENV06 with an i32 length and captured OC2EVD01 component,
+as defined in the [classic resource contract](content/classic-gameplay-resource-format.md#captured-ending-movies).
+OC2GRC06 carries that same component for ordinary replay and desktop saves.
+Earlier components may be uncaptured. Old environment versions keep their
+canonical encoding and never reopen a source to obtain movie bytes. Environment,
+ordinary-media and enclosing replay limits each add
+`ClassicEndingVideos.MaximumBytes + 4` to their herald-era bounds.
+
+The current private V08 notice carries a semantic ending identity. Desktop
+playback derives from that identity and the archived content. Skip, Replay,
+frames and decoder failures do not submit commands or consume random state.
+Accepting the existing Continue action owns the actual V08 continuation. Native
+packages retain optional ending video resources in their existing content archive;
+those resources never fall back to classic or stock movies. Native owner codecs
+explicitly reject pending ending interactions rather than dropping this identity.
