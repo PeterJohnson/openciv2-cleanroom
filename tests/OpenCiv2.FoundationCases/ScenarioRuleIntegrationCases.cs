@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -36,12 +36,33 @@ public static partial class FoundationSuite
         source.World.Map.TileAt(workPoint).Terrain = Terrain.Grassland;
         source.World.Map.TileAt(workPoint).Features = MapFeatures.None;
         Equal(true, create.Create(new(0), new((byte)actor), workPoint) is not null);
+        if (productionAdvice)
+        {
+            BuildingQueries.SetBuilding(source.World, city.Slot, BuildingIds.Barracks, false);
+            source.World.Entities.Cities.At(city.Slot).Size = 5;
+        }
         Equal(CoreSaveStatus.Success, f.Active.SaveClassic("scenario-rules.SAV", f.Source.Storage));
         f.Bytes = f.Source.Files["scenario-rules.SAV"];
         var rules = f.Source.Entry.Input.Definitions; var units = rules.Units.ToArray(); var buildings = rules.Improvements.ToArray();
         var movement = f.Source.Entry.Input.MovementPoints.ToArray(); movement[33] = 2;
         units[33] = units[33] with { Movement = 6, Domain = RuleDomain.Sea };
         buildings[BuildingIds.Barracks] = buildings[BuildingIds.Barracks] with { Upkeep = 4 };
+        if (productionAdvice)
+        {
+            units[4] = units[4] with
+            {
+                Identity = new("guard", "City Guard"),
+                Prerequisite = AdvanceReference.None,
+                CostRows = 4,
+                Attack = 1,
+                Defense = 2,
+                Firepower = 1,
+                Role = RuleRole.Defend,
+                Domain = RuleDomain.Land
+            };
+            buildings[BuildingIds.Barracks] = buildings[BuildingIds.Barracks] with
+            { Identity = new("facility", "Selected Facility"), Prerequisite = AdvanceReference.None, CostRows = 2 };
+        }
         buildings[BuildingIds.Bank] = buildings[BuildingIds.Bank] with { Prerequisite = AdvanceReference.None };
         f.Source.Entry.Input = f.Source.Entry.Input with { MovementPoints = new(movement), Definitions = rules with { Units = new(units), Improvements = new(buildings) } };
         var document = ScenarioVariableDocument();

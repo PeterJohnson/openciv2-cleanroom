@@ -13,7 +13,9 @@ public static partial class FoundationSuite
 {
     private static NativeScenarioSelection NativeOwnerSelection(LoadedOwnerFixture f, List<ResolvedResource> sounds, bool once = true, Action<PackInput>? configure = null, GameplayBundle? selectedBundle = null)
     {
-        f.Scenario(); var pack = new PackInput(); var bundle = selectedBundle ?? CustomFortressBundle();
+        f.Scenario(); var pack = new PackInput();
+        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", ProductionAdviceDocument().ToJsonString());
+        var bundle = selectedBundle ?? CustomFortressBundle();
         foreach (var resource in bundle.Archive!.Resources) { pack.Files["rules/" + resource.Path] = resource.Bytes.ToArray(); }
         pack.Manifest["gameplay"] = pack.Source("rules/gameplay.json", bundle.Archive.Manifest.ToArray());
         pack.Manifest["scenarios"] = new JsonArray(new JsonObject { ["id"] = "scenario.authored", ["world"] = pack.Source("world.scn", f.Bytes) });

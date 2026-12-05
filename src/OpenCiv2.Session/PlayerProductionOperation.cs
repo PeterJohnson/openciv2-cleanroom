@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Session;
@@ -117,6 +118,29 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
             new("choice", new CommandValue.Integer(choice)), new("unit", new CommandValue.Integer(unit.Value)),
             new("building", new CommandValue.Integer(building.Value))]);
         Current.Effect("city.production.advice", result);
+        if (unit.Value != 999 || building.Value != 999)
+        {
+            var text = gameplay.ProductionAdviceText();
+            Present(unit.Value, true);
+            Present(building.Value, false);
+            void Present(int item, bool military)
+            {
+                if (item == 999)
+                {
+                    return;
+                }
+
+                var rules = Current.Process.Rules.Definitions;
+                string name = item >= 0 ? RuleText.Display(rules.Units[item].Identity.Name)
+                    : RuleText.Display(rules.Improvements[-item].Identity.Name);
+                var message = text?.Read(military, name, item < -BuildingIds.Capitalization);
+                if (message is not null)
+                {
+                    Current.Notify?.Invoke(World.Entities.Cities.At(city.Slot).Owner,
+                        message.Title is { Length: > 0 } title ? title + "\n" + message.Body : message.Body);
+                }
+            }
+        }
         return result;
     }
     private OperationStep BeginChange(int item)

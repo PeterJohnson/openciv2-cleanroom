@@ -154,7 +154,8 @@ public sealed partial class SinglePlayerGame
                 {
                     Media = native.Events.WithClassicFallback(content.Media),
                     PrepareScenarioText = static lines => lines,
-                    Council = () => NativeCouncilContent.Load(native.Profile.Pack)
+                    Council = () => NativeCouncilContent.Load(native.Profile.Pack),
+                    ProductionAdvice = () => new NativeProductionAdviceText(native.Profile.Pack)
                 };
             }
             int human = runtime.World.Multiplayer.LocalHuman;

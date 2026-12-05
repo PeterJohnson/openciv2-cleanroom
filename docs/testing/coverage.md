@@ -520,3 +520,11 @@ two-pass work, human input/fortification and retained barbarian ransom cases cov
 real children and failure/disposal prefixes. Full-turn scheduling and native
 acceptance remain open. See
 [SinglePlayerUnitExecutionCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs).
+
+The `production-advice-text` family covers P06 classic/native heading and
+live-name selection, wonder/default fallback, one-pass parameters, native
+reference validation and the actual A02 player command. Native owner save/replay
+retains private notices; desktop checks click Production advice and verify the
+Messages panel without duplicate commands or random draws on repaint. These
+independently authored fixtures do not qualify full standalone text catalogs or
+original-game presentation.

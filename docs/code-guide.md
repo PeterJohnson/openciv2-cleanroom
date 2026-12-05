@@ -1617,7 +1617,14 @@ using the current selected directories and language. Each read closes its stream
 The caller supplies resolved labels, media, scenario text expansion, starts,
 gameplay values and the existing map compatibility object; the binding does not
 replace imported map metadata or guess label indices. Rebind after replacing
-world/rules. Native JSON text binding and the generated host remain separate work.
+world/rules. `IProductionAdviceText` is the P06 informational fragment port:
+`ClassicProductionAdviceText` uses selected ADVICE heading/name/wonder/default
+sections; `NativeProductionAdviceText` validates the selected native catalog's
+references and binds its `name` parameter. `PlayerProductionOperation` runs A02
+once and publishes these fragments as private military/domestic notices. Native
+single-player and hotseat compositions select the native provider. Painting,
+querying and restoring notices do not invoke the chooser. Full native text
+catalog coverage remains separate work.
 
 `SinglePlayerUnitExecution` composes U03 paths/Goto, W04 work/pillage, C01
 founding, W06 barbarian orders/ransom, the A03–A07 unit-tactics graph and U04

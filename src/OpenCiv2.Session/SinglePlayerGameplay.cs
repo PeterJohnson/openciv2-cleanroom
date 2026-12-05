@@ -21,6 +21,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
 {
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
+    public Func<IProductionAdviceText?> ProductionAdvice { get; init; } = () => null;
 }
 
 /// <summary>Basic deletion's presentation only. Civilization checks belong to the actual
@@ -60,6 +61,7 @@ public sealed class SinglePlayerGameplay
     public UnitFocus Focus { get; }
     private readonly CouncilOpinions council;
     private readonly Func<NativeCouncilCatalog?> councilContent;
+    internal Func<IProductionAdviceText?> ProductionAdviceText { get; }
     internal CouncilOperation RestoreCouncil(GameState world, CouncilOperationState saved) => CouncilOperation.Restore(world, council, councilContent, saved);
     public CouncilOperation BeginCouncil(int actor, ParticipantId recipient) => new(actor, recipient, council, councilContent);
 
@@ -68,6 +70,7 @@ public sealed class SinglePlayerGameplay
         StackBudget? budget = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(call);
+        ProductionAdviceText = content.ProductionAdvice;
         var rules = process.Rules.Definitions;
         var stackBudget = budget ?? new(5_000_000, 64);
         int sequence = 0;

@@ -759,8 +759,9 @@ cloned world/RNG continuations and validate retained child/window identities.
 The ordinary frontend land-arrival path now carries the surviving city's required
 P06 report through OC2ONE16, exact Session restoration and actual desktop cold
 restart. Waiting/accepted Close and Cancel retain the prepared report and earlier
-plunder, ownership and production repair. Broader capture branches, native scenario
-owners and hotseat admission remain open; see the [integrated evidence](m5-desktop.md#desktop-capture-city-report-save-path).
+plunder, ownership and production repair. OC2OWN19 also carries the native
+scenario capture report with prior one-shot event effects through desktop cold
+restart. Broader capture branches and hotseat admission remain open; see the [integrated evidence](m5-desktop.md#desktop-capture-city-report-save-path).
 Population loss now retains its already applied size/draw and actual C01 deletion
 child. Partisans retain the computed attempt count/veteran threshold, placement,
 prior successes/failures and actual U01/W03/S02 child. Core restore tests cover
@@ -1046,6 +1047,12 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
   music, remaining free movies, other desktop providers and browser delivery.
   Test completion, skip/cancel, privacy and incoming events during playback;
   content availability is not evidence of physical A/V or full flow qualification.
+
+P06 production advice now selects native/classic authored headings and bodies by
+live name, with wonder/default fallback, after the real A02 command. Private
+Messages delivery, native save/replay and desktop button/repaint checks cover
+this consumer. Full standalone text catalogs and original-file-free startup
+remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

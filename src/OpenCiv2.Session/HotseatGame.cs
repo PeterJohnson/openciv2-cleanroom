@@ -224,7 +224,8 @@ public sealed partial class HotseatGame : IDisposable
                 {
                     Media = native.Events.WithClassicFallback(content.Media),
                     PrepareScenarioText = static lines => lines,
-                    Council = () => NativeCouncilContent.Load(native.Profile.Pack)
+                    Council = () => NativeCouncilContent.Load(native.Profile.Pack),
+                    ProductionAdvice = () => new NativeProductionAdviceText(native.Profile.Pack)
                 };
             }
             LocalAutosaveTarget Autosave(GameRuleIdentity identity) => native is null

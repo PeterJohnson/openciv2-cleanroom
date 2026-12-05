@@ -50,6 +50,6 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
 
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
             Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
-        { Throne = Throne };
+        { Throne = Throne, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
     }
 }

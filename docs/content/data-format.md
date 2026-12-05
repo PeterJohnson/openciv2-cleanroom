@@ -467,6 +467,27 @@ name; reject ambiguous duplicate keys under the profile's name comparison.
 `wonderMessage` and `defaultMessage` are message IDs. All references resolve
 within this text catalog and satisfy the P06 advice interaction's parameter types.
 
+The implemented desktop profile compares native recommendation names with
+ordinal case-insensitive comparison. Advice fragments may declare the text
+parameter `name`, bound to the live recommended item's display name. Heading
+and body text runs concatenate internally; nonempty heading and body are
+separated by a newline. An authored body title overrides a heading title.
+These informational fragments require empty choices and inputs; if `defaults`
+is present, its `choice` is null. Missing referenced messages, duplicate IDs,
+ambiguous names, undeclared parameters and interactive fragments fail validation
+when this consumer is selected. Unrelated message content remains opaque to this
+consumer. This does not establish completeness of the entire text catalog.
+
+Classic advice retains F03's selected name comparison and P04 expansion. Both
+adapters use managed section/name strings (an explicit enlarged-string profile)
+rather than reproducing the original bounded scratch overflow. The desktop
+publishes military then domestic advice in the actor's private Messages feed;
+it retains the A02 command result/effects and does not rerun the chooser during
+observation, painting or native restoration. New desktop resource archives
+capture both classic ADVICE lookup layers, including absences. Older archives
+still load; requesting an advice resource never captured in them fails explicitly
+rather than reopening an external source.
+
 P06/A02 still choose the recommendation. P06 composes its heading and selected
 body, selects the general wonder message where specified, and falls back to the
 default message on a name miss. This name-based rule is observable and stays

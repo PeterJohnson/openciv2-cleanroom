@@ -18,7 +18,7 @@ public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes);
 public sealed record ClassicGameplayWaveReplacement(ClassicGameplayResources Resources, OwnedList<string> Paths);
 
 /// <summary>Complete external inputs for the classic local gameplay content adapter:
-/// city names/preferences, future mission/revolt/ransom, Civilopedia and council text, and declared S02 waves.
+/// city names/preferences, future mission/revolt/ransom, Civilopedia, production advice and council text, and declared S02 waves.
 /// This is a continuation resource set, not a record of lookups already executed.</summary>
 public sealed class ClassicGameplayResources
 {
@@ -87,6 +87,7 @@ public sealed class ClassicGameplayResources
         VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
         VisitCouncilText(context, capture.Open);
         VisitCreditsText(context, capture.Open);
+        VisitAdviceText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
         return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves), councilVideos: ClassicCouncilVideos.Capture(storage, scenarioDirectory, mediaHome));
@@ -222,6 +223,12 @@ public sealed class ClassicGameplayResources
             foreach (string name in new[] { "DESCRIBE", "PEDIA" })
             { reader.OpenSource(directory, name); reader.Close(); }
         }
+    }
+    private static void VisitAdviceText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
+    {
+        using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
+        foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
+        { reader.OpenSource(directory, "ADVICE"); reader.Close(); }
     }
     private static void VisitCreditsText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
     {
