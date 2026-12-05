@@ -806,7 +806,11 @@ through later observer/treasury changes. Survivor handling still needs checkpoin
 forms before the enclosing execution parent can be retained. Its U05 paradrop
 prerequisite now retains admission, actual attack/capture/revelation children and
 original versus continuing actors, with native-cloned and retained-service tests.
-A04 attack response remains the next child dependency.
+A04 attack response now retains the selected paratrooper, actual drop child and
+completed ground-retasking count without reselecting or reissuing orders. Its
+native-cloned and retained-service tests cover pending capture/contact choices
+and a different post-capture actor. Survivor handling is the next combat child;
+execution/movement parents, codecs and desktop pending-save admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

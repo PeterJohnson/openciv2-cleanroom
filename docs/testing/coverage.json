@@ -4127,17 +4127,23 @@
       "id": "ai-attack-response",
       "status": "partial",
       "contract": "A04 section 9 immediate attack response with actual U03 local pathfinding and resumable U05 paradrop",
-      "publicSurface": "AttackResponse.Begin; AttackResponse.Operation.Resume/Pending; AiTaskIds.RespondToAttack",
-      "review": "Ascending first eligible owned paratrooper runs the actual paradrop child and ends the response regardless of refusal; departure city may be foreign and Garrison bypasses spent-movement admission. Otherwise captures raw target occupant/region, scans owned and directed allied AI candidates, retains domain/attack/moves/defender-city/distance/region filters, assigns live path owner/type/goal and twice remaining allowance, and writes ordinary GoTo only for positive non-Hold direction. Existing path modes and cache remain. Tests cover actual normal/uniform paths, nearby-enemy stack costs, ally privacy/target-owner exclusions, raw ownership without occupancy features, direction-zero rejection, retained orders/counters, successful/refused first drops, real pending attack decisions, authority/disposal and conditional-choice failures. U06 survivor and nuclear continuations now call this real response, including pending C09 palace decisions. Full A04 tactical planner, U02/full combat command integration and generated desktop game acceptance remain pending.",
+      "publicSurface": "AttackResponse.Begin/Restore/ValidateState; AttackResponse.Operation.Resume/Pending/CanCapture/Capture; AiTaskIds.RespondToAttack",
+      "review": "Ascending first eligible owned paratrooper runs the actual paradrop child and ends the response regardless of refusal; departure city may be foreign and Garrison bypasses spent-movement admission. Otherwise captures raw target occupant/region, scans owned and directed allied AI candidates, retains domain/attack/moves/defender-city/distance/region filters, assigns live path owner/type/goal and twice remaining allowance, and writes ordinary GoTo only for positive non-Hold direction. Existing path modes and cache remain. Tests cover actual normal/uniform paths, nearby-enemy stack costs, ally privacy/target-owner exclusions, raw ownership without occupancy features, direction-zero rejection, retained orders/counters, successful/refused first drops, real pending attack decisions, authority/disposal and conditional-choice failures. U06 survivor and nuclear continuations now call this real response, including pending C09 palace decisions. Full A04 tactical planner, U02/full combat command integration and generated desktop game acceptance remain pending. Explicit checkpoints now retain entry, original selected paratrooper, actual pending U05 child, ground-retasking count, completion and diagnostic messages. Inert restore forwards recreation state and does not rerun selection, pathfinding, orders or landing. Native-cloned tests compare ground response, accepted/rejected first drops, later eligibility changes, attack cancellation, actual capture technology/government and window choices, and a different post-capture continuing actor. Retained-service scenario contact tests compare uninterrupted final images after shared moving-unit changes. Completed restoration leaves subsequently changed orders untouched. Malformed child identities and partial states, faults, disposal and callback capture/reentry are rejected. Enclosing survivor/execution/movement parents, native codecs and desktop pending-save admission remain open.",
       "sources": [
         "src/OpenCiv2.Core/Ai/AssessmentQueries.cs",
+        "src/OpenCiv2.Core/Ai/AttackResponse.State.cs",
         "src/OpenCiv2.Core/Ai/AttackResponse.cs",
         "src/OpenCiv2.Core/LocalPathfinding.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/AttackResponseCases.cs"
+        "tests/OpenCiv2.FoundationCases/AttackResponseCases.cs",
+        "tests/OpenCiv2.FoundationCases/AttackResponseCheckpointCases.cs"
       ],
       "sharedGroups": [
+        "A04.response-checkpoint-admission",
+        "A04.response-checkpoint-capture-contact",
+        "A04.response-checkpoint-entry",
+        "A04.response-checkpoint-selection",
         "A04.response-direction-modes",
         "A04.response-ground-admission",
         "A04.response-paradrop-precedence",

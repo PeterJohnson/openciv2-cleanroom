@@ -2392,8 +2392,8 @@ owner/origin/range/target-city operands and original versus continuing actors.
 Restore forwards C09 recreation state without repeating admission, approach draws,
 landing or accepted child effects. Only capture completion reloads the actor;
 later revelation uses that retained unit even if shared moving-unit changes.
-A04 response, enclosing combat/movement, native codecs and desktop pending-save
-admission remain separate work.
+Enclosing combat/movement, native codecs and desktop pending-save admission remain
+separate work.
 
 `Units/CombatPreparation` owns U06 attack/defense primitives, validated defender
 selection and common preparation/preview. `CombatWorkspace` carries terrain/city
@@ -2607,6 +2607,12 @@ and ends after the first eligible paratrooper even on refusal. Otherwise it
 retasks eligible owned/allied AI ground units, preserving U03 modes and A04's
 direction-zero exception. It assigns Goto but does not execute it. Full combat
 and tactical-planner callers remain pending.
+`AttackResponse.State` retains entry, the selected original paratrooper, actual
+pending drop, ground-retasking count and terminal diagnostics. Restore forwards
+recreation state without selecting again, running paths or issuing orders. The
+parent's selected unit remains separate from the child's post-capture actor.
+Enclosing combat/movement, native codecs and desktop pending-save admission remain
+separate work.
 
 
 `Units/UnitSelection` composes U04 next-unit search/publication with actual W03

@@ -7,21 +7,21 @@ namespace OpenCiv2.Core.Ai;
 
 /// <summary>A04 §9 immediate response, including the first eligible U05 paradrop continuation and
 /// U03 local path queries for the ground response. Does not execute the assigned Goto orders.</summary>
-public sealed class AttackResponse(GameState world, RuleTables rules, StackOperations stacks, Paradrop paradrop)
+public sealed partial class AttackResponse(GameState world, RuleTables rules, StackOperations stacks, Paradrop paradrop)
 {
     private GameState World => world;
     private Paradrop Drop => paradrop;
     private ref Unit Unit(int slot) => ref world.Entities.Units.Storage[slot];
     public Operation Begin(int owner, MapPoint target, string call) => new(this, owner, target, call);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly AttackResponse parent;
         private readonly int owner;
         private readonly MapPoint target;
         private readonly string call;
         private Paradrop.Operation? child;
-        private bool started, disposed, faulted;
+        private bool started, disposed, faulted, advancing;
         private readonly List<Exception> failures = [];
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         public bool Completed { get; private set; }
@@ -41,10 +41,11 @@ public sealed class AttackResponse(GameState world, RuleTables rules, StackOpera
         public ParadropDecision? Resume(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed attack response cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing attack response cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -59,10 +60,11 @@ public sealed class AttackResponse(GameState world, RuleTables rules, StackOpera
                 }
                 var pending = child!.Resume(reply);
                 if (child.Completed)
-                { failures.AddRange(child.PresentationFailures); Completed = true; child.Dispose(); }
+                { failures.AddRange(child.PresentationFailures); Completed = true; child.Dispose(); child = null; }
                 return pending;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }

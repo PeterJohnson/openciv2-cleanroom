@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`AttackResponseCheckpointCases` compares native-cloned ground retasking, successful
+and rejected first drops, changed selection eligibility, pending attack replies
+and capture research/government/window decisions. Restoration retains the chosen
+paratrooper even when capture changes the continuing actor; completed snapshots
+do not reissue later-edited orders. Retained-service scenario-contact cases
+compare uninterrupted final world images. Invalid children, partial states,
+fault/disposal and callback capture/reentry are covered. Enclosing combat/movement,
+native codecs and desktop pending-save admission remain open.
+
 `ParadropCheckpointCases` compares native-cloned direct/player admission,
 attack-confirmation replies, capture research/government decisions and continuing
 actor replacement. Range, origin and target ownership captured before a warning

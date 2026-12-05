@@ -9912,3 +9912,29 @@ Root Release build has zero warnings/errors; formatting and formatting
 verification pass. Coverage maps all 3,107 shared groups across 422 families,
 and the 44-project dependency graph passes. All 49 protected unrelated files
 retain their starting hashes. No graphical or browser code changed.
+
+## AI attack-response checkpoints
+
+A04 immediate response now retains entry, its selected original paratrooper,
+actual pending U05 child, completed ground-retasking count and diagnostics.
+Restore forwards recreation state without rerunning unit selection, pathfinding,
+order assignments or landing. A selected drop still ends the response regardless
+of refusal; later candidates and ground response are not reconsidered. The
+selected paratrooper remains separate from a post-capture continuing unit.
+
+Authored tests compare independently decoded worlds for ground response,
+successful/refused drops, changed candidate eligibility, attack cancellation,
+capture technology/government and city-window decisions, and replacement-actor
+completion. Terminal restoration preserves later edits to orders. Retained-service
+scenario-contact cases compare uninterrupted final world images after shared
+moving-unit changes. Malformed child identities, partial states, faults, disposal
+and callback capture/reentry are rejected. These are core checkpoints; enclosing
+survivor/execution/movement parents, native codecs and desktop pending-save
+admission remain open. Browser and independent original-game evidence remain
+outside this change. Logs use `build/test-results/m5-response-state-`.
+
+Validation: all 416 selected A04, U05, U06, C09 and S02 groups pass. Root Release
+build has zero warnings/errors; formatting and formatting verification pass.
+Coverage maps all 3,111 shared groups across 422 families, and the 44-project
+dependency graph passes. All 49 protected unrelated files retain their starting
+hashes. No graphical or browser code changed.
