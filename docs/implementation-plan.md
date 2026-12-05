@@ -744,6 +744,13 @@ the existing rule bindings.
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
+C09's production child now has explicit capture/restore state for entry, nested
+support loss, the required city window and completion. Restoring the child does
+not repeat accepted losses, repair or exploration. Core state tests compare
+cloned world/RNG continuations and validate retained child/window identities.
+This is a prerequisite for suspended capture saving: the enclosing capture and
+movement operations, native codecs and desktop admission remain open.
+
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific
 identities; classic files use the four P10 mappings, selected language and F03

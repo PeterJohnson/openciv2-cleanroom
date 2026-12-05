@@ -6,6 +6,13 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CaptureProductionCheckpointCases` checks inert C09 production-child restoration
+at entry, nested support-loss questions, the required city visit and completion.
+Cloned world/RNG comparisons detect repeated losses, repair, exploration or close
+effects. Malformed retained children/visits, reentry, failure and disposal are
+covered. These are core state checks; native operation codecs, enclosing capture
+and movement continuations, and desktop suspended-capture saving remain open.
+
 `ScenarioRuleCaptureCases` drives native scenario movement into an enemy city,
 checks C09 production repair and the retained P06 city report, then verifies settled
 native restore/replay. Authored scenario facts and new-owner knowledge independently

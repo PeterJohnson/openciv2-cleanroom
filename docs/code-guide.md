@@ -2272,7 +2272,11 @@ parent now supplies its mode/restoration gate and takeover.
 `City/CaptureProduction` continues actual supported-unit loss through disorder,
 C06 eligibility/production and a required P06 city-window decision. Its session
 adapter routes nested incidents independently and closes the window on reply,
-cancel or timeout. `City/CapturePartisans` composes actual U01 creation/W03
+cancel or timeout. `CaptureProduction.State` retains entry, the actual support-loss
+lifecycle, the captured city visit and completion. Restore rebinds the existing
+child without running effects; capture is forbidden during execution or after
+failure/disposal. The enclosing capture/movement states and native file codecs
+are separate work. `City/CapturePartisans` composes actual U01 creation/W03
 revelation with C09 count, placement and veteran rules. `MapKnowledge.MarkUnitSeen`
 changes only the returned unit's seen set. The ordered capture parent composes
 these helpers; movement/mission admission and the desktop adapter remain separate.

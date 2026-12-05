@@ -9489,3 +9489,27 @@ Root Release build, formatting and formatting verification pass with zero build
 warnings/errors. Coverage maps 3,025 shared groups across 422 families, and the
 44-project dependency graph passes. All 49 protected unrelated files retain their
 starting hashes. This shared-test-only change required no graphical/browser rerun.
+
+## Capture production retained state
+
+C09's production continuation now captures its entry, actual supported-unit
+loss/lifecycle child, required P06 city visit and completion. Restore rebinds
+those values without repeating loss, production repair, exploration or the
+CityProcessing entry store. Only a reply to the retained window performs its
+close store. AI completion restores without another C06/A02 selection.
+
+Authored core tests compare native-cloned world and RNG state before and after
+resuming entry, a nested espionage pretext, the city visit and completion.
+Retained city/owner/call identities and child phases are validated, and callbacks,
+failed operations and disposed operations cannot publish checkpoints.
+
+This is a core prerequisite for suspended capture saving. The enclosing capture
+and movement operations, native continuation codecs and actual desktop save/load
+admission remain open. It is not original-game observation or browser evidence.
+Validation logs use `build/test-results/m5-capture-production-state-`.
+
+Validation: all 34 C09 groups and the native scenario captured-production group
+pass. Root Release build has zero warnings/errors; root formatting and formatting
+verification pass. Coverage accounts for 3,028 shared groups across 422 families,
+and the 44-project dependency graph passes. All 49 protected unrelated paths
+retain their starting hashes. No graphical or browser code changed.

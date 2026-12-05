@@ -107,11 +107,14 @@ public static partial class FoundationSuite
                 return ai.Policy.Choose(slot, "capture-ai");
             }, _ => { });
             var effects = new CaptureContinuationFixture();
-            using var op = new CaptureProduction(ai.World, ai.Rules, ai.Data.Stacks, removal, life.Elimination,
-                incidents.Incidents, production, effects).Begin(new(0), owner, 2, new(20, 10), "ai");
+            var service = new CaptureProduction(ai.World, ai.Rules, ai.Data.Stacks, removal, life.Elimination,
+                incidents.Incidents, production, effects);
+            using var op = service.Begin(new(0), owner, 2, new(20, 10), "ai");
             Equal(null, op.Resume()); Equal(true, op.Completed); Equal(1, choices);
             Equal((sbyte)(owner == 0 ? 9 : -5), ai.City.Production);
             Equal((short)43, ai.City.ShieldBox); Equal(false, ai.World.Calculation.Processing);
+            using var restored = service.Restore(op.Capture()); Equal(null, restored.Resume(0)); Equal(1, choices);
+            Equal(true, restored.Completed); Equal(op.Capture(), restored.Capture());
             Equal(0, effects.Neighbors.Count + effects.Draws.Count); ai.Random.RequireChoicesConsumed(); life.Random.RequireChoicesConsumed();
         }
     }

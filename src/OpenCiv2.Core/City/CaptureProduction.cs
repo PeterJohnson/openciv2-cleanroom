@@ -19,7 +19,7 @@ public interface ICaptureProductionEffects
 
 /// <summary>C09 surviving-city support loss, disorder and production. The parent has already
 /// transferred the city. Human completion requires the actual P06 city window to close.</summary>
-public sealed class CaptureProduction(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class CaptureProduction(GameState world, RuleTables rules, StackOperations stacks,
     CityRemoval removal, CivilizationElimination lifecycle, EspionageIncidents incidents,
     ProductionOrders production, ICaptureProductionEffects effects)
 {
@@ -64,7 +64,7 @@ public sealed class CaptureProduction(GameState world, RuleTables rules, StackOp
         return new(new(slot, city.Token), newOwner, city.Name);
     }
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly CaptureProduction parent;
         private readonly CitySlot city;
@@ -73,8 +73,9 @@ public sealed class CaptureProduction(GameState world, RuleTables rules, StackOp
         private readonly string call;
         private CivilizationElimination.Operation? child;
         private CaptureProductionDecision? pending;
-        private bool started, faulted, disposed;
+        private bool started, faulted, disposed, advancing;
         public bool Completed { get; private set; }
+        public CaptureProductionDecision? Pending => pending;
         internal Operation(CaptureProduction parent, CitySlot city, int newOwner, int oldOwner, MapPoint center, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
@@ -91,10 +92,11 @@ public sealed class CaptureProduction(GameState world, RuleTables rules, StackOp
         public CaptureProductionDecision? ResumeDecision(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed capture production operation cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing capture production operation cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -123,6 +125,7 @@ public sealed class CaptureProduction(GameState world, RuleTables rules, StackOp
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }
