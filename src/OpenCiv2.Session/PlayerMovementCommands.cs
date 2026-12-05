@@ -77,13 +77,13 @@ public static partial class PlayerMovementCommands
             {
                 if (binding is null)
                 {
-                    if (restoredHut is { } saved)
+                    if (restoredArrival is { } saved)
                     {
                         binding = bind(Borrow);
                         call = saved.Call;
-                        movement = binding.Movement.Dispatcher.RestoreHutGrant(saved.Movement);
-                        child = MovementOperation.RestoreHutGrant(movement, saved.Prompt, binding);
-                        restoredHut = null;
+                        movement = binding.Movement.Dispatcher.RestoreArrival(saved.Movement);
+                        child = MovementOperation.RestoreArrival(movement, saved.Prompt, binding);
+                        restoredArrival = null;
                     }
                     else
                     {

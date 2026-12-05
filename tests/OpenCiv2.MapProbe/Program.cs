@@ -15,6 +15,11 @@ if (args is ["--hut-move-fixture", string hutFixture])
     DesktopHutMoveFiles.Create(hutFixture);
     return;
 }
+if (args is ["--capture-move-fixture", string captureFixture])
+{
+    DesktopHutMoveFiles.Create(captureFixture, capture: true);
+    return;
+}
 if (args is ["--hut-move-compare", string hutFirst, string hutSecond])
 {
     DesktopHutMoveFiles.Compare(hutFirst, hutSecond);

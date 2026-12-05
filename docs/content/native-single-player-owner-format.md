@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE15
+# Native ordinary single-player owner: OC2ONE01–OC2ONE16
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -252,7 +252,8 @@ ordinary metadata. This narrow profile requires human input, no automations or
 competing work, and iteration zero of an ordinary land arrival without a city,
 destination unit, ocean origin or boarding. It resumes the actual common-finish
 child; land entry, charge and relocation are already complete. Other pending
-movement, native scenario owners and hotseat remain unsupported.
+movement branches, except the version-16 window below, native scenario owners
+and hotseat remain unsupported.
 
 The extension uses the existing OC2OWN value encodings, in this order:
 
@@ -278,3 +279,35 @@ authority. A waiting update must match the displayed interaction. Loading also
 checks the active movement lease, live unit generation/owner/destination, removed
 hut and already-known technology against the world before composing a candidate.
 The host keeps the pending command and dialog attached to its ordinary Save path.
+
+## Version 16: pending land capture at the required city report
+
+OC2ONE16 uses the version-15 ordinary command/arrival header, with a city slot
+immediately after the nullable destination owner. The destination owner must be
+present and differ from the actor. Land domain, absent destination unit, ordinary
+arrival, land origin and **no hut** are implicit. The same boarding/prior-result,
+local-seen/unanimated, capture-number, finishing-unit and finish-diagnostic fields
+follow. Its capture tail replaces the version-15 hut tail:
+
+1. Current C09 number (i32), retained-events flag, original city name, restored
+   flag, plunder (i32), nullable replacement city and capture diagnostics.
+2. Required window's city target (slot and generation token) and displayed name.
+
+The common finish is in Capture; C09 is in Production; the production child is
+in Window. City, new owner, old owner and center derive from the step. Mode zero,
+false incitement and the surviving city as RemainingCity are implicit; all other
+children are absent. Calls derive as `/0/finish/capture` and `/production`.
+Validation checks these operands before encoding. Parent Number is retained
+separately because later notices may have replaced the original capture number.
+
+The command retains the already prepared P06 report, city target, recipient and
+single Close choice (0), plus an optional accepted close or cancellation. Loading
+checks the live captured city generation, new owner and position alongside the
+moving unit and active movement lease. It never recomputes the report, repeats
+ownership/plunder/production changes, or replays charge and relocation. Closing
+the report resumes remaining C09 work and the common movement finish.
+
+This profile admits only the frontend-owned ordinary single-player arrival at
+this window. Queued movement, other capture choices, espionage, automation owners,
+hotseat and native scenario owner envelopes remain excluded. Version-15 bytes
+and earlier layouts are unchanged.

@@ -756,8 +756,11 @@ C09's production child now has explicit capture/restore state for entry, nested
 support loss, the required city window and completion. Restoring the child does
 not repeat accepted losses, repair or exploration. Core state tests compare
 cloned world/RNG continuations and validate retained child/window identities.
-This is a prerequisite for suspended capture saving: the enclosing movement
-operations, native codecs and desktop admission remain open.
+The ordinary frontend land-arrival path now carries the surviving city's required
+P06 report through OC2ONE16, exact Session restoration and actual desktop cold
+restart. Waiting/accepted Close and Cancel retain the prepared report and earlier
+plunder, ownership and production repair. Broader capture branches, native scenario
+owners and hotseat admission remain open; see the [integrated evidence](m5-desktop.md#desktop-capture-city-report-save-path).
 Population loss now retains its already applied size/draw and actual C01 deletion
 child. Partisans retain the computed attempt count/veteran threshold, placement,
 prior successes/failures and actual U01/W03/S02 child. Core restore tests cover

@@ -66,11 +66,11 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
-    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && !runtime.HasPendingHutMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && !runtime.HasPendingArrivalMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
     public bool CanCaptureNativeScenarioOwnerWithPlayers(OwnedList<ClientIdentity> players)
     {
         ArgumentNullException.ThrowIfNull(players);
-        return nativeScenario is not null && !runtime.HasPendingHutMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
+        return nativeScenario is not null && !runtime.HasPendingArrivalMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
             && runtime.CanCaptureSinglePlayerOwner(Player, players);
     }
     /// <summary>Capture the complete local owner at human input or a suspended turn-entry event

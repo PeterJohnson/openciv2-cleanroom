@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual desktop hut-choice save/cold-restart regression on isolated Xvfb.
+"""Actual desktop arrival-choice save/cold-restart regression on isolated Xvfb.
 
 Authored cleanroom fixture; no original-game compatibility claim. Uses production
 Move, Save and choice controls. The probe compares complete world/RNG and pending-command state.
@@ -22,13 +22,15 @@ def main():
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--flow', choices=['hut', 'capture'], default='hut')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     source = root / 'initial.oc2save'
-    subprocess.run(['dotnet', str(args.probe), '--hut-move-fixture', str(source)], check=True)
+    subprocess.run(['dotnet', str(args.probe), f'--{args.flow}-move-fixture', str(source)], check=True)
+    heading, answer = ('Begin a revolution', '1') if args.flow == 'hut' else ('City: ', '0')
     driver = X11()
     checks = []
     processes = []
@@ -75,14 +77,19 @@ def main():
                     shutil.copyfile(target, destination)
                 if move:
                     click('move.1')
-                pending = wait(lambda s: (s.get('prompt') or '').startswith('Begin a revolution')
-                               and (s.get('choices', {}).get('1') or {}).get('height', 0) > 0)
+                    if args.flow == 'capture':
+                        warning = wait(lambda s: (s.get('prompt') or '').startswith(('Attack the ', heading))
+                                       and (s.get('choices', {}).get('1') or s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
+                        if warning['prompt'].startswith('Attack the '):
+                            driver.click(window, warning['choices']['1'])
+                pending = wait(lambda s: (s.get('prompt') or '').startswith(heading)
+                               and (s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
                 assert pending['controls']['save']['enabled']
                 save_as(folder / 'pending.oc2save')
                 subprocess.run(['import', '-window', str(window), str(folder / 'pending.png')], check=True, timeout=10)
                 checks.append({'name': name, 'pid': process.pid, 'pending': pending})
                 if finish:
-                    driver.click(window, pending['choices']['1'])
+                    driver.click(window, pending['choices'][answer])
                     final = wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
                     save_as(folder / 'completed.oc2save')
                     checks[-1]['completed'] = final
@@ -110,7 +117,9 @@ def main():
         compiled_sources.update(expected)
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
                  for p in parent.glob('*.dll')}
-    receipt = {'passed': True, 'scope': 'single-player land move / hut scroll / Monarchy government choice',
+    scope = ('single-player land move / hut scroll / Monarchy government choice' if args.flow == 'hut'
+             else 'single-player land move / surviving city capture / required city report')
+    receipt = {'passed': True, 'scope': scope,
                'freshProcesses': processes, 'worldAndRandomStateEqual': True, 'checks': checks,
                'artifacts': artifacts, 'driver': identity.sha(Path(__file__)),
                'reportingSources': {str(p.relative_to(identity.ROOT)): identity.sha(p)
@@ -119,7 +128,7 @@ def main():
                'contentInputs': {str(p.resolve()): identity.sha(p) for p in map_content_inputs(args.assets, args.fonts)},
                'saves': {str(p.relative_to(root)): identity.sha(p) for p in root.rglob('*.oc2save')}}
     (root / 'receipt.json').write_text(json.dumps(receipt, indent=2))
-    print('Desktop hut save/cold restart passed.')
+    print(f'Desktop {args.flow} save/cold restart passed.')
 
 
 if __name__ == '__main__':

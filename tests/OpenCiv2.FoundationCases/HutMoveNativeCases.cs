@@ -51,20 +51,20 @@ public static partial class FoundationSuite
             run(game, runtime, new(selected.Slot, selected.Token));
         });
 
-    private static CommandRequest HutMoveRequest(UnitTarget unit) => new(PlayerMovementCommands.Move,
+    private static CommandRequest ArrivalMoveRequest(UnitTarget unit) => new(PlayerMovementCommands.Move,
         new([new("unit", new CommandValue.Unit(unit)), new("direction", new CommandValue.Integer(1))]));
 
-    private static void SameHutMoveWorld(SessionRuntime a, SessionRuntime b)
+    private static void SameArrivalMoveWorld(SessionRuntime a, SessionRuntime b)
     {
         Sequence(NativeWorldCodec.Encode(a.World, a.Process), NativeWorldCodec.Encode(b.World, b.Process));
         Equal(a.GameplayRandom.Capture(), b.GameplayRandom.Capture());
         Equal(a.PresentationRandom.Capture(), b.PresentationRandom.Capture());
     }
 
-    public static void CompareHutMoveOwners(NativeSinglePlayerOwnerState first, NativeSinglePlayerOwnerState second)
+    public static void CompareArrivalMoveOwners(NativeSinglePlayerOwnerState first, NativeSinglePlayerOwnerState second)
         => WithRestoredOrdinaryOwner(first, (a, left) => WithRestoredOrdinaryOwner(second, (b, right) =>
         {
-            SameHutMoveWorld(left, right);
+            SameArrivalMoveWorld(left, right);
             Equal(first.PendingPlayerCommand, second.PendingPlayerCommand);
             if (first.PendingPlayerCommand is { } command)
                 Equal(a.Game.Player.Result(command), b.Game.Player.Result(command));
@@ -76,7 +76,7 @@ public static partial class FoundationSuite
             foreach (int choice in new[] { -1, 0, 1 })
                 WithDesktopHutMove((game, runtime, unit) =>
                 {
-                    var command = game.Player.Submit(HutMoveRequest(unit)).Correlation.Command;
+                    var command = game.Player.Submit(ArrivalMoveRequest(unit)).Correlation.Command;
                     Equal(false, game.CanCaptureNativeOwner); // The queued movement has no admitted checkpoint.
                     for (int i = 0; i < 100 && game.Player.Result(command)!.Status == CommandStatus.Pending; ++i)
                         Equal(true, game.AdvanceOne());
@@ -100,7 +100,7 @@ public static partial class FoundationSuite
                     {
                         var restored = restoration.Game;
                         Equal(command, saved.PendingPlayerCommand);
-                        SameHutMoveWorld(runtime, target);
+                        SameArrivalMoveWorld(runtime, target);
                         Equal(game.Player.Result(command), restored.Player.Result(command));
                         Equal(game.Player.Updates(), restored.Player.Updates());
                         if (!accepted)
@@ -116,7 +116,7 @@ public static partial class FoundationSuite
                         Equal(game.Player.Result(command), restored.Player.Result(command));
                         Equal(1, restored.Player.Result(command)!.Committed.Count(e => e.Name == "movement.completed"));
                         Equal(1, restored.Player.Result(command)!.Committed.Count(e => e.Name == "unit.move.completed"));
-                        SameHutMoveWorld(runtime, target);
+                        SameArrivalMoveWorld(runtime, target);
                         Equal(choice != 1 ? Government.Despotism : Government.Anarchy, target.World.Civilizations[human].Government);
                         Equal(false, target.World.UnitMovementActive);
                         Equal(false, restored.AdvanceOne());
@@ -142,11 +142,11 @@ public static partial class FoundationSuite
             f.Data.Stacks.Relocate(0, new(target.X - 2, target.Y), false);
             using var original = f.Begin();
             Equal(true, original.Resume() is MovementDecision.Finish { Decision: MovementCompletionDecision.Grant });
-            var saved = original.CaptureHutGrant();
+            var saved = original.CaptureArrival();
             original.Dispose();
             f.World.UnitMovementActive = true; // Restore the saved world's lease, without rerunning its prefix.
-            using var resumed = f.Dispatcher.RestoreHutGrant(saved);
-            Equal(saved, resumed.CaptureHutGrant());
+            using var resumed = f.Dispatcher.RestoreArrival(saved);
+            Equal(saved, resumed.CaptureArrival());
             if (complete) { resumed.Resume(new(0)); f.Complete(resumed); }
             else resumed.Dispose();
             Equal(false, f.World.UnitMovementActive);
@@ -157,7 +157,7 @@ public static partial class FoundationSuite
         }
         WithDesktopHutMove((game, runtime, unit) =>
         {
-            var command = game.Player.Submit(HutMoveRequest(unit)).Correlation.Command;
+            var command = game.Player.Submit(ArrivalMoveRequest(unit)).Correlation.Command;
             while (game.Player.Result(command)!.Status == CommandStatus.Pending) Equal(true, game.AdvanceOne());
             var outsider = runtime.AddParticipant(new(2));
             var observer = runtime.Bind(outsider, ControllerKind.Scripted);
@@ -188,7 +188,7 @@ public static partial class FoundationSuite
         WithDesktopHutMove((game, runtime, unit) =>
         {
             var actor = game.Bind(ControllerKind.Automation);
-            var command = actor.Submit(HutMoveRequest(unit)).Correlation.Command;
+            var command = actor.Submit(ArrivalMoveRequest(unit)).Correlation.Command;
             while (actor.Result(command)!.Status == CommandStatus.Pending) Equal(true, game.AdvanceOne());
             Equal(false, game.CanCaptureNativeOwnerWithPlayers(new([actor.Identity])));
         });

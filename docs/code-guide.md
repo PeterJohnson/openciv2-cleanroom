@@ -2865,13 +2865,15 @@ and live human membership; a finish without relocation publication skips the
 optional enemy pause. Desktop player-command composition remains open; this
 service does not silently broaden the existing `LandMovement` command.
 
-`MovementDispatcher.HutState` retains only an ordinary land arrival paused at
-its hut scroll's government choice. `PlayerMovementCommands.HutState` keeps the
-exact displayed prompt; `LocalHutMoveState` restores the accepted frontend
-command without replaying admission. `NativeScenarioOwnerStateCodec.HutMove`
-encodes the actual finish/hut/grant chain in OC2ONE15, used only by the ordinary
-single-player owner. Desktop pending-command attachment already follows this
-owner's `PendingPlayerCommand`. Other movement and espionage branches remain
+`MovementDispatcher.ArrivalState` retains an ordinary land arrival paused at
+its hut scroll's government choice or a surviving capture's required city report.
+`PlayerMovementCommands.ArrivalState` keeps the exact displayed interaction;
+`LocalArrivalMoveState` restores the accepted frontend command without replaying
+admission. `NativeScenarioOwnerStateCodec.ArrivalMove` encodes the actual
+finish/hut/grant chain in OC2ONE15 and the finish/capture/production chain in
+OC2ONE16. The ordinary single-player owner carries the command through desktop
+pending-command attachment. Capture restoration keeps the prepared city report
+without rerunning P06 preparation. Other movement and espionage branches remain
 explicitly excluded from pending saves.
 
 `MovementOperation` signals `OperationStep.ReadyToContinue` when a bounded child

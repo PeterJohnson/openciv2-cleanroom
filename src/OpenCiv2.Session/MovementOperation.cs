@@ -49,10 +49,10 @@ public sealed class MovementOperation(MovementDispatcher.Operation operation, Fu
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }
     public void Dispose() => operation.Dispose();
-    internal bool CanCaptureHutGrant => !faulted && completed is null && prepared is not null && operation.CanCaptureHutGrant;
-    internal InteractionSpec CapturePrompt() => CanCaptureHutGrant ? prepared!
-        : throw new InvalidOperationException("Movement prompt is not at a supported hut boundary");
-    internal static MovementOperation RestoreHutGrant(MovementDispatcher.Operation operation, InteractionSpec prompt, PlayerMovementBinding binding) =>
+    internal bool CanCaptureArrival => !faulted && completed is null && prepared is not null && operation.CanCaptureArrival;
+    internal InteractionSpec CapturePrompt() => CanCaptureArrival ? prepared!
+        : throw new InvalidOperationException("Movement prompt is not at a supported arrival boundary");
+    internal static MovementOperation RestoreArrival(MovementDispatcher.Operation operation, InteractionSpec prompt, PlayerMovementBinding binding) =>
         new(operation, binding.Recipient, binding.Visit, binding.Intelligence, binding.Capture, binding.Hut)
         { pending = operation.Pending, prepared = prompt };
 }

@@ -12,6 +12,10 @@ accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save
 choice controls, terminates the process and loads the saved dialog in a fresh
 process, comparing full world and RNG state to uninterrupted execution. See the
 [exact supported path and evidence](../m5-desktop.md#desktop-hut-government-save-path).
+`CaptureMoveNativeCases` extends this integration to an ordinary surviving-city
+capture at its required P06 report (OC2ONE16), with waiting/accepted close and
+cancellation, private replies, malformed/versioned input and stale city generation
+rejection. The same desktop driver with `--flow capture` exercises that report.
 Other pending movement and espionage branches still reject.
 
 `TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard

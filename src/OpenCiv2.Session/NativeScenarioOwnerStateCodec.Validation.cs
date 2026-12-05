@@ -10,7 +10,7 @@ public static partial class NativeScenarioOwnerStateCodec
 {
     internal static void Validate(NativeScenarioOwnerState saved)
     {
-        Require(saved.Owner.HutMove is null, "pending hut movement is currently ordinary single-player only");
+        Require(saved.Owner.ArrivalMove is null, "pending arrival movement is currently ordinary single-player only");
         _ = GameRuleIdentityContent.Encode(saved.InitialRules);
         _ = GameRuleIdentityContent.Encode(saved.LiveRules);
         Require(!string.IsNullOrWhiteSpace(saved.Scenario) && !string.IsNullOrWhiteSpace(saved.Call)
@@ -74,15 +74,15 @@ public static partial class NativeScenarioOwnerStateCodec
             Update(dialog.Update);
             Require(commands.TryAdd(dialog.Update.Correlation.Command, dialog.Update), "duplicate pending dialog command");
         }
-        if (owner.HutMove is { } hutMove)
+        if (owner.ArrivalMove is { } arrivalMove)
         {
             Require(saved.RoundCommand is null && saved.Input is not null && owner.Dialog is null && owner.Technology is null
                 && owner.ResearchChoice is null && owner.ResearchCompletion is null && owner.GovernmentSelection is null
                 && owner.RateEdit is null && owner.UnitCreation is null && owner.Destruction is null && owner.Foreign is null && owner.Council is null,
-                "competing hut movement boundary");
-            ValidateHutMoveOwner(owner, hutMove);
-            Update(hutMove.Update);
-            Require(commands.TryAdd(hutMove.Update.Correlation.Command, hutMove.Update), "duplicate pending hut move");
+                "competing arrival movement boundary");
+            ValidateArrivalMoveOwner(owner, arrivalMove);
+            Update(arrivalMove.Update);
+            Require(commands.TryAdd(arrivalMove.Update.Correlation.Command, arrivalMove.Update), "duplicate pending arrival move");
         }
         if (owner.Council is { } council)
         {
@@ -159,10 +159,10 @@ public static partial class NativeScenarioOwnerStateCodec
                 "scenario/player authority mismatch");
             foreach (var command in scenario.Commands)
             {
-                Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null && owner.GovernmentSelection is null && owner.RateEdit is null && owner.Council is null && owner.Foreign is null && owner.UnitCreation is null && owner.Destruction is null && owner.HutMove is null || command.Update.Status.Terminal(), "competing pending commands");
+                Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null && owner.GovernmentSelection is null && owner.RateEdit is null && owner.Council is null && owner.Foreign is null && owner.UnitCreation is null && owner.Destruction is null && owner.ArrivalMove is null || command.Update.Status.Terminal(), "competing pending commands");
                 Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity");
             }
-            Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null && owner.GovernmentSelection is null && owner.RateEdit is null && owner.Council is null && owner.Foreign is null && owner.UnitCreation is null && owner.Destruction is null && owner.HutMove is null || scenario.Ready.Count == 0, "competing scenario work");
+            Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null && owner.GovernmentSelection is null && owner.RateEdit is null && owner.Council is null && owner.Foreign is null && owner.UnitCreation is null && owner.Destruction is null && owner.ArrivalMove is null || scenario.Ready.Count == 0, "competing scenario work");
         }
         else
         { Require(saved.Authorizations.Count == 0, "authority without commands"); }

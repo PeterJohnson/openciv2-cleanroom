@@ -10215,3 +10215,53 @@ This closes the selected desktop nested-choice save/cold-restart gate only.
 Capture, espionage, other movement choices, scenario/hotseat variants and the
 remaining M5 acceptance inventory remain open. The sabotage/poison stash stays
 parked pending the next integration-priority review.
+
+
+## Desktop capture city-report save path
+
+The second integrated arrival path is an ordinary frontend-owned land move into
+an undefended surviving city, paused at its required P06 report. OC2ONE16 retains
+the actual MovementCompletion → CityCapture → CaptureProduction chain, its city
+generation, original owner/name, current number, plunder, replacement and errors.
+It carries the already prepared report and optional accepted Close/Cancel through
+the same private command/lease restoration used by the hut path. Restoration does
+not rerun charge, relocation, capture effects or report preparation. The remaining
+capture and movement work resumes after the report closes.
+
+`CaptureMoveNativeCases` covers waiting and accepted Close/Cancel, unchanged world
+and both random states, exact prompt/delivery, one completion, preserved gold/size/
+city counts and repaired production. Invalid replies, competing/automation owners,
+downgraded/truncated/trailing data and a stale captured-city generation reject.
+The existing hut groups still exercise their unchanged OC2ONE15 byte profile and
+movement-lease lifetime checks. The arrival adapter was generalized only for these
+two boundaries; no new general Core checkpoint families were added.
+
+`tools/dotnet/run_hut_move_desktop.py --flow capture` drives production Move, Save
+and Close controls under isolated Xvfb. It compares uninterrupted execution with
+saving at the report, terminating the application and restoring in a fresh
+process. The source-bound receipt is
+`build/test-results/m5-capture-desktop-cold/receipt.json`; it records three distinct
+processes and 1,928 validated compiled inputs. All three display “City: Last
+Citadel”; native comparisons check complete world/process bytes, gameplay and
+presentation RNG, and the pending command/report. The restarted screenshot was
+inspected: the report and Close control are visible and Save remains available.
+
+The existing hut path also passes a new three-process desktop regression in
+`build/test-results/m5-arrival-hut-regression/receipt.json` using the shared driver.
+The pre-change OC2ONE15 pending file from the earlier hut receipt also restores
+and matches the new equivalent world/RNG/command state
+(`build/test-results/m5-arrival-legacy-hut.log`).
+Root and desktop Release builds pass with zero warnings/errors. The selected
+M5/U02/W06/V03/C09 and native-rate regression run passes all 312 groups in
+`build/test-results/m5-capture-arrival-tests.log`. Coverage accounts for 3,161 shared
+groups across 423 families; dependency checks cover 44 projects. Root and desktop
+formatting and `--verify-no-changes` both pass (`m5-capture-format*.log` and
+`m5-capture-app-format*.log`). All 49 protected unrelated files remain unchanged.
+
+This is cleanroom regression evidence, not an independent original-game capture.
+Queued moves, earlier or other capture decisions, espionage, automation-owned
+moves, native scenario owner envelopes and hotseat remain outside pending arrival
+saving. The fixture retains a rival city and avoids later technology, lifecycle
+and partisan decisions; those existing branches are not newly qualified by this
+receipt. The complete M5 acceptance inventory above remains open, with browser
+product and existing platform deferrals unchanged.

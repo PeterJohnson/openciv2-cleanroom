@@ -13002,26 +13002,30 @@
       ]
     },
     {
-      "id": "desktop-hut-move-checkpoint",
+      "id": "desktop-arrival-move-checkpoint",
       "status": "partial",
-      "contract": "U02/W06/V03 and M5 ordinary desktop save/load; OC2ONE15",
-      "publicSurface": "MovementHutGrantState; PlayerHutMoveState; native ordinary owner codec and desktop pending-command reattachment",
-      "review": "Frontend-owned single-player land arrival into a hut scroll government choice retains charged relocation, removed hut, granted technology, displayed prompt, child state and accepted response. Other pending movement, automation owners, hotseat and native scenario profiles reject. Focused round trips and real desktop cold restart compare world and RNG; not original-game evidence.",
+      "contract": "U02/W06/V03/C09/P06 and M5 ordinary desktop save/load; OC2ONE15/16",
+      "publicSurface": "MovementArrivalState; PlayerArrivalMoveState; native ordinary owner codec and desktop pending-command reattachment",
+      "review": "Frontend-owned single-player land arrival into a hut scroll government choice or surviving capture city report retains charged relocation, committed effects, exact displayed interaction, actual child state and accepted response. Other pending movement, automation owners, hotseat and native scenario profiles reject. Focused round trips and desktop cold restart compare world and RNG; not original-game evidence.",
       "sources": [
-        "src/OpenCiv2.Core/Units/MovementDispatcher.HutState.cs",
+        "src/OpenCiv2.Core/Units/MovementDispatcher.ArrivalState.cs",
         "src/OpenCiv2.Core/Units/MovementDispatcher.cs",
         "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
-        "src/OpenCiv2.Session/LocalHutMoveState.cs",
-        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HutMove.cs",
+        "src/OpenCiv2.Session/LocalArrivalMoveState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.ArrivalMove.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.CaptureMove.cs",
         "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
-        "src/OpenCiv2.Session/PlayerMovementCommands.HutState.cs"
+        "src/OpenCiv2.Session/PlayerMovementCommands.ArrivalState.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CaptureMoveNativeCases.cs",
         "tests/OpenCiv2.FoundationCases/HutMoveNativeCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopHutMoveFiles.cs",
         "tools/dotnet/run_hut_move_desktop.py"
       ],
       "sharedGroups": [
+        "M5.capture-move-native-admission",
+        "M5.capture-move-native-resume",
         "M5.hut-move-native-admission",
         "M5.hut-move-native-resume"
       ]

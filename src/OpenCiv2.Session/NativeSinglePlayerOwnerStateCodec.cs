@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2ONE01–15: inert, bounded native single-player engine owner. External resources,
+/// <summary>OC2ONE01–16: inert, bounded native single-player engine owner. External resources,
 /// presentation and tasks belong to the enclosing desktop save transaction.</summary>
 public static class NativeSinglePlayerOwnerStateCodec
 {
@@ -14,6 +14,7 @@ public static class NativeSinglePlayerOwnerStateCodec
     public const int MaximumArchiveBytes = GameplayArchive.MaximumBytes + GameplayArchive.MaximumResources * (4096 * 4 + 12) + 8;
     public const int MaximumBytes = NativeWorldCodec.MaximumBytes + 2 * ContentJson.MaximumBytes
         + MaximumArchiveBytes + MaximumMetadataBytes + 68;
+    private static ReadOnlySpan<byte> CaptureMoveMagic => "OC2ONE16"u8;
     private static ReadOnlySpan<byte> HutMoveMagic => "OC2ONE15"u8;
     private static ReadOnlySpan<byte> ThroneMagic => "OC2ONE14"u8;
     private static ReadOnlySpan<byte> NoticeMagic => "OC2ONE13"u8;
@@ -39,7 +40,7 @@ public static class NativeSinglePlayerOwnerStateCodec
         var output = new ByteWriter();
         if (NativeScenarioOwnerStateCodec.HasControlState(saved.Owner, saved.Input))
         { output.Append(ControlMagic); }
-        output.Append(saved.Owner.HutMove is not null ? HutMoveMagic : saved.RoundCommand?.Round.Entry?.Global is not null ? ThroneMagic : saved.RoundCommand?.Round.Notices is not null ? NoticeMagic : saved.Owner.Council is not null ? CouncilMagic : saved.Owner.Foreign is not null ? ForeignMagic : saved.Owner.Destruction is not null ? DestructionMagic : saved.Owner.UnitCreation is not null ? UnitEditorMagic : saved.Owner.RateEdit is not null ? RateMagic : NativeScenarioOwnerStateCodec.HasGovernmentState(saved.Owner) ? GovernmentMagic : saved.Owner.ResearchCompletion is not null ? CompletionMagic : saved.Owner.ResearchChoice is not null ? ResearchMagic : saved.Owner.Technology is not null ? TechnologyMagic : HasCreation(saved) ? CreationMagic : Magic);
+        output.Append(saved.Owner.ArrivalMove?.Move.Movement.Finish.Capture is not null ? CaptureMoveMagic : saved.Owner.ArrivalMove is not null ? HutMoveMagic : saved.RoundCommand?.Round.Entry?.Global is not null ? ThroneMagic : saved.RoundCommand?.Round.Notices is not null ? NoticeMagic : saved.Owner.Council is not null ? CouncilMagic : saved.Owner.Foreign is not null ? ForeignMagic : saved.Owner.Destruction is not null ? DestructionMagic : saved.Owner.UnitCreation is not null ? UnitEditorMagic : saved.Owner.RateEdit is not null ? RateMagic : NativeScenarioOwnerStateCodec.HasGovernmentState(saved.Owner) ? GovernmentMagic : saved.Owner.ResearchCompletion is not null ? CompletionMagic : saved.Owner.ResearchChoice is not null ? ResearchMagic : saved.Owner.Technology is not null ? TechnologyMagic : HasCreation(saved) ? CreationMagic : Magic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -57,7 +58,7 @@ public static class NativeSinglePlayerOwnerStateCodec
         var layout = control ? bytes[8..] : bytes;
         Require(layout.StartsWith(Magic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic)
             || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic)
-            || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic) || layout.StartsWith(NoticeMagic) || layout.StartsWith(ThroneMagic) || layout.StartsWith(HutMoveMagic), "unsupported owner layout");
+            || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic) || layout.StartsWith(NoticeMagic) || layout.StartsWith(ThroneMagic) || layout.StartsWith(HutMoveMagic) || layout.StartsWith(CaptureMoveMagic), "unsupported owner layout");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         try
         {
@@ -68,7 +69,7 @@ public static class NativeSinglePlayerOwnerStateCodec
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var archive = NativeScenarioOwnerStateCodec.DecodeGameplayArchive(Block(ref input, MaximumArchiveBytes));
             var saved = NativeScenarioOwnerStateCodec.DecodeSinglePlayerMetadata(
-                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive, layout.StartsWith(TechnologyMagic), layout.StartsWith(ResearchMagic), layout.StartsWith(CompletionMagic), layout.StartsWith(GovernmentMagic), layout.StartsWith(RateMagic), layout.StartsWith(UnitEditorMagic), layout.StartsWith(DestructionMagic), layout.StartsWith(ForeignMagic), layout.StartsWith(CouncilMagic), layout.StartsWith(NoticeMagic), layout.StartsWith(ThroneMagic), layout.StartsWith(HutMoveMagic));
+                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive, layout.StartsWith(TechnologyMagic), layout.StartsWith(ResearchMagic), layout.StartsWith(CompletionMagic), layout.StartsWith(GovernmentMagic), layout.StartsWith(RateMagic), layout.StartsWith(UnitEditorMagic), layout.StartsWith(DestructionMagic), layout.StartsWith(ForeignMagic), layout.StartsWith(CouncilMagic), layout.StartsWith(NoticeMagic), layout.StartsWith(ThroneMagic), layout.StartsWith(HutMoveMagic), layout.StartsWith(CaptureMoveMagic));
             Require(layout.StartsWith(GovernmentMagic) || layout.StartsWith(CreationMagic) == HasCreation(saved), "owner version does not match creation state");
             Require(control == NativeScenarioOwnerStateCodec.HasControlState(saved.Owner, saved.Input), "owner control version mismatch");
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
