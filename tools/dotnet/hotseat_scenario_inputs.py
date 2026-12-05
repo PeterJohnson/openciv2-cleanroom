@@ -1,12 +1,13 @@
 """Authored hybrid native hotseat package; no original-game observation claim."""
 import hashlib
+import csv
 import io
 import json
 import shutil
 import wave
 
 
-def create_package(root, scenario, rules, message, script=None, script_reads=None, turn_event=None):
+def create_package(root, scenario, rules, message, script=None, script_reads=None, turn_event=None, script_operations=None, *, classic_rules):
     root.mkdir()
     def source(name, value):
         data = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False).encode()
@@ -18,9 +19,19 @@ def create_package(root, scenario, rules, message, script=None, script_reads=Non
         'provenance': {'authors': ['OpenCiv2 test authors'], 'license': 'MIT',
             'notes': ['Hybrid authored scenario; other gameplay services use installed Classic text.']},
         'files': {}, 'gameplay': {'path': 'rules/gameplay.json', 'sha256': hashlib.sha256(rules.read_bytes()).hexdigest()}}
-    for key, form in {'rules': 'openciv2-rules/1', 'cityNames': 'openciv2-city-names/1',
-                      'cityPreferences': 'openciv2-city-preferences/1'}.items():
-        pack['files'][key] = source(key + '.json', {'format': form})
+    pack['files']['rules'] = source('rules.json', {'format': 'openciv2-rules/1'})
+    # F03 section 7: this fixture accepts the selected stock text's 21 leader
+    # rows, using only the sixth field (plural name), not executable behavior.
+    lines = classic_rules.read_text(encoding='cp1252').splitlines()
+    start = lines.index('@LEADERS') + 1
+    leaders = list(csv.reader(lines[start:start + 21], skipinitialspace=True))
+    assert len(leaders) == 21 and all(len(row) >= 7 for row in leaders)
+    plurals = list(dict.fromkeys([row[5].strip() for row in leaders] + ['Scenario People ' + str(i) for i in range(8)]))
+    pack['files']['cityNames'] = source('cityNames.json', {'format': 'openciv2-city-names/1',
+        'civilizations': [{'pluralName': plural, 'cityNames': ['Native Home', 'Native Reach']} for plural in plurals],
+        'fallbackNames': ['Native Fallback']})
+    pack['files']['cityPreferences'] = source('cityPreferences.json', {'format': 'openciv2-city-preferences/1',
+        'humanCityDefensePriority': 'unchanged', 'buildPreferences': []})
     events = [
         {'id': 'event.load', 'trigger': {'type': 'scenarioLoaded'}, 'once': True,
          'actions': {'showText': {'lines': [message]}, 'playSound': {'sound': 'sound.native'}}}]
@@ -42,7 +53,7 @@ def create_package(root, scenario, rules, message, script=None, script_reads=Non
     pack['scenarios'] = [{'id': 'scenario.hotseat', 'world': source('world.scn', scenario.read_bytes())}]
     if script is not None:
         pack['scenarios'][0]['scripts'] = source('tasks.json', {'format': 'openciv2-scenario-scripts/1', 'tasks': [{'id': 'task.main', 'source': source('main.lua', script.encode()),
-            'api': 1, 'read': script_reads or ['civilizations'], 'operations': ['scenario.change-money', 'scenario.dialog'],
+            'api': 1, 'read': script_reads or ['civilizations'], 'operations': script_operations or ['scenario.change-money', 'scenario.dialog'],
             'recipients': [1, 2], 'execution': 'steps', 'stateVersion': 7}]})
     buffer = io.BytesIO()
     with wave.open(buffer, 'wb') as output:

@@ -4366,6 +4366,15 @@ The graphical fixture authors its package over the driver's own generated HOT;
 original installation files supply text data, not executable behavior. No hotseat
 replay or wider pending-mechanic save qualification is implied.
 
+Add `--scenario-rules keep` or `--scenario-rules revoke` to the data-rule route
+to combine fortress/Bank requirements and a Radio-dependent naval modifier with
+the declared Lua task. It compares the paused private choice and completed
+world/process plus both RNG streams across actual Save controls, a cold process
+restart without the source files, and an additional accepted-response load.
+Unit selection, city selection and two normal handoffs check the player-visible
+rule outcomes and privacy. The two branch receipts retain native save images and
+screenshots. This uses the desktop scheduler and file path; it is not hotseat replay.
+
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player
 steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s
 foreign private choice; cold restoration removes both script sources and uses

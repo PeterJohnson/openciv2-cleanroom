@@ -10728,3 +10728,51 @@ reports pass the six report-rejection tests; browser execution reports no page
 errors. Reports use `build/test-results/m5-hotseat-rule-desktop-*-lua.json` and
 bind **1,757 native / 1,759 browser compiled inputs**. This is required shared
 maintenance validation; browser product delivery remains deferred.
+
+## Combined hotseat rules through desktop cold loads
+
+The authored native hotseat scenario now joins its Lua step task, private choice,
+declared variables and terrain/building/naval rules through the actual desktop
+scheduler and file controls. Both `--scenario-rules keep` and
+`--scenario-rules revoke` pass **32 graphical checks**. The fixture creates one
+Caravel, enables fortress/Bank requirements, grants Radio and Banking to their
+respective seats and awards the interrupted actor five gold before the private
+choice. The accepted branch retains or revokes those rule permissions and awards
+thirteen more gold once.
+
+The driver saves the paused choice, removes the authored package, behavior and
+copied Classic text sources, finishes an uninterrupted reference branch, then
+terminates the application. A fresh process loads the saved choice through
+explicit script approval and private authentication, including a wrong-password
+attempt. The retained interaction specification (prompt and both choices) is
+identical. Saving that restored pending state preserves the complete world/process
+and both random-stream checkpoints byte-for-byte. The production loader validates
+the full envelopes; comparison excludes only host timer/command-clock metadata.
+
+After accepting the choice, the driver saves and reloads the accepted response
+before resuming the task. Completion matches the uninterrupted world/process and
+both RNG checkpoints exactly. A terminal reload retains completion and the total
+eighteen-gold award. Two normal seat handoffs preserve privacy: the city owner sees
+Bank eligibility only in the keep branch; the actor sees fortress eligibility and
+Caravel movement allowance **15** when kept, **9** when revoked. Opening and closing
+the actual city Production tab also exercises the city-preparation fix above.
+The other seat cannot observe the actor's created Caravel.
+
+Receipts are `build/test-results/m5-hotseat-rule-desktop-keep.json` and
+`build/test-results/m5-hotseat-rule-desktop-revoke.json`. Each binds **1,377 compiled
+inputs**, **9 reporting sources**, **218 invoked artifacts** and **4 original text
+inputs**, all checked against current hashes. Adjacent `.pending.oc2save`,
+`.restored-pending.oc2save`, `.uninterrupted.oc2save` and
+`.resumed-completed.oc2save` retain the compared files. The private-choice and city
+screenshots were inspected; the revoke screenshot displays Bank's rule rejection.
+The shared **82-group native/browser** maintenance reports described above bind
+this driver and pass with equal outcomes and no browser page errors. All 49
+protected unrelated files remain unchanged.
+
+The fixture's city-name/preference catalogs now satisfy the native package
+contract, using the selected original RULES.TXT leader plural names as text input.
+This remains an authored hybrid scenario regression, not an independent
+original-game observation or full original-file-free fresh-start qualification.
+No new gameplay checkpoint or save version was needed. Hotseat producer-free
+replay, remaining editor/event integrations and the full M5 acceptance gate remain
+open. Browser product and cross-platform delivery remain deferred.

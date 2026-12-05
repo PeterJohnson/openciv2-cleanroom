@@ -1146,8 +1146,13 @@ reply controls preserve earlier effects and conceal the interrupted actor's data
 The shared Lua step fixture additionally runs these rule/technology/treasury
 effects and both private branches through the actual adapter, including failure
 after committed effects, waiting/accepted task restoration and source/version
-rejection. The combined desktop task host, hotseat replay and full scenario rule
-exit-gate qualification remain open.
+rejection. Both branches now also pass through the actual desktop task host and
+Save controls: cold restoration of the private choice without source files,
+accepted-response reload, exact world/process and both RNG comparisons against
+uninterrupted completion, city/unit rule outcomes and two normal handoffs.
+See [the combined desktop evidence](m5-desktop.md#combined-hotseat-rules-through-desktop-cold-loads).
+Hotseat producer-free replay and full scenario rule exit-gate qualification remain
+open; restoring a task is not replaying its recorded operations.
 
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual

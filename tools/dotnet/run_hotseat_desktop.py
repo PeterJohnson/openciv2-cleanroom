@@ -19,6 +19,7 @@ from run_application import validate
 from rule_inputs import create_pilot
 from hotseat_scenario_inputs import create_package
 from hotseat_scenario_task_inputs import task_source, player_source, turn_event_task_source
+from hotseat_rule_inputs import configure_rules, rule_task_source, checkpoint_parts
 import write_identity as identity
 
 
@@ -31,6 +32,7 @@ def main():
     parser.add_argument('--custom-scenario', choices=['data', 'hooks'], help='Select authored custom rules for Classic scenario entry and native continuation')
     parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
     parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
+    parser.add_argument('--scenario-rules', choices=['keep', 'revoke'], help='Join terrain/building/naval rules to the private Lua branch and cold load')
     parser.add_argument('--joint-tasks', action='store_true', help='Also suspend, save and independently resume a per-seat player step task')
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
@@ -41,6 +43,8 @@ def main():
         parser.error('--scenario-scripts requires --native-scenario')
     if args.joint_tasks and not args.scenario_scripts:
         parser.error('--joint-tasks requires --scenario-scripts')
+    if args.scenario_rules and (not args.scenario_scripts or args.custom_scenario != 'data' or args.joint_tasks or args.turn_event):
+        parser.error('--scenario-rules requires --scenario-scripts --custom-scenario data without joint tasks or turn events')
     if args.turn_event and (not args.native_scenario or args.joint_tasks):
         parser.error('--turn-event requires --native-scenario without --joint-tasks')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +54,7 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p): identity.sha(p) for p in [Path(__file__).resolve(),
-        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'hotseat_scenario_task_inputs.py', 'run_application_native.py',
+        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'hotseat_scenario_task_inputs.py', 'hotseat_rule_inputs.py', 'run_application_native.py',
           'run_application.py', 'write_identity.py', 'run_xwayland_virtual.py')]]}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
@@ -61,6 +65,7 @@ def main():
             for path in content: shutil.copy2(path, data / Path(path).name)
         copy_content()
         rules = create_pilot(root / 'rules', terrain=True, hooks=args.custom_scenario == 'hooks') if args.custom_scenario else None
+        if args.scenario_rules: configure_rules(rules)
         rule_sources = {str(p.relative_to(rules.parent)): p.read_text() for p in rules.parent.rglob('*') if p.is_file()} if rules else None
         player_script = root / 'seat.lua'
         if args.joint_tasks: player_script.write_text(player_source())
@@ -324,8 +329,11 @@ def main():
                 'actions': {'showText': {'lines': [turn_message]}, 'playSound': {'sound': 'sound.native'},
                     'changeTreasury': {'receiver': {'civilizationSlot': 2}, 'amount': 31}}} if args.turn_event else None
             package = create_package(root / 'native', entry, rules, entry_message,
-                (turn_event_task_source(second['play']['Gold'] + 36) if args.turn_event else task_source(args.joint_tasks)) if args.scenario_scripts else None,
-                ['civilizations', 'units'] if args.joint_tasks else None, turn_event) if args.native_scenario else None
+                (rule_task_source() if args.scenario_rules else turn_event_task_source(second['play']['Gold'] + 36) if args.turn_event else task_source(args.joint_tasks)) if args.scenario_scripts else None,
+                ['civilizations', 'units', 'cities', 'map', 'variables'] if args.scenario_rules else ['civilizations', 'units'] if args.joint_tasks else None,
+                turn_event, ['scenario.change-money', 'scenario.dialog', 'scenario.create-unit', 'scenario.give-technology',
+                             'scenario.set-boolean', 'scenario.set-integer'] if args.scenario_rules else None,
+                classic_rules=next(p for p in data.iterdir() if p.name.lower() == 'rules.txt')) if args.native_scenario else None
             native_sources = {str(p.relative_to(package.parent)): identity.sha(p) for p in package.parent.rglob('*') if p.is_file()} if package else None
             authored_entry = {'scenario': identity.sha(entry), 'events': entry_events.read_text(),
                               'briefing': briefing.read_text(), 'command': entry_command}
@@ -348,7 +356,9 @@ def main():
             def start_scenario(path):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
                 enter('directory', str(data)); enter('seed', '99')
-                if rules: enter('gameplay-path', str(rules))
+                # Declared variables belong to the native scenario package;
+                # the ordinary custom-game field has no scenario owner.
+                if rules and not args.scenario_rules: enter('gameplay-path', str(rules))
                 native = package is not None and path == entry
                 enter('load-path', str(package if native else path)); click('hotseat'); click('native-scenario' if native else 'scenario')
                 if native:
@@ -617,6 +627,41 @@ def main():
             if args.scenario_scripts:
                 scenario_key = 'scenarioAutomation' if args.joint_tasks else 'automation'
                 pause_scenario = 'scenario-script.pause' if args.joint_tasks else 'script.pause'
+                branch_reply = '1' if args.scenario_rules == 'revoke' else '0'
+
+                def save_rules(leaf, label):
+                    path = storage / leaf
+                    def signature():
+                        return (path.stat().st_mtime_ns, path.stat().st_size) if path.exists() else None
+                    before = signature(); click('save')
+                    wait(lambda s: s.get('message', '').startswith('Saved to ') and signature() != before)
+                    image = path.read_bytes()
+                    Path(str(args.output) + '.' + label + '.oc2save').write_bytes(image)
+                    return image
+
+                def actor_rules(enabled, allowance=None):
+                    state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['play']['Ruler'] == 'Scenario Two')
+                    worker = next(i for i, u in enumerate(state['play']['Units']) if u['Unit']['Type']['Value'] == 0)
+                    target = {k: state['play']['Units'][worker]['Unit'][k] for k in ('Slot', 'Token')}
+                    if state['selectedUnit'] != target:
+                        # The unit selector precedes Center on selected unit in
+                        # the normal tab order. Each selection refreshes the
+                        # list, so await its command before moving again.
+                        assert worker == len(state['play']['Units']) - 1
+                        selected = next((i for i, u in enumerate(state['play']['Units'])
+                                         if {k: u['Unit'][k] for k in ('Slot', 'Token')} == state['selectedUnit']), -1)
+                        click('locate'); driver.chord('Shift_L', 'Tab')
+                        for index in range(selected + 1, worker + 1):
+                            expected = {k: state['play']['Units'][index]['Unit'][k] for k in ('Slot', 'Token')}
+                            driver.key('Down'); wait(lambda s: s.get('selectedUnit') == expected)
+                    state = wait(lambda s: s.get('selectedUnit') == target and (s.get('terrainWork') or {}).get('Ready'))
+                    ships = [u for u in state['play']['Units'] if u['Unit']['Type']['Value'] == 33]
+                    assert len(ships) == 1
+                    work = next(o for o in state['terrainWork']['Options'] if o['Id'] == 4)
+                    assert (work['Rejection'] is None) == enabled
+                    assert 'Hidden One' not in json.dumps(state) and state['productionChoices'] is None
+                    if allowance is not None: assert ships[0]['MovementAllowance'] == allowance
+                    return state, ships[0]['MovementAllowance']
                 if args.joint_tasks:
                     playable('Scenario Two')
                     wait(lambda s: (s.get('automation') or {}).get('Status') == 'Ready'
@@ -653,6 +698,23 @@ def main():
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy']); click('return')
                 wait(lambda s: s.get('prompt') == 'Private saved scenario branch')
                 checks.append({'name': 'scenario-task-failed-cancelled-load-isolation'})
+                if args.scenario_rules:
+                    pending_rules = checkpoint_parts(task_save.read_bytes())
+                    Path(str(args.output) + '.pending.oc2save').write_bytes(task_save.read_bytes())
+                    original_pid = process.pid
+                    click(branch_reply, 'choices'); original_return = playable('Scenario Two')
+                    assert original_return[scenario_key]['Status'] == 'Paused'
+                    prefix_gold = original_return['play']['Gold']
+                    assert prefix_gold == second['play']['Gold'] + 5
+                    _, enabled_allowance = actor_rules(True)
+                    click(pause_scenario)
+                    reference = wait(lambda s: (s.get(scenario_key) or {}).get('Status') == 'Completed' and (s.get('play') or {}).get('CanAct'))
+                    assert reference['play']['Gold'] == prefix_gold + 13
+                    final_allowance = enabled_allowance - (6 if args.scenario_rules == 'revoke' else 0)
+                    actor_rules(args.scenario_rules == 'keep', final_allowance)
+                    reference_parts = checkpoint_parts(save_rules('Scenario.oc2save', 'uninterrupted'))
+                    checks.append({'name': 'combined-rules-uninterrupted-branch', 'branch': args.scenario_rules,
+                                   'state': reference, 'enabledAllowance': enabled_allowance, 'finalAllowance': final_allowance})
                 driver.close_window(window); assert process.wait(timeout=10) == 0
                 observation.unlink()
                 resume_command = [*args.adapter, '--human', '--observe', str(observation), '--storage-directory', str(storage),
@@ -675,11 +737,19 @@ def main():
                 secret_reply(secrets['Scenario One'])
                 restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get(scenario_key) or {}).get('Status') == 'Paused')
                 assert restored['controls']['save']['enabled']
+                if args.scenario_rules:
+                    assert process.pid != original_pid
+                    assert checkpoint_parts(save_rules('Loaded.oc2save', 'restored-pending')) == pending_rules
+                    assert restored['prompt'] == state['prompt']
+                    checks.append({'name': 'combined-rules-cold-pending-world-rng', 'oldPid': original_pid, 'newPid': process.pid})
                 if args.joint_tasks: assert restored['automation']['Status'] == 'Ready' and not restored['automation']['CanStart']
                 checks.append({'name': 'scenario-task-source-independent-private-resume', 'state': restored})
-                click('0', 'choices'); returned = playable('Scenario Two')
+                click(branch_reply, 'choices'); returned = playable('Scenario Two')
                 gold = returned['play']['Gold']
                 assert returned[scenario_key]['Status'] == 'Paused'
+                if args.scenario_rules:
+                    assert gold == prefix_gold
+                    actor_rules(True, enabled_allowance)
                 if args.joint_tasks:
                     wait(lambda s: (s.get('automation') or {}).get('Status') == 'Running')
                     click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Status') == 'Paused')
@@ -690,12 +760,17 @@ def main():
                 click(pause_scenario)
                 completed = wait(lambda s: (s.get(scenario_key) or {}).get('Status') == 'Completed' and (s.get('play') or {}).get('CanAct'))
                 assert completed['play']['Gold'] == gold + 13
+                if args.scenario_rules: actor_rules(args.scenario_rules == 'keep', final_allowance)
                 if args.joint_tasks:
                     assert completed['automation']['Status'] == 'Paused'
                     assert (completed['play']['Rates']['Tax'], completed['play']['Rates']['Science']) == (4, 6)
                 checks.append({'name': 'scenario-task-accepted-once', 'state': completed})
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
                 finished = root / 'completed.oc2save'; finished.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                if args.scenario_rules:
+                    finished.write_bytes(save_rules('Loaded.oc2save', 'resumed-completed'))
+                    assert checkpoint_parts(finished.read_bytes()) == reference_parts
+                    checks.append({'name': 'combined-rules-uninterrupted-resumed-world-rng'})
                 load(finished); choose('resume-hotseat-scenario-scripts', 0)
                 final = playable('Scenario Two'); assert final[scenario_key]['Status'] == 'Completed' and final['play']['Gold'] == gold + 13
                 if args.joint_tasks:
@@ -713,6 +788,19 @@ def main():
                     checks.append({'name': 'joint-player-effect-and-terminal-reload', 'state': joint})
                 click('end'); next_seat = playable('Scenario One')
                 assert next_seat[scenario_key]['Status'] == 'Completed'
+                if args.scenario_rules:
+                    assert not any(u['Unit']['Type']['Value'] == 33 for u in next_seat['play']['Units'])
+                    click('cities'); driver.key('Down'); driver.key('Return')
+                    playable('Scenario One')
+                    city_state = wait(lambda s: s.get('cityOpen') and (s.get('productionChoices') or {}).get('Ready'))
+                    assert any(o['Id'] == -10 for o in city_state['productionChoices']['Options']) == (args.scenario_rules == 'keep')
+                    click('production-tab', 'cityControls')
+                    if args.scenario_rules == 'revoke': click('unavailable', 'cityControls')
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.rule-city.png'], check=True, timeout=10)
+                    checks.append({'name': 'combined-rules-owned-city-bank-permission', 'state': city_state})
+                    click('close', 'cityControls'); wait(lambda s: not s.get('cityOpen'))
+                    click('end'); playable('Scenario Two'); actor_rules(args.scenario_rules == 'keep', final_allowance)
+                    checks.append({'name': 'combined-rules-two-handoffs', 'state': read()})
                 if args.joint_tasks:
                     assert next_seat['automation']['Status'] == 'Ready' and next_seat['automation']['CanStart']
                     click('end'); returned = playable('Scenario Two')
@@ -727,7 +815,9 @@ def main():
                 args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True,
                     'checks': checks, 'compiledSources': compiled, 'reportingSources': reporting, 'invokedArtifacts': artifacts,
                     'content': content, 'nativeSources': native_sources, 'command': command, 'resumeCommand': resume_command,
-                    'jointTasks': args.joint_tasks, 'playerSource': player_source() if args.joint_tasks else None,
+                    'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules,
+                    'ruleTaskSource': rule_task_source() if args.scenario_rules else None,
+                    'playerSource': player_source() if args.joint_tasks else None,
                     'playerCommand': player_command}, indent=2))
                 return
             started = playable('Scenario Two', forbidden_prompt=entry_message)
