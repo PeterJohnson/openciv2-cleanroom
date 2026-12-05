@@ -6,14 +6,24 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ResolutionCheckpointCases` compares native-cloned entry/completion, casualty
+boundaries, late city-cache selection, nested incidents and actual recreation
+grants during city removal and the subsequent elimination check. Retained-service
+event tests restore Library and prepared-text choices and compare uninterrupted
+final images. Restore preserves the captured city despite later cache changes,
+without repeating presentation, promotion, population loss or cleanup. Malformed
+children, unequal workspace, fault/disposal and callback capture are covered.
+Remaining combat parents, native codecs and desktop pending-save admission remain
+open.
+
 `CasualtyCheckpointCases` compares native-cloned entry, between-loss and terminal
 states, retained/replaced raw stack links, actual last-settler incidents and
 recreation grants. Retained-service UnitKilled tests restore Library and prepared
 text choices, then delete replaced current/next slots and compare uninterrupted
 final images; the final tail also runs in a decoded world. Malformed child
 identities, unequal workspace, deferred invalid links, fault/disposal and callback
-capture are covered. Resolution/execution, native continuation codecs and desktop
-pending-save admission remain open.
+capture are covered. Remaining combat parents, native continuation codecs and
+desktop pending-save admission remain open.
 
 `CombatCheckpointCases` restores entry and finite damage rounds over independently
 decoded worlds with owned combat-workspace snapshots. It checks retained charges,

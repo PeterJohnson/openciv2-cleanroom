@@ -11,13 +11,14 @@ public static partial class FoundationSuite
 {
     private sealed class CombatFixture
     {
-        public RevelationFixture Data { get; } = CargoFixture(0, 0, 0);
+        public RevelationFixture Data { get; }
         public GameState World => Data.World;
         public CombatWorkspace State { get; } = new();
         public CombatStrength Strength { get; }
         public CombatPreparation Preparation { get; }
         public CombatFixture()
         {
+            Data = CargoFixture(0, 0, 0);
             for (int i = 0; i < 3; ++i) Data.Unit(i).Owner = new(2);
             World.Map.TileAt(CargoPoint).Owner = 2;
             Data.Rules.Terrain[(int)Terrain.Grassland] = new() { DefenseFactor = 2 };
@@ -25,6 +26,12 @@ public static partial class FoundationSuite
             Data.Rules.Units[0] = Data.Rules.Units[0] with { Attack = 2, Defense = 3, Firepower = 1 };
             Data.Rules.Units[10] = Data.Rules.Units[0] with { Attack = 10, Defense = 2 };
             Data.AddUnit(3, 1, 10, new(8, 10)); World.Globals.Difficulty = Difficulty.Prince;
+            Strength = new(World, Data.Rules, Data.Stacks, State);
+            Preparation = new(World, Data.Rules, Data.Stacks, State);
+        }
+        public CombatFixture(RevelationFixture data, CombatWorkspace state)
+        {
+            Data = data; State = state;
             Strength = new(World, Data.Rules, Data.Stacks, State);
             Preparation = new(World, Data.Rules, Data.Stacks, State);
         }

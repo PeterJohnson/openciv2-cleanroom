@@ -21,7 +21,7 @@ public sealed record ResolvedCombat(int Winner, int Loser, bool Ransom, CitySlot
 
 /// <summary>U06 post-round result presentation, promotion, actual loser removal and defender-city
 /// consequences. The combat parent owns pre-round diplomacy and final effects/surviving-attacker handling.</summary>
-public sealed class CombatResolution(GameState world, RuleTables rules, CombatWorkspace state,
+public sealed partial class CombatResolution(GameState world, RuleTables rules, CombatWorkspace state,
     CombatResolutionServices services, ICombatResolutionEffects effects)
 {
     private GameState World => world;
@@ -30,49 +30,6 @@ public sealed class CombatResolution(GameState world, RuleTables rules, CombatWo
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     public Operation Begin(PreparedCombat combat, bool attackerWon, string call) => new(this, combat, attackerWon, call);
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly CombatResolution parent;
-        private readonly IEnumerator<LifecycleDecision?> steps;
-        private ResearchReply? reply;
-        private readonly List<Exception> failures = [];
-        private bool disposed, faulted;
-        public LifecycleDecision? Pending { get; private set; }
-        public ResolvedCombat? Result { get; internal set; }
-        public bool Completed => Result is not null;
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        internal Operation(CombatResolution parent, PreparedCombat combat, bool won, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Execute(this, combat, won, call).GetEnumerator();
-        }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        public LifecycleDecision? Resume(int? response = null) => ResumeDecision(response is { } value ? new(value) : null);
-        public LifecycleDecision? ResumeDecision(ResearchReply? response = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed combat resolution cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && response is null)
-                { return Pending; }
-                reply = Pending is null ? null : response;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
     private void Present(PreparedCombat combat, bool won)
     {
         if (!won)
@@ -107,24 +64,15 @@ public sealed class CombatResolution(GameState world, RuleTables rules, CombatWo
             }
         }
     }
-    private IEnumerable<LifecycleDecision?> FinishChild(Operation operation, CivilizationElimination.Operation child)
-    {
-        while (child.Result is null)
-        {
-            if (child.ResumeDecision(operation.TakeReply()) is { } pending)
-            { yield return pending; }
-            else if (child.Result is null)
-            { yield return null; }
-        }
-        operation.Report(child.PresentationFailures);
-    }
-    private IEnumerable<LifecycleDecision?> Execute(Operation operation, PreparedCombat combat, bool won, string call)
+    private CombatWorkspace Workspace => state;
+    private CombatCasualties Casualties => services.Casualties;
+    private CombatCasualties.Operation Start(PreparedCombat combat, bool won, string call, out bool ransom)
     {
         Present(combat, won);
         state.AnimationDefender = null;
         state.KillCount = 0;
         services.Promotion.Apply(combat, won, call + "/promotion");
-        bool ransom = won && combat.DefenderOwner == 0 && unchecked((sbyte)rules.Units[Unit(combat.Defender).Type.Value].Role) > 4;
+        ransom = won && combat.DefenderOwner == 0 && unchecked((sbyte)rules.Units[Unit(combat.Defender).Type.Value].Role) > 4;
         CombatCasualties.Operation casualties;
         if (!won)
         {
@@ -139,53 +87,48 @@ public sealed class CombatResolution(GameState world, RuleTables rules, CombatWo
             casualties = wholeStack ? services.Casualties.BeginStack(combat.Defender, combat.Attacker, combat.Target, call + "/loss")
                 : services.Casualties.Begin(combat.Defender, combat.Attacker, combat.Target, call + "/loss");
         }
-        using (casualties)
-        {
-            while (!casualties.Completed)
-            {
-                if (casualties.ResumeDecision(operation.TakeReply()) is { } pending)
-                { yield return pending; }
-                else if (!casualties.Completed)
-                { yield return null; }
-            }
-            operation.Report(casualties.PresentationFailures);
-        }
-        CitySlot? city = won ? state.City : null;
-        if (city is { } targetCity)
-        {
-            City(targetCity).Flags.DefenderLost = true;
-            if (!world.Map.TileAt(combat.Origin).Ocean && !BuildingQueries.HasBuilding(world, targetCity, BuildingIds.CityWalls)
-                && !BuildingQueries.HasWonder(world, rules, combat.DefenderOwner, WonderIds.GreatWall)
-                && !(world.Globals.Difficulty == Difficulty.Chieftain && Human(combat.DefenderOwner)))
-            {
-                City(targetCity).Size = unchecked((sbyte)(City(targetCity).Size - 1));
-                if (City(targetCity).Size == 0)
-                {
-                    using (var removal = services.Lifecycle.BeginRemoveCity(services.Removal, targetCity.Value, call + "/city", services.Incidents))
-                    { foreach (var pending in FinishChild(operation, removal)) { yield return pending; } }
-                    for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
-                    { MapKnowledge.Remember(world, viewer, combat.Target); }
-                    effects.RedrawNeighbors(combat.Target);
-                    using var check = services.Lifecycle.Begin(combat.DefenderOwner, combat.AttackerOwner, call + "/check", services.Incidents);
-                    foreach (var pending in FinishChild(operation, check))
-                    { yield return pending; }
-                    if (check.Result != 0)
-                    {
-                        state.AggregateTreatyNotice = false;
-                        for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
-                        { state.TreatyNotices[viewer] = false; }
-                    }
-                }
-                else
-                {
-                    MapKnowledge.RevealCity(world, combat.AttackerOwner, targetCity);
-                    if (world.Map.UnitOwner(combat.Target) is null && !Human(combat.DefenderOwner))
-                    { services.Production.ResetCivilization(combat.DefenderOwner, world.Map.TileAt(combat.Target).Region); }
-                }
-            }
-            if (world.Map.UnitOwner(combat.Target) is null && Human(combat.DefenderOwner))
-            { services.Transports.Retask(targetCity); }
-        }
-        operation.Result = new(won ? combat.AttackerOwner : combat.DefenderOwner, won ? combat.DefenderOwner : combat.AttackerOwner, ransom, city);
+        return casualties;
     }
+    // True leaves the already-decremented population ready for actual C01 deletion.
+    private bool ApplyPopulation(PreparedCombat combat, CitySlot targetCity)
+    {
+        City(targetCity).Flags.DefenderLost = true;
+        if (!world.Map.TileAt(combat.Origin).Ocean && !BuildingQueries.HasBuilding(world, targetCity, BuildingIds.CityWalls)
+            && !BuildingQueries.HasWonder(world, rules, combat.DefenderOwner, WonderIds.GreatWall)
+            && !(world.Globals.Difficulty == Difficulty.Chieftain && Human(combat.DefenderOwner)))
+        {
+            City(targetCity).Size = unchecked((sbyte)(City(targetCity).Size - 1));
+            if (City(targetCity).Size == 0)
+            { return true; }
+            MapKnowledge.RevealCity(world, combat.AttackerOwner, targetCity);
+            if (world.Map.UnitOwner(combat.Target) is null && !Human(combat.DefenderOwner))
+            { services.Production.ResetCivilization(combat.DefenderOwner, world.Map.TileAt(combat.Target).Region); }
+        }
+        return false;
+    }
+    private CivilizationElimination.Operation BeginRemoval(CitySlot city, string call) =>
+        services.Lifecycle.BeginRemoveCity(services.Removal, city.Value, call, services.Incidents);
+    private CivilizationElimination.Operation AfterRemoval(PreparedCombat combat, string call)
+    {
+        for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
+        { MapKnowledge.Remember(world, viewer, combat.Target); }
+        effects.RedrawNeighbors(combat.Target);
+        return services.Lifecycle.Begin(combat.DefenderOwner, combat.AttackerOwner, call, services.Incidents);
+    }
+    private void AfterElimination(int result)
+    {
+        if (result == 0)
+        { return; }
+        state.AggregateTreatyNotice = false;
+        for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
+        { state.TreatyNotices[viewer] = false; }
+    }
+    private void Retask(PreparedCombat combat, CitySlot city)
+    {
+        if (world.Map.UnitOwner(combat.Target) is null && Human(combat.DefenderOwner))
+        { services.Transports.Retask(city); }
+    }
+    private CivilizationElimination.Operation RestoreLifecycle(CivilizationEliminationState saved,
+        Func<CivilizationCreationState, CivilizationCreation>? restoreCreation) =>
+        services.Lifecycle.Restore(saved, services.Incidents, removal: services.Removal, restoreCreation: restoreCreation);
 }

@@ -2424,8 +2424,7 @@ accepted history prefix and actual UnitKilled or basic-deletion child, bound to
 an equal combat workspace. Restore forwards recreation state without replaying
 history, counters or event actions. Current-slot deletion remains unconditional
 after event replacement, and the between-loss yield keeps the raw next slot.
-Enclosing resolution/execution, native codecs and desktop save admission remain
-open.
+Enclosing combat parents, native codecs and desktop save admission remain open.
 
 `Units/CombatResolution` owns U06's post-round composition: result presentation,
 promotion, cargo-aware loser grouping, actual casualties and defender-city
@@ -2435,6 +2434,12 @@ including the retained city slot after deletion. Nested lifecycle decisions
 propagate through its continuation. This stage returns captured winner/loser,
 ransom eligibility and city information; final effects, surviving-attacker
 handling and the full movement/AI/desktop combat parent remain pending.
+`CombatResolution.State` retains the actual casualty/removal/elimination child,
+ransom eligibility and the city selected after casualties finish. Restore binds
+an equal shared workspace and forwards recreation state without repeating result
+presentation, promotion, population decrement or cleanup. The retained city stays
+separate from later shared-cache changes. Aftermath/survivor and execution parents,
+native codecs and desktop pending-save admission remain separate work.
 
 `Units/CombatEntry` owns U06's charge/confirmation/treaty/government/difficulty
 prefix. It returns a cancelled early result or adjusted prepared operands plus

@@ -9827,3 +9827,31 @@ build has zero warnings/errors; formatting and formatting verification pass.
 Coverage maps all 3,093 shared groups across 422 families, and the 44-project
 dependency graph passes. All 49 protected unrelated files retain their starting
 hashes. No graphical or browser code changed.
+
+## Combat resolution checkpoints
+
+U06 resolution now retains entry, casualty, city-removal, elimination and terminal
+phases. Its snapshot owns captured combat operands, ransom eligibility, the city
+selected after casualties, shared workspace, completed diagnostics and actual
+child states. Restore performs no presentation, promotion, loss or population
+change and forwards actual recreation restoration. Later cache changes do not
+replace the captured city. Post-removal memory and treaty-notice cleanup still
+run at their specified completion boundaries.
+
+Authored tests compare independently decoded worlds for wins/losses, cargo,
+ransom, late city-cache selection, nested incidents and actual recreation grants
+inside city removal and the subsequent elimination check. Retained-service event
+tests restore actual Library and prepared-text choices and compare uninterrupted
+final world images. Invalid child identities, changed shared workspace, faults,
+disposal and callback capture/reentry are covered. The recreation fixture uses
+valid map coordinates and preserves F05's minimum starting-site distance. These
+are core continuation checks; aftermath/survivor and execution/movement parents,
+native codecs and desktop pending-save admission remain open. Browser and
+independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-resolution-state-`.
+
+Validation: all 394 selected U06, S02, U02 and V01 groups pass. Root Release
+build has zero warnings/errors; formatting and formatting verification pass.
+Coverage maps all 3,098 shared groups across 422 families, and the 44-project
+dependency graph passes. All 49 protected unrelated files retain their starting
+hashes. No graphical or browser code changed.

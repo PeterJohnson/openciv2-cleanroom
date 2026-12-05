@@ -18,7 +18,7 @@ public static partial class FoundationSuite
         public GameState World => Data.World;
         public CombatWorkspace State => Combat.State;
         public EliminationFixture Life { get; }
-        public CombatResolution Resolution { get; }
+        public CombatResolution Resolution { get; private set; }
         public List<string> Calls { get; } = [];
         public Action<string>? Observe;
         public string? Fail;
@@ -30,15 +30,28 @@ public static partial class FoundationSuite
             Life = new(choices, Data); var incidents = new IncidentFixture(Life.Random, Data);
             World.Globals.Rules.NoRestart = true; World.Globals.CivsAlive = CivilizationSet.Only(1).With(2).With(3);
             Life.Recreate = owner => Creation(Data, owner, Life.Random);
+            Resolution = Bind(incidents.Incidents);
+        }
+        public ResolutionFixture(EliminationFixture life, CombatWorkspace state, ScenarioTriggers? events = null)
+        {
+            Life = life; Combat = new(life.Data, state);
+            Resolution = Bind(new IncidentFixture(Life.Random, Data, initialize: false).Incidents, events);
+        }
+        public void UseEvents(ScenarioTriggers events) =>
+            Resolution = Bind(new IncidentFixture(Life.Random, Data, initialize: false).Incidents, events);
+        private CombatResolution Bind(EspionageIncidents incidents, ScenarioTriggers? events = null)
+        {
             var removal = new CityRemoval(World, Data.Rules, Data.Stacks, Life.Loss, _ => Emit("city-removed"));
             var airlift = new AiProductionAirlift(World, Data.Rules, Data.Stacks, Life.Deletion, Life.Random, _ => Emit("airlift"));
             var policy = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Data.Rules, ClassicShip, ClassicCalendar), airlift);
             var production = new ProductionOrders(World, Data.Process.Rules, city => { ++ProductionChoices; return policy.Choose(city, "resolution/production"); }, _ => Emit("production-notice"));
             var promotion = new CombatPromotion(World, Data.Rules, Life.Random, _ => Emit("promotion"));
-            var casualties = new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, incidents.Incidents, _ => Emit("event"));
-            Resolution = new(World, Data.Rules, State, new(promotion, casualties, new(World, Data.Rules, Data.Stacks), removal,
-                Life.Elimination, incidents.Incidents, production, new(World, Data.Rules, Data.Stacks)), this);
+            var casualties = events is null
+                ? new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, incidents, _ => Emit("event"))
+                : new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, incidents, events);
+            return new(World, Data.Rules, State, new(promotion, casualties, new(World, Data.Rules, Data.Stacks), removal,
+                Life.Elimination, incidents, production, new(World, Data.Rules, Data.Stacks)), this);
         }
         public PreparedCombat Prepare() => Combat.Prepare(true) with { Attack = 8, Defense = 4 };
         public CombatResolution.Operation Begin(bool won = true)
