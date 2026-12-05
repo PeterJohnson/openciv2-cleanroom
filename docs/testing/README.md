@@ -4930,3 +4930,21 @@ the pinned Russian replacement through the automatic view and checks all 72
 frames of its greeting/idle ranges without answering the pending question.
 These are authored implementation regressions, with silent audio; independent
 original-game observations and physical audio remain separate qualification.
+
+### Authored desktop ending text
+
+`EndingPresentationTests` checks P10/V08 arrival and competing-ruler substitutions,
+annual/monthly labels, inherited P04 slots, retained prompts, empty or missing
+backing, all twelve conquest history slots, and the real report tail after a
+malformed narrative. `ClassicGameplayResourcesTests` checks selected-language
+scenario/home captions after resource encoding and source removal, empty/missing
+sections, line-versus-caption substitution, final uppercase, literal SLAM and
+unterminated/oversized input rejection.
+
+`--ending-ui-checks` is a focused subset of `--advisor-ui-checks` with the same
+ASSETS FONTS OUTPUT arguments. It restores an authored pending-outcome world
+from a settled native save after deleting source files, displays actual ending
+captions, verifies repaint stability and existing pending-save rejection, then
+follows history and Keep playing to a settled desktop save. Two fresh owners
+exercise the same captured input. This is authored regression evidence, not a
+cold-process pending-outcome restore or independent original-game observation.

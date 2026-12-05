@@ -11534,3 +11534,55 @@ Final evidence is in `build/test-results/m5-herald-final-native-fixed.log`,
 `m5-herald-final-media-ui/`. Build, formatting and focused restore logs share
 that `m5-herald-` prefix. These results complete this integration only; M5 remains
 active with the acceptance inventory above.
+
+## Captured classic ending narratives
+
+P10's authored ARCHAEOLOGISTS0–3, CENTAURI0–3, CENTAURI_BEATEN0–4 and SLAM
+captions now join the actual V08 outcome/report flow. The existing captured
+GAME-language file supplies scenario/home resolution after source removal.
+Ordinary captions join mode-1 lines with spaces before P04 expansion; CENTAURI3
+expands lines separately, final defeat text is uppercased, and SLAM is literal.
+Missing and present-empty sections remain distinct. Explicit terminators and
+bounded text are required. Substitutions retain P10's first-known advance,
+selected/local ruler, launch/arrival labels and population-counter suffix;
+remaining P04 slots are captured without mutating the process parameter store.
+
+The prepared narrative stays fixed across repaint. Conquest presentation now
+visits all twelve history slots, as P10 requires. Missing defeat advance backing
+or conquest tail input safely fails authored presentation; malformed text also
+reports failure. V08 still follows its real history/scoring/continuation tail,
+preserving the failure and committed game effects. No Core continuation or save
+profile was added, and pending outcomes remain explicitly unsavable.
+
+This completes the captured classic narrative consumer, not the full ending
+presentation gate. Native-package narrative catalogs, ending artwork/video and
+the distinct no-video CENTAURI prompt adapter remain open. Browser/additional
+platform qualification and independent original-game observations remain deferred.
+The separate S04 pixel-acceptance color-decoding gap remains open; clarification
+was requested again while this integration proceeded independently.
+
+Validation for this slice:
+
+- Root/App Release builds passed with zero warnings/errors. Both required
+  formatters and final root/App formatting verification passed. The final
+  fixture cast correction also passed whitespace verification.
+- Full native suite: 3,322 passed, 11 existing platform/provider skips and no
+  failures (3,333 total, 283.372 s). All six focused ending-presentation cases
+  pass, including monthly/annual dates and the malformed-narrative report tail.
+- Desktop advisor suite: 787 checks passed, including 14 new ending checks
+  across two fresh restored owners. It verifies captured scenario/home text,
+  installed calendar labels in both summary and narrative, repaint stability,
+  pending-save rejection, history, Keep playing and a settled native save.
+  All 1,926 compiled-source hashes match the checkout. The final dialog capture
+  was visually reviewed for readable captions, dates and Continue controls.
+- Graph/package checks passed for 44 projects; coverage validation passed for
+  430 families and 3,205 shared groups. All 49 protected unrelated hashes remain
+  unchanged. No Lua automation machinery changed.
+
+Final evidence: `build/test-results/m5-ending-final-native-rerun.log`,
+`m5-ending-final-focused.log`, `m5-ending-final-advisors-rerun/`, the
+`m5-ending-final-*-build.log` files and `m5-ending-verify-*-rerun.log`.
+Earlier native/format-verification attempts terminated with status 143 before
+final results and are not counted; the recorded reruns completed successfully,
+with the final desktop run executed separately. This is contract-derived and
+authored regression evidence. M5 remains active.

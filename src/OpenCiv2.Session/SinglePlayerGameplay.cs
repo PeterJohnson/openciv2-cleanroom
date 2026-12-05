@@ -8,6 +8,7 @@ using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -19,6 +20,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IReadOnlyDictionary<int, string>? ExtraCommodityNames = null,
     IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null)
 {
+    public Func<ClassicEndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
     public Func<IProductionAdviceText?> ProductionAdvice { get; init; } = () => null;

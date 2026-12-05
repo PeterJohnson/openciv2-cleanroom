@@ -4604,3 +4604,22 @@ frame ranges. `DesktopStockMedia` applies the pinned Russian replacement and its
 own ranges only to absent selections. OC2HVD01/OC2GRC05 and replay OC2ENV06 retain
 video, optional soundtrack, ranges and explicit absences. Only explicit acquisition
 or scenario-folder reselection consults the filesystem or stock catalog.
+
+### Captured classic ending narratives
+
+`Formats/Classic/EndingText` reads the P10 ARCHAEOLOGISTS, CENTAURI,
+CENTAURI_BEATEN and SLAM captions from selected GAME-language resources. Missing
+sections are skipped; present-empty sections remain selected. It retains caption
+lines so ordinary space-joined substitution, CENTAURI3 per-line substitution,
+ARCHAEOLOGISTS3 uppercase and literal SLAM remain distinct. Explicit @ termination
+and a total text budget prevent silently accepting truncated or excessive input.
+
+`ClassicGameplayContent` supplies that reader through `GameReportServices` to
+`OutcomePresentationOperation`. The operation captures owned P04 parameters and
+calendar labels once, renders meaningful outcome information plus the narrative,
+and never changes victory/scoring itself. Missing defeat advance backing or
+conquest tail history fails the authored child safely. A failed child still
+follows V08's history/scoring/continuation tail and reports its failure. Supported
+native saves already retain the selected classic file; restoration never opens
+its old path. Native-package narrative catalogs and ending media remain separate
+consumers; pending outcomes retain their existing save rejection.

@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -92,35 +93,44 @@ public sealed class SpaceshipArrivalOperation : IContinuation
     }
 }
 
-/// <summary>P10 semantic ending information. This desktop profile has no authored ending text or movie provider.</summary>
+/// <summary>P10 semantic ending information and selected authored captions; V08 retains all game effects.</summary>
 public sealed class OutcomePresentationOperation(EndReason reason, int owner, bool competing = false,
-    CalendarValues? calendar = null) : IContinuation
+    CalendarValues? calendar = null,
+    Func<ClassicEndingKind, OwnedList<ClassicEndingCaption>>? endingText = null) : IContinuation
 {
+    private OperationStep? completed;
     private InteractionSpec? notice;
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
+        if (completed is not null)
+        {
+            return completed;
+        }
+
         if (notice is null)
         {
             var world = context.World;
+            string Date(int value) => CalendarText.Format(value, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, context.Process.Rules.Labels)
+                ?? OutcomeText.Date(world, value);
             string text;
             if (reason is EndReason.LocalSpace or EndReason.OtherSpace)
             {
                 ref var ship = ref world.Civilizations[owner];
                 string leader = OutcomeText.Leader(context, competing ? world.Multiplayer.LocalHuman : owner);
                 text = (competing ? "Another civilization reaches Alpha Centauri" : "Arrival at Alpha Centauri")
-                    + $"\n{OutcomeText.Adjective(context, owner)} spaceship\nLaunched {OutcomeText.Date(world, ship.SpaceshipLaunchYear)}"
-                    + $"\nPopulation {(long)ship.SpaceshipPopulation * 10000:N0}\nArrival {OutcomeText.Date(world, ship.SpaceshipArrivalYear)}\n{leader}";
+                    + $"\n{OutcomeText.Adjective(context, owner)} spaceship\nLaunched {Date(ship.SpaceshipLaunchYear)}"
+                    + $"\nPopulation {(long)ship.SpaceshipPopulation * 10000:N0}\nArrival {Date(ship.SpaceshipArrivalYear)}\n{leader}";
             }
             else if (reason == EndReason.Conquest)
             {
                 var history = world.Eliminations;
                 var lines = new List<string>();
-                for (int i = 0; i < Math.Clamp((int)history.Count, 0, EliminationHistory.Capacity); ++i)
+                for (int i = 0; i < EliminationHistory.Capacity; ++i)
                 {
                     if (history.Killers[i] == owner)
                     {
                         int year = Calendar.Year(history.Turns[i], world.Globals, world.Scenario, calendar ?? GameplayContent.Builtin.Values.Calendar);
-                        lines.Add($"{history.Names[i]} · {OutcomeText.Date(world, year)}");
+                        lines.Add($"{history.Names[i]} · {Date(year)}");
                     }
                 }
                 text = "Conquered civilizations\n" + (lines.Count == 0 ? "No recorded conquests." : string.Join("\n", lines));
@@ -131,11 +141,68 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                 text = $"Defeat\n{OutcomeText.Leader(context, owner)} · {OutcomeText.Plural(context, owner)}"
                     + (advance < 0 ? "" : $"\nKnown advance: {context.Process.Rules.Definitions.Advances[advance].Identity.Name}");
             }
-            notice = OutcomeText.Notice(text + "\nEnding artwork and narrative text are unavailable.");
+            try
+            {
+                string? narrative = PrepareNarrative(context);
+                string prompt = text + (narrative is null ? "\nEnding artwork and narrative text are unavailable." : "\n\n" + narrative);
+                if (prompt.Length > ClassicEndingText.MaximumCharacters)
+                {
+                    throw new InvalidDataException("Ending text exceeds the supported message bound");
+                }
+
+                notice = OutcomeText.Notice(prompt);
+            }
+            catch (Exception error) when (error is InvalidDataException or IOException or TextException)
+            { return completed = new(CommandStatus.Failed, Code: "ending_text_unavailable"); }
         }
         else if (OutcomeText.Acknowledged(input))
-        { return new(); }
+        { return completed = new(); }
         return new(CommandStatus.AwaitingInteraction, Interaction: notice);
+    }
+
+    private string? PrepareNarrative(OperationContext context)
+    {
+        var kind = reason == EndReason.Conquest ? ClassicEndingKind.Conquest : reason == EndReason.Defeat ? ClassicEndingKind.Defeat
+            : competing ? ClassicEndingKind.CompetingArrival : ClassicEndingKind.Arrival;
+        var captions = endingText?.Invoke(kind);
+        if (captions is null || captions.Count == 0)
+        {
+            return null;
+        }
+
+        var world = context.World;
+        string[] strings = context.Process.TextParameters.Strings.ToArray();
+        if (kind == ClassicEndingKind.Defeat)
+        {
+            int advance = Enumerable.Range(0, RuleLimits.Advances).FirstOrDefault(i => world.Civilizations[owner].Advances.Contains(i), -1);
+            if (advance < 0)
+            {
+                throw new InvalidDataException("Defeat ending has no supplied advance-name backing");
+            }
+
+            strings[0] = context.Process.Rules.Definitions.Advances[advance].Identity.Name.ToLowerInvariant();
+            strings[1] = OutcomeText.Leader(context, owner);
+        }
+        else if (kind == ClassicEndingKind.Conquest)
+        {
+            if (!Enumerable.Range(0, EliminationHistory.Capacity).Any(i => world.Eliminations.Killers[i] == owner))
+            {
+                throw new InvalidDataException("Conquest ending has no supplied history tail input");
+            }
+        }
+        else
+        {
+            ref var ship = ref world.Civilizations[owner];
+            string Date(int year) => CalendarText.Format(year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, context.Process.Rules.Labels)
+                ?? throw new InvalidDataException("Ending date labels are unavailable");
+            strings[0] = Date(ship.SpaceshipLaunchYear);
+            strings[1] = ship.SpaceshipPopulation.ToString(System.Globalization.CultureInfo.InvariantCulture) + "0,000";
+            strings[2] = OutcomeText.Adjective(context, owner);
+            strings[3] = Date(ship.SpaceshipArrivalYear);
+            strings[4] = OutcomeText.Leader(context, competing ? world.Multiplayer.LocalHuman : owner);
+        }
+        var parameters = new ClassicTextExpansion(new(Enumerable.Range(0, 6).Select(i => context.Process.TextParameters.Numbers[i])), new(strings));
+        return string.Join("\n\n", captions.Select(caption => caption.Expand(parameters)));
     }
 }
 
@@ -159,8 +226,8 @@ public sealed class PendingOutcomeOperation(HallOfFame hall, GameReportServices?
                 int winner = world.SpaceshipWinner, local = world.Multiplayer.LocalHuman;
                 child = stage++ == 0 ? reason switch
                 {
-                    EndReason.LocalSpace or EndReason.OtherSpace => new OutcomePresentationOperation(reason, winner, winner != 0 && winner != local, services.Calendar),
-                    EndReason.Conquest or EndReason.Defeat => new OutcomePresentationOperation(reason, local, calendar: services.Calendar),
+                    EndReason.LocalSpace or EndReason.OtherSpace => new OutcomePresentationOperation(reason, winner, winner != 0 && winner != local, services.Calendar, services.EndingText),
+                    EndReason.Conquest or EndReason.Defeat => new OutcomePresentationOperation(reason, local, calendar: services.Calendar, endingText: services.EndingText),
                     _ => null
                 } : new EndGameReports(hall, services);
                 input = new();

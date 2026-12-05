@@ -68,7 +68,7 @@ bool desktopBindings = args.Length == 4 && args[3] == "--desktop-binding-checks"
 bool desktopEditor = args.Length == 4 && args[3] == "--editor-checks";
 bool desktopEncyclopedia = args.Length == 4 && args[3] == "--encyclopedia-ui-checks";
 bool packageStartup = args.Length == 4 && args[3] is "--package-startup-checks" or "--package-resume-checks";
-bool desktopAdvisors = args.Length == 4 && args[3] is "--advisor-ui-checks" or "--herald-ui-checks";
+bool desktopAdvisors = args.Length == 4 && args[3] is "--advisor-ui-checks" or "--herald-ui-checks" or "--ending-ui-checks";
 bool hotseatReplay = args.Length == 4 && args[3] == "--hotseat-replay-checks";
 bool ordinaryReplay = args.Length == 5 && args[3] == "--ordinary-replay-checks";
 bool desktopTimer = args.Length == 4 && args[3] == "--turn-timer-checks";
@@ -87,7 +87,7 @@ bool replay = args.Length == 5 && args[3] is "--replay-native-map" or "--replay-
 bool panOverlap = args.Length == 5 && args[3] == "--diagnostic-pan-overlap";
 bool pixels = args.Length == 4 && args[3] == "--atlas-pixels";
 if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !desktopEditor && !desktopEncyclopedia && !desktopAdvisors && !packageStartup && !ordinaryReplay && !hotseatReplay && !desktopHotseatOwner && !desktopHotseatFile && !desktopSingleFile && !desktopHotseatContinuation && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
-    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--package-startup-checks | --package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --encyclopedia-ui-checks | --editor-checks | --ordinary-replay-checks CLASSIC_CONTENT | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
+    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--package-startup-checks | --package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --ending-ui-checks | --encyclopedia-ui-checks | --editor-checks | --ordinary-replay-checks CLASSIC_CONTENT | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
 
 Func<string, Stream> Root(string directory) => name => File.OpenRead(Path.Combine(directory, name));
 var start = Stopwatch.GetTimestamp();
@@ -104,6 +104,7 @@ if (packageStartup)
 if (desktopAdvisors)
 {
     if (args[3] == "--herald-ui-checks") DesktopAdvisorChecks.RunHerald(atlas, fonts, args[2]);
+    else if (args[3] == "--ending-ui-checks") DesktopAdvisorChecks.RunEndings(atlas, fonts, args[2]);
     else DesktopAdvisorChecks.Run(atlas, fonts, args[2]);
     return;
 }

@@ -49,8 +49,14 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return ClassicThroneText.Read(reader, missionFilename);
         }
 
+        OwnedList<ClassicEndingCaption> Endings(ClassicEndingKind kind)
+        {
+            using var reader = Reader();
+            return ClassicEndingText.Read(reader, missionFilename, kind);
+        }
+
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
             Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
-        { Throne = Throne, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
+        { Throne = Throne, EndingText = Endings, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
     }
 }

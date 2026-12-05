@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -8,6 +9,7 @@ namespace OpenCiv2.Session;
 /// <summary>The session's actual score service and selected calendar, shared by reports and outcomes.</summary>
 public sealed record GameReportServices(CivilizationScore Score, CalendarValues Calendar)
 {
+    public Func<ClassicEndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
 
     internal static GameReportServices Classic(OperationContext context) =>
