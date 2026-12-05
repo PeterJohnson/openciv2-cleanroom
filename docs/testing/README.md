@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CivilWarCheckpointCases` checks V01 entry, multiple retained NoSchism events,
+actual Library catch-up decisions, regional partition and fallback transfers.
+It restores a transfer into a native-cloned world, preserves pre-creation region
+sums and capital selection despite later live changes, and rejects invalid
+children, mismatched restore factories, callback capture, faults and disposal.
+These are core checkpoints; native continuation files and enclosing capture/
+movement save admission remain open.
+
 `CapturePopulationCheckpointCases` checks C09 entry, conditional population draws,
 pending C01 deletion and the route/wonder cleanup tail against native-cloned
 world/RNG state. `PartisanCheckpointCases` restores actual U01/W03/S02 children

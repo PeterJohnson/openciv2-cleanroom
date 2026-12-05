@@ -15,7 +15,7 @@ public interface ICivilWarEffects
 
 /// <summary>V01 §§9–11 local civil war with actual creation, C01 transfer, C09 central selection and U01 stacks.
 /// Scenario action dispatch is required when NoSchism matches; no events-loaded gate or default execution is supplied.</summary>
-public sealed class CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, string, CivilizationCreation> create,
+public sealed partial class CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, string, CivilizationCreation> create,
     Action<Event> executeEvent, ICivilWarEffects effects)
 {
     private readonly ScenarioPermissionActions? retainedEvents;
@@ -33,83 +33,10 @@ public sealed class CivilWar(GameState world, RuleState rules, StackOperations s
     private GameState World => world;
     public Operation Begin(int parent, string call = "civil-war") => new(this, parent, call);
 
-    public sealed class Operation : IDisposable
+    private bool AllowSchism(int parent) => ScenarioPermissions.AllowSchism(world, parent, executeEvent);
+    private CivilizationCreation Create(int rebel, string call) => create(rebel, call);
+    private CivilWarSelection? Select(int parent)
     {
-        private readonly CivilWar service;
-        private readonly IEnumerator<LifecycleDecision?> steps;
-        private int candidateBudget;
-        private ResearchReply? reply;
-        public LifecycleDecision? Pending { get; private set; }
-        private ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        private bool faulted, disposed;
-        private readonly List<Exception> presentationFailures = [];
-        public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        public int? Result { get; private set; }
-        internal Operation(CivilWar service, int parent, string call)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegative(parent);
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(parent, EntityLimits.Civilizations);
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.service = service;
-            steps = service.Execute(parent, () => candidateBudget, TakeReply, presentationFailures.AddRange, result => Result = result, call).GetEnumerator();
-        }
-        /// <summary>Null is a bounded creation search or a completed fallback city transfer; resume without restarting.</summary>
-        public int? Advance(int candidateBudget = 64, int? answer = null) => AdvanceDecision(candidateBudget, answer is { } value ? new(value) : null);
-        public int? AdvanceDecision(int candidateBudget = 64, ResearchReply? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(candidateBudget);
-            if (faulted)
-            {
-                throw new InvalidOperationException("A failed civil war cannot resume");
-            }
-
-            if (Result is not null)
-            {
-                return Result;
-            }
-
-            try
-            {
-                MapKnowledge.RequireLocal(service.World);
-                this.candidateBudget = candidateBudget;
-                if (Pending is not null && answer is null)
-                { return null; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (!steps.MoveNext())
-                {
-                    steps.Dispose();
-                }
-                else
-                { Pending = steps.Current; }
-
-                return Result;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<LifecycleDecision?> Execute(int parent, Func<int> budget, Func<ResearchReply?> takeReply, Action<IEnumerable<Exception>> report, Action<int> complete, string call)
-    {
-        bool allowed;
-        if (retainedEvents is null)
-        { allowed = ScenarioPermissions.AllowSchism(world, parent, executeEvent); }
-        else
-        {
-            using var permission = retainedEvents.BeginSchism(parent, call + "/permission");
-            while (permission.Allowed is null)
-            {
-                var pending = permission.Resume(takeReply());
-                if (permission.Allowed is null)
-                { yield return pending; }
-            }
-            report(permission.PresentationFailures);
-            allowed = permission.Allowed.Value;
-        }
-        if (!allowed)
-        { complete(0); yield break; }
         int rebel = -1;
         for (int i = 1; i < EntityLimits.Civilizations; ++i)
         {
@@ -120,7 +47,7 @@ public sealed class CivilWar(GameState world, RuleState rules, StackOperations s
         }
 
         if (rebel < 0)
-        { complete(0); yield break; }
+        { return null; }
         int[] regions = new int[MapLimits.Regions];
         int capitalRegion = -1;
         CitySlot? capital = null;
@@ -140,18 +67,14 @@ public sealed class CivilWar(GameState world, RuleState rules, StackOperations s
                 && (capital is null || world.Civilizations[parent].CapitalX == city.Position.X))
             { capital = new((ushort)i); capitalRegion = region; origin = city.Position; }
         }
-        if (capital is null)
-        { complete(0); yield break; }
-        world.Globals.CivsAlive = world.Globals.CivsAlive.With(rebel, false);
-        using var creation = create(rebel, call + "/creation");
-        while (creation.AdvanceDecision(budget(), takeReply()) is null)
-        {
-            yield return creation.Pending;
-        }
-        report(creation.PresentationFailures);
-
-        if (creation.Result == 0)
-        { complete(0); yield break; }
+        return capital is { } chosen ? new(rebel, chosen, capitalRegion, origin, new(regions)) : null;
+    }
+    private void ClearRebel(int rebel) => world.Globals.CivsAlive = world.Globals.CivsAlive.With(rebel, false);
+    /// <returns>The captured fallback target, or null when the regional branch has finished.</returns>
+    private int? Partition(int parent, CivilWarSelection selected)
+    {
+        int rebel = selected.Rebel, capitalRegion = selected.CapitalRegion;
+        int[] regions = selected.RegionPopulations.ToArray();
         world.Globals.CivsAlive = world.Globals.CivsAlive.With(rebel);
         effects.Schism(new(parent, rebel, CivilizationText.Adjective(world, rules, parent), CivilizationText.Adjective(world, rules, rebel)));
         InitializeRebel(parent, rebel);
@@ -196,44 +119,46 @@ public sealed class CivilWar(GameState world, RuleState rules, StackOperations s
             }
         }
         else
+        { return world.Civilizations[parent].TotalCitySize; }
+        return null;
+    }
+    private bool TransferNext(int parent, CivilWarSelection selection, int target, ref int transferred)
+    {
+        if (unchecked(3 * transferred) >= target)
+        { return false; }
+        CitySlot? selected = null;
+        int bestDistance = 1;
+        for (int i = 0; i < world.Entities.Cities.End; ++i)
         {
-            int transferred = 0, target = world.Civilizations[parent].TotalCitySize;
-            while (unchecked(3 * transferred) < target)
+            ref var city = ref world.Entities.Cities.Storage[i];
+            if (!city.Token.Occupied || unchecked((sbyte)city.Owner.Value) != parent)
             {
-                CitySlot? selected = null;
-                int bestDistance = 1;
-                for (int i = 0; i < world.Entities.Cities.End; ++i)
-                {
-                    ref var city = ref world.Entities.Cities.Storage[i];
-                    if (!city.Token.Occupied || unchecked((sbyte)city.Owner.Value) != parent)
-                    {
-                        continue;
-                    }
-
-                    var slot = new CitySlot((ushort)i);
-                    MapKnowledge.RevealCity(world, rebel, slot);
-                    MapKnowledge.RevealCity(world, parent, slot);
-                    int distance = world.Map.Geometry.WeightedDistance(origin, city.Position, world.Globals.Rules.FlatWorld);
-                    if (distance > bestDistance)
-                    { bestDistance = distance; selected = slot; }
-                }
-                if (selected is not { } chosen)
-                {
-                    break;
-                }
-
-                transferred = unchecked(transferred + world.Entities.Cities.At(chosen).Size);
-                CityTransfer.Transfer(world, chosen, parent, rebel);
-                yield return null;
+                continue;
             }
+
+            var slot = new CitySlot((ushort)i);
+            MapKnowledge.RevealCity(world, selection.Rebel, slot);
+            MapKnowledge.RevealCity(world, parent, slot);
+            int distance = world.Map.Geometry.WeightedDistance(selection.Origin, city.Position, world.Globals.Rules.FlatWorld);
+            if (distance > bestDistance)
+            { bestDistance = distance; selected = slot; }
         }
+        if (selected is not { } chosen)
+        { return false; }
+        transferred = unchecked(transferred + world.Entities.Cities.At(chosen).Size);
+        CityTransfer.Transfer(world, chosen, parent, selection.Rebel);
+        return true;
+    }
+    private void Finish(int parent, CivilWarSelection selection)
+    {
+        int rebel = selection.Rebel;
+        CitySlot capital = selection.Capital;
         TransferUnits(parent, rebel);
         InstallCapital(rebel);
-        world.Entities.Cities.At(capital.Value).Owner = new(byte.MaxValue);
+        world.Entities.Cities.At(capital).Owner = new(byte.MaxValue);
         InstallCapital(parent);
-        world.Entities.Cities.At(capital.Value).Owner = new(unchecked((byte)parent));
+        world.Entities.Cities.At(capital).Owner = new(unchecked((byte)parent));
         effects.RedrawMaps();
-        complete(1);
     }
 
     private void InitializeRebel(int parent, int rebel)

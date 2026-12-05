@@ -755,6 +755,10 @@ child. Partisans retain the computed attempt count/veteran threshold, placement,
 prior successes/failures and actual U01/W03/S02 child. Core restore tests cover
 first and later contacts without repeating accepted unit effects; these join the
 production child as prerequisites for the enclosing capture checkpoint.
+Civil war now retains its S02 permission child, selected rebel/original capital,
+raw region sums, actual creation child and completed fallback transfers. Core
+tests cover inert grant/event restoration and a cold-world transfer continuation.
+The capture parent, movement chain and native file/desktop admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

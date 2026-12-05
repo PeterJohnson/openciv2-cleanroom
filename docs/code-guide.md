@@ -2255,11 +2255,17 @@ dispatcher. Negotiation captures the first matching record's permission before
 actions, using stored-selector control classes without binding Anybody.
 `ScenarioActions.Execute` supplies synchronous live-flag action ordering and late
 one-shot consumption; every enabled child remains required. `ChangeMoney` supplies
-the actual S02 treasury mutation. The other authored actions and a retained
-dispatcher for participant decisions remain open. Formats converts only the exact
+the actual S02 treasury mutation. Retained authored actions and participant
+decisions belong to `ScenarioDispatcher`, described below. Formats converts only the exact
 stored negotiation value4096 to semantic `DenyNegotiation`, exporting4096 or0.
 `Session/CivilWarOperation` publishes bounded progress.
-Movement/mission capture dispatch and full scenario/presentation callers remain open.
+`CivilWar.Operation` owns explicit permission, creation and fallback-transfer
+phases. `CivilWar.State` captures the actual S02/creation children, pre-creation
+region sums and selected capital, plus the original target and accepted fallback
+population. Restore never calls the ordinary creation-entry callback: a pending
+creation requires an inert restore factory whose captured state must match.
+Candidate-search budgets remain per-call inputs. Enclosing capture/movement
+checkpoints and native file/desktop save admission remain separate.
 
 `City/CapturePopulationLoss` owns C09's signed population/exceptional preservation
 helper and composes actual C01 deletion. `CityRemoval` shares supported-unit

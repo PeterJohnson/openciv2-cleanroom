@@ -9541,3 +9541,32 @@ pass. Root Release build has zero warnings/errors; formatting and verification
 pass. Coverage maps all 3,035 shared groups across 422 families, and the
 44-project dependency graph passes. All 49 protected unrelated files retain
 their starting hashes. No graphical or browser code changed.
+
+## Civil-war retained state
+
+V01 civil war now uses explicit permission, creation and fallback-transfer phases.
+Its checkpoint owns the selected rebel, original capital and position, raw region
+population sums, actual S02 and civilization-creation children, captured fallback
+target, transferred population and completed presentation failures. Region sums
+remain those from before creation, while later city scans use live ownership,
+positions and bounds. Candidate-search budgets remain inputs to each advance.
+
+Restore does not invoke the ordinary creation-entry callback. A pending creation
+requires an inert factory that reconstructs the exact saved child; missing or
+mismatched factories fail. Authored tests retain multiple NoSchism actions even
+with events-loaded clear, pause on real Library government decisions, change
+live sizes/capital preferences, and restore accepted fallback work into a
+native-cloned world. Terminal restore, malformed states, faults, disposal and
+callback reentry are covered.
+
+This completes the core civil-war checkpoint prerequisite. It does not add the
+enclosing capture/movement checkpoints, their native file codecs or desktop
+suspended-capture save admission. Browser and independent original-game evidence
+remain outside this change. Logs use `build/test-results/m5-civil-war-state-`.
+
+Validation: all 11 civil-war groups, five schism groups, 41 C09 groups and the
+native scenario captured-production group pass. Root Release build has zero
+warnings/errors; formatting and formatting verification pass. Coverage accounts
+for 3,040 shared groups across 422 families, and the 44-project dependency graph
+passes. All 49 protected unrelated files retain their starting hashes. No
+graphical or browser code changed.
