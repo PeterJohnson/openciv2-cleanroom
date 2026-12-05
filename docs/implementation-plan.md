@@ -775,6 +775,11 @@ still follows the completed defender contact. Hut entry now retains this child,
 unit and research rewards, repeating redirects and the accepted city visit.
 Core restoration preserves accepted rewards and random choices while later
 award/home/visibility work continues from live state.
+The movement-finish parent now retains arrival/common-finish progress through
+capture, revelation, losses, huts and long-move warnings. Its state separates the
+finishing unit from shared operands and preserves bound-sensitive cleanup. The
+outer dispatcher, prepared Session reports, native codecs and desktop pending-save
+admission remain open; these core checkpoints do not close the M5 save gate.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`MovementCompletionCheckpointCases` compares restored parents against uninterrupted
+execution using actual retained services. It checks entry/completion, capture's
+selected finishing unit, pending S02 revelation, aircraft/coast loss, repeated hut
+redirects, unit rewards, grants, city visits and long-move replies. Earlier effects
+and random state remain unchanged on restore; malformed child identities, changed
+shared movement, callback capture, faults and disposal are rejected. These checks
+do not establish cold owner/file or desktop save admission.
+
 `HutCheckpointCases` compares native-cloned entry/completion, repeating redirects
 and actual research grants, plus retained unit/city contacts and the accepted city
 visit. It checks captured actor/point, shared movement, one-time rewards and draws,

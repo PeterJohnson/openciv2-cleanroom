@@ -2673,6 +2673,15 @@ private prompts and reply decoding with the existing caravan and mission
 adapters, including cached visit/capture windows. The outer movement dispatcher
 still owns boarding, ordinary arrival and cleanup.
 
+`Units/MovementCompletion` retains ordinary arrival and common finish through
+actual capture, revelation, aircraft/coast loss, hut and long-move children.
+Its state preserves the finishing unit separately from shared movement, so the
+capture-selected actor is still reloaded after capture. Restore binds equal shared
+operands without replaying landing counts, visibility, rewards or timers. Cleanup
+still uses the original slot bound and returns its full result. This core parent
+checkpoint does not yet retain the outer dispatcher or prepared Session reports,
+or admit pending movement to native files and desktop saving.
+
 `Units/LongMove` supplies U04's retained long-move warning and signed timer/reversal
 arithmetic; `Session/LongMoveOperation` privately routes continue/stop and defaults
 cancellation to continue. U02 must call it before storing last direction.

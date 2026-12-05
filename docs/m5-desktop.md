@@ -9683,3 +9683,32 @@ verification pass. Coverage maps all 3,064 shared
 groups across 422 families, and the 44-project dependency graph passes. All 49
 protected unrelated files retain their starting hashes. No graphical or browser
 code changed.
+
+## Movement-finish parent checkpoints
+
+U02 ordinary arrival and common finish now retain explicit entry, capture,
+revelation, aircraft/coast, hut, long-move and completion phases. The checkpoint
+owns the original step/finish inputs, separately captured finishing unit, shared
+movement operands, actual pending child and completed diagnostics. Inert restore
+binds equal shared movement and forwards the recreation factory to capture/loss.
+The selected actor is still reloaded after capture, and cleanup still compares
+the original slot bound before returning its full result. C09's evolving numeric
+text slot remains child state, separate from movement's original capture input.
+
+Authored retained-service tests compare uninterrupted/restored world images and
+check one-time landing counts, capture-selected actors, timer increments, actual
+S02 revelation, aircraft/coast loss, repeated hut redirects, unit rewards, grants
+and accepted city visits. Loss tests preserve the prior result until cleanup,
+where a changed unit bound correctly overrides it. Entry/completion restoration,
+malformed child identities, unequal shared movement, faults, disposal and callback
+capture are covered. These are core continuation tests; cold owner/native codecs,
+prepared Session reports, the outer dispatcher and desktop pending-movement saving
+remain open. Browser and independent original-game evidence remain outside this
+change. Logs use `build/test-results/m5-movement-finish-state-`.
+
+Validation: all 241 U02, W06, C09, U05, U04 long-move and native scenario
+captured-production groups pass. Root Release build has zero warnings/errors;
+formatting and formatting verification pass. Coverage maps all 3,070 shared
+groups across 422 families, and the 44-project dependency graph passes. All 49
+protected unrelated files retain their starting hashes. No graphical or browser
+code changed.
