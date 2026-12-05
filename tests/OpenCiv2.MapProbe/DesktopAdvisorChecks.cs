@@ -52,6 +52,7 @@ internal static partial class DesktopAdvisorChecks
         checks += ClassicCouncilActions(atlas, fonts, output);
         checks += AuthoredThroneActions(atlas, fonts, output);
         checks += AuthoredEndingActions(atlas, fonts, output);
+        checks += NativeEndingActions(atlas, fonts, output);
         checks += NativeThroneActions(atlas, fonts, output);
         checks += NativeEspionageActions(atlas, fonts, output);
         checks += NativeRansomActions(atlas, fonts, output);

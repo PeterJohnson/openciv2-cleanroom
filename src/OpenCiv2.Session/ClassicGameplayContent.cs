@@ -5,6 +5,7 @@ using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 namespace OpenCiv2.Session;
@@ -49,7 +50,7 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return ClassicThroneText.Read(reader, missionFilename);
         }
 
-        OwnedList<ClassicEndingCaption> Endings(ClassicEndingKind kind)
+        OwnedList<ClassicEndingCaption> Endings(EndingKind kind)
         {
             using var reader = Reader();
             return ClassicEndingText.Read(reader, missionFilename, kind);

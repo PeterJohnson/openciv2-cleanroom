@@ -4621,5 +4621,15 @@ and never changes victory/scoring itself. Missing defeat advance backing or
 conquest tail history fails the authored child safely. A failed child still
 follows V08's history/scoring/continuation tail and reports its failure. Supported
 native saves already retain the selected classic file; restoration never opens
-its old path. Native-package narrative catalogs and ending media remain separate
-consumers; pending outcomes retain their existing save rejection.
+its old path. Pending outcomes retain their existing save rejection.
+
+`Formats/Content/EndingTextContent` owns the native ending registry and typed
+`EndingTextValues`. `EndingKind` is shared by the two content adapters.
+`NativeScenarioBinding` selects native messages and calendar formatting through
+`GameReportServices`; it disables the classic caption provider. The native reader
+validates the reached fragment, retains Unicode/literal tokens, and refuses
+interactive controls or missing semantic values. The outcome captures text once,
+including the selected native dates in its summary, and handles `ContentException`
+through the same V08 failure tail. Settled native archives and replay already
+retain the package; this adds no archive version or pending-save domain.
+Ending artwork/video and the classic no-video CENTAURI adapter remain separate.

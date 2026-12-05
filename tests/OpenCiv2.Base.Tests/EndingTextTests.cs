@@ -24,16 +24,16 @@ public sealed partial class ClassicGameplayResourcesTests
         var process = new ProcessContext(); var world = new GameState(process); world.Map.Allocate(new(8, 8));
         var content = new ClassicGameplayContent(new(), saved.Context.Directories(), new(saved.Open), TextCase.Ascii)
             .Load(process.Rules, new(), new(), GameplayContent.Builtin.Values, new(world.Map), new Media(saved), lines => lines, "Food", "Spy", saved.Context.MissionFilename);
-        var text = content.EndingText!(ClassicEndingKind.Arrival);
+        var text = content.EndingText!(EndingKind.Arrival);
         var strings = Enumerable.Repeat("", 11).ToArray(); strings[0] = "1970 CE"; strings[3] = "2001 CE"; strings[4] = "Ruler"; strings[1] = "Cedar";
         var parameters = new ClassicTextExpansion(new(new int[6]), new(strings));
         Assert.Equal(4, text.Count);
         Assert.Equal("Scenario 1970 CE next, line ", text[0].Expand(parameters));
         Assert.Equal("Home caption ", text[1].Expand(parameters)); Assert.Equal("", text[2].Expand(parameters));
         Assert.Equal("First 2001 CE\nSecond Ruler", text[3].Expand(parameters));
-        Assert.Equal("FINAL CEDAR ", content.EndingText(ClassicEndingKind.Defeat).Single().Expand(parameters));
-        Assert.Equal("Literal %STRING0 ", content.EndingText(ClassicEndingKind.Conquest).Single().Expand(parameters));
-        Assert.Empty(content.EndingText(ClassicEndingKind.CompetingArrival));
+        Assert.Equal("FINAL CEDAR ", content.EndingText(EndingKind.Defeat).Single().Expand(parameters));
+        Assert.Equal("Literal %STRING0 ", content.EndingText(EndingKind.Conquest).Single().Expand(parameters));
+        Assert.Empty(content.EndingText(EndingKind.CompetingArrival));
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed partial class ClassicGameplayResourcesTests
             Put("scenario/OPTIONS.FRE", text);
             var saved = Capture();
             using var reader = new OpenCiv2.Formats.Classic.TextReader(new(), saved.Context.Directories(), new(saved.Open), TextCase.Ascii);
-            Assert.Throws<InvalidDataException>(() => ClassicEndingText.Read(reader, "OPTIONS", ClassicEndingKind.Arrival));
+            Assert.Throws<InvalidDataException>(() => ClassicEndingText.Read(reader, "OPTIONS", EndingKind.Arrival));
         }
     }
 }
@@ -68,7 +68,7 @@ public sealed class EndingPresentationTests
             context.Process.TextParameters.Strings[5] = "retained";
             int reads = 0;
             using var operation = new OutcomePresentationOperation(competing ? EndReason.OtherSpace : EndReason.LocalSpace, 2, competing,
-                endingText: kind => { ++reads; Assert.Equal(competing ? ClassicEndingKind.CompetingArrival : ClassicEndingKind.Arrival, kind); return new([new(new(["%STRING0|%STRING1|%STRING2|%STRING3|%STRING4|%STRING5"]))]); });
+                endingText: kind => { ++reads; Assert.Equal(competing ? EndingKind.CompetingArrival : EndingKind.Arrival, kind); return new([new(new(["%STRING0|%STRING1|%STRING2|%STRING3|%STRING4|%STRING5"]))]); });
             byte[] before = NativeWorldCodec.Encode(world, context.Process);
             var first = operation.Resume(context, new());
             Assert.Contains((monthly ? "M430 1|00,000|Other adjective|M421 1|" : "120 BCE|00,000|Other adjective|20 CE|") + (competing ? "Cedar" : "Other ruler") + "|retained", first.Interaction!.Prompt);
@@ -78,6 +78,42 @@ public sealed class EndingPresentationTests
             Assert.Equal(first.Interaction, operation.Resume(context, new()).Interaction); Assert.Equal(1, reads);
             Assert.Equal(CommandStatus.Completed, operation.Resume(context, new(OperationInputKind.Choice, 0)).Status);
             Assert.Equal(CommandStatus.Completed, operation.Resume(context, new()).Status);
+        });
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void Native_arrival_uses_semantic_values_and_selected_dates(bool competing, bool monthly)
+        => FoundationSuite.WithEndingContext(context =>
+        {
+            var world = context.World; world.Civilizations[2].Tribe = 1;
+            context.Process.Rules.Leaders[1].LeaderName = new("Other ruler"); context.Process.Rules.Leaders[1].Adjective = new("Other adjective");
+            world.Globals.Status.Scenario = monthly; world.Scenario.YearIncrement = (short)(monthly ? -1 : 1);
+            world.Civilizations[2].SpaceshipLaunchYear = -13; world.Civilizations[2].SpaceshipArrivalYear = 13;
+            world.Civilizations[2].SpaceshipPopulation = 0;
+            int reads = 0;
+            using var operation = new OutcomePresentationOperation(competing ? EndReason.OtherSpace : EndReason.LocalSpace, 2, competing,
+                endingText: _ => throw new InvalidOperationException("Native outcomes cannot read classic captions"),
+                nativeEndingText: (kind, values) =>
+                {
+                    ++reads;
+                    Assert.Equal(competing ? EndingKind.CompetingArrival : EndingKind.Arrival, kind);
+                    Assert.Equal(new EndingTextValues(competing ? "Cedar" : "Other ruler", LaunchDate: "native -13", ArrivalDate: "native 13",
+                        Population: "00,000", Civilization: "Other adjective"), values);
+                    return "Unicode 終 %STRING0";
+                }, formatCalendar: (year, isMonthly) => { Assert.Equal(monthly, isMonthly); return "native " + year; });
+            byte[] before = NativeWorldCodec.Encode(world, context.Process);
+            var gameplay = context.Gameplay.Capture(); var presentation = context.Presentation.Capture();
+            var first = operation.Resume(context, new());
+            Assert.Contains("Launched native -13", first.Interaction!.Prompt); Assert.Contains("Unicode 終 %STRING0", first.Interaction.Prompt);
+            world.Civilizations[2].SpaceshipPopulation = 99;
+            Assert.Equal(first.Interaction, operation.Resume(context, new()).Interaction); Assert.Equal(1, reads);
+            world.Civilizations[2].SpaceshipPopulation = 0;
+            Assert.Equal(before, NativeWorldCodec.Encode(world, context.Process));
+            Assert.Equal(gameplay, context.Gameplay.Capture()); Assert.Equal(presentation, context.Presentation.Capture());
+            Assert.Equal(CommandStatus.Completed, operation.Resume(context, new(OperationInputKind.Choice, 0)).Status);
         });
 
     [Fact]
@@ -99,8 +135,10 @@ public sealed class EndingPresentationTests
             string prompt = conquest.Resume(context, new()).Interaction!.Prompt;
             Assert.Contains("Last history row", prompt); Assert.Contains("Authored conclusion", prompt);
         });
-    [Fact]
-    public void Malformed_narrative_keeps_the_real_v08_history_and_continuation_tail()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Malformed_narrative_keeps_the_real_v08_history_and_continuation_tail(bool native)
         => FoundationSuite.WithEndingContext(context =>
         {
             var world = context.World; var rules = context.Process.Rules; var values = GameplayContent.Builtin.Values;
@@ -109,7 +147,10 @@ public sealed class EndingPresentationTests
                 new(world, rules, new OpenCiv2.Core.Units.StackOperations(world, new(5_000_000, 64))));
             int reads = 0;
             var services = new GameReportServices(score, values.Calendar)
-            { EndingText = _ => { ++reads; throw new InvalidDataException("Unterminated authored caption"); } };
+            {
+                EndingText = _ => { ++reads; throw new InvalidDataException("Unterminated authored caption"); },
+                NativeEndingText = native ? (_, _) => { ++reads; throw new ContentException("invalid-content", "ending.conquest", "Missing message"); } : null
+            };
             using var operation = new PendingOutcomeOperation(new(new BufferedHallStorage()), services);
             Assert.StartsWith("Power history", operation.Resume(context, new()).Interaction!.Prompt);
             Assert.Equal(EndReason.Conquest, world.PendingEndReason);

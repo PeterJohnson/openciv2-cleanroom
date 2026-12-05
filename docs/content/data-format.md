@@ -593,6 +593,43 @@ that progress or substituting classic prose. Native restoration retains the
 prepared fragments and private choice; replay uses the archived text selection.
 This profile does not qualify the other runtime message families.
 
+#### Ending narratives
+
+The P10/V08 desktop consumer registers four informational messages in the
+selected text locale. Only the reached ending is required:
+
+| Message ID | Permitted text parameters |
+| --- | --- |
+| `ending.defeat` | `ruler`, `advance` |
+| `ending.arrival` | `ruler`, `launchDate`, `arrivalDate`, `population`, `civilization` |
+| `ending.competing-arrival` | Same as arrival |
+| `ending.conquest` | `ruler` |
+
+All declared parameters have type `text`; a fragment may declare and use a
+subset. `advance` is the lowercased name of the defeated civilization's first
+known advance in index order. If none exists, a fragment that references it
+fails rather than inventing a name. `civilization` is the arriving civilization's
+adjective. `ruler` identifies the ending's civilization, except competing arrival
+uses the local ruler. Dates use the package's selected annual/monthly calendar
+labels. `population` preserves P10's raw counter followed by `0,000` (including
+`00,000` for zero); the separate summary displays the numeric population.
+
+Choices and inputs must be empty; `defaults.choice`, if present, must be null.
+A nonempty title precedes a nonempty body with one newline. Literal Unicode,
+classic token markers and inserted parameter values undergo no further expansion
+or uppercase conversion. An empty fragment remains empty. Duplicate IDs, absent
+selected messages, unknown/wrongly typed parameters and interactive content fail.
+The assembled narrative and final summary-plus-narrative each have a 65,536
+UTF-16-code-unit bound. Unselected message payloads remain opaque.
+
+V08 captures the prose once at the private outcome boundary. Native catalogs
+never fall back to classic captions; malformed selected content reports a failure
+while V08 still performs its history/scoring/continuation tail. Conquest history
+is supplied by the summary, independently of this narrative; native prose needs
+no classic SLAM animation tail input. Native owner archives and replay retain the
+selected catalog. Saving during an outcome remains unsupported. Ending artwork,
+video and the distinct classic no-video CENTAURI prompt are separate consumers.
+
 ### 6.2 Production advice
 
 `productionAdvice` is `{headings,recommendations,wonderMessage,defaultMessage}`.

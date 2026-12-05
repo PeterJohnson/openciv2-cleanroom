@@ -34,7 +34,8 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             PrepareScenarioText = static lines => lines,
             Council = () => NativeCouncilContent.Load(Profile.Pack),
             Throne = () => NativeThroneContent.Load(Profile.Pack),
-            EndingText = null, // Native narrative catalog binding remains a separate content consumer.
+            EndingText = null,
+            NativeEndingText = (kind, values) => OpenCiv2.Formats.Content.NativeEndingText.Read(Profile.Pack, kind, values),
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
             Ransom = new NativeRansomText(Profile.Pack),

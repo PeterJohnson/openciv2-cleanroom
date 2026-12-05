@@ -21,7 +21,7 @@ internal static partial class DesktopAdvisorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output);
-        int checks = AuthoredEndingActions(atlas, fonts, output);
+        int checks = AuthoredEndingActions(atlas, fonts, output) + NativeEndingActions(atlas, fonts, output);
         File.WriteAllText(Path.Combine(output, "endings.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "endings.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         Console.WriteLine("Desktop ending checks passed: " + checks);

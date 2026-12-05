@@ -4948,3 +4948,17 @@ captions, verifies repaint stability and existing pending-save rejection, then
 follows history and Keep playing to a settled desktop save. Two fresh owners
 exercise the same captured input. This is authored regression evidence, not a
 cold-process pending-outcome restore or independent original-game observation.
+
+
+`P10.ending-native-*` shared groups validate all four native message IDs, selected
+locales, Unicode/literal tokens, empty fragments, selected-content admission and
+missing-value failures. The actual native owner saves before V08, completes the
+outcome, restores and repeats, then replays from the archived package; full world
+and both random streams must agree. The focused ending suite also exercises the
+native desktop Save/End Turn/Continue/Keep playing controls, private recipient,
+retained prose and RNG on repaint, pending-save rejection and post-outcome Save.
+Its save callback writes the native scenario owner codec, and restoration creates
+a fresh owner in the same process. This does not qualify a cold-process pending
+outcome or naturally earned spaceship victory. Native arrival unit tests cover
+both ruler selections and annual/monthly formatter routing; malformed native
+content must preserve V08's history and Keep playing tail.

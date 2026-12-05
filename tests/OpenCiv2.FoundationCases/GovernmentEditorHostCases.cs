@@ -48,7 +48,13 @@ public static partial class FoundationSuite
         using var f = new LoadedOwnerFixture(); PrepareNativeLibraryCity(f);
         var preferences = new BufferedPreferenceWriter();
         f.Services = f.Services with { Preferences = failPreferences ? new FailedRatePreferences() : preferences };
-        using var game = ordinary ? f.Load().Game! : StartNativeOwner(f, NativeOwnerSelection(f, []));
+        using var game = ordinary ? f.Load().Game! : StartNativeOwner(f, NativeOwnerSelection(f, [], configure: pack =>
+        {
+            // The rate continuation can reach V08; its native package must supply
+            // the selected ending instead of relying on a missing-content fallback.
+            var text = NativeEndingDocument();
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("government.en.json", text.ToJsonString());
+        }));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         if (!game.NeedsInput) Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         Equal(true, game.Editor.Status.Available);

@@ -11586,3 +11586,71 @@ Earlier native/format-verification attempts terminated with status 143 before
 final results and are not counted; the recorded reruns completed successfully,
 with the final desktop run executed separately. This is contract-derived and
 authored regression evidence. M5 remains active.
+
+### Native-package ending narratives
+
+The native ending consumer now joins the actual V08 outcome flow through
+`GameReportServices`. Four selected-locale message IDs cover defeat, arrival,
+competing arrival and conquest. Semantic values preserve the first known advance,
+selected/local ruler, launch/arrival calendar labels and population-counter suffix.
+Native title/body runs retain Unicode and literal classic markers without P04
+expansion. The summary also uses the native package's calendar labels. Classic
+captions retain their separate adapter and inherited P04 parameter behavior.
+
+Only the reached native message is required. Empty fragments remain empty;
+missing/invalid content, unknown parameters and authored controls fail explicitly.
+A referenced absent advance is not invented. Native conquest prose does not need
+classic SLAM animation tail input; its summary still includes all twelve history
+slots. Prepared text is immutable across repaint. Content and calendar failures
+follow the existing V08 history/scoring/Keep playing tail and retain committed
+effects. Native consumers never substitute classic captions.
+
+The authored native owner fixture saves before the outcome, completes it, then
+restores and repeats from archived content and checks replay. Full world and both
+random streams must agree. The desktop fixture uses actual Save, End Turn,
+Continue and Keep playing controls, checks private delivery and retained prose,
+and saves settled completion. Its save callback writes the native scenario owner
+codec and restores a fresh owner in the same process. The pending outcome itself
+remains unsavable. This adds no Core checkpoints or archive versions and does not
+claim naturally earned spaceship victory, cold-process pending-outcome restore,
+or independent original-game observations.
+
+This closes the native narrative consumer left open by the preceding classic
+slice. Ending artwork/video, the separate classic no-video CENTAURI prompt,
+complete native catalogs, remaining M5 gates and the S04 pixel-acceptance contract
+question remain open. Browser/additional-platform delivery remains deferred.
+
+Validation for this slice:
+
+- Root/App Release builds pass with zero warnings/errors. Both full required
+  formatters ran; the later fixture-only corrections also ran targeted whitespace
+  formatting before rebuilding.
+- Fifteen focused presentation/native-registry/owner-replay/rate-continuation
+  tests pass, with theory pre-enumeration enabled so the named shared rows run.
+- Desktop ending suite: 37 checks pass across the captured classic and native
+  package paths. The native path compares restored and uninterrupted final world
+  and both random streams, private recipient/observer delivery, immutable repaint,
+  unsupported pending Save, history, Keep playing and settled Save. All 1,984
+  compiled-source hashes match. The restored native dialog was visually reviewed.
+- Graph/package checks pass for 44 projects; coverage accounts for 430 families
+  and 3,208 shared groups. All 49 protected unrelated hashes remain unchanged.
+  No Lua automation machinery changed.
+
+The first full suite found one pre-existing rate-outcome fixture without its now
+required native conquest message; the fixture now authors ending content while
+retaining the successful-continuation assertion. The first desktop attempt used
+the optional specification recipient in its new assertion; the corrected check
+reads the actual session-delivery recipient and observer. These failed attempts
+are retained in the logs and are not counted as passing evidence.
+
+Evidence includes `build/test-results/m5-native-ending-focused.log`,
+`m5-native-ending-ui-final/`, `m5-native-ending-ui-final.log`, and the
+`m5-native-ending-final-*-build.log` files. This remains authored contract-derived
+regression evidence; M5 remains active.
+
+Final full native suite: 3,330 passed, 11 existing platform/provider skips,
+zero failures or errors (3,341 total, 286.337 s), recorded in
+`build/test-results/m5-native-ending-final-native.log`. Final root/App formatting
+verification both completed successfully; logs are
+`m5-native-ending-final-verify-root.log` and
+`m5-native-ending-final-verify-app.log`.
