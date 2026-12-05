@@ -9630,3 +9630,28 @@ checkpoints. Root Release build has zero warnings/errors; formatting and formatt
 verification pass. Coverage maps all 3,054 shared groups across 422 families, and
 the 44-project dependency graph passes. All 49 protected unrelated files retain
 their starting hashes. No graphical or browser code changed.
+
+## City-creation retained state
+
+C01 city creation now has explicit entry, defender and completion phases. Its
+checkpoint retains the allocated city slot and actual U01/W03 contact child.
+Restore does not repeat allocation, token assignment, naming, production
+selection or first-AI-city catch-up work. The route, environment, area and
+commodity tail still runs after defender contact and reads the live state. The
+legacy synchronous creation entry keeps its existing behavior.
+
+Authored tests compare native-cloned entry/completion, reused city holes and a
+wrapped-zero token. Pending defender tests restore actual S02 contact, retain
+city/unit identities, change terrain/name/size/production during the decision,
+and compare completion against uninterrupted execution. City-limit completion,
+invalid phase/child identity, failure, disposal and callback capture are covered.
+This is a core prerequisite for retained hut rewards. Hut/enclosing movement,
+session presentation, native continuation codecs and desktop pending-movement
+saving remain open. Browser and independent original-game evidence remain
+outside this change. Logs use `build/test-results/m5-city-creation-state-`.
+
+Validation: all 199 C01, W06, U02, affected accelerated-start and A03 founding-site
+groups pass. Root Release build has zero warnings/errors; formatting and
+formatting verification pass. Coverage maps all 3,058 shared groups across
+422 families, and the 44-project dependency graph passes. All 49 protected
+unrelated files retain their starting hashes. No graphical or browser code changed.

@@ -2016,11 +2016,15 @@
     {
       "id": "city-creation-commodities",
       "contract": "C01 local creation and radius; C06 initial defender eligibility; C07 survey, scores, ranking and suppression",
-      "publicSurface": "CityCreation; CityArea; Commodities.Refresh; actual constructor used by the local founding command; region/port nearest and coastal body/sea summary queries; CityCreation.Begin/Operation and retained defender contact inside CityFounding",
-      "review": "Specification score vector, independent resource/road weights, zero road-base repair, signed rounding, technology/facility/tribe modifiers, ranking ties and partial publication, exceptional-slot collisions, last reciprocal route and unsigned home suppression. Creation covers retained holes, wrapped tokens/counts, real naming/eligibility/commodity/unit children, first-AI-city thresholds, raw Apollo and repeated region63 coast visits. Network creation, general founding/deletion, worker/economy calculation and remaining trade operations remain open. The first AI defender now awaits actual U01/W03/V04/S02 decisions before route clearing, environmental flags and commodity completion. The pending city and defender retain identity; disposal and required child failures preserve the prefix. A private Session founding case waits before deleting the settler and completing its city. Legacy synchronous creation remains explicit. Hut and generated-game retained composition remain separate follow-ups.",
+      "publicSurface": "CityCreation; CityArea; Commodities.Refresh; actual constructor used by the local founding command; region/port nearest and coastal body/sea summary queries; CityCreation.Begin/Operation and retained defender contact inside CityFounding; CityCreation.Restore/ValidateState/Operation.Capture",
+      "review": "Specification score vector, independent resource/road weights, zero road-base repair, signed rounding, technology/facility/tribe modifiers, ranking ties and partial publication, exceptional-slot collisions, last reciprocal route and unsigned home suppression. Creation covers retained holes, wrapped tokens/counts, real naming/eligibility/commodity/unit children, first-AI-city thresholds, raw Apollo and repeated region63 coast visits. Network creation, general founding/deletion, worker/economy calculation and remaining trade operations remain open. The first AI defender now awaits actual U01/W03/V04/S02 decisions before route clearing, environmental flags and commodity completion. The pending city and defender retain identity; disposal and required child failures preserve the prefix. A private Session founding case waits before deleting the settler and completing its city. Legacy synchronous creation remains explicit. Hut and generated-game retained composition remain separate follow-ups. City creation now retains explicit entry, defender and completion states, including the allocated city slot and actual U01/W03/S02 child. Restore does not repeat city/token allocation, naming, production selection or first-AI-city awards. Later route/environment/commodity work remains live. Core checkpoint tests compare native-cloned initial/completed execution, wrapped-zero city tokens, reused holes, actual pending defender restoration with live terrain/name/production changes, city-limit completion, malformed children, callback capture, fault and disposal. Hut/enclosing movement state, native continuation codecs and desktop pending-movement save admission remain open.",
       "sharedGroups": [
         "C01.coastal-queries",
         "C01.creation-ai-first-city",
+        "C01.creation-checkpoint-admission",
+        "C01.creation-checkpoint-defender",
+        "C01.creation-checkpoint-entry-completion",
+        "C01.creation-checkpoint-limit",
         "C01.creation-coast-area",
         "C01.creation-initialization",
         "C01.creation-limits-wrap",
@@ -2039,6 +2043,8 @@
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/City/CityArea.cs",
+        "src/OpenCiv2.Core/City/CityCreation.Operation.cs",
+        "src/OpenCiv2.Core/City/CityCreation.State.cs",
         "src/OpenCiv2.Core/City/CityCreation.cs",
         "src/OpenCiv2.Core/City/CityFounding.cs",
         "src/OpenCiv2.Core/City/CityQueries.cs",
@@ -2049,6 +2055,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/CityCreationCases.cs",
+        "tests/OpenCiv2.FoundationCases/CityCreationCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/CityCreationContinuationCases.cs",
         "tests/OpenCiv2.FoundationCases/CommodityCases.cs"
       ]

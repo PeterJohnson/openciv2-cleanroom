@@ -620,6 +620,11 @@ uses this constructor before the full C03 worker/output calculation.
 `CityCreation.Begin` retains a first AI city's free defender through actual
 contact decisions before clearing routes, surveying environmental flags and
 refreshing commodities. `Create` remains the synchronous compatibility entry.
+`CityCreation.Operation` owns explicit entry, defender and completion phases;
+its `State` partial retains the allocated slot and actual unit-creation child.
+Restore skips accepted allocation, naming, production and AI catch-up work.
+The final route/environment/commodity pass uses live state after defender contact.
+Hut/enclosing movement checkpoints and native file admission remain separate.
 Founding awaits this child and forwards its contacts through `LifecycleContact`
 before deleting the settler or applying the founding tail.
 `City/CityFounding` now composes C01 founding and player Build/Join City with

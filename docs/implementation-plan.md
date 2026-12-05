@@ -768,7 +768,10 @@ lifecycle and recreation children, plus the accepted long-move warning. Shared
 movement snapshots preserve the original slot bound and changed origin/work
 values. Cold-world tests verify that restore does not repeat fuel/coast choices,
 deletions or timer increments. Hut entry, the enclosing movement operations,
-session presentation and native/desktop save admission remain open.
+session presentation and native/desktop save admission remain open. City creation
+now retains its allocated slot and actual first-AI-defender child without repeating
+allocation, naming or catch-up awards. Its final route/environment/commodity pass
+still follows the completed defender contact; hut entry must retain this child.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

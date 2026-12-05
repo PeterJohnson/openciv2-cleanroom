@@ -7,7 +7,7 @@ namespace OpenCiv2.Core.City;
 
 /// <summary>C01 authoritative local city creation with actual C06, C07, C08, W03 and U01 children.
 /// Founding policy, worker assignment and city-output calculation belong to callers.</summary>
-public sealed class CityCreation(
+public sealed partial class CityCreation(
     GameState world, ProcessContext process, NameCatalog names, UnitCreation units, Action tooManyCities)
 {
     private GameState World => world;
@@ -24,73 +24,7 @@ public sealed class CityCreation(
     }
 
     public Operation Begin(CivilizationSlot owner, MapPoint position, string call) => new(this, owner, position, call, true);
-    public sealed class Operation : IDisposable
-    {
-        private readonly CityCreation parent;
-        private readonly IEnumerator<DiplomaticContactDecision?> steps;
-        private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public CitySlot? Result { get; internal set; }
-        public DiplomaticContactDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(CityCreation parent, CivilizationSlot owner, MapPoint position, string call, bool retained)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Execute(this, owner, position, call, retained).GetEnumerator();
-        }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("Failed city creation cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-    private IEnumerable<DiplomaticContactDecision?> Execute(Operation operation, CivilizationSlot owner,
-        MapPoint position, string call, bool retained)
-    {
-        if (Initialize(owner, position, out bool firstAi) is not { } slot)
-        { yield break; }
-        if (firstAi && FirstAiCity(slot, owner, position) is { } defender)
-        {
-            if (retained)
-            {
-                using var child = units.Begin(defender, owner, position, call + "/defender");
-                while (!child.Completed)
-                {
-                    var pending = child.Resume(operation.TakeReply());
-                    if (!child.Completed)
-                    { yield return pending; }
-                }
-                operation.Report(child.PresentationFailures);
-            }
-            else
-            { units.Create(defender, owner, position); }
-        }
-        Finish(slot, position);
-        operation.Result = slot;
-    }
+    private UnitCreation Units => units;
     private CitySlot? Initialize(CivilizationSlot owner, MapPoint position, out bool firstAi)
     {
         firstAi = false;
