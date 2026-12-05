@@ -2438,7 +2438,7 @@ handling and the full movement/AI/desktop combat parent remain pending.
 ransom eligibility and the city selected after casualties finish. Restore binds
 an equal shared workspace and forwards recreation state without repeating result
 presentation, promotion, population decrement or cleanup. The retained city stays
-separate from later shared-cache changes. Aftermath/survivor and execution parents,
+separate from later shared-cache changes. Survivor and execution parents,
 native codecs and desktop pending-save admission remain separate work.
 
 `Units/CombatEntry` owns U06's charge/confirmation/treaty/government/difficulty
@@ -2648,6 +2648,12 @@ exchange, research/contact and combat/desktop callers remain separate work.
 
 `Units/CombatAftermath` owns U06 publication, multiple-casualty notices, barbarian
 leader reward, real V04 ally activation, treaty/ally notices and real V05 help.
+`CombatAftermath.State` retains the actual help child after the one-time
+publication/reward/activation prefix, with captured operands, equal shared combat
+workspace and diagnostics. Restore preserves the child's accepted recipient,
+intelligence visit and cached payment without repeating prior effects. The final
+advisor refresh follows child completion, including refusal. Survivor/execution
+parents, native codecs and desktop save admission remain open.
 `Units/CombatExecution` composes preparation, entry, opening, nuclear delivery or
 bounded rounds, resolution, aftermath and survivor handling. Its result retains
 U06's movement meanings (999 no target, 1 cancellation/ordinary survival, 0 loss,

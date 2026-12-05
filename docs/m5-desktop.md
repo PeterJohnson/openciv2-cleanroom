@@ -9855,3 +9855,31 @@ build has zero warnings/errors; formatting and formatting verification pass.
 Coverage maps all 3,098 shared groups across 422 families, and the 44-project
 dependency graph passes. All 49 protected unrelated files retain their starting
 hashes. No graphical or browser code changed.
+
+## Combat aftermath checkpoints
+
+U06 aftermath now retains initial, actual ally-help and completed phases with
+captured combat/result/force-war inputs, equal shared combat workspace and
+completed diagnostics. Restore does not repeat publication, multiple-loss notices,
+barbarian reward or ally activation. The actual V05 child preserves the admitted
+recipient, intelligence visit, demand and cached payment. Advisor refresh remains
+after help completion, including refusal.
+
+Authored tests compare independently decoded worlds for both result orientations,
+autoplay/notice gates, wrapped rewards, ally activation, emissary/intelligence
+retry, demand, bonus and refusal cleanup. Later observer, name, treasury and shared
+notice changes cannot replay prior effects or change an existing offer; payment
+inputs remain live before offer creation. Cosmetic failures survive restoration;
+invalid child identities, unequal workspace, required failures, disposal and
+callback capture/reentry are rejected. The payment fixture respects V05's regional
+threat and available-gold cap. These are core checkpoints; survivor and enclosing
+execution/movement parents, including A04 response/U05 paradrop dependencies,
+native codecs and desktop pending-save admission remain open. Browser and
+independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-aftermath-state-`.
+
+Validation: all 380 selected U06, U02, V04 and V05 groups pass. Root Release
+build has zero warnings/errors; formatting and formatting verification pass.
+Coverage maps all 3,102 shared groups across 422 families, and the 44-project
+dependency graph passes. All 49 protected unrelated files retain their starting
+hashes. No graphical or browser code changed.

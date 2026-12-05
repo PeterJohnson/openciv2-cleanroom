@@ -799,8 +799,12 @@ current/next slots without repeating prior effects. Resolution now retains the
 actual casualty, city-removal and elimination children, ransom eligibility and the
 city selected after casualties. Native-cloned and retained-service tests preserve
 nested choices and prior population loss while later shared-cache changes leave
-the captured target intact. Aftermath and survivor children still need checkpoint
-forms before the enclosing execution parent can be retained.
+the captured target intact. Aftermath now retains its actual ally-help child and
+completed publication, ransom and ally-activation prefix. Native-cloned tests
+preserve emissary/intelligence decisions, captured recipient and payment offers
+through later observer/treasury changes. Survivor handling still needs checkpoint
+forms, including its A04 attack-response/U05 paradrop children, before the enclosing
+execution parent can be retained.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

@@ -17,7 +17,7 @@ public interface ICombatAftermathEffects
 
 /// <summary>U06 ordinary final effects before the returned movement result: publication,
 /// multiple casualties, leader reward, actual V04 allies and V05 help, and advisor refresh.</summary>
-public sealed class CombatAftermath(GameState world, RuleState ruleState, CombatWorkspace state, DiplomaticWar war, AllyHelp help,
+public sealed partial class CombatAftermath(GameState world, RuleState ruleState, CombatWorkspace state, DiplomaticWar war, AllyHelp help,
     Action publish, ICombatAftermathEffects effects)
 {
     private GameState World => world;
@@ -26,51 +26,7 @@ public sealed class CombatAftermath(GameState world, RuleState ruleState, Combat
         effects.Notice(new(kind, world.Multiplayer.LocalHuman, combat.AttackerOwner, combat.DefenderOwner,
             CivilizationText.Plural(world, ruleState, combat.AttackerOwner), CivilizationText.Plural(world, ruleState, combat.DefenderOwner), count, gold));
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly CombatAftermath parent;
-        private readonly IEnumerator<AllyHelpDecision> steps;
-        private readonly List<Exception> presentationFailures = [];
-        private int? reply;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public AllyHelpDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        internal Operation(CombatAftermath parent, PreparedCombat combat, ResolvedCombat resolved, bool forceWar, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Finish(this, combat, resolved, forceWar, call).GetEnumerator();
-        }
-        internal int? TakeReply() { var value = reply; reply = null; return value; }
-        internal void Present(Action action) { try { action(); } catch (Exception error) { presentationFailures.Add(error); } }
-        internal void Report(IEnumerable<Exception> errors) => presentationFailures.AddRange(errors);
-        public AllyHelpDecision? Resume(int? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("Failed combat aftermath cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<AllyHelpDecision> Finish(Operation operation, PreparedCombat combat, ResolvedCombat resolved, bool forceWar, string call)
+    private AllyHelp.Operation? Start(Operation operation, PreparedCombat combat, ResolvedCombat resolved, bool forceWar, string call)
     {
         publish();
         if (state.AnyViewer)
@@ -101,17 +57,14 @@ public sealed class CombatAftermath(GameState world, RuleState ruleState, Combat
             else if (state.AggregateAllyWarning == 1)
             {
                 Notice(CombatFinalNoticeKind.AllyUnderAttack, combat);
-                using var request = help.Begin(combat.DefenderOwner, combat.AttackerOwner, call + "/help");
-                while (!request.Completed)
-                {
-                    if (request.Resume(operation.TakeReply()) is { } pending)
-                    { yield return pending; }
-                }
-                operation.Report(request.PresentationFailures);
+                return help.Begin(combat.DefenderOwner, combat.AttackerOwner, call + "/help");
             }
             else if (state.AggregateAllyWarning == 2)
             { Notice(CombatFinalNoticeKind.AllyAttacking, combat); }
         }
-        operation.Present(effects.RefreshMilitaryAdvisor);
+        return null;
     }
+    private CombatWorkspace Workspace => state;
+    private AllyHelp Help => help;
+    private void Finish(Operation operation) => operation.Present(effects.RefreshMilitaryAdvisor);
 }

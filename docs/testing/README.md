@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`AftermathCheckpointCases` compares native-cloned initial/completed states and
+actual ally-help emissary, intelligence retry, demand, bonus and refusal paths.
+Restore preserves prior publication/reward/ally activation, admitted recipient,
+retained offer and cosmetic diagnostics. Changed observer, names, treasury and
+notice flags cannot replay the prefix; later payment inputs remain live until
+an offer is prepared. Invalid children, unequal workspace, required failures,
+disposal and callback capture/reentry are covered. Survivor/execution parents,
+A04/U05 response dependencies, native codecs and desktop pending-save admission
+remain open.
+
 `ResolutionCheckpointCases` compares native-cloned entry/completion, casualty
 boundaries, late city-cache selection, nested incidents and actual recreation
 grants during city removal and the subsequent elimination check. Retained-service
