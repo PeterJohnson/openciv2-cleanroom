@@ -16,7 +16,7 @@ public interface ICapturePartisansEffects
 }
 
 /// <summary>C09 local partisan helper. The parent owns survival/technology/government admission.</summary>
-public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitCreation creation, GameplayRandom random,
+public sealed partial class CapturePartisans(GameState world, RuleState ruleState, UnitCreation creation, GameplayRandom random,
     ICapturePartisansEffects effects)
 {
     private RuleTables rules => ruleState.Definitions;
@@ -39,15 +39,21 @@ public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitC
     public Operation Begin(CitySlot city, int newOwner, int oldOwner, MapPoint center, int mode, string originalName, string call) =>
         new(this, city, newOwner, oldOwner, center, mode, originalName, call, true);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly CapturePartisans parent;
-        private readonly IEnumerator<DiplomaticContactDecision?> steps;
+        private readonly CitySlot city;
+        private readonly int newOwner, oldOwner, mode;
+        private readonly MapPoint center;
+        private readonly string originalName, call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool faulted, disposed;
+        private UnitCreation.Operation? child;
+        private bool started, faulted, disposed, advancing;
+        private int count, threshold, attempt, made;
+        private MapPoint best;
+        private UnitSlot? lastCreation;
         internal bool Retained { get; }
-        public int? Result { get; internal set; }
+        public int? Result { get; private set; }
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         internal Operation(CapturePartisans parent, CitySlot city, int newOwner, int oldOwner,
@@ -55,11 +61,15 @@ public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitC
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
+            this.city = city;
+            this.newOwner = newOwner;
+            this.oldOwner = oldOwner;
+            this.center = center;
+            this.mode = mode;
+            this.originalName = originalName;
+            this.call = call;
             Retained = retained;
-            steps = parent.Execute(this, city, newOwner, oldOwner, center, mode, originalName, call).GetEnumerator();
         }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
         internal void Present(Action action)
         {
             if (!Retained)
@@ -71,31 +81,62 @@ public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitC
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("Failed partisan creation cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("Failed or executing partisan creation cannot resume"); }
             if (Result is not null)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                answer = Pending is null ? null : answer;
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
+                if (!started)
+                {
+                    (count, threshold) = parent.Parameters(city, newOwner, oldOwner, mode);
+                    started = true;
+                }
+                while (attempt < count)
+                {
+                    if (child is null)
+                    {
+                        if (parent.Site(center) is not { } site)
+                        { ++attempt; continue; }
+                        best = site;
+                        if (Retained)
+                        { child = parent.BeginCreation(oldOwner, best, call + "/attempt/" + attempt); }
+                        else
+                        { lastCreation = parent.Create(oldOwner, best); }
+                    }
+                    if (child is not null)
+                    {
+                        var pending = child.Resume(answer);
+                        answer = null;
+                        if (!child.Completed)
+                        { return Pending = pending; }
+                        failures.AddRange(child.PresentationFailures);
+                        lastCreation = child.Result;
+                        child.Dispose();
+                        child = null;
+                    }
+                    if (lastCreation is { } slot)
+                    { parent.FinishCreation(this, slot, newOwner, oldOwner, best, threshold, call, attempt, ref made); }
+                    ++attempt;
+                }
+                parent.Notice(newOwner, oldOwner, originalName, lastCreation, made);
+                Result = made;
                 return null;
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose() { disposed = true; child?.Dispose(); }
     }
 
-    private IEnumerable<DiplomaticContactDecision?> Execute(Operation operation, CitySlot city,
-        int newOwner, int oldOwner, MapPoint center, int mode, string originalName, string call)
+    private (int Count, int Threshold) Parameters(CitySlot city, int newOwner, int oldOwner, int mode)
     {
-        MapKnowledge.RequireLocal(world);
         bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
         int government = Math.Abs((byte)world.Civilizations[oldOwner].Government - (byte)world.Civilizations[newOwner].Government);
         int rank = Math.Abs(world.Globals.PowerRank[oldOwner] - world.Globals.PowerRank[newOwner]);
@@ -117,58 +158,50 @@ public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitC
         { ++count; }
         int threshold = Math.Max(0, world.Civilizations[newOwner].Reputation - 4
             + (world.Civilizations[oldOwner].Treaties[newOwner].Vendetta ? 2 : 0));
-        int made = 0;
-        UnitSlot? lastCreation = null;
-        for (int attempt = 0; attempt < count; ++attempt)
+        return (count, threshold);
+    }
+    private MapPoint? Site(MapPoint center)
+    {
+        int bestScore = 0;
+        MapPoint best = default;
+        for (int i = 0; i < 20; ++i)
         {
-            int bestScore = 0;
-            MapPoint best = default;
-            for (int i = 0; i < 20; ++i)
-            {
-                var point = MapNeighborhoods.Offset(world.Map.Geometry, center, MapNeighborhoods.City[i], world.Globals.Rules.FlatWorld);
-                if (!world.Map.Geometry.InBounds(point) || world.Map.TileAt(point).Ocean || world.Map.CityOrUnitOwner(point) is not null)
-                { continue; }
-                int score = 2 * unchecked((sbyte)rules.Terrain[(int)world.Map.TileAt(point).Terrain].DefenseFactor);
-                if ((world.Map.TileAt(point).Features & MapFeatures.Road) != 0)
-                { ++score; }
-                if ((world.Map.TileAt(point).Features & MapFeatures.Railroad) != 0)
-                { ++score; }
-                if ((world.Map.TileAt(point).Features & (MapFeatures.Fortification | MapFeatures.CitySite)) == MapFeatures.Fortification)
-                { score *= 2; }
-                if (score > bestScore)
-                { bestScore = score; best = point; }
-            }
-            if (bestScore == 0)
+            var point = MapNeighborhoods.Offset(world.Map.Geometry, center, MapNeighborhoods.City[i], world.Globals.Rules.FlatWorld);
+            if (!world.Map.Geometry.InBounds(point) || world.Map.TileAt(point).Ocean || world.Map.CityOrUnitOwner(point) is not null)
             { continue; }
-            if (operation.Retained)
-            {
-                using var child = creation.Begin(new(UnitTypeIds.Partisans), new((byte)oldOwner), best, call + "/attempt/" + attempt);
-                while (!child.Completed)
-                {
-                    var pending = child.Resume(operation.TakeReply());
-                    if (!child.Completed)
-                    { yield return pending; }
-                }
-                operation.Report(child.PresentationFailures);
-                lastCreation = child.Result;
-            }
-            else
-            { lastCreation = creation.Create(new(UnitTypeIds.Partisans), new((byte)oldOwner), best); }
-            if (lastCreation is not { } slot)
-            { continue; }
-            if (made == 0 && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
-            { operation.Present(effects.InfantrySound); }
-            ++made;
-            ref var unit = ref world.Entities.Units.At(slot);
-            unit.Orders = UnitOrder.Fortified;
-            if (threshold > 0 && random.PrimaryModulo(new ChoiceKey("C09.partisans.veteran", call, attempt), threshold + 1) != 0)
-            { unit.Flags.Veteran = true; }
-            MapKnowledge.MarkUnitSeen(world, slot, newOwner);
-            operation.Present(() => effects.Redraw(best));
+            int score = 2 * unchecked((sbyte)rules.Terrain[(int)world.Map.TileAt(point).Terrain].DefenseFactor);
+            if ((world.Map.TileAt(point).Features & MapFeatures.Road) != 0)
+            { ++score; }
+            if ((world.Map.TileAt(point).Features & MapFeatures.Railroad) != 0)
+            { ++score; }
+            if ((world.Map.TileAt(point).Features & (MapFeatures.Fortification | MapFeatures.CitySite)) == MapFeatures.Fortification)
+            { score *= 2; }
+            if (score > bestScore)
+            { bestScore = score; best = point; }
         }
+        return bestScore == 0 ? null : best;
+    }
+    private UnitCreation.Operation BeginCreation(int owner, MapPoint point, string call) =>
+        creation.Begin(new(UnitTypeIds.Partisans), new((byte)owner), point, call);
+    private UnitSlot? Create(int owner, MapPoint point) => creation.Create(new(UnitTypeIds.Partisans), new((byte)owner), point);
+    private UnitCreation.Operation RestoreCreation(UnitCreationState saved) => creation.Restore(saved);
+    private void FinishCreation(Operation operation, UnitSlot slot, int newOwner, int oldOwner, MapPoint best,
+        int threshold, string call, int attempt, ref int made)
+    {
+        if (made == 0 && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
+        { operation.Present(effects.InfantrySound); }
+        ++made;
+        ref var unit = ref world.Entities.Units.At(slot);
+        unit.Orders = UnitOrder.Fortified;
+        if (threshold > 0 && random.PrimaryModulo(new ChoiceKey("C09.partisans.veteran", call, attempt), threshold + 1) != 0)
+        { unit.Flags.Veteran = true; }
+        MapKnowledge.MarkUnitSeen(world, slot, newOwner);
+        operation.Present(() => effects.Redraw(best));
+    }
+    private void Notice(int newOwner, int oldOwner, string originalName, UnitSlot? lastCreation, int made)
+    {
         if (made > 0 && (world.Globals.HumanPlayers.Contains(newOwner) || world.Globals.HumanPlayers.Contains(oldOwner))
             && !world.Multiplayer.Saved.AutoplayActive && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
         { effects.Notice(new(newOwner, oldOwner, CivilizationText.Adjective(world, ruleState, oldOwner), originalName, lastCreation)); }
-        operation.Result = made;
     }
 }

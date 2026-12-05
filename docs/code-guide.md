@@ -2267,7 +2267,10 @@ traversal with C09's old-owner-filtered path, while its existing synchronous ent
 retains its callback contract. `CivilizationElimination.BeginRemoveCity` and
 `BeginSupportedLoss` run the nested checks through real resumable V01/espionage
 operations. `Session/CapturePopulationOperation` routes those victims; the C09
-parent now supplies its mode/restoration gate and takeover.
+parent now supplies its mode/restoration gate and takeover. `CapturePopulationLoss.State`
+retains entry, the actual deletion child and completion without repeating the
+accepted population change or conditional draw. RemainingCity becomes None only
+after the C01 tail finishes; state restoration does not run that tail.
 
 `City/CaptureProduction` continues actual supported-unit loss through disorder,
 C06 eligibility/production and a required P06 city-window decision. Its session
@@ -2280,6 +2283,11 @@ are separate work. `City/CapturePartisans` composes actual U01 creation/W03
 revelation with C09 count, placement and veteran rules. `MapKnowledge.MarkUnitSeen`
 changes only the returned unit's seen set. The ordered capture parent composes
 these helpers; movement/mission admission and the desktop adapter remain separate.
+`CapturePartisans.State` retains the computed count/threshold, current attempt,
+selected coordinates, prior successes and most recent allocation result, actual
+U01/W03 child and completed cosmetic failures. Restoring a later contact preserves
+earlier fortification, draws and sound; subsequent placement scans remain live.
+These child states do not yet grant enclosing movement or native file admission.
 
 `City/CityCapture` owns C09's local ordered parent and incited-transfer wrapper.
 Its resumable sequence composes actual war, civil war, population/deletion,

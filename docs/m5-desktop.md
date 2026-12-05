@@ -9513,3 +9513,31 @@ pass. Root Release build has zero warnings/errors; root formatting and formattin
 verification pass. Coverage accounts for 3,028 shared groups across 422 families,
 and the 44-project dependency graph passes. All 49 protected unrelated paths
 retain their starting hashes. No graphical or browser code changed.
+
+## Population and partisan retained state
+
+C09 population loss now retains entry, the actual C01 deletion/lifecycle child
+and completion. Its size change and conditional choice are already accepted
+when deletion suspends. Restore does not repeat them, and the parent's remaining
+city identity changes to None only after route, wonder and spatial cleanup.
+Authored tests compare a native-cloned pending deletion and verify one-time
+removal publication, conditional choices and inert completion.
+
+Partisan creation now uses explicit state instead of an iterator. It retains the
+computed count/veteran threshold, attempt index, selected coordinates, successful
+count, most recent allocation result, actual U01/W03 child and completed cosmetic
+failures. Tests restore at first and later S02 contacts, including a later contact
+after the first unit's fortification, veteran choice and sound. Subsequent terrain
+queries remain live. Negative counts, late allocation failure, callback capture,
+malformed children, required notice failure and disposal are covered.
+
+These are core continuation prerequisites. Civil war, the enclosing capture and
+movement states, native codecs and desktop suspended-capture admission remain
+open. No browser or independent original-game evidence is claimed. Validation
+logs use `build/test-results/m5-capture-children-`.
+
+Validation: all 41 C09 groups and the native scenario captured-production group
+pass. Root Release build has zero warnings/errors; formatting and verification
+pass. Coverage maps all 3,035 shared groups across 422 families, and the
+44-project dependency graph passes. All 49 protected unrelated files retain
+their starting hashes. No graphical or browser code changed.

@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CapturePopulationCheckpointCases` checks C09 entry, conditional population draws,
+pending C01 deletion and the route/wonder cleanup tail against native-cloned
+world/RNG state. `PartisanCheckpointCases` restores actual U01/W03/S02 children
+at first and later contacts, preserving computed parameters, accepted units,
+veteran draws, cosmetic failures and the most recent allocation result. Both
+validate malformed state and reject checkpoints during callbacks or after faults
+and disposal. These are core state checks, not native operation file admission.
+
 `CaptureProductionCheckpointCases` checks inert C09 production-child restoration
 at entry, nested support-loss questions, the required city visit and completion.
 Cloned world/RNG comparisons detect repeated losses, repair, exploration or close

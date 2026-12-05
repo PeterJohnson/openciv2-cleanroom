@@ -750,6 +750,11 @@ not repeat accepted losses, repair or exploration. Core state tests compare
 cloned world/RNG continuations and validate retained child/window identities.
 This is a prerequisite for suspended capture saving: the enclosing capture and
 movement operations, native codecs and desktop admission remain open.
+Population loss now retains its already applied size/draw and actual C01 deletion
+child. Partisans retain the computed attempt count/veteran threshold, placement,
+prior successes/failures and actual U01/W03/S02 child. Core restore tests cover
+first and later contacts without repeating accepted unit effects; these join the
+production child as prerequisites for the enclosing capture checkpoint.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

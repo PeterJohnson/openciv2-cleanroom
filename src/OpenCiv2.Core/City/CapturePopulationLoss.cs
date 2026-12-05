@@ -6,7 +6,7 @@ using OpenCiv2.Core.Units;
 namespace OpenCiv2.Core.City;
 
 /// <summary>C09 population loss and possible C01 deletion. The capture parent owns the mode/restoration gate.</summary>
-public sealed class CapturePopulationLoss(GameState world, GameplayRandom random, CityRemoval removal,
+public sealed partial class CapturePopulationLoss(GameState world, GameplayRandom random, CityRemoval removal,
     CivilizationElimination lifecycle, EspionageIncidents incidents)
 {
     public Operation Begin(CitySlot city, int newOwner, int oldOwner, MapPoint capturedCenter, string call) =>
@@ -39,7 +39,7 @@ public sealed class CapturePopulationLoss(GameState world, GameplayRandom random
         }
     }
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly CapturePopulationLoss parent;
         private readonly CitySlot city;
@@ -47,8 +47,9 @@ public sealed class CapturePopulationLoss(GameState world, GameplayRandom random
         private readonly MapPoint center;
         private readonly string call;
         private CivilizationElimination.Operation? child;
-        private bool started, faulted, disposed;
+        private bool started, faulted, disposed, advancing;
         public bool Completed { get; private set; }
+        public LifecycleDecision? Pending => child?.Pending;
         public CitySlot? RemainingCity { get; private set; }
         internal Operation(CapturePopulationLoss parent, CitySlot city, int newOwner, int oldOwner, MapPoint center, string call)
         {
@@ -66,9 +67,9 @@ public sealed class CapturePopulationLoss(GameState world, GameplayRandom random
         public LifecycleDecision? ResumeDecision(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             {
-                throw new InvalidOperationException("A failed capture population operation cannot resume");
+                throw new InvalidOperationException("A failed or executing capture population operation cannot resume");
             }
 
             if (Completed)
@@ -76,6 +77,7 @@ public sealed class CapturePopulationLoss(GameState world, GameplayRandom random
                 return null;
             }
 
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -109,6 +111,7 @@ public sealed class CapturePopulationLoss(GameState world, GameplayRandom random
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }
