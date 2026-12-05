@@ -22,8 +22,45 @@ internal static class DesktopHotseatOwnerChecks
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
+        CheckUntimed(atlas, fonts, Path.Combine(output, "untimed"));
         Check(atlas, fonts, output, throneTimer: false);
         Check(atlas, fonts, Path.Combine(output, "throne-timer"), throneTimer: true);
+    }
+
+    private static void CheckUntimed(AssetAtlas atlas, PinnedFonts fonts, string output)
+    {
+        Directory.CreateDirectory(output);
+        using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture(timerSeconds: 0);
+        using var painter = new MapPainter(atlas, fonts);
+        var presentation = new SinglePlayerDesktopPresentation();
+        var saved = new HotseatDesktopState(fixture.Saved,
+            new(fixture.Saved.View.Cursor, null, null, null, null, false, null, false, false),
+            new(0, 0, 0, false, true, true, 100));
+        using var owner = HotseatDesktopGame.RestoreNative(saved, fixture.Services with { Present = presentation.Create },
+            presentation, "untimed.oc2save", _ => throw new InvalidOperationException("No file save in this probe"), () => { });
+        var view = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
+        var window = new Window { Width = 1200, Height = 850, Content = view };
+        window.Show(); Dispatcher.UIThread.RunJobs();
+        owner.Answer(owner.Access!, true, "Secret"); owner.MarkInstalled();
+        var command = owner.Player!.Submit(new(OpenCiv2.Session.LocalGameplaySession.PrepareAdvisor,
+            new([new("kind", new CommandValue.Integer((int)AdvisorKind.Military))])));
+        for (int i = 0; i < 100 && !owner.Player.Result(command.Correlation.Command)!.Status.Terminal(); ++i)
+        { Require(owner.AdvanceOne(), "military report preparation advances"); }
+        var report = owner.Player.ObserveAdvisor(AdvisorKind.Military);
+        Require(report is not null, "untimed game prepares a report");
+        ulong revision = owner.Player.OwnUnits().Observation.Revision;
+        byte[] world = OpenCiv2.Formats.NativeWorldCodec.Encode(fixture.TargetRuntime.World, fixture.TargetRuntime.Process);
+        RunFor(700);
+        Require(!owner.CaptureNative().Timer.CallbackPending, "disabled native timer callback actually ran");
+        Require(owner.Player.OwnUnits().Observation.Revision == revision,
+            "disabled timer must not publish an unrecorded world revision");
+        Require(owner.Player.ObserveAdvisor(AdvisorKind.Military) == report,
+            "disabled timer preserves the prepared private report");
+        Require(world.AsSpan().SequenceEqual(OpenCiv2.Formats.NativeWorldCodec.Encode(fixture.TargetRuntime.World, fixture.TargetRuntime.Process)),
+            "disabled timer preserves complete world/process state");
+        File.WriteAllText(Path.Combine(output, "disabled-timer.json"), JsonSerializer.Serialize(new
+        { passed = true, callbackConsumed = true, revisionPreserved = true, reportPreserved = true, worldPreserved = true }));
+        window.Close();
     }
 
     private static void Check(AssetAtlas atlas, PinnedFonts fonts, string output, bool throneTimer)

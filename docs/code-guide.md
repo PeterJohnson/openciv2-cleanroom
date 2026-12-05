@@ -3805,6 +3805,9 @@ commands/replies finish, allowing the owner to advance to the next seat.
 `App/DesktopTurnTimer` supplies the F01 clock conversion and one-shot Avalonia
 dispatcher registration. Window closure must use the owning operation's replies;
 the adapter does not invent modal cancellation or implement authentication.
+The hotseat wrapper preserves N03's limit-zero early return: consuming an already
+scheduled disabled callback does not publish a world revision or invalidate
+prepared reports. Enabled countdown callbacks retain normal publication.
 Native persistence of timer state remains separate work. The graphical hotseat
 new-world integration below supplies the current host bindings.
 

@@ -18,10 +18,10 @@ public static partial class FoundationSuite
         public SessionRuntime SourceRuntime => source.Runtime;
         public SessionRuntime TargetRuntime => target.Candidate!;
         public IPlayerClient SourcePlayer => source.Game!.Player!;
-        public DesktopHotseatOwnerFixture(bool customRules = false)
+        public DesktopHotseatOwnerFixture(bool customRules = false, int timerSeconds = 2)
         {
             if (customRules) { source.Services = source.Services with { Bundle = CustomFortressBundle() }; }
-            source.Options.Timer = _ => 2;
+            source.Options.Timer = _ => timerSeconds;
             var game = source.Start()!; PumpHotseatOwner(game, () => game.CanSave);
             var change = game.BeginPasswordChange(); game.AnswerPasswordChange(change, true, "Secret");
             game.AnswerPasswordChange(game.PendingPasswordChange!, true);

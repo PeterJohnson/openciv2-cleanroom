@@ -114,7 +114,15 @@ public sealed class HotseatDesktopGame : IDesktopGame
                 return DesktopTurnTimer.Schedule(delay, () =>
                 {
                     try
-                    { callback(); if (!stopped) { CloseExpiredCouncil(); runtime.Publish(); } }
+                    {
+                        // N03: an already scheduled tick can arrive after the timer
+                        // is disabled. Its no-op must not invalidate prepared reports
+                        // or introduce an unrecorded revision into hotseat replay.
+                        bool enabled = runtime.World.Multiplayer.Saved.TurnTimeLimit != 0;
+                        callback();
+                        if (!stopped && enabled)
+                        { CloseExpiredCouncil(); runtime.Publish(); }
+                    }
                     catch (Exception error) { Stop(error.Message); }
                 });
             }, CloseCity, CloseIntelligence,

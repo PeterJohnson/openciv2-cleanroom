@@ -4141,6 +4141,12 @@ foundation fixture assembly's compiled identity. No product file-picker/save
 transaction, resource archive, task continuation or original-game interchange is
 claimed by this owner integration.
 
+The same route also restores an untimed owner with an already scheduled callback,
+prepares a private Military report, and runs the real dispatcher long enough to
+consume the callback. Its `untimed/disabled-timer.json` receipt checks unchanged
+observation revision, retained report and byte-identical world/process state.
+The two enabled-timer variants still exercise expiry and the next handoff.
+
 `ClassicGameplayResourcesTests` qualifies OC2GRC01's future resource set through
 actual `ClassicGameplayContent`, ransom and S02 wave consumers. It deletes source
 directories before the first mission/revolt/ransom/sound access, retaining

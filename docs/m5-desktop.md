@@ -10834,3 +10834,32 @@ this journal profile. Desktop captured-service/consent integration and the full 
 acceptance gate remain open. These authored regressions are not independent
 original-game observations. Browser checks are required shared maintenance;
 browser product and cross-platform delivery remain deferred.
+
+## Disabled desktop timer callbacks retain input state
+
+The desktop hotseat timer wrapper now preserves N03's zero-limit early return.
+An already scheduled callback is consumed without publishing a world revision
+when the timer is disabled. Previously that publication invalidated prepared
+private reports and introduced an idle mutation outside the native replay input
+stream. Enabled timer callbacks retain their existing publication behavior.
+
+The actual Avalonia owner probe first failed with `disabled timer must not publish
+an unrecorded world revision`. With the fix, it restores an untimed native owner,
+authenticates, prepares a Military report and consumes the scheduled callback
+through the real dispatcher. The observation revision, report and complete
+world/process bytes remain unchanged. Both existing enabled-timer variants also
+pass, including expiry, private-window withdrawal and the next seat's handoff.
+Receipts are under `build/test-results/m5-hotseat-idle-timer/`; the disabled case
+is `untimed/disabled-timer.json`. Build, formatting and regression logs use the
+`build/test-results/m5-hotseat-idle-timer-` prefix.
+
+All **114 selected N03/N04 regressions** pass on the final build. Root and optional
+App Release builds have zero warnings/errors. Full root/App formatting and
+verification of the three changed C# files pass. Coverage remains **3,188 groups /
+427 families**, project boundaries and locks pass for 44 projects, and all 49
+protected unrelated files remain unchanged.
+
+This authored regression fixes a prerequisite for desktop replay; it is not an
+independent original-game observation. Desktop captured-service, consent and
+recording integration, enabled-timer replay and the full M5 gate remain open.
+Browser product and cross-platform delivery remain deferred.
