@@ -4409,6 +4409,8 @@ The automation launcher's separate-process replay must reproduce `expected.world
 Missing/declined consent, wrong credentials, corruption and changed services reject.
 The same probe now runs an enabled native timer through suspend/resume, a prepared
 private advisor report, actual dispatcher expiry and the next authenticated seat.
+It also delivers a callback after desktop-owner disposal and checks that neither
+the closed timer state nor the completed replay changes.
 OC2DHR02 replay consumes exact clock/scheduler inputs after source deletion; changed
 clock samples, missing/extra calls, changed state, missing frames/transcript and
 unknown/duplicate delivery IDs reject. `timed-hotseat.replay`, `timed-expected.world`

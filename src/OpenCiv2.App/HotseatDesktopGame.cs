@@ -74,6 +74,10 @@ public sealed class HotseatDesktopGame : IDesktopGame
     }
     public void DispatchReplayTimer(ulong registration, Action callback)
     {
+        // Native cancellation cannot retract a callback already queued for delivery.
+        // Only owner teardown makes it inert; live cancelled ticks still run.
+        if (disposed || stopped)
+        { return; }
         NotifyExecutionBoundary();
         Game.DispatchTimerCallback(registration, callback);
     }

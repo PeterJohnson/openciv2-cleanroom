@@ -72,7 +72,15 @@ internal static partial class DesktopHotseatReplayChecks
         var reader = new ByteReader(finalOwner.AsSpan(8));
         byte[] expected = reader.Take(reader.I32()).ToArray();
         owner.Dispose(); window.Close();
-        return new(recording.Capture(), expected);
+        byte[] trace = recording.Capture();
+        var stoppedTimer = owner.ReplayTimerState;
+        bool lateCallback = false;
+        // A callback already delivered to the dispatcher may outlive its owner.
+        owner.DispatchReplayTimer(1, () => lateCallback = true);
+        Require(!lateCallback && owner.ReplayTimerState == stoppedTimer
+            && recording.Capture().AsSpan().SequenceEqual(trace),
+            "late native delivery after owner disposal leaves the completed replay unchanged");
+        return new(trace, expected);
     }
     private static void RunTimerFor(int milliseconds)
     {
@@ -138,6 +146,7 @@ internal static partial class DesktopHotseatReplayChecks
             nativeCallbacks = callbacks,
             suspendResume = true,
             nonExpiredReportPreserved = true,
+            disposedDeliveryIgnored = true,
             privateReportCleared = true,
             handoffs = 1,
             replayFrames = frames.Count,

@@ -11053,3 +11053,29 @@ classic saves, explicit stop and expired-council closure remain excluded from th
 replay profile. Other scenario/editor/media and integrated M5 gates remain open.
 These are authored regressions, not independent original-game observations.
 Browser product and cross-platform delivery remain deferred.
+
+## Desktop timer delivery after teardown
+
+A focused late-delivery regression reproduced an unhandled
+`ObjectDisposedException`: the recording wrapper entered `HotseatGame` before the
+timer's own disposal guard. `HotseatDesktopGame.DispatchReplayTimer` now ignores
+delivery after owner disposal or stop, before notifying execution-boundary
+subscribers. Cancelled deliveries while the owner remains live are unchanged.
+
+The test invokes the trusted delivery entry point after disposal and verifies
+that the callback does not run, the timer state stays fixed and the completed
+replay bytes remain identical. The red log is `m5-timer-teardown-red.log` under
+`build/test-results/`. The final native probe under `m5-timer-teardown-final/`
+passes that regression, live report retention, suspend/resume, three native ticks,
+expiry, authenticated handoff and eight altered-input rejections. Its 28-frame
+capsule also replays in a fresh launcher process to identical world bytes;
+all 1,978 compiled source identities match. This simulates a late host delivery;
+it does not claim that an operating-system race was observed spontaneously.
+
+Full root/App/Desktop.Automation formatting, verification of both changed C#
+files, both affected Release builds, project boundaries/locks and coverage
+accounting pass. Builds report zero warnings/errors. Logs use the
+`build/test-results/m5-timer-teardown-` prefix. All 49 protected unrelated files
+retain their hashes. The full timed Lua receipts above retain their historical
+source scope; this follow-up changes teardown only. The wider M5 gates and
+browser/platform deferrals remain open.
