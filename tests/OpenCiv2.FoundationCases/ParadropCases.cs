@@ -27,6 +27,7 @@ public static partial class FoundationSuite
         public List<AttackNotice> AttackNotices { get; } = [];
         public List<(MapPoint From, MapPoint To, int Direction)> Animations { get; } = [];
         public Action? OnChanged;
+        public Action? Observe;
         public string? Failure;
         public ParadropFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false, UnitRevelation? revelation = null)
         {
@@ -34,11 +35,14 @@ public static partial class FoundationSuite
             Data.Rules.Units[0] = Data.Rules.Units[0] with { Role = RuleRole.Attack, Identity = new("jumper", "Jumper") };
             Data.Rules.Cosmic = Data.Rules.Cosmic with { ParadropRange = 6 };
             World.Globals.ActiveUnit = new(0);
-            var confirmation = new AttackConfirmation(World, Data.Process.Rules, AttackNotices.Add);
-            Drop = new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), revelation ?? new(World, Data.Rules, Data.Stacks, Data),
-                Capture.Capture, confirmation, Capture.Life.Random, this);
+            Drop = Bind(revelation);
         }
-        private void Effect(string name) { Effects.Add(name); if (Failure == name) throw new InvalidOperationException("Unavailable " + name); }
+        public ParadropFixture(CityCaptureFixture capture, UnitRevelation? revelation = null)
+        { Capture = capture; Drop = Bind(revelation); }
+        private Paradrop Bind(UnitRevelation? revelation) => new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks),
+            revelation ?? new(World, Data.Rules, Data.Stacks, Data), Capture.Capture,
+            new AttackConfirmation(World, Data.Process.Rules, AttackNotices.Add), Capture.Life.Random, this);
+        private void Effect(string name) { Effects.Add(name); Observe?.Invoke(); if (Failure == name) throw new InvalidOperationException("Unavailable " + name); }
         public Paradrop.Operation Begin(MapPoint? target = null) => Drop.Begin(new(0), target ?? DropTarget, "drop");
         public void Complete(Paradrop.Operation operation)
         {

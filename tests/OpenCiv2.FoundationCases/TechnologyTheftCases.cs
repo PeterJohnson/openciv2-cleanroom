@@ -35,15 +35,21 @@ public static partial class FoundationSuite
         public bool FailNotice;
         public bool DiplomacyActive => false;
         public TheftFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false)
+            : this(new CityDamageFixture(choices, data), retainGrants, true) { }
+        public TheftFixture(CityDamageFixture damage, bool retainGrants = false) : this(damage, retainGrants, false) { }
+        private TheftFixture(CityDamageFixture damage, bool retainGrants, bool initialize)
         {
-            Damage = new(choices, data);
-            Rules.Cosmic = Rules.Cosmic with { FoodPerCitizen = 2, FoodBoxRows = 10, ShieldBoxRows = 10 };
-            for (int a = 0; a < RuleLimits.Advances; ++a)
-                Rules.Advances[a] = new() { Identity = new("advance" + a, "Advance " + a), AiValue = 10, Prerequisites = new([AdvanceReference.None, AdvanceReference.None]) };
-            for (int u = 0; u < RuleLimits.UnitTypes; ++u) Rules.Units[u] = Rules.Units[u] with { Prerequisite = AdvanceReference.Never, ObsoleteBy = AdvanceReference.Never };
-            for (int i = 0; i < RuleLimits.Improvements; ++i) Rules.Improvements[i] = Rules.Improvements[i] with { Prerequisite = AdvanceReference.Never };
+            Damage = damage;
+            if (initialize)
+            {
+                Rules.Cosmic = Rules.Cosmic with { FoodPerCitizen = 2, FoodBoxRows = 10, ShieldBoxRows = 10 };
+                for (int a = 0; a < RuleLimits.Advances; ++a)
+                    Rules.Advances[a] = new() { Identity = new("advance" + a, "Advance " + a), AiValue = 10, Prerequisites = new([AdvanceReference.None, AdvanceReference.None]) };
+                for (int u = 0; u < RuleLimits.UnitTypes; ++u) Rules.Units[u] = Rules.Units[u] with { Prerequisite = AdvanceReference.Never, ObsoleteBy = AdvanceReference.Never };
+                for (int i = 0; i < RuleLimits.Improvements; ++i) Rules.Improvements[i] = Rules.Improvements[i] with { Prerequisite = AdvanceReference.Never };
+            }
             Grant = new(Data, Random);
-            Retained = retainGrants ? new(Grant) : null;
+            Retained = retainGrants ? new(Grant, initialize) : null;
             var production = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Rules, ClassicShip, ClassicCalendar), new(World, Rules, Data.Stacks, Damage.Lifecycle.Deletion, Random, _ => throw new InvalidOperationException("Unexpected airlift")));
             Captured = new(World, Data.Process.Rules, Research,

@@ -2387,6 +2387,13 @@ capture; `Session/ParadropOperation` routes attack and capture decisions, requir
 the real city-window adapter. U05 documents safe presentation handling for
 unwritten observer values and missing city/approach data. P01/P05 map-click and
 desktop command binding and full AI/turn orchestration remain pending.
+`Paradrop.State` retains actual attack/capture/revelation children, captured
+owner/origin/range/target-city operands and original versus continuing actors.
+Restore forwards C09 recreation state without repeating admission, approach draws,
+landing or accepted child effects. Only capture completion reloads the actor;
+later revelation uses that retained unit even if shared moving-unit changes.
+A04 response, enclosing combat/movement, native codecs and desktop pending-save
+admission remain separate work.
 
 `Units/CombatPreparation` owns U06 attack/defense primitives, validated defender
 selection and common preparation/preview. `CombatWorkspace` carries terrain/city

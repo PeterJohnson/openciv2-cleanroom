@@ -803,8 +803,10 @@ the captured target intact. Aftermath now retains its actual ally-help child and
 completed publication, ransom and ally-activation prefix. Native-cloned tests
 preserve emissary/intelligence decisions, captured recipient and payment offers
 through later observer/treasury changes. Survivor handling still needs checkpoint
-forms, including its A04 attack-response/U05 paradrop children, before the enclosing
-execution parent can be retained.
+forms before the enclosing execution parent can be retained. Its U05 paradrop
+prerequisite now retains admission, actual attack/capture/revelation children and
+original versus continuing actors, with native-cloned and retained-service tests.
+A04 attack response remains the next child dependency.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

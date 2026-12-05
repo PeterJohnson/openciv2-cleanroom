@@ -37,6 +37,11 @@ public static partial class FoundationSuite
                 Data.Rules.Improvements[i] = Data.Rules.Improvements[i] with { Identity = new("building" + i, "Building " + i) };
             World.Civilizations[1].Government = World.Civilizations[2].Government = Government.Despotism;
         }
+        public CityDamageFixture(EliminationFixture life)
+        {
+            Lifecycle = life; Incidents = new(Lifecycle.Random, Data, initialize: false);
+            Damage = new(World, Data.Process.Rules, Lifecycle.Random, Lifecycle.Elimination, Incidents.Incidents, this);
+        }
         public CityEspionageDamage.Operation Sabotage() => Damage.Sabotage(Mission, "damage");
         public CityEspionageDamage.Operation Poison() => Damage.Poison(Mission, "damage");
         public void Install(params int[] ids) { foreach (int id in ids) BuildingQueries.SetBuilding(World, new(0), id, true); }

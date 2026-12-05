@@ -31,15 +31,22 @@ public static partial class FoundationSuite
         public Action<CaptureNotice>? OnNotice;
         public CityCaptureFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false,
             ScenarioTriggers? events = null, UnitCreation? partisanCreation = null)
+            : this(new TheftFixture(choices, data, retainGrants), events, partisanCreation, true) { }
+        public CityCaptureFixture(TheftFixture theft, ScenarioTriggers? events = null, UnitCreation? partisanCreation = null)
+            : this(theft, events, partisanCreation, false) { }
+        private CityCaptureFixture(TheftFixture theft, ScenarioTriggers? events, UnitCreation? partisanCreation, bool initialize)
         {
-            Theft = new(choices, data, retainGrants); Data.AddCity(1, 2, new(26, 16), 4);
-            World.Civilizations[2].CityCount = 2; World.Civilizations[2].TotalCitySize = 9;
-            City.Size = 5; City.Founder = new(2); World.Civilizations[2].Gold = 100; World.Civilizations[1].Gold = 10;
-            World.Globals.CivsAlive = CivilizationSet.Only(1).With(2); World.Globals.Difficulty = Difficulty.Prince;
-            var rules = Data.Rules;
-            rules.Cosmic = rules.Cosmic with { ShieldBoxRows = 10 };
-            World.Calculation.ShieldRows = 10; World.Calculation.Food = 12; World.Calculation.Shields = 8;
-            rules.Terrain[(int)Terrain.Grassland] = new() { DefenseFactor = 1 };
+            Theft = theft; var rules = Data.Rules;
+            if (initialize)
+            {
+                Data.AddCity(1, 2, new(26, 16), 4);
+                World.Civilizations[2].CityCount = 2; World.Civilizations[2].TotalCitySize = 9;
+                City.Size = 5; City.Founder = new(2); World.Civilizations[2].Gold = 100; World.Civilizations[1].Gold = 10;
+                World.Globals.CivsAlive = CivilizationSet.Only(1).With(2); World.Globals.Difficulty = Difficulty.Prince;
+                rules.Cosmic = rules.Cosmic with { ShieldBoxRows = 10 };
+                World.Calculation.ShieldRows = 10; World.Calculation.Food = 12; World.Calculation.Shields = 8;
+                rules.Terrain[(int)Terrain.Grassland] = new() { DefenseFactor = 1 };
+            }
             var policy = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, rules, ClassicShip, ClassicCalendar), new(World, rules, Data.Stacks, Life.Deletion, Life.Random, _ => { }));
             var orders = new ProductionOrders(World, Data.Process.Rules, slot => policy.Choose(slot, "capture-choice"), _ => { });

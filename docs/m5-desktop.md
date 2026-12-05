@@ -9883,3 +9883,32 @@ build has zero warnings/errors; formatting and formatting verification pass.
 Coverage maps all 3,102 shared groups across 422 families, and the 44-project
 dependency graph passes. All 49 protected unrelated files retain their starting
 hashes. No graphical or browser code changed.
+
+## Paradrop checkpoints
+
+U05 paradrop now retains initial, attack-confirmation, city-capture, revelation
+and terminal phases. Its snapshot separates captured owner/origin/range/target
+operands and the original unit from the continuing actor reloaded after capture.
+Restore binds actual V04/C09/W03 children and forwards recreation restoration
+without repeating admission, approach draws, landing or accepted child effects.
+Only capture completion reloads shared moving-unit; subsequent contact work keeps
+that continuing actor through later shared-state changes.
+
+Authored tests compare independently decoded worlds through direct/player entry,
+rejection/completion, live senate replies after changed range/origin/tile owner,
+capture research/government choices and replacement-actor completion. Inert
+fixture constructors bind actual capture/research/lifecycle services without
+reinitializing the decoded world. Retained-service scenario-contact tests restore
+Library and prepared-text choices and compare uninterrupted final world/effect
+images. Invalid child identities, impossible actor replacement, required failures,
+disposal and callback capture/reentry are covered. These are core checkpoints;
+A04 response and enclosing survivor/execution/movement parents, native codecs and
+desktop pending-save admission remain open. Browser and independent original-game
+evidence remain outside this change. Logs use
+`build/test-results/m5-paradrop-state-`.
+
+Validation: all 558 selected U05, U06, A04, C09, V06, V03 and S02 groups pass.
+Root Release build has zero warnings/errors; formatting and formatting
+verification pass. Coverage maps all 3,107 shared groups across 422 families,
+and the 44-project dependency graph passes. All 49 protected unrelated files
+retain their starting hashes. No graphical or browser code changed.

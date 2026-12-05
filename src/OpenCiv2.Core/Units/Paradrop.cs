@@ -30,7 +30,7 @@ public abstract record ParadropDecision
 /// <summary>U05 local paradrop with actual V04 permission, U01 cargo/placement, C09 capture and W03
 /// revelation. P01/P05 own command availability and map-click acceptance. See U05's X01 repairs
 /// for unwritten presentation locals, absent nearest cities and absent animation approaches.</summary>
-public sealed class Paradrop(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
+public sealed partial class Paradrop(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     UnitRevelation revelation, CityCapture capture, AttackConfirmation confirmation, GameplayRandom random, IParadropEffects effects)
 {
     private RuleTables rules => ruleState.Definitions;
@@ -58,49 +58,6 @@ public sealed class Paradrop(GameState world, RuleState ruleState, StackOperatio
     /// <summary>Accepted-coordinate player command: apply player entry checks, then the actual
     /// target operation. Cursor targeting belongs to the host; AI Begin retains its direct entry.</summary>
     public Operation BeginPlayer(UnitSlot actor, MapPoint target, string call) => new(this, actor, target, call, true);
-    public sealed class Operation : IDisposable
-    {
-        private readonly Paradrop parent;
-        private readonly IEnumerator<ParadropDecision?> steps;
-        private ResearchReply? reply;
-        private readonly List<Exception> failures = [];
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public bool Landed { get; internal set; }
-        public ParadropDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(Paradrop parent, UnitSlot actor, MapPoint target, string call, bool player = false)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Execute(this, actor, target, call, player).GetEnumerator();
-        }
-        internal ResearchReply? TakeReply() { var result = reply; reply = null; return result; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        public ParadropDecision? Resume(ResearchReply? response = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed paradrop cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && response is null)
-                { return Pending; }
-                reply = Pending is null ? null : response;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
     private MapPoint Neighbor(MapPoint target, int index) => index == MapLimits.Directions ? target
         : MapNeighborhoods.Offset(world.Map.Geometry, target, MapNeighborhoods.Directions[index], world.Globals.Rules.FlatWorld);
 
@@ -128,10 +85,11 @@ public sealed class Paradrop(GameState world, RuleState ruleState, StackOperatio
     }
     private bool Local(bool[] viewers) => world.Multiplayer.LocalHuman is > 0 and < EntityLimits.Civilizations && viewers[world.Multiplayer.LocalHuman];
 
-    private IEnumerable<ParadropDecision?> Execute(Operation operation, UnitSlot actor, MapPoint target, string call, bool player)
+    private static Relationship ProtectedRelations => new() { Ceasefire = true, Peace = true, Alliance = true };
+    private ParadropEntry? Admit(UnitSlot actor, MapPoint target, bool player)
     {
         if (player && !PlayerEntryAllowed(actor))
-        { yield break; }
+        { return null; }
         int owner = Unit(actor).Owner.Value;
         var origin = Unit(actor).Position;
         int range = rules.Cosmic.ParadropRange;
@@ -139,23 +97,25 @@ public sealed class Paradrop(GameState world, RuleState ruleState, StackOperatio
             : world.Map.UnitOwner(target) is { } unitOwner && unitOwner != owner ? ParadropRejection.ForeignUnit
             : world.Map.Geometry.StepDistance(Unit(actor).Position, target, world.Globals.Rules.FlatWorld) > range ? ParadropRejection.Range : null;
         if (rejection is { } reason)
-        { if (Human(owner)) { effects.Rejected(actor, reason, range); } yield break; }
-        int targetOwner = world.Map.Owner(target) ?? -1;
-        CitySlot? city = CityQueries.At(world, target);
-        if (city is not null && targetOwner != owner && DiplomaticRelations.Intersects(world.Civilizations[owner].Treaties[targetOwner],
-            new() { Ceasefire = true, Peace = true, Alliance = true }))
+        { if (Human(owner)) { effects.Rejected(actor, reason, range); } return null; }
+        return new(owner, origin, range, world.Map.Owner(target), CityQueries.At(world, target));
+    }
+    private bool Permit(UnitSlot actor, ParadropEntry entry, out AttackConfirmation.Operation? attack)
+    {
+        attack = null;
+        if (entry.City is not null && entry.TargetOwner != entry.Owner && DiplomaticRelations.Intersects(world.Civilizations[entry.Owner].Treaties[entry.TargetOwner ?? -1], ProtectedRelations))
         {
-            if (!Human(owner))
-            { UnitMovement.Exhaust(world, rules, ref Unit(actor)); yield break; }
-            using var attack = confirmation.Begin(owner, targetOwner, new() { Ceasefire = true, Peace = true, Alliance = true });
-            if (attack.Resume() is { } warning)
-            {
-                yield return new ParadropDecision.Attack(warning);
-                attack.Resume(operation.TakeReply()!.Value.Selected);
-            }
-            if (attack.Blocked)
-            { yield break; }
+            if (!Human(entry.Owner))
+            { UnitMovement.Exhaust(world, rules, ref Unit(actor)); return false; }
+            attack = confirmation.Begin(entry.Owner, entry.TargetOwner ?? -1, ProtectedRelations);
         }
+        return true;
+    }
+    private void Land(UnitSlot actor, MapPoint target, ParadropEntry entry, string call)
+    {
+        int owner = entry.Owner, targetOwner = entry.TargetOwner ?? -1;
+        var origin = entry.Origin;
+        var city = entry.City;
         var (seen, animate) = Viewers(owner, targetOwner, city, target);
         var nearest = CityQueries.Nearest(world, target).Slot;
         var announcement = new ParadropAnnouncement(actor, CivilizationText.Adjective(world, ruleState, owner),
@@ -196,38 +156,24 @@ public sealed class Paradrop(GameState world, RuleState ruleState, StackOperatio
         if (world.Globals.ActiveUnit == actor && world.Multiplayer.LocalHuman == owner)
         { effects.MoveCursor(target); }
         stacks.RelocateStack(actor.Value, target, false);
-        operation.Landed = true;
         Unit(actor).Flags.Paradropped = true;
-        if (city is { } capturedCity && targetOwner != owner)
-        {
-            if (!Human(owner))
-            { UnitMovement.Exhaust(world, rules, ref Unit(actor)); }
-            Unit(actor).Damage = 0;
-            world.Globals.MovingUnit = actor;
-            using var child = capture.Begin(capturedCity, owner, 0, range, call + "/capture");
-            while (!child.Completed)
-            {
-                if (child.Resume(operation.TakeReply()) is { } pending)
-                { yield return new ParadropDecision.Capture(pending); }
-                else if (!child.Completed)
-                { yield return null; }
-            }
-            operation.Report(child.PresentationFailures);
-            actor = world.Globals.MovingUnit ?? throw new InvalidOperationException("Capture did not retain a continuing paradrop actor");
-        }
-        using (var child = revelation.Begin(actor.Value, true, call + "/revelation"))
-        {
-            while (!child.Completed)
-            {
-                if (child.Resume(operation.TakeReply()) is { } pending)
-                { yield return new ParadropDecision.Contact(pending); }
-                else if (!child.Completed)
-                { yield return null; }
-            }
-            operation.Report(child.PresentationFailures);
-        }
+    }
+    private CityCapture.Operation BeginCapture(UnitSlot actor, ParadropEntry entry, string call)
+    {
+        if (!Human(entry.Owner))
+        { UnitMovement.Exhaust(world, rules, ref Unit(actor)); }
+        Unit(actor).Damage = 0;
+        world.Globals.MovingUnit = actor;
+        return capture.Begin(entry.City!.Value, entry.Owner, 0, entry.Range, call + "/capture");
+    }
+    private UnitSlot ContinuingActor() => world.Globals.MovingUnit ?? throw new InvalidOperationException("Capture did not retain a continuing paradrop actor");
+    private void Finish(UnitSlot actor, MapPoint origin)
+    {
         effects.CityUnitChanged(actor, origin);
         Unit(actor).Flags.Garrison = false;
         effects.RedrawStatus();
     }
+    private AttackConfirmation Confirmation => confirmation;
+    private CityCapture CaptureCities => capture;
+    private UnitRevelation Revelation => revelation;
 }
