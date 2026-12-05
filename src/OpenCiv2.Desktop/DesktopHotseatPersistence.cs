@@ -32,7 +32,7 @@ internal static class DesktopHotseatPersistence
 
     internal static HotseatDesktopGame? Load(string path, string saveDirectory, SinglePlayerDesktopPresentation presentation,
         GameplayBundle? requested, IRuleHookCompiler? hooks, CancellationToken cancellation, byte[]? image = null,
-        IDesktopHotseatPersistence? persistence = null, Func<SetupPrompt, Task<SetupReply>>? ask = null)
+        IDesktopHotseatPersistence? persistence = null, Func<SetupPrompt, Task<SetupReply>>? ask = null, DesktopHotseatReplay? recording = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var saved = DesktopHotseatSaveCodec.Decode(image ?? DesktopRuleSelection.ReadContinuation(path, DesktopHotseatSaveCodec.MaximumBytes));
@@ -47,11 +47,15 @@ internal static class DesktopHotseatPersistence
             { return null; }
         }
         cancellation.ThrowIfCancellationRequested();
-        var storage = DesktopGameStorage.Native(saveDirectory);
+        var storage = recording?.Initialize(saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
         var content = new DesktopClassicGameplayContent(saved.Resources);
         var services = new LoadedSinglePlayerServices(saved.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Native hotseat restoration must not run F06 loading"), bundle.Values,
-            (runtime, files) => content.Load(runtime, files.Starts, bundle, files.RecordBytes?.Map ?? new(runtime.World.Map), saved.PrepareScenarioText, saved.State.Engine.NativeScenarioId is not null),
+            (runtime, files) =>
+            {
+                recording?.Bind(runtime);
+                return content.Load(runtime, files.Starts, bundle, files.RecordBytes?.Map ?? new(runtime.World.Map), saved.PrepareScenarioText, saved.State.Engine.NativeScenarioId is not null);
+            },
             new(new(false), 0, 0, "", "Diplomat", ""), content, presentation.Create,
             new ClassicPreferenceWriter(storage.Files), new(storage.Files),
             new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
@@ -69,6 +73,7 @@ internal static class DesktopHotseatPersistence
             { tasks.Attach(owner, save); }
             else
             { persistence?.Prepare(owner, save); }
+            recording?.Attach(owner, saved.Resources, saved.PrepareScenarioText, presentation);
             return owner;
         }
         catch { owner.Dispose(); throw; }

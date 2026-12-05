@@ -10,11 +10,16 @@ public static partial class FoundationSuite
     // Native package contract and N04: task authority belongs to the session, while
     // every displayed private choice still requires the intended player's authentication.
     public static void WithDeclaredHotseatScenario(string source, Action<HotseatGame, SessionRuntime> run,
-        bool enabled = true, uint? stateVersion = null)
+        bool enabled = true, uint? stateVersion = null, byte[]? wave = null)
     {
         using var f = new HotseatScenarioFixture(protect: false);
         var selection = NativeHotseatSelection(f, [], configure: pack =>
         {
+            if (wave is not null)
+            {
+                var audio = pack.Source("native.wav", wave); audio["id"] = "sound.native"; audio["kind"] = "audio";
+                pack.Manifest["resources"] = new System.Text.Json.Nodes.JsonArray(audio);
+            }
             var task = ScenarioTaskInput(pack, source);
             if (stateVersion is { } version)
             { task["execution"] = "steps"; task["stateVersion"] = version; }

@@ -409,14 +409,14 @@ capture remains open.
 
 ## Desktop replacement sequence (`OC2MULT1`)
 
-A recording with one accepted owner retains its `OC2CAPS1` or `OC2DNR01` format. Two or more
+A recording with one accepted owner retains its `OC2CAPS1`, `OC2DNR01` or `OC2DHR01` format. Two or more
 accepted owners use this little-endian envelope:
 
 | Field | Encoding |
 | --- | --- |
 | Magic | eight ASCII bytes `OC2MULT1` |
 | Game count | i32, 2–16 |
-| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1` or `OC2DNR01` capsule |
+| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1`, `OC2DNR01` or `OC2DHR01` capsule |
 | Integrity | SHA-256 of every preceding envelope byte |
 
 The entire envelope is limited to 144 MiB. Nested sequences, invalid lengths/counts,
@@ -1342,5 +1342,49 @@ does not execute producer Lua or open recorded paths. Divergence invalidates the
 candidate, which must be discarded. Initial player automation leases, classic file
 saves, password changes, explicit stop and expired-council closure are not admitted
 by this initial journal profile. Unsupported live work invalidates recording while
-ordinary play continues. Desktop replay-launcher and human-turn timer qualification
-remain separate integration work.
+ordinary play continues. The desktop capsule below supplies captured services and
+explicit replay consent; enabled human-turn timers remain separate work.
+
+
+## Desktop native hotseat replay (`OC2DHR01`)
+
+The automation launcher's human recording mode can start from an OC2DHT03 native
+scenario save. Loading retains its existing script approval and private password
+checks. Recording begins at authenticated supported input, before producer tasks
+run, and captures before task/owner teardown. Canceled candidates do not contribute
+a segment. Recording failure leaves play intact and rejects export.
+
+The envelope is eight ASCII bytes `OC2DHR01`, i32 OC2HRP01 length and bytes, i32
+services length and bytes, 32-byte final world/process SHA-256, then SHA-256 of all
+preceding bytes. Its total limit is `DesktopReplaySegment.MaximumBytes`.
+Services contain an i32-length OC2GRC01 resource archive, u8 scenario-text preparation
+flag, UTF-8 storage-root text (i32 byte length), i32 file count, then ordinal-sorted
+UTF-8 leaf names and i32-length file bytes. They end with i32 cursor X/Y, u8 selected
+city presence, and optional u16 city slot/u32 lifetime token. Existing resource and
+storage bounds apply. Decode rejects malformed, duplicate or noncanonical inputs.
+Recorded paths identify captured inputs; replay uses memory storage and captured
+text/media, without opening the original files or executing producer tasks.
+
+The engine identity uses `desktop-hotseat-owner/1`; the native journal's services
+hash covers the exact service bytes. Both identities are checked before restoring
+or requesting credentials. Replay separately approves the initial scenario grants
+and all newly recorded bindings, authenticates the initial owner and supplies each
+recorded password-bearing answer again. No entered password is inferred from the
+private owner archive. Frame audits compare commands, complete world/process and
+owner state, and both random streams; final world bytes receive an additional hash
+check. This private archive includes saved authentication data and is not encrypted.
+
+`--replay TRACE --output WORLD --hotseat-credentials FILE --approve-scenario-commands`
+uses a bounded JSON array of password strings in prompt order, including the initial
+password and any deliberately failed attempts. Missing or surplus entries reject;
+no output is written until replay and credential consumption both succeed. The
+approval flag explicitly approves the trace's scenario command authority. API hosts
+can inspect exact grants/bindings with `DesktopHotseatReplayConsent.Approve` instead.
+Mixed `OC2MULT1` sequences retain the same consent requirement for each hotseat owner.
+
+This profile admits untimed native scenario owners with scenario scripts enabled
+and no initial player automation leases. Enabled timers reject recording/replay;
+their clock observations are not guessed. New/classic hotseat setup recording,
+password changes, classic saves, explicit stop and expired-council closure retain
+the underlying journal exclusions. Full producer-driven desktop acceptance and
+enabled-timer replay remain M5 work.

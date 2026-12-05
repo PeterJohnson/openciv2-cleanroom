@@ -17,10 +17,26 @@ internal static class Program
         }
         try
         {
+            if (args is ["--replay", var hotseatTrace, "--output", var hotseatOutput,
+                "--hotseat-credentials", var credentialPath, "--approve-scenario-commands"])
+            {
+                var credentials = System.Text.Json.JsonSerializer.Deserialize<string[]>(ReadBounded(credentialPath, 65536))
+                    ?? throw new ArgumentException("Expected a JSON array of passwords in replay prompt order");
+                if (credentials.Length > 1024 || credentials.Any(value => value is null || value.Length > 256))
+                { throw new ArgumentException("Invalid replay credential list"); }
+                int next = 0;
+                byte[] result = DesktopReplayRecording.Replay(ReadBounded(hotseatTrace, DesktopReplayRecording.MaximumBytes),
+                    new LuaRuleHookCompiler(), new((_, _) => true, _ => next < credentials.Length ? credentials[next++]
+                        : throw new InvalidDataException("Replay needs another credential")));
+                if (next != credentials.Length)
+                { throw new InvalidDataException("Replay did not consume the entire credential list"); }
+                WriteNew(hotseatOutput, result);
+                return 0;
+            }
             if (args is ["--replay", var trace, "--output", var output])
             {
                 byte[] recording = ReadBounded(trace, DesktopReplayRecording.MaximumBytes);
-                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8) || recording.AsSpan().StartsWith("OC2DNR01"u8)
+                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8) || recording.AsSpan().StartsWith("OC2DNR01"u8) || recording.AsSpan().StartsWith("OC2DHR01"u8)
                     ? DesktopReplayRecording.Replay(recording, new LuaRuleHookCompiler()) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
             }
@@ -47,6 +63,7 @@ internal static class Program
             {
                 System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--steps VERSION | --record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
+                System.Console.Error.WriteLine("       For private hotseat replay add --hotseat-credentials FILE --approve-scenario-commands");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [--record TRACE] [desktop options]");
                 return 2;
             }
@@ -54,7 +71,7 @@ internal static class Program
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
             or InvalidOperationException or ContentException or InvalidDataException or RuleHookException
-            or OpenCiv2.Formats.Classic.TextException or ComparisonUnavailableException)
+            or OpenCiv2.Formats.Classic.TextException or ComparisonUnavailableException or System.Text.Json.JsonException)
         {
             System.Console.Error.WriteLine(error.Message);
             return 2;

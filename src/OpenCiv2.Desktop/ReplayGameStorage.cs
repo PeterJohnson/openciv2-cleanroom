@@ -30,6 +30,30 @@ internal sealed class ReplayGameStorage : IFileStorage
         }
     }
 
+    internal static ReplayGameStorage CaptureNative(string saveDirectory)
+    {
+        Directory.CreateDirectory(saveDirectory);
+        var native = new ClassicStorage(saveDirectory);
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        long total = 0;
+        foreach (string path in Directory.EnumerateFiles(native.Working).Where(p => Selected(Path.GetFileName(p)))
+            .Take(MaximumFiles + 1).Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetFileName(path);
+            Leaf(name);
+            using var input = native.OpenReadStream(native.Working, name, out _) ?? throw new IOException("Replay storage input is unavailable");
+            if (files.Count == MaximumFiles || input.Length > MaximumFileBytes || total + input.Length > MaximumBytes)
+            { throw new InvalidDataException("Replay storage input exceeds its limit"); }
+            byte[] bytes = new byte[(int)input.Length];
+            input.ReadExactly(bytes);
+            if (input.ReadByte() != -1)
+            { throw new IOException("Replay storage input changed during capture"); }
+            files.Add(name, bytes);
+            total += bytes.Length;
+        }
+        return new(native.Working, files, native);
+    }
+
     public static bool Selected(string name) => ClassicStorage.PathEqual(name, "CIV2.DAT") ||
         ClassicStorage.PathEqual(name, "HALLFAME.DAT") || ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV")
         || DesktopRuleSelection.IsContinuation(name);

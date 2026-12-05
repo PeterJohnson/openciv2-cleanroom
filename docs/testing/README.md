@@ -4379,7 +4379,15 @@ world/process plus both RNG streams across actual Save controls, a cold process
 restart without the source files, and an additional accepted-response load.
 Unit selection, city selection and two normal handoffs check the player-visible
 rule outcomes and privacy. The two branch receipts retain native save images and
-screenshots. This uses the desktop scheduler and file path; it is not hotseat replay.
+screenshots. Rule inspection explicitly selects the same units and waits for each
+Select command and its requested hotseat round, so cached UI selection or a
+temporarily empty command lane cannot substitute for settled owner input in the
+world comparison. Private replies also wait for their interaction to be consumed
+before following the return handoff. Add `--replay-resume` to record the cold
+resumed owners and run the automation launcher's producer-free replay after
+removing live storage. Its
+output must equal the complete final native world. Credentials are retained in a
+separate authored-test file, outside the public receipt.
 
 `HotseatReplayCases` separately records the native owner and replays both combined
 rule branches through a private choice and two handoffs. It covers wrong passwords,
@@ -4388,8 +4396,21 @@ delivery and recording exhaustion. The shared `hotseat-scenario-rules` Lua group
 also replays the real producer's operation transcript for all eight combinations
 of waiting/accepted restoration, branch and task success/failure. Replay creates
 no interpreter and compares the complete world/process and both RNG streams.
-The version-33/OC2HRP01 owner profile has no desktop replay launcher yet; see
-[its wire contract and exclusions](../replay-format.md#version-33-native-hotseat-owner-inputs).
+The desktop launcher's native-save recording/replay route now wraps version 33 in
+[OC2DHR01](../replay-format.md#desktop-native-hotseat-replay-oc2dhr01).
+`OpenCiv2.MapProbe ASSETS FONTS OUTPUT --hotseat-replay-checks` constructs an actual
+Avalonia hotseat owner, records a new scenario binding, foreign private choice,
+wrong/correct passwords, turn media and two normal handoffs, deletes its sources,
+and compares complete replay world/process bytes. Frame audits also check both RNG
+streams. A deliberately unstarted test task provider supplies the initial archive;
+this probe does not qualify the real Lua producer's desktop lifecycle. It emits
+`hotseat.replay`, `expected.world`, test `credentials.json` and a bound identity receipt.
+The automation launcher's separate-process replay must reproduce `expected.world`.
+Missing/declined consent, wrong credentials, corruption, changed services and enabled
+timers reject; timer rejection preserves live play. The separate `--replay-resume`
+route qualifies the real Lua producer for both combined-rule branches, including
+three accepted owners per recording and fresh-process replay after storage removal.
+Enabled timers, initial player-task leases and broader startup profiles remain open.
 
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player
 steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s

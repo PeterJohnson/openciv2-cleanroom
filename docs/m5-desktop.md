@@ -10863,3 +10863,73 @@ This authored regression fixes a prerequisite for desktop replay; it is not an
 independent original-game observation. Desktop captured-service, consent and
 recording integration, enabled-timer replay and the full M5 gate remain open.
 Browser product and cross-platform delivery remain deferred.
+
+## Desktop native hotseat replay capsule
+
+The desktop recorder now accepts a native scenario save through its existing task
+approval and private authentication flow. OC2DHR01 wraps the native owner journal
+with captured gameplay resources, initial memory storage and view inputs. Accepted
+owners participate in the existing recording sequence; canceled candidates do not.
+Capture occurs before task/owner teardown, and an unsupported recording does not
+stop ordinary play. Classic/new hotseat recording and enabled timers remain open.
+
+Replay verifies engine and services identities, separately approves initial and
+new scenario authority, asks for credentials again and runs the recorded commands
+without producer task execution. The automation launcher accepts a bounded JSON
+credential list in prompt order plus explicit scenario-command approval. It rejects
+missing/surplus credentials and writes output only after the complete replay passes.
+Original resource paths are retained as identities, not opened during replay.
+
+The actual Avalonia `--hotseat-replay-checks` route loads an authored OC2DHT03 owner,
+records a new scenario binding, a foreign private choice, rejected/correct passwords,
+a native turn sound/text event and two normal handoffs. After deleting the source
+and storage directories, isolated replay matches complete world/process bytes;
+per-frame audits also compare both RNG streams and owner/command state. A separate
+launcher process reproduces the same world. Missing/declined consent, wrong
+credentials, corruption, changed service bytes and enabled timers reject. Timer
+rejection preserves the live game. The fixture uses valid PCM WAV data and an
+explicit unstarted test task provider; it does not qualify the real Lua producer's
+desktop lifecycle.
+
+The real desktop Lua producer is separately qualified by
+`run_hotseat_desktop.py --scenario-rules keep|revoke --replay-resume`. Both branches
+pass **33 graphical checks** each: the actual Save controls, cold pending-choice
+restore without source files, accepted-response reload, exact uninterrupted/resumed
+world/process and both RNG comparisons, rule outcomes and two normal handoffs.
+The resumed process records three accepted owners in OC2MULT1. After removing live
+storage, another launcher process replays all three without producer execution and
+matches the final native world byte for byte. Each receipt binds **1,381 compiled
+inputs**, **9 reporting inputs**, **218 invoked artifacts** and **4 classic text
+inputs**, all checked against current hashes. The final receipts and retained saves,
+replay capsules and screenshots use `build/test-results/m5-desktop-hotseat-live-keep-r7`
+and `m5-desktop-hotseat-live-revoke-r7`.
+
+The driver waits for private replies to be consumed and for Select's requested
+hotseat round to finish. A completed Select and an empty command lane alone can
+precede that owner round; the existing password-control admission supplies the
+settled-owner check. A focused two-load reproduction confirmed this boundary before
+the full reruns. The complete state comparisons remain unchanged.
+
+Artifacts use `build/test-results/m5-desktop-hotseat-replay/` and logs/reports use
+`build/test-results/m5-desktop-hotseat-replay-`. The replay archive and supplied
+credentials are private inputs; this fixture's passwords are authored test data.
+
+All **243 selected N03/N04/M5/G04/replay regressions** pass without failures or
+skips. Root, Desktop.Automation and Automation Release builds have zero warnings
+or errors. Full root/App/Desktop.Automation formatting and verification of the
+13 changed C# files pass. The focused probe's current compiled identities match,
+and `final-cold.world` is byte-identical to `expected.world`. Three separate CLI
+rejections (missing consent, missing credentials and surplus credentials) leave
+no output file. Coverage remains **3,188 groups / 427 families**, project boundaries
+and locks pass for 44 projects, and all 49 protected unrelated files are unchanged.
+
+All **82 shared Lua task/resource groups** pass on native and browser with identical
+case results and complete production stack/effect outcomes. Both reports pass six
+rejection checks; the browser reports no page errors. Current hashes verify **1,760
+native / 1,762 browser compiled inputs**, **93 reporting inputs**, and **22 native /
+4,126 browser artifacts**. Browser execution is shared maintenance evidence only.
+
+Enabled-timer replay, initial player-task leases, broader startup profiles,
+remaining editors, events/media and the complete M5 gate remain open. These checks
+are authored regressions, not independent original-game observations. Browser
+product and cross-platform delivery remain deferred.

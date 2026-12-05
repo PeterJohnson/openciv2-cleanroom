@@ -665,7 +665,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         return (document, files);
     }
 
-    private static string EngineIdentity(string profile)
+    internal static string EngineIdentity(string profile)
     {
         Assembly[] assemblies = [typeof(Arithmetic).Assembly, typeof(OpenCiv2.IO.CoreFile).Assembly,
             typeof(CommandRequest).Assembly, typeof(Geometry).Assembly, typeof(StoredSave).Assembly,

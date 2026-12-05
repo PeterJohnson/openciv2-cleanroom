@@ -4499,3 +4499,21 @@ archives; saved absences and explicit original/scenario overrides remain intact.
 `DesktopMusicPlayback` owns native scenario track cancellation/replacement.
 The [free media profile](content/free-media.md) separates this scope from still
 missing automatic gameplay callers and other-platform delivery.
+
+### Desktop hotseat operation replay
+
+`DesktopHotseatReplay` closes native owner replay over OC2GRC01 resources, captured
+storage and desktop view inputs. `HotseatDesktopGame` exposes the same installation,
+execution-boundary and pre-disposal lifecycle as the single-player owner; capture
+precedes task teardown. `DesktopReplayRecording.StartHotseat` loads an OC2DHT03
+candidate through existing task approval and authentication, and records accepted
+owners in the existing multi-owner sequence. `DesktopHotseatReplayCodec` owns
+OC2DHR01; its services hash and build identity are checked before replay restoration.
+`ReplayGameStorage.CaptureNative` is shared by both native desktop recorders.
+
+Replay reconstructs presentation and untimed N04 effects over isolated services,
+asks for passwords again and requires explicit initial/new scenario authority
+approval. It uses the actual `TurnTimer` start/stop/resume behavior with inert
+scheduling only under the disabled-timer profile. Enabled timers invalidate export;
+no clock samples are fabricated. The CLI takes credentials in prompt order and
+rejects unused entries. See [the format and exclusions](replay-format.md#desktop-native-hotseat-replay-oc2dhr01).

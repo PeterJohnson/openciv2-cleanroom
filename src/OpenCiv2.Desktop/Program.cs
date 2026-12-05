@@ -279,8 +279,10 @@ public static class DesktopHost
                 {
                     if (request.Hotseat)
                     {
-                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null && hotseatAutomation is null && hotseatPersistence is null)
-                        { throw new NotSupportedException("Hotseat requires its per-seat script host and does not yet support replay recording."); }
+                        if (singlePlayerAutomation is not null && hotseatAutomation is null && hotseatPersistence is null)
+                        { throw new NotSupportedException("Hotseat requires its per-seat script host."); }
+                        if (singlePlayerReplay is not null)
+                        { return singlePlayerReplay.StartHotseat(request, saveDirectory, presentation, ask, cancellation, hotseatPersistence); }
                         if (request.NativeScenarioPath is { } hotseatPackage)
                         {
                             var selected = DesktopNativeScenario.Select(hotseatPackage, ask, cancellation, hotseatPersistence?.SupportsScenarioTasks == true);

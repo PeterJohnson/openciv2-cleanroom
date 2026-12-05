@@ -1155,8 +1155,13 @@ The native hotseat owner now also journals and replays recorded operations witho
 a Lua producer, including private authentication, both rule branches, task failure
 after effects and two normal handoffs. Explicit update delivery preserves command
 retirement, and recorded private timeouts preserve their deadline semantics.
-Desktop replay controls, human-turn timer qualification and the full scenario rule
-exit gate remain open. This is distinct from task restoration.
+Desktop native-save recording now captures resources, storage and private view
+inputs in OC2DHR01, with fresh replay consent and authentication. Accepted owners
+join the existing replay sequence, and capture precedes task teardown. This
+profile is untimed and excludes initial player-task leases; enabled human-turn
+timers, broader startup profiles and the full scenario rule exit gate remain open.
+See [desktop replay evidence](m5-desktop.md#desktop-native-hotseat-replay-capsule).
+Operation replay is distinct from task restoration.
 
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual

@@ -86,27 +86,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     }
     private DesktopGameStorage InitializeStorage(string saveDirectory)
     {
-        Directory.CreateDirectory(saveDirectory);
-        var native = new ClassicStorage(saveDirectory);
-        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        long totalBytes = 0;
-        foreach (string path in Directory.EnumerateFiles(native.Working).Where(p => ReplayGameStorage.Selected(Path.GetFileName(p)))
-            .Take(ReplayGameStorage.MaximumFiles + 1).Order(StringComparer.Ordinal))
-        {
-            string name = Path.GetFileName(path);
-            ReplayGameStorage.Leaf(name);
-            using var input = native.OpenReadStream(native.Working, name, out _) ?? throw new IOException("Replay storage input is unavailable");
-            if (files.Count == ReplayGameStorage.MaximumFiles || input.Length > ReplayGameStorage.MaximumFileBytes
-                || totalBytes + input.Length > ReplayGameStorage.MaximumBytes)
-            { throw new InvalidDataException("Replay storage input exceeds its limit"); }
-            byte[] bytes = new byte[(int)input.Length];
-            input.ReadExactly(bytes);
-            if (input.ReadByte() != -1)
-            { throw new IOException("Replay storage input changed during capture"); }
-            files.Add(name, bytes);
-            totalBytes += bytes.Length;
-        }
-        storage = new(native.Working, files, native);
+        storage = ReplayGameStorage.CaptureNative(saveDirectory);
         return storage.Ports;
     }
     public OpenedText Open(string directory, string name) => text!.Open(directory, name);

@@ -118,6 +118,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
                         // N03: an already scheduled tick can arrive after the timer
                         // is disabled. Its no-op must not invalidate prepared reports
                         // or introduce an unrecorded revision into hotseat replay.
+                        NotifyExecutionBoundary();
                         bool enabled = runtime.World.Multiplayer.Saved.TurnTimeLimit != 0;
                         callback();
                         if (!stopped && enabled)
@@ -398,12 +399,24 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool RetireCommand(CommandId command) => !stopped && automation?.Retains(command) != true && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? primaryNativeSave ? SaveNative() : save(Game)
         : throw new InvalidOperationException("Finish the current hotseat decision before saving");
-    public void NotifyExecutionBoundary() { }
+    public HotseatReplayRecording BeginReplayRecording(string engine, string services, string producer)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity>.Empty))
+        { throw new InvalidOperationException("Hotseat replay requires authenticated native scenario input"); }
+        return Game.BeginReplayRecording(engine, services, producer, presentation.CaptureReplayView);
+    }
+    public event Action? Installed;
+    public event Action? ExecutionBoundary;
+    public event Action? Disposing;
+    public event Action? Disposed;
+    public void NotifyExecutionBoundary() => ExecutionBoundary?.Invoke();
     public void MarkInstalled()
     {
         if (!Ready)
         { throw new InvalidOperationException("Complete hotseat loading and authentication before installation"); }
         installed = true;
+        Installed?.Invoke();
     }
     public void Suspend()
     {
@@ -436,7 +449,16 @@ public sealed class HotseatDesktopGame : IDesktopGame
         { return; }
         disposed = true;
         try
-        { Stop(""); }
-        finally { release(); }
+        {
+            try
+            { Disposing?.Invoke(); }
+            finally { Stop(""); }
+        }
+        finally
+        {
+            try
+            { release(); }
+            finally { Disposed?.Invoke(); }
+        }
     }
 }

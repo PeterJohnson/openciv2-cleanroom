@@ -33,6 +33,7 @@ def main():
     parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
     parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
     parser.add_argument('--scenario-rules', choices=['keep', 'revoke'], help='Join terrain/building/naval rules to the private Lua branch and cold load')
+    parser.add_argument('--replay-resume', action='store_true', help='Record the cold resumed rule scenario and replay accepted owners without the Lua producer')
     parser.add_argument('--joint-tasks', action='store_true', help='Also suspend, save and independently resume a per-seat player step task')
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
@@ -45,6 +46,8 @@ def main():
         parser.error('--joint-tasks requires --scenario-scripts')
     if args.scenario_rules and (not args.scenario_scripts or args.custom_scenario != 'data' or args.joint_tasks or args.turn_event):
         parser.error('--scenario-rules requires --scenario-scripts --custom-scenario data without joint tasks or turn events')
+    if args.replay_resume and not args.scenario_rules:
+        parser.error('--replay-resume requires --scenario-rules')
     if args.turn_event and (not args.native_scenario or args.joint_tasks):
         parser.error('--turn-event requires --native-scenario without --joint-tasks')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +107,9 @@ def main():
                     return box and box['enabled'] and box['height'] > 0 and time.monotonic() - since >= .12
                 state = wait(stable)
                 driver.click(window, state[group][name])
+                if group == 'choices':
+                    interaction = state['command']['Interaction']['Id']
+                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
             def type_text(value):
                 for char in value:
@@ -148,9 +154,12 @@ def main():
             secrets = {'Seat One': 'SeatSecretOne', 'Seat Two': 'SeatSecretTwo'}
             password_handoff_checked = False
             password_captured = False
+            recording_active = False
+            replay_credentials = []
 
             def secret_reply(value):
                 nonlocal password_captured
+                if recording_active: replay_credentials.append(value)
                 click('password', 'handoffControls'); driver.chord('Control_L', 'a'); type_text(value)
                 # Observations carry control bounds, never the entered secret.
                 if value:
@@ -640,20 +649,37 @@ def main():
                     return image
 
                 def actor_rules(enabled, allowance=None):
+                    def selected_ready(s, expected):
+                        play = s.get('play') or {}
+                        return s.get('selectedUnit') == expected and play.get('ActiveUnit') == expected and play.get('CanAct') \
+                            and not play.get('CommandPending', True) and (not s.get('command') or s['command']['Status'] == 3) \
+                            and (s.get('controls', {}).get('password') or {}).get('enabled', False)
                     state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['play']['Ruler'] == 'Scenario Two')
                     worker = next(i for i, u in enumerate(state['play']['Units']) if u['Unit']['Type']['Value'] == 0)
                     target = {k: state['play']['Units'][worker]['Unit'][k] for k in ('Slot', 'Token')}
-                    if state['selectedUnit'] != target:
-                        # The unit selector precedes Center on selected unit in
-                        # the normal tab order. Each selection refreshes the
-                        # list, so await its command before moving again.
-                        assert worker == len(state['play']['Units']) - 1
-                        selected = next((i for i, u in enumerate(state['play']['Units'])
-                                         if {k: u['Unit'][k] for k in ('Slot', 'Token')} == state['selectedUnit']), -1)
-                        click('locate'); driver.chord('Shift_L', 'Tab')
-                        for index in range(selected + 1, worker + 1):
+                    # UI selection can already be restored while the engine's active
+                    # unit/center still belongs to the interrupted private operation.
+                    # Exercise identical Select commands on both comparison paths.
+                    # A completed Select can still request a hotseat owner round.
+                    # The password control requires Game.CanSave, including no such
+                    # pending round, whereas CanAct only observes the command lane.
+                    assert worker == len(state['play']['Units']) - 1 and worker > 0
+                    click('locate'); driver.chord('Shift_L', 'Tab')
+                    selected = next((i for i, u in enumerate(state['play']['Units'])
+                                     if {k: u['Unit'][k] for k in ('Slot', 'Token')} == state['selectedUnit']), -1)
+                    first = {k: state['play']['Units'][0]['Unit'][k] for k in ('Slot', 'Token')}
+                    if selected < 0:
+                        driver.key('Down')
+                        wait(lambda s: selected_ready(s, first))
+                    else:
+                        for index in range(selected - 1, -1, -1):
                             expected = {k: state['play']['Units'][index]['Unit'][k] for k in ('Slot', 'Token')}
-                            driver.key('Down'); wait(lambda s: s.get('selectedUnit') == expected)
+                            driver.key('Up')
+                            wait(lambda s: selected_ready(s, expected))
+                    for index in range(1, worker + 1):
+                        expected = {k: state['play']['Units'][index]['Unit'][k] for k in ('Slot', 'Token')}
+                        driver.key('Down')
+                        wait(lambda s: selected_ready(s, expected))
                     state = wait(lambda s: s.get('selectedUnit') == target and (s.get('terrainWork') or {}).get('Ready'))
                     ships = [u for u in state['play']['Units'] if u['Unit']['Type']['Value'] == 33]
                     assert len(ships) == 1
@@ -719,6 +745,12 @@ def main():
                 observation.unlink()
                 resume_command = [*args.adapter, '--human', '--observe', str(observation), '--storage-directory', str(storage),
                     '--renderer-settings', str(root / 'renderer.json')] if args.joint_tasks else command
+                if args.replay_resume:
+                    replay_trace = Path(str(args.output) + '.replay').resolve()
+                    assert not replay_trace.exists(), 'Choose a new output prefix for replay qualification'
+                    resume_command = list(resume_command)
+                    position = resume_command.index('--human') + 1
+                    resume_command[position:position] = ['--record', str(replay_trace)]
                 process = subprocess.Popen(resume_command, stdout=log, stderr=subprocess.STDOUT)
                 wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
                 window = driver.window_for(process.pid)
@@ -734,6 +766,7 @@ def main():
                 secret_reply(secrets['Scenario One'].lower())
                 rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
                 assert rejected['command'] is None and rejected['automation'] is None
+                recording_active = args.replay_resume
                 secret_reply(secrets['Scenario One'])
                 restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get(scenario_key) or {}).get('Status') == 'Paused')
                 assert restored['controls']['save']['enabled']
@@ -806,16 +839,30 @@ def main():
                     click('end'); returned = playable('Scenario Two')
                     assert returned['automation']['Status'] == returned[scenario_key]['Status'] == 'Completed'
                     checks.append({'name': 'joint-seat-status-private-across-two-handoffs', 'state': returned})
+                if args.replay_resume:
+                    replay_expected = checkpoint_parts(save_rules('Loaded.oc2save', 'replay-final'))[0]
                 checks.append({'name': 'scenario-task-terminal-and-normal-handoff', 'state': next_seat})
                 build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
                 assert all(secret not in json.dumps(checks) for secret in secrets.values())
                 driver.close_window(window); assert process.wait(timeout=10) == 0
+                if args.replay_resume:
+                    credentials = Path(str(args.output) + '.credentials.json').resolve()
+                    credentials.write_text(json.dumps(replay_credentials))
+                    replay_world = Path(str(args.output) + '.replay.world').resolve()
+                    shutil.rmtree(storage)
+                    runtime_command = args.adapter[:args.adapter.index(next(a for a in args.adapter if a.endswith('.dll'))) + 1]
+                    replay_command = [*runtime_command, '--replay', str(replay_trace), '--output', str(replay_world),
+                        '--hotseat-credentials', str(credentials), '--approve-scenario-commands']
+                    subprocess.run(replay_command, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
+                    assert replay_world.read_bytes() == replay_expected
+                    checks.append({'name': 'native-hotseat-desktop-producer-free-replay', 'credentialPrompts': len(replay_credentials),
+                        'traceSha256': identity.sha(replay_trace), 'worldSha256': identity.sha(replay_world), 'storageRemoved': True})
                 for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
                 print(f'{len(checks)} graphical hotseat scenario task checks passed.', flush=True)
                 args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True,
                     'checks': checks, 'compiledSources': compiled, 'reportingSources': reporting, 'invokedArtifacts': artifacts,
                     'content': content, 'nativeSources': native_sources, 'command': command, 'resumeCommand': resume_command,
-                    'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules,
+                    'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules, 'replayResume': args.replay_resume,
                     'ruleTaskSource': rule_task_source() if args.scenario_rules else None,
                     'playerSource': player_source() if args.joint_tasks else None,
                     'playerCommand': player_command}, indent=2))

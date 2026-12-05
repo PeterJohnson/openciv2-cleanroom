@@ -11,7 +11,7 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
     public const int MaximumBytes = DesktopReplaySegment.MaximumBytes;
     public const int MaximumGames = 16;
     private readonly object gate = new();
-    private readonly HashSet<DesktopReplaySegment> pending = [];
+    private readonly HashSet<IDisposable> pending = [];
     private readonly List<CaptureEntry> accepted = [];
     private bool disposed;
     private string? failure;
@@ -88,6 +88,67 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
         catch { Release(); throw; }
     }
 
+    internal HotseatDesktopGame? StartHotseat(NewGameRequest request, string directory,
+        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
+        CancellationToken cancellation, IDesktopHotseatPersistence? persistence)
+    {
+        if (request.LoadPath is not { } path || !DesktopRuleSelection.IsContinuation(path))
+        { throw new NotSupportedException("Hotseat recording currently starts from an authenticated native scenario save"); }
+        var segment = new DesktopHotseatReplay(scriptSha256);
+        lock (gate)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            pending.Add(segment);
+        }
+        void Release()
+        {
+            lock (gate)
+            { pending.Remove(segment); }
+            segment.Dispose();
+        }
+        try
+        {
+            var owner = DesktopHotseatPersistence.Load(path, directory, presentation,
+                DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, cancellation,
+                persistence: persistence, ask: ask, recording: segment);
+            if (owner is null)
+            { Release(); return null; }
+            CaptureEntry? entry = null;
+            owner.Installed += () =>
+            {
+                lock (gate)
+                {
+                    if (failure is not null)
+                    { return; }
+                    if (accepted.Count == MaximumGames)
+                    { Fail("Accepted games exceed the replay game limit."); return; }
+                    entry = new();
+                    accepted.Add(entry);
+                }
+            };
+            owner.Disposing += () =>
+            {
+                lock (gate)
+                {
+                    if (entry is null || failure is not null)
+                    { return; }
+                    try
+                    {
+                        byte[] bytes = segment.Capture();
+                        capturedBytes += 4L + bytes.Length;
+                        if (44 + capturedBytes > MaximumBytes)
+                        { throw new InvalidDataException("Accepted games exceed the replay byte limit."); }
+                        entry.Bytes = bytes;
+                    }
+                    catch (Exception e) when (e is not OutOfMemoryException) { Fail(e.Message); }
+                }
+            };
+            owner.Disposed += Release;
+            return owner;
+        }
+        catch { Release(); throw; }
+    }
+
     // Recording failure must never discard a successful replacement game.
     // Clear accumulated bytes, retain the failure, and reject export truthfully.
     private void Fail(string reason) { failure = reason; accepted.Clear(); capturedBytes = 0; }
@@ -115,10 +176,10 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
         }
     }
 
-    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null)
+    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null, DesktopHotseatReplayConsent? hotseat = null)
     {
         if (!bytes.StartsWith("OC2MULT1"u8))
-        { return DesktopReplaySegment.Replay(bytes, ruleHooks); }
+        { return ReplayOne(bytes, ruleHooks, hotseat); }
         if (bytes.Length is < 44 or > MaximumBytes)
         { throw new InvalidDataException("Replay sequence length is invalid."); }
         var payload = bytes[..^32];
@@ -138,7 +199,7 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
                 if (length is < 44 or > MaximumBytes)
                 { throw new InvalidDataException("Replay segment length is invalid."); }
                 var segment = reader.Take(length);
-                if (!segment.StartsWith("OC2CAPS1"u8) && !DesktopNativeReplayCodec.Recognizes(segment))
+                if (!segment.StartsWith("OC2CAPS1"u8) && !DesktopNativeReplayCodec.Recognizes(segment) && !DesktopHotseatReplayCodec.Recognizes(segment))
                 { throw new InvalidDataException("Replay sequence requires single-game capsules."); }
                 segments.Add(segment.ToArray());
             }
@@ -148,13 +209,17 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
         catch (DecodeException error) { throw new InvalidDataException("Truncated replay sequence.", error); }
         byte[] result = [];
         foreach (var segment in segments)
-        { result = DesktopReplaySegment.Replay(segment, ruleHooks); }
+        { result = ReplayOne(segment, ruleHooks, hotseat); }
         return result;
     }
 
+    private static byte[] ReplayOne(ReadOnlySpan<byte> bytes, IRuleHookCompiler? hooks, DesktopHotseatReplayConsent? hotseat)
+        => DesktopHotseatReplayCodec.Recognizes(bytes) ? DesktopHotseatReplay.Replay(bytes, hooks, hotseat)
+            : DesktopReplaySegment.Replay(bytes, hooks);
+
     public void Dispose()
     {
-        DesktopReplaySegment[] remaining;
+        IDisposable[] remaining;
         lock (gate)
         {
             if (disposed)
