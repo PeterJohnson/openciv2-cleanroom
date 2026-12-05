@@ -4978,3 +4978,12 @@ The full advisor/media suites also regress herald behavior after sharing the
 revocable player. Editor archive checks cover ordinary/native replay retention
 of captured ending bytes and canonical older envelopes. These tests qualify
 cosmetic playback and its caller join, not physical audio or original imagery.
+
+
+Arrival-notice resource tests exercise P04 title/text substitution, retained
+unrelated slots, selected-language scenario/home precedence, source deletion,
+present-empty overrides, malformed selectors and output bounds. Desktop ending
+checks separately supply prepared fallback prose to a real V08 notice and verify
+missing-video/failure display, successful retry cleanup, read-only world/RNG and
+the actual continuation tail. They do not establish the still-open number-slot-3
+mapping or automatic no-video arrival text selection.

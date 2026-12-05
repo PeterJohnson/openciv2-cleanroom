@@ -1,6 +1,7 @@
 using System.Text;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Formats.Classic;
 
@@ -24,6 +25,21 @@ public sealed record ClassicEndingCaption(OwnedList<string> Lines, bool Separate
 public static class ClassicEndingText
 {
     public const int MaximumCharacters = 65_536;
+    /// <summary>P10's no-video arrival uses the P04 CENTAURI dialog, not the
+    /// CENTAURI0..3 captions. The caller supplies its independently captured slots.</summary>
+    public static string? ReadArrivalNotice(TextReader reader, string filename, TextParameters parameters)
+    {
+        var content = new ClassicDialogResource(reader).Read(filename, "CENTAURI", parameters);
+        if (content is null)
+        { return null; }
+        // This caller ignores the original dialog result. Retain authored prose;
+        // the outcome's Continue action remains the sole gameplay acknowledgement.
+        string text = string.Join("\n", content.Title is null ? content.Text : new[] { content.Title }.Concat(content.Text));
+        if (text.Length > MaximumCharacters)
+        { throw new InvalidDataException("Arrival text exceeds the supported message bound"); }
+        return text;
+    }
+
     public static OwnedList<ClassicEndingCaption> Read(TextReader reader, string filename, EndingKind kind)
     {
         string prefix = kind switch

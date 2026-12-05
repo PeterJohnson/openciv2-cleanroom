@@ -11707,3 +11707,38 @@ Final editor/archive checks passed 1,888 assertions; their receipt matches all
 2,020 recorded source inputs. All 49 protected files remain unchanged. The staged
 integration includes only its 48 reviewed paths. This completes the captured
 movie integration, not the broader M5 acceptance gates.
+
+### Arrival text resource and unavailable-video presentation
+
+The separate P10 `CENTAURI` dialog now has a P04 reader over selected captured
+GAME-language resources. It retains the title and text, expands caller-supplied
+slots once, distinguishes missing sections from present-empty overrides, and
+bounds resulting text. The classic gameplay content adapter exposes this reader;
+native package binding clears it. Original dialog return values do not create a
+new outcome branch.
+
+The shared movie view accepts prepared unavailable-media prose and displays it
+only when a movie/provider is missing or decoding fails. Replay clears it before
+trying again; successful retry, dismissal and detachment leave no stale text.
+Authored desktop fixtures exercise this behavior at a real V08 arrival notice,
+checking unchanged world/random state and the actual history/Keep playing tail.
+These fixtures explicitly supply the prepared prose: they do not yet qualify
+automatic derivation of the no-video prompt from an arrival.
+
+The live caller join remains open pending a P10 contract clarification:
+“fresh numeric arrival year” in number slot 3 does not explicitly distinguish
+raw signed `SpaceshipArrivalYear`, its absolute value, and the year magnitude
+after monthly division by twelve. The question is pending with the user. No
+interpretation is installed in gameplay. This blocks only that prompt mapping;
+the broader desktop M5 goal remains active with browser/platform deferrals.
+
+Validation: both Release builds and root/App formatting verification pass with
+zero warnings/errors. The full native suite passes 3,341 tests with 11 existing
+skips and zero failures/errors (3,352 total, 314.835 s). Desktop advisor checks
+pass 942, including 13 prepared-fallback checks; shared media UI checks pass
+19 with silent output. The advisor receipt matches all 1,935 recorded source
+inputs. The missing-video capture was visually reviewed for readable fallback
+prose and Continue. Logs/receipts use `build/test-results/m5-arrival-fallback-`.
+Graph/lock and coverage checks pass for 44 projects, 430 families and 3,208 shared
+groups. All 49 protected files remain unchanged. These results cover the reader
+and prepared-media presentation, not the unresolved automatic slot mapping.

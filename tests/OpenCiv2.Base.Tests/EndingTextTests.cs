@@ -15,6 +15,48 @@ namespace OpenCiv2.Base.Tests;
 public sealed partial class ClassicGameplayResourcesTests
 {
     [Fact]
+    public void Arrival_notice_uses_p04_slots_and_captured_language_sources()
+    {
+        var missing = Capture();
+        Put("scenario/OPTIONS.FRE", "@CENTAURI\n@TITLE=Arrival %STRING4\nLaunched %STRING0; %STRING1; %STRING2; year %NUMBER3.\nRetained %STRING3 / %NUMBER0.\n@BUTTON=Continue\n@END\n");
+        Put("home/OPTIONS.FRE", "@CENTAURI\nWrong home text\n@END\n");
+        var saved = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(Capture()));
+        Directory.Delete(root, true);
+        var parameters = new TextParameters();
+        parameters.Strings[0] = "1970 CE"; parameters.Strings[1] = "40,000";
+        parameters.Strings[2] = "Cedar"; parameters.Strings[3] = "prior slot"; parameters.Strings[4] = "Ruler";
+        parameters.Numbers[3] = -13; parameters.Numbers[0] = 123;
+        using var reader = new OpenCiv2.Formats.Classic.TextReader(new(), saved.Context.Directories(), new(saved.Open), TextCase.Ascii);
+        Assert.Equal("Arrival Ruler\nLaunched 1970 CE; 40,000; Cedar; year -13.\nRetained prior slot / 123.",
+            ClassicEndingText.ReadArrivalNotice(reader, saved.Context.MissionFilename, parameters));
+        Assert.Equal("prior slot", parameters.Strings[3]); Assert.Equal(-13, parameters.Numbers[3]);
+        using var absent = Reader(missing);
+        Assert.Null(ClassicEndingText.ReadArrivalNotice(absent, missing.Context.MissionFilename, parameters));
+        var process = new ProcessContext(); var world = new GameState(process); world.Map.Allocate(new(8, 8));
+        var content = new ClassicGameplayContent(new(), saved.Context.Directories(), new(saved.Open), TextCase.Ascii)
+            .Load(process.Rules, new(), new(), GameplayContent.Builtin.Values, new(world.Map), new Media(saved), lines => lines, "Food", "Spy", saved.Context.MissionFilename);
+        Assert.Equal(ClassicEndingText.ReadArrivalNotice(reader, saved.Context.MissionFilename, parameters), content.ArrivalText!(parameters));
+    }
+
+    [Fact]
+    public void Arrival_notice_distinguishes_home_fallback_empty_override_and_invalid_text()
+    {
+        Put("home/OPTIONS.FRE", "@CENTAURI\nHome arrival\n@END\n");
+        var parameters = new TextParameters();
+        using (var reader = Reader(Capture()))
+        { Assert.Equal("Home arrival", ClassicEndingText.ReadArrivalNotice(reader, "OPTIONS", parameters)); }
+        Put("scenario/OPTIONS.FRE", "@CENTAURI\n@END\n");
+        using (var reader = Reader(Capture()))
+        { Assert.Equal("", ClassicEndingText.ReadArrivalNotice(reader, "OPTIONS", parameters)); }
+        Put("scenario/OPTIONS.FRE", "@CENTAURI\nInvalid %NUMBER9\n@END\n");
+        using (var reader = Reader(Capture()))
+        { Assert.Throws<InvalidDataException>(() => ClassicEndingText.ReadArrivalNotice(reader, "OPTIONS", parameters)); }
+        Put("scenario/OPTIONS.FRE", "@CENTAURI\n" + string.Concat(Enumerable.Repeat(new string('a', 200) + "\n", 400)) + "@END\n");
+        using (var reader = Reader(Capture()))
+        { Assert.Throws<InvalidDataException>(() => ClassicEndingText.ReadArrivalNotice(reader, "OPTIONS", parameters)); }
+    }
+
+    [Fact]
     public void Ending_captions_retain_language_fallback_line_modes_and_source_free_bytes()
     {
         Put("scenario/OPTIONS.FRE", "@CENTAURI0\nScenario %STRING0\nnext, line\n@END\n@CENTAURI3\nFirst %STRING3\nSecond %STRING4\n@END\n@ARCHAEOLOGISTS3\nFinal %STRING1\n@END\n");

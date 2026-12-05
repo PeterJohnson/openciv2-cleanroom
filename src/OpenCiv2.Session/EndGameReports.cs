@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 
@@ -11,6 +12,7 @@ public sealed record GameReportServices(CivilizationScore Score, CalendarValues 
 {
     public Func<int, bool, string>? FormatCalendar { get; init; }
     public Func<EndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
+    public Func<TextParameters, string?>? ArrivalText { get; init; }
     public Func<EndingKind, EndingTextValues, string>? NativeEndingText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
 

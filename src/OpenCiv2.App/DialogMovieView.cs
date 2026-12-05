@@ -14,7 +14,8 @@ using OpenCiv2.ViewModels;
 namespace OpenCiv2.App;
 
 internal sealed record DialogMovieMedia(string Identity, string Caption, OwnedList<byte>? Video,
-    OwnedList<byte>? Soundtrack, OwnedList<VideoFrameRange>? Segments = null, string? Diagnostic = null);
+    OwnedList<byte>? Soundtrack, OwnedList<VideoFrameRange>? Segments = null, string? Diagnostic = null,
+    string? UnavailableText = null);
 
 /// <summary>P10 media within an authenticated decision. Skip/replay cannot answer
 /// the game operation. Every asynchronous frame is revoked when the dialog changes.</summary>
@@ -26,12 +27,14 @@ internal class DialogMovieView : StackPanel
     private readonly Image picture = new() { Height = 220, Stretch = Stretch.Uniform };
     private readonly TextBlock caption = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock unavailableText = new() { TextWrapping = TextWrapping.Wrap, IsVisible = false };
     internal Button Skip { get; } = new();
     internal Button Replay { get; } = new();
     internal bool Playing { get; private set; }
     internal bool HasImage => picture.Source is not null;
     internal int Frames { get; private set; }
     internal string Status => status.Text ?? "";
+    internal string? UnavailableText => unavailableText.IsVisible ? unavailableText.Text : null;
     private DialogIdentity? identity;
     private DialogMovieMedia? media;
     private CancellationTokenSource? cancellation;
@@ -52,6 +55,7 @@ internal class DialogMovieView : StackPanel
         Children.Add(caption);
         Children.Add(picture);
         Children.Add(status);
+        Children.Add(unavailableText);
         Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Skip, Replay } });
         Skip.Click += (_, _) => { Stop(); status.Text = "Video skipped."; Replay.IsEnabled = media?.Video is not null && player is not null; };
         Replay.Click += (_, _) => Start();
@@ -85,6 +89,8 @@ internal class DialogMovieView : StackPanel
         picture.Source = null;
         bitmap?.Dispose();
         bitmap = null;
+        unavailableText.Text = null;
+        unavailableText.IsVisible = false;
     }
     private void Start()
     {
@@ -92,15 +98,21 @@ internal class DialogMovieView : StackPanel
         Frames = 0;
         Replay.IsEnabled = false;
         if (media?.Video is null || player is null || identity is null)
-        { status.Text = media?.Diagnostic ?? (mediaName + " video unavailable."); return; }
+        { status.Text = media?.Diagnostic ?? (mediaName + " video unavailable."); ShowUnavailableText(); return; }
         var lifetime = cancellation = new CancellationTokenSource();
         Playing = Skip.IsEnabled = true;
         status.Text = "Playing " + mediaName + "…";
         _ = Play(media, generation, lifetime);
     }
+    private void ShowUnavailableText()
+    {
+        unavailableText.Text = media?.UnavailableText;
+        unavailableText.IsVisible = media?.UnavailableText is not null;
+    }
     private async Task Play(DialogMovieMedia content, int expected, CancellationTokenSource lifetime)
     {
         string result = "Video complete.";
+        bool unavailable = false;
         try
         {
             PcmAudio? audio = null;
@@ -151,7 +163,7 @@ internal class DialogMovieView : StackPanel
                         });
                     }, lifetime.Token).ConfigureAwait(false);
                 if (outcome.Result != MediaResult.Completed)
-                { result = mediaName + " video unavailable. " + outcome.Diagnostic; break; }
+                { unavailable = true; result = mediaName + " video unavailable. " + outcome.Diagnostic; break; }
                 if (outcome.Diagnostic is not null)
                 {
                     result = outcome.Diagnostic;
@@ -163,13 +175,22 @@ internal class DialogMovieView : StackPanel
             }
         }
         catch (OperationCanceledException) { return; }
-        catch (Exception error) { result = mediaName + " video unavailable. " + error.Message; }
+        catch (Exception error) { unavailable = true; result = mediaName + " video unavailable. " + error.Message; }
         finally
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (generation == expected)
-                { Playing = Skip.IsEnabled = false; Replay.IsEnabled = true; cancellation = null; status.Text = result.Length <= 512 ? result : result[..512]; }
+                {
+                    Playing = Skip.IsEnabled = false;
+                    Replay.IsEnabled = true;
+                    cancellation = null;
+                    status.Text = result.Length <= 512 ? result : result[..512];
+                    if (unavailable)
+                    {
+                        ShowUnavailableText();
+                    }
+                }
             });
             lifetime.Dispose();
         }

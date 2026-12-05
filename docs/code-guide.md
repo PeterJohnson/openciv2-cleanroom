@@ -4656,3 +4656,12 @@ history and arrival Keep playing or defeat Quit tail. Pending outcomes remain
 unsupported by native checkpoint codecs; the ending identity must not be dropped
 from an otherwise encodable interaction. Original ending artwork/portraits and
 the classic no-video CENTAURI prompt adapter remain separate consumers.
+
+
+`ClassicEndingText.ReadArrivalNotice` reads the distinct P04 `CENTAURI` dialog
+with supplied text parameters, preserving its title/prose and captured source
+policy. `ClassicGameplayContent.ArrivalText` exposes the reader, and native
+binding clears it. Its automatic outcome parameter mapping remains pending the
+P10 numeric-year clarification recorded in the M5 work record. `DialogMovieView`
+can show prepared unavailable-media text on absent input/provider or decoding
+failure; retry and revocation clear that text with the rest of the movie state.

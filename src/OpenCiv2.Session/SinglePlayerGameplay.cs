@@ -21,6 +21,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null)
 {
     public Func<EndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
+    public Func<TextParameters, string?>? ArrivalText { get; init; }
     public Func<EndingKind, EndingTextValues, string>? NativeEndingText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
