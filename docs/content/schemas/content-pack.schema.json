@@ -131,6 +131,12 @@
           "id": {
             "$ref": "common.schema.json#/$defs/id"
           },
+          "scripts": {
+            "anyOf": [
+              { "$ref": "common.schema.json#/$defs/descriptor" },
+              { "type": "null" }
+            ]
+          },
           "world": {
             "anyOf": [
               {

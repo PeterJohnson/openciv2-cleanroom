@@ -105,6 +105,36 @@ class ContentSchemaTests(unittest.TestCase):
         binding["facts"][0]["fact"] = {"unitType": "unit.engineers"}
         self.invalid(document)
 
+    def test_declared_scenario_scripts(self):
+        source = {"path": "main.lua", "sha256": "1" * 64}
+        manifest = example("content.json")
+        manifest["scenarios"] = [{"id": "scenario.test", "world": None, "scripts": source}]
+        self.valid(manifest)
+        manifest["scenarios"][0]["scripts"] = None
+        self.valid(manifest)
+        manifest["scenarios"][0]["scripts"] = {"path": "../tasks.json", "sha256": "1" * 64}
+        self.invalid(manifest)
+        task = {"id": "task.main", "api": 1, "source": source,
+                "read": [], "operations": [], "recipients": []}
+        document = {"format": "openciv2-scenario-scripts/1", "tasks": [task]}
+        self.valid(document)
+        task.update(execution="steps", stateVersion=7)
+        self.valid(document)
+        for field, value in (("api", True), ("api", 2), ("execution", "unknown"),
+                             ("stateVersion", 0), ("stateVersion", 2147483648),
+                             ("read", ["units", "units"]), ("read", ["private"]),
+                             ("operations", ["scenario.unknown"]), ("recipients", [0]),
+                             ("recipients", [1, 1]), ("unknown", 1)):
+            invalid = deepcopy(document); invalid["tasks"][0][field] = value
+            self.invalid(invalid)
+        for field in ("execution", "stateVersion"):
+            invalid = deepcopy(document); del invalid["tasks"][0][field]
+            self.invalid(invalid)
+        invalid = deepcopy(document); invalid["tasks"][0]["execution"] = "coroutine"
+        self.invalid(invalid)
+        for tasks in ([], [task] * 33):
+            self.invalid({"format": document["format"], "tasks": tasks})
+
     def test_all_formats_reject_unknown_root_fields(self):
         documents = [example(path.name) for path in (ROOT / "docs/content/examples").glob("*.json")
                      if path.name not in ("rules.fragment.json", "council.en.json")]
