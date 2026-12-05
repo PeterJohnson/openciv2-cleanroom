@@ -14,8 +14,10 @@ world. The package supplies the starting world, gameplay bundle, event definitio
 and media resources. Scenario `ruleSource: "package"` selects the complete native
 rule catalog; omitted/`"host"` retains the original hybrid rule/label loader.
 Native city names/preferences and registered text consumers come from the package;
-the host still supplies S01 presentation and remaining classic services. This profile does not establish standalone
-native-content startup. Desktop package selection and localized briefings use
+the host supplies S01 presentation. Desktop entry and capsule reload can omit
+the classic-content folder for package-rule scenarios, retaining explicit
+absences for unselected classic resources. Host-rule scenarios still need that
+folder. Complete base catalogs remain separate work. Desktop selection and localized briefings use
 [the registered briefing profile](scenario-briefing-profile.md).
 
 Fresh entry selects one declared scenario ID without a saved classic event block.

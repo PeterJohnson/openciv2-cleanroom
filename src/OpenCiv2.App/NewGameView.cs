@@ -94,7 +94,7 @@ internal sealed class NewGameView : UserControl
     private void Home()
     {
         prompt = null;
-        Reset("Local game", "Choose your Civilization II content folder to create a world, start a scenario, or load a classic game. Full native hotseat saves need no content folder or new seed; custom-rule autosaves still need both.");
+        Reset("Local game", "Choose your Civilization II content folder for classic games. Packages that supply their own rules can start without it. Full native saves need no content folder or new seed; scenario autosaves with package rules need only a new seed.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
@@ -189,9 +189,9 @@ internal sealed class NewGameView : UserControl
         bool nativeSave = load
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
         bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
-        if (!nativeSave && (string.IsNullOrWhiteSpace(directory.Text)
+        if (!nativeSave && (!nativeScenario && string.IsNullOrWhiteSpace(directory.Text)
             || !validSeed))
-        { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
+        { message.Text = "Enter a whole-number seed from 0 to 18446744073709551615. Classic games also need a content folder."; return; }
         if ((load || premade || scenario || nativeScenario) && string.IsNullOrWhiteSpace(loadPath.Text))
         { message.Text = "Choose a saved game, scenario, classic map, or content package."; return; }
         var request = new NewGameRequest(directory.Text ?? "", number, customize.IsChecked == true,

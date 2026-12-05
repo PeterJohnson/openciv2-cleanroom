@@ -4877,3 +4877,20 @@ through a complete hotseat round/autosave reload. It also covers public lifecycl
 notices while the hotseat view is concealed. `DesktopAdvisorChecks.PackageRules`
 checks installed names/operands and actual Save controls followed by a fresh owner
 from the saved bytes. These checks do not qualify standalone startup.
+
+
+`DesktopPackageStartupChecks` drives actual setup, hotseat consent, Military and
+Save controls with an empty classic-content field. Independently authored package
+fixtures provide their rules/world/text. Host-default packages reject without a
+folder, and poison classic files in the output directory remain unselected. Run
+entry and resume as separate processes against the same output directory:
+
+```sh
+python3 tools/dotnet/run_xvfb.py dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll ASSETS FONTS OUTPUT --package-startup-checks
+python3 tools/dotnet/run_xvfb.py dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll ASSETS FONTS OUTPUT --package-resume-checks
+```
+
+The single-player path uses its F06 scenario capsule and fresh load seed; hotseat
+uses its complete native desktop save and restores seat consent. This checks
+original-file-free authored scenario entry and cold load, not a complete base
+catalog, ordinary generated-world startup or independent original interchange.

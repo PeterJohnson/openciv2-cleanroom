@@ -42,13 +42,19 @@ The package supplies world, gameplay, events, briefing, city names/preferences,
 registered native text consumers and bound sound resources. A scenario declaring
 `ruleSource: "package"` installs native rule definitions/names without calling the
 host rule/label loader. Omitted/`"host"` keeps the existing hybrid rule selection.
-Remaining classic services still use the explicit classic-content folder. In the
+Package-rule scenarios may leave the classic-content folder empty. In that case,
+the desktop retains explicit absences for classic text, sounds and council movies
+without searching the filesystem. Selected stock sound fallback remains available;
+native catalogs supply the registered text/name consumers. The save directory is
+only the logical path base and output location. An explicitly supplied content
+folder keeps the hybrid resource behavior. In the
 hybrid profile, native unit events can bind an unnamed installed classic
 unit through the selected package's explicit compatibility mapping, after validating
 the complete native rule catalog. This supplies identity, while the installed
 classic rules continue to supply gameplay operands and names. That hybrid profile
-is intentional and does not claim
-standalone native-content startup. Optional rules selection must match the
+is intentional; omitted/host rule selection still requires a classic-content
+folder. The no-folder path supports authored packages with complete required
+inputs; it does not supply a redistributable base catalog. Optional rules selection must match the
 package's captured gameplay identity. Native sounds decode the bound resource
 bytes; no classic filename search is used. The desktop stock music provider maps
 logical tracks to the selected free-media library; unavailable tracks retain the

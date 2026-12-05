@@ -26,10 +26,20 @@ internal static class LoadedHotseatGame
             capsule = DesktopRuleSelection.ReadContinuation(selectedPath, DesktopHotseatSaveCodec.MaximumBytes);
             if (DesktopHotseatSaveCodec.Recognizes(capsule))
             { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule, persistence, ask); }
-            if (string.IsNullOrWhiteSpace(request.Directory) || !request.SeedValid)
-            { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed to load a custom-rule autosave."); }
         }
         bool nativeEvents = native is not null || capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule);
+        bool standalone = string.IsNullOrWhiteSpace(request.Directory) && DesktopRuleSelection.HasPackageRules(native, capsule);
+        if (string.IsNullOrWhiteSpace(request.Directory) && !standalone || !request.SeedValid)
+        { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed for this save format."); }
+        if (standalone)
+        {
+            Directory.CreateDirectory(saveDirectory);
+            request = request with { Directory = Path.GetFullPath(saveDirectory) };
+            if (native is not null)
+            {
+                selectedPath = Path.Combine(request.Directory, "native.scn");
+            }
+        }
         var bundle = native is not null ? DesktopRuleSelection.Match(native.Pack.Gameplay.Bundle, selectedRules)
             : capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
         if (request.ScenarioPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
@@ -41,7 +51,7 @@ internal static class LoadedHotseatGame
         if (PreferenceFiles.Load(preferences, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var workspace = new TextWorkspace();
-        var text = new TextFiles(new ClassicTextFiles(data).Open);
+        var text = new TextFiles(standalone ? (_, _) => new() : new ClassicTextFiles(data).Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         DesktopClassicGameplayContent? gameplay = null;
@@ -49,7 +59,9 @@ internal static class LoadedHotseatGame
         {
             files = selected;
             scenario?.Bind(runtime, Reader);
-            return new(new(data, () => { }, data.ChangeDirectory, data.Exists, ClassicStorage.PathEqual, () =>
+            return new(new(data, () => { }, standalone ? _ => { }
+            : data.ChangeDirectory,
+                standalone ? (_, _) => false : data.Exists, ClassicStorage.PathEqual, () =>
             {
                 using var rules = new ClassicRuleContext(selected, workspace, text, data.Exists, TextCase.Ascii);
                 return rules.Load();
@@ -71,7 +83,9 @@ internal static class LoadedHotseatGame
             selected.Text.Search = selected.ScenarioDirectory;
             gameplay?.Dispose();
             gameplay = null;
-            gameplay = new(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
+            gameplay = new(standalone ? DesktopStockMedia.AddStockWaves(ClassicGameplayResources.WithoutClassicFiles(
+                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
+                : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                 nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });

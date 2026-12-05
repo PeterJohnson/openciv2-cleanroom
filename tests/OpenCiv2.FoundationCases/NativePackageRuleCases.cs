@@ -11,6 +11,35 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static NativeScenarioSelection NativePackageStartup(bool hotseat, bool packageRules = true)
+    {
+        void Configure(PackInput pack)
+        {
+            var rules = new RulesInput(); rules.Rules["units"]![0]!["name"] = "Package settlers";
+            PackageRules(pack, rules);
+            if (!packageRules) pack.Manifest["scenarios"]![0]!.AsObject().Remove("ruleSource");
+            var text = NativeEspionageDocument();
+            text["messages"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"scenario.loaded","parameters":{"name":"text"},"body":[{"text":"Independent native campaign "},{"parameter":"name"}],
+                 "choices":[{"id":"continue","label":[{"text":"Begin campaign"}]}]}
+                """));
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", text.ToJsonString());
+            pack.Manifest["files"]!["documents"]!["en"] = pack.Source("documents.en.json",
+                """{"format":"openciv2-documents/1","locale":"en","briefings":[],"credits":[]}""");
+            var events = JsonNode.Parse(pack.Files["events.json"])!;
+            foreach (var row in events["events"]!.AsArray()) row!["actions"]!.AsObject().Remove("playSound");
+            pack.Manifest["files"]!["events"] = pack.Source("events.json", events.ToJsonString());
+            pack.Manifest["resources"] = new JsonArray();
+        }
+        if (hotseat)
+        {
+            using var fixture = new HotseatScenarioFixture(protect: false);
+            return NativeHotseatSelection(fixture, [], singlePlayer: true, configure: Configure);
+        }
+        using var single = new LoadedOwnerFixture();
+        return NativeOwnerSelection(single, [], configure: Configure);
+    }
+
     private static void PackageRules(PackInput pack, RulesInput rules)
     {
         pack.Manifest["scenarios"]![0]!["ruleSource"] = "package";

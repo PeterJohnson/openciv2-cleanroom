@@ -1080,8 +1080,11 @@ labels. Existing F04 conversion and P04 signed monthly formatting remain the
 owners; retained report text is unchanged until explicit preparation. Explicit
 per-scenario `ruleSource: "package"` now supplies native definitions through both
 local entry and F06 capsule reload, preserving live edits and N04 movement scaling.
-Omitted/host selection retains hybrid behavior. Full catalogs and the other
-original-file-free startup dependencies remain open.
+Omitted/host selection retains hybrid behavior. Desktop package-rule entry and
+scenario-capsule reload now allow no classic-content folder; the host does not
+search for unselected classic resources. Complete redistributable catalogs,
+ordinary generated-world native startup and broader presentation/media acceptance
+remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

@@ -302,7 +302,7 @@ public static class DesktopHost
                     if (request.NativeScenarioPath is { } package)
                     {
                         var selected = DesktopNativeScenario.Select(package, ask, cancellation, scenarioAutomation is not null);
-                        return selected is null ? null : LoadedGame.StartNativeScenario(Path.GetFullPath(request.Directory), saveDirectory,
+                        return selected is null ? null : LoadedGame.StartNativeScenario(request.Directory, saveDirectory,
                             request.Seed, presentation, ask, cancellation, selected, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence);
                     }
                     if (request.ScenarioPath is { } scenario)

@@ -11375,3 +11375,51 @@ along with 27 schemas, nine complete examples and the inventory; both intentiona
 fragments are rejected. All 49 protected unrelated file hashes remain unchanged.
 No Lua automation machinery changed; earlier native/browser evidence retains its
 recorded scope.
+
+
+## Desktop package startup without classic files
+
+The setup screen now admits an empty classic-content folder for an explicitly
+selected package-rule scenario. Both desktop loaders check the selected or
+archived scenario row before constructing the candidate. Omitted/host rule
+selection still rejects without a folder. Single-player and hotseat entry and
+F06 scenario capsule loading use native rules and their existing normalization,
+identity, event and setup machinery. A supplied folder retains hybrid resource
+selection.
+
+With no folder selected, the desktop constructs the classic resource lookup
+closure as explicit absences, without probing nearby files. Native text, names,
+briefings and events supply their registered consumers; selected stock sound
+fallback remains available. Native owner saves retain these resource absences.
+The output directory provides a logical path base and preference/save storage,
+not implicit permission to load classic content from that directory. No original
+files are copied or synthesized, and no new checkpoint or envelope is introduced.
+
+The dedicated desktop probe clicks Start package with a blank content field,
+answers real setup controls, reaches playable input, opens Military and saves in
+both local modes. A separate process loads those saved files through setup with
+no source package or content directory. It checks package names, consumed load
+events, hotseat consent and subsequent Save. Poison RULES.TXT/GAME.TXT files in
+the output directory ensure this path does not accidentally select nearby classic
+content. The resource regression also starts with real authored classic files
+on disk and confirms that explicit absences survive source removal and encoding.
+
+This closes authored package scenario entry and cold loading without original
+content files. It does not supply the complete redistributable base catalog or
+ordinary generated-world native startup. Single-player F06 capsule loading keeps
+its existing fresh-seed semantics; this is not a new claim of exact pending-owner
+restoration. Broader M5 presentation, media, editor and original-interchange gates
+remain open, with browser/platform work deferred.
+
+Validation: the final native suite passes 3,306 tests with 11 skips and no failures
+(`build/test-results/m5-standalone-native-final.log`). The dedicated resource run
+passes all 41 cases. Separate desktop entry and resume processes pass 22 and 17
+checks respectively (`build/test-results/m5-standalone-final/`), including both
+host-rule rejections and cold hotseat consent. Each receipt's 1,914 distinct
+compiled-source hashes match the checkout. The entry and restored Military
+captures were visually reviewed with readable package names and movement values.
+Root/App formatting and verification pass, including the final prompt-text
+whitespace check; both Release builds have zero warnings/errors. Graph/lock and
+coverage checks pass for 44 projects, 430 families and 3,205 shared groups. All 49
+protected unrelated hashes remain unchanged. No Lua automation machinery changed;
+existing browser/native Lua evidence retains its recorded scope.

@@ -68,17 +68,21 @@ internal static class LoadedGame
             { throw new NotSupportedException("Recording native ordinary checkpoints is not supported yet."); }
             return DesktopSinglePlayerPersistence.Load(capsule, saveDirectory, presentation, selectedRules, ruleHooks, cancellation, persistence, approve);
         }
-        if (string.IsNullOrWhiteSpace(contentDirectory) || !seedValid)
+        bool standalone = string.IsNullOrWhiteSpace(contentDirectory) && DesktopRuleSelection.HasPackageRules(native, capsule);
+        if (string.IsNullOrWhiteSpace(contentDirectory) && !standalone || !seedValid)
         { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed for this save format."); }
+        if (standalone)
+        { Directory.CreateDirectory(saveDirectory); contentDirectory = Path.GetFullPath(saveDirectory); }
         var data = new ClassicStorage(contentDirectory);
-        Func<string, string, bool> exists = replayStartup is null ? data.Exists : replayStartup.Exists;
-        Action<string> changeDirectory = replayStartup is null ? data.ChangeDirectory : replayStartup.ChangeDirectory;
+        Func<string, string, bool> exists = standalone ? (_, _) => false : replayStartup is null ? data.Exists : replayStartup.Exists;
+        Action<string> changeDirectory = standalone ? _ => { }
+        : replayStartup is null ? data.ChangeDirectory : replayStartup.ChangeDirectory;
         var storage = recording?.Initialize(data, saveDirectory) ?? suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
         if (PreferenceFiles.Load(preferences, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var workspace = new TextWorkspace();
-        var text = new TextFiles(replayStartup is not null ? replayStartup.Open : recording is null ? new ClassicTextFiles(data).Open : recording.Open);
+        var text = new TextFiles(standalone ? (_, _) => new() : replayStartup is not null ? replayStartup.Open : recording is null ? new ClassicTextFiles(data).Open : recording.Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         var resume = capsule is null ? null : persistence?.Read(capsule);
@@ -131,13 +135,15 @@ internal static class LoadedGame
                 { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 if (resume is null)
                 { selected.Text.Search = selected.ScenarioDirectory; }
-                if (captureOrdinary || persistence is not null && (native is not null || resume is not null || nativeResume))
+                if (standalone || captureOrdinary || persistence is not null && (native is not null || resume is not null || nativeResume))
                 {
                     captured?.Dispose();
                     captured = null;
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
-                        ?? new(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
+                        ?? new(standalone ? DesktopStockMedia.AddStockWaves(ClassicGameplayResources.WithoutClassicFiles(
+                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
+                            : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                             runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }

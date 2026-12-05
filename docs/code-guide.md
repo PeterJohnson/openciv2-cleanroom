@@ -4456,6 +4456,15 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`ClassicGameplayResources.WithoutClassicFiles` builds the complete classic lookup
+closure as explicit absences without filesystem reads. `LoadedGame` and
+`LoadedHotseatGame` select it when the content directory is omitted and the native
+scenario (or archived capsule) selects package rules. The ordinary native resource
+envelope retains these absences for owned hotseat/task restoration; F06 scenario
+capsules reconstruct the no-folder resource selection on reload. Supplied folders
+retain their existing classic capture behavior. `NewGameView` defers the package
+rule-source check to the selected candidate; it still requires a valid entry seed.
+
 `ResolvedScenario.RuleSource` distinguishes explicit package rule installation
 from the backward-compatible host loader. `NativeScenarioBinding.LoadContent`
 selects the complete native rules before existing F03 installation/behavior

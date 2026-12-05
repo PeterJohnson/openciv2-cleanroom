@@ -93,6 +93,31 @@ public sealed class ClassicGameplayResources
         return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves), councilVideos: ClassicCouncilVideos.Capture(storage, scenarioDirectory, mediaHome));
     }
 
+    /// <summary>No classic content was selected. Retain explicit absences for the usual
+    /// consumers without probing the filesystem; native catalogs provide their content.</summary>
+    public static ClassicGameplayResources WithoutClassicFiles(string working, TextDirectories directories,
+        string missionFilename, string scenarioDirectory, string mediaHome)
+    {
+        var context = new ClassicGameplayTextContext(directories.Working, directories.Search,
+            directories.Home, directories.Extension, missionFilename);
+        Dictionary<(string Directory, string Name), ClassicTextResource> text = [];
+        OpenedText Missing(string directory, string name)
+        {
+            text.TryAdd((directory, name), new(working, directory, name, "", null));
+            return new();
+        }
+        VisitText(context, Missing);
+        VisitEncyclopediaText(context, scenarioDirectory, Missing);
+        VisitCouncilText(context, Missing);
+        VisitCreditsText(context, Missing);
+        VisitAdviceText(context, Missing);
+        return new(working, context, scenarioDirectory, mediaHome,
+            new(new(text.Values.OrderBy(r => r.Directory, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))),
+            new(WavePaths(new EventCollection(), scenarioDirectory, mediaHome).Select(path => new ClassicGameplayWave(path, null))),
+            councilVideos: new(Enumerable.Range(0, 3).Select(era => new ClassicCouncilMovie(
+                mediaHome.TrimEnd('/', '\\') + "\\VIDEO\\COUNCIL" + era + ".AVI", null))));
+    }
+
     /// <summary>Explicit editor capture of new classic wave identities. Retain all prior bytes and
     /// missing-file observations, including paths needed by earlier replay frames. An explicit scenario
     /// directory also captures its new Civilopedia lookups; existing text is never reread.

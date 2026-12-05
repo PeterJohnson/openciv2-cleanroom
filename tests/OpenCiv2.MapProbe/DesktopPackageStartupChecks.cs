@@ -1,0 +1,168 @@
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media.Imaging;
+using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
+using OpenCiv2.App;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+/// <summary>S01 original-file-free desktop entry and a separate-process saved-game load.
+/// Independently authored fixtures; not original-game interchange evidence.</summary>
+internal static class DesktopPackageStartupChecks
+{
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+        Directory.CreateDirectory(output);
+        int checks = 0;
+        void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
+        foreach (bool hotseat in new[] { false, true })
+        {
+            string mode = hotseat ? "hotseat" : "single";
+            string storage = Path.GetFullPath(Path.Combine(output, mode));
+            string saved = Path.Combine(storage, "Scenario.oc2save");
+            if (!resume)
+            {
+                var hostSelection = FoundationSuite.NativePackageStartup(hotseat, packageRules: false);
+                var hostPack = hostSelection.Content.Load();
+                var host = new DesktopNativeScenario(hostSelection.Content, hostPack, hostSelection.ScenarioId,
+                    new(hostPack, hostSelection.ScenarioId), false);
+                bool rejected = false;
+                try
+                {
+                    Task<SetupReply> Unexpected(SetupPrompt _) => throw new InvalidOperationException("Host-rule package reached setup without content");
+                    using var invalid = hotseat ? (IDesktopGame?)LoadedHotseatGame.Start(new("", 123, false), storage, new(),
+                        CancellationToken.None, null, null, Unexpected, native: host)
+                        : LoadedGame.StartNativeScenario("", storage, 123, new(), Unexpected, CancellationToken.None, host);
+                }
+                catch (ArgumentException) { rejected = true; }
+                Require(rejected, "omitted/host rule selection still requires explicit classic content");
+            }
+            Directory.CreateDirectory(storage);
+            // Nearby classic files are not selected by an empty content-directory field.
+            File.WriteAllText(Path.Combine(storage, "RULES.TXT"), "Must not be read as rules");
+            File.WriteAllText(Path.Combine(storage, "GAME.TXT"), "Must not be read as text");
+            IDesktopGame? installed = null;
+            SinglePlayerDesktopPresentation? presentation = null;
+            var selection = resume ? null : FoundationSuite.NativePackageStartup(hotseat);
+            var pack = selection?.Content.Load();
+            var native = pack is null ? null : new DesktopNativeScenario(selection!.Content, pack, selection.ScenarioId,
+                new(pack, selection.ScenarioId), false);
+            List<string> questions = [];
+            var setup = new NewGameView((request, display, ask, cancel) => Task.Run<IDesktopGame?>(() =>
+            {
+                Require(request.Directory.Length == 0, "actual setup submits no classic-content directory");
+                if (hotseat)
+                    return LoadedHotseatGame.Start(request, storage, display, cancel, null, null, ask, native: native);
+                return resume ? LoadedGame.StartSelected("", saved, storage, 123, display, ask, cancel, null, null, null)
+                    : LoadedGame.StartNativeScenario("", storage, 123, display, ask, cancel, native!);
+            }), (owner, display) => { installed = owner; presentation = display; });
+            var window = new Window { Width = 1100, Height = 900, Content = setup }; window.Show();
+            Dispatcher.UIThread.RunJobs();
+            ((TextBox)Find(setup, "setup.directory")).Text = "";
+            ((TextBox)Find(setup, "setup.load-path")).Text = resume ? saved : "authored-content.json";
+            ((CheckBox)Find(setup, "setup.hotseat")).IsChecked = hotseat;
+            Click(Find(setup, resume ? "setup.load" : "setup.native-scenario"));
+            var deadline = DateTime.UtcNow.AddSeconds(40);
+            while (installed is null && DateTime.UtcNow < deadline)
+            {
+                Dispatcher.UIThread.RunJobs();
+                if (installed is not null) break;
+                using var snapshot = JsonDocument.Parse(setup.Snapshot());
+                var state = snapshot.RootElement;
+                if (!state.GetProperty("busy").GetBoolean())
+                    throw new InvalidOperationException("Package setup failed: " + setup.Snapshot());
+                if (state.GetProperty("prompt").ValueKind == JsonValueKind.Object)
+                {
+                    var prompt = state.GetProperty("prompt").Deserialize<SetupPrompt>()!; questions.Add(prompt.Id);
+                    if (prompt.Options.Length > 0)
+                    {
+                        int index = prompt.Id == "scenario-civilization" ? Array.FindIndex(prompt.Options, o => o.Id == 4)
+                            : prompt.Id == "hotseat-count" ? Array.FindIndex(prompt.Options, o => o.Label == "2") : 0;
+                        ((ComboBox)Find(setup, "setup.options")).SelectedIndex = Math.Max(index, 0);
+                    }
+                    Click(Find(setup, "setup.accept"));
+                }
+                Thread.Sleep(5);
+            }
+            Require(installed is not null, "desktop setup installs the native package candidate");
+            using var owner = installed!;
+            setup.Close();
+            if (!resume) Require(questions.Contains("scenario-briefing"), "entry displayed the native briefing");
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, presentation!, painter, false);
+            window.Content = view; Dispatcher.UIThread.RunJobs(); view.Activate();
+            if (resume && hotseat) Require(owner.Player is null, "cold hotseat load conceals the restored seat until consent");
+            bool marked = owner.Ready;
+            if (marked) owner.MarkInstalled();
+            for (int i = 0; i < 2000; ++i)
+            {
+                view.Tick(); Dispatcher.UIThread.RunJobs();
+                var gate = TryFind(view, "hotseat.continue");
+                if (gate is { IsEffectivelyVisible: true, IsEnabled: true }) Click(gate);
+                if (!marked && owner.Ready) { owner.MarkInstalled(); marked = true; }
+                var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                if (dialog.IsVisible)
+                {
+                    Require(!resume || !dialog.Prompt.Contains("Private 世界") && !dialog.Prompt.Contains("世界 %STRING0"),
+                        "consumed scenario-loaded text does not run again");
+                    Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]);
+                }
+                if (owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave) break;
+            }
+            Require(owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave,
+                mode + " package reaches playable input and permits Save: " + view.Snapshot());
+            Click(Find(view, "single-player.advisors"));
+            var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+            Complete();
+            ((ComboBox)report.Controls["category"]).SelectedIndex = (int)AdvisorKind.Military; Complete();
+            Require(report.Report is MilitaryReport military && military.Units.Any(u => u.Name == "Package settlers"),
+                "actual report uses package definitions after desktop entry/load");
+            view.Width = 1100; view.Height = 900; view.Measure(new(1100, 900)); view.Arrange(new(0, 0, 1100, 900));
+            view.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            for (int i = 0; i < 10; ++i)
+            { view.Tick(false); view.InvalidateVisual(); Dispatcher.UIThread.RunJobs(); Thread.Sleep(25); }
+            using (var bitmap = new RenderTargetBitmap(new(1100, 900), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + (resume ? "-restored.png" : "-entry.png")), PngBitmapEncoderOptions.Default); }
+            Click(report.Controls["close"]);
+            Click(Find(view, "single-player.save"));
+            Require(File.Exists(owner.SavePath), "actual desktop Save writes the package continuation");
+            if (hotseat)
+            {
+                var decoded = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                Require(decoded.Resources.Text.Resources.All(r => r.Bytes is null), "hotseat save retains explicit absent classic text");
+            }
+            else
+            {
+                var decoded = ScenarioContinuationCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                Require(decoded.Pack.Scenarios.Single().RuleSource == ScenarioRuleSource.Package, "single-player capsule retains package rule selection");
+            }
+            window.Close();
+            void Complete()
+            {
+                for (int i = 0; i < 1000 && report.Report is null; ++i) { view.Tick(false); Dispatcher.UIThread.RunJobs(); }
+                Require(report.Report is not null, "report preparation completes");
+            }
+        }
+        File.WriteAllText(Path.Combine(output, resume ? "resume.identity.json" : "entry.identity.json"),
+            ApplicationIdentity.Read(typeof(DesktopPackageStartupChecks).Assembly, typeof(FoundationSuite).Assembly));
+        File.WriteAllText(Path.Combine(output, resume ? "resume.json" : "entry.json"), JsonSerializer.Serialize(new { checks, passed = true }));
+        Console.WriteLine($"Desktop package {(resume ? "resume" : "entry")} checks passed: {checks}");
+    }
+    private static Control? TryFind(Control root, string id) => root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
+    private static Control Find(Control root, string id) => TryFind(root, id) ?? throw new InvalidOperationException("Missing control " + id);
+    private static void Click(Control control) { ((Button)control).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
+}

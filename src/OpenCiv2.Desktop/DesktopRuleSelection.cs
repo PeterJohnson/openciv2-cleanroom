@@ -38,6 +38,15 @@ internal static class DesktopRuleSelection
     }
 
     internal static bool IsScenarioContinuation(ReadOnlySpan<byte> capsule) => ScenarioContinuationCodec.Recognizes(capsule);
+    internal static bool HasPackageRules(DesktopNativeScenario? native, byte[]? capsule)
+    {
+        if (native is not null)
+        { return native.Pack.Scenarios.Single(s => s.Id == native.Id).RuleSource == ScenarioRuleSource.Package; }
+        if (capsule is null || !IsScenarioContinuation(capsule))
+        { return false; }
+        var saved = ScenarioContinuationCodec.Decode(capsule);
+        return saved.Pack.Scenarios.Single(s => s.Id == saved.ScenarioId).RuleSource == ScenarioRuleSource.Package;
+    }
     internal static GameplayBundle Match(GameplayBundle saved, GameplayBundle? requested)
     {
         if (requested is not null && (saved.Id != requested.Id || saved.Revision != requested.Revision

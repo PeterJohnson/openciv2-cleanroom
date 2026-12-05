@@ -13214,9 +13214,14 @@
       "status": "partial",
       "contract": "F03 native rule installation; F06 continuation identity; S01 explicit scenario source; N04 movement scaling",
       "publicSurface": "ResolvedScenario.RuleSource; NativeScenarioBinding.LoadContent; single-player/hotseat entry and F06 capsule loading",
-      "review": "Explicit package source, legacy host default, inherited/replaced scenario rows, invalid selections, host-loader rejection, package failure isolation, saved live definitions, native owner restoration and producer-free replay. Full standalone startup remains open. Concealed hotseat lifecycle announcements queue to human seats while explicit owner notices retain their recipients; actual desktop advisor/Save controls exercise package rules and fresh-owner restoration.",
+      "review": "Explicit package source, legacy host default, inherited/replaced scenario rows, invalid selections, host-loader rejection, package failure isolation, saved live definitions, native owner restoration and producer-free replay. Full standalone startup remains open. Concealed hotseat lifecycle announcements queue to human seats while explicit owner notices retain their recipients; actual desktop advisor/Save controls exercise package rules and fresh-owner restoration. Desktop setup and cold process loading now exercise an omitted classic folder, host-rule rejection, poison nearby files, native resource absences, hotseat consent, Military and Save controls. Complete base catalogs and generated-world startup remain open.",
       "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.Desktop/DesktopRuleSelection.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedHotseatGame.cs",
         "src/OpenCiv2.Formats/Content/ContentPack.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
         "src/OpenCiv2.Session/HotseatGame.Load.cs",
         "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
         "src/OpenCiv2.Session/NativeScenarioBinding.cs",
@@ -13225,8 +13230,10 @@
         "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs",
         "tests/OpenCiv2.FoundationCases/NativePackageRuleCases.cs",
-        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.PackageRules.cs"
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.PackageRules.cs",
+        "tests/OpenCiv2.MapProbe/DesktopPackageStartupChecks.cs"
       ],
       "sharedGroups": [
         "N04.hidden-lifecycle-announcements",

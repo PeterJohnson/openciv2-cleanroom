@@ -169,8 +169,11 @@ The archived manifest retains the choice through native owners, F06 scenario
 capsules and replay. Saved live rule edits continue to restore their captured
 definitions instead of re-normalizing them. Single-player and hotseat entry and
 capsule loading use the same source selection; N04's movement doubling remains
-at its existing owner boundary. Selecting package rules alone does not supply
-other text/media catalogs or remove every desktop classic-content dependency.
+at its existing owner boundary. Desktop entry and scenario-capsule loading may
+omit the classic-content folder when the selected scenario uses package rules.
+This explicitly selects no classic files, even if files with classic names exist
+in the save directory. Native text/naming catalogs must still supply their
+registered consumers; the rule-source selection does not manufacture a catalog.
 
 A descriptor is `{path,sha256}`. `path` is a nonempty relative UTF-8 path using
 `/`, with no absolute prefix, backslash, empty/`.`/`..` component, URI scheme,

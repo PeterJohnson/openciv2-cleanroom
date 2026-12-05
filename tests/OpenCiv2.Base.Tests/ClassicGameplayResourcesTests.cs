@@ -41,6 +41,24 @@ public sealed partial class ClassicGameplayResourcesTests : IDisposable
     private static ClassicReader Reader(ClassicGameplayResources resources) => new(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
 
     [Fact]
+    public void Unselected_classic_files_stay_absent_even_when_present_on_disk()
+    {
+        var empty = ClassicGameplayResources.WithoutClassicFiles(root, Directories, "OPTIONS", Scenario, Home);
+        Assert.NotEmpty(empty.Text.Resources);
+        Assert.All(empty.Text.Resources, r => Assert.Null(r.Bytes));
+        Assert.All(empty.Waves, r => Assert.Null(r.Bytes));
+        Assert.True(empty.CouncilVideos.IsCaptured);
+        Assert.All(empty.CouncilVideos.Movies, m => Assert.Null(m.Bytes));
+        Assert.Null(ClassicCityMissionOptions.Read(Reader(empty), "OPTIONS", "spy"));
+        var image = ClassicGameplayResourcesCodec.Encode(empty);
+        Directory.Delete(root, true);
+        var restored = ClassicGameplayResourcesCodec.Decode(image);
+        Assert.Equal(image, ClassicGameplayResourcesCodec.Encode(restored));
+        Assert.Null(ClassicCityMissionOptions.Read(Reader(restored), "OPTIONS", "spy"));
+        Assert.Throws<InvalidDataException>(() => restored.Open(Home, "NOT-SELECTED.TXT"));
+    }
+
+    [Fact]
     public void Unvisited_gameplay_text_survives_source_removal_with_section_and_language_fallbacks()
     {
         var directories = Directories;
