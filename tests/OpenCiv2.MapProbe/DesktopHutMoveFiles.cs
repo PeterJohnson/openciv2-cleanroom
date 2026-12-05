@@ -7,6 +7,33 @@ using OpenCiv2.Session;
 
 internal static class DesktopHutMoveFiles
 {
+    internal static void CreateScenario(string path)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "oc2-scenario-capture-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            FoundationSuite.WithDesktopScenarioCaptureMove((game, runtime, unit, _) =>
+            {
+                var resources = ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
+                File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
+                File.WriteAllBytes(path + ".resources", ClassicGameplayResourcesCodec.Encode(resources));
+                var position = runtime.World.Entities.Units.At(unit.Slot).Position;
+                File.WriteAllText(path + ".view.json", System.Text.Json.JsonSerializer.Serialize(new { position.X, position.Y, Slot = unit.Slot.Value, Token = unit.Token.Value }));
+                File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
+                    typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            });
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    internal static void CompareScenario(string first, string second)
+    {
+        FoundationSuite.CompareScenarioCaptureOwners(NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(first)),
+            NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(second)));
+        Console.WriteLine("Scenario world, gameplay/presentation RNG and command state agree.");
+    }
+
     internal static void Create(string path, bool capture = false)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));

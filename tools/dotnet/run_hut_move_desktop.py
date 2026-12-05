@@ -5,6 +5,8 @@ Authored cleanroom fixture; no original-game compatibility claim. Uses productio
 Move, Save and choice controls. The probe compares complete world/RNG and pending-command state.
 """
 import argparse
+import hashlib
+import struct
 import json
 from pathlib import Path
 import shutil
@@ -22,7 +24,7 @@ def main():
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--flow', choices=['hut', 'capture'], default='hut')
+    parser.add_argument('--flow', choices=['hut', 'capture', 'scenario-capture'], default='hut')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     root = args.output.resolve()
@@ -30,6 +32,33 @@ def main():
     (root / 'receipt.json').unlink(missing_ok=True)
     source = root / 'initial.oc2save'
     subprocess.run(['dotnet', str(args.probe), f'--{args.flow}-move-fixture', str(source)], check=True)
+    scenario = args.flow == 'scenario-capture'
+    if scenario:
+        # Authored empty-task fixture in the documented desktop/task envelopes.
+        # Production decoders validate it on each load; no script authority is granted.
+        seal = lambda value: value + hashlib.sha256(value).digest()
+        blob = lambda value: struct.pack('<i', len(value)) + value
+        owner = source.read_bytes()
+        view = json.loads(Path(str(source) + '.view.json').read_text())
+        task = seal(b'OC2TASK1' + blob(owner) + struct.pack('<ii', 0, 0))
+        presentation = struct.pack('<iiBBBBBBHIBB', view['X'], view['Y'], 0, 0, 0, 0, 0, 1,
+                                   view['Slot'], view['Token'], 0, 0)
+        desktop = seal(b'OC2DSK01' + blob(task) + presentation)
+        resources = Path(str(source) + '.resources').read_bytes()
+        source.write_bytes(seal(b'OC2DSK03' + blob(desktop) + blob(resources)))
+
+    def scenario_owner(path):
+        value = path.read_bytes()
+        for magic in (b'OC2DSK03', b'OC2DSK01', b'OC2TASK1'):
+            assert value.startswith(magic) and hashlib.sha256(value[:-32]).digest() == value[-32:]
+            length, = struct.unpack_from('<i', value, 8)
+            assert 0 < length <= len(value) - 44
+            value = value[12:12 + length]
+        assert value.startswith(b'OC2OWN') and hashlib.sha256(value[:-32]).digest() == value[-32:]
+        destination = path.with_suffix('.owner')
+        destination.write_bytes(value)
+        return destination
+
     heading, answer = ('Begin a revolution', '1') if args.flow == 'hut' else ('City: ', '0')
     driver = X11()
     checks = []
@@ -61,7 +90,9 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError(f'{name}: timeout: {read()}')
             try:
-                wait(lambda s: s.get('ready') and s.get('mapDrawn'))
+                wait(lambda s: s.get('ready') and s.get('mapDrawn') or scenario
+                     and isinstance(s.get('prompt'), dict) and s['prompt'].get('Id') == 'resume-scenario-scripts'
+                     and (s.get('controls', {}).get('accept') or {}).get('height', 0) > 0)
                 window = driver.window_for(process.pid)
                 if window is None:
                     raise RuntimeError('Missing owned application window')
@@ -69,6 +100,9 @@ def main():
                 def click(control):
                     state = wait(lambda s: (s.get('controls', {}).get(control) or {}).get('enabled'))
                     driver.click(window, state['controls'][control])
+                if scenario:
+                    click('accept')
+                    wait(lambda s: s.get('ready') and s.get('mapDrawn'))
                 def save_as(destination):
                     target = folder / 'Loaded.oc2save'
                     target.unlink(missing_ok=True)
@@ -77,11 +111,16 @@ def main():
                     shutil.copyfile(target, destination)
                 if move:
                     click('move.1')
-                    if args.flow == 'capture':
-                        warning = wait(lambda s: (s.get('prompt') or '').startswith(('Attack the ', heading))
+                    if args.flow != 'hut':
+                        warning = wait(lambda s: (s.get('prompt') or '').startswith(('Attack the ', 'Capture event applied', heading))
                                        and (s.get('choices', {}).get('1') or s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
                         if warning['prompt'].startswith('Attack the '):
                             driver.click(window, warning['choices']['1'])
+                        if scenario:
+                            event = wait(lambda s: s.get('prompt') == 'Capture event applied'
+                                         and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
+                            assert not event['controls']['save']['enabled']
+                            driver.click(window, event['choices']['0'])
                 pending = wait(lambda s: (s.get('prompt') or '').startswith(heading)
                                and (s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
                 assert pending['controls']['save']['enabled']
@@ -104,7 +143,10 @@ def main():
         for left, right in [(baseline / 'pending.oc2save', stopped / 'pending.oc2save'),
                             (stopped / 'pending.oc2save', resumed / 'pending.oc2save'),
                             (baseline / 'completed.oc2save', resumed / 'completed.oc2save')]:
-            subprocess.run(['dotnet', str(args.probe), '--hut-move-compare', str(left), str(right)],
+            compare = '--scenario-capture-move-compare' if scenario else '--hut-move-compare'
+            if scenario:
+                left, right = scenario_owner(left), scenario_owner(right)
+            subprocess.run(['dotnet', str(args.probe), compare, str(left), str(right)],
                            check=True, stdout=log, stderr=subprocess.STDOUT)
     assert len(set(processes)) == 3
     assert len({check['pending']['prompt'] for check in checks}) == 1
@@ -115,10 +157,11 @@ def main():
         if assembly['Sources'] != expected:
             raise RuntimeError('Stale compiled inputs: ' + assembly['Assembly'])
         compiled_sources.update(expected)
-    artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
+    artifacts = {str(p.resolve()): identity.sha(p) for parent in [next(Path(a).resolve().parent for a in args.adapter if a.endswith('.dll')), args.probe.resolve().parent]
                  for p in parent.glob('*.dll')}
     scope = ('single-player land move / hut scroll / Monarchy government choice' if args.flow == 'hut'
-             else 'single-player land move / surviving city capture / required city report')
+             else ('native scenario / one-shot CityTaken event / surviving city capture / required city report' if scenario
+                   else 'single-player land move / surviving city capture / required city report'))
     receipt = {'passed': True, 'scope': scope,
                'freshProcesses': processes, 'worldAndRandomStateEqual': True, 'checks': checks,
                'artifacts': artifacts, 'driver': identity.sha(Path(__file__)),

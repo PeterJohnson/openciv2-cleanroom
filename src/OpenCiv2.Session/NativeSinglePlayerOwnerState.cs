@@ -109,26 +109,7 @@ public sealed partial class SinglePlayerGame
             || world.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0
             || world.World.ScenarioVariables.Schema is not null)
         { throw new InvalidDataException("Saved world does not match its ordinary single-player owner"); }
-        if (saved.Owner.ArrivalMove is { } arrivalMove)
-        {
-            var finish = arrivalMove.Move.Movement.Finish;
-            var target = ((CommandValue.Unit)CommandDescriptor.Value(arrivalMove.Request.Arguments, "unit")).Value;
-            if (!world.World.UnitMovementActive || !world.World.PlayerPhaseActive
-                || !world.World.Entities.Units.Live(target.Slot)
-                || world.World.Entities.Units.At(target.Slot).Token != target.Token
-                || world.World.Entities.Units.At(target.Slot).Owner.Value != human
-                || world.World.Entities.Units.At(target.Slot).Position != finish.Step.To
-                || !world.World.Map.Geometry.InBounds(finish.Step.To))
-            { throw new InvalidDataException("Saved movement arrival does not match its committed world"); }
-            if (finish.Hut is { } hut && (!world.World.Civilizations[human].Advances.Contains(hut.Grant!.Advance)
-                || world.World.Map.Hut(finish.Step.To)))
-            { throw new InvalidDataException("Saved hut grant does not match its committed world"); }
-            if (finish.Capture?.Production?.Window is { } window && (!world.World.Entities.Cities.Live(window.City.Slot)
-                || world.World.Entities.Cities.At(window.City.Slot).Token != window.City.Token
-                || world.World.Entities.Cities.At(window.City.Slot).Owner.Value != human
-                || world.World.Entities.Cities.At(window.City.Slot).Position != finish.Step.To))
-            { throw new InvalidDataException("Saved captured city does not match its committed world"); }
-        }
+        NativeScenarioOwnerStateCodec.ValidateArrivalWorld(world.World, saved.Owner);
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored single-player rules do not match their saved identity"); }
         var randomState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);

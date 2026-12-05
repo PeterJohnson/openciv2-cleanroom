@@ -6,7 +6,7 @@ namespace OpenCiv2.Session;
 
 public static partial class NativeScenarioOwnerStateCodec
 {
-    // OC2ONE16: actual C09 parent at the required production city window.
+    // OC2ONE16/OC2OWN19: actual C09 parent at the required production city window.
     // Parent/child city, owners, center and call scopes derive from the arrival.
     private static void WriteCaptureWindow(ByteWriter output, CityCaptureState saved)
     {

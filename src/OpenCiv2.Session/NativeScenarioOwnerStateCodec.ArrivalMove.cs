@@ -3,6 +3,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.IO;
 
@@ -10,6 +11,31 @@ namespace OpenCiv2.Session;
 
 public static partial class NativeScenarioOwnerStateCodec
 {
+    internal static void ValidateArrivalWorld(GameState world, SinglePlayerOwnerState owner)
+    {
+        int human = owner.Frontend.Observer.Value;
+        if (owner.ArrivalMove is { } arrivalMove)
+        {
+            var finish = arrivalMove.Move.Movement.Finish;
+            var target = ((CommandValue.Unit)CommandDescriptor.Value(arrivalMove.Request.Arguments, "unit")).Value;
+            if (!world.UnitMovementActive || !world.PlayerPhaseActive
+                || !world.Entities.Units.Live(target.Slot)
+                || world.Entities.Units.At(target.Slot).Token != target.Token
+                || world.Entities.Units.At(target.Slot).Owner.Value != human
+                || world.Entities.Units.At(target.Slot).Position != finish.Step.To
+                || !world.Map.Geometry.InBounds(finish.Step.To))
+            { throw new InvalidDataException("Saved movement arrival does not match its committed world"); }
+            if (finish.Hut is { } hut && (!world.Civilizations[human].Advances.Contains(hut.Grant!.Advance)
+                || world.Map.Hut(finish.Step.To)))
+            { throw new InvalidDataException("Saved hut grant does not match its committed world"); }
+            if (finish.Capture?.Production?.Window is { } window && (!world.Entities.Cities.Live(window.City.Slot)
+                || world.Entities.Cities.At(window.City.Slot).Token != window.City.Token
+                || world.Entities.Cities.At(window.City.Slot).Owner.Value != human
+                || world.Entities.Cities.At(window.City.Slot).Position != finish.Step.To))
+            { throw new InvalidDataException("Saved captured city does not match its committed world"); }
+        }
+    }
+
     private static void WriteArrivalMoveExtension(ByteWriter output, SinglePlayerOwnerState owner)
     {
         WriteHolds(output, owner.RateHolds);

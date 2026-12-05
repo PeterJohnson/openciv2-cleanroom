@@ -1094,7 +1094,9 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    revoked scenario permission, with native restore/replay and private observation
    checks. Human conquest now checks production
    repair against declared facts and new-owner knowledge through the P06 window
-   and settled native save/replay; suspended capture and other transfer modes remain.
+   and settled native save/replay. OC2OWN19 now retains the native scenario capture
+   at its required report, including prior one-shot event effects and accepted
+   replies; earlier capture choices and other transfer modes remain.
 3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
    scenario inputs to the existing modifier sites, keeping pure functions
    stateless. Run actual scenario operations that change those inputs or grant

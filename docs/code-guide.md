@@ -2871,8 +2871,9 @@ its hut scroll's government choice or a surviving capture's required city report
 `LocalArrivalMoveState` restores the accepted frontend command without replaying
 admission. `NativeScenarioOwnerStateCodec.ArrivalMove` encodes the actual
 finish/hut/grant chain in OC2ONE15 and the finish/capture/production chain in
-OC2ONE16. The ordinary single-player owner carries the command through desktop
-pending-command attachment. Capture restoration keeps the prepared city report
+OC2ONE16. OC2OWN19 reuses the capture extension for native scenarios, retaining
+completed event state and scenario-command history. Both owners use the same
+arrival-world validation and carry the command through desktop attachment. Capture restoration keeps the prepared city report
 without rerunning P06 preparation. Other movement and espionage branches remain
 explicitly excluded from pending saves.
 

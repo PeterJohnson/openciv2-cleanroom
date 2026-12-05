@@ -10,7 +10,7 @@ public static partial class NativeScenarioOwnerStateCodec
 {
     internal static void Validate(NativeScenarioOwnerState saved)
     {
-        Require(saved.Owner.ArrivalMove is null, "pending arrival movement is currently ordinary single-player only");
+        Require(saved.Owner.ArrivalMove is null || saved.Owner.ArrivalMove.Move.Movement.Finish.Capture is not null, "native scenarios admit only capture city-report arrival checkpoints");
         _ = GameRuleIdentityContent.Encode(saved.InitialRules);
         _ = GameRuleIdentityContent.Encode(saved.LiveRules);
         Require(!string.IsNullOrWhiteSpace(saved.Scenario) && !string.IsNullOrWhiteSpace(saved.Call)
@@ -21,7 +21,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,
-            ExactFrontendCursor: saved.RoundCommand?.Round.Entry?.Global is not null || saved.RoundCommand?.Round.Notices is not null || saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
+            ExactFrontendCursor: saved.Owner.ArrivalMove is not null || saved.RoundCommand?.Round.Entry?.Global is not null || saved.RoundCommand?.Round.Notices is not null || saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
     }
 
     private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,

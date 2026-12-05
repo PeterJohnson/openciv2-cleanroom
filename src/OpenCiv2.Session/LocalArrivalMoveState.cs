@@ -20,7 +20,8 @@ public abstract partial class LocalGameplaySession
 
 public sealed partial class SessionRuntime
 {
-    internal bool HasPendingArrivalMove => PendingArrivalMoveRecord() is not null;
+    internal bool CanCaptureScenarioArrivalBoundary => PendingArrivalMoveRecord() is not { } pending
+        || CanCaptureArrivalMoveCommand(pending) && state.LocalGameplay!.CaptureArrivalMove(pending.Continuation!).Movement.Finish.Capture is not null;
     private CommandRecord? PendingArrivalMoveRecord()
     {
         var pending = state.Commands.Values.Where(c => c.Scenario is null && !c.Update.Status.Terminal()).ToArray();

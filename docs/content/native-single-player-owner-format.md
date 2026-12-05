@@ -309,5 +309,6 @@ the report resumes remaining C09 work and the common movement finish.
 
 This profile admits only the frontend-owned ordinary single-player arrival at
 this window. Queued movement, other capture choices, espionage, automation owners,
-hotseat and native scenario owner envelopes remain excluded. Version-15 bytes
-and earlier layouts are unchanged.
+hotseat and other capture branches remain excluded. Native scenario capture at
+this window uses [OC2OWN19](native-owner-state-format.md#version-19-native-scenario-capture-at-the-required-city-report).
+Version-15 bytes and earlier layouts are unchanged.

@@ -27,7 +27,7 @@ public sealed class NativeScenarioOwnerState
     public string ScenarioId => Scenario;
     /// <summary>Suspended local command to follow when installing the restored frontend.</summary>
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command
-        ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
+        ?? Owner.ArrivalMove?.Update.Correlation.Command ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
     /// <summary>Inert archived declarations for host admission and binding. Reading never runs scripts.</summary>
     public ContentArchive ReadContent() => ContentArchiveCodec.Decode(Content.ToArray());
@@ -66,11 +66,11 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
-    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && !runtime.HasPendingArrivalMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && runtime.CanCaptureScenarioArrivalBoundary && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
     public bool CanCaptureNativeScenarioOwnerWithPlayers(OwnedList<ClientIdentity> players)
     {
         ArgumentNullException.ThrowIfNull(players);
-        return nativeScenario is not null && !runtime.HasPendingArrivalMove && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
+        return nativeScenario is not null && runtime.CanCaptureScenarioArrivalBoundary && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
             && runtime.CanCaptureSinglePlayerOwner(Player, players);
     }
     /// <summary>Capture the complete local owner at human input or a suspended turn-entry event
@@ -88,6 +88,8 @@ public sealed partial class SinglePlayerGame
         CheckAlive();
         if (nativeScenario is null || continuationCall is null || !Ready)
         { throw new InvalidOperationException("Native owner capture requires an initialized native scenario"); }
+        if (!runtime.CanCaptureScenarioArrivalBoundary)
+        { throw new InvalidOperationException("Movement is not at a supported native scenario capture boundary"); }
         var owner = runtime.CaptureSinglePlayerOwner(Player, players);
         var round = runtime.CapturePendingRound();
         // CaptureSinglePlayerOwner has already checked the complete owner boundary,
@@ -134,6 +136,7 @@ public sealed partial class SinglePlayerGame
             hooks is null && calculations is null ? rules => new(
                 RuleHookContent.Bind(pack.Gameplay.Bundle.Hooks, rules, services.RuleHooks),
                 RuleCalculationContent.Bind(pack.Gameplay.Bundle.Calculations, rules, services.RuleHooks as IRuleCalculationCompiler)) : null);
+        NativeScenarioOwnerStateCodec.ValidateArrivalWorld(world.World, saved.Owner);
         if (GameRuleIdentityContent.Create(pack.Gameplay.Bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored native rules do not match their saved identity"); }
         var commands = saved.Commands.Count == 0 ? null : ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());

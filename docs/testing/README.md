@@ -16,7 +16,12 @@ process, comparing full world and RNG state to uninterrupted execution. See the
 capture at its required P06 report (OC2ONE16), with waiting/accepted close and
 cancellation, private replies, malformed/versioned input and stale city generation
 rejection. The same desktop driver with `--flow capture` exercises that report.
-Other pending movement and espionage branches still reject.
+`ScenarioCaptureMoveCases` joins the same report to OC2OWN19 native scenario
+owners, completed one-shot treasury/text events, declared building permission,
+terminal scenario command history and producer-free replay. The driver uses
+`--flow scenario-capture` with the desktop automation launcher to exercise normal
+resume approval and save/cold-load at this report. Other pending movement and
+espionage branches still reject.
 
 `TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard
 prompts, retained candidate and live city/type inputs, targeted research-help and

@@ -20,6 +20,16 @@ if (args is ["--capture-move-fixture", string captureFixture])
     DesktopHutMoveFiles.Create(captureFixture, capture: true);
     return;
 }
+if (args is ["--scenario-capture-move-fixture", string scenarioCaptureFixture])
+{
+    DesktopHutMoveFiles.CreateScenario(scenarioCaptureFixture);
+    return;
+}
+if (args is ["--scenario-capture-move-compare", string scenarioCaptureFirst, string scenarioCaptureSecond])
+{
+    DesktopHutMoveFiles.CompareScenario(scenarioCaptureFirst, scenarioCaptureSecond);
+    return;
+}
 if (args is ["--hut-move-compare", string hutFirst, string hutSecond])
 {
     DesktopHutMoveFiles.Compare(hutFirst, hutSecond);

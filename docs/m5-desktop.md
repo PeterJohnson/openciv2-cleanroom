@@ -27,7 +27,7 @@ an isolated passing test do not close an integrated gate.
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; ordinary and native-scenario rate commands retain queued/waiting/accepted decisions, shared holds and player-task ownership; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; single-player editor access is explicitly host-issued and replayed; handoff replay and other editor operations remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
-| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; real player production/work commands, stale permission resubmission and accepted queued fortress completion now have native-owner save/replay evidence; trusted terrain-editor bypass, A03 terrain recommendations and deleted/reused worker targets now have native restore/replay evidence; human capture now checks production repair against declared facts and new-owner knowledge through the P06 window and settled save/replay; actual AI building choice after completion now has full-round, native restore and replay evidence under allowed/revoked permission; actual AI worker selection and farmland completion now have full-round native restore/replay evidence under allowed/revoked permission; other transfers and remaining editor callers still need qualification |
+| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; real player production/work commands, stale permission resubmission and accepted queued fortress completion now have native-owner save/replay evidence; trusted terrain-editor bypass, A03 terrain recommendations and deleted/reused worker targets now have native restore/replay evidence; human capture now checks production repair against declared facts and new-owner knowledge through the P06 window and settled save/replay; native scenario capture at the required P06 window now has retained owner support with prior one-shot events and accepted replies; actual AI building choice after completion now has full-round, native restore and replay evidence under allowed/revoked permission; actual AI worker selection and farmland completion now have full-round native restore/replay evidence under allowed/revoked permission; other transfers and remaining editor callers still need qualification |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes and actual technology grants now join Temple content, Barracks city-turn charges and naval movement allowances through native checkpoints/replay; V03 decisions retain their existing continuation evidence; remaining modifier sites, arithmetic/failure prefixes and wider callers remain |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Scenario technology commands now retain actual V03 Library/government and emissary decisions through native task/engine checkpoints, hotseat and replay; extension event stages, nested subscription scheduling and remaining effect operations are open |
 | Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | All final integrated evidence remains open; retain browser deferral explicitly |
@@ -10328,3 +10328,53 @@ covers 44 projects. Logs are
 `build/test-results/m5-scenario-ai-worker-{build,tests,format,format-verify}.log`.
 All 49 protected unrelated files remain unchanged. Browser product delivery
 remains deferred.
+
+
+## Native scenario capture-report save path
+
+OC2OWN19 extends the previously integrated desktop capture-report path to native
+scenario owners. The exact boundary is frontend-owned ordinary land arrival into
+an undefended surviving city at the required P06 window, after capture events and
+production repair. It retains the prepared report, pending command, accepted
+Close/Cancel response, exact frontend cursor, archived content, declared values,
+event bindings/runtime state and terminal scenario-command history. It reuses the
+existing movement/capture/production continuation without adding Core checkpoints.
+
+The scenario command component now permits that separately retained owner command.
+Ordinary and native scenario restoration share arrival-world validation before
+candidate composition: movement lease, unit generation/owner/location and captured
+city generation/owner/location must match. Other pending moves and earlier attack,
+research or scenario event choices continue to reject; ordinary player automation
+owners and hotseat are not admitted by this extension.
+
+`ScenarioCaptureMoveCases` exercises allowed and revoked declared Bank permission,
+waiting and accepted Close/Cancel, exact pending updates and report restoration,
+retained plunder/size/city count, one-shot CityTaken treasury/text effects and
+producer-free replay. It rejects foreign replies, extra player bindings, queued
+movement, earlier event text, stale city generations, mismatched versions,
+truncation and trailing bytes. Restoration consumes neither the prior event nor
+its money effect twice and does not repeat movement charges or report preparation.
+
+The desktop driver adds `--flow scenario-capture` with the automation launcher.
+Its authored empty-task envelope contains the real native owner and archived
+resources; production loaders validate it and retain normal resume approval.
+The driver acknowledges the earlier capture text while Save is unavailable,
+uses Save at the city report, terminates, loads in a third process, checks the
+same report with Save enabled and closes it. It compares complete world/process,
+both RNG streams and pending command/report state against uninterrupted play.
+This is cleanroom integration evidence, not an independent original-game capture.
+
+Root and desktop-automation Release builds pass with zero warnings/errors. Root
+and affected App formatting and verification pass. All 469 selected M5, U02,
+W06, C09, S02 and V03 regression groups pass with no skips. Coverage accounts for
+3,165 shared groups across 423 families; the graph check covers 44 projects.
+Logs use `build/test-results/m5-scenario-capture-`.
+
+The source-bound graphical receipt is
+`build/test-results/m5-scenario-capture-desktop-cold/receipt.json`: three distinct
+processes, 1,931 matching compiled inputs, identical pending/final state and a
+visible restored city report with Save enabled. The completed event and its money
+remain applied once. The fixture has no producer task; engine tests separately
+cover terminal scenario-command history and declared permission writes. No Lua
+interpreter behavior changes. All 49 protected unrelated files remain unchanged.
+The wider M5 gates and existing browser/platform deferrals remain open.

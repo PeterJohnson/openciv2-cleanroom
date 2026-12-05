@@ -26,6 +26,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
     private static ReadOnlySpan<byte> DestructionMagic => "OC2OWN12"u8;
     private static ReadOnlySpan<byte> UnitEditorMagic => "OC2OWN11"u8;
+    private static ReadOnlySpan<byte> CaptureArrivalMagic => "OC2OWN19"u8;
     private static ReadOnlySpan<byte> ThroneMagic => "OC2OWN18"u8;
     private static ReadOnlySpan<byte> NoticeMagic => "OC2OWN17"u8;
     private static ReadOnlySpan<byte> CouncilMagic => "OC2OWN16"u8;
@@ -101,6 +102,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(metadata, saved.Call);
         Flag(metadata, saved.ScriptsEnabled);
         Write(metadata, saved.ActivatedScripts);
+        bool captureArrival = saved.Owner.ArrivalMove is not null;
         bool players = saved.Owner.Automations.Count > 0;
         bool creation = HasCreation(saved.RoundCommand);
         bool technology = saved.Owner.Technology is not null;
@@ -125,6 +127,11 @@ public static partial class NativeScenarioOwnerStateCodec
             WriteNoticeRound(metadata, saved.RoundCommand);
             WritePlayers(metadata, saved.Owner);
             WriteHolds(metadata, saved.Owner.RateHolds);
+        }
+        else if (captureArrival)
+        {
+            WritePlayers(metadata, saved.Owner);
+            WriteArrivalMoveExtension(metadata, saved.Owner);
         }
         else if (council)
         {
@@ -192,7 +199,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { output.Append(EditedEventsMagic); }
         if (HasControlState(saved.Owner, saved.Input))
         { output.Append(ControlMagic); }
-        output.Append(throne ? ThroneMagic : notices ? NoticeMagic : council ? CouncilMagic : foreign ? ForeignMagic : destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(captureArrival ? CaptureArrivalMagic : throne ? ThroneMagic : notices ? NoticeMagic : council ? CouncilMagic : foreign ? ForeignMagic : destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -211,8 +218,9 @@ public static partial class NativeScenarioOwnerStateCodec
         if (control)
         { layout = layout[8..]; }
         Require(layout.StartsWith(Magic) || layout.StartsWith(EventMagic)
-            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic) || layout.StartsWith(NoticeMagic) || layout.StartsWith(ThroneMagic), "unsupported envelope");
+            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic) || layout.StartsWith(NoticeMagic) || layout.StartsWith(ThroneMagic) || layout.StartsWith(CaptureArrivalMagic), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool captureArrivalCheckpoint = layout.StartsWith(CaptureArrivalMagic);
         bool throneCheckpoint = layout.StartsWith(ThroneMagic);
         bool noticeCheckpoint = layout.StartsWith(NoticeMagic);
         bool councilCheckpoint = layout.StartsWith(CouncilMagic);
@@ -255,6 +263,11 @@ public static partial class NativeScenarioOwnerStateCodec
             {
                 owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
                 owner = owner with { RateHolds = ReadHolds(ref metadata) };
+            }
+            if (captureArrivalCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = ReadArrivalMoveExtension(ref metadata, owner, captureMove: true);
             }
             if (councilCheckpoint)
             {

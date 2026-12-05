@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN18
+# Native scenario engine owner: OC2OWN01–OC2OWN19
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. An eight-byte ASCII OC2OWN01–12 or OC2OWN15–17 mechanic
+All integers are little endian. An eight-byte ASCII OC2OWN01–12 or OC2OWN15–19 mechanic
 discriminator, optionally preceded by OC2OWN14 and then OC2OWN13, is followed by
 six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
@@ -658,7 +658,7 @@ bounds/checksums reject. Unchanged owners retain their existing encodings.
 
 OC2OWN14 is an outer prefix for an owner whose native events have accepted editor
 bindings. It precedes the optional OC2OWN13 control prefix and then the existing
-OC2OWN01–12 or OC2OWN15–17 mechanic discriminator. The six blocks and final integrity hash remain;
+OC2OWN01–12 or OC2OWN15–19 mechanic discriminator. The six blocks and final integrity hash remain;
 the hash covers every prefix. In the metadata's NativeEventBindingState, append
 a nonnegative i32 count immediately after CivilizationNames, followed by that
 many nullable UTF-16 strings using the existing text encoding. The count must
@@ -695,3 +695,31 @@ resume the existing round before human movement; older layouts are unchanged.
 Pending F04 throne upgrades now use [OC2THR01](native-throne-state-format.md)
 through OC2ONE14/OC2OWN18, retaining the original prompt and any accepted reply
 without rerunning old-turn effects. Earlier byte layouts remain unchanged.
+
+
+## Version 19: native scenario capture at the required city report
+
+OC2OWN19 admits a frontend-owned land arrival into a surviving city, after its
+S02 capture events and production repair have finished and while the required
+P06 report is open. Earlier attack, technology and scenario-text decisions remain
+outside this arrival profile. It retains the normal scenario archive, exact event
+bindings/runtime state, declared variables, terminal scenario commands and grants.
+No active scenario command or ordinary automation owner may compete with the move.
+
+After the base metadata and activated scripts, write the player extension (which
+must have no automation owners), followed by the same rate-hold and capture-arrival
+extension specified for [OC2ONE16](native-single-player-owner-format.md#version-16-pending-land-capture-at-the-required-city-report).
+The ordinary arrival, capture and production-child identities and validation apply
+unchanged. The frontend submission cursor is exact. The owner reports this move
+as `PendingPlayerCommand` so the desktop reattaches its retained city dialog.
+
+Waiting and already accepted Close/Cancel inputs survive once. Restoration checks
+the moving unit and captured city's generations, ownership and locations, and the
+movement lease, before composing the candidate. It restores the prepared report
+without rerunning its calculation, capture effects, events, charges or movement.
+Completed one-shot event state and both RNG streams remain part of the saved owner.
+
+The existing OC2DSK01 task/view and OC2DSK03 resource envelopes can contain this
+version without a format change. Their normal host approval rules still apply.
+Native scenario hut choices, other movement/capture branches, hotseat and player
+script-owned movement remain unsupported; all earlier owner layouts stay unchanged.
