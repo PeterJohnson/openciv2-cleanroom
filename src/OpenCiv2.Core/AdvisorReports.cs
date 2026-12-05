@@ -10,7 +10,7 @@ namespace OpenCiv2.Core;
 /// <summary>P07 §§3–4,6–8,11 report preparation, independent of presentation layout.
 /// Uses actual C03/C08/V03 services and retains their effects and failure prefixes.</summary>
 public sealed partial class AdvisorReports(GameState world, RuleState names, CityEconomy economy, CityWorking working,
-    Func<bool>? unrestricted = null)
+    Func<bool>? unrestricted = null, Func<int, bool, string>? formatCalendar = null)
 {
     private RuleTables rules => names.Definitions;
     public AdvisorReport Prepare(int actor, AdvisorKind kind)
@@ -29,7 +29,11 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
         int government = (int)world.Civilizations[actor].Government;
         var heading = new AdvisorHeading(new((byte)actor), CivilizationText.Plural(world, names, actor), CivilizationText.Title(world, names, actor), CivilizationText.Leader(world, names, actor),
             RuleText.Display(rules.Governments[government].Identity.Name), world.Globals.Year)
-        { DateText = CalendarText.Format(world.Globals.Year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, names.Labels) };
+        {
+            DateText = formatCalendar is null
+            ? CalendarText.Format(world.Globals.Year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, names.Labels)
+            : formatCalendar(world.Globals.Year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0)
+        };
         return kind switch
         {
             AdvisorKind.CityStatus => Status(heading),

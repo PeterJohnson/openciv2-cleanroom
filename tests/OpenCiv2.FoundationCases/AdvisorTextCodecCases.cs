@@ -32,7 +32,7 @@ public static partial class FoundationSuite
             if (!ordinary) runtime.World.Scenario.YearIncrement = -1;
             Equal(CommandStatus.Completed, DriveOwnedGame(game, game.Player, AdvisorRequest(AdvisorKind.TopCities)).Status);
             var before = (TopCitiesReport)game.Player.ObserveAdvisor(AdvisorKind.TopCities)!.Report;
-            Equal(ordinary ? "4000 Before 世界" : "Month 世界 100", before.Heading.DateText);
+            Equal(ordinary ? "4000 Before 世界" : "Native february %STRING0 100", before.Heading.DateText);
             Equal(true, before.Cities.Count > 0 && before.Cities.All(c => c.Names is not null));
             byte[] image = ordinary ? NativeSinglePlayerOwnerStateCodec.Encode(game.CaptureNativeOwner())
                 : NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());

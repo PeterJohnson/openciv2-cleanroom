@@ -4858,3 +4858,13 @@ and producer-free replay compare world/process and both random streams. The
 End Turn and private Pay/Refuse controls, then repeats from the saved bytes. Pending
 barbarian turns remain explicitly unsavable. These authored cases do not qualify
 original-game interchange, a cold-process ransom load or graphical hotseat ransom.
+
+
+`NativeCalendarTextCases` covers the archived native date-label registry, strict
+annual/monthly consumption, signed P04 boundaries and actual S01 briefing
+preparation (authored/fallback, current turn and both maximum-turn branches).
+Native report preparation removes installed classic labels and checks restored
+owners and producer-free replay. The desktop advisor probe displays the native
+monthly heading across all nine categories; retained report codecs keep captured
+text. This is authored regression evidence, not full standalone startup or new
+original-game observations.

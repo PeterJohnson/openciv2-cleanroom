@@ -4456,6 +4456,14 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`Formats/Content/NativeCalendarText` supplies the selected locale's annual or
+monthly labels to the existing P04 `CalendarText` formatter. S01 desktop setup
+uses it through `ScenarioBriefingContent`; shared local advisor preparation uses
+`SinglePlayerGameplayContent.FormatCalendar`. F04 still converts turns, and
+retained reports preserve their captured heading. No live classic label table is
+changed. `LiteralLabels` shares strict consumed-label admission with the espionage
+reader; unrelated payloads remain opaque and every label ID remains unique.
+
 `Formats/Content/NativeRansomText` implements W06's selected native ransom variants.
 The optional `barbarianRansom` catalog field is required only when its consumer
 runs: null ends the chooser, an empty list continues ordinary neighbor processing,

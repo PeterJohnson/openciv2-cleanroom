@@ -35,7 +35,7 @@ public static partial class FoundationSuite
             Equal(new CityMissionText("Native embassy %STRING0", "Native investigation", "Native technology theft", "Native sabotage",
                 "Native poisoning", "Native nuclear device", "Native revolt", " (authored Spy)"), NativeEspionageText.Missions(pack));
             Equal(new RevoltOptionText("Native withdraw", "Native payment", "Native incident", "Native double payment"), NativeEspionageText.Revolt(pack));
-            document["labels"]![0]!["text"] = "";
+            document["labels"]!.AsArray().Single(row => row!["id"]!.GetValue<string>() == "espionage.city.embassy")!["text"] = "";
             Equal("", NativeEspionageText.Missions(NativeThronePack(document, locale)).Embassy);
         }
     }
@@ -47,12 +47,12 @@ public static partial class FoundationSuite
             var pack = NativeThronePack(document);
             ContentError("invalid-content", () => { if (revolt) _ = NativeEspionageText.Revolt(pack); else _ = NativeEspionageText.Missions(pack); });
         }
-        Reject(rows => rows.RemoveAt(5)); // Hidden nuclear option still belongs to the complete mission source.
-        Reject(rows => rows.RemoveAt(11), true);
+        Reject(rows => rows.Remove(rows.Single(row => row!["id"]!.GetValue<string>() == "espionage.city.plant-nuclear"))); // Hidden nuclear option still belongs to the complete mission source.
+        Reject(rows => rows.Remove(rows.Single(row => row!["id"]!.GetValue<string>() == "espionage.revolt.double")), true);
         Reject(rows => rows.Add(rows[0]!.DeepClone()));
-        Reject(rows => rows[0]!["text"] = 7);
-        Reject(rows => rows[0]!["action"] = "invented-operation");
-        var document = NativeEspionageDocument(); document["labels"]!.AsArray().RemoveAt(11);
+        Reject(rows => rows.Single(row => row!["id"]!.GetValue<string>() == "espionage.city.embassy")!["text"] = 7);
+        Reject(rows => rows.Single(row => row!["id"]!.GetValue<string>() == "espionage.city.embassy")!["action"] = "invented-operation");
+        var document = NativeEspionageDocument(); document["labels"]!.AsArray().Remove(document["labels"]!.AsArray().Single(row => row!["id"]!.GetValue<string>() == "espionage.revolt.double"));
         document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "unrelated" });
         _ = NativeEspionageText.Missions(NativeThronePack(document)); // Revolt content is read only at its owning branch.
     }
@@ -183,6 +183,7 @@ public static partial class FoundationSuite
                 Equal(true, runtime.World.Civilizations[actor].Treaties[other].Contact);
                 Equal(false, runtime.World.Civilizations[actor].Treaties[other].Embassy);
                 Equal(gold, runtime.World.Civilizations[actor].Gold);
-            }, true, document => document["labels"]!.AsArray().RemoveAt(revolt ? 11 : 5));
+            }, true, document => document["labels"]!.AsArray().Remove(document["labels"]!.AsArray().Single(
+                row => row!["id"]!.GetValue<string>() == (revolt ? "espionage.revolt.double" : "espionage.city.plant-nuclear"))));
     }
 }

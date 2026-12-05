@@ -15,7 +15,9 @@ Available parameters are `name` (text), `technologyParadigm` (integer), `start`
 (text) and `end` (text). A message declares the subset it uses. Unknown parameters,
 wrong types and undeclared references reject. `name` is the selected scenario ID;
 this manifest version has no separate scenario display-name field. The owner
-supplies the raw technology paradigm and F04-formatted dates. Text/title/choice
+supplies the raw technology paradigm and F04-converted dates, formatted with
+the selected native `calendar.*` labels. Annual and monthly labels are consumed
+only when formatting those dates; classic labels are not consulted. Text/title/choice
 runs concatenate literally once: Unicode, whitespace and strings resembling
 classic `%STRING0` tokens are never expanded again.
 
@@ -36,8 +38,9 @@ file; the host captures its exact reads before setup. When multiple complete
 locales exist, the user selects one across all five localized components. A
 separate scenario choice lists declared nonnull starting worlds.
 
-The package supplies world, gameplay, events, briefing and bound sound resources.
-Installed classic rules/names and other gameplay text still come from the explicit
+The package supplies world, gameplay, events, briefing, city names/preferences,
+registered native text consumers and bound sound resources. Installed classic rule
+definitions/names and remaining classic text still come from the explicit
 classic-content folder. Native unit events can bind an unnamed installed classic
 unit through the selected package's explicit compatibility mapping, after validating
 the complete native rule catalog. This supplies identity, while the installed
@@ -45,12 +48,15 @@ classic rules continue to supply gameplay operands and names. That hybrid profil
 is intentional and does not claim
 standalone native-content startup. Optional rules selection must match the
 package's captured gameplay identity. Native sounds decode the bound resource
-bytes; no classic filename search is used. This desktop host has no logical music
-library, so unavailable native tracks use the media contract's skip policy.
+bytes; no classic filename search is used. The desktop stock music provider maps
+logical tracks to the selected free-media library; unavailable tracks retain the
+media contract's skip policy.
 
 Starting native scenarios writes `Scenario.oc2save`; loading a native capsule
 writes `Loaded.oc2save`. Load distinguishes the capsule magic and routes through
 `LoadScenarioContinuation`, including classic-mode packages. Exact sources and
 selected locale survive removal of the original mounts. Failed/cancelled package
-selection or a damaged save preserves the active game. Native scenario replay is
-explicitly rejected until its initialization and operation profile is implemented.
+selection or a damaged save preserves the active game. Desktop native owner/task
+checkpoints and producer-free replay now have separate retained-state profiles;
+see [scenario checkpoints](desktop-scenario-checkpoint-format.md) and
+[replay](../replay-format.md) for their admitted operations and limitations.

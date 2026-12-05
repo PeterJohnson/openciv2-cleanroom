@@ -20,9 +20,12 @@ public sealed class ScenarioBriefingContent
     public ResolvedFile TextSource { get; }
     public string ScenarioId { get; }
     public string MessageId { get; }
+    private readonly ResolvedPack pack;
+    public string FormatCalendar(int year, bool monthly) => NativeCalendarText.Format(pack, year, monthly);
 
     public ScenarioBriefingContent(ResolvedPack pack, string scenario)
     {
+        this.pack = pack;
         if (!pack.Scenarios.Any(s => s.Id == scenario))
         { throw new ContentException("unknown-reference", scenario, "scenario is not declared"); }
         ScenarioId = scenario;

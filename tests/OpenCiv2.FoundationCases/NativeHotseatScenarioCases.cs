@@ -15,6 +15,7 @@ public static partial class FoundationSuite
         bool variables = false, bool singlePlayer = false, Action<PackInput>? configure = null, GameplayBundle? selectedBundle = null)
     {
         var pack = new PackInput();
+        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", NativeEspionageDocument().ToJsonString());
         NativeCityFixtureContent(pack, fixture.Load.Input.Source.Entry.Input.Definitions);
         var bundle = selectedBundle ?? (variables ? ScenarioVariableBundle() : CustomFortressBundle());
         foreach (var resource in bundle.Archive!.Resources) { pack.Files["rules/" + resource.Path] = resource.Bytes.ToArray(); }

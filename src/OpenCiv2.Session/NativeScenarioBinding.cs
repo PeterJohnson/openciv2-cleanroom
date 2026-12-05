@@ -33,6 +33,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
             Ransom = new NativeRansomText(Profile.Pack),
+            FormatCalendar = (year, monthly) => NativeCalendarText.Format(Profile.Pack, year, monthly),
             ProductionAdvice = () => new NativeProductionAdviceText(Profile.Pack)
         };
     }

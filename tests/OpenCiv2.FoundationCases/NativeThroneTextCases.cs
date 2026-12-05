@@ -13,6 +13,7 @@ public static partial class FoundationSuite
     private static JsonObject NativeThroneDocument()
     {
         var document = ProductionAdviceDocument();
+        document["labels"] = NativeCalendarLabels();
         document["messages"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"throne.introduction","parameters":{},"title":[{"text":"A room for your achievements"}],
              "body":[{"text":"Native honors, literally %STRING0 ^."}],"choices":[]}

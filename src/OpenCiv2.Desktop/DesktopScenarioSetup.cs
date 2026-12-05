@@ -113,6 +113,8 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
     private string FormatCalendar(int year)
     {
         var world = runtime.World;
+        if (native is not null)
+        { return native.FormatCalendar(year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0); }
         var labels = runtime.Process.Rules.Labels;
         if (world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0)
         {

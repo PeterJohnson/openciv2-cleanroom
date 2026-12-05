@@ -1074,6 +1074,13 @@ this integration adds no Core checkpoints. Broader standalone catalogs and
 hotseat graphical ransom qualification remain open. See the
 [ransom integration](m5-desktop.md#native-barbarian-ransom-text).
 
+Native dates now use the archived locale's annual/monthly labels in S01 desktop
+briefings and shared local advisor preparation, without installed classic date
+labels. Existing F04 conversion and P04 signed monthly formatting remain the
+owners; retained report text is unchanged until explicit preparation. Native
+rules startup, full catalogs and the other original-file-free dependencies remain
+open.
+
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
 and retained already accepted effects after cancel. Original interchange works

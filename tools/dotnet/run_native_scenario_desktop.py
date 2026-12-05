@@ -226,7 +226,13 @@ def main():
                         {'text':'/10\n'}, {'parameter':'start'}, {'text':' to '}, {'parameter':'end'}],
                 'choices':[{'id':'reselect','label':[{'text':'Choose again'}]}, {'id':'continue','label':[{'text':'Begin campaign'}]}],
                 'defaults':{'choice':'continue'}}
-            text = {'format':'openciv2-text/1', 'locale':locale, 'labels':[], 'helpTopics':[], 'facts':[], 'productionAdvice':{},
+            calendar_labels = [('before', 'BC'), ('after', 'AD'), *zip(
+                ('january', 'february', 'march', 'april', 'may', 'june',
+                 'july', 'august', 'september', 'october', 'november', 'december'),
+                ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'))]
+            text = {'format':'openciv2-text/1', 'locale':locale,
+                'labels':[{'id':'calendar.' + key, 'text':value} for key, value in calendar_labels],
+                'helpTopics':[], 'facts':[], 'productionAdvice':{},
                 'messages':[message, {'id':'scenario.loaded', 'parameters':{'name':'text'}, 'body':[{'text':locale + ' generic '}, {'parameter':'name'}],
                 'choices':[{'id':'continue','label':[{'text':'Continue'}]}]}]}
             docs = {'format':'openciv2-documents/1', 'locale':locale, 'credits':[],

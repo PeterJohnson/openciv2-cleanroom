@@ -116,7 +116,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         RegisterUnitCommands(inputs, recipient, hall);
         RegisterCityCommands(recipient, hall);
         RegisterCivilizationCommands(preferences, rateChoices, hall, recipient, content);
-        RegisterAdvisorCommands();
+        RegisterAdvisorCommands(content.FormatCalendar);
         runtime.EnableLocalPlay(authoredProjection: false);
     }
 

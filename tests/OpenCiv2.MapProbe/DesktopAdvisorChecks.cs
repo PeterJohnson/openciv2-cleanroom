@@ -205,7 +205,7 @@ internal static partial class DesktopAdvisorChecks
                 }
                 Require(report.Report?.Kind == kind && ReferenceEquals(report.Report, game.Player.ObserveAdvisor(kind)?.Report),
                     mode + " displays the actual owned " + kind + " report");
-                Require(report.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(mode == "native" ? "Springtide 100" : "4000 BC", StringComparison.Ordinal) == true),
+                Require(report.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(mode == "native" ? "Native february %STRING0 100" : "4000 BC", StringComparison.Ordinal) == true),
                     "report heading displays the captured annual or scenario-monthly date");
                 if (kind == AdvisorKind.TopCities)
                     Require(report.VisibleRows.Any(r => r.Name == "Harbor" && r.Detail.Contains("Mariners") && r.Detail.Contains("Harbor monument")),

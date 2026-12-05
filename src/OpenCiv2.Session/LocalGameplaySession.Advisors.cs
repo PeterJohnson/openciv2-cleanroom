@@ -8,10 +8,10 @@ namespace OpenCiv2.Session;
 public abstract partial class LocalGameplaySession
 {
     public const string PrepareAdvisor = "advisor.prepare";
-    private void RegisterAdvisorCommands()
+    private void RegisterAdvisorCommands(Func<int, bool, string>? formatCalendar)
     {
         var reports = new AdvisorReports(runtime.World, runtime.Process.Rules, Gameplay.Economy,
-            new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks), presentation.UnrestrictedReports);
+            new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks), presentation.UnrestrictedReports, formatCalendar);
         string? Check(CommandActor actor, CommandRequest request) => PlayerAdmission(actor)
             ?? (!Enum.IsDefined((AdvisorKind)Number(request, "kind")) ? "advisor_not_available" : null);
         runtime.RegisterCommand(new(new(1, PrepareAdvisor,

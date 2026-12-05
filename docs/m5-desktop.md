@@ -11283,3 +11283,51 @@ families and 3,196 groups. All 49 protected unrelated file hashes remain unchang
 No Lua automation machinery changed; existing native/browser receipts retain
 their historical scope. These results close the bounded native ransom binding
 and desktop interaction slice, not the remaining M5 acceptance gates.
+
+
+## Native calendar text in briefings and reports
+
+The startup dependency review found S01 date formatting and P07 report headings
+still consulting installed classic labels in native package sessions. The new
+`NativeCalendarText` reader supplies the selected archived locale's annual or
+monthly labels to the existing P04 formatter. F04 remains responsible for turn
+conversion; S01's unlimited-turn end date still formats 2000 directly. Missing
+selected labels fail instead of falling back. Literal markers and empty labels
+remain authored text. No live label table, game state, random stream, or retained
+report heading is modified by formatting.
+
+Desktop native scenario setup now uses the provider through its briefing content;
+shared single-player/hotseat advisor preparation receives it through native
+gameplay binding. Existing report/save codecs retain prepared dates, and a fresh
+preparation after restoration/replay uses the same archived native locale.
+`LiteralLabels` shares strict consumed-label admission with the existing espionage
+reader, keeping unrelated label payloads opaque and IDs unique.
+
+Four shared groups cover selected locales, annual/monthly and signed boundaries,
+empty/literal labels, invalid content, actual S01 current-turn/end-turn briefing
+preparation and native owner report save/replay with installed classic labels
+removed. The existing desktop advisor probe checks the native monthly heading
+across all nine advisor categories and layout/repaint operations. Its conflicting
+installed classic month name ensures the native label is the source.
+
+This removes these two date consumers' classic label dependency. It does not
+claim complete native rules startup, full catalogs, original-file-free fresh
+play, or newly qualified graphical hotseat/scenario-entry flows. Those gates and
+independent original-game interchange remain open.
+
+Validation: the final native suite passes 3,300 tests with 11 skips
+(`build/test-results/m5-native-calendar-native-final.log`). The development run
+found two positional fixture assumptions after adding calendar labels; both were
+corrected without weakening the missing-content assertions. The final desktop
+advisor probe passes all 718 checks
+(`build/test-results/m5-native-calendar-desktop-final/`); its 1,911 distinct
+compiled-source hashes match the checkout. The native City Status screenshot was
+visually reviewed and displays the literal authored monthly date. Root/App
+formatting and changed-file verification pass; both Release builds have zero
+warnings/errors. Graph/lock and coverage checks pass for 44 projects, 429 families
+and 3,200 shared groups. Schema validation passes 27 schemas, nine complete
+examples and the inventory, with both fragments rejected as intended; all 32
+schema tests pass. The updated native-scenario driver passes Python syntax
+validation; its full scenario-entry flow was not rerun for this slice. All 49
+protected unrelated file hashes remain unchanged. No Lua automation machinery
+changed; prior native/browser receipts retain their recorded scope.

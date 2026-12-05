@@ -468,6 +468,28 @@ in these catalogs. Unknown unused content may be retained, but cannot create a
 new executable operation. Missing required semantic content fails native pack
 validation.
 
+#### Calendar labels
+
+The P04 native date registry uses literal `calendar.before` and `calendar.after`
+labels for annual dates, and `calendar.january` through `calendar.december` for
+monthly dates. Each operation reads the complete selected annual or monthly set
+from the selected text locale; the other set is not required until consumed.
+Missing labels, duplicate IDs and malformed selected rows fail explicitly.
+Empty strings and classic-looking markers remain literal. Unused label payloads
+remain opaque, but their IDs must be unique.
+
+F04 converts turns before P04 formats the result. Annual dates use the absolute
+value followed by the before/after label (zero uses after). Monthly dates retain
+P04's signed month indexing and integer year division, including its zero and
+negative-value behavior. The native reader supplies the existing formatter's
+labels without changing game state or random streams. S01 formats 2000 directly
+when maximum turns is zero, including in a monthly scenario.
+
+Native scenario briefings and prepared advisor headings use these labels without
+reading installed classic labels. Retained reports keep their already formatted
+heading; subsequent preparations use the archived native locale. This does not
+replace other classic startup resources or supply a complete standalone catalog.
+
 #### Barbarian ransom messages
 
 The W06 native consumer reads the selected locale's `barbarianRansom` at an

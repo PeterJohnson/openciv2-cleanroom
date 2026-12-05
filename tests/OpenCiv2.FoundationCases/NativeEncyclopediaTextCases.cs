@@ -24,6 +24,7 @@ public static partial class FoundationSuite
             }
             facts.Add((JsonNode)new JsonObject { ["id"] = binding.Id, ["parameters"] = parameters, ["body"] = body });
         }
+        foreach (var label in NativeCalendarLabels()) labels.Add(label!.DeepClone());
         return new()
         {
             ["format"] = "openciv2-text/1",
