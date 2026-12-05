@@ -2228,7 +2228,11 @@ is a required adapter, and network batching remains outside this local service.
 Nuclear notice/animation/redraw failures are retained as diagnostics while the
 action/blast completes. Required gameplay failures still preserve their prefix.
 Combat delivery, foreign-city movement and planted devices retain those child
-diagnostics after completing their own continuation.
+diagnostics after completing their own continuation. `NuclearEffects.State` keeps
+the unit-pass index, selected stack and actual lifecycle/recreation child. Inert
+restore does not repeat notice, SDI, animation, diplomacy or earlier deletion;
+later neighbors and the final blast still read live state. These core checkpoints
+do not yet admit enclosing movement/combat operations to native files.
 
 `Core/City/CityPollution` consumes the current C03 pollution workspace and runs
 W05's one-candidate risk process followed by reactor checks. It uses actual
@@ -2661,6 +2665,11 @@ delivery continuation's basic deletion. Its result tells the outer dispatcher
 whether to continue ordinary movement. `ForeignCityOperation` privately routes
 attack warnings and nested elimination incidents. The dispatcher still owns
 land checks, movement charge, arrival, common finish and cleanup.
+`ForeignCityMovement.State` retains the original mover, equal shared movement,
+captured victim and actual attack/nuclear/intercepted-loss child. Restore binds
+the child without repeating admission; detonation clears the captured pair
+after the blast, while interception completes cargo loss before the origin redraw.
+Enclosing movement, prepared Session reports and native save admission remain open.
 
 `City/CaravanTrade` composes C07 local city entry, wonder donation and full
 delivery. It retains the signed-home menu rules, actual U03 connection/V03 cost

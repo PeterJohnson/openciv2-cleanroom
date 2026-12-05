@@ -24,6 +24,11 @@ public static partial class FoundationSuite
         public bool FailAnimation, FailRedraw, FailNotice;
         public Action? OnAnimation;
         public Action<MapPoint>? OnRedraw;
+        public NuclearFixture(EliminationFixture lifecycle)
+        {
+            Lifecycle = lifecycle; Incidents = new(Lifecycle.Random, Data, initialize: false);
+            Nuclear = new(World, Data.Process.Rules, Lifecycle.Random, Data.Stacks, Lifecycle.Loss, Lifecycle.Elimination, Incidents.Incidents, this);
+        }
         public NuclearFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Lifecycle = new(choices, data); Incidents = new(Lifecycle.Random, Data);

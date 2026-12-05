@@ -783,8 +783,13 @@ admission remain open; these core checkpoints do not close the M5 save gate.
 Movement-admission prerequisites now retain attack warnings, landfall's accepted
 passenger and expulsion offers/choices. Native-cloned tests preserve captured text
 and selection while later senate, role/city/autoplay and shared-answer effects
-remain live. The enclosing land/foreign-unit/foreign-city and combat parents still
-need retained state before the full dispatcher can participate in native saving.
+remain live. Nuclear action now retains its unit-pass index and actual stack-loss
+child, deferring blast damage until loss completes. The foreign-city parent
+retains attack, nuclear and intercepted cargo-loss children with its captured
+victim and shared mover. Core restoration preserves prior admission/diplomacy
+while later neighbor, blast and aggression effects remain live. The enclosing
+land/foreign-unit and combat parents still need retained state before the full
+dispatcher can participate in native saving.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

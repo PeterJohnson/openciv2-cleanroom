@@ -9741,3 +9741,32 @@ warnings/errors; formatting and formatting verification pass. Coverage maps all
 3,076 shared groups across 422 families, and the 44-project dependency graph
 passes. All 49 protected unrelated files retain their starting hashes. No
 graphical or browser code changed.
+
+## Nuclear-action and foreign-city checkpoints
+
+U07 action now retains entry, its ordered unit-pass position, selected stack and
+actual U01/V01 loss/recreation child, and completion. Restore does not repeat
+notice, SDI, animation, diplomacy or earlier deletions. Later neighbor lookups
+remain live, and the separate blast still starts only after all unit loss ends.
+U02 foreign-city admission now retains its original/shared mover, captured victim
+and actual attack, nuclear or intercepted cargo-loss child. Detonation clears
+the original pair's aggression after the blast; interception finishes cargo loss
+before redrawing the origin and restoring the original mover.
+
+Authored tests compare native-cloned nuclear entry/completion, first/middle/
+center-last pending loss, changed later neighbors and actual recreation research
+grants. Retained-service foreign-city tests compare uninterrupted execution at
+attack, detonation and interception, including changed city ownership and
+cosmetic diagnostics. Entry/completion, malformed child identities, unequal
+shared movement, fault/disposal and callback capture are covered. These are core
+continuation checks; land/foreign-unit and combat parents, the outer dispatcher,
+prepared Session reports, native codecs and desktop pending-movement saving
+remain open. Browser and independent original-game evidence remain outside this
+change. Logs use `build/test-results/m5-nuclear-city-state-`.
+
+Validation: all 252 selected U07, U02, U06, V06, A06 nuclear and G07 loaded-owner
+nuclear-delivery groups pass. Root Release build has zero warnings/errors;
+formatting and formatting verification finish without diagnostics. Coverage maps
+all 3,083 shared groups across 422 families, and the 44-project dependency graph
+passes. All 49 protected unrelated files retain their starting hashes. No
+graphical or browser code changed.

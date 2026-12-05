@@ -22,6 +22,7 @@ public static partial class FoundationSuite
         public List<AttackNotice> AttackNotices { get; } = [];
         public List<MapPoint> Redraws { get; } = [];
         public bool FailNotice, FailRedraw;
+        public Action? OnDenial;
         public ForeignCityFixture(RevelationFixture? data = null, ForeignFixture? foreign = null)
         {
             F = foreign ?? new(data: data);
@@ -30,7 +31,7 @@ public static partial class FoundationSuite
                 new(World, Data.Process.Rules, life.Random, Data.Stacks, life.Loss, life.Elimination, F.E.F.Incidents.Incidents, F.E.F),
                 life.Elimination, life.Loss, F.E.F.Incidents.Incidents, this);
         }
-        public void CannotOccupy(OccupationDenied notice) { Denials.Add(notice); if (FailNotice) throw new InvalidOperationException("Unavailable occupation notice"); }
+        public void CannotOccupy(OccupationDenied notice) { Denials.Add(notice); OnDenial?.Invoke(); if (FailNotice) throw new InvalidOperationException("Unavailable occupation notice"); }
         public void Redraw(MapPoint point) { Redraws.Add(point); if (FailRedraw) throw new InvalidOperationException("Unavailable origin redraw"); }
         public ForeignCityMovement.Operation Begin() => City.Begin(new(0), F.Movement, F.Step, "city");
         public void Complete(ForeignCityMovement.Operation op)
