@@ -66,7 +66,7 @@ public static partial class ClassicCouncilContent
                     opinions.Add(JsonNode.Parse(result.Opinion.GetRawText()));
                 }
             }
-            eras.Add(new JsonObject { ["era"] = CouncilContentNames.Era(era), ["opinions"] = opinions });
+            eras.Add((JsonNode)new JsonObject { ["era"] = CouncilContentNames.Era(era), ["opinions"] = opinions });
         }
         var root = new JsonObject { ["format"] = "openciv2-council/1", ["locale"] = locale, ["eras"] = eras, ["anarchy"] = new JsonObject { ["caption"] = null } };
         using var document = JsonDocument.Parse(root.ToJsonString());

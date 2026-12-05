@@ -1143,8 +1143,11 @@ A combined native hotseat fixture now joins fortress/Bank requirements and a
 Radio-dependent naval modifier to declared scenario effects, a second seat's private
 choice, waiting/accepted native restoration and two handoffs. Desktop consent and
 reply controls preserve earlier effects and conceal the interrupted actor's data.
-This qualifies engine/client composition; hotseat Lua task replay and full scenario
-rule exit-gate qualification remain open.
+The shared Lua step fixture additionally runs these rule/technology/treasury
+effects and both private branches through the actual adapter, including failure
+after committed effects, waiting/accepted task restoration and source/version
+rejection. The combined desktop task host, hotseat replay and full scenario rule
+exit-gate qualification remain open.
 
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual

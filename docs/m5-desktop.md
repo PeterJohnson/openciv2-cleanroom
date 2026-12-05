@@ -10641,3 +10641,56 @@ execution, replay, changed/missing script handling and the full M5 scenario-rule
 exit gate remain open. No gameplay implementation, Core checkpoint or native
 save version changed. These are authored regressions, not independent
 original-game observations; browser/platform delivery remains deferred.
+
+## Lua continuation for combined hotseat scenario rules
+
+`hotseat-scenario-rules` runs a fresh declared `ScenarioStepTask` against the
+combined fortress/Bank and Radio-dependent naval modifier fixture. Lua observes
+the other civilization's units through its separate scenario grant; the ordinary
+player cannot obtain those units or submit scenario variable writes. The task
+enables both variables, grants Radio and awards 13 gold, then asks the second
+seat to Keep or Revoke the conditions. Its suffix changes the variables and
+awards 5 or 7, followed by either successful completion or an intentional Lua
+failure. Unit creation and city founding are fixture preparation before the fresh
+rule task; they are not claimed as Lua effects in this case.
+
+Eight variants cross waiting/already-accepted replies, both branches and terminal
+success/failure. Task metadata and native owner bytes each undergo encoding and
+decoding, then restore behind recipient consent. Restoration and paused ticks
+create no interpreter. Changed or empty source and mismatched state versions
+reject before execution, leaving the world unchanged. These are explicit adapter
+input-rejection checks; they do not simulate a missing file beside a desktop save.
+
+The restored task is compared with the original retained task through completion
+and two ordinary handoffs. Both preserve all earlier effects, apply each later
+award once, submit exactly eight commands, retain observer-safe rules and match
+the complete world/process and both random streams. Failure after the final
+award retains those effects. A final native/task restore of either terminal
+outcome executes no interpreter and preserves the result.
+
+The required trimmed maintenance build exposed generic `JsonArray.Add` calls in
+the shared council converters and content fixtures, plus reflection-based fixture
+serialization. They now select the `JsonNode` overload or build explicit nodes;
+the schemas and values remain unchanged. Trimming diagnostics stay enabled.
+The default ILLink cache did not match the lockfile; locked restore/publication
+uses the existing `build/desktop-aot/upstream-nuget` cache, with no pin changes.
+
+Validation passes **231 affected native regressions** with no failures or skips.
+All **82 shared Lua task/resource groups** pass on native and browser; the
+case results and complete production stack/effect outcome match. The bound
+reports contain **1,757 native / 1,759 browser compiled inputs**, and both pass
+the six report-rejection checks. Browser execution reports no page errors.
+Root and optional Automation Release builds pass without warnings/errors, and
+trimmed browser publication succeeds. Required full root/Automation formatting
+and verification pass; all 49 protected unrelated files remain unchanged.
+Evidence and logs use
+`build/test-results/m5-hotseat-rule-lua-`. Coverage accounts for **3,185 shared
+groups / 426 families**, with project boundaries and locks checked for 44 projects.
+
+This adds shared Lua adapter integration without new gameplay, checkpoint fields
+or save versions. The combined desktop task scheduler/file/cold-process path and
+hotseat producer-free replay remain open. Existing replay recording is owned by
+`SinglePlayerGame`; this test does not relabel restoration as replay. Authored
+regressions are not independent original-game observations. Browser product and
+platform delivery remain deferred; shared browser task checks are maintenance
+validation under the repository workflow.

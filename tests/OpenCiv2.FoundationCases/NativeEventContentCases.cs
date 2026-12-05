@@ -61,7 +61,7 @@ public static partial class FoundationSuite
         var rows = new JsonArray();
         for (int i = 0; i < triggers.Length; ++i)
         {
-            var row = NativeEventRow(triggers[i]); row["id"] = "event." + i; rows.Add(row);
+            var row = NativeEventRow(triggers[i]); row["id"] = "event." + i; rows.Add((JsonNode)row);
         }
         var native = NativeEvents(rows); Equal(9, native.Events.Count); Equal("events.json", native.Source.Receipt.Path);
         var text = ParseEvents(string.Join('\n', classic.Select(t => "@IF\n" + t + "\n@THEN\n@ENDIF")) + "\n@ENDEVENTS");

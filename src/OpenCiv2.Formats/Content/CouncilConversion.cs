@@ -44,7 +44,7 @@ public static partial class ContentConversions
         for (int i = 0; i < resources.Length; ++i)
         {
             var resource = resources[i];
-            dependencies.Add(new JsonObject
+            dependencies.Add((JsonNode)new JsonObject
             {
                 ["era"] = CouncilContentNames.Era((Core.CouncilEra)i),
                 ["resource"] = resource.Id,

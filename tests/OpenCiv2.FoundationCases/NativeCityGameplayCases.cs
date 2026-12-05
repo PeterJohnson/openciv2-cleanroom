@@ -16,8 +16,8 @@ public static partial class FoundationSuite
     {
         var civilizations = new JsonArray();
         foreach (string plural in rules.Tribes.Select(t => t.Plural).Distinct(StringComparer.OrdinalIgnoreCase))
-            civilizations.Add(new JsonObject { ["pluralName"] = plural, ["cityNames"] = new JsonArray("Native Home", "Native Reach") });
-        civilizations.Add(new JsonObject { ["pluralName"] = "Renamed folk", ["cityNames"] = new JsonArray("Renamed Haven") });
+            civilizations.Add((JsonNode)new JsonObject { ["pluralName"] = plural, ["cityNames"] = new JsonArray("Native Home", "Native Reach") });
+        civilizations.Add((JsonNode)new JsonObject { ["pluralName"] = "Renamed folk", ["cityNames"] = new JsonArray("Renamed Haven") });
         pack.Manifest["files"]!["cityNames"] = pack.Source("city-names.json", new JsonObject
         {
             ["format"] = "openciv2-city-names/1",

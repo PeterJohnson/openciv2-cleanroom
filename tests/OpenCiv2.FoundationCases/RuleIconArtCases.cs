@@ -1,5 +1,5 @@
 using System.Text;
-using System.Text.Json;
+using System.Text.Json.Nodes;
 using OpenCiv2.Base;
 using OpenCiv2.Formats.Graphics;
 
@@ -70,9 +70,14 @@ public static partial class FoundationSuite
         for (int y = 0; y < 20; y++) for (int x = 0; x < 36; x++)
         { new byte[] { 10, 20, 30, 255 }.CopyTo(rows, y * 145 + 1 + 4 * x); }
         byte[] png = TinyPng(rows, 36, 20);
+        static byte[] Metadata(string key, string path, byte[] image) => Encoding.UTF8.GetBytes(new JsonObject
+        {
+            ["format"] = "openciv2-map-art/1",
+            ["images"] = new JsonObject { [key] = new JsonObject { ["path"] = path, ["sha256"] = ContentIdentity.Sha256(image) } }
+        }.ToJsonString());
         foreach (string key in new[] { RuleIconBindings.Technology(4, 3)!, RuleIconBindings.Building(66)! })
         {
-            var metadata = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { format = "openciv2-map-art/1", images = new Dictionary<string, object> { [key] = new { path = "icon.png", sha256 = ContentIdentity.Sha256(png) } } }));
+            var metadata = Metadata(key, "icon.png", png);
             var native = MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? metadata : png));
             BytesEqual(new byte[] { 10, 20, 30, 255 }, native.Image(key)!.Pixels.Pixels[..4].ToArray());
             byte[] bmp = SolidAssetSheet(13).EncodeBmp();
@@ -80,28 +85,17 @@ public static partial class FoundationSuite
             Equal(false, classic.Image(key)!.Pixels.Pixels.SequenceEqual(native.Image(key)!.Pixels.Pixels));
         }
         byte[] invalidSize = TinyPng([0, 1, 2, 3, 255]);
-        var wrong = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
-        {
-            format = "openciv2-map-art/1",
-            images = new Dictionary<string, object>
-            { [RuleIconBindings.Building(1)!] = new { path = "small.png", sha256 = ContentIdentity.Sha256(invalidSize) } }
-        }));
+        var wrong = Metadata(RuleIconBindings.Building(1)!, "small.png", invalidSize);
         Throws<InvalidDataException>(() => MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? wrong : invalidSize)));
         foreach (int scale in new[] { 1, 2 })
         {
             int size = 34 * scale;
             byte[] government = TinyPng(new byte[size * (size * 4 + 1)], size, size);
             string key = RuleIconBindings.Government(5)!;
-            byte[] Meta(byte[] image) => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
-            {
-                format = "openciv2-map-art/1",
-                images = new Dictionary<string, object>
-                { [key] = new { path = "government.png", sha256 = ContentIdentity.Sha256(image) } }
-            }));
-            var metadata = Meta(government);
+            var metadata = Metadata(key, "government.png", government);
             var selected = MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? metadata : government));
             Equal((size, size), (selected.Image(key)!.Pixels.Width, selected.Image(key)!.Pixels.Height));
-            var wrongGovernment = Meta(png); // A 36×20 technology icon is not a government portrait.
+            var wrongGovernment = Metadata(key, "government.png", png); // A 36×20 technology icon is not a government portrait.
             Throws<InvalidDataException>(() => MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? wrongGovernment : png)));
         }
         Equal(false, RuleIconBindings.Contains("crop/file/icons/343,190,36,20"));

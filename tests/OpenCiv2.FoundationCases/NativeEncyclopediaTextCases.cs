@@ -14,15 +14,15 @@ public static partial class FoundationSuite
         var labels = new JsonArray(); var facts = new JsonArray();
         foreach (var binding in EncyclopediaTextProfile.Bindings(rules))
         {
-            if (binding.Label is { } slot) { labels.Add(new JsonObject { ["id"] = binding.Id, ["text"] = "Native " + slot }); continue; }
+            if (binding.Label is { } slot) { labels.Add((JsonNode)new JsonObject { ["id"] = binding.Id, ["text"] = "Native " + slot }); continue; }
             var parameters = new JsonObject(); var body = new JsonArray(new JsonObject { ["text"] = binding.Id });
             foreach (var parameter in binding.Parameters)
             {
                 parameters[parameter.Name] = parameter.Type;
-                body.Add(new JsonObject { ["text"] = "|" + parameter.Name + "=" });
-                body.Add(new JsonObject { ["parameter"] = parameter.Name });
+                body.Add((JsonNode)new JsonObject { ["text"] = "|" + parameter.Name + "=" });
+                body.Add((JsonNode)new JsonObject { ["parameter"] = parameter.Name });
             }
-            facts.Add(new JsonObject { ["id"] = binding.Id, ["parameters"] = parameters, ["body"] = body });
+            facts.Add((JsonNode)new JsonObject { ["id"] = binding.Id, ["parameters"] = parameters, ["body"] = body });
         }
         return new()
         {

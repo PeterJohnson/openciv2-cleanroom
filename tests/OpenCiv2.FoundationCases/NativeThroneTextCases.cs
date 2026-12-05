@@ -61,7 +61,7 @@ public static partial class FoundationSuite
         Reject((_, s) => s["defaults"]!["choice"] = "upgrade");
         Reject((_, s) => s["body"] = new JsonArray(new JsonObject { ["text"] = new string('x', NativeThroneContent.MaximumCharacters + 1) }));
         // Unused messages cannot execute, but their IDs remain globally unique.
-        var opaque = NativeThroneDocument(); opaque["messages"]!.AsArray().Add(new JsonObject { ["id"] = "unrelated" });
+        var opaque = NativeThroneDocument(); opaque["messages"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "unrelated" });
         _ = NativeThroneContent.Load(NativeThronePack(opaque));
     }
 

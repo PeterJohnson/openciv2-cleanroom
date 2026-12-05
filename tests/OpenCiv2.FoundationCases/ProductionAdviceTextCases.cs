@@ -79,7 +79,7 @@ public static partial class FoundationSuite
         Reject(t => t["messages"]![0]!["parameters"]!["name"] = "integer");
         Reject(t => t["messages"]![0]!["parameters"]!.AsObject().Remove("name"));
         Reject(t => t["messages"]![0]!["body"]![0]!["parameter"] = "name");
-        Reject(t => t["messages"]![0]!["choices"]!.AsArray().Add(new JsonObject()));
+        Reject(t => t["messages"]![0]!["choices"]!.AsArray().Add((JsonNode)new JsonObject()));
         Reject(t => t["messages"]![0]!["inputs"] = new JsonArray(new JsonObject()));
         Reject(t => t["messages"]![0]!["defaults"] = new JsonObject { ["choice"] = 0 });
         var document = ProductionAdviceDocument();

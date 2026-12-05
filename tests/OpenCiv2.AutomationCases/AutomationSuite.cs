@@ -13,6 +13,7 @@ public static partial class AutomationSuite
     private static readonly (string Name, Action Run)[] cases = [
         ("hotseat-scenario-tasks", HotseatScenarioTasks),
         ("hotseat-scenario-owner", HotseatScenarioOwner),
+        ("hotseat-scenario-rules", HotseatScenarioRuleSteps),
         ("hotseat-scenario-image", HotseatScenarioImageFlow),
         ("hotseat-scenario-image-lifecycle", HotseatScenarioImageLifecycle),
         ("hotseat-scenario-image-rates", HotseatScenarioImageRates),

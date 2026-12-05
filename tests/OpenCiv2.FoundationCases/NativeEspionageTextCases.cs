@@ -23,7 +23,7 @@ public static partial class FoundationSuite
             ("city.incite", "Native revolt"), ("spy-annotation", " (authored Spy)"),
             ("revolt.cancel", "Native withdraw"), ("revolt.ordinary", "Native payment"),
             ("revolt.incident", "Native incident"), ("revolt.double", "Native double payment")
-        }) document["labels"]!.AsArray().Add(new JsonObject { ["id"] = "espionage." + id, ["text"] = text });
+        }) document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "espionage." + id, ["text"] = text });
         return document;
     }
     private static void NativeEspionageTextSelection()
@@ -53,7 +53,7 @@ public static partial class FoundationSuite
         Reject(rows => rows[0]!["text"] = 7);
         Reject(rows => rows[0]!["action"] = "invented-operation");
         var document = NativeEspionageDocument(); document["labels"]!.AsArray().RemoveAt(11);
-        document["labels"]!.AsArray().Add(new JsonObject { ["id"] = "unrelated" });
+        document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "unrelated" });
         _ = NativeEspionageText.Missions(NativeThronePack(document)); // Revolt content is read only at its owning branch.
     }
 

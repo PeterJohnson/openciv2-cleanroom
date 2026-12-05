@@ -25,7 +25,7 @@ public static partial class FoundationSuite
                 for (int i = first; i < first + count; ++i)
                 {
                     if (kind == "terrain" && i == 24) { continue; }
-                    Topics.Add(new JsonObject
+                    Topics.Add((JsonNode)new JsonObject
                     {
                         ["id"] = "topic." + kind + "." + i,
                         ["kind"] = kind,
@@ -38,7 +38,7 @@ public static partial class FoundationSuite
             }
             for (int i = 0; i < 2; ++i)
             {
-                Topics.Add(new JsonObject
+                Topics.Add((JsonNode)new JsonObject
                 {
                     ["id"] = "concept." + i,
                     ["kind"] = "concept",
@@ -138,7 +138,7 @@ public static partial class FoundationSuite
         ContentError("invalid-content", () => input.Load()); // New eligibility requires an authored topic, even with null body.
         Equal(265, valid.Entries.Count); Equal(null, valid.Find(EncyclopediaKind.Unit, 4));
         Equal(rules, NativeRulesSnapshot(pack)); // Reads do not mutate the supplied rule snapshot.
-        input.Topics.Add(new JsonObject
+        input.Topics.Add((JsonNode)new JsonObject
         {
             ["id"] = "unit.new",
             ["kind"] = "unit",

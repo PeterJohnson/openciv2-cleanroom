@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -58,7 +57,7 @@ public static partial class FoundationSuite
     private static CommandRequest ScenarioCreationRequest(CivilizationSlot owner, MapPoint point, string? locations = null, int type = 0)
         => new(SessionRuntime.ScenarioCreateUnit, new([
             new("civilization", new CommandValue.Civilization(owner)), new("type", new CommandValue.Integer(type)),
-            new("locations", new CommandValue.Text(locations ?? JsonSerializer.Serialize(new[] { new[] { -1, -1 }, new[] { point.X, point.Y } }))),
+            new("locations", new CommandValue.Text(locations ?? new JsonArray(new JsonArray(-1, -1), new JsonArray(point.X, point.Y)).ToJsonString())),
             new("veteran", new CommandValue.Boolean(true))]));
 
     private static void ScenarioCreationCommandOperands()

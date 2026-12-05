@@ -161,7 +161,7 @@ public static partial class FoundationSuite
             foreach (var opinion in era!["opinions"]!.AsArray())
                 opinion!["opening"]!["clip"] = JsonNode.Parse("""{"resource":"video.council","startFrame":0,"endFrame":3}""");
         pack.Manifest["resources"] ??= new JsonArray();
-        pack.Manifest["resources"]!.AsArray().Add(new JsonObject
+        pack.Manifest["resources"]!.AsArray().Add((JsonNode)new JsonObject
         { ["id"] = "video.council", ["kind"] = "video", ["path"] = "council.avi", ["sha256"] = ContentIdentity.Sha256(video) });
         pack.Files["council.avi"] = video;
     }

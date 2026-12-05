@@ -27,7 +27,7 @@ public static partial class FoundationSuite
                 var opinions = new JsonArray();
                 foreach (var (advisor, names) in new[] { "military", "science", "economic", "foreign", "domestic" }.Zip(CouncilNamesFixture))
                     foreach (string opinion in names)
-                        opinions.Add(new JsonObject
+                        opinions.Add((JsonNode)new JsonObject
                         {
                             ["advisor"] = advisor,
                             ["opinion"] = opinion,
@@ -35,7 +35,7 @@ public static partial class FoundationSuite
                             ["start"] = "end",
                             ["dialogue"] = JsonNode.Parse("""{"end":{"kind":"end"}}""")
                         });
-                Document["eras"]!.AsArray().Add(new JsonObject { ["era"] = era, ["opinions"] = opinions });
+                Document["eras"]!.AsArray().Add((JsonNode)new JsonObject { ["era"] = era, ["opinions"] = opinions });
             }
         }
         public JsonNode First => Document["eras"]![0]!["opinions"]![0]!;

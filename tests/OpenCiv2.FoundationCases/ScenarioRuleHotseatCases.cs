@@ -28,7 +28,8 @@ public static partial class FoundationSuite
         return player.Result(submitted.Correlation.Command)!;
     }
 
-    private static void WithScenarioRuleHotseat(Action<HotseatGame, SessionRuntime, IScenarioClient, CityTarget, UnitTarget, UnitTarget> run)
+    public static void WithScenarioRuleHotseat(Action<HotseatGame, SessionRuntime, IScenarioClient, CityTarget, UnitTarget, UnitTarget> run,
+        string? ruleTaskSource = null)
     {
         using var fixture = new HotseatScenarioFixture(protect: false);
         var input = fixture.Load.Input.Source.Entry.Input;
@@ -49,6 +50,14 @@ public static partial class FoundationSuite
             task["operations"] = new JsonArray(SessionRuntime.ScenarioMoney, SessionRuntime.ScenarioDialog,
                 SessionRuntime.ScenarioSetBoolean, SessionRuntime.ScenarioSetInteger, SessionRuntime.ScenarioTechnology, SessionRuntime.ScenarioCreateUnit);
             DeclareScenarioTask(pack, task);
+            if (ruleTaskSource is not null)
+            {
+                var rules = task.DeepClone(); rules["id"] = "task.rules";
+                rules["source"] = pack.Source("tasks/rules.lua", ruleTaskSource);
+                rules["execution"] = "steps"; rules["stateVersion"] = 7;
+                pack.Manifest["scenarios"]![0]!["scripts"] = pack.Source("tasks/catalog.json", new JsonObject
+                { ["format"] = "openciv2-scenario-scripts/1", ["tasks"] = new JsonArray(task.DeepClone(), rules) }.ToJsonString());
+            }
         }) with
         { EnableScripts = true };
         var game = StartNativeHotseat(fixture, selected).Game!;
@@ -71,7 +80,8 @@ public static partial class FoundationSuite
         var city = game.Player.OwnCities().Records.Single();
         var worker = game.Player.OwnUnits().Records.Single(u => u.Position == workPoint && u.Type.Value == 0);
         var ship = game.Player.OwnUnits().Records.Single(u => u.Type.Value == 33);
-        run(game, runtime, task, new(city.Slot, city.Token), new(worker.Slot, worker.Token), new(ship.Slot, ship.Token));
+        run(game, runtime, ruleTaskSource is null ? task : game.BindDeclaredScenarioScript("task.rules"),
+            new(city.Slot, city.Token), new(worker.Slot, worker.Token), new(ship.Slot, ship.Token));
     }
 
     private static void InspectScenarioHotseatRules(HotseatGame owner, CityTarget city, UnitTarget worker, UnitTarget ship, bool enabled)
