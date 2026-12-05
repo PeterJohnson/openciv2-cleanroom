@@ -802,15 +802,18 @@ nested choices and prior population loss while later shared-cache changes leave
 the captured target intact. Aftermath now retains its actual ally-help child and
 completed publication, ransom and ally-activation prefix. Native-cloned tests
 preserve emissary/intelligence decisions, captured recipient and payment offers
-through later observer/treasury changes. Survivor handling still needs checkpoint
-forms before the enclosing execution parent can be retained. Its U05 paradrop
+through later observer/treasury changes. The U05 paradrop
 prerequisite now retains admission, actual attack/capture/revelation children and
 original versus continuing actors, with native-cloned and retained-service tests.
 A04 attack response now retains the selected paratrooper, actual drop child and
 completed ground-retasking count without reselecting or reissuing orders. Its
 native-cloned and retained-service tests cover pending capture/contact choices
-and a different post-capture actor. Survivor handling is the next combat child;
-execution/movement parents, codecs and desktop pending-save admission remain open.
+and a different post-capture actor. Survivor and nuclear-delivery checkpoints now
+retain the captured moving actor, fuel prefix, AI-city predicate and actual
+nuclear/deletion/response children. Native-cloned tests cover pending incidents,
+recreation research and capture choices, inert restoration and retained child
+diagnostics. Execution/movement parents, codecs and desktop pending-save
+admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

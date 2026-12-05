@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ContinuationCheckpointCases` compares native-cloned survivor and nuclear entry,
+completion, nested incidents, recreation government decisions and AI paradrop
+capture choices. Restoring preserves the admitted actor, fuel increment and
+AI-city predicate without repeating accepted loss or blast work. Actual child
+restoration forwards recreation services and retains child diagnostics. Later
+moving-unit/cache edits, invalid child identities, unequal workspaces, faults,
+disposal and callback capture/reentry are covered. Execution/movement parents,
+native codecs and desktop pending-save admission remain open.
+
 `AttackResponseCheckpointCases` compares native-cloned ground retasking, successful
 and rejected first drops, changed selection eligibility, pending attack replies
 and capture research/government/window decisions. Restoration retains the chosen

@@ -9938,3 +9938,33 @@ build has zero warnings/errors; formatting and formatting verification pass.
 Coverage maps all 3,111 shared groups across 422 families, and the 44-project
 dependency graph passes. All 49 protected unrelated files retain their starting
 hashes. No graphical or browser code changed.
+
+## Combat survivor and nuclear-delivery checkpoints
+
+U06 now retains the initial, nuclear, deletion, response and completed phases of
+survivor/nuclear delivery, with captured combat operands, equal shared workspace,
+the admitted survivor actor and AI-city predicate, and actual U07/V01/A04 child
+state. Restore forwards recreation services and does not repeat aircraft
+exhaustion, wrapped fuel increments, accepted losses, blast work or response
+selection. Nuclear response eligibility stays live after detonation; SDI deletion
+continues to use the original attacker. Child diagnostics reach the parent,
+including deletion diagnostics previously omitted by the iterator implementation.
+
+Five authored groups compare independently decoded worlds for ordinary/air/SDI/
+blast entry and completion, nested deletion and nuclear incidents, actual
+recreation government choices, and AI paradrop Palace/window choices. Later
+moving-unit/cache changes do not replace captured survivor operands. Completed
+restoration leaves later world edits untouched. Tests also preserve retained
+child diagnostic messages and reject malformed child identities, unequal
+workspaces, faults, disposal and callback capture/reentry. These are core
+continuation checks; enclosing execution/movement, native codecs and desktop
+pending-save admission remain open. Browser and independent original-game
+evidence remain outside this change. Logs use
+`build/test-results/m5-survivor-state-`.
+
+Validation: all 499 selected A04, U05, U06, U07, C09, S02 and V01 groups pass.
+Root Release build has zero warnings/errors; formatting and formatting
+verification pass. Coverage maps all 3,116 shared
+groups across 422 families, and the 44-project dependency graph passes. All 49
+protected unrelated files retain their starting hashes. No graphical or browser
+code changed.

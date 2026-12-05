@@ -26,6 +26,7 @@ public static partial class FoundationSuite
         public List<string> Calls { get; } = [];
         public List<NuclearNotice> Notices { get; } = [];
         public bool FailRedraw, FailNuclearNotice;
+        public Action? Observe;
         public ContinuationFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false, UnitRevelation? revelation = null)
         {
             Drop = new(choices, data, retainGrants, revelation); Incidents = new(Life.Random, Data);
@@ -36,6 +37,13 @@ public static partial class FoundationSuite
             Life.Recreate = owner => Creation(Data, owner, Life.Random);
             Prepared = new CombatPreparation(World, Data.Rules, Data.Stacks, State).Prepare(new(0), 1, true)!;
             State.AnimationDefender = Prepared.Defender;
+            Continuation = new(World, Data.Rules, State, Data.Stacks, Life.Elimination, Incidents.Incidents,
+                new(World, Data.Process.Rules, Life.Random, Data.Stacks, Life.Loss, Life.Elimination, Incidents.Incidents, this),
+                new(World, Data.Rules, Data.Stacks, Drop.Drop), this);
+        }
+        public ContinuationFixture(ParadropFixture drop, CombatWorkspace state, PreparedCombat prepared)
+        {
+            Drop = drop; State = state; Prepared = prepared; Incidents = new(Life.Random, Data, initialize: false);
             Continuation = new(World, Data.Rules, State, Data.Stacks, Life.Elimination, Incidents.Incidents,
                 new(World, Data.Process.Rules, Life.Random, Data.Stacks, Life.Loss, Life.Elimination, Incidents.Incidents, this),
                 new(World, Data.Rules, Data.Stacks, Drop.Drop), this);
@@ -61,7 +69,7 @@ public static partial class FoundationSuite
         public void Redraw(MapPoint point) { Calls.Add("redraw:" + point); if (FailRedraw) throw new InvalidOperationException("No renderer"); }
         public void RedrawNeighbors(MapPoint point) { Calls.Add("neighbors:" + point); if (FailRedraw) throw new InvalidOperationException("No renderer"); }
         public void Notice(NuclearNotice notice) { Notices.Add(notice); if (FailNuclearNotice) throw new InvalidOperationException("Notice unavailable"); }
-        public void Animate(MapPoint target) => Calls.Add("nuclear");
+        public void Animate(MapPoint target) { Calls.Add("nuclear"); Observe?.Invoke(); }
         public void Sound(CombatSound sound, int argument) => Calls.Add("sound");
         public void Synchronize() => Calls.Add("sync");
         public void Redraw(MapPoint origin, MapPoint target) => Calls.Add("redraw-both");

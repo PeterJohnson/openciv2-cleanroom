@@ -2641,9 +2641,15 @@ fuel comparisons and invokes real A04 response. Nuclear uses U07's actual SDI,
 stack loss and blast operation; interception deletes the original attacker,
 while detonation resets captured-owner aggression before any AI response.
 Nested lifecycle and paradrop/capture decisions are exposed by the operation and
-routed privately by `Session/CombatContinuationOperation`. Cosmetic redraw
-failures remain available as diagnostics for the owning command. Final rewards,
-notices, V05 help and full combat/desktop orchestration remain pending.
+routed privately by `Session/CombatContinuationOperation`.
+`CombatContinuation.State` retains initial, nuclear, deletion, response and
+completed phases, captured survivor actor/AI-city eligibility, equal shared
+workspace and actual child state. Restore forwards recreation without repeating
+exhaustion, fuel increments, losses, blast or response selection. Nuclear response
+eligibility remains a live query after detonation. Child and cosmetic redraw
+failures remain available as diagnostics for the owning command, including
+previously omitted deletion-child diagnostics. Enclosing execution/movement,
+native continuation codecs and desktop pending-save admission remain open.
 
 
 `Core/EmissaryReception` implements V05 reception, greeting and meeting reset.
