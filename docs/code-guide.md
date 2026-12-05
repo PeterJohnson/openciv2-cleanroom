@@ -4456,6 +4456,16 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`Formats/Content/NativeRansomText` implements W06's selected native ransom variants.
+The optional `barbarianRansom` catalog field is required only when its consumer
+runs: null ends the chooser, an empty list continues ordinary neighbor processing,
+and nonempty message IDs use the actual city-coordinate selector. The fragments
+cannot introduce parameters, choices or executable behavior. `NativeScenarioBinding`
+supplies it through `SinglePlayerGameplayContent.Ransom`; `LocalGameplaySession`
+uses that provider ahead of the host's ordinary classic source. Owner restoration
+and replay reconstruct it from the existing archived locale, with no new checkpoint
+state. W06 retains demand, private ownership, payment and stack deletion.
+
 `Formats/Content/NativeEspionageText` supplies the selected locale's literal city
 mission and revolt option labels through `NativeScenarioBinding.Gameplay`. The
 mission reader requires all eight labels after Contact publication; the separate

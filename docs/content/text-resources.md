@@ -143,15 +143,15 @@ fails native validation. Exercise equivalent independently authored classic/JSON
 then original files/scenarios and mixed-peer sessions. Record diagnostics for
 unsupported data and keep failures distinct from absent-resource fallbacks.
 
-`CITY/BARBARIANS` is a remaining native-consumer gap, separate from implemented
-native city names and production preferences. `ClassicRansomText` selects a ransom
-message by W06's coordinate formula; the local gameplay graph still receives that
-classic text provider even for native scenario owners. Register the native ordered
-message selection and its absent/empty outcomes, then join actual barbarian turns,
-private acceptance/decline and owner restoration/replay. Do not infer that a native
-`cityNames` component covers this caller, or silently replace either missing-source
-outcome with an invented demand. This is a native mapping/integration gap; W06
-already defines the gameplay and classic source behavior.
+`CITY/BARBARIANS` is separate from city naming. Native owners now bind the selected
+text catalog's `barbarianRansom` mapping through `NativeRansomText`; ordinary
+classic games retain `ClassicRansomText`. Both reach W06's existing ransom caller.
+The native mapping preserves the distinct absent-source and empty-list outcomes,
+coordinate-based message selection and private Pay/Refuse effects. Actual turns,
+settled native owner restoration/replay and desktop controls cover this consumer;
+pending barbarian turns remain unsavable. See the [native registry](data-format.md#barbarian-ransom-messages).
+This does not complete the standalone text catalog or establish independent
+original-game interchange.
 
 The `stock-content` gap in the [coverage ledger](../conformance/coverage.json)
 tracks this implementation and content work. Separate companion-tool support and

@@ -22,6 +22,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
     public Func<IProductionAdviceText?> ProductionAdvice { get; init; } = () => null;
+    public IBarbarianRansomText? Ransom { get; init; }
 }
 
 /// <summary>Basic deletion's presentation only. Civilization checks belong to the actual

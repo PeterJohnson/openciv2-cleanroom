@@ -76,7 +76,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         runtime.RegisterPlayerDialogs(admit: PlayerAdmission);
         presentation = present(Current);
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);
-        Units = new(world, process, random, Gameplay, content.Values.Calendar, ransomText, presentation.Units.Effects);
+        Units = new(world, process, random, Gameplay, content.Values.Calendar, content.Ransom ?? ransomText, presentation.Units.Effects);
         Cities = new(world, process, random, Gameplay, content.Values, content.FoodName, presentation.Cities.Effects);
         Civilization = new(world, process, random, Gameplay, Cities, content.Values,
             presentation.Civilization, preferences, rateChoices);

@@ -468,6 +468,36 @@ in these catalogs. Unknown unused content may be retained, but cannot create a
 new executable operation. Missing required semantic content fails native pack
 validation.
 
+#### Barbarian ransom messages
+
+The W06 native consumer reads the selected locale's `barbarianRansom` at an
+eligible affordable human encounter. This optional catalog field is required
+when that consumer runs; omission fails explicitly instead of falling back to
+classic files. Its value is either null or an ordered array of message IDs:
+
+- Null models an absent `CITY/BARBARIANS` section and ends the barbarian chooser.
+- An empty array models a nonpositive classic count and continues ordinary
+  neighbor/attack processing without a ransom offer.
+- A nonempty array selects index `(3*y + 5*x) % count` using the actual city's
+  nonnegative map coordinates. Repeated IDs are allowed and retain their weight.
+
+Every referenced message must resolve to an informational fragment with no
+parameters, choices, inputs or non-null default choice. Optional title and body
+are joined by a newline when both are nonempty. The selected result may be empty
+and is limited to 65,536 characters. Text is literal, including classic markers;
+W06 supplies the city name, demand, private recipient and Refuse/Pay actions.
+Unreferenced message bodies stay opaque, although message IDs remain unique.
+Null/empty selections do not read message payloads. The registry rejects invalid
+native coordinates rather than recreating the classic retained count-line case.
+
+```json
+"barbarianRansom": ["ransom.first", "ransom.second", "ransom.third"]
+```
+
+Native scenario owners and their restored/replayed local gameplay use this
+provider. The common native catalog/resource archive retains the mapping and
+messages; no additional save component or pending-operation support is implied.
+
 #### City espionage and revolt option labels
 
 The V06 desktop profile registers these literal labels in the selected text

@@ -53,7 +53,7 @@ public sealed class ScenarioBriefingContent
         Authored = selected is not null;
         MessageId = selected ?? "scenario.loaded";
         var catalog = new ContentReader(text.Read(), text.File.Receipt.Path);
-        catalog.Fields(["format", "locale", "labels", "messages", "helpTopics", "facts", "productionAdvice"], extensions: true);
+        catalog.Members(["format", "locale", "labels", "messages", "helpTopics", "facts", "productionAdvice"], ["barbarianRansom"], extensions: true);
         catalog.At("format").Constant("openciv2-text/1");
         catalog.At("locale").Constant(pack.SelectedLocale);
         var messages = catalog.At("messages");

@@ -32,6 +32,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             Throne = () => NativeThroneContent.Load(Profile.Pack),
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
+            Ransom = new NativeRansomText(Profile.Pack),
             ProductionAdvice = () => new NativeProductionAdviceText(Profile.Pack)
         };
     }

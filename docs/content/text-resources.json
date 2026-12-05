@@ -30,7 +30,7 @@
       "disposition": "runtime-core",
       "nativeComponent": "cityNames + text",
       "owner": "C01; W06",
-      "description": "Ordered tribe-name lists and EXTRA overflow; live plural-name lookup and naming cursors. W06 also selects BARBARIANS ransom messages by city coordinates, with distinct absent-section and nonpositive-count outcomes; native ransom mapping and consumption remain open."
+      "description": "Ordered tribe-name lists and EXTRA overflow; live plural-name lookup and naming cursors. W06 also selects BARBARIANS ransom messages by city coordinates, with distinct absent-section and nonpositive-count outcomes; native text.barbarianRansom maps these to the existing local-game caller."
     },
     {
       "file": "CIV2FANW.TXT",

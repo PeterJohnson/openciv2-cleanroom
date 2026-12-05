@@ -4847,3 +4847,14 @@ python3 tools/dotnet/run_xwayland_virtual.py \
   dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
   --media-ui-checks build/media/runtime build/test-results/free-media-ui
 ```
+
+
+`NativeRansomTextCases` joins W06's native `barbarianRansom` registry to actual
+barbarian turns. It distinguishes absent/empty selections, coordinate-selected
+literal fragments, malformed-content failures after accepted turn effects, private
+replies, Pay/Refuse, conquest and stale replies. Settled native owner restoration
+and producer-free replay compare world/process and both random streams. The
+`--advisor-ui-checks` desktop probe exercises actual Save before/after the encounter,
+End Turn and private Pay/Refuse controls, then repeats from the saved bytes. Pending
+barbarian turns remain explicitly unsavable. These authored cases do not qualify
+original-game interchange, a cold-process ransom load or graphical hotseat ransom.

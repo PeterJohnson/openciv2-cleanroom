@@ -48,6 +48,11 @@
         "$ref": "#/$defs/fact"
       }
     },
+    "barbarianRansom": {
+      "description": "W06 ordered message IDs. Null models an absent source; an empty list continues without a ransom offer. Required by the ransom consumer, not by unrelated text consumers.",
+      "type": ["array", "null"],
+      "items": { "$ref": "common.schema.json#/$defs/id" }
+    },
     "productionAdvice": {
       "type": "object",
       "properties": {

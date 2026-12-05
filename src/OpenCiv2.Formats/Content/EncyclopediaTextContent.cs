@@ -27,7 +27,7 @@ public sealed class NativeEncyclopediaTextSource(ResolvedPack pack)
     public NativeEncyclopediaText Load(RuleDefinitions rules)
     {
         var root = new ContentReader(text.Read(), text.File.Receipt.Path);
-        root.Fields(["format", "locale", "labels", "messages", "helpTopics", "facts", "productionAdvice"], extensions: true);
+        root.Members(["format", "locale", "labels", "messages", "helpTopics", "facts", "productionAdvice"], ["barbarianRansom"], extensions: true);
         root.At("format").Constant("openciv2-text/1");
         root.At("locale").Constant(locale);
         var collections = new Dictionary<string, Dictionary<string, ContentReader>>(StringComparer.Ordinal);

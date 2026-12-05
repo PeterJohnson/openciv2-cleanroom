@@ -409,6 +409,15 @@ class ContentSchemaTests(unittest.TestCase):
         record["sha256"] = "wrong"
         self.invalid(document)
 
+    def test_ransom_variant_mapping_has_explicit_absent_and_empty_states(self):
+        document = example("text.en.json")
+        for value in (None, [], ["ransom.first", "ransom.second", "ransom.first"]):
+            document["barbarianRansom"] = value
+            self.valid(document)
+        for value in (False, "ransom.first", [1], ["not an id"], {}):
+            document["barbarianRansom"] = value
+            self.invalid(document)
+
     def test_structural_validation_does_not_claim_reference_or_graph_validation(self):
         document = council()
         document["eras"][0]["opinions"][0]["start"] = "missing.step"
