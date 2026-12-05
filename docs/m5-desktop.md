@@ -9770,3 +9770,32 @@ formatting and formatting verification finish without diagnostics. Coverage maps
 all 3,083 shared groups across 422 families, and the 44-project dependency graph
 passes. All 49 protected unrelated files retain their starting hashes. No
 graphical or browser code changed.
+
+## Combat entry and bounded-round checkpoints
+
+U06 entry now retains captured preparation, movement options, the prior charge,
+actual V04 warning and terminal result. Restore binds an equal shared combat
+workspace without charging or admitting again. Accepted replies still use live
+alliance, treaty/government and difficulty inputs. Damage rounds now retain
+initialization, the finite batch budget, next primary/reroll ordinal and result.
+Completed damage stays in the world; restore performs no HP query, draw or
+animation. Later HP and normal-combat reads retain their original ordering.
+Shared workspace snapshots own cache, notice, viewer and animation fields,
+including retained array entry zero.
+
+Authored tests compare independently decoded worlds through warning replies,
+entry/completion, actual AI government changes, first and later finite batches,
+reroll ties, edited live rules/HP/mode and zero/negative firepower. They reject
+malformed children, unequal workspace, ordinal overflow, faults, disposal and
+callback capture/reentry. These are core checkpoints; casualty, resolution,
+aftermath and survivor children, the execution/movement parents, native codecs
+and desktop pending-save admission remain open. Browser and independent
+original-game evidence remain outside this change. Logs use
+`build/test-results/m5-combat-entry-round-state-`.
+
+Validation: all 222 selected U06, U02 and V04 groups pass. Root Release build
+has zero warnings/errors; formatting and formatting verification pass. Coverage
+maps all 3,088 shared groups across 422 families, and the 44-project dependency
+graph passes. The final test invocation was corrected after the runner rejected
+an unsupported middle wildcard; no test failure occurred. All 49 protected
+unrelated files retain their starting hashes. No graphical or browser code changed.

@@ -14,7 +14,8 @@ public static partial class FoundationSuite
     {
         public List<string> Calls { get; } = [];
         public string? Fail { get; set; }
-        private void Emit(string value) { Calls.Add(value); if (value == Fail) throw new InvalidOperationException("presentation failed"); }
+        public Action? OnEffect { get; set; }
+        private void Emit(string value) { Calls.Add(value); OnEffect?.Invoke(); if (value == Fail) throw new InvalidOperationException("presentation failed"); }
         public void Publish() => Emit("publish");
         public void Explosion(MapPoint point, int kind) => Emit($"explode:{point.X},{point.Y}:{kind}");
         public void Redraw(MapPoint origin, MapPoint target) => Emit("redraw");

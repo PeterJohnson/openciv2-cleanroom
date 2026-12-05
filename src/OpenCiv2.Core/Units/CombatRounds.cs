@@ -27,20 +27,20 @@ public interface ICombatRoundEffects
 
 /// <summary>U06 local damage rounds and hit presentation, consuming captured preparation strengths
 /// and firepowers. The parent owns the both-zero shortcut, result presentation and casualties.</summary>
-public sealed class CombatRounds(GameState world, RuleTables rules, GameplayRandom random, CombatWorkspace state, ICombatRoundEffects effects)
+public sealed partial class CombatRounds(GameState world, RuleTables rules, GameplayRandom random, CombatWorkspace state, ICombatRoundEffects effects)
 {
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private int Hp(UnitSlot slot) => UnitMovement.RemainingHitPoints(world, rules, ref Unit(slot));
     public Operation Begin(PreparedCombat combat, string call, int roundBudget = 64) => new(this, combat, call, roundBudget);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly CombatRounds parent;
         private readonly PreparedCombat combat;
         private readonly string call;
         private readonly int roundBudget;
-        private bool started, disposed, faulted;
+        private bool started, disposed, faulted, advancing;
         public int Rounds { get; private set; }
         public int? Result { get; private set; }
         public bool Completed => Result is not null;
@@ -58,10 +58,11 @@ public sealed class CombatRounds(GameState world, RuleTables rules, GameplayRand
         public int? Advance()
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed combat round operation cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing combat round operation cannot resume"); }
             if (Completed)
             { return Result; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -79,6 +80,7 @@ public sealed class CombatRounds(GameState world, RuleTables rules, GameplayRand
                 return null;
             }
             catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
         public void Dispose() => disposed = true;
     }

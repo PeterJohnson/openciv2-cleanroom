@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CombatCheckpointCases` restores entry and finite damage rounds over independently
+decoded worlds with owned combat-workspace snapshots. It checks retained charges,
+actual V04 warning replies, AI government changes, primary/reroll ordinals, edited
+live rules/HP/mode, zero/negative firepower and terminal results. Malformed child
+states, changed shared workspace, overflow, fault/disposal and callback capture
+are covered. The other combat children, execution/movement parents, native
+continuation codecs and desktop pending-save admission remain open.
+
 `NuclearCheckpointCases` compares native-cloned entry/completion, first/middle/
 center-last stack loss and actual recreation research grants. It checks one-time
 notice/SDI/animation/diplomacy, live later neighbors and deferred blast damage.

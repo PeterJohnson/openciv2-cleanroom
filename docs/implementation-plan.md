@@ -789,7 +789,12 @@ retains attack, nuclear and intercepted cargo-loss children with its captured
 victim and shared mover. Core restoration preserves prior admission/diplomacy
 while later neighbor, blast and aggression effects remain live. The enclosing
 land/foreign-unit and combat parents still need retained state before the full
-dispatcher can participate in native saving.
+dispatcher can participate in native saving. Combat entry and bounded rounds
+now retain their shared workspace, actual attack warning and next choice ordinal.
+Native-cloned tests preserve charges, damage and accepted animation state while
+later alliance/difficulty, HP and combat-mode reads remain live. Casualty,
+resolution, aftermath and survivor children still need checkpoint forms before
+the enclosing execution parent can be retained.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

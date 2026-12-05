@@ -9,7 +9,7 @@ namespace OpenCiv2.Core.Units;
 
 /// <summary>U06 retained cache and per-civilization notice inputs. The owning combat operation
 /// carries this state through preparation and subsequent children; entry zero is retained.</summary>
-public sealed class CombatWorkspace
+public sealed partial class CombatWorkspace
 {
     public Terrain Terrain;
     public CitySlot? City;
@@ -125,7 +125,7 @@ public sealed class CombatStrength(GameState world, RuleTables rules, StackOpera
     }
 }
 
-public sealed record PreparedCombat(UnitSlot Attacker, UnitSlot Defender, int AttackerOwner, int DefenderOwner,
+public sealed partial record PreparedCombat(UnitSlot Attacker, UnitSlot Defender, int AttackerOwner, int DefenderOwner,
     MapPoint Origin, MapPoint Target, int Attack, int Defense, int AttackFirepower, int DefenseFirepower,
     bool DefenderReroll, bool ShoreBombard, bool SdiBonus, bool Scramble, int? ImprovementNotice);
 

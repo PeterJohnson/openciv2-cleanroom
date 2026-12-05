@@ -2404,6 +2404,12 @@ choice ordinals and damage across yields; a null yield is not a combat result.
 combat parent must retain its exclusive lane through yields, run result
 presentation before promotion, then call real casualty/event/lifecycle chains.
 These helpers do not delete a loser or provide a complete player attack command.
+`CombatWorkspace.State` captures all shared cache/notice/viewer/animation fields,
+including array entry zero. `CombatRounds.State` binds an equal workspace and
+retains initialization, the finite batch budget, next choice ordinal and result.
+Restore runs no HP query, random draw or animation; later rounds keep captured
+strengths/firepowers while consulting live HP and normal-combat rules. Other
+combat children, the execution parent and native save admission remain open.
 
 `State/CasualtyHistory` owns fresh-world casualty rings; `Units/CombatHistory`
 (in `CombatCasualties.cs`) writes fields in U06 order and reloads owner/index after
@@ -2430,7 +2436,10 @@ rounds. It composes real `AttackConfirmation`, `DiplomaticWar` and A08
 `GovernmentPolicy`/V02 children. `CombatPreparation` initializes aggregate
 notice and explosion inputs along with the existing per-civilization arrays. U06
 derives scenario combat visibility from Scenario status together with
-WholeMapReveal, independently of ScenarioExport.
+WholeMapReveal, independently of ScenarioExport. `CombatEntry.State` retains
+the captured preparation, movement options, prior charge and actual pending V04
+warning. Restore binds an equal combat workspace without charging or admitting
+again; the reply still uses live alliance, treaty/government and difficulty data.
 
 `Units/CombatOpening` now owns local viewer filtering, actual single-unit
 visibility publication, cargo lift and whole-group restoration. It prepares

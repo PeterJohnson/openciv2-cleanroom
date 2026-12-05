@@ -16,7 +16,7 @@ public sealed record CombatEntryResult(PreparedCombat Combat, bool Cancelled, bo
 
 /// <summary>U06 execution entry through diplomacy/difficulty adjustment. Uses actual V04 confirmation
 /// and war, A08 choice and V02 government transitions. Viewer/start/nuclear/round stages follow this one.</summary>
-public sealed class CombatEntry(GameState world, RuleState ruleState, CombatWorkspace state, GameplayRandom random,
+public sealed partial class CombatEntry(GameState world, RuleState ruleState, CombatWorkspace state, GameplayRandom random,
     AttackConfirmation confirmation, DiplomaticWar war, GovernmentPolicy government, Action<CombatTreatyNotice> notice)
 {
     private RuleTables rules => ruleState.Definitions;
@@ -25,14 +25,15 @@ public sealed class CombatEntry(GameState world, RuleState ruleState, CombatWork
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     public Operation Begin(PreparedCombat combat, MovementOptions options, string call) => new(this, combat, options, call);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly CombatEntry parent;
         private readonly PreparedCombat combat;
         private readonly MovementOptions options;
         private readonly string call;
         private AttackConfirmation.Operation? child;
-        private bool started, faulted, disposed;
+        private bool started, faulted, disposed, advancing;
+        public AttackWarning? Pending => child?.Pending;
         public CombatEntryResult? Result { get; private set; }
         public bool Completed => Result is not null;
         internal Operation(CombatEntry parent, PreparedCombat combat, MovementOptions options, string call)
@@ -46,10 +47,11 @@ public sealed class CombatEntry(GameState world, RuleState ruleState, CombatWork
         public AttackWarning? Resume(int? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed combat entry cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing combat entry cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -75,6 +77,7 @@ public sealed class CombatEntry(GameState world, RuleState ruleState, CombatWork
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }
