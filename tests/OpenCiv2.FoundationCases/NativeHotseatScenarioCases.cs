@@ -12,11 +12,11 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     private static NativeScenarioSelection NativeHotseatSelection(HotseatScenarioFixture fixture, List<ResolvedResource> sounds,
-        bool variables = false, bool singlePlayer = false, Action<PackInput>? configure = null)
+        bool variables = false, bool singlePlayer = false, Action<PackInput>? configure = null, GameplayBundle? selectedBundle = null)
     {
         var pack = new PackInput();
         NativeCityFixtureContent(pack, fixture.Load.Input.Source.Entry.Input.Definitions);
-        var bundle = variables ? ScenarioVariableBundle() : CustomFortressBundle();
+        var bundle = selectedBundle ?? (variables ? ScenarioVariableBundle() : CustomFortressBundle());
         foreach (var resource in bundle.Archive!.Resources) { pack.Files["rules/" + resource.Path] = resource.Bytes.ToArray(); }
         pack.Manifest["gameplay"] = pack.Source("rules/gameplay.json", bundle.Archive.Manifest.ToArray());
         var world = ClassicFiles.DecodeStoredSave(fixture.Load.Input.Bytes);

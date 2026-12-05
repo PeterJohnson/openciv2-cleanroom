@@ -1139,6 +1139,12 @@ The implemented [declared-value boundary](content/scenario-variables.md) joins n
 package schemas, scenario writes, existing terrain/building/modifier conditions,
 pure hook inputs and native owner/step checkpoint/replay. It does not close the
 remaining editor, event-stage or hotseat integrations in M5-R01–R04.
+A combined native hotseat fixture now joins fortress/Bank requirements and a
+Radio-dependent naval modifier to declared scenario effects, a second seat's private
+choice, waiting/accepted native restoration and two handoffs. Desktop consent and
+reply controls preserve earlier effects and conceal the interrupted actor's data.
+This qualifies engine/client composition; hotseat Lua task replay and full scenario
+rule exit-gate qualification remain open.
 
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual

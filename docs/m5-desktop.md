@@ -10599,3 +10599,45 @@ independent original-game observation. Pending incitement remains unsavable; no
 Core checkpoint or native save version was added. Negotiated city cession,
 hotseat paid-revolt qualification and the wider M5 gates remain open. Browser
 and platform deferrals remain unchanged.
+
+## Combined scenario rules across a private hotseat choice
+
+`M5.scenario-rule-hotseat-private-continuation` joins custom fortress/Bank
+requirements and a Radio-plus-variable naval movement modifier in one native
+two-human scenario. Declared scenario commands create the worker and ship,
+enable the conditions, grant Radio and award 13 gold before presenting a private
+branch to the other seat. Actual player commands found the city, select Bank
+production and reject fortress work before permission is enabled.
+
+Four variants cross waiting/already-accepted replies with Accept/Decline. Native
+encoding and restoration preserve declared authority, exact world/process state
+and both random streams. Before consent, the restored owner exposes no player
+or decision and cannot advance. The private recipient cannot inspect the original
+actor's city, worker or ship; outgoing clients are revoked. On return, the earlier
+award remains exactly 13. The subsequent declared commands retain or revoke the
+conditions and award 5 or 7 once. Two turn handoffs, real fortress-work admission
+and a final native round trip match uninterrupted execution.
+
+The desktop advisor driver restores both waiting and accepted cases, uses actual
+consent/reply controls and verifies that handoff clears cached play/city views.
+Native capture and repaint preserve prior effects and both RNGs. The returned
+actor still has Bank/fortress eligibility and naval movement allowance 12. Visual
+inspection of `hotseat-scenario-rule-choice.png` confirms readable authored text
+and Accept/Decline controls.
+
+Validation passes **366 selected regressions** (M5/N04/S02/V03), with no failures
+or skips. Root and App Release builds have zero warnings/errors; required full
+root/App formatting and formatting verification pass. The desktop
+receipt `build/test-results/m5-scenario-rule-hotseat-desktop/desktop-advisors.json`
+passes **674 checks** and matches **1,898 current compiled inputs**. Logs use
+`build/test-results/m5-scenario-rule-hotseat-`. Coverage accounts for **3,185 shared
+groups / 426 families**; project boundaries and locks pass for 44 projects. All
+49 protected unrelated files remain unchanged.
+
+This harness invokes declared scenario-client commands from C#; it does not
+execute the declared Lua source. It qualifies owner encoding and the desktop
+capture port, not a new Save-button/file/cold-process path. Hotseat Lua task
+execution, replay, changed/missing script handling and the full M5 scenario-rule
+exit gate remain open. No gameplay implementation, Core checkpoint or native
+save version changed. These are authored regressions, not independent
+original-game observations; browser/platform delivery remains deferred.
