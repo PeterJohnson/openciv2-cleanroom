@@ -11915,3 +11915,29 @@ warnings/errors, and graph/coverage checks pass (44 projects, 431 families,
 `build/test-results/m5-all-modifiers-city-preferences.log`. This qualifies the
 named operands in this scenario/city-turn domain; C04 mood ordering, failure
 prefixes and other remaining M5-R03 callers still require their own evidence.
+
+
+## Scenario mood-stage integration
+
+A native scenario fixture now uses a twelve-citizen city to expose C04's facility
+stage before the government stage. The matrix covers Monarchy, Communism,
+Republic, Democracy and Fundamentalism with actual scenario-variable commands,
+a V03 Radio grant and the selected authored building modifiers. State alone leaves
+the baseline unchanged; state plus technology changes the facility contribution
+from 3 to 20. The test requires more than three unhappy citizens before facilities,
+checks the resulting stage-2 count, and checks that the final prepared city report
+matches the recorded happy/unhappy history. Closing the state gate restores the
+baseline without removing Radio. Read-only observation consumes no gameplay RNG.
+
+Native owner restoration retains the enabled calculation and isolated replay
+matches the final world/RNG state after gate reversal. All 21 related scenario-rule,
+production-advice and native city-preference regression groups pass, including
+this five-government matrix (`build/test-results/m5-mood-related.log`). The root
+Release build also passes. Root/app formatters and affected-file verification
+pass; all 2,012 protected C# files remain unchanged. Graph/coverage checks pass
+for 44 projects, 431 families and 3,222 shared groups.
+
+These are specification-derived integration expectations. This fixture does not
+exercise every government/wonder/garrison/war-unhappiness combination, excess
+unhappiness or failure prefixes; their wider M5-R03 qualification remains open.
+No product gameplay, checkpoint format or browser behavior changes in this slice.

@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false, bool allModifiers = false)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false, bool allModifiers = false, Government? moodGovernment = null)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -28,7 +28,8 @@ public static partial class FoundationSuite
             foreach (int building in new[] { BuildingIds.Colosseum, BuildingIds.Cathedral })
                 BuildingQueries.SetBuilding(source.World, city.Slot, building, true);
         int actor = f.Active.Player.Identity.Observer.Value;
-        source.World.Civilizations[actor].Government = Government.Fundamentalism;
+        source.World.Civilizations[actor].Government = moodGovernment ?? Government.Fundamentalism;
+        if (moodGovernment is not null) source.World.Entities.Cities.At(city.Slot).Size = 12;
         source.World.Civilizations[actor].Advances = default;
         source.World.Civilizations[actor].Gold = 1000;
         source.World.Globals.Difficulty = Difficulty.Prince;
