@@ -1145,6 +1145,7 @@ public static partial class FoundationSuite
         ("P09.throne-single-player-presentation", ThroneSinglePlayerPresentation),
         ("P09.throne-hotseat-presentation", ThroneHotseatPresentation),
         ("M5.scenario-rule-technology-operands", ScenarioRuleTechnologyOperands),
+        ("M5.scenario-rule-all-technology-operands", ScenarioRuleAllTechnologyOperands),
         ("M5.scenario-rule-building-commands", ScenarioRuleBuildingCommands),
         ("M5.scenario-rule-captured-production", ScenarioRuleCapturedProduction),
         ("M5.scenario-rule-incited-production", ScenarioRuleIncitedProduction),

@@ -1153,8 +1153,12 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    scenario inputs to the existing modifier sites, keeping pure functions
    stateless. Run actual scenario operations that change those inputs or grant
    advances, then verify city/unit effects and supported save/load/replay.
-   Preserve arithmetic, event/mechanic ordering and already committed prefixes;
-   no script writes directly to calculation scratch or world fields.
+   Native scenario integration now exercises all nine registered modifier operands
+   through real variable/technology commands, C03 content/tax, turn upkeep and
+   naval allowance, including revocation, queued restoration and replay. This
+   does not qualify all C04 mood or failure paths. Preserve arithmetic,
+   event/mechanic ordering and already committed prefixes; no script writes
+   directly to calculation scratch or world fields.
 4. **M5-R04 — Scenario effects and continuations.** Bind effect hooks through
    the host-issued scenario client and actual owning operations. Define exact
    event stages, nested scheduling, one-shot order and failures before exposing

@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false, bool allModifiers = false)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -24,6 +24,9 @@ public static partial class FoundationSuite
         var source = f.Source.Loaded!; var city = f.Active.Player.OwnCities().Records.Single();
         foreach (int building in new[] { BuildingIds.Temple, BuildingIds.Barracks })
             BuildingQueries.SetBuilding(source.World, city.Slot, building, true);
+        if (allModifiers)
+            foreach (int building in new[] { BuildingIds.Colosseum, BuildingIds.Cathedral })
+                BuildingQueries.SetBuilding(source.World, city.Slot, building, true);
         int actor = f.Active.Player.Identity.Observer.Value;
         source.World.Civilizations[actor].Government = Government.Fundamentalism;
         source.World.Civilizations[actor].Advances = default;
@@ -85,6 +88,17 @@ public static partial class FoundationSuite
         SetModifier(document, RuleModifierSite.BarracksGunpowderUpkeep, 3, 0, Gate());
         SetModifier(document, RuleModifierSite.BarracksMobileWarfareUpkeep, 0);
         SetModifier(document, RuleModifierSite.NavalNuclearMovement, 2, 0, Gate());
+        if (allModifiers)
+        {
+            document["requirements"]!["building.cathedral.technology"] = Gate();
+            SetModifier(document, RuleModifierSite.TempleMysticismContent, 2, 0, Gate());
+            SetModifier(document, RuleModifierSite.TempleBurialContent, 3, 0, Gate());
+            SetModifier(document, RuleModifierSite.TempleOracleFactor, 2, 1, Gate());
+            SetModifier(document, RuleModifierSite.ColosseumTechnologyContent, 4, 0, Gate());
+            SetModifier(document, RuleModifierSite.CathedralCommunismContent, -2, 0, Gate());
+            SetModifier(document, RuleModifierSite.CathedralTheologyContent, 5, 0, Gate());
+            SetModifier(document, RuleModifierSite.BarracksMobileWarfareUpkeep, 2, 0, Gate());
+        }
         var input = BehaviorBundle(document); input.Custom();
         using var game = StartNativeOwner(f, NativeOwnerSelection(f, [], configure: configureContent, selectedBundle: input.Load()));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
@@ -106,14 +120,16 @@ public static partial class FoundationSuite
         }
         Equal(CommandStatus.Completed, command.Status);
     }
-    private static void InspectScenarioRuleOperands(SinglePlayerGame game, SessionRuntime runtime, CityTarget city, bool enabled)
+    private static void InspectScenarioRuleOperands(SinglePlayerGame game, SessionRuntime runtime, CityTarget city, bool enabled, bool allModifiers = false)
     {
         Equal(CommandStatus.Completed, DriveOwnedGame(game, game.Player, new(SinglePlayerSession.PrepareCity,
             new([new("city", new CommandValue.City(city))]))).Status);
-        Equal(enabled ? 4 : 0, runtime.World.Calculation.BuildingContent);
+        // C03: Temple (2+3)*2, Colosseum 3+4, Cathedral -2+5 = 20.
+        // With the gate closed only the Colosseum base contribution remains.
+        Equal(allModifiers ? enabled ? 20 : 3 : enabled ? 4 : 0, runtime.World.Calculation.BuildingContent);
         Equal(enabled ? 12 : 6, game.Player.ObserveSinglePlayer()!.Units.Single(u => u.Unit.Type.Value == 33).MovementAllowance);
         var report = game.Player.ObserveCity(city)!.City;
-        Equal(enabled ? 7 : 4, report.Facilities.Single(b => b.Item == BuildingIds.Barracks).Upkeep);
+        Equal(enabled ? allModifiers ? 9 : 7 : 4, report.Facilities.Single(b => b.Item == BuildingIds.Barracks).Upkeep);
         var before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
         var random = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
         for (int i = 0; i < 3; ++i)
@@ -124,41 +140,46 @@ public static partial class FoundationSuite
         BytesEqual(before, NativeWorldCodec.Encode(runtime.World, runtime.Process));
         Equal(random, runtime.GameplayRandom.Capture()); Equal(cosmetic, runtime.PresentationRandom.Capture());
     }
-    private static void ScenarioRuleTechnologyOperands() => WithScenarioRuleIntegration((game, runtime, client, city) =>
+    private static void ScenarioRuleTechnologyOperands() => ScenarioRuleTechnologyOperands(false);
+    private static void ScenarioRuleAllTechnologyOperands() => ScenarioRuleTechnologyOperands(true);
+    private static void ScenarioRuleTechnologyOperands(bool allModifiers) => WithScenarioRuleIntegration((game, runtime, client, city) =>
     {
         using var recording = BeginFixtureNativeReplay(game);
-        InspectScenarioRuleOperands(game, runtime, city, false);
+        InspectScenarioRuleOperands(game, runtime, city, false, allModifiers);
+        int initialTax = game.Player.ObserveCity(city)!.City.Resources.Tax;
         RunScenarioRuleCommand(game, client, SetScenarioVariable("campaign.phase", new CommandValue.Integer(2)));
-        InspectScenarioRuleOperands(game, runtime, city, false); // State alone is insufficient.
+        InspectScenarioRuleOperands(game, runtime, city, false, allModifiers); // State alone is insufficient.
         RunScenarioRuleCommand(game, client, ScenarioTechnologyRequest(game.Player.Identity.Observer.Value, AdvanceIds.Radio));
         Equal(true, runtime.World.Civilizations[game.Player.Identity.Observer.Value].Advances.Contains(AdvanceIds.Radio));
-        InspectScenarioRuleOperands(game, runtime, city, true);
+        InspectScenarioRuleOperands(game, runtime, city, true, allModifiers);
+        Equal(initialTax + (allModifiers ? 17 : 4), game.Player.ObserveCity(city)!.City.Resources.Tax);
         RunScenarioRuleCommand(game, client, SetScenarioVariable("campaign.phase", new CommandValue.Integer(1)));
-        InspectScenarioRuleOperands(game, runtime, city, false); // Known technology is retained, but the state gate is live.
+        InspectScenarioRuleOperands(game, runtime, city, false, allModifiers); // Known technology is retained, but the state gate is live.
+        Equal(initialTax, game.Player.ObserveCity(city)!.City.Resources.Tax);
         var pending = client.Submit(SetScenarioVariable("campaign.phase", new CommandValue.Integer(2)));
         var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
         WithRestoredNativeOwnerState(saved, (restored, target) =>
         {
             Equal(true, restored.Game.AdvanceOne());
             Equal(CommandStatus.Completed, restored.Scenarios[0].Result(pending.Correlation.Command)!.Status);
-            InspectScenarioRuleOperands(restored.Game, target, city, true);
+            InspectScenarioRuleOperands(restored.Game, target, city, true, allModifiers);
             Equal(3ul, target.World.ScenarioVariables.Revision);
         });
-        Equal(true, game.AdvanceOne()); InspectScenarioRuleOperands(game, runtime, city, true);
+        Equal(true, game.AdvanceOne()); InspectScenarioRuleOperands(game, runtime, city, true, allModifiers);
         var cityReport = game.Player.ObserveCity(city)!.City;
         int actor = game.Player.Identity.Observer.Value;
         int expectedGold = runtime.World.Civilizations[actor].Gold + cityReport.Resources.Tax - cityReport.Facilities.Sum(f => f.Upkeep);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.EndTurn).Status);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         Equal(expectedGold, runtime.World.Civilizations[actor].Gold);
-        InspectScenarioRuleOperands(game, runtime, city, true);
+        InspectScenarioRuleOperands(game, runtime, city, true, allModifiers);
         WithRestoredNativeOwnerState(RoundTripNativeOwner(game.CaptureNativeScenarioOwner()), (restored, target) =>
         {
             SameNativeReplayWorld(runtime, target);
-            InspectScenarioRuleOperands(restored.Game, target, city, true);
+            InspectScenarioRuleOperands(restored.Game, target, city, true, allModifiers);
         });
         WithReplayedNativeScenario(recording.Capture(), (replayed, target) => SameNativeReplayWorld(runtime, target));
-    });
+    }, allModifiers: allModifiers);
     private static void ScenarioRuleBuildingCommands() => WithScenarioRuleIntegration((game, runtime, client, city) =>
     {
         using var recording = BeginFixtureNativeReplay(game);

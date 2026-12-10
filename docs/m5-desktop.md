@@ -11886,3 +11886,32 @@ The full native suite passes 3,361 tests with 11 expected skips and no failures
 reconciliation pass. Classic
 TUTORIAL section/parameter mapping, additional tutorial callers and complete
 standalone locale qualification remain open. This integration does not complete M5.
+
+## Scenario technology modifier site qualification
+
+M5-R03 now has an expanded native scenario regression using all nine registered
+modifier sites. Its authored world includes a Temple, Colosseum, Cathedral,
+Barracks and naval unit. Real scenario variable commands and a V03 Radio grant
+jointly enable the operands; neither state nor technology alone suffices. Closing
+the state gate removes their effects while retaining the acquired technology.
+
+The C03 building contribution changes from 3 to 20: Temple `(2+3)*2`, Colosseum
+`3+4` and Cathedral `-2+5`. Fundamentalist tax rises by exactly 17 and returns to
+its baseline on revocation. Barracks upkeep changes from 4 to 9, and naval
+movement from 6 to 12. Actual turn completion charges the quoted upkeep and
+collects the calculated tax. Queued variable restoration, settled native owner
+restoration and isolated replay preserve the resulting world and random state.
+Repeated report observation remains read-only.
+
+Nineteen related scenario-rule and production-advice groups pass, including the
+original and expanded operand groups; the separate native city-preference group
+also passes.
+These are specification-derived integration regressions, not original-game
+observations. Root and app formatters and affected-file verification pass, with
+all 2,012 protected C# files unchanged. The root Release build passes without
+warnings/errors, and graph/coverage checks pass (44 projects, 431 families,
+3,221 shared groups). Test receipts are
+`build/test-results/m5-all-modifiers-related.log` and
+`build/test-results/m5-all-modifiers-city-preferences.log`. This qualifies the
+named operands in this scenario/city-turn domain; C04 mood ordering, failure
+prefixes and other remaining M5-R03 callers still require their own evidence.
