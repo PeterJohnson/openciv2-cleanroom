@@ -29,10 +29,15 @@ public static partial class FoundationSuite
             """);
     }
 
-    public static void WithNativeCityContentOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    public static void WithNativeCityContentOwner(Action<SinglePlayerGame, SessionRuntime> run, Action<JsonObject>? editText = null)
     {
         using var f = new LoadedOwnerFixture();
-        using var game = StartNativeOwner(f, NativeOwnerSelection(f, []));
+        using var game = StartNativeOwner(f, NativeOwnerSelection(f, [], configure: pack =>
+        {
+            if (editText is null) return;
+            var document = NativeThroneDocument(); editText(document);
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("unit-action.en.json", document.ToJsonString());
+        }));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         run(game, f.Candidate!);
     }

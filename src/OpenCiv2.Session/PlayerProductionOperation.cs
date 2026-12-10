@@ -150,7 +150,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
             Current.Publish();
             var rejected = unavailable.FirstOrDefault(option => option.Id == item);
             return completed = new(CommandStatus.Failed,
-                rejected is null ? null : RuleRejectionPresentation.Values(rejected.Rejection, Current.Process.Rules.Definitions),
+                rejected is null ? null : RuleRejectionPresentation.Values(rejected.Rejection, Current.Process.Rules.Definitions, Current.UnitActionText),
                 "production_not_available");
         }
         change = service!.BeginChange(city.Slot, item);

@@ -776,6 +776,9 @@ Movement/trade/village and combat/capture text consumers now bind native fragmen
 the existing native scenario capture-report path qualifies desktop Save and cold
 restart. Native scenario hut-government choices remain explicitly rejected for
 Save; see the [movement record](m5-desktop.md#native-movement-and-combat-text).
+Native founding/unit-action/lifecycle consumers and rule explanations now bind
+selected content, with desktop settled-founding Save/restoration; pending naming
+remains rejected. See the [unit-action record](m5-desktop.md#native-city-founding-and-unit-action-text).
 Complete redistributable catalogs and classic section mapping remain open.
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario

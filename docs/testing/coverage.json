@@ -13566,6 +13566,49 @@
         "U02.movement-text-native-restore",
         "U02.movement-text-native-trade"
       ]
+    },
+    {
+      "id": "unit-action-native-text",
+      "status": "partial",
+      "contract": "C01 founding; U04/U05 actions; W04/W06 work/ransom; U01/V06/V07 lifecycle; P05 native content",
+      "publicSurface": "NativeUnitActionText.Read; CityFoundingOperation; UnitDisbandOperation; PlayerAirliftOperation; SinglePlayerUnitExecutionPresentation; SinglePlayerLifecyclePresentation; RuleRejectionPresentation",
+      "review": "Selected native consumer bindings preserve numeric responses, ownership, rule result fields and committed failure prefixes. Settled founding joins owner save/replay and actual desktop Save/fresh-owner rendering; pending naming remains rejected. Full catalogs, classic mappings, broader M5 and a new cold-process claim are outside this slice.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/UnitActionText.cs",
+        "src/OpenCiv2.Session/BarbarianRansomOperation.cs",
+        "src/OpenCiv2.Session/CityFoundingOperation.cs",
+        "src/OpenCiv2.Session/CommandRuntime.cs",
+        "src/OpenCiv2.Session/LifecycleInteraction.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/LocalPlayCommands.Work.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/Operations.cs",
+        "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+        "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+        "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerGameplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
+        "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+        "src/OpenCiv2.Session/SpyEscapeOperation.cs",
+        "src/OpenCiv2.Session/UnitActionText.cs",
+        "src/OpenCiv2.Session/UnitDisbandOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeUnitActionTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeUnitActions.cs"
+      ],
+      "sharedGroups": [
+        "C01.unit-action-text-native-catalog",
+        "C01.unit-action-text-native-founding",
+        "C01.unit-action-text-native-notices",
+        "C01.unit-action-text-native-owner",
+        "C01.unit-action-text-native-pretext",
+        "C01.unit-action-text-native-privacy",
+        "C01.unit-action-text-native-rejections",
+        "C01.unit-action-text-native-requests"
+      ]
     }
   ]
 }

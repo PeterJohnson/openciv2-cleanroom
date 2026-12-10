@@ -233,5 +233,16 @@ lookup failures preserve already applied effects. The existing native scenario
 capture-report path qualifies Save and cold restart.
 Native scenario village-scrolls choices remain explicitly unsaveable; ordinary
 owner hut qualification retains its earlier recorded scope.
-Remaining unit execution/lifecycle text, full catalogs and classic mappings are
-separate work.
+Full catalogs and classic mappings remain separate work.
+
+### Native unit-action and lifecycle bindings
+
+The existing founding, disband, airlift, terrain-work, ransom and lifecycle
+consumers select 101 `unit-action.*` fragments. The
+[registry](data-format.md#native-unit-actions-and-lifecycle-text) includes rule
+rejection explanations, role names and work labels; structured results and
+numeric responses remain unchanged. Query admission and private delivery retain
+their existing owners. Desktop founding reaches settled Save and a fresh owner;
+pending naming remains explicitly rejected. This adds no checkpoint support.
+Full redistributable catalogs, other consumers and classic section/slot mappings
+remain separate work.

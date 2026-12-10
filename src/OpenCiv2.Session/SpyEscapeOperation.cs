@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -55,11 +56,11 @@ internal static class EspionageInteraction
         _ => null
     };
 
-    internal static InteractionSpec Prompt(EspionagePretext decision, ParticipantId? recipient = null)
+    internal static InteractionSpec Prompt(OperationContext context, EspionagePretext decision, ParticipantId? recipient = null)
     {
-        string response = decision.Allied ? "Cancel the alliance" : "Declare war";
-        return new($"Espionage incident\n{decision.Actor.Plural} agents were caught acting against the {decision.Victim.Plural}.\n{response}?",
+        string response = decision.Allied ? UnitActionText.Read(context, UnitActionTextKind.CancelAlliance, "Cancel the alliance") : UnitActionText.Read(context, UnitActionTextKind.DeclareWar, "Declare war");
+        return new(UnitActionText.Read(context, UnitActionTextKind.IncidentPretext, $"Espionage incident\n{decision.Actor.Plural} agents were caught acting against the {decision.Victim.Plural}.\n{response}?", new(Name: decision.Actor.Plural, Other: decision.Victim.Plural, Action: response)),
             recipient, null, new([0, 1]))
-        { Options = new([new(0, "Decline"), new(1, response)]) };
+        { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Decline, "Decline")), new(1, response)]) };
     }
 }

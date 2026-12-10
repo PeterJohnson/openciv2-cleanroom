@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -38,10 +39,10 @@ public sealed class PlayerAirliftOperation(PlayerAirlift.Operation operation, Fu
                 context.Publish();
                 var prompt = pending switch
                 {
-                    AirliftDecision.Destination d => Destination(d),
-                    AirliftDecision.Fighters f => new InteractionSpec("Enemy fighters threaten this airlift. Proceed?", recipient(f.Actor),
+                    AirliftDecision.Destination d => Destination(context, d),
+                    AirliftDecision.Fighters f => new InteractionSpec(UnitActionText.Read(context, UnitActionTextKind.AirliftWarning, "Enemy fighters threaten this airlift. Proceed?"), recipient(f.Actor),
                         new CommandValue.Unit(f.Unit), new([0, 1]))
-                    { Options = new([new(0, "Cancel"), new(1, "Airlift")]) },
+                    { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Cancel, "Cancel")), new(1, UnitActionText.Read(context, UnitActionTextKind.Airlift, "Airlift"))]) },
                     AirliftDecision.Lifecycle i => LifecycleInteraction.Prompt(context, i.Decision, recipient, ref intelligenceWindow, intelligence),
                     _ => throw new InvalidOperationException("Unknown airlift decision")
                 };
@@ -55,10 +56,10 @@ public sealed class PlayerAirliftOperation(PlayerAirlift.Operation operation, Fu
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }
-    private InteractionSpec Destination(AirliftDecision.Destination request)
+    private InteractionSpec Destination(OperationContext context, AirliftDecision.Destination request)
     {
-        var options = request.Cities.Select(c => new InteractionOption(c.City.Value, c.Name)).Prepend(new(-1, "Cancel")).ToArray();
-        return new("Select an airlift destination", recipient(request.Actor), new CommandValue.Unit(request.Unit), new(options.Select(o => o.Value)))
+        var options = request.Cities.Select(c => new InteractionOption(c.City.Value, c.Name)).Prepend(new(-1, UnitActionText.Read(context, UnitActionTextKind.Cancel, "Cancel"))).ToArray();
+        return new(UnitActionText.Read(context, UnitActionTextKind.AirliftDestination, "Select an airlift destination"), recipient(request.Actor), new CommandValue.Unit(request.Unit), new(options.Select(o => o.Value)))
         { Options = new(options) };
     }
     public void Dispose() => operation.Dispose();

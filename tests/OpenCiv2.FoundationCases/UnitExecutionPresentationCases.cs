@@ -26,6 +26,7 @@ public static partial class FoundationSuite
         public CitySlot? SelectedCity;
         public bool FailNotice, FailPublish, FailClose;
         public int Focuses, Closes;
+        public Func<UnitActionTextKind, UnitActionTextValues, string>? Text;
         private Func<IContinuation>? next;
         private OperationContext? current, execution;
         public UnitExecutionPresentationSession()
@@ -62,13 +63,14 @@ public static partial class FoundationSuite
                     IContinuation? child = null;
                     return new TestContinuation((context, input) =>
                     {
-                        current = context;
+                        current = context with { UnitActionText = Text };
                         execution = context with
                         {
+                            UnitActionText = Text,
                             Publish = () => { context.Publish(); if (FailPublish) throw new IOException("View unavailable"); },
                             Notify = (recipient, text) => { context.Notify!(recipient, text); if (FailNotice) throw new IOException("Notice unavailable"); }
                         };
-                        try { child ??= create(); return child.Resume(context, input); }
+                        try { child ??= create(); return child.Resume(context with { UnitActionText = Text }, input); }
                         finally { current = execution = null; }
                     }, () => child?.Dispose());
                 }));

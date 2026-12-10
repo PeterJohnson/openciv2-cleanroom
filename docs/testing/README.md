@@ -90,6 +90,13 @@ private notices. Use the desktop automation launcher for its existing resume
 approval. Native scenario hut-government choices still reject Save; this binding
 adds no pending-operation admission. See the [text integration record](../m5-desktop.md#native-movement-and-combat-text).
 
+`NativeUnitActionTextCases` covers strict native catalogs, founding ownership and
+committed failure prefixes, unit action outcomes, private lifecycle recipients,
+rule-query purity, owner restoration and producer-free replay. The advisor desktop
+suite exercises native naming, required city-report close, Save and a fresh desktop
+owner. Pending naming remains rejected. This is a settled-owner check, not an
+additional cold-process pending checkpoint. See the [unit-action record](../m5-desktop.md#native-city-founding-and-unit-action-text).
+
 `TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard
 prompts, retained candidate and live city/type inputs, targeted research-help and
 ordinary/targeted government decisions, actual capture/escape incidents and

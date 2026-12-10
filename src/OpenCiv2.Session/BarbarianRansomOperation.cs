@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -61,9 +62,9 @@ internal static class BarbarianRansomInteraction
         Func<EmissaryIntelligence, InteractionSpec>? intelligence) => decision switch
         {
             BarbarianRansomDecision.Offer offer => new InteractionSpec(
-                $"{offer.Message}\n\nPay {offer.Demand} gold to spare {offer.CityName}?", recipient(offer.Victim),
+                UnitActionText.Read(context, UnitActionTextKind.Ransom, $"{offer.Message}\n\nPay {offer.Demand} gold to spare {offer.CityName}?", new(Text: offer.Message, Number: UnitActionText.Number(offer.Demand), City: offer.CityName)), recipient(offer.Victim),
                 new CommandValue.City(offer.City), new([0, 1]))
-            { Options = new([new(0, "Refuse"), new(1, $"Pay {offer.Demand} gold")]) },
+            { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Refuse, "Refuse")), new(1, UnitActionText.Read(context, UnitActionTextKind.PayRansom, $"Pay {offer.Demand} gold", new(Number: UnitActionText.Number(offer.Demand))))]) },
             BarbarianRansomDecision.Lifecycle life => LifecycleInteraction.Prompt(context, life.Decision, recipient,
                 ref intelligenceWindow, intelligence),
             _ => throw new InvalidOperationException("Unknown ransom decision")

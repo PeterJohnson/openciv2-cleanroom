@@ -4,6 +4,7 @@ using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -54,43 +55,43 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
     private string UnitName(int type) => RuleText.Display(Current.Process.Rules.Definitions.Units[type].Identity.Name);
     public void Notice(AirliftNotice notice) => Tell(Current.World.Entities.Units.At(notice.Unit).Owner.Value, notice.Kind switch
     {
-        AirliftNoticeKind.Ship => "Ships cannot be airlifted.",
-        AirliftNoticeKind.Aircraft => "Aircraft cannot be airlifted.",
-        AirliftNoticeKind.NoAirport => "This unit must be in a city with an airport to airlift.",
-        AirliftNoticeKind.AlreadyUsed => $"The airport at {notice.Name} has already been used this turn.",
-        AirliftNoticeKind.NoDestinations => "No other owned city has an airport.",
-        AirliftNoticeKind.ShotDown => $"{notice.Name} fighters shot down the airlift.",
-        AirliftNoticeKind.Arrived => $"The airlift from {notice.Name} arrived at {notice.Destination}.",
+        AirliftNoticeKind.Ship => UnitActionText.Read(Current, UnitActionTextKind.AirliftShip, "Ships cannot be airlifted."),
+        AirliftNoticeKind.Aircraft => UnitActionText.Read(Current, UnitActionTextKind.AirliftAircraft, "Aircraft cannot be airlifted."),
+        AirliftNoticeKind.NoAirport => UnitActionText.Read(Current, UnitActionTextKind.AirliftNoAirport, "This unit must be in a city with an airport to airlift."),
+        AirliftNoticeKind.AlreadyUsed => UnitActionText.Read(Current, UnitActionTextKind.AirliftAlreadyUsed, $"The airport at {notice.Name} has already been used this turn.", new(Name: notice.Name)),
+        AirliftNoticeKind.NoDestinations => UnitActionText.Read(Current, UnitActionTextKind.AirliftNoDestinations, "No other owned city has an airport."),
+        AirliftNoticeKind.ShotDown => UnitActionText.Read(Current, UnitActionTextKind.AirliftShotDown, $"{notice.Name} fighters shot down the airlift.", new(Name: notice.Name)),
+        AirliftNoticeKind.Arrived => UnitActionText.Read(Current, UnitActionTextKind.AirliftArrived, $"The airlift from {notice.Name} arrived at {notice.Destination}.", new(Name: notice.Name, Destination: notice.Destination)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
     public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem)
     {
         ref var actor = ref Current.World.Entities.Units.At(unit);
-        string reason = RuleRejectionPresentation.Describe(problem, Current.Process.Rules.Definitions);
+        string reason = RuleRejectionPresentation.Describe(problem, Current.Process.Rules.Definitions, Current.UnitActionText);
         string action = job switch
         {
-            UnitOrder.Fortress => "build a fortress",
-            UnitOrder.Road => "build a road or railroad",
-            UnitOrder.Irrigate => "irrigate",
-            UnitOrder.Mine => "mine",
-            UnitOrder.Transform => "transform terrain",
-            UnitOrder.Clean => "clean pollution",
-            UnitOrder.Airbase => "build an airbase",
-            _ => "perform this terrain work"
+            UnitOrder.Fortress => UnitActionText.Read(Current, UnitActionTextKind.WorkActionFortress, "build a fortress"),
+            UnitOrder.Road => UnitActionText.Read(Current, UnitActionTextKind.WorkActionRoad, "build a road or railroad"),
+            UnitOrder.Irrigate => UnitActionText.Read(Current, UnitActionTextKind.WorkActionIrrigate, "irrigate"),
+            UnitOrder.Mine => UnitActionText.Read(Current, UnitActionTextKind.WorkActionMine, "mine"),
+            UnitOrder.Transform => UnitActionText.Read(Current, UnitActionTextKind.WorkActionTransform, "transform terrain"),
+            UnitOrder.Clean => UnitActionText.Read(Current, UnitActionTextKind.WorkActionClean, "clean pollution"),
+            UnitOrder.Airbase => UnitActionText.Read(Current, UnitActionTextKind.WorkActionAirbase, "build an airbase"),
+            _ => UnitActionText.Read(Current, UnitActionTextKind.WorkActionOther, "perform this terrain work")
         };
-        Tell(actor.Owner.Value, $"{UnitName(actor.Type.Value)} cannot {action}. {reason}");
+        Tell(actor.Owner.Value, UnitActionText.Read(Current, UnitActionTextKind.WorkRejected, $"{UnitName(actor.Type.Value)} cannot {action}. {reason}", new(Unit: UnitName(actor.Type.Value), Action: action, Reason: reason)));
     }
     public void Rejected(FoundingProblem problem) => Tell(problem.Owner, problem.Reason switch
     {
-        FoundingRejection.RequiresSettler => "Only settler-role units can found or join a city.",
-        FoundingRejection.Ocean => "A city cannot be founded on the ocean.",
-        FoundingRejection.AdjacentCity => "A city cannot be founded next to another city.",
-        FoundingRejection.PopulationLimit => $"This city has reached the population limit of {problem.Limit} for joining settlers.",
+        FoundingRejection.RequiresSettler => UnitActionText.Read(Current, UnitActionTextKind.FoundingRequiresSettler, "Only settler-role units can found or join a city."),
+        FoundingRejection.Ocean => UnitActionText.Read(Current, UnitActionTextKind.FoundingOcean, "A city cannot be founded on the ocean."),
+        FoundingRejection.AdjacentCity => UnitActionText.Read(Current, UnitActionTextKind.FoundingAdjacentCity, "A city cannot be founded next to another city."),
+        FoundingRejection.PopulationLimit => UnitActionText.Read(Current, UnitActionTextKind.FoundingPopulationLimit, $"This city has reached the population limit of {problem.Limit} for joining settlers.", new(Number: UnitActionText.Number(problem.Limit))),
         _ => throw new ArgumentOutOfRangeException(nameof(problem))
     });
-    public void Founded(FoundedCity city) => Tell(city.Owner, $"Founded {city.Name} in year {city.Year}.");
+    public void Founded(FoundedCity city) => Tell(city.Owner, UnitActionText.Read(Current, UnitActionTextKind.Founded, $"Founded {city.Name} in year {city.Year}.", new(City: city.Name, Year: UnitActionText.Number(city.Year))));
     public void FirstProduction(int owner, CitySlot city) => Tell(owner,
-        $"Choose what to produce in {Current.World.Entities.Cities.At(city).Name} using the city window.");
+        UnitActionText.Read(Current, UnitActionTextKind.FirstProduction, $"Choose what to produce in {Current.World.Entities.Cities.At(city).Name} using the city window.", new(City: Current.World.Entities.Cities.At(city).Name)));
     public void Landing(BarbarianLandingNotice notice) => Tell(notice.Observer,
-        $"Barbarians are landing near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).");
+        UnitActionText.Read(Current, UnitActionTextKind.BarbarianLanding, $"Barbarians are landing near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).", new(City: notice.CityName, X: UnitActionText.Number(notice.Position.X), Y: UnitActionText.Number(notice.Position.Y))));
 }

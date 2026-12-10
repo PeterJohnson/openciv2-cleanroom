@@ -1989,3 +1989,131 @@ cancellation, timeout and noncancellable rules remain unchanged. This text
 profile grants no additional pending-operation save support.
 
 Standalone full locales and classic section/slot mappings remain separate work.
+
+## Native unit actions and lifecycle text
+
+The native owner binds `unit-action.*` to existing C01 founding, U04 disbanding,
+U05 airlift, W04 terrain work, W06 ransom and U01/V06/V07 lifecycle consumers.
+Selected fragments use the strict native fragment contract: text parameters only,
+no choices, nonblank output and a 65,536-character composed limit. Missing or
+malformed reached fragments fail explicitly, without built-in prose fallback.
+Unreached optional branches need no fragment. Unicode, installed names and
+classic-looking tokens remain literal. Numbers use invariant decimal text;
+`year` is the existing founding notice year, not a new date-format decision.
+
+| Suffix after `unit-action.` | Allowed text parameters |
+| --- | --- |
+| `airlift-ship` | None |
+| `airlift-aircraft` | None |
+| `airlift-no-airport` | None |
+| `airlift-already-used` | `name` |
+| `airlift-no-destinations` | None |
+| `airlift-shot-down` | `name` |
+| `airlift-arrived` | `name`, `destination` |
+| `founding-requires-settler` | None |
+| `founding-ocean` | None |
+| `founding-adjacent-city` | None |
+| `founding-population-limit` | `number` |
+| `work-action-fortress` | None |
+| `work-action-road` | None |
+| `work-action-irrigate` | None |
+| `work-action-mine` | None |
+| `work-action-transform` | None |
+| `work-action-clean` | None |
+| `work-action-airbase` | None |
+| `work-action-other` | None |
+| `work-rejected` | `unit`, `action`, `reason` |
+| `founded` | `city`, `year` |
+| `first-production` | `city` |
+| `barbarian-landing` | `city`, `x`, `y` |
+| `name-city` | None |
+| `found-city` | None |
+| `city-name` | None |
+| `disband-prompt` | `name` |
+| `keep` | None |
+| `disband` | None |
+| `airlift-warning` | None |
+| `cancel` | None |
+| `airlift` | None |
+| `airlift-destination` | None |
+| `ransom` | `text`, `number`, `city` |
+| `pay-ransom` | `number` |
+| `refuse` | None |
+| `creation-too-many-units` | None |
+| `creation-ships` | None |
+| `creation-aircraft` | None |
+| `creation-caravan` | None |
+| `creation-first-military` | None |
+| `creation-second-military` | None |
+| `spy-survived` | `unit` |
+| `spy-veteran-survived` | `unit` |
+| `spy-died` | `unit` |
+| `spy-caught` | `unit` |
+| `spy-destination` | `text`, `destination` |
+| `civilization-destroyed` | `adjective`, `name` |
+| `spaceship-returning` | `adjective` |
+| `spaceship-destroyed` | `adjective` |
+| `civil-war` | `adjective`, `other` |
+| `incident-leniency` | `name`, `attitude` |
+| `incident-terror` | `name` |
+| `incident-war` | `name` |
+| `incident-allied` | `name` |
+| `incident-senate-scandal` | `name` |
+| `requires-unit-role` | `name` |
+| `configured-location` | None |
+| `requires-building-advance` | `advance`, `name` |
+| `building-advance-unavailable` | `name` |
+| `rejection-requires-advance` | `name` |
+| `rejection-already-building` | `name` |
+| `rejection-excludes-building` | `name` |
+| `rejection-excludes-wonder` | `name` |
+| `rejection-excludes-wonder-exists` | `name` |
+| `rejection-requires-building` | `name` |
+| `rejection-requires-unit-type` | `name` |
+| `rejection-requires-government` | `name` |
+| `rejection-requires-location` | `name` |
+| `rejection-requires-wonder` | `name` |
+| `rejection-requires-wonder-exists` | `name` |
+| `rejection-rule-hook` | `name` |
+| `rejection-cannot-improve` | None |
+| `rejection-already-airbase` | None |
+| `rejection-already-fortress` | None |
+| `rejection-already-railroad` | None |
+| `rejection-already-mining` | None |
+| `rejection-no-water` | None |
+| `rejection-already-farmland` | None |
+| `rejection-no-pollution` | None |
+| `rule-unavailable` | None |
+| `role-attack` | None |
+| `role-defend` | None |
+| `role-naval-superiority` | None |
+| `role-air-superiority` | None |
+| `role-sea-transport` | None |
+| `role-settle` | None |
+| `role-diplomacy` | None |
+| `role-trade` | None |
+| `work-label-road` | None |
+| `work-label-irrigate` | None |
+| `work-label-mine` | None |
+| `work-label-fortress` | None |
+| `work-label-airbase` | None |
+| `work-label-transform` | None |
+| `work-label-clean` | None |
+| `continue` | None |
+| `cancel-alliance` | None |
+| `declare-war` | None |
+| `decline` | None |
+| `incident-pretext` | `name`, `other`, `action` |
+
+Founding preserves its input limit, suggested name and submit value 0. Disband
+keeps 0 keep / 1 disband. Airlift destinations keep city indices and −1 cancel,
+followed by 0 cancel / 1 proceed for warnings. Ransom retains 0 refuse / 1 pay.
+Espionage pretexts retain 0 decline / 1 act; scenario text retains 0 continue.
+Fragments cannot supply response values or executable content. Rule rejection
+result fields remain stable; only explanations and work labels are authored.
+Ownership and live-token checks precede queries. Scoped notice delivery and
+existing failure-prefix ordering remain unchanged.
+
+Pending founding remains explicitly rejected by native owner save admission.
+This family adds no checkpoints. Complete redistributable catalogs, classic
+section/slot bindings and remaining M5 content gates are separate work.

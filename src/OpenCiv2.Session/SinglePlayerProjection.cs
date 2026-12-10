@@ -36,7 +36,7 @@ public sealed partial class SessionRuntime
                 new(LocalPlayCommands.WorkJobs.Select(job =>
                 {
                     var rejected = TerrainWorkOrders.Check(current.World, rules, target.Slot, (UnitOrder)job.Id);
-                    return new TerrainWorkOption(job.Id, job.Name, rejected, rejected is null ? null : RuleRejectionPresentation.Describe(rejected, rules));
+                    return new TerrainWorkOption(job.Id, UnitActionText.WorkLabel(host.UnitActionText, (UnitOrder)job.Id, job.Name), rejected, rejected is null ? null : RuleRejectionPresentation.Describe(rejected, rules, host.UnitActionText));
                 })));
         }
 
@@ -59,7 +59,7 @@ public sealed partial class SessionRuntime
                 !current.Pending && host.CanAct(Actor(grant)), new(options))
             {
                 Unavailable = new(unavailable.Select(option => option with
-                { Message = RuleRejectionPresentation.Describe(option.Rejection, current.Process.Rules.Definitions) }))
+                { Message = RuleRejectionPresentation.Describe(option.Rejection, current.Process.Rules.Definitions, host.UnitActionText) }))
             };
         }
 

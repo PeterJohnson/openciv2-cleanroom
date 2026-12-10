@@ -206,6 +206,12 @@ palace and captured-technology choices. `OperationContext` carries the selected
 reader; Core owns choices, disclosure, effects and checkpoint eligibility.
 See the [movement profile](content/data-format.md#movement-trade-combat-and-capture).
 
+`Formats/Content/NativeUnitActionText` supplies founding, disband, airlift,
+terrain-work/rule explanations, ransom and lifecycle text through the same selected
+operation context. Queries receive the reader only after ownership/token admission;
+structured rule-result fields and all response values remain unchanged. This adds
+no checkpoint support. See the [unit-action profile](content/data-format.md#native-unit-actions-and-lifecycle-text).
+
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
 current rules, labels (including null versus empty), Scenario mode and only the

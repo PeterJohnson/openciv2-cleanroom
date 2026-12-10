@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -66,8 +67,8 @@ internal static class CityFoundingInteraction
         Func<CaptureCityVisit, InteractionSpec> window, ref InteractionSpec? visit, ref InteractionSpec? intelligenceWindow,
         Func<EmissaryIntelligence, InteractionSpec>? intelligence) => pending switch
         {
-            FoundingDecision.Name name => new InteractionSpec("Name the new city", recipient(name.Owner), new CommandValue.City(name.City), new([0]))
-            { Options = new([new(0, "Found city")]), TextInput = new("City name", name.InitialName, name.MaximumLength, 0) },
+            FoundingDecision.Name name => new InteractionSpec(UnitActionText.Read(context, UnitActionTextKind.NameCity, "Name the new city"), recipient(name.Owner), new CommandValue.City(name.City), new([0]))
+            { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.FoundCity, "Found city"))]), TextInput = new(UnitActionText.Read(context, UnitActionTextKind.CityName, "City name"), name.InitialName, name.MaximumLength, 0) },
             FoundingDecision.Lifecycle life => LifecycleInteraction.Prompt(context, life.Decision, recipient, ref intelligenceWindow, intelligence),
             FoundingDecision.Window city => (visit ??= window(city.Request)) with { Recipient = recipient(city.Request.Owner) },
             _ => throw new InvalidOperationException("Unknown founding decision")

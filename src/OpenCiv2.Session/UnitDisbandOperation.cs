@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -38,8 +39,8 @@ public sealed class UnitDisbandOperation(UnitDisband.Operation operation, Func<i
             {
                 var prompt = pending switch
                 {
-                    DisbandDecision.Unit unit => Confirm(unit.Actor, new CommandValue.Unit(unit.Target), unit.Name),
-                    DisbandDecision.City city => Confirm(city.Actor, new CommandValue.City(city.Target), city.Name),
+                    DisbandDecision.Unit unit => Confirm(context, unit.Actor, new CommandValue.Unit(unit.Target), unit.Name),
+                    DisbandDecision.City city => Confirm(context, city.Actor, new CommandValue.City(city.Target), city.Name),
                     DisbandDecision.Lifecycle nested => LifecycleInteraction.Prompt(context, nested.Decision, recipient, ref intelligenceWindow, intelligence),
                     _ => throw new InvalidOperationException("Unknown disband decision")
                 };
@@ -55,8 +56,8 @@ public sealed class UnitDisbandOperation(UnitDisband.Operation operation, Func<i
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }
-    private InteractionSpec Confirm(int actor, CommandValue target, string name) =>
-        new($"Disband {name}?", recipient(actor), target, new([0, 1]))
-        { Options = new([new(0, "Keep"), new(1, "Disband")]) };
+    private InteractionSpec Confirm(OperationContext context, int actor, CommandValue target, string name) =>
+        new(UnitActionText.Read(context, UnitActionTextKind.DisbandPrompt, $"Disband {name}?", new(Name: name)), recipient(actor), target, new([0, 1]))
+        { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Keep, "Keep")), new(1, UnitActionText.Read(context, UnitActionTextKind.Disband, "Disband"))]) };
     public void Dispose() => operation.Dispose();
 }

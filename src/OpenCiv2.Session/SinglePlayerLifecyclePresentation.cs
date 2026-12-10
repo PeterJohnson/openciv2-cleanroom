@@ -3,6 +3,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -63,12 +64,12 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
 
     public void Notice(UnitCreationNotice notice) => Tell(notice switch
     {
-        UnitCreationNotice.TooManyUnits => "No free unit capacity remains. The new unit could not be created.",
-        UnitCreationNotice.Ships => "A naval unit is ready. Select it to inspect its movement and orders.",
-        UnitCreationNotice.Aircraft => "An aircraft is ready. Select it to inspect its movement and orders.",
-        UnitCreationNotice.Caravan => "A trade unit is ready. It can travel to a city to deliver its cargo.",
-        UnitCreationNotice.FirstMilitary => "Your first military unit is ready. Select it to inspect its movement and orders.",
-        UnitCreationNotice.SecondMilitary => "Your second military unit is ready. Select a unit to give it orders.",
+        UnitCreationNotice.TooManyUnits => UnitActionText.Read(Current, UnitActionTextKind.CreationTooManyUnits, "No free unit capacity remains. The new unit could not be created."),
+        UnitCreationNotice.Ships => UnitActionText.Read(Current, UnitActionTextKind.CreationShips, "A naval unit is ready. Select it to inspect its movement and orders."),
+        UnitCreationNotice.Aircraft => UnitActionText.Read(Current, UnitActionTextKind.CreationAircraft, "An aircraft is ready. Select it to inspect its movement and orders."),
+        UnitCreationNotice.Caravan => UnitActionText.Read(Current, UnitActionTextKind.CreationCaravan, "A trade unit is ready. It can travel to a city to deliver its cargo."),
+        UnitCreationNotice.FirstMilitary => UnitActionText.Read(Current, UnitActionTextKind.CreationFirstMilitary, "Your first military unit is ready. Select it to inspect its movement and orders."),
+        UnitCreationNotice.SecondMilitary => UnitActionText.Read(Current, UnitActionTextKind.CreationSecondMilitary, "Your second military unit is ready. Select a unit to give it orders."),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
     public void Notice(SpyNotice notice)
@@ -76,33 +77,33 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
         string unit = RuleText.Display(Current.Process.Rules.Definitions.Units[notice.Type.Value].Identity.Name);
         string fate = notice.Fate switch
         {
-            SpyFate.Survived => "escaped and will become a veteran",
-            SpyFate.VeteranSurvived => "survived another mission as a veteran",
-            SpyFate.Died => "died during the escape attempt",
-            SpyFate.Caught => "was caught and lost",
+            SpyFate.Survived => UnitActionText.Read(Current, UnitActionTextKind.SpySurvived, $"Your {unit} escaped and will become a veteran.", new(Unit: unit)),
+            SpyFate.VeteranSurvived => UnitActionText.Read(Current, UnitActionTextKind.SpyVeteranSurvived, $"Your {unit} survived another mission as a veteran.", new(Unit: unit)),
+            SpyFate.Died => UnitActionText.Read(Current, UnitActionTextKind.SpyDied, $"Your {unit} died during the escape attempt.", new(Unit: unit)),
+            SpyFate.Caught => UnitActionText.Read(Current, UnitActionTextKind.SpyCaught, $"Your {unit} was caught and lost.", new(Unit: unit)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        Tell(notice.Owner, $"Your {unit} {fate}." + (notice.Destination is { } destination ? $" Destination: {destination}." : ""));
+        Tell(notice.Owner, notice.Destination is { } destination ? UnitActionText.Read(Current, UnitActionTextKind.SpyDestination, $"{fate} Destination: {destination}.", new(Text: fate, Destination: destination)) : fate);
     }
     public void Destroyed(CivilizationDestroyedNotice notice) =>
-        Announce($"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.");
+        Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilizationDestroyed, $"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.", new(Adjective: notice.Adjective, Name: notice.KillerName)));
     public void SpaceshipLost(SpaceshipLossNotice notice) => Announce(notice.Returning
-        ? $"The {notice.Adjective} spaceship is returning home."
-        : $"The {notice.Adjective} spaceship has been destroyed.");
+        ? UnitActionText.Read(Current, UnitActionTextKind.SpaceshipReturning, $"The {notice.Adjective} spaceship is returning home.", new(Adjective: notice.Adjective))
+        : UnitActionText.Read(Current, UnitActionTextKind.SpaceshipDestroyed, $"The {notice.Adjective} spaceship has been destroyed.", new(Adjective: notice.Adjective)));
     public void Schism(CivilWarNotice notice) =>
-        Announce($"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.");
+        Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilWar, $"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.", new(Adjective: notice.ParentAdjective, Other: notice.RebelAdjective)));
     public void Incident(EspionageIncidentNotice notice)
     {
         string victim = notice.Victim.Plural;
         string text = notice.Kind switch
         {
-            EspionageIncidentKind.Terror => $"The {victim} vow revenge over your espionage.",
-            EspionageIncidentKind.War => $"Your espionage against the {victim} has become a cause for war.",
-            EspionageIncidentKind.Allied => $"The {victim} are breaking their alliance over your espionage.",
-            EspionageIncidentKind.Leniency => $"The {victim} show leniency over the stolen knowledge. Attitude: "
+            EspionageIncidentKind.Terror => UnitActionText.Read(Current, UnitActionTextKind.IncidentTerror, $"The {victim} vow revenge over your espionage.", new(Name: victim)),
+            EspionageIncidentKind.War => UnitActionText.Read(Current, UnitActionTextKind.IncidentWar, $"Your espionage against the {victim} has become a cause for war.", new(Name: victim)),
+            EspionageIncidentKind.Allied => UnitActionText.Read(Current, UnitActionTextKind.IncidentAllied, $"The {victim} are breaking their alliance over your espionage.", new(Name: victim)),
+            EspionageIncidentKind.Leniency => UnitActionText.Read(Current, UnitActionTextKind.IncidentLeniency, $"The {victim} show leniency over the stolen knowledge. Attitude: "
                 + RuleText.Display(Current.Process.Rules.Definitions.DiplomaticAttitudes[notice.AttitudeCategory
-                    ?? throw new InvalidOperationException("A leniency notice requires its attitude category")].Name) + ".",
-            EspionageIncidentKind.SenateScandal => $"An espionage scandal involving the {victim} forces your government to resign.",
+                    ?? throw new InvalidOperationException("A leniency notice requires its attitude category")].Name) + ".", new(Name: victim, Attitude: RuleText.Display(Current.Process.Rules.Definitions.DiplomaticAttitudes[notice.AttitudeCategory ?? throw new InvalidOperationException("A leniency notice requires its attitude category")].Name))),
+            EspionageIncidentKind.SenateScandal => UnitActionText.Read(Current, UnitActionTextKind.IncidentSenateScandal, $"An espionage scandal involving the {victim} forces your government to resign.", new(Name: victim)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
         Tell(notice.Actor.Civilization, text);

@@ -37,7 +37,7 @@ public static partial class LocalPlayCommands
             new(context.World, new(5_000_000, 64)), effects);
         if (!work.Request(target.Slot, (UnitOrder)job))
         {
-            return new(CommandStatus.Failed, RuleRejectionPresentation.Values(effects.Rejection!, context.Process.Rules.Definitions), "work_not_available");
+            return new(CommandStatus.Failed, RuleRejectionPresentation.Values(effects.Rejection!, context.Process.Rules.Definitions, context.UnitActionText), "work_not_available");
         }
 
         SelectReadyUnit(context);
@@ -93,7 +93,7 @@ public static partial class LocalPlayCommands
             Rejection = problem;
             context.Effect("unit.work_unavailable", new([
                 new("unit", new CommandValue.Unit(new(unit, context.World.Entities.Units.At(unit).Token))),
-                .. RuleRejectionPresentation.Values(problem, context.Process.Rules.Definitions)]));
+                .. RuleRejectionPresentation.Values(problem, context.Process.Rules.Definitions, context.UnitActionText)]));
         }
         public void Redraw(MapPoint point, int radius) => context.Effect("map.changed", new([
             new("x", new CommandValue.Integer(point.X)), new("y", new CommandValue.Integer(point.Y)),

@@ -42,7 +42,7 @@ public abstract partial class LocalGameplaySession
                 new("reference_kind", ValueKind.Text, false), new("reference", Required: false), new("message", ValueKind.Text, false)],
             (context, request) => Immediate(() => Units.Work.Request(Target(request).Slot, (UnitOrder)Number(request, "job"), out var rejection)
                 ? UnitResult(context, Target(request), "unit.work_started")
-                : new(CommandStatus.Failed, RuleRejectionPresentation.Values(rejection!, context.Process.Rules.Definitions), "work_not_available")),
+                : new(CommandStatus.Failed, RuleRejectionPresentation.Values(rejection!, context.Process.Rules.Definitions, context.UnitActionText), "work_not_available")),
             request => Number(request, "job") is < (int)UnitOrder.Fortress or > (int)UnitOrder.Airbase ? "work_not_available" : null);
         Register(Goto, "Move toward an accepted map coordinate, beginning with one actual Goto step.",
             [new("x"), new("y")], [new("result")], (context, request) =>

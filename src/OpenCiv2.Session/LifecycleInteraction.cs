@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -20,10 +21,10 @@ internal static class LifecycleInteraction
         Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) => decision switch
         {
             ScenarioText text => new(string.Join("\n", text.Lines), recipient(text.Recipient), null, new([0]))
-            { Options = new([new(0, "Continue")]) },
+            { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Continue, "Continue"))]) },
             LifecycleContact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient,
                 intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
-            EspionagePretext pretext => EspionageInteraction.Prompt(pretext, recipient(pretext.Victim.Civilization)),
+            EspionagePretext pretext => EspionageInteraction.Prompt(context, pretext, recipient(pretext.Victim.Civilization)),
             ResearchGrantDecision grant => ResearchGrantInteraction.Prompt(context, grant, recipient,
                 intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
             _ => throw new InvalidOperationException("Unknown lifecycle decision")
