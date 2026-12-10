@@ -742,6 +742,12 @@ the existing rule bindings.
 
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
+Native packages now provide the 27 existing city-turn notice branches through
+selected `city-notice.*` fragments, including native spaceship arrival dates.
+Owner restoration/replay and desktop production qualify this consumer; complete
+locale catalogs and classic section bindings remain open. See the
+[city-notice work record](m5-desktop.md#native-city-turn-notice-integration).
+
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,
 and records output results for isolated replay. Original-game interchange remains

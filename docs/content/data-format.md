@@ -579,6 +579,51 @@ opaque to these consumers. These labels do not replace the owner-computed city,
 unit, actor, price or subsequent mission information, nor do they introduce new
 actions or change the supported native pending-save domain.
 
+#### City-turn notices
+
+The C04–C06/C08/W05/V07 desktop presenter reads the selected locale's messages
+below. All IDs have the prefix `city-notice.`; only the reached message is
+required. Parameters have type `text`; each message may declare/use a subset.
+
+| ID suffix | Permitted parameters |
+| --- | --- |
+| `famine-support`, `famine-route` | `city`, `detail` |
+| `famine-population`, `food-shortage`, `disorder`, `restored`, `celebration`, `celebration-ended`, `pollution`, `meltdown`, `worker-overflow` | `city` |
+| `growth-halted`, `unit-built`, `invalid-build`, `bad-space`, `improvement-built`, `support-shortage` | `city`, `item` |
+| `production-upgraded` | `city`, `previous`, `item` |
+| `manhattan`, `no-further-parts` | `item` |
+| `wonder-built` | `city`, `item`, `adjective` |
+| `almost-wonder` | `item`, `adjective` |
+| `capital-moved` | `city`, `adjective` |
+| `astronauts` | none |
+| `revolt` | `city`, `government` |
+| `in-hock` | `city`, `item`, `gold` |
+| `launched` | `plural`, `arrival` |
+
+`city` is the supplied city name (including the retained name after a producing
+city disappears). `item` is the caller's displayed unit/building/part name;
+`previous` is the old unit name for a production upgrade. `detail` is the
+threatened support unit or food-route destination. `government` is the named
+fallen government. `gold` is the invariant decimal sale credit. `adjective` and
+`plural` are the caller's civilization names. `arrival` uses the selected native
+calendar labels and the supplied arrival year, with monthly formatting only when
+scenario mode is active and its year increment is negative.
+
+Choices/inputs must be empty and `defaults.choice`, when present, must be null.
+A nonempty title precedes a nonempty body with one newline. The assembled notice
+must be nonblank and at most 65,536 UTF-16 code units. Unicode, percent tokens,
+carets and inserted parameter values stay literal. Duplicate IDs, a missing
+selected message, unknown/wrongly typed parameters, unavailable referenced values
+or interactive content fail explicitly; unrelated payloads remain opaque.
+
+Core keeps notice eligibility and timing. Ordinary city information is private
+to its owner and is suppressed during autoplay before catalog lookup. Explicit
+wonder/capital/space announcements keep their existing viewer or supplied
+recipient. Catalog errors do not roll back already applied effects; the owning
+operation retains its existing failure policy. Native owners restore the archived
+catalog reader, and replay uses the same selection. This adds no pending-save
+admission or classic GAME section mapping and supplies no full locale catalog.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

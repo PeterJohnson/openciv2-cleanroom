@@ -158,6 +158,16 @@ tracks this implementation and content work. Separate companion-tool support and
 legacy-consumer uncertainty remain explicit; they must not block classifying the
 established core resources, or be quietly claimed as completed compatibility.
 
+### Native city-turn caller bindings
+
+The 27 existing food, production, mood, upkeep, pollution and spaceship notice
+branches now select native `city-notice.*` messages. The [registry and value
+definitions](data-format.md#city-turn-notices) describe the admitted parameters.
+The selected native package owns the prose and arrival-date labels. Core retains
+eligibility, effects and recipient scope; absent selected content fails explicitly.
+Ordinary/classic owners retain the existing stock notices. Complete classic
+section mappings and full standalone locales remain open.
+
 ### Native tutorial caller bindings
 
 The native text reader registers fourteen informational messages:

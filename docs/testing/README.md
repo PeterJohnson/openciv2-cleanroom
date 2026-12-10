@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`NativeCityNoticeCases` covers all 27 selected native city-notice IDs, literal
+parameters and annual/monthly dates, private recipients, autoplay suppression and
+the retained name of a removed producing city. Actual upkeep verifies that missing
+text leaves the building sale/credit applied. A whole native owner produces an
+improvement after restoration and replay with matching world/RNG state and one
+authored notice. `DesktopAdvisorChecks.NativeCityNotices` exercises restored
+End turn and Messages controls. These are authored integration regressions, not
+independent original-game observations.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

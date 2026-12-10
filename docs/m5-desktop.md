@@ -11941,3 +11941,49 @@ These are specification-derived integration expectations. This fixture does not
 exercise every government/wonder/garrison/war-unhappiness combination, excess
 unhappiness or failure prefixes; their wider M5-R03 qualification remains open.
 No product gameplay, checkpoint format or browser behavior changes in this slice.
+
+## Native city-turn notice integration
+
+The selected native text package now supplies all 27 existing food, production,
+support, mood, pollution, upkeep and spaceship notice branches. The typed
+`city-notice.*` registry admits only each caller's named values; literal Unicode,
+classic percent markers and carets are preserved. Spaceship arrival uses the
+package's annual/monthly calendar labels. Missing or invalid selected fragments
+fail explicitly. Ordinary/classic owners keep their existing stock prose.
+
+The session carries the selected reader into each operation context, including
+restored native owners. Core still owns eligibility, effect timing and recipients.
+City-private notices suppress catalog lookup during autoplay. A removed producing
+city retains its supplied name/owner, and public wonder/space announcements retain
+their existing explicit audience. No checkpoint format or pending-save admission
+changes.
+
+Five shared groups cover all message IDs and parameters, calendar selection,
+admission failures, recipient privacy, autoplay and removed-city names. Actual
+upkeep with a missing `in-hock` message retains the building loss and 20-gold
+credit, completes the required city tail and reports the presentation failure.
+Actual Temple construction publishes the custom Garden Hall message once;
+restored native owners and isolated replay match uninterrupted world/RNG state.
+The desktop check restores before production, clicks End turn, answers any
+intermediate choices and checks the Messages panel and read-only repaint.
+
+Validation passes: the full native suite reports 3,368 successes and 11 existing
+platform/opt-in skips (`build/test-results/m5-city-notice-native.log`); all ten
+focused city-notice/presenter groups pass on the formatted build
+(`build/test-results/m5-city-notice-focused.log`). Root and App Release builds,
+both required formatters and affected-file verification pass. All 2,005 protected
+C# files remain unchanged. Graph/coverage checks account for 44 projects,
+431 families and 3,227 shared groups.
+
+The final desktop receipt is
+`build/test-results/m5-city-notice-advisors-final/desktop-advisors.json`:
+1,014 checks pass, with optional council-video decoding disabled. Its identity
+receipt matches all 1,951 current source inputs. The first desktop attempt
+exposed a test-driver loop that selected the Military council tab repeatedly;
+the corrected driver selects Close council and the full rerun passes. This was
+a driver correction, not a gameplay change.
+
+These are authored integration regressions, not original-game observations.
+Complete standalone catalogs, classic GAME section mappings, other runtime text
+families and wider M5 acceptance remain open; browser/platform delivery stays
+deferred.

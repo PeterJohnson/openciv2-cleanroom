@@ -26,6 +26,7 @@ public static partial class FoundationSuite
         public List<int> Movies { get; } = [];
         public List<int> Ships { get; } = [];
         public string? FailText;
+        public Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityText;
         public bool Shown { get; set; }
         private OperationContext? current;
         public CityPresentationSession(int[]? maintenance = null)
@@ -46,6 +47,7 @@ public static partial class FoundationSuite
                 {
                     current = context with
                     {
+                        CityNoticeText = CityText is null ? null : (kind, values) => CityText(kind, values),
                         Notify = (recipient, text) =>
                     {
                         context.Notify!(recipient, text);

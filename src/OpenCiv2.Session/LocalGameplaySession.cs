@@ -45,6 +45,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     public GlobalTurn Global { get; }
     internal CalendarValues EditorCalendar { get; }
     internal Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; }
+    internal Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
     private readonly IPreferenceWriter editorPreferences;
@@ -72,6 +73,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         this.runtime = runtime;
         EditorCalendar = content.Values.Calendar;
         TutorialText = content.TutorialText;
+        CityNoticeText = content.CityNoticeText;
         this.hall = hall;
         editorPreferences = preferences;
         editorRateChoices = rateChoices;
