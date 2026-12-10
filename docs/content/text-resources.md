@@ -246,3 +246,13 @@ their existing owners. Desktop founding reaches settled Save and a fresh owner;
 pending naming remains explicitly rejected. This adds no checkpoint support.
 Full redistributable catalogs, other consumers and classic section/slot mappings
 remain separate work.
+
+### Native production bindings
+
+The `production.*` registry covers existing C06 transactions and city-turn
+choices, C07 cargo and V07 part selection. Its 39 fragments retain Core reply
+identities, price snapshots, disclosure and failure prefixes. Native owner
+save/replay and actual desktop settled-purchase Save/restoration exercise those
+bindings. Pending purchases remain rejected; full catalogs, other consumers and
+classic mappings remain separate work. See the
+[profile](data-format.md#native-production-transactions-and-city-turn-choices).

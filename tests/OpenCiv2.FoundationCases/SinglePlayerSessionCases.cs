@@ -7,6 +7,7 @@ using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -37,7 +38,7 @@ public static partial class FoundationSuite
             GameplayValues? values = null, IPreferenceWriter? preferences = null,
             Action<SessionRuntime>? register = null, Func<SinglePlayerRoundEffects, HotseatRoundEffects>? hotseat = null,
             bool secondHuman = false, HallOfFame? hall = null, Action<SessionRuntime>? beforeSession = null,
-            HotseatInputState? restoredHotseatInput = null, Func<OpenCiv2.Formats.Content.NativeCouncilCatalog?>? councilContent = null, Func<IProductionAdviceText?>? adviceContent = null)
+            HotseatInputState? restoredHotseatInput = null, Func<OpenCiv2.Formats.Content.NativeCouncilCatalog?>? councilContent = null, Func<IProductionAdviceText?>? adviceContent = null, Func<ProductionTextKind, ProductionTextValues, string>? productionText = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -94,7 +95,7 @@ public static partial class FoundationSuite
                     }, _ => throw new InvalidOperationException("Unexpected hut"))
                 { UnrestrictedReports = () => UnrestrictedReports };
             }
-            var content = F.Game.Content with { Values = values ?? F.Game.Content.Values, Council = councilContent ?? (() => null), ProductionAdvice = adviceContent ?? (() => null) };
+            var content = F.Game.Content with { Values = values ?? F.Game.Content.Values, Council = councilContent ?? (() => null), ProductionAdvice = adviceContent ?? (() => null), ProductionText = productionText };
             var ransom = new ClassicRansomText(text.Reader());
             beforeSession?.Invoke(Runtime);
             Session = hotseat is null

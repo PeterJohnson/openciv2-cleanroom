@@ -212,6 +212,12 @@ operation context. Queries receive the reader only after ownership/token admissi
 structured rule-result fields and all response values remain unchanged. This adds
 no checkpoint support. See the [unit-action profile](content/data-format.md#native-unit-actions-and-lifecycle-text).
 
+`Formats/Content/NativeProductionText` supplies C06 choice/quote descriptions,
+settler abandonment, C07 cargo menus/reports and V07 part choices. The local
+operation context carries its reader; Core retains numeric replies, captured
+quotes and all effects. Joined native cargo reports have an aggregate text bound.
+See the [production profile](content/data-format.md#native-production-transactions-and-city-turn-choices).
+
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
 current rules, labels (including null versus empty), Scenario mode and only the

@@ -28,7 +28,7 @@ internal static partial class DesktopAdvisorChecks
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-        Directory.CreateDirectory(output); int checks = NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
+        Directory.CreateDirectory(output); int checks = NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
         string referenceRoot = Path.Combine(Path.GetTempPath(), "oc2-foreign-reference-" + Guid.NewGuid().ToString("N"));
         ClassicGameplayResources referenceResources;

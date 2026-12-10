@@ -5100,3 +5100,12 @@ Its native replay cases compare attempted bytes and full final state.
 asynchronous cancellation/stale selection/disposal, native file publication and
 external-path-free replay. These are authored integration checks; original-game
 interchange and OS-native picker automation remain separate.
+
+
+`NativeProductionTextCases` covers native quote/choice catalogs, private replies,
+changed-treasury captured prices, cancellation and denied purchases, category
+penalties, sales, cargo reports/confirmation, settler cancellation, spaceship-part
+retries and aggregate report bounds. Native owner restore/replay compares complete
+world/RNG state. The advisor desktop suite uses city-management Buy, Cancel,
+confirmation and Save controls, then a fresh desktop owner. Pending purchases
+remain unsaveable; this does not add a cold-process checkpoint qualification.

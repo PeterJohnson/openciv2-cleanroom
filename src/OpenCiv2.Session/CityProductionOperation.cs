@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -54,15 +55,15 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
                 intelligenceWindow = null;
             }
 
-            InteractionSpec? prompt = part is not null ? SpaceshipPartInteraction.Prompt(part, recipient) : unit switch
+            InteractionSpec? prompt = part is not null ? SpaceshipPartInteraction.Prompt(context, part, recipient) : unit switch
             {
-                SettlerAbandonment abandon => new($"Abandon {abandon.CityName} to keep the new {abandon.UnitName}? "
-                    + "Keeping the city removes the new unit without refunding its shields.",
+                SettlerAbandonment abandon => new(ProductionText.Read(context, ProductionTextKind.Abandon, $"Abandon {abandon.CityName} to keep the new {abandon.UnitName}? "
+                    + "Keeping the city removes the new unit without refunding its shields.", new(City: abandon.CityName, Unit: abandon.UnitName)),
                     recipient(abandon.Owner), null, new([0, 1]))
-                { Options = new([new(0, "Keep city"), new(1, "Abandon city")]) },
+                { Options = new([new(0, ProductionText.Read(context, ProductionTextKind.KeepCity, "Keep city")), new(1, ProductionText.Read(context, ProductionTextKind.AbandonCity, "Abandon city"))]) },
                 UnitProductionLifecycle lifecycle => LifecycleInteraction.Prompt(context, lifecycle.Decision, recipient,
                     ref intelligenceWindow, intelligence),
-                UnitProductionCargo cargo => CargoInteraction.Prompt(cargo.Decision, recipient),
+                UnitProductionCargo cargo => CargoInteraction.Prompt(context, cargo.Decision, recipient),
                 UnitProductionContact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient,
                     intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
                 _ => research is null ? null : ResearchFlowInteraction.Prompt(context, research, recipient, ref intelligenceWindow, intelligence)

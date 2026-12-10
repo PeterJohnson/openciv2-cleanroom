@@ -4,6 +4,7 @@ using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -83,11 +84,11 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                 if (options.Count == 0)
                 { return Fail("production_not_available"); }
                 choosing = true;
-                decision = new("Choose production for " + World.Entities.Cities.At(city.Slot).Name,
+                decision = new(ProductionText.Read(Current, ProductionTextKind.Choose, "Choose production for " + World.Entities.Cities.At(city.Slot).Name, new(City: World.Entities.Cities.At(city.Slot).Name)),
                     recipient(World.Entities.Cities.At(city.Slot).Owner.Value), new CommandValue.City(city), new(options.Select(o => o.Item)))
                 {
                     Options = new(options.Select(o => new InteractionOption(o.Item, o.Name,
-                        $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""))))
+                        ProductionText.Read(Current, o.ExpiredWonder ? ProductionTextKind.OptionExpired : ProductionTextKind.Option, $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""), new(Turns: ProductionText.Number(o.Turns), Stock: ProductionText.Number(o.Stock))))))
                 };
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: decision);
@@ -159,8 +160,8 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         var quote = change.Quote;
         if (!quote.ConfirmationRequired)
         { return Finish(change.Complete(true)); }
-        return Ask($"Change {quote.PreviousName} to {quote.Name}? The {quote.PenaltyPercent}% category penalty leaves {quote.Stock} shields.",
-            quote.Owner, "Change production");
+        return Ask(ProductionText.Read(Current, ProductionTextKind.Change, $"Change {quote.PreviousName} to {quote.Name}? The {quote.PenaltyPercent}% category penalty leaves {quote.Stock} shields.", new(Previous: quote.PreviousName, Name: quote.Name, Percent: ProductionText.Number(quote.PenaltyPercent), Stock: ProductionText.Number(quote.Stock))),
+            quote.Owner, ProductionText.Read(Current, ProductionTextKind.ChangeProduction, "Change production"));
     }
     private OperationStep BeginPurchase()
     {
@@ -170,23 +171,23 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         var quote = purchase.Quote;
         string prompt = quote.Availability switch
         {
-            ProductionPurchaseAvailability.Disorder => "Units cannot be purchased while this city is in disorder.",
-            ProductionPurchaseAvailability.InsufficientFunds => $"Buying {quote.Name} costs {quote.Price} gold; treasury has {quote.Treasury}.",
-            _ => $"Buy shields for {quote.Name} for {quote.Price} gold? Treasury: {quote.Treasury}. Production completes during the city turn."
+            ProductionPurchaseAvailability.Disorder => ProductionText.Read(Current, ProductionTextKind.PurchaseDisorder, "Units cannot be purchased while this city is in disorder."),
+            ProductionPurchaseAvailability.InsufficientFunds => ProductionText.Read(Current, ProductionTextKind.PurchaseInsufficient, $"Buying {quote.Name} costs {quote.Price} gold; treasury has {quote.Treasury}.", new(Name: quote.Name, Price: ProductionText.Number(quote.Price), Treasury: ProductionText.Number(quote.Treasury))),
+            _ => ProductionText.Read(Current, ProductionTextKind.Purchase, $"Buy shields for {quote.Name} for {quote.Price} gold? Treasury: {quote.Treasury}. Production completes during the city turn.", new(Name: quote.Name, Price: ProductionText.Number(quote.Price), Treasury: ProductionText.Number(quote.Treasury)))
         };
-        return Ask(prompt, quote.Owner, "Buy shields", quote.Availability == ProductionPurchaseAvailability.Available);
+        return Ask(prompt, quote.Owner, quote.Availability == ProductionPurchaseAvailability.Available ? ProductionText.Read(Current, ProductionTextKind.Buy, "Buy shields") : "", quote.Availability == ProductionPurchaseAvailability.Available);
     }
     private OperationStep BeginSale()
     {
         sale = service!.BeginSale(city.Slot, operand);
         if (sale is null)
         { return Fail("sale_not_available"); }
-        return Ask($"Sell {sale.Quote.Name} for {sale.Quote.Price} gold?", World.Entities.Cities.At(city.Slot).Owner.Value, "Sell improvement");
+        return Ask(ProductionText.Read(Current, ProductionTextKind.Sell, $"Sell {sale.Quote.Name} for {sale.Quote.Price} gold?", new(Name: sale.Quote.Name, Price: ProductionText.Number(sale.Quote.Price))), World.Entities.Cities.At(city.Slot).Owner.Value, ProductionText.Read(Current, ProductionTextKind.SellImprovement, "Sell improvement"));
     }
     private OperationStep Ask(string text, int owner, string accept, bool permitted = true)
     {
         decision = new(text, recipient(owner), new CommandValue.City(city), new(permitted ? [0, 1] : [0]))
-        { Options = new(permitted ? [new(0, "Cancel"), new(1, accept)] : new InteractionOption[] { new(0, "Close") }) };
+        { Options = new(permitted ? [new(0, ProductionText.Read(Current, ProductionTextKind.Cancel, "Cancel")), new(1, accept)] : new InteractionOption[] { new(0, ProductionText.Read(Current, ProductionTextKind.Close, "Close")) }) };
         Current.Publish();
         return new(CommandStatus.AwaitingInteraction, Interaction: decision);
     }

@@ -63,6 +63,7 @@ public static partial class FoundationSuite
             AddNativeDiplomacyMessages(text);
             AddNativeMovementMessages(text);
             AddNativeUnitActionMessages(text);
+            AddNativeProductionMessages(text);
             pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", text.ToJsonString());
         });
         using var game = StartNativeOwner(f, selection); var runtime = f.Candidate!;

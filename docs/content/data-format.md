@@ -2117,3 +2117,71 @@ existing failure-prefix ordering remain unchanged.
 Pending founding remains explicitly rejected by native owner save admission.
 This family adds no checkpoints. Complete redistributable catalogs, classic
 section/slot bindings and remaining M5 content gates are separate work.
+
+## Native production transactions and city-turn choices
+
+The native owner selects 39 `production.*` fragments for existing C06 player
+transactions and city-turn decisions, C07 caravan cargo and V07 spaceship-part
+selection. Fragments use literal native text parameters, no authored choices,
+nonblank output and a 65,536-character rendered limit. Joined cargo reports also
+have that aggregate limit. Missing or malformed reached content fails explicitly;
+unoffered branches are not fetched. Installed rule/city names and classic-looking
+percent/caret tokens remain literal. Numeric operands use invariant decimal text.
+
+| Suffix after `production.` | Allowed text parameters |
+| --- | --- |
+| `choose` | `city` |
+| `option` | `turns`, `stock` |
+| `option-expired` | `turns`, `stock` |
+| `change` | `previous`, `name`, `percent`, `stock` |
+| `change-production` | None |
+| `purchase-disorder` | None |
+| `purchase-insufficient` | `name`, `price`, `treasury` |
+| `purchase` | `name`, `price`, `treasury` |
+| `buy` | None |
+| `sell` | `name`, `price` |
+| `sell-improvement` | None |
+| `cancel` | None |
+| `close` | None |
+| `abandon` | `city`, `unit` |
+| `keep-city` | None |
+| `abandon-city` | None |
+| `cargo-load` | `name` |
+| `cargo-report-label` | `name` |
+| `cargo-menu` | `city` |
+| `cargo-confirm` | `name` |
+| `cargo-load-confirm` | None |
+| `cargo-again` | None |
+| `cargo-food` | None |
+| `cargo-empty` | `name` |
+| `cargo-row` | `city`, `size`, `text` |
+| `cargo-row-nationality` | `city`, `adjective`, `size`, `text` |
+| `cargo-demand` | `name` |
+| `cargo-supply` | `name` |
+| `cargo-back` | None |
+| `ship-structural` | None |
+| `ship-propulsion` | None |
+| `ship-fuel` | None |
+| `ship-habitation` | None |
+| `ship-life-support` | None |
+| `ship-solar-energy` | None |
+| `ship-count` | `number` |
+| `ship-component` | None |
+| `ship-module` | None |
+| `ship-full` | `text`, `name` |
+
+Production selection retains signed Core item identities; descriptions use Core
+turn/stock estimates and the existing expired-wonder flag. Change, buy and sell
+retain 0 decline / 1 accept; denied purchase shows only 0 close and does not
+require the buy label. Captured quotes, later live treasury/stock updates and
+calculation/failure order remain C06's responsibility. Buying fills stock; it
+never creates the item immediately.
+
+Settler abandonment retains 0 keep city / 1 abandon. Cargo menus retain slots
+0…3 and report values slot+4; confirmation uses 0 load / 1 choose again, and
+reports return with 0. Rows receive only C07's already authorized city facts;
+null nationality chooses a separate row fragment. Spaceship components use
+0…1 and modules 0…2; full-part retries retain the Core counts and selection.
+Spaceship choice remains noncancellable. The text profile adds no checkpoint
+support: unsupported pending production operations remain explicitly rejected.
+Complete redistributable catalogs and classic resource mappings remain separate.

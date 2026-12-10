@@ -779,6 +779,9 @@ Save; see the [movement record](m5-desktop.md#native-movement-and-combat-text).
 Native founding/unit-action/lifecycle consumers and rule explanations now bind
 selected content, with desktop settled-founding Save/restoration; pending naming
 remains rejected. See the [unit-action record](m5-desktop.md#native-city-founding-and-unit-action-text).
+Native production transactions and city-turn cargo/part choices now bind selected
+text; desktop settled purchase Save/restoration retains prices and effects. See the
+[production record](m5-desktop.md#native-production-transactions-and-city-turn-choices).
 Complete redistributable catalogs and classic section mapping remain open.
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
