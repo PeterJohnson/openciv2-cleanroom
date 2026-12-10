@@ -725,6 +725,43 @@ normalization and preview effects; it does not apply an unaccepted draft. This
 consumer adds no checkpoint format or pending-operation admission. Ordinary
 classic owners retain their existing wording; classic GAME bindings remain open.
 
+#### Research navigation
+
+V03 uses selected `research-navigation.*` message fragments for the following
+navigation surfaces. Only fragments reached by the current choice are required;
+forced selection does not read the ordinary `choice` prompt.
+
+| Suffix | Permitted text parameters |
+| --- | --- |
+| `choice`, `goal`, `help` | none |
+| `forced-choice` | `civilization` |
+| `help-option` | `name` |
+| `future-option` | `name`, `number` |
+| `prerequisite-option` | `name`, `prerequisite` |
+| `research-path`, `steal-path` | `name`, `path` |
+| `no-research-path`, `no-steal-path` | `name` |
+| `goal-action`, `browse-advances`, `browse-units`, `browse-improvements` | none |
+| `none`, `back`, `continue` | none |
+
+All are noninteractive fragments: native content supplies wording, while the
+operation keeps option identities, order, Help/category encodings, explicit None,
+cancellation rules, illustrations and reference targets. Names are supplied by
+the caller; future numbers use invariant decimal text. `path` is the caller's
+ordered, comma-separated list of formatted option names. A `help-option` receives
+the already formatted option label as `name`. Literal percent tokens, carets and
+Unicode remain literal. Rendered title/body combinations must be nonblank and at
+most 65,536 UTF-16 code units; the existing fragment rules reject authored
+choices/inputs/defaults, unknown parameters and unavailable referenced values.
+
+The provider caches parsed fragments for its immutable selected pack on the
+session lane; it does not cache operands or rendered text. Existing retained
+research choices save their prepared prompt/options and captured Help operands.
+Restoration does not reroll the recommendation or reinterpret accepted input.
+Native failure does not silently fall back to classic wording. Ordinary/classic
+owners retain their existing prose. Research notices/advice and the rule-derived
+P08 Help fact body remain separate consumers, as do full catalogs and classic
+section mappings. This binding adds no checkpoint schema or pending admission.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

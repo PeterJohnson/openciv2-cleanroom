@@ -13391,6 +13391,29 @@
         "V02.rates-native-prepared",
         "V02.rates-native-restore"
       ]
+    },
+    {
+      "id": "research-navigation-native-text",
+      "status": "partial",
+      "contract": "V03 sections 5\u20136 research choice and goal navigation; S03 forced selection; P05 native content",
+      "publicSurface": "NativeResearchText.Read; ResearchSelectionOperation; ResearchFlowInteraction; ResearchGoalInteraction",
+      "review": "Native navigation fragments preserve exact choice encodings, captured Help operands, artwork and reference targets. Actual forced choice/goal/Help/path boundaries retain waiting/accepted replies through native files and replay. Desktop editor/Save and restored Help controls finish research or None without rerolling the recommendation. Research advice/notices, rule-derived Help fact text, full catalogs and classic mappings remain open; no new pending admission or cold-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ResearchNavigationText.cs",
+        "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+        "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+        "src/OpenCiv2.Session/ResearchSelectionOperation.cs",
+        "src/OpenCiv2.Session/ResearchText.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeResearchTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeResearch.cs"
+      ],
+      "sharedGroups": [
+        "V03.research-text-native-catalog",
+        "V03.research-text-native-failure",
+        "V03.research-text-native-restore"
+      ]
     }
   ]
 }

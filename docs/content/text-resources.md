@@ -190,6 +190,15 @@ text fails explicitly after any already applied grant. The subsequent
 native fragments/labels through their existing prepared draft and save/replay
 path. Complete catalogs and classic mappings remain open.
 
+### Native research navigation bindings
+
+The V03 chooser, forced selection, goal categories, Help navigation, formatted
+future/prerequisite labels and research/steal paths read selected native
+[research fragments](data-format.md#research-navigation). Retained choices keep
+exact prepared text, captured Help operands, artwork and reference targets through
+native owner saves/replay. The P08 rule-derived Help body and research notices/
+advice still need their own native bindings; complete catalogs remain open.
+
 ### Native tutorial caller bindings
 
 The native text reader registers fourteen informational messages:

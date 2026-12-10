@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -75,10 +76,23 @@ internal static class ResearchFlowInteraction
             intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow);
         }
         var choice = (ResearchChoiceNotice)pending;
-        var options = choice.Options.Select(o => new InteractionOption(o.Identity, ResearchGoalInteraction.Label(o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }).ToList();
-        options.Add(new(100, "Research goal"));
-        options.AddRange(choice.Options.Select(o => new InteractionOption(ResearchGoalInteraction.HelpBase + o.Identity, $"Help: {ResearchGoalInteraction.Label(o)}") { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }));
-        return new("Choose the next advance.", recipient(choice.Civilization), null,
+        return ChoicePrompt(context, choice, recipient(choice.Civilization));
+    }
+    internal static InteractionSpec ChoicePrompt(OperationContext context, ResearchChoiceNotice choice, ParticipantId recipient, bool forced = false)
+    {
+        var options = choice.Options.Select(o => new InteractionOption(o.Identity, ResearchText.Label(context, o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }).ToList();
+        options.Add(new(100, ResearchText.Read(context, ResearchTextKind.GoalAction, "Research goal")));
+        options.AddRange(choice.Options.Select(o => new InteractionOption(ResearchGoalInteraction.HelpBase + o.Identity, ResearchText.Help(context, o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }));
+        if (forced)
+        {
+            options.Add(new(-1, ResearchText.Read(context, ResearchTextKind.None, "None")));
+        }
+
+        string adjective = forced ? CivilizationText.Adjective(context.World, context.Process.Rules, choice.Civilization) : "";
+        string prompt = forced ? ResearchText.Read(context, ResearchTextKind.ForcedChoice,
+            $"Choose research for the {adjective} civilization.", new(Civilization: adjective))
+            : ResearchText.Read(context, ResearchTextKind.Choice, "Choose the next advance.");
+        return new(prompt, recipient, null,
             new(options.Select(o => o.Value)), Cancellable: false)
         { Options = new(options) };
     }

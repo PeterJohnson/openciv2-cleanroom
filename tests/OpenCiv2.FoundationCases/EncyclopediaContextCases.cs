@@ -58,7 +58,8 @@ public static partial class FoundationSuite
         var selection = NativeOwnerSelection(f, [], configure: pack =>
         {
             pack.Manifest["files"]!["encyclopedia"]!["en"] = pack.Source("encyclopedia.en.json", input.Document.ToJsonString());
-            pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", EncyclopediaTextDocument(names).ToJsonString());
+            var text = EncyclopediaTextDocument(names); AddNativeResearchMessages(text);
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", text.ToJsonString());
         });
         using var game = StartNativeOwner(f, selection); var runtime = f.Candidate!;
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);

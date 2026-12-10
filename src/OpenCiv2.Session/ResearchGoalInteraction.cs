@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -53,27 +54,35 @@ internal static class ResearchGoalInteraction
         switch (decision)
         {
             case ResearchGoalNotice list:
-                var options = list.Options.Select(o => new InteractionOption(o.Identity, Label(o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }).ToList();
+                var options = list.Options.Select(o => new InteractionOption(o.Identity, ResearchText.Label(context, o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }).ToList();
                 if (list.Icons)
                 {
-                    options.AddRange(list.Options.Select(o => new InteractionOption(HelpBase + o.Identity, $"Help: {Label(o)}") { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }));
+                    options.AddRange(list.Options.Select(o => new InteractionOption(HelpBase + o.Identity, ResearchText.Help(context, o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }));
                 }
 
                 options.AddRange(list.OtherCategories.Select((category, i) => new InteractionOption(CategoryBase + i, category switch
-                { ResearchTopic.Advance => "Browse advances", ResearchTopic.Unit => "Browse units", _ => "Browse improvements" })));
-                return new("Choose a research goal to see the advances leading to it.", recipient(list.Civilization), null, new(options.Select(o => o.Value)))
+                {
+                    ResearchTopic.Advance => ResearchText.Read(context, ResearchTextKind.BrowseAdvances, "Browse advances"),
+                    ResearchTopic.Unit => ResearchText.Read(context, ResearchTextKind.BrowseUnits, "Browse units"),
+                    _ => ResearchText.Read(context, ResearchTextKind.BrowseImprovements, "Browse improvements")
+                })));
+                return new(ResearchText.Read(context, ResearchTextKind.Goal, "Choose a research goal to see the advances leading to it."), recipient(list.Civilization), null, new(options.Select(o => o.Value)))
                 { Options = new(options) };
             case ResearchGoalHelp help:
-                return new("Which subject would you like help with?", recipient(help.Civilization), null, new([0, 1]))
+                return new(ResearchText.Read(context, ResearchTextKind.Help, "Which subject would you like help with?"), recipient(help.Civilization), null, new([0, 1]))
                 { Options = new([new(0, help.Name) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, help.Category, help.Identity) }, new(1, help.PrerequisiteName) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, help.Prerequisite) }]) };
             case ResearchEncyclopediaNotice page:
                 return new(ResearchReference.Text(context.Process.Rules.Definitions, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
-                { Options = new([new(0, "Back")]) };
+                { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Back, "Back"))]) };
             case ResearchPathNotice path:
                 string action = path.Stealing ? "steal" : "research";
-                string message = path.Path.Count == 0 ? $"No available advances to {action} toward {path.Name}."
-                    : $"Advances to {action} toward {path.Name}: {string.Join(", ", path.Path.Select(Label))}.";
-                return new(message, recipient(path.Civilization), null, new([0])) { Options = new([new(0, "Continue")]) };
+                string names = string.Join(", ", path.Path.Select(option => ResearchText.Label(context, option)));
+                string stock = path.Path.Count == 0 ? $"No available advances to {action} toward {path.Name}."
+                    : $"Advances to {action} toward {path.Name}: {names}.";
+                var kind = path.Stealing ? path.Path.Count == 0 ? ResearchTextKind.NoStealPath : ResearchTextKind.StealPath
+                    : path.Path.Count == 0 ? ResearchTextKind.NoResearchPath : ResearchTextKind.ResearchPath;
+                string message = ResearchText.Read(context, kind, stock, new(Name: path.Name, Path: names));
+                return new(message, recipient(path.Civilization), null, new([0])) { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Continue, "Continue"))]) };
             default:
                 throw new InvalidOperationException("Unknown research goal decision");
         }

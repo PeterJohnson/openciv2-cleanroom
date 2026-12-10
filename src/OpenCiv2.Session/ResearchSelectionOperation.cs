@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -79,16 +80,9 @@ public sealed class ResearchSelectionOperation : IContinuation
             {
                 if (prepared is null)
                 {
-                    prepared = ResearchFlowInteraction.Prompt(context, pending, _ => recipient, ref prepared);
-                    if (pending is ResearchChoiceNotice choice)
-                    {
-                        prepared = prepared with
-                        {
-                            Prompt = $"Choose research for the {CivilizationText.Adjective(context.World, context.Process.Rules, choice.Civilization)} civilization.",
-                            Choices = new(prepared.Choices.Append(-1)),
-                            Options = new(prepared.Options!.Append(new(-1, "None")))
-                        };
-                    }
+                    prepared = pending is ResearchChoiceNotice choice
+                        ? ResearchFlowInteraction.ChoicePrompt(context, choice, recipient, forced: true)
+                        : ResearchFlowInteraction.Prompt(context, pending, _ => recipient, ref prepared);
                 }
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: prepared);

@@ -12126,3 +12126,55 @@ compositor. It provides no new original-game or physical-media evidence.
 
 Complete catalogs, classic GAME mappings, remaining runtime consumers and wider
 M5 acceptance remain open. Browser and additional platforms stay deferred.
+
+
+## Native research navigation and retained Help
+
+The V03 navigation consumer now reads 18 selected native fragments: ordinary and
+forced research prompts, goal and Help prompts, Help/future/prerequisite option
+labels, four research/steal path forms and the goal/category/None/Back/Continue
+controls. Choice identities, captured Help operands, illustrations, reference
+targets, cancellation gates and the one retained recommendation remain with the
+existing operations. Forced selection no longer prepares an unused ordinary
+prompt. Ordinary/classic wording is preserved.
+
+Three new shared groups exercise every fragment with selected locales and literal
+operands, reject malformed/missing content, and restore waiting/accepted input at
+every boundary of the actual forced selector's goal/Help/path sequence. A foreign
+civilization remains the subject while the local editor retains the private
+choice. Native owner files and replay preserve world/random state, research
+progress and unchanged knowledge, with one selected-research effect. Missing
+forced-choice text releases the editor without selecting a research target.
+The native encyclopedia-owner fixture explicitly supplies the navigation text
+needed by its science-advisor goal action as well.
+
+The desktop check opens the technology editor, chooses a foreign civilization,
+opens research goals, switches to units and enters unit/prerequisite Help. Actual
+Save writes that nested choice. A fresh owner in the same process restores the
+exact authored prompt and interaction identity; repaint does not reroll the
+recommendation. Both research and explicit None finish through Help, the path
+page and selection controls, matching uninterrupted state and terminal receipts.
+This does not add checkpoint formats or pending admission, and makes no new
+separate-process cold-restart claim.
+
+Validation: all 3,389 native tests pass, with 11 existing platform/opt-in skips
+(`build/test-results/m5-research-text-native.log`). All 13 selected new navigation,
+research-editor and prepared-checkpoint groups pass against the final formatted
+build (`build/test-results/m5-research-text-focused-final.log`). Root/App Release
+builds, required formatters and affected-file formatting verification pass.
+Graph/coverage checks cover 44 projects, 434 families and 3,248 shared groups.
+All 2,017 protected C# files remain unchanged.
+
+The final desktop receipt at
+`build/test-results/m5-research-text-advisors/desktop-advisors.json` passes 1,078
+checks, with optional council-video decoding disabled. Its identity receipt
+matches all 1,966 compiled source inputs. Both restored Help screenshots were
+inspected: the authored prompt and both captured subjects are readable. The
+final compositor log is `build/test-results/m5-research-text-compositor-final.log`;
+the initial log retains the missing-fixture-content failure. These checks use real
+controls in the isolated compositor and provide no new original-game or physical
+media evidence.
+
+Research advice/notices, the rule-derived P08 Help fact body, complete catalogs
+and classic mappings remain open, together with broader M5 acceptance. Browser
+and additional platforms stay deferred. These are authored integration regressions.

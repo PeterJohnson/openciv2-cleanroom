@@ -40,6 +40,15 @@ Monarchy change and preview. The desktop native-rate probe starts from the
 civilization editor, sets a science hold, saves during tax adjustment and checks
 Apply/Cancel after same-process file restoration against uninterrupted completion.
 
+`NativeResearchTextCases` covers selected research navigation fragments, literal
+operands and malformed content, plus waiting/accepted restoration at every
+forced-research/goal/Help/path boundary. Owner restore/replay preserves the retained
+recommendation, progress and private editor recipient for a foreign civilization.
+Missing forced-choice text releases editor authority without selecting research.
+The desktop probe saves the captured unit/prerequisite Help choice, restores a
+fresh same-process owner and navigates to both research selection and explicit
+None through actual controls. Rule-derived Help prose remains a separate binding.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

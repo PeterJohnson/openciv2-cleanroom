@@ -756,6 +756,8 @@ or pending-save admission; see the [government-text record](m5-desktop.md#native
 The following rate report, adjustment and hold menus now use native text through
 the existing retained draft, with desktop editor/Save/Apply/Cancel qualification;
 see the [rate-text record](m5-desktop.md#native-government-to-rates-flow).
+Native research navigation now joins the retained forced-choice/goal/Help path
+and desktop Save controls; see the [research-navigation record](m5-desktop.md#native-research-navigation-and-retained-help).
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,
