@@ -758,6 +758,10 @@ the existing retained draft, with desktop editor/Save/Apply/Cancel qualification
 see the [rate-text record](m5-desktop.md#native-government-to-rates-flow).
 Native research navigation now joins the retained forced-choice/goal/Help path
 and desktop Save controls; see the [research-navigation record](m5-desktop.md#native-research-navigation-and-retained-help).
+The related completion/acquisition/advice notices and short rule-derived Help
+pages now consume native fragments, preserving private delivery and already
+applied discovery effects through restoration; see the
+[research-information record](m5-desktop.md#native-research-notices-and-rule-facts).
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,

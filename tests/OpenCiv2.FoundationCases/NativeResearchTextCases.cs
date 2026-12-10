@@ -85,7 +85,7 @@ public static partial class FoundationSuite
             rules.Improvements[1] = rules.Improvements[1] with { Prerequisite = (AdvanceReference)2 };
             Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
             run(game, runtime, selected);
-        }, library: false, editText: AuthorResearchMessages);
+        }, library: false, editText: d => { AuthorResearchMessages(d); AuthorResearchInformationMessages(d); });
 
     private static void NativeResearchTextRestore()
     {

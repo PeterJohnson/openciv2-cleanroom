@@ -21,10 +21,12 @@ internal static class ResearchReference
             _ => throw new ArgumentOutOfRangeException(nameof(decision))
         }, page.Identity).Target() : null;
 
-    internal static string Text(RuleTables rules, ResearchTopic topic, int identity)
+    internal static string Text(OperationContext context, ResearchTopic topic, int identity)
     {
-        var snapshot = rules.Snapshot();
-        string Prerequisite(int? advance) => advance is { } value ? RuleText.Display(snapshot.Advances[value].Identity.Name) : "None";
+        var snapshot = context.Process.Rules.Definitions.Snapshot();
+        string Text(ResearchInformationKind kind, string stock, ResearchInformationValues? values = null)
+            => ResearchText.Information(context, kind, stock, values);
+        string Prerequisite(int? advance) => advance is { } value ? RuleText.Display(snapshot.Advances[value].Identity.Name) : Text(ResearchInformationKind.None, "None");
         static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
         string Dependent(EncyclopediaDependent dependent)
         {
@@ -35,32 +37,70 @@ internal static class ResearchReference
                 EncyclopediaKind.Unit => snapshot.Units[target.Slot].Identity.Name,
                 _ => snapshot.Improvements[target.Slot].Identity.Name
             });
-            return name + (dependent.OtherPrerequisite is { } other ? $" (also requires {Prerequisite(other)})" : "");
+            return dependent.OtherPrerequisite is { } other
+                ? Text(ResearchInformationKind.AlsoRequires, $"{name} (also requires {Prerequisite(other)})", new(Name: name, Prerequisite: Prerequisite(other))) : name;
         }
+        string Requires(int? prerequisite)
+        {
+            string name = Prerequisite(prerequisite);
+            return Text(ResearchInformationKind.Requires, $"Requires: {name}.", new(Prerequisite: name));
+        }
+        string Cost(int? value) => value is { } cost
+            ? Text(ResearchInformationKind.Cost, $"Cost: {Number(cost)} shields.", new(Cost: Number(cost)))
+            : Text(ResearchInformationKind.NoCost, "Cost: None.");
+        string page;
         switch (topic)
         {
             case ResearchTopic.Advance:
                 var advance = EncyclopediaRuleFacts.Advance(snapshot, identity);
-                return $"{RuleText.Display(advance.Name.Name)}\nRequires: {(advance.Prerequisites.Count == 0 ? "None" : string.Join(", ", advance.Prerequisites.Select(p => Prerequisite(p))))}."
-                    + (advance.Allows.Count == 0 ? "" : $"\nUnlocks: {string.Join(", ", advance.Allows.Select(Dependent))}.");
+                string prerequisites = advance.Prerequisites.Count == 0 ? Prerequisite(null) : string.Join(", ", advance.Prerequisites.Select(p => Prerequisite(p)));
+                page = RuleText.Display(advance.Name.Name) + "\n"
+                    + Text(ResearchInformationKind.Requires, $"Requires: {prerequisites}.", new(Prerequisite: prerequisites));
+                if (advance.Allows.Count != 0)
+                {
+                    string items = string.Join(", ", advance.Allows.Select(Dependent));
+                    page += "\n" + Text(ResearchInformationKind.Allows, $"Unlocks: {items}.", new(Items: items));
+                }
+                break;
             case ResearchTopic.Unit:
                 var unit = EncyclopediaRuleFacts.Unit(snapshot, identity);
                 var obsolete = snapshot.Units[identity].ObsoleteBy;
-                return $"{RuleText.Display(unit.Name.Name)}\nRequires: {Prerequisite(unit.Prerequisite)}."
-                    + $"\nCost: {(unit.Cost is { } cost ? Number(cost) + " shields" : "None")}."
-                    + $"\nAttack: {Number(unit.Attack)} · Defense: {Number(unit.Defense)} · Hit points: {Number(unit.HitPoints)} · Firepower: {Number(unit.Firepower)}."
-                    + $"\nMovement: {Number(unit.Movement)}."
-                    + (obsolete == AdvanceReference.Never ? "" : $"\nObsolete with: {Prerequisite(obsolete < 0 ? null : (int)obsolete)}.");
+                page = RuleText.Display(unit.Name.Name) + "\n" + Requires(unit.Prerequisite) + "\n" + Cost(unit.Cost)
+                    + "\n" + Text(ResearchInformationKind.Combat,
+                        $"Attack: {Number(unit.Attack)} · Defense: {Number(unit.Defense)} · Hit points: {Number(unit.HitPoints)} · Firepower: {Number(unit.Firepower)}.",
+                        new(Attack: Number(unit.Attack), Defense: Number(unit.Defense), Hitpoints: Number(unit.HitPoints), Firepower: Number(unit.Firepower)))
+                    + "\n" + Text(ResearchInformationKind.Movement, $"Movement: {Number(unit.Movement)}.", new(Movement: Number(unit.Movement)));
+                if (obsolete != AdvanceReference.Never)
+                {
+                    string name = Prerequisite(obsolete < 0 ? null : (int)obsolete);
+                    page += "\n" + Text(ResearchInformationKind.Obsolete, $"Obsolete with: {name}.", new(Prerequisite: name));
+                }
+                break;
             case ResearchTopic.Improvement:
                 // V03 can offer slot zero; P08 explicitly excludes it from the encyclopedia.
                 if (identity == 0)
-                { return $"{RuleText.Display(snapshot.Improvements[0].Identity.Name)}\nNo Civilopedia entry is available for this subject."; }
+                {
+                    page = RuleText.Display(snapshot.Improvements[0].Identity.Name) + "\n"
+                        + Text(ResearchInformationKind.NoEntry, "No Civilopedia entry is available for this subject.");
+                    break;
+                }
                 var building = EncyclopediaRuleFacts.Improvement(snapshot, identity);
-                return $"{RuleText.Display(building.Name.Name)}\nRequires: {Prerequisite(building.Prerequisite)}.\nCost: {Number(building.Cost)} shields."
-                    + (identity < 39 ? $"\nMaintenance: {Number(building.Upkeep)} gold per turn."
-                        : $"\nExpires: {Prerequisite(building.Expiration)}.");
+                page = RuleText.Display(building.Name.Name) + "\n" + Requires(building.Prerequisite) + "\n" + Cost(building.Cost);
+                if (identity < 39)
+                {
+                    page += "\n" + Text(ResearchInformationKind.Maintenance, $"Maintenance: {Number(building.Upkeep)} gold per turn.", new(Upkeep: Number(building.Upkeep)));
+                }
+                else
+                {
+                    string name = Prerequisite(building.Expiration);
+                    page += "\n" + Text(ResearchInformationKind.Expires, $"Expires: {name}.", new(Prerequisite: name));
+                }
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(topic));
         }
+        if (context.ResearchInformationText is not null && page.Length > NativeResearchInformationText.MaximumCharacters)
+        { throw new InvalidDataException("Research reference exceeds the supported message bound"); }
+        return page;
     }
 }

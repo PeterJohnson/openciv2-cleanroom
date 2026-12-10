@@ -1,3 +1,4 @@
+using System.Globalization;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
@@ -20,6 +21,8 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     {
         if (recipient is < 0 or >= EntityLimits.Civilizations)
         { throw new ArgumentOutOfRangeException(nameof(recipient)); }
+        if (Current.ResearchInformationText is not null && text.Length > NativeResearchInformationText.MaximumCharacters)
+        { throw new InvalidDataException("Research notice exceeds the supported message bound"); }
         (Current.Notify ?? throw new InvalidOperationException("Research presentation requires a scoped notice publisher"))(new((byte)recipient), text);
     }
     private void Tell(string text) => Tell(viewer(), text);
@@ -37,30 +40,38 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
         }
     }
     private string Advance(int identity) => RuleText.Display(Current.Process.Rules.Definitions.Advances[identity].Identity.Name);
-    private static string Name(string name, int? number) => number is { } n ? $"{name} {n}" : name;
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private string Text(ResearchInformationKind kind, string stock, ResearchInformationValues? values = null)
+        => ResearchText.Information(Current, kind, stock, values);
+    private string Name(string name, int? number) => number is { } n
+        ? ResearchText.Read(Current, ResearchTextKind.FutureOption, $"{name} {n}", new(Name: name, Number: Number(n))) : name;
     public void Completed(ResearchCompletionNotice notice)
     {
         Record(notice.Civilization, "research.completed", new NamedValue("advance", new CommandValue.Integer(notice.Advance)));
-        Tell(notice.Civilization, $"Research completed: {Name(notice.Name, notice.FutureNumber)}.");
+        string name = Name(notice.Name, notice.FutureNumber);
+        Tell(notice.Civilization, Text(ResearchInformationKind.Completed, $"Research completed: {name}.", new(Name: name)));
     }
     public void Selected(int civilization, int advance) => Record(civilization, "research.selected",
         new NamedValue("advance", new CommandValue.Integer(advance)));
     public void Ability(ResearchAbilityNotice notice)
     {
         Record(notice.Civilization, "research.ability", new NamedValue("ability", new CommandValue.Text(notice.Ability.ToString())));
-        string ability = notice.Ability switch
+        var (kind, ability) = notice.Ability switch
         {
-            ResearchAbility.Transform => "terrain transformation",
-            ResearchAbility.Fortress => "fortresses",
-            ResearchAbility.Airlift => "airlifts",
-            ResearchAbility.Railroad => "railroads",
-            ResearchAbility.Farmland => "farmland",
-            ResearchAbility.Paradrop => "paradrops",
+            ResearchAbility.Transform => (ResearchInformationKind.Transform, "terrain transformation"),
+            ResearchAbility.Fortress => (ResearchInformationKind.Fortress, "fortresses"),
+            ResearchAbility.Airlift => (ResearchInformationKind.Airlift, "airlifts"),
+            ResearchAbility.Railroad => (ResearchInformationKind.Railroad, "railroads"),
+            ResearchAbility.Farmland => (ResearchInformationKind.Farmland, "farmland"),
+            ResearchAbility.Paradrop => (ResearchInformationKind.Paradrop, "paradrops"),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        Tell(notice.Civilization, $"{Advance(notice.Advance)} enables {ability}"
-            + (notice.Range is { } range ? $" with range {range}." : "."));
+        string name = Advance(notice.Advance);
+        Tell(notice.Civilization, Text(kind, $"{name} enables {ability}"
+            + (notice.Range is { } range ? $" with range {range}." : "."),
+            new(Name: name, Range: notice.Range is { } value ? Number(value) : null)));
     }
+
     public void FirstCivilization(int civilization)
     {
         Record(civilization, "research.first_civilization");
@@ -70,33 +81,61 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public void Advice(ResearchAdvice advice)
     {
         Record(viewer(), "research.advice", new NamedValue("advance", new CommandValue.Integer(advice.Recommendation)));
-        string extra = advice.Kind switch
+        var (kind, extra) = advice.Kind switch
         {
-            ResearchAdviceKind.Unlocks => " Unlocks: ",
-            ResearchAdviceKind.SubsequentAdvances => " Leads to: ",
-            _ => ""
+            ResearchAdviceKind.Unlocks => (ResearchInformationKind.AdviceUnlocks, " Unlocks: "),
+            ResearchAdviceKind.SubsequentAdvances => (ResearchInformationKind.AdviceFollowing, " Leads to: "),
+            _ => (ResearchInformationKind.Advice, "")
         };
-        Tell($"Recommended research: {Name(advice.Name, advice.FutureNumber)}."
-            + (extra.Length == 0 ? "" : extra + string.Join(", ", advice.Items.Select(ResearchGoalInteraction.Label)) + "."));
+        string name = Name(advice.Name, advice.FutureNumber);
+        string items = extra.Length == 0 ? "" : string.Join(", ", advice.Items.Select(option => ResearchText.Label(Current, option)));
+        Tell(Text(kind, $"Recommended research: {name}." + (extra.Length == 0 ? "" : extra + items + "."), new(Name: name, Items: items)));
     }
+
     // Advice is retained in the recent-notices view; closing the choice has no separate window to close.
     public void CloseAdvice() { }
-    public void Encyclopedia(ResearchTopic topic, int identity) => Tell(ResearchReference.Text(Current.Process.Rules.Definitions, topic, identity));
+    public void Encyclopedia(ResearchTopic topic, int identity) => Tell(ResearchReference.Text(Current, topic, identity));
     public void Encyclopedia(int advance) => Encyclopedia(ResearchTopic.Advance, advance);
-    public void Acquired(AdvanceAcquisitionNotice notice) => Tell($"{notice.CivilizationName} acquired {notice.AdvanceName}"
-        + (notice.SourceName is { } source ? $" from {source}." : ".")
-        + (notice.Unlocks.Count == 0 ? "" : $" Unlocks: {string.Join(", ", notice.Unlocks.Select(u => u.Name))}."));
-    public void EmissaryKnowledge(int civilization, int advance) => Tell($"The {OutcomeText.Plural(Current, civilization)} emissary reports knowledge of {Advance(advance)}.");
-    public void BarracksSold(BarracksSaleNotice notice) => Tell(notice.Civilization,
-        $"{Advance(notice.Advance)} made {notice.Count} barracks obsolete. Their sale returns {notice.Value} gold.");
-    public void GoldenAge(GoldenAgeNotice notice) => Tell($"{notice.CityName} celebrates a golden age of {notice.Adjective} philosophy.");
-    public void WonderExpired(WonderExpiryNotice notice) => Tell(notice.Owner,
-        $"{Current.Process.Rules.Definitions.Improvements[39 + notice.Wonder].Identity.Name} in {Current.World.Entities.Cities.At(notice.City).Name} is obsolete after the discovery of {Advance(notice.Advance)}.");
+    public void Acquired(AdvanceAcquisitionNotice notice)
+    {
+        string text = notice.SourceName is { } source
+            ? Text(ResearchInformationKind.AcquiredFrom, $"{notice.CivilizationName} acquired {notice.AdvanceName} from {source}.",
+                new(Name: notice.AdvanceName, Civilization: notice.CivilizationName, Source: source))
+            : Text(ResearchInformationKind.Acquired, $"{notice.CivilizationName} acquired {notice.AdvanceName}.",
+                new(Name: notice.AdvanceName, Civilization: notice.CivilizationName));
+        if (notice.Unlocks.Count != 0)
+        {
+            string items = string.Join(", ", notice.Unlocks.Select(u => u.Name));
+            text += " " + Text(ResearchInformationKind.Unlocks, $"Unlocks: {items}.", new(Items: items));
+        }
+        Tell(text);
+    }
+    public void EmissaryKnowledge(int civilization, int advance)
+    {
+        string people = OutcomeText.Plural(Current, civilization), name = Advance(advance);
+        Tell(Text(ResearchInformationKind.Emissary, $"The {people} emissary reports knowledge of {name}.", new(Name: name, Civilization: people)));
+    }
+    public void BarracksSold(BarracksSaleNotice notice)
+    {
+        string name = Advance(notice.Advance);
+        Tell(notice.Civilization, Text(ResearchInformationKind.Barracks,
+            $"{name} made {notice.Count} barracks obsolete. Their sale returns {notice.Value} gold.",
+            new(Name: name, Count: Number(notice.Count), Value: Number(notice.Value))));
+    }
+    public void GoldenAge(GoldenAgeNotice notice) => Tell(Text(ResearchInformationKind.GoldenAge,
+        $"{notice.CityName} celebrates a golden age of {notice.Adjective} philosophy.", new(City: notice.CityName, Civilization: notice.Adjective)));
+    public void WonderExpired(WonderExpiryNotice notice)
+    {
+        string name = RuleText.Display(Current.Process.Rules.Definitions.Improvements[39 + notice.Wonder].Identity.Name);
+        string city = Current.World.Entities.Cities.At(notice.City).Name, advance = Advance(notice.Advance);
+        Tell(notice.Owner, Text(ResearchInformationKind.WonderExpired,
+            $"{name} in {city} is obsolete after the discovery of {advance}.", new(Name: name, City: city, Advance: advance)));
+    }
     public void RefreshStatus() => Current.Publish();
     public void RevolutionStarting(int civilization)
     {
         Record(civilization, "government.revolution_started", new NamedValue("civilization", new CommandValue.Integer(civilization)));
-        Tell(civilization, "A revolution is beginning. Your civilization enters Anarchy.");
+        Tell(civilization, Text(ResearchInformationKind.Revolution, "A revolution is beginning. Your civilization enters Anarchy."));
     }
     public void Tutorial(int civilization, ResearchTutorial tutorial)
     {
@@ -120,7 +159,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
             ResearchTutorial.Writing => TutorialTextKind.Writing,
             _ => throw new ArgumentOutOfRangeException(nameof(tutorial))
         };
-        string details = ResearchReference.Text(Current.Process.Rules.Definitions, ResearchTopic.Advance, advance);
+        string details = ResearchReference.Text(Current, ResearchTopic.Advance, advance);
         Tell(civilization, TutorialText.Read(Current, kind, "Research guide: " + details, new(Advance(advance), details)));
     }
     private static InvalidOperationException Retained() => new("Player research decisions require their retained operation");

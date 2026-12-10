@@ -45,6 +45,9 @@ internal static partial class DesktopAdvisorChecks
                     foreach (int value in new[] { 100, 200, 1002 }) Reply(view, dialog, value);
                     Require(dialog.Prompt == "research-navigation.help café %STRING0 ^"
                         && dialog.Model!.Spec.Options!.Select(o => o.Value).SequenceEqual(new[] { 0, 1 }), "native goals reach the retained unit/prerequisite Help choice");
+                    Reply(view, dialog, 0);
+                    Require(dialog.Prompt.Contains("research-information.combat café %STRING0 ^", StringComparison.Ordinal)
+                        && dialog.Prompt.Contains("research-information.requires", StringComparison.Ordinal), "unit Help renders selected native rule facts");
                     var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                     Click(Find(view, "single-player.save")); Require(saves == 1, "Save writes the nested research Help choice");
                     var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path));
@@ -72,7 +75,7 @@ internal static partial class DesktopAdvisorChecks
                             resumedDialog.BringIntoView(); Dispatcher.UIThread.RunJobs();
                             using (var bitmap = new RenderTargetBitmap(new(1000, 800), new(96, 96)))
                             { bitmap.Render(resumedView); bitmap.Save(Path.Combine(output, "native-research-" + answer + ".png"), PngBitmapEncoderOptions.Default); }
-                            foreach (int value in new[] { 0, 0, 2, 0, answer })
+                            foreach (int value in new[] { 0, 2, 0, answer })
                             { Reply(view, dialog, value); Reply(resumedView, resumedDialog, value); }
                             // The actual panels retain terminal receipts after command retirement.
                             var original = session!.View.Command!; var completed = resumedSession!.View.Command!;

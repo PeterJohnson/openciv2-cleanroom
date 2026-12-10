@@ -70,7 +70,7 @@ public sealed partial class ForeignMinisterOperation
         }
 
         view = ForeignMinisterView.Advance;
-        prompt = Prompt(context, ResearchReference.Text(context.Process.Rules.Definitions, ResearchTopic.Advance, advance),
+        prompt = Prompt(context, ResearchReference.Text(context, ResearchTopic.Advance, advance),
             [new(0, "Back to advances"), new(-1, "Close")]) with
         { Target = new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, advance).Target() };
     }

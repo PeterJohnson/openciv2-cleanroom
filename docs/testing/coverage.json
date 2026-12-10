@@ -13397,7 +13397,7 @@
       "status": "partial",
       "contract": "V03 sections 5\u20136 research choice and goal navigation; S03 forced selection; P05 native content",
       "publicSurface": "NativeResearchText.Read; ResearchSelectionOperation; ResearchFlowInteraction; ResearchGoalInteraction",
-      "review": "Native navigation fragments preserve exact choice encodings, captured Help operands, artwork and reference targets. Actual forced choice/goal/Help/path boundaries retain waiting/accepted replies through native files and replay. Desktop editor/Save and restored Help controls finish research or None without rerolling the recommendation. Research advice/notices, rule-derived Help fact text, full catalogs and classic mappings remain open; no new pending admission or cold-process claim.",
+      "review": "Native navigation fragments preserve exact choice encodings, captured Help operands, artwork and reference targets. Actual forced choice/goal/Help/path boundaries retain waiting/accepted replies through native files and replay. Desktop editor/Save and restored Help controls finish research or None without rerolling the recommendation. Research information has a separate native binding; full catalogs and classic mappings remain open; no new pending admission or cold-process claim.",
       "sources": [
         "src/OpenCiv2.Formats/Content/ResearchNavigationText.cs",
         "src/OpenCiv2.Session/ResearchFlowOperation.cs",
@@ -13410,6 +13410,34 @@
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeResearch.cs"
       ],
       "sharedGroups": [
+        "V03.research-text-native-catalog",
+        "V03.research-text-native-failure",
+        "V03.research-text-native-restore"
+      ]
+    },
+    {
+      "id": "research-information-native-text",
+      "status": "partial",
+      "contract": "V03 sections 5\u20136, 9\u201311 informational effects and advice; P08 rule-derived Help; P05 native content",
+      "publicSurface": "NativeResearchInformationText.Read; SinglePlayerResearchPresentation; ResearchGoalInteraction; ForeignMinisterOperation",
+      "review": "Thirty selected native fragments preserve recipient gates, numeric rule facts and discovery failure prefixes. Actual completion and Help survive waiting/accepted native owner saves and replay. Desktop completion/Messages and saved unit Help use real controls. Full catalogs, classic mappings and complete M5 qualification remain open; no new pending admission or separate-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ResearchInformationText.cs",
+        "src/OpenCiv2.Session/ResearchReference.cs",
+        "src/OpenCiv2.Session/ResearchText.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeResearchInformationCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeResearchTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeResearch.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeResearchCompletion.cs"
+      ],
+      "sharedGroups": [
+        "V03.research-information-native-catalog",
+        "V03.research-information-native-failure",
+        "V03.research-information-native-recipients",
+        "V03.research-information-native-restore",
         "V03.research-text-native-catalog",
         "V03.research-text-native-failure",
         "V03.research-text-native-restore"

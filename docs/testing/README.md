@@ -47,7 +47,17 @@ recommendation, progress and private editor recipient for a foreign civilization
 Missing forced-choice text releases editor authority without selecting research.
 The desktop probe saves the captured unit/prerequisite Help choice, restores a
 fresh same-process owner and navigates to both research selection and explicit
-None through actual controls. Rule-derived Help prose remains a separate binding.
+None through actual controls. The probe now saves on the unit's native fact page.
+
+`NativeResearchInformationCases` covers 30 selected notice/fact fragments, literal
+operands, strict admission, private recipients and unchanged rule facts. A real
+completion retains its already granted advance, advice and next choice across
+waiting/accepted native saves and replay. Missing completion text preserves the
+grant and cleared progress while releasing editor authority. The desktop
+completion probe exercises editor completion, Messages, Save and restored choice
+controls, comparing uninterrupted completion without duplicate notices. These
+are authored integration regressions, not independent original-game observations;
+restoration here creates a fresh owner in the same process.
 
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and

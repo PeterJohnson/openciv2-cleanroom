@@ -174,6 +174,11 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
+`Formats/Content/NativeResearchInformationText` supplies selected native notice
+and fact fragments to this renderer and `Session/SinglePlayerResearchPresentation`.
+The Session content context carries the binding; recipients, semantic operands,
+discovery effects and prepared choices retain their existing owners. The reader
+caches parsed fragments only. See the [text profile](content/data-format.md#research-notices-and-rule-derived-help).
 Native page adapters and desktop browsing are described below.
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.

@@ -12178,3 +12178,65 @@ media evidence.
 Research advice/notices, the rule-derived P08 Help fact body, complete catalogs
 and classic mappings remain open, together with broader M5 acceptance. Browser
 and additional platforms stay deferred. These are authored integration regressions.
+
+## Native research notices and rule facts
+
+The native research path now consumes 30 selected `research-information.*`
+fragments for completion, abilities, advice, acquisition, emissary knowledge,
+Barracks sales, golden ages, wonder expiry, revolution announcements and short
+rule-derived Help. Native owners bind the reader through the existing Session
+content context. Ordinary/classic owners retain their existing wording. Installed
+rule names, numeric `EncyclopediaRuleFacts`, recipient gates and effect ordering
+remain owned by their existing callers. The same reference renderer serves
+Foreign Minister advance Help and research tutorials.
+
+Advice preserves its retained recommendation and Core item order. Future counters
+and prerequisite option names use the research-navigation fragments. Parameter
+values are literal, numeric values use invariant decimal text, and malformed or
+missing reached native content fails without an English fallback. Fragments and
+composed notices/pages have a 65,536-code-unit bound. Parsed-fragment caches never
+retain live operands or rendered text. Full Civilopedia prose is a separate
+content surface.
+
+Shared regressions cover all 30 selected fragments in two locales, malformed and
+unavailable operands, unrelated unselected content, private recipients, custom
+rule names/facts and unchanged world/random state. Actual completion grants the
+advance before showing its next choice. Waiting and accepted native owner saves
+restore that choice, completion/advice notices and the already applied discovery;
+continuation and replay match uninterrupted execution. A missing completion
+fragment fails after the grant and cleared progress, preserves those effects and
+releases editor authority. Existing navigation regressions now traverse authored
+unit/advance fact pages at every waiting/accepted boundary.
+
+The desktop probe opens **Edit world → Civilization → Complete current research**,
+displays the authored completion/advice in Messages, and saves during the next
+research choice through the actual Save control. A fresh owner in the same
+process reopens the file, retains the exact private interaction and messages,
+and completes with one discovery, one terminal effect and matching world and both
+random streams. The companion research navigation probe saves on the unit Help
+fact page and finishes both research selection and explicit None. Repaint does
+not change state or republish notices. These are authored integration regressions;
+they add no pending-operation admission or separate-process cold-restart claim.
+
+Validation: all 3,393 native tests pass, with 11 existing platform/opt-in skips
+(`build/test-results/m5-research-information-native-final.log`). All 15 selected
+research information/navigation, private notice and completion-host groups pass
+against the formatted build (`m5-research-information-focused-final.log`). Root
+and App Release builds and both required full formatters pass. Graph/coverage
+checks cover 44 projects, 435 families and 3,252 shared groups. All 2,017 protected
+C# files remain unchanged. The earlier incomplete native run ended with signal
+143 and is not counted as passing evidence; the completed final run supersedes it.
+
+Affected-file formatting verification passes for both solutions. The final
+receipt at `build/test-results/m5-research-information-advisors/desktop-advisors.json`
+passes 1,092 checks, with optional council-video decoding disabled. Its identity
+receipt matches all 1,969 compiled source inputs. Final restored unit-Help and
+completion screenshots were inspected: the authored fact rows, reference link,
+Back control and next-research choices are readable. The probe runs real desktop
+controls in the isolated compositor; it adds no original-game or physical-media
+observation.
+
+Complete locale catalogs, classic GAME section mappings, remaining runtime text
+consumers and the wider M5 acceptance gates remain open. The earlier movement
+cold-restart qualification remains separately scoped. Browser and additional
+platforms stay deferred.

@@ -72,7 +72,7 @@ internal static class ResearchGoalInteraction
                 return new(ResearchText.Read(context, ResearchTextKind.Help, "Which subject would you like help with?"), recipient(help.Civilization), null, new([0, 1]))
                 { Options = new([new(0, help.Name) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, help.Category, help.Identity) }, new(1, help.PrerequisiteName) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, help.Prerequisite) }]) };
             case ResearchEncyclopediaNotice page:
-                return new(ResearchReference.Text(context.Process.Rules.Definitions, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
+                return new(ResearchReference.Text(context, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
                 { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Back, "Back"))]) };
             case ResearchPathNotice path:
                 string action = path.Stealing ? "steal" : "research";

@@ -6,6 +6,8 @@ namespace OpenCiv2.Session;
 
 internal static class ResearchText
 {
+    internal static string Information(OperationContext context, ResearchInformationKind kind, string stock, ResearchInformationValues? values = null)
+        => context.ResearchInformationText is { } authored ? authored(kind, values ?? new()) : stock;
     internal static string Read(OperationContext context, ResearchTextKind kind, string stock, ResearchTextValues? values = null)
         => context.ResearchText is { } authored ? authored(kind, values ?? new()) : stock;
     internal static string Label(OperationContext context, ResearchOption option) => option.FutureNumber is { } future

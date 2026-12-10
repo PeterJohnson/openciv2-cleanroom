@@ -759,8 +759,73 @@ research choices save their prepared prompt/options and captured Help operands.
 Restoration does not reroll the recommendation or reinterpret accepted input.
 Native failure does not silently fall back to classic wording. Ordinary/classic
 owners retain their existing prose. Research notices/advice and the rule-derived
-P08 Help fact body remain separate consumers, as do full catalogs and classic
-section mappings. This binding adds no checkpoint schema or pending admission.
+P08 Help fact body use the following separate binding. Full catalogs and classic
+section mappings remain open. This adds no checkpoint schema or pending admission.
+
+#### Research notices and rule-derived Help
+
+Native V03 completion, acquisition and advice, plus P08-derived research Help,
+use selected `research-information.*` message fragments. These are informational
+fragments with the same strict literal-run, selected-locale and no-input rules as
+research navigation. Only the selected branch is read; missing native content
+fails at its existing presentation boundary and never falls back to stock prose.
+
+| Suffix | Permitted text parameters |
+| --- | --- |
+| `completed` | `name` |
+| `transform` | `name` |
+| `fortress` | `name` |
+| `airlift` | `name` |
+| `railroad` | `name` |
+| `farmland` | `name` |
+| `paradrop` | `name`, `range` |
+| `advice` | `name` |
+| `advice-unlocks` | `name`, `items` |
+| `advice-following` | `name`, `items` |
+| `acquired` | `civilization`, `name` |
+| `acquired-from` | `civilization`, `name`, `source` |
+| `unlocks` | `items` |
+| `emissary` | `civilization`, `name` |
+| `barracks` | `name`, `count`, `value` |
+| `golden-age` | `city`, `civilization` |
+| `wonder-expired` | `name`, `city`, `advance` |
+| `revolution` | none |
+| `none` | none |
+| `requires` | `prerequisite` |
+| `allows` | `items` |
+| `also-requires` | `name`, `prerequisite` |
+| `cost` | `cost` |
+| `no-cost` | none |
+| `combat` | `attack`, `defense`, `hitpoints`, `firepower` |
+| `movement` | `movement` |
+| `obsolete` | `prerequisite` |
+| `no-entry` | none |
+| `maintenance` | `upkeep` |
+| `expires` | `prerequisite` |
+
+`name` is the applicable installed subject name; completion and advice format
+future counters through `research-navigation.future-option`. `items` preserves
+Core order, joined with comma-space. Advice items use research option labels;
+acquisition unlocks use their captured names. `civilization` is the supplied
+civilization/adjective operand, and `source` is the captured acquisition source.
+`advance` on `wonder-expired` is the discovering advance. All numeric operands
+are invariant decimal text. Paradrop alone supplies `range`.
+
+Reference pages use the installed `EncyclopediaRuleFacts` values, including their
+cost/movement/health conversions. Subject names and newline-separated fact rows
+retain the existing layout. `none` formats absent prerequisites; `no-cost`
+handles a unit without a cost; `also-requires` formats a dependent with its
+other prerequisite. Slot-zero improvements use `no-entry` and no encyclopedia
+target. These brief pages also serve the Foreign Minister's advance Help and
+research tutorials; full authored Civilopedia descriptions remain separate.
+
+The provider caches parsed fragments only. A fragment and a composed notice/page
+must each fit 65,536 UTF-16 code units. Notices retain their existing recipient,
+visibility, effect ordering and failure prefix. Already prepared Help pages and
+published notices survive native owner restoration without new catalog reads,
+new discovery effects or recommendation draws. This binding adds no new pending
+operation support and makes no classic text mapping or complete-catalog claim.
+
 
 #### Throne-upgrade fragments
 
