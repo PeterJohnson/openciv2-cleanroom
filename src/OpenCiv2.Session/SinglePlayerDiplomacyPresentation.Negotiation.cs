@@ -7,63 +7,62 @@ namespace OpenCiv2.Session;
 public sealed partial class SinglePlayerDiplomacyPresentation
 {
     public void Notice(TechnologyNegotiationNotice notice) => Tell(notice.Recipient,
-        $"The {notice.Counterpart.Plural}: " + (notice.Kind switch
+        notice.Kind switch
         {
-            TechnologyNegotiationNoticeKind.RefusedMedium => "We decline to exchange knowledge.",
-            TechnologyNegotiationNoticeKind.RefusedMad => "We will not exchange knowledge with you!",
-            TechnologyNegotiationNoticeKind.WonderBlocked => $"We will not exchange technology while competing for {notice.Wonder ?? throw new InvalidOperationException("A wonder notice requires its name")}.",
-            TechnologyNegotiationNoticeKind.NotNow => "We are not ready for another technology exchange.",
-            TechnologyNegotiationNoticeKind.Unavailable => "We have no technology available for this exchange.",
-            TechnologyNegotiationNoticeKind.Gift => $"We offer you {Technology(notice.Technology)} as a gift.",
-            TechnologyNegotiationNoticeKind.Petty => "Your proposed technology exchange is insufficient.",
+            TechnologyNegotiationNoticeKind.RefusedMedium => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeRefusedMedium, $"The {notice.Counterpart.Plural}: We decline to exchange knowledge.", new(Name: notice.Counterpart.Plural)),
+            TechnologyNegotiationNoticeKind.RefusedMad => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeRefusedMad, $"The {notice.Counterpart.Plural}: We will not exchange knowledge with you!", new(Name: notice.Counterpart.Plural)),
+            TechnologyNegotiationNoticeKind.WonderBlocked => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeWonderBlocked, $"The {notice.Counterpart.Plural}: We will not exchange technology while competing for {notice.Wonder ?? throw new InvalidOperationException("A wonder notice requires its name")}.", new(Name: notice.Counterpart.Plural, Wonder: notice.Wonder ?? throw new InvalidOperationException("A wonder notice requires its name"))),
+            TechnologyNegotiationNoticeKind.NotNow => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeNotNow, $"The {notice.Counterpart.Plural}: We are not ready for another technology exchange.", new(Name: notice.Counterpart.Plural)),
+            TechnologyNegotiationNoticeKind.Unavailable => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeUnavailable, $"The {notice.Counterpart.Plural}: We have no technology available for this exchange.", new(Name: notice.Counterpart.Plural)),
+            TechnologyNegotiationNoticeKind.Gift => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeGift, $"The {notice.Counterpart.Plural}: We offer you {Technology(notice.Technology)} as a gift.", new(Name: notice.Counterpart.Plural, Advance: Technology(notice.Technology))),
+            TechnologyNegotiationNoticeKind.Petty => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticePetty, $"The {notice.Counterpart.Plural}: Your proposed technology exchange is insufficient.", new(Name: notice.Counterpart.Plural)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }));
+        });
     public void Notice(OpeningTreatyNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        OpeningTreatyNoticeKind.DidNotProve => $"The {notice.Partner.Plural} are not convinced of your solidarity.",
-        OpeningTreatyNoticeKind.ContinueUN => $"Your {Wonder(WonderIds.UnitedNations)} permits continued war with the {notice.Partner.Plural}.",
-        OpeningTreatyNoticeKind.ContinueHawks => $"The senate permits continued war with the {notice.Partner.Plural}.",
-        OpeningTreatyNoticeKind.OverruleCease => $"The senate requires acceptance of a ceasefire with the {notice.Partner.Plural}.",
-        OpeningTreatyNoticeKind.WallOverCease => $"The {notice.Partner.Plural}' {Wonder(WonderIds.GreatWall)} requires a ceasefire.",
-        OpeningTreatyNoticeKind.UNOverCease => $"The {notice.Partner.Plural}' {Wonder(WonderIds.UnitedNations)} requires a ceasefire.",
-        OpeningTreatyNoticeKind.ContinueWar => $"War with the {notice.Partner.Plural} continues.",
-        OpeningTreatyNoticeKind.Worthless => $"The {notice.Partner.Plural} doubt that you will honor the ceasefire.",
-        OpeningTreatyNoticeKind.OverrulePeace => $"The senate requires peace with the {notice.Partner.Plural}.",
-        OpeningTreatyNoticeKind.WallOverPeace => $"The {notice.Partner.Plural}' {Wonder(WonderIds.GreatWall)} requires peace.",
-        OpeningTreatyNoticeKind.UNOverPeace => $"The {notice.Partner.Plural}' {Wonder(WonderIds.UnitedNations)} requires peace.",
-        OpeningTreatyNoticeKind.NoPeace => $"No peace agreement was reached with the {notice.Partner.Plural}.",
+        OpeningTreatyNoticeKind.DidNotProve => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeDidNotProve, $"The {notice.Partner.Plural} are not convinced of your solidarity.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.ContinueUN => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeContinueUN, $"Your {Wonder(WonderIds.UnitedNations)} permits continued war with the {notice.Partner.Plural}.", new(Wonder: Wonder(WonderIds.UnitedNations), Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.ContinueHawks => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeContinueHawks, $"The senate permits continued war with the {notice.Partner.Plural}.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.OverruleCease => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeOverruleCease, $"The senate requires acceptance of a ceasefire with the {notice.Partner.Plural}.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.WallOverCease => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeWallOverCease, $"The {notice.Partner.Plural}' {Wonder(WonderIds.GreatWall)} requires a ceasefire.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.GreatWall))),
+        OpeningTreatyNoticeKind.UNOverCease => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeUNOverCease, $"The {notice.Partner.Plural}' {Wonder(WonderIds.UnitedNations)} requires a ceasefire.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.UnitedNations))),
+        OpeningTreatyNoticeKind.ContinueWar => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeContinueWar, $"War with the {notice.Partner.Plural} continues.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.Worthless => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeWorthless, $"The {notice.Partner.Plural} doubt that you will honor the ceasefire.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.OverrulePeace => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeOverrulePeace, $"The senate requires peace with the {notice.Partner.Plural}.", new(Name: notice.Partner.Plural)),
+        OpeningTreatyNoticeKind.WallOverPeace => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeWallOverPeace, $"The {notice.Partner.Plural}' {Wonder(WonderIds.GreatWall)} requires peace.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.GreatWall))),
+        OpeningTreatyNoticeKind.UNOverPeace => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeUNOverPeace, $"The {notice.Partner.Plural}' {Wonder(WonderIds.UnitedNations)} requires peace.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.UnitedNations))),
+        OpeningTreatyNoticeKind.NoPeace => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeNoPeace, $"No peace agreement was reached with the {notice.Partner.Plural}.", new(Name: notice.Partner.Plural)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
     public void Notice(TreatyNegotiationNotice notice)
     {
-        string treaty = notice.Alliance ? "an alliance" : "peace";
-        Tell(notice.Recipient, $"The {notice.Partner.Plural}: " + (notice.Kind switch
+        Tell(notice.Recipient, notice.Kind switch
         {
-            TreatyNegotiationNoticeKind.NoSmall => $"Your civilization is too weak for {treaty}.",
-            TreatyNegotiationNoticeKind.NoThanks => $"We are not interested in {treaty}.",
-            TreatyNegotiationNoticeKind.NoPatience => $"We have no patience for further proposals of {treaty}.",
-            TreatyNegotiationNoticeKind.NoDislike => $"Our relations do not favor {treaty}.",
-            TreatyNegotiationNoticeKind.NoWinning => $"We will not strengthen your position by agreeing to {treaty}.",
-            TreatyNegotiationNoticeKind.NoBetrayWeak or TreatyNegotiationNoticeKind.NoBetray => $"We cannot trust you to honor {treaty}.",
-            TreatyNegotiationNoticeKind.ThanksAnyway => $"We appreciate your gift, but decline {treaty}.",
-            TreatyNegotiationNoticeKind.Goodbye => "These negotiations are over.",
+            TreatyNegotiationNoticeKind.NoSmall => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoSmall, $"The {notice.Partner.Plural}: Your civilization is too weak for {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.NoThanks => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoThanks, $"The {notice.Partner.Plural}: We are not interested in {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.NoPatience => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoPatience, $"The {notice.Partner.Plural}: We have no patience for further proposals of {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.NoDislike => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoDislike, $"The {notice.Partner.Plural}: Our relations do not favor {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.NoWinning => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoWinning, $"The {notice.Partner.Plural}: We will not strengthen your position by agreeing to {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.NoBetrayWeak or TreatyNegotiationNoticeKind.NoBetray => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeNoBetrayWeak, $"The {notice.Partner.Plural}: We cannot trust you to honor {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.ThanksAnyway => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeThanksAnyway, $"The {notice.Partner.Plural}: We appreciate your gift, but decline {(notice.Alliance ? "an alliance" : "peace")}.", new(Name: notice.Partner.Plural, Treaty: DiplomacyText.Treaty(Current, notice.Alliance))),
+            TreatyNegotiationNoticeKind.Goodbye => DiplomacyText.Read(Current, DiplomacyTextKind.TreatyNoticeGoodbye, $"The {notice.Partner.Plural}: These negotiations are over.", new(Name: notice.Partner.Plural)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }));
+        });
     }
     public void Notice(DiplomaticFavorNotice notice) => Tell(notice.Recipient,
-        $"The {notice.Partner.Plural}: " + (notice.Kind switch
+        notice.Kind switch
         {
-            DiplomaticFavorNoticeKind.MapNo => "We decline to exchange maps.",
-            DiplomaticFavorNoticeKind.NoContact => $"We have no contact with the {Third(notice.Target)}.",
-            DiplomaticFavorNoticeKind.AtWar => $"We are already at war with the {Third(notice.Target)}.",
-            DiplomaticFavorNoticeKind.RefusedWar => $"We will not go to war with the {Third(notice.Target)}.",
-            DiplomaticFavorNoticeKind.EternalAllies => $"We will not betray our allies, the {Third(notice.Target)}.",
-            DiplomaticFavorNoticeKind.Unaffordable => "You cannot afford the agreed payment.",
-            DiplomaticFavorNoticeKind.Declare => $"We have declared war on the {Third(notice.Target)}.",
-            DiplomaticFavorNoticeKind.BetrayAlly => $"The {Third(notice.Target)} have learned of your betrayal of their alliance.",
-            DiplomaticFavorNoticeKind.BetrayPeace => $"The {Third(notice.Target)} have learned of your betrayal of the peace treaty.",
+            DiplomaticFavorNoticeKind.MapNo => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeMapNo, $"The {notice.Partner.Plural}: We decline to exchange maps.", new(Name: notice.Partner.Plural)),
+            DiplomaticFavorNoticeKind.NoContact => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeNoContact, $"The {notice.Partner.Plural}: We have no contact with the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.AtWar => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeAtWar, $"The {notice.Partner.Plural}: We are already at war with the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.RefusedWar => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeRefusedWar, $"The {notice.Partner.Plural}: We will not go to war with the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.EternalAllies => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeEternalAllies, $"The {notice.Partner.Plural}: We will not betray our allies, the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.Unaffordable => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeUnaffordable, $"The {notice.Partner.Plural}: You cannot afford the agreed payment.", new(Name: notice.Partner.Plural)),
+            DiplomaticFavorNoticeKind.Declare => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeDeclare, $"The {notice.Partner.Plural}: We have declared war on the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.BetrayAlly => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeBetrayAlly, $"The {notice.Partner.Plural}: The {Third(notice.Target)} have learned of your betrayal of their alliance.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.BetrayPeace => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeBetrayPeace, $"The {notice.Partner.Plural}: The {Third(notice.Target)} have learned of your betrayal of the peace treaty.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }));
+        });
     public void Notice(DiplomaticGiftNotice notice) => Tell(notice.Recipient,
         notice.Kind switch
         {
@@ -76,19 +75,19 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         });
     public void Notice(DiplomaticDemandNotice notice) => Tell(notice.Recipient,
-        $"The {notice.Other.Plural}: " + (notice.Kind switch
+        notice.Kind switch
         {
-            DiplomaticDemandNoticeKind.Provoke => "Your demands provoke us. We are at war!",
-            DiplomaticDemandNoticeKind.Apologize => "We apologize and have withdrawn our intruding forces.",
-            DiplomaticDemandNoticeKind.NoViolators => "We have no forces violating your territory.",
-            DiplomaticDemandNoticeKind.Feeble => "Your threats do not impress us.",
-            DiplomaticDemandNoticeKind.Sympathy => "We sympathize, but cannot meet your request.",
-            DiplomaticDemandNoticeKind.FeebleAlly => "Even as allies, we cannot meet your demand.",
-            DiplomaticDemandNoticeKind.TauntAlly => "You demand too much of your allies.",
-            DiplomaticDemandNoticeKind.GiveGold => $"We will give you {notice.Gold} gold.",
-            DiplomaticDemandNoticeKind.GiveTechnology => $"We will share {Technology(notice.Advance)} with you.",
+            DiplomaticDemandNoticeKind.Provoke => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeProvoke, $"The {notice.Other.Plural}: Your demands provoke us. We are at war!", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.Apologize => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeApologize, $"The {notice.Other.Plural}: We apologize and have withdrawn our intruding forces.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.NoViolators => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeNoViolators, $"The {notice.Other.Plural}: We have no forces violating your territory.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.Feeble => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeFeeble, $"The {notice.Other.Plural}: Your threats do not impress us.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.Sympathy => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeSympathy, $"The {notice.Other.Plural}: We sympathize, but cannot meet your request.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.FeebleAlly => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeFeebleAlly, $"The {notice.Other.Plural}: Even as allies, we cannot meet your demand.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.TauntAlly => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeTauntAlly, $"The {notice.Other.Plural}: You demand too much of your allies.", new(Other: notice.Other.Plural)),
+            DiplomaticDemandNoticeKind.GiveGold => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeGiveGold, $"The {notice.Other.Plural}: We will give you {notice.Gold} gold.", new(Other: notice.Other.Plural, Number: DiplomacyText.Number(notice.Gold))),
+            DiplomaticDemandNoticeKind.GiveTechnology => DiplomacyText.Read(Current, DiplomacyTextKind.DemandNoticeGiveTechnology, $"The {notice.Other.Plural}: We will share {Technology(notice.Advance)} with you.", new(Other: notice.Other.Plural, Advance: Technology(notice.Advance))),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }));
+        });
     public void Notice(AudienceNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
         AudienceNoticeKind.OutaHere or AudienceNoticeKind.OutaHereAlly => AudienceText.Read(Current, AudienceTextKind.AudienceOutaHere, $"The {notice.Partner.Plural} have ended this audience.", new(Name: notice.Partner.Plural)),

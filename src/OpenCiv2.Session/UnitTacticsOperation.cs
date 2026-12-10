@@ -70,7 +70,7 @@ internal sealed class UnitTacticsInteraction(Func<int, ParticipantId> recipient,
             UnitTacticsDecision.Lifecycle life => LifecycleInteraction.Prompt(context, life.Decision, recipient, ref intelligenceWindow, intelligence),
             UnitTacticsDecision.Founding found => CityFoundingInteraction.Prompt(context, found.Decision, recipient, window, ref visit, ref intelligenceWindow, intelligence),
             UnitTacticsDecision.Mission mission => UnitMissionInteraction.Prompt(context, mission.Decision, recipient, ref intelligenceWindow, intelligence),
-            UnitTacticsDecision.Pillage pillage => AttackConfirmationInteraction.Prompt(pillage.Warning, recipient(pillage.Warning.Actor.Civilization)),
+            UnitTacticsDecision.Pillage pillage => AttackConfirmationInteraction.Prompt(context, pillage.Warning, recipient(pillage.Warning.Actor.Civilization)),
             UnitTacticsDecision.Paradrop drop => ParadropInteraction.Prompt(context, drop.Decision, recipient,
                 window, ref visit, ref intelligenceWindow, intelligence),
             _ => throw new InvalidOperationException("Unknown unit tactics decision")

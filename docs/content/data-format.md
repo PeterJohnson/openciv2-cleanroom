@@ -1696,6 +1696,176 @@ re-renders accepted effects. Ordinary/classic owners retain existing prose.
 
 This is not a complete V05 catalog: opening treaties, technology bargaining,
 favors, demands, ally requests and general war/contact announcements remain
-separate consumers. The native end-to-end qualification here is P07 Contact →
+separate consumers, now bound through the [diplomacy profile](#remaining-local-diplomacy).
+The native end-to-end qualification here is P07 Contact →
 allied conversation → Offer gift → Gold → return/end audience. No Core algorithm,
 wire format, or supported pending-operation set changes with this profile.
+
+#### Remaining local diplomacy
+
+The `diplomacy.*` profile completes selected native text bindings for the existing
+local V04/V05 Session consumers alongside `audience.*` and P07 `foreign-report.*`.
+It covers attack permission, opening treaties, treaty concessions, technology
+sale/exchange/captured choices, favors, ally requests, border warnings and general
+war/contact/treaty announcements. Research/government children retain their own
+profiles. These are text fragments, not executable choices or event definitions.
+Only the following text parameters may be declared for each suffix:
+
+| Suffix | Permitted text parameters |
+| --- | --- |
+| `research-goal` | none |
+| `receive-technology` | none |
+| `decline` | none |
+| `buy-technology` | none |
+| `technology-sale` | `advance`, `name`, `number` |
+| `offer-technology` | `advance` |
+| `technology-exchange` | `name`, `advance` |
+| `opening-alliance` | `name` |
+| `opening-solidarity` | `target` |
+| `opening-grant-cease` | `name` |
+| `opening-peace` | `name` |
+| `opening-technology` | `advance`, `name` |
+| `opening-gold` | `number`, `name` |
+| `opening-gold-for-peace` | `number`, `name` |
+| `opening-grovel` | `name` |
+| `accept` | none |
+| `treaty-technology` | `advance`, `name`, `treaty` |
+| `treaty-gold` | `name`, `number`, `treaty` |
+| `treaty-solidarity` | `name`, `target` |
+| `leave` | none |
+| `exchange-technology` | none |
+| `join-war` | none |
+| `exchange-maps` | none |
+| `back` | none |
+| `oppose` | none |
+| `favor` | `name` |
+| `war-payment` | `name`, `price`, `target` |
+| `gold-price` | `number` |
+| `technology-price` | `advance`, `second` |
+| `ally-bonus` | `number` |
+| `ally-request` | `name`, `target`, `payment` |
+| `declare-war` | none |
+| `other-cities` | `city` |
+| `withdraw-demand` | `name`, `city` |
+| `border-warning` | `name`, `city` |
+| `ends-alliance` | `target` |
+| `war-alliance` | `name`, `target`, `payment`, `alliance` |
+| `war-payment-technology` | `number`, `advance` |
+| `war-payment-gold` | `number` |
+| `withdraw` | none |
+| `fight` | none |
+| `continue` | none |
+| `ally-declare-war` | none |
+| `break-peace` | none |
+| `break-tribute` | none |
+| `break-ceasefire` | none |
+| `anger` | none |
+| `cancel` | none |
+| `proceed` | none |
+| `attack` | `name`, `consequence` |
+| `technology-notice-refused-medium` | `name` |
+| `technology-notice-refused-mad` | `name` |
+| `technology-notice-wonder-blocked` | `name`, `wonder` |
+| `technology-notice-not-now` | `name` |
+| `technology-notice-unavailable` | `name` |
+| `technology-notice-gift` | `name`, `advance` |
+| `technology-notice-petty` | `name` |
+| `treaty-notice-no-small` | `name`, `treaty` |
+| `treaty-notice-no-thanks` | `name`, `treaty` |
+| `treaty-notice-no-patience` | `name`, `treaty` |
+| `treaty-notice-no-dislike` | `name`, `treaty` |
+| `treaty-notice-no-winning` | `name`, `treaty` |
+| `treaty-notice-no-betray-weak` | `name`, `treaty` |
+| `treaty-notice-thanks-anyway` | `name`, `treaty` |
+| `treaty-notice-goodbye` | `name` |
+| `favor-notice-map-no` | `name` |
+| `favor-notice-no-contact` | `name`, `target` |
+| `favor-notice-at-war` | `name`, `target` |
+| `favor-notice-refused-war` | `name`, `target` |
+| `favor-notice-eternal-allies` | `name`, `target` |
+| `favor-notice-unaffordable` | `name` |
+| `favor-notice-declare` | `name`, `target` |
+| `favor-notice-betray-ally` | `name`, `target` |
+| `favor-notice-betray-peace` | `name`, `target` |
+| `demand-notice-provoke` | `other` |
+| `demand-notice-apologize` | `other` |
+| `demand-notice-no-violators` | `other` |
+| `demand-notice-feeble` | `other` |
+| `demand-notice-sympathy` | `other` |
+| `demand-notice-feeble-ally` | `other` |
+| `demand-notice-taunt-ally` | `other` |
+| `demand-notice-give-gold` | `other`, `number` |
+| `demand-notice-give-technology` | `other`, `advance` |
+| `opening-notice-did-not-prove` | `name` |
+| `opening-notice-continue-un` | `wonder`, `name` |
+| `opening-notice-continue-hawks` | `name` |
+| `opening-notice-overrule-cease` | `name` |
+| `opening-notice-wall-over-cease` | `name`, `wonder` |
+| `opening-notice-un-over-cease` | `name`, `wonder` |
+| `opening-notice-continue-war` | `name` |
+| `opening-notice-worthless` | `name` |
+| `opening-notice-overrule-peace` | `name` |
+| `opening-notice-wall-over-peace` | `name`, `wonder` |
+| `opening-notice-un-over-peace` | `name`, `wonder` |
+| `opening-notice-no-peace` | `name` |
+| `contact-city` | `city` |
+| `contact-sign-alliance` | `name`, `other`, `target` |
+| `war-notice-alliance-cancelled` | `name`, `other` |
+| `war-notice-ally-helps` | `target`, `name`, `other` |
+| `war-notice-ally-activated` | `name`, `target`, `other` |
+| `war-notice-joined-war` | `name`, `target`, `other` |
+| `attack-notice-allied` | `name` |
+| `attack-notice-overruled` | `government`, `name` |
+| `attack-notice-united-nations` | `name`, `wonder` |
+| `attack-notice-hawks` | `name` |
+| `attack-notice-aggressor` | `name` |
+| `contact-notice-un-force` | `name`, `other`, `wonder` |
+| `contact-notice-wall-force` | `name`, `other`, `wonder` |
+| `contact-notice-ally-makes-peace` | `name`, `other` |
+| `contact-notice-sign-peace` | `name`, `other` |
+| `contact-notice-cancel-allied` | `name`, `other` |
+| `contact-notice-ally-makes-war` | `name`, `other` |
+| `contact-notice-declare-war` | `name`, `other` |
+| `contact-notice-cancel-peace` | `name`, `other` |
+| `treaty-alliance` | none |
+| `treaty-peace` | none |
+| `treaty-ceasefire` | none |
+| `treaty-agreed` | `name`, `other`, `treaty` |
+| `did-not-help` | `name`, `target` |
+| `alliance-cancelled` | `name` |
+| `maps-accepted` | `name` |
+| `technology-taken` | `name`, `advance` |
+| `alliance` | none |
+| `peace` | none |
+
+`name`, `other` and `target` are the semantic participants supplied by the selected
+notice/decision. `advance`, `second`, `city`, `wonder` and `government` are captured
+or installed names. `number` is invariant decimal text for the actual offer or
+notice, including signed values. `treaty` uses the native alliance/peace fragment
+for a proposal, or the distinct negotiated treaty name for an agreement.
+Technology-price composition preserves the first/second offered advance order.
+
+`consequence`, `price`, `payment` and `alliance` are already formatted native
+fragments selected by the owning branch. Optional payment, technology and city
+suffixes are not read when absent; appended fragments supply their own separators.
+The final composed message, as well as every fragment, is bounded to 65,536 UTF-16
+code units. Unknown parameters, missing operands, interactive controls, duplicate
+IDs, blank or oversized selected content fail explicitly. Unreached bodies are
+not interpreted, and missing native content never silently substitutes stock prose.
+
+Semantic reply values remain with Session/Core: opening alliance, ceasefire and
+peace offers still accept 0 and decline 1, while concessions and ordinary treaty
+bargaining retain their existing values. Captured technology still uses advance
+identities, noncancellable selection and 100 for the research-goal child. Attack
+permission still does not itself declare war. Native text cannot change admission,
+choices, recipients, treaty effects, map disclosure, event order or random draws.
+
+Private notices use their supplied recipient; unscoped war/contact announcements
+use the existing viewer, independently of command initiator. Saved prepared
+choices and delivered notices retain their text. Rendering and repaint do not
+repeat effects. Required notice failures retain the exact completed prefix: map
+acceptance is before disclosure, while a negotiated treaty notice is after the
+agreement's world changes. The text binding changes no checkpoint formats or
+supported pending-operation set. Ordinary/classic owners retain existing prose;
+complete redistributable locale catalogs and classic section mapping are separate
+acceptance work.

@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -22,11 +23,11 @@ internal static class TreatyNegotiationInteraction
         { return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref window); }
         var (player, title) = decision switch
         {
-            TreatyNegotiationDecision.Technology t => (t.Recipient, $"Give {t.Advance.Name} to the {t.Partner.Plural} to negotiate {(t.Alliance ? "an alliance" : "peace")}?"),
-            TreatyNegotiationDecision.Gold g => (g.Recipient, $"Pay the {g.Partner.Plural} {g.Price} gold to negotiate {(g.Alliance ? "an alliance" : "peace")}?"),
-            TreatyNegotiationDecision.Solidarity s => (s.Recipient, $"Join the {s.Partner.Plural} in war against the {s.Target.Plural}?"),
+            TreatyNegotiationDecision.Technology t => (t.Recipient, DiplomacyText.Read(context, DiplomacyTextKind.TreatyTechnology, $"Give {t.Advance.Name} to the {t.Partner.Plural} to negotiate {(t.Alliance ? "an alliance" : "peace")}?", new(Advance: t.Advance.Name, Name: t.Partner.Plural, Treaty: DiplomacyText.Treaty(context, t.Alliance)))),
+            TreatyNegotiationDecision.Gold g => (g.Recipient, DiplomacyText.Read(context, DiplomacyTextKind.TreatyGold, $"Pay the {g.Partner.Plural} {g.Price} gold to negotiate {(g.Alliance ? "an alliance" : "peace")}?", new(Name: g.Partner.Plural, Number: DiplomacyText.Number(g.Price), Treaty: DiplomacyText.Treaty(context, g.Alliance)))),
+            TreatyNegotiationDecision.Solidarity s => (s.Recipient, DiplomacyText.Read(context, DiplomacyTextKind.TreatySolidarity, $"Join the {s.Partner.Plural} in war against the {s.Target.Plural}?", new(Name: s.Partner.Plural, Target: s.Target.Plural))),
             _ => throw new InvalidOperationException("Unknown treaty decision")
         };
-        return new(title, recipient(player), null, new([0, 1])) { Options = new([new(0, "Decline"), new(1, "Accept")]) };
+        return new(title, recipient(player), null, new([0, 1])) { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
     }
 }

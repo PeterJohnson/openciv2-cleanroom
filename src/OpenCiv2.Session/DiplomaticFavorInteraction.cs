@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -26,17 +27,17 @@ internal static class DiplomaticFavorInteraction
         { return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref window); }
         if (decision is DiplomaticFavorDecision.Menu menu)
         {
-            return new($"Ask the {menu.Partner.Plural} for a favor", recipient(menu.Recipient), null, new([0, 1, 2, 3]))
-            { Options = new([new(0, "Leave"), new(1, "Exchange technology"), new(2, "Join a war"), new(3, "Exchange maps")]) };
+            return new(DiplomacyText.Read(context, DiplomacyTextKind.Favor, $"Ask the {menu.Partner.Plural} for a favor", new(Name: menu.Partner.Plural)), recipient(menu.Recipient), null, new([0, 1, 2, 3]))
+            { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Leave, "Leave")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.ExchangeTechnology, "Exchange technology")), new(2, DiplomacyText.Read(context, DiplomacyTextKind.JoinWar, "Join a war")), new(3, DiplomacyText.Read(context, DiplomacyTextKind.ExchangeMaps, "Exchange maps"))]) };
         }
         if (decision is DiplomaticFavorDecision.Target target)
         {
-            List<InteractionOption> choices = [new(0, "Back"), .. target.Options.Select(p => new InteractionOption(p.Civilization, p.Plural))];
-            return new("Choose a civilization to oppose", recipient(target.Recipient), null, new(choices.Select(c => c.Value))) { Options = new(choices) };
+            List<InteractionOption> choices = [new(0, DiplomacyText.Read(context, DiplomacyTextKind.Back, "Back")), .. target.Options.Select(p => new InteractionOption(p.Civilization, p.Plural))];
+            return new(DiplomacyText.Read(context, DiplomacyTextKind.Oppose, "Choose a civilization to oppose"), recipient(target.Recipient), null, new(choices.Select(c => c.Value))) { Options = new(choices) };
         }
         var offer = ((DiplomaticFavorDecision.War)decision).Offer;
-        string price = offer.Gold is { } gold ? gold + " gold" : offer.First!.Name + " and " + offer.Second!.Name;
-        return new($"Pay the {offer.Partner.Plural} {price} to declare war on the {offer.Target.Plural}?", recipient(offer.Recipient), null, new([0, 1]))
-        { Options = new([new(0, "Decline"), new(1, "Accept")]) };
+        string price = offer.Gold is { } gold ? DiplomacyText.Read(context, DiplomacyTextKind.GoldPrice, gold + " gold", new(Number: DiplomacyText.Number(gold))) : DiplomacyText.Read(context, DiplomacyTextKind.TechnologyPrice, offer.First!.Name + " and " + offer.Second!.Name, new(Advance: offer.First!.Name, Second: offer.Second!.Name));
+        return new(DiplomacyText.Read(context, DiplomacyTextKind.WarPayment, $"Pay the {offer.Partner.Plural} {price} to declare war on the {offer.Target.Plural}?", new(Name: offer.Partner.Plural, Price: price, Target: offer.Target.Plural)), recipient(offer.Recipient), null, new([0, 1]))
+        { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
     }
 }

@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -67,18 +68,18 @@ internal static class OpeningTreatyInteraction
         var offer = ((OpeningTreatyDecision.Offer)decision).Value;
         string title = offer.Kind switch
         {
-            OpeningTreatyOfferKind.Alliance => $"Accept an alliance with the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.Solidarity => $"Prove solidarity by declaring war on the {offer.Target!.Plural}?",
-            OpeningTreatyOfferKind.GrantCease or OpeningTreatyOfferKind.WallCease or OpeningTreatyOfferKind.Ceasefire => $"Accept a ceasefire with the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.Peace => $"Accept peace with the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.Technology => $"Accept {offer.Advance!.Name} and a ceasefire from the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.Gold => $"Accept {offer.Gold} gold and a ceasefire from the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.GoldForPeace => $"Accept {offer.Gold} gold for peace with the {offer.Partner.Plural}?",
-            OpeningTreatyOfferKind.Grovel => $"Accept the {offer.Partner.Plural}' treasury and available technologies for a ceasefire?",
+            OpeningTreatyOfferKind.Alliance => DiplomacyText.Read(context, DiplomacyTextKind.OpeningAlliance, $"Accept an alliance with the {offer.Partner.Plural}?", new(Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.Solidarity => DiplomacyText.Read(context, DiplomacyTextKind.OpeningSolidarity, $"Prove solidarity by declaring war on the {offer.Target!.Plural}?", new(Target: offer.Target!.Plural)),
+            OpeningTreatyOfferKind.GrantCease or OpeningTreatyOfferKind.WallCease or OpeningTreatyOfferKind.Ceasefire => DiplomacyText.Read(context, DiplomacyTextKind.OpeningGrantCease, $"Accept a ceasefire with the {offer.Partner.Plural}?", new(Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.Peace => DiplomacyText.Read(context, DiplomacyTextKind.OpeningPeace, $"Accept peace with the {offer.Partner.Plural}?", new(Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.Technology => DiplomacyText.Read(context, DiplomacyTextKind.OpeningTechnology, $"Accept {offer.Advance!.Name} and a ceasefire from the {offer.Partner.Plural}?", new(Advance: offer.Advance!.Name, Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.Gold => DiplomacyText.Read(context, DiplomacyTextKind.OpeningGold, $"Accept {offer.Gold} gold and a ceasefire from the {offer.Partner.Plural}?", new(Number: DiplomacyText.Number(offer.Gold), Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.GoldForPeace => DiplomacyText.Read(context, DiplomacyTextKind.OpeningGoldForPeace, $"Accept {offer.Gold} gold for peace with the {offer.Partner.Plural}?", new(Number: DiplomacyText.Number(offer.Gold), Name: offer.Partner.Plural)),
+            OpeningTreatyOfferKind.Grovel => DiplomacyText.Read(context, DiplomacyTextKind.OpeningGrovel, $"Accept the {offer.Partner.Plural}' treasury and available technologies for a ceasefire?", new(Name: offer.Partner.Plural)),
             _ => throw new InvalidOperationException("Unknown opening treaty offer")
         };
         int accept = ZeroAccepts(offer.Kind) ? 0 : 1, decline = 1 - accept;
         return new(title, recipient(offer.Recipient), null, Choices(offer.Kind))
-        { Options = new([new(decline, "Decline"), new(accept, "Accept")]) };
+        { Options = new([new(decline, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(accept, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
     }
 }

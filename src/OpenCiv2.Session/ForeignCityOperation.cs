@@ -29,7 +29,7 @@ public sealed class ForeignCityOperation(ForeignCityMovement.Operation operation
                 context.Publish();
                 var prompt = pending switch
                 {
-                    ForeignCityDecision.Attack attack => AttackConfirmationInteraction.Prompt(attack.Warning, recipient(attack.Warning.Actor.Civilization)),
+                    ForeignCityDecision.Attack attack => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization)),
                     ForeignCityDecision.Lifecycle incident => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
                     _ => throw new InvalidOperationException("Unknown foreign-city decision")
                 };

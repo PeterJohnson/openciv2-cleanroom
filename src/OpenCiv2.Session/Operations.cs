@@ -67,6 +67,7 @@ public sealed record OperationContext(
     public Func<ResearchTextKind, ResearchTextValues, string>? ResearchText { get; init; }
     public Func<ForeignTextKind, ForeignTextValues, string>? ForeignText { get; init; }
     public Func<AudienceTextKind, AudienceTextValues, string>? AudienceText { get; init; }
+    public Func<DiplomacyTextKind, DiplomacyTextValues, string>? DiplomacyText { get; init; }
     public Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; init; }
 }
 /// <summary>

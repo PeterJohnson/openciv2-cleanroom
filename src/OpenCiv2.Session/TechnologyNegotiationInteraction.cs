@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -38,22 +39,22 @@ internal static class TechnologyNegotiationInteraction
             var options = choice.Options.Select(a => new InteractionOption(a.Identity, a.Name)).ToList();
             if (options.Count == 0)
             { options.Add(new(choice.Recommendation, context.Process.Rules.Definitions.Advances[choice.Recommendation].Identity.Name)); }
-            options.Add(new(100, "Research goal"));
-            return new("Choose technology to receive", recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
+            options.Add(new(100, DiplomacyText.Read(context, DiplomacyTextKind.ResearchGoal, "Research goal")));
+            return new(DiplomacyText.Read(context, DiplomacyTextKind.ReceiveTechnology, "Choose technology to receive"), recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
             { Options = new(options) };
         }
         if (decision is TechnologyNegotiationDecision.Sale sale)
         {
             var offer = sale.Offer;
-            return new($"Buy {offer.Advance.Name} from the {offer.Counterpart.Plural} for {offer.Price} gold?",
+            return new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologySale, $"Buy {offer.Advance.Name} from the {offer.Counterpart.Plural} for {offer.Price} gold?", new(Advance: offer.Advance.Name, Name: offer.Counterpart.Plural, Number: DiplomacyText.Number(offer.Price))),
                 recipient(offer.Recipient), null, new([0, 1]))
-            { Options = new([new(0, "Decline"), new(1, "Buy technology")]) };
+            { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.BuyTechnology, "Buy technology"))]) };
         }
         var exchange = ((TechnologyNegotiationDecision.Exchange)decision).Offer;
-        List<InteractionOption> choices = [new(0, "Decline"), new(1, $"Offer {exchange.Best.Name}")];
+        List<InteractionOption> choices = [new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.OfferTechnology, $"Offer {exchange.Best.Name}", new(Advance: exchange.Best.Name)))];
         if (exchange.Alternative is { } alternate)
-        { choices.Add(new(2, $"Offer {alternate.Name}")); }
-        return new($"The {exchange.Counterpart.Plural} propose a technology exchange, offering {exchange.Wanted.Name}.",
+        { choices.Add(new(2, DiplomacyText.Read(context, DiplomacyTextKind.OfferTechnology, $"Offer {alternate.Name}", new(Advance: alternate.Name)))); }
+        return new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologyExchange, $"The {exchange.Counterpart.Plural} propose a technology exchange, offering {exchange.Wanted.Name}.", new(Name: exchange.Counterpart.Plural, Advance: exchange.Wanted.Name)),
             recipient(exchange.Recipient), null, new(choices.Select(c => c.Value)))
         { Options = new(choices) };
     }

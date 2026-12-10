@@ -58,7 +58,7 @@ internal static class ParadropInteraction
         Func<CaptureCityVisit, InteractionSpec> window, ref InteractionSpec? windowPrompt, ref InteractionSpec? intelligenceWindow,
         Func<EmissaryIntelligence, InteractionSpec>? intelligence) => pending switch
         {
-            ParadropDecision.Attack attack => AttackConfirmationInteraction.Prompt(attack.Warning, recipient(attack.Warning.Actor.Civilization)),
+            ParadropDecision.Attack attack => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization)),
             ParadropDecision.Capture capture => CityCaptureInteraction.Prompt(context, capture.Decision, recipient, window, ref windowPrompt, ref intelligenceWindow, intelligence),
             ParadropDecision.Contact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient,
                 intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),

@@ -45,6 +45,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             ResearchText = new NativeResearchText(Profile.Pack).Read,
             ForeignText = new NativeForeignText(Profile.Pack).Read,
             AudienceText = new NativeAudienceText(Profile.Pack).Read,
+            DiplomacyText = new NativeDiplomacyText(Profile.Pack).Read,
             ResearchInformationText = new NativeResearchInformationText(Profile.Pack).Read,
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),

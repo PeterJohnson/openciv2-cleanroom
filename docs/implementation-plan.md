@@ -767,8 +767,12 @@ existing prepared reports, private saves and S02 veto boundary; see the
 [foreign-report record](m5-desktop.md#native-foreign-minister-and-embassy-text).
 The next Contact → allied conversation → gold gift path now binds native audience
 text through existing private saves; see the
-[audience record](m5-desktop.md#native-audience-to-gold-gift-flow). Other diplomatic
-text consumers and complete redistributable catalogs remain open.
+[audience record](m5-desktop.md#native-audience-to-gold-gift-flow). The remaining
+local diplomacy consumers now bind selected native text for treaty/technology
+negotiation, favors/aid, attack permission and announcements, including desktop
+map-exchange Save/restore; see the
+[diplomacy record](m5-desktop.md#native-local-diplomacy-text-integration).
+Complete redistributable catalogs and classic section mapping remain open.
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,

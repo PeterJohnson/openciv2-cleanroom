@@ -23,7 +23,7 @@ public sealed class PillageOperation(Pillage.Operation operation, Func<int, Part
             if (pending is not null)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: AttackConfirmationInteraction.Prompt(pending, recipient(pending.Actor.Civilization)));
+                return new(CommandStatus.AwaitingInteraction, Interaction: AttackConfirmationInteraction.Prompt(context, pending, recipient(pending.Actor.Civilization)));
             }
             var result = new OwnedList<NamedValue>([new("applied", new CommandValue.Boolean(operation.Applied!.Value))]);
             context.Effect("unit.pillaged", result);

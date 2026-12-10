@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -22,7 +23,7 @@ public sealed class AttackConfirmationOperation(AttackConfirmation.Operation ope
             if (pending is not null)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: AttackConfirmationInteraction.Prompt(pending, recipient(pending.Actor.Civilization)));
+                return new(CommandStatus.AwaitingInteraction, Interaction: AttackConfirmationInteraction.Prompt(context, pending, recipient(pending.Actor.Civilization)));
             }
             var result = new OwnedList<NamedValue>([new("blocked", new CommandValue.Boolean(operation.Blocked))]);
             context.Effect("diplomacy.attack-confirmed", result);
@@ -40,16 +41,16 @@ internal static class AttackConfirmationInteraction
         OperationInputKind.Cancel or OperationInputKind.Timeout => 0,
         _ => null
     };
-    internal static InteractionSpec Prompt(AttackWarning request, ParticipantId recipient)
+    internal static InteractionSpec Prompt(OperationContext context, AttackWarning request, ParticipantId recipient)
     {
         string consequence = request.Kind switch
         {
-            AttackWarningKind.Peace => "This will violate your peace treaty.",
-            AttackWarningKind.TributeCeasefire => "This will violate your ceasefire and tribute agreement.",
-            AttackWarningKind.Ceasefire => "This will violate your ceasefire.",
-            _ => "This will anger their civilization."
+            AttackWarningKind.Peace => DiplomacyText.Read(context, DiplomacyTextKind.BreakPeace, "This will violate your peace treaty."),
+            AttackWarningKind.TributeCeasefire => DiplomacyText.Read(context, DiplomacyTextKind.BreakTribute, "This will violate your ceasefire and tribute agreement."),
+            AttackWarningKind.Ceasefire => DiplomacyText.Read(context, DiplomacyTextKind.BreakCeasefire, "This will violate your ceasefire."),
+            _ => DiplomacyText.Read(context, DiplomacyTextKind.Anger, "This will anger their civilization.")
         };
-        return new($"Attack the {request.Victim.Plural}? {consequence}", recipient, null, new([0, 1]))
-        { Options = new([new(0, "Cancel"), new(1, "Proceed")]) };
+        return new(DiplomacyText.Read(context, DiplomacyTextKind.Attack, $"Attack the {request.Victim.Plural}? {consequence}", new(Name: request.Victim.Plural, Consequence: consequence)), recipient, null, new([0, 1]))
+        { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Cancel, "Cancel")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Proceed, "Proceed"))]) };
     }
 }

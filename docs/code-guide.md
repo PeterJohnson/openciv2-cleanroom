@@ -194,6 +194,12 @@ interaction adapters retain their numeric choices, and the diplomatic/emissary
 presenters retain scoped notices and branch operands. Shared reception callers
 pass the same context; the binding adds no Core behavior or checkpoint support.
 See the [audience profile](content/data-format.md#audience-conversation-and-gifts).
+`Formats/Content/NativeDiplomacyText` supplies the remaining local V04/V05 choices
+and notices: treaty/technology bargaining, favors, aid, border and attack
+permission, and war/contact announcements. Every existing attack adapter now
+carries its current operation context. Private versus viewer delivery and all
+mechanic ordering stay with their existing owners. See the
+[diplomacy profile](content/data-format.md#remaining-local-diplomacy).
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy

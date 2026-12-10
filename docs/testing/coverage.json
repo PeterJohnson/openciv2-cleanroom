@@ -13499,6 +13499,38 @@
         "V05.audience-text-native-privacy",
         "V05.audience-text-native-restore"
       ]
+    },
+    {
+      "id": "diplomacy-native-text",
+      "status": "partial",
+      "contract": "V04 local diplomacy and V05 negotiation; P07 Contact; W03 negotiated map disclosure; P05 native content",
+      "publicSurface": "NativeDiplomacyText.Read; SinglePlayerDiplomacyPresentation; AttackConfirmationOperation; OpeningTreatyOperation; TreatyNegotiationOperation; DiplomaticTechnologyOperation; DiplomaticFavorOperation; AllyHelpOperation; DiplomacyTurnOperation",
+      "review": "Selected native bindings for the remaining existing local V04/V05 prompt and notice consumers. Real Core/session treaty, sale/exchange, aid/favor and attack cases retain replies and outcomes; waiting/accepted native map exchange joins owner save and producer-free replay plus actual desktop controls. Notice recipient and failure-prefix checks keep announcement scope and mechanic ordering. Full redistributable catalogs, classic section mapping and wider M5 qualification remain open; no new checkpoint or cold-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/DiplomacyText.cs",
+        "src/OpenCiv2.Session/AllyHelpOperation.cs",
+        "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+        "src/OpenCiv2.Session/DiplomacyText.cs",
+        "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+        "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+        "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+        "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+        "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+        "src/OpenCiv2.Session/TreatyNegotiationInteraction.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeDiplomacyTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeDiplomacy.cs"
+      ],
+      "sharedGroups": [
+        "V05.diplomacy-text-native-aid",
+        "V05.diplomacy-text-native-catalog",
+        "V05.diplomacy-text-native-failure",
+        "V05.diplomacy-text-native-notices",
+        "V05.diplomacy-text-native-requests",
+        "V05.diplomacy-text-native-restore"
+      ]
     }
   ]
 }

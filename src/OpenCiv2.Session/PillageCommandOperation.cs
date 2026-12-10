@@ -31,7 +31,7 @@ public sealed class PillageCommandOperation(PillageCommand.Operation operation, 
                 context.Publish();
                 var prompt = pending switch
                 {
-                    PillageDecision.Attack attack => AttackConfirmationInteraction.Prompt(attack.Warning, recipient(attack.Warning.Actor.Civilization)),
+                    PillageDecision.Attack attack => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization)),
                     PillageDecision.Menu menu => Menu(menu),
                     _ => throw new InvalidOperationException("Unknown pillage decision")
                 };

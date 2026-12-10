@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -73,14 +74,14 @@ internal static class RelationReviewInteraction
         if (pending is RelationReviewDecision.Emissary emissary)
         { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window); }
         var request = ((RelationReviewDecision.Border)pending).Request;
-        string location = request.Cities < 2 ? request.City : $"{request.City} and other cities";
+        string location = request.Cities < 2 ? request.City : DiplomacyText.Read(context, DiplomacyTextKind.OtherCities, $"{request.City} and other cities", new(City: request.City));
         return request.Repeated
-            ? new($"The {request.Owner.Plural} demand that your forces withdraw from near {location}.",
+            ? new(DiplomacyText.Read(context, DiplomacyTextKind.WithdrawDemand, $"The {request.Owner.Plural} demand that your forces withdraw from near {location}.", new(Name: request.Owner.Plural, City: location)),
                 recipient(request.Recipient), null, new([0, 1]))
-            { Options = new([new(0, "Withdraw"), new(1, "Refuse and fight")]) }
-            : new($"The {request.Owner.Plural} warn that your forces are intruding near {location}.",
+            { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Withdraw, "Withdraw")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Fight, "Refuse and fight"))]) }
+            : new(DiplomacyText.Read(context, DiplomacyTextKind.BorderWarning, $"The {request.Owner.Plural} warn that your forces are intruding near {location}.", new(Name: request.Owner.Plural, City: location)),
                 recipient(request.Recipient), null, new([0]))
-            { Options = new([new(0, "Continue")]) };
+            { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Continue, "Continue"))]) };
     }
 }
 
@@ -102,11 +103,10 @@ internal static class WarAllyInteraction
         if (pending is WarAllyDecision.Grant grant)
         { return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref window); }
         var offer = ((WarAllyDecision.Offer)pending).Request;
-        string payment = offer.Paid ? $" They offer you {offer.Payment} gold"
-            + (offer.AdvanceName is { } advance ? $" and {advance}" : "") + "." : "";
-        string alliance = offer.AgainstAlly ? $" This ends your alliance with the {offer.Enemy.Plural}." : "";
-        return new($"The {offer.Sender.Plural} request an alliance and war against the {offer.Enemy.Plural}.{payment}{alliance}",
+        string payment = offer.Paid ? (offer.AdvanceName is { } advance ? DiplomacyText.Read(context, DiplomacyTextKind.WarPaymentTechnology, $" They offer you {offer.Payment} gold and {advance}.", new(Number: DiplomacyText.Number(offer.Payment), Advance: advance)) : DiplomacyText.Read(context, DiplomacyTextKind.WarPaymentGold, $" They offer you {offer.Payment} gold.", new(Number: DiplomacyText.Number(offer.Payment)))) : "";
+        string alliance = offer.AgainstAlly ? DiplomacyText.Read(context, DiplomacyTextKind.EndsAlliance, $" This ends your alliance with the {offer.Enemy.Plural}.", new(Target: offer.Enemy.Plural)) : "";
+        return new(DiplomacyText.Read(context, DiplomacyTextKind.WarAlliance, $"The {offer.Sender.Plural} request an alliance and war against the {offer.Enemy.Plural}.{payment}{alliance}", new(Name: offer.Sender.Plural, Target: offer.Enemy.Plural, Payment: payment, Alliance: alliance)),
             recipient(offer.Recipient), null, new([0, 1]))
-        { Options = new([new(0, "Decline"), new(1, "Ally and declare war")]) };
+        { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.AllyDeclareWar, "Ally and declare war"))]) };
     }
 }

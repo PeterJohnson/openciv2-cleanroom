@@ -58,7 +58,7 @@ internal static class BarbarianOrderInteraction
                 ref intelligenceWindow, intelligence),
             BarbarianOrderDecision.Ransom ransom => BarbarianRansomInteraction.Prompt(context, ransom.Decision, recipient,
                 ref intelligenceWindow, intelligence),
-            BarbarianOrderDecision.Pillage pillage => AttackConfirmationInteraction.Prompt(pillage.Warning, recipient(pillage.Warning.Actor.Civilization)),
+            BarbarianOrderDecision.Pillage pillage => AttackConfirmationInteraction.Prompt(context, pillage.Warning, recipient(pillage.Warning.Actor.Civilization)),
             _ => throw new InvalidOperationException("Unknown barbarian order decision")
         };
 }

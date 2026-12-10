@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -48,9 +49,9 @@ internal static class AllyHelpInteraction
         if (pending is AllyHelpDecision.Emissary receive)
         { return EmissaryInteraction.Prompt(context, receive.Decision, recipient, intelligence, ref window); }
         var request = pending is AllyHelpDecision.Demand demand ? demand.Request : ((AllyHelpDecision.Bonus)pending).Request;
-        string payment = pending is AllyHelpDecision.Bonus ? $" They offer {request.Payment} gold." : string.Empty;
-        return new($"The {request.Ally.Plural} request help against the {request.Enemy.Plural}.{payment}",
+        string payment = pending is AllyHelpDecision.Bonus ? DiplomacyText.Read(context, DiplomacyTextKind.AllyBonus, $" They offer {request.Payment} gold.", new(Number: DiplomacyText.Number(request.Payment))) : string.Empty;
+        return new(DiplomacyText.Read(context, DiplomacyTextKind.AllyRequest, $"The {request.Ally.Plural} request help against the {request.Enemy.Plural}.{payment}", new(Name: request.Ally.Plural, Target: request.Enemy.Plural, Payment: payment)),
             recipient(request.Recipient), null, new([0, 1]))
-        { Options = new([new(0, "Decline"), new(1, "Declare war")]) };
+        { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.DeclareWar, "Declare war"))]) };
     }
 }
