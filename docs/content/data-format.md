@@ -827,6 +827,100 @@ new discovery effects or recommendation draws. This binding adds no new pending
 operation support and makes no classic text mapping or complete-catalog claim.
 
 
+
+#### Foreign Minister and embassy reports
+
+P07 uses selected `foreign-report.*` message fragments for Foreign Minister
+navigation, embassy facts and the S02 negotiation-veto notice. These are
+noninteractive literal fragments: the report owner retains every numeric reply,
+private recipient, prepared model, appraisal and explicit refresh. The following
+suffixes declare only the listed text parameters.
+
+| Suffix | Permitted text parameters |
+| --- | --- |
+| `heading` | none |
+| `intelligence-option` | `name` |
+| `attitude-option` | `name` |
+| `contact-option` | `name` |
+| `refresh-foreign` | none |
+| `close` | none |
+| `power` | `number` |
+| `reputation` | `number` |
+| `no-contacts` | none |
+| `contact-row` | `title`, `leader`, `name`, `attitude`, `treaty` |
+| `treasury` | `number` |
+| `no-embassy` | none |
+| `military` | `number` |
+| `unavailable` | none |
+| `no-intelligence` | none |
+| `back-foreign` | none |
+| `refresh-intelligence` | none |
+| `browse-advances` | none |
+| `current` | `name` |
+| `attitude-prompt` | `title`, `leader`, `name` |
+| `back-intelligence` | none |
+| `known-advances` | `name` |
+| `back-advances` | none |
+| `negotiation-denied` | none |
+| `intelligence-heading` | `title`, `leader`, `name` |
+| `attitude-treaty` | `attitude`, `treaty` |
+| `government-capital-gold` | `government`, `capital`, `number` |
+| `none` | none |
+| `traits` | `items` |
+| `aggressive` | none |
+| `peaceful` | none |
+| `civilized` | none |
+| `militaristic` | none |
+| `expansionist` | none |
+| `perfectionist` | none |
+| `research` | `name` |
+| `relation` | `treaty`, `title`, `leader`, `name` |
+| `cities` | `items` |
+| `capital-city` | `name` |
+| `building-wonder` | `name`, `wonder` |
+| `advances` | `items` |
+| `advance-known` | `name`, `category`, `epoch` |
+| `advance-unknown` | `name`, `category`, `epoch` |
+| `treaty-none` | none |
+| `treaty-war` | none |
+| `treaty-alliance` | none |
+| `treaty-peace` | none |
+| `treaty-ceasefire` | none |
+| `category-military` | none |
+| `category-economic` | none |
+| `category-social` | none |
+| `category-academic` | none |
+| `category-applied` | none |
+| `epoch-ancient` | none |
+| `epoch-renaissance` | none |
+| `epoch-industrial` | none |
+| `epoch-modern` | none |
+
+Names, government and attitude descriptions come from the prepared report and
+installed rules. `number` is invariant decimal text. `power` receives the existing
+clamped rank 1–7 and `reputation` the existing clamped level 0–7; native packages
+supply their own wording without consulting classic indexed labels. Ordinary and
+classic owners retain their indexed-label presentation. `items` preserves the
+prepared order with comma-space separators. Category/epoch values outside their
+named enum domain retain the existing raw numeric display.
+
+`capital-city` wraps a city name before an optional `building-wonder` wrapper.
+Known/unknown advance fragments receive already formatted category and epoch
+names. `none` represents an absent capital or research target. Trait fragments
+are read only for the corresponding ±1 trait values. Military and treasury
+fragments are read only when the owning report admits those fields; lack of an
+embassy never triggers an intelligence report lookup. No fragment creates an
+extra disclosure permission.
+
+Each rendered fragment and composed native report is bounded to 65,536 UTF-16
+code units. Unknown parameters, unavailable referenced operands, interactive
+controls, blank text and duplicate IDs are rejected. Missing reached native text
+fails without a stock fallback, preserving already completed report appraisal or
+event actions. Prepared report text/options survive existing owner checkpoints;
+rendering and repaint do not repeat appraisal. V05 audience/conversation text is
+a separate consumer, and this profile adds no pending-operation admission.
+
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

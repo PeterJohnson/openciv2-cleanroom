@@ -181,6 +181,13 @@ discovery effects and prepared choices retain their existing owners. The reader
 caches parsed fragments only. See the [text profile](content/data-format.md#research-notices-and-rule-derived-help).
 Native page adapters and desktop browsing are described below.
 
+`Formats/Content/NativeForeignText` provides P07 report/navigation fragments to
+`ForeignMinisterOperation`, the S02 veto in `ForeignContactOperation`, and
+`SinglePlayerIntelligence`. The latter renders immutable prepared embassy facts
+for report, emissary and city-mission windows. Appraisal/disclosure and private
+interaction ownership stay in their existing operations; text lookups add no
+world queries. See the [native profile](content/data-format.md#foreign-minister-and-embassy-reports).
+
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
 current rules, labels (including null versus empty), Scenario mode and only the

@@ -50,6 +50,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     internal Func<GovernmentTextKind, GovernmentTextValues, GovernmentPromptText>? GovernmentText { get; }
     internal Func<RateTextKind, RateTextValues, RatePromptText>? RateText { get; }
     internal Func<ResearchTextKind, ResearchTextValues, string>? ResearchText { get; }
+    internal Func<ForeignTextKind, ForeignTextValues, string>? ForeignText { get; }
     internal Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
@@ -83,6 +84,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         GovernmentText = content.GovernmentText;
         RateText = content.RateText;
         ResearchText = content.ResearchText;
+        ForeignText = content.ForeignText;
         ResearchInformationText = content.ResearchInformationText;
         this.hall = hall;
         editorPreferences = preferences;

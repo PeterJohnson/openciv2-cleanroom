@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -98,8 +99,8 @@ public sealed partial class ForeignContactOperation(int actor, int target, Scena
                 window = null;
                 if (!allowed)
                 {
-                    denied = new("Scenario rules prohibit this negotiation.", recipient(actor), null, new([0]))
-                    { Options = new([new(0, "Close")]) };
+                    denied = new(ForeignText.Read(context, ForeignTextKind.NegotiationDenied, "Scenario rules prohibit this negotiation."), recipient(actor), null, new([0]))
+                    { Options = new([new(0, ForeignText.Read(context, ForeignTextKind.Close, "Close"))]) };
                     return new(CommandStatus.AwaitingInteraction, Interaction: denied);
                 }
             }

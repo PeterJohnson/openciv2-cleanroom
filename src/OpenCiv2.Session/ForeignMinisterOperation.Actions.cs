@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -20,11 +21,14 @@ public sealed partial class ForeignMinisterOperation
         int stored = context.World.Civilizations[foreign!.Actor].Attitude[civilization];
         int current = stored == 0 ? 0 : DiplomaticAttitudes.Category(stored);
         List<InteractionOption> options = Enumerable.Range(0, AttitudeValues.Length).Select(category =>
-            new InteractionOption(category, RuleText.Display(context.Process.Rules.Definitions.DiplomaticAttitudes[category].Name)
-                + (category == current ? " (current)" : ""))).ToList();
-        options.Add(new(-2, "Back to foreign report"));
-        options.Add(new(-1, "Close"));
-        prompt = Prompt(context, $"Your attitude toward {contact.Title} {contact.Leader} of the {contact.Name}", options);
+        {
+            string name = RuleText.Display(context.Process.Rules.Definitions.DiplomaticAttitudes[category].Name);
+            return new InteractionOption(category, category == current ? ForeignText.Read(context, ForeignTextKind.Current, name + " (current)", new(Name: name)) : name);
+        }).ToList();
+        options.Add(new(-2, ForeignText.Read(context, ForeignTextKind.BackForeign, "Back to foreign report")));
+        options.Add(new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close")));
+        prompt = Prompt(context, ForeignText.Read(context, ForeignTextKind.AttitudePrompt, $"Your attitude toward {contact.Title} {contact.Leader} of the {contact.Name}",
+            new(Title: contact.Title, Leader: contact.Leader, Name: contact.Name)), options);
     }
 
     private void SetAttitude(OperationContext context, int category)
@@ -45,7 +49,7 @@ public sealed partial class ForeignMinisterOperation
         view = ForeignMinisterView.Intelligence;
         embassy = null;
         embassyPrompt = advancesPrompt = null;
-        prompt = Prompt(context, "This civilization is no longer available.", [new(0, "Back to foreign report"), new(-1, "Close")]);
+        prompt = Prompt(context, ForeignText.Read(context, ForeignTextKind.Unavailable, "This civilization is no longer available."), [new(0, ForeignText.Read(context, ForeignTextKind.BackForeign, "Back to foreign report")), new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close"))]);
     }
 
     private void OpenAdvances(OperationContext context)
@@ -56,10 +60,10 @@ public sealed partial class ForeignMinisterOperation
             Illustration = (int)advance.Category is >= 0 and < 5 && (int)advance.Epoch is >= 0 and < 4
             ? new(RuleIllustrationKind.Technology, (int)advance.Category * 4 + (int)advance.Epoch) : null
         }).ToList();
-        options.Add(new(0, "Back to intelligence"));
-        options.Add(new(-1, "Close"));
+        options.Add(new(0, ForeignText.Read(context, ForeignTextKind.BackIntelligence, "Back to intelligence")));
+        options.Add(new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close")));
         view = ForeignMinisterView.Advances;
-        advancesPrompt = prompt = Prompt(context, "Known advances of the " + report.Contact.Name, options);
+        advancesPrompt = prompt = Prompt(context, ForeignText.Read(context, ForeignTextKind.KnownAdvances, "Known advances of the " + report.Contact.Name, new(Name: report.Contact.Name)), options);
     }
 
     private void OpenAdvance(OperationContext context, int advance)
@@ -71,7 +75,7 @@ public sealed partial class ForeignMinisterOperation
 
         view = ForeignMinisterView.Advance;
         prompt = Prompt(context, ResearchReference.Text(context, ResearchTopic.Advance, advance),
-            [new(0, "Back to advances"), new(-1, "Close")]) with
+            [new(0, ForeignText.Read(context, ForeignTextKind.BackAdvances, "Back to advances")), new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close"))]) with
         { Target = new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, advance).Target() };
     }
 }

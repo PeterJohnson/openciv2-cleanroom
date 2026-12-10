@@ -59,6 +59,15 @@ controls, comparing uninterrupted completion without duplicate notices. These
 are authored integration regressions, not independent original-game observations;
 restoration here creates a fresh owner in the same process.
 
+`NativeForeignTextCases` covers 57 native report fragments, literal operands,
+strict admission, prepared embassy facts, disclosure gates and bounded pages.
+Native owner saves retain every report/advance/attitude boundary and a package-
+declared one-shot Negotiation veto in both waiting and accepted states. Missing
+heading text preserves completed A08 appraisal. The desktop probe opens the
+Foreign Minister, saves intelligence or the veto, restores a fresh same-process
+owner and completes navigation/Close without duplicate attitude or event effects.
+V05 audience/conversation prose and full locale catalogs remain separate work.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

@@ -762,6 +762,9 @@ The related completion/acquisition/advice notices and short rule-derived Help
 pages now consume native fragments, preserving private delivery and already
 applied discovery effects through restoration; see the
 [research-information record](m5-desktop.md#native-research-notices-and-rule-facts).
+Foreign Minister and embassy navigation/facts now bind native text through their
+existing prepared reports, private saves and S02 veto boundary; see the
+[foreign-report record](m5-desktop.md#native-foreign-minister-and-embassy-text).
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,

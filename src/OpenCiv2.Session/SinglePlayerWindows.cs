@@ -24,7 +24,7 @@ public sealed class SinglePlayerWindows(Func<OperationContext> current, Func<Sin
 
     private SinglePlayerIntelligence Intelligence() => new(gameplay().Research.Reports, recipient,
         () => FormattableString.Invariant($"window/{current().Correlation.Session.Value}/{current().Correlation.Command.Value}/intelligence"),
-        () => current().Publish());
+        () => current().Publish(), current().ForeignText);
 
     private InteractionSpec City(int actor, int owner, CityTarget target)
     {

@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -132,29 +133,37 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
         embassy = null;
         embassyPrompt = advancesPrompt = null;
         List<InteractionOption> options = foreign.Contacts.Select(row =>
-            new InteractionOption(row.Contact.Civilization, "Intelligence: " + row.Contact.Name)).ToList();
+            new InteractionOption(row.Contact.Civilization, ForeignText.Read(context, ForeignTextKind.IntelligenceOption, "Intelligence: " + row.Contact.Name, new(Name: row.Contact.Name)))).ToList();
         options.AddRange(foreign.Contacts.Select(row => new InteractionOption(row.Contact.Civilization + EntityLimits.Civilizations,
-            "Set attitude toward " + row.Contact.Name)));
+            ForeignText.Read(context, ForeignTextKind.AttitudeOption, "Set attitude toward " + row.Contact.Name, new(Name: row.Contact.Name)))));
         options.AddRange(foreign.Contacts.Select(row => new InteractionOption(row.Contact.Civilization + 2 * EntityLimits.Civilizations,
-            "Contact " + row.Contact.Name)));
-        options.Add(new(0, "Refresh foreign report"));
-        options.Add(new(-1, "Close"));
-        string text = "Foreign Minister\n";
+            ForeignText.Read(context, ForeignTextKind.ContactOption, "Contact " + row.Contact.Name, new(Name: row.Contact.Name)))));
+        options.Add(new(0, ForeignText.Read(context, ForeignTextKind.RefreshForeign, "Refresh foreign report")));
+        options.Add(new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close")));
+        string text = ForeignText.Read(context, ForeignTextKind.Heading, "Foreign Minister") + "\n";
         int actor = foreign.Actor;
         var labels = context.Process.Rules.Labels.Entries;
         int power = Math.Clamp((int)context.World.Globals.PowerRank[actor], 1, 7) + 227;
         int reputation = Math.Clamp((int)context.World.Civilizations[actor].Reputation, 0, 7) + 220;
-        if (power < labels.Count && labels[power] is { } rank)
+        if (context.ForeignText is not null)
         {
-            text += "Power: " + rank + "\n";
+            text += ForeignText.Read(context, ForeignTextKind.Power, "", new(Number: ForeignText.Number(power - 227))) + "\n";
+            text += ForeignText.Read(context, ForeignTextKind.Reputation, "", new(Number: ForeignText.Number(reputation - 220))) + "\n";
         }
-
-        if (reputation < labels.Count && labels[reputation] is { } standing)
+        else
         {
-            text += "Reputation: " + standing + "\n";
-        }
+            if (power < labels.Count && labels[power] is { } rank)
+            {
+                text += "Power: " + rank + "\n";
+            }
 
-        text += foreign.Contacts.Count == 0 ? "No known foreign civilizations." : string.Join('\n', foreign.Contacts.Select(Row));
+            if (reputation < labels.Count && labels[reputation] is { } standing)
+            {
+                text += "Reputation: " + standing + "\n";
+            }
+        }
+        text += foreign.Contacts.Count == 0 ? ForeignText.Read(context, ForeignTextKind.NoContacts, "No known foreign civilizations.")
+            : string.Join('\n', foreign.Contacts.Select(row => Row(context, row)));
         chooser = prompt = Prompt(context, text, options);
         context.Publish();
     }
@@ -166,10 +175,10 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
         target = civilization;
         embassy = null;
         embassyPrompt = advancesPrompt = null;
-        string? unavailable = !context.World.Globals.CivsAlive.Contains(civilization) ? "This civilization is no longer available."
+        string? unavailable = !context.World.Globals.CivsAlive.Contains(civilization) ? ForeignText.Read(context, ForeignTextKind.Unavailable, "This civilization is no longer available.")
             : !context.World.Civilizations[foreign!.Actor].Treaties[civilization].Embassy
-                && !foreign.HasIntelligence && !context.World.Globals.Status.Scored ? "No intelligence is available for this civilization." : null;
-        List<InteractionOption> options = [new(0, "Back to foreign report"), new(-1, "Close")];
+                && !foreign.HasIntelligence && !context.World.Globals.Status.Scored ? ForeignText.Read(context, ForeignTextKind.NoIntelligence, "No intelligence is available for this civilization.") : null;
+        List<InteractionOption> options = [new(0, ForeignText.Read(context, ForeignTextKind.BackForeign, "Back to foreign report")), new(-1, ForeignText.Read(context, ForeignTextKind.Close, "Close"))];
         string text;
         if (unavailable is not null)
         {
@@ -178,11 +187,11 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
         else
         {
             embassy = reports.PrepareEmbassy(foreign!.Actor, civilization, Call(context));
-            text = SinglePlayerIntelligence.Text(embassy);
-            options.Insert(0, new(-2, "Refresh intelligence"));
+            text = SinglePlayerIntelligence.Text(embassy, context.ForeignText);
+            options.Insert(0, new(-2, ForeignText.Read(context, ForeignTextKind.RefreshIntelligence, "Refresh intelligence")));
             if (embassy.Advances.Count != 0)
             {
-                options.Insert(1, new(3, "Browse known advances"));
+                options.Insert(1, new(3, ForeignText.Read(context, ForeignTextKind.BrowseAdvances, "Browse known advances")));
             }
 
             context.Publish();
@@ -203,14 +212,17 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
     }
 
     private static InteractionSpec Prompt(OperationContext context, string text, List<InteractionOption> options) =>
-        new(text, context.Actor.Participant, null, new(options.Select(option => option.Value))) { Options = new(options) };
+        new(context.ForeignText is null ? text : ForeignText.Bound(text), context.Actor.Participant, null, new(options.Select(option => option.Value))) { Options = new(options) };
 
-    private static string Row(ForeignMinisterContact row)
+    private static string Row(OperationContext context, ForeignMinisterContact row)
     {
         var contact = row.Contact;
-        return $"{contact.Title} {contact.Leader} of the {contact.Name}: {contact.Attitude}; {contact.Treaty}. "
-            + (row.Gold is { } gold ? $"Treasury: {gold}." : "No embassy.")
-            + (row.MilitaryCount is { } military ? $" Military units: {military}." : "");
+        string treaty = ForeignText.Treaty(context.ForeignText, contact.Treaty);
+        return ForeignText.Read(context, ForeignTextKind.ContactRow, $"{contact.Title} {contact.Leader} of the {contact.Name}: {contact.Attitude}; {treaty}.",
+                new(Title: contact.Title, Leader: contact.Leader, Name: contact.Name, Attitude: contact.Attitude, Treaty: treaty)) + " "
+            + (row.Gold is { } gold ? ForeignText.Read(context, ForeignTextKind.Treasury, $"Treasury: {gold}.", new(Number: ForeignText.Number(gold)))
+                : ForeignText.Read(context, ForeignTextKind.NoEmbassy, "No embassy."))
+            + (row.MilitaryCount is { } military ? " " + ForeignText.Read(context, ForeignTextKind.Military, $"Military units: {military}.", new(Number: ForeignText.Number(military))) : "");
     }
 
     private OperationStep ResumeMeeting(OperationContext context, OperationInput input)

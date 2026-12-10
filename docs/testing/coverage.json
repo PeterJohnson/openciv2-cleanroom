@@ -13442,6 +13442,34 @@
         "V03.research-text-native-failure",
         "V03.research-text-native-restore"
       ]
+    },
+    {
+      "id": "foreign-reports-native-text",
+      "status": "partial",
+      "contract": "P07 sections 9\u201310 private Foreign Minister/embassy preparation and navigation; S02 Negotiation veto; P05 native content",
+      "publicSurface": "NativeForeignText.Read; ForeignMinisterOperation; ForeignContactOperation; SinglePlayerIntelligence",
+      "review": "Selected native fragments preserve report disclosure, captured facts, numeric replies and A08 appraisal timing. Waiting/accepted report and package-declared veto boundaries use existing native saves and replay. Desktop report, Save, advance Help, attitude and veto Close controls compare uninterrupted completion. Full catalogs, audience/conversation text and wider M5 qualification remain open; no new checkpoint or cold-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ForeignText.cs",
+        "src/OpenCiv2.Session/ForeignContactOperation.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+        "src/OpenCiv2.Session/ForeignText.cs",
+        "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+        "src/OpenCiv2.Session/SinglePlayerWindows.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeForeignTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeForeign.cs"
+      ],
+      "sharedGroups": [
+        "P07.foreign-text-native-catalog",
+        "P07.foreign-text-native-disclosure",
+        "P07.foreign-text-native-failure",
+        "P07.foreign-text-native-model",
+        "P07.foreign-text-native-restore",
+        "P07.foreign-text-native-veto"
+      ]
     }
   ]
 }
