@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -62,7 +63,7 @@ internal static class DiplomaticAudienceInteraction
             case DiplomaticAudienceDecision.Scenario d:
                 return LifecycleInteraction.Prompt(context, d.Value, recipient, ref window, intelligence);
             case DiplomaticAudienceDecision.Emissary d:
-                return EmissaryInteraction.Prompt(d.Value, recipient, intelligence, ref window);
+                return EmissaryInteraction.Prompt(context, d.Value, recipient, intelligence, ref window);
             case DiplomaticAudienceDecision.Technology d:
                 return TechnologyNegotiationInteraction.Prompt(context, d.Value, recipient, intelligence, ref window);
             case DiplomaticAudienceDecision.Grant d:
@@ -75,14 +76,14 @@ internal static class DiplomaticAudienceInteraction
                 var offer = d.Value;
                 string title = offer.Kind switch
                 {
-                    AudienceOfferKind.JoinWar => $"Join the {offer.Partner.Plural} in war against the {offer.Target!.Plural}?",
-                    AudienceOfferKind.Tribute => $"Pay {offer.Gold} gold in tribute to the {offer.Partner.Plural}?",
-                    AudienceOfferKind.Technology => $"Give {offer.Advance!.Name} to the {offer.Partner.Plural}?",
-                    AudienceOfferKind.OverABarrel => $"The {offer.Partner.Plural} also demand {offer.Advance!.Name}. Accept?",
+                    AudienceOfferKind.JoinWar => AudienceText.Read(context, AudienceTextKind.JoinWar, $"Join the {offer.Partner.Plural} in war against the {offer.Target!.Plural}?", new(Name: offer.Partner.Plural, Target: offer.Target!.Plural)),
+                    AudienceOfferKind.Tribute => AudienceText.Read(context, AudienceTextKind.Tribute, $"Pay {offer.Gold} gold in tribute to the {offer.Partner.Plural}?", new(Name: offer.Partner.Plural, Number: AudienceText.Number(offer.Gold))),
+                    AudienceOfferKind.Technology => AudienceText.Read(context, AudienceTextKind.GiveTechnology, $"Give {offer.Advance!.Name} to the {offer.Partner.Plural}?", new(Name: offer.Partner.Plural, Advance: offer.Advance!.Name)),
+                    AudienceOfferKind.OverABarrel => AudienceText.Read(context, AudienceTextKind.OverABarrel, $"The {offer.Partner.Plural} also demand {offer.Advance!.Name}. Accept?", new(Name: offer.Partner.Plural, Advance: offer.Advance!.Name)),
                     _ => throw new InvalidOperationException("Unknown audience offer")
                 };
                 return new(title, recipient(offer.Recipient), null, new([0, 1]))
-                { Options = new([new(0, "Decline"), new(1, "Accept")]) };
+                { Options = new([new(0, AudienceText.Read(context, AudienceTextKind.Decline, "Decline")), new(1, AudienceText.Read(context, AudienceTextKind.Accept, "Accept"))]) };
             default:
                 throw new InvalidOperationException("Unknown audience decision");
         }

@@ -1,6 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -17,20 +18,20 @@ public sealed class SinglePlayerEmissaryPresentation(Func<OperationContext> curr
         int recipient = notice.Actor.Civilization;
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
-        string leader = $"{notice.Counterpart.Title} {notice.Counterpart.Leader} of the {notice.Counterpart.Plural}";
+        string leader = AudienceText.Read(context, AudienceTextKind.Leader, $"{notice.Counterpart.Title} {notice.Counterpart.Leader} of the {notice.Counterpart.Plural}", new(Title: notice.Counterpart.Title, Leader: notice.Counterpart.Leader, Name: notice.Counterpart.Plural));
         string text = notice.Kind switch
         {
-            EmissaryNoticeKind.ForcedReception => $"{leader} insists that you receive an emissary because their civilization has nuclear weapons.",
-            EmissaryNoticeKind.Greeting => $"An emissary from {leader} greets the {notice.Actor.Plural}. "
-                + $"Attitude: {RuleText.Display(context.Process.Rules.Definitions.DiplomaticAttitudes[notice.AttitudeCategory].Name)}."
-                + (notice.Vendetta ? " Their civilization holds a vendetta against you." : "")
-                + (notice.NuclearWeapons ? " Their civilization has nuclear weapons." : ""),
-            EmissaryNoticeKind.YourNuclearWeapons => $"{leader} acknowledges your nuclear weapons."
-                + (notice.Variant == 2 ? " Their civilization also has nuclear weapons." : ""),
+            EmissaryNoticeKind.ForcedReception => AudienceText.Read(context, AudienceTextKind.ForcedReception, $"{leader} insists that you receive an emissary because their civilization has nuclear weapons.", new(Leader: leader)),
+            EmissaryNoticeKind.Greeting => AudienceText.Read(context, AudienceTextKind.Greeting, $"An emissary from {leader} greets the {notice.Actor.Plural}. "
+                + $"Attitude: {RuleText.Display(context.Process.Rules.Definitions.DiplomaticAttitudes[notice.AttitudeCategory].Name)}.", new(Leader: leader, Name: notice.Actor.Plural, Attitude: RuleText.Display(context.Process.Rules.Definitions.DiplomaticAttitudes[notice.AttitudeCategory].Name)))
+                + (notice.Vendetta ? AudienceText.Read(context, AudienceTextKind.Vendetta, " Their civilization holds a vendetta against you.") : "")
+                + (notice.NuclearWeapons ? AudienceText.Read(context, AudienceTextKind.NuclearWeapons, " Their civilization has nuclear weapons.") : ""),
+            EmissaryNoticeKind.YourNuclearWeapons => AudienceText.Read(context, AudienceTextKind.YourNuclearWeapons, $"{leader} acknowledges your nuclear weapons.", new(Leader: leader))
+                + (notice.Variant == 2 ? AudienceText.Read(context, AudienceTextKind.BothNuclearWeapons, " Their civilization also has nuclear weapons.") : ""),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
         (context.Notify ?? throw new InvalidOperationException("Emissary presentation requires a scoped notice publisher"))(
-            new((byte)recipient), text);
+            new((byte)recipient), context.AudienceText is null ? text : AudienceText.Bound(text));
     }
 
     // The greeting itself supplies leader context in the persistent notice panel.

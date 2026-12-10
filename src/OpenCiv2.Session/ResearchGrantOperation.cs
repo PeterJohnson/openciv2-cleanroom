@@ -55,7 +55,7 @@ internal static class ResearchGrantInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? intelligenceWindow)
     {
         if (pending is ResearchGrantDecision.Emissary emissary)
-        { return EmissaryInteraction.Prompt(emissary.Decision, recipient, intelligence, ref intelligenceWindow); }
+        { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref intelligenceWindow); }
         var choice = ((ResearchGrantDecision.Government)pending).Choice;
         var rules = context.Process.Rules.Definitions;
         string current = rules.Governments[(int)choice.Current].Identity.Name;

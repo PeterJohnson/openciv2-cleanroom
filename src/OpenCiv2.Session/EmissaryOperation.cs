@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -24,7 +25,7 @@ public sealed class EmissaryOperation(EmissaryReception.Operation operation, Fun
             if (pending is not null)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: EmissaryInteraction.Prompt(pending, recipient, intelligence, ref window));
+                return new(CommandStatus.AwaitingInteraction, Interaction: EmissaryInteraction.Prompt(context, pending, recipient, intelligence, ref window));
             }
             var result = new OwnedList<NamedValue>([new("accepted", new CommandValue.Boolean(operation.Accepted!.Value))]);
             context.Effect("diplomacy.emissary.completed", result);
@@ -43,17 +44,17 @@ internal static class EmissaryInteraction
         OperationInputKind.Cancel or OperationInputKind.Timeout => pending is EmissaryDecision.Receive ? 1 : 0,
         _ => null
     };
-    internal static InteractionSpec Prompt(EmissaryDecision pending, Func<int, ParticipantId> recipient,
+    internal static InteractionSpec Prompt(OperationContext context, EmissaryDecision pending, Func<int, ParticipantId> recipient,
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
         if (pending is EmissaryDecision.Intelligence report)
         { return window ??= intelligence(report.Visit) with { Recipient = recipient(report.Visit.Observer) }; }
         window = null;
         var offer = ((EmissaryDecision.Receive)pending).Offer;
-        List<InteractionOption> options = [new(0, "Receive emissary"), new(1, "Refuse")];
+        List<InteractionOption> options = [new(0, AudienceText.Read(context, AudienceTextKind.Receive, "Receive emissary")), new(1, AudienceText.Read(context, AudienceTextKind.Refuse, "Refuse"))];
         if (offer.AllowIntelligence)
-        { options.Add(new(2, "Intelligence report")); }
-        return new($"Receive an emissary from {offer.Counterpart.Title} {offer.Counterpart.Leader} of the {offer.Counterpart.Plural}?",
+        { options.Add(new(2, AudienceText.Read(context, AudienceTextKind.Intelligence, "Intelligence report"))); }
+        return new(AudienceText.Read(context, AudienceTextKind.ReceivePrompt, $"Receive an emissary from {offer.Counterpart.Title} {offer.Counterpart.Leader} of the {offer.Counterpart.Plural}?", new(Title: offer.Counterpart.Title, Leader: offer.Counterpart.Leader, Name: offer.Counterpart.Plural)),
             recipient(offer.Actor.Civilization), null, new(options.Select(o => o.Value)))
         { Options = new(options) };
     }

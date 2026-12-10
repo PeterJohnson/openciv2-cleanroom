@@ -19,6 +19,7 @@ public static partial class FoundationSuite
         AddNativeGovernmentMessages(document);
         AddNativeRateMessages(document);
         AddNativeResearchMessages(document); AddNativeResearchInformationMessages(document); AddNativeForeignMessages(document);
+        AddNativeAudienceMessages(document);
         document["messages"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"throne.introduction","parameters":{},"title":[{"text":"A room for your achievements"}],
              "body":[{"text":"Native honors, literally %STRING0 ^."}],"choices":[]}

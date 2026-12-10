@@ -24,7 +24,7 @@ public sealed class AllyHelpOperation(AllyHelp.Operation operation, Func<int, Pa
             if (pending is not null)
             {
                 context.Publish();
-                var prompt = AllyHelpInteraction.Prompt(pending, recipient, intelligence, ref window);
+                var prompt = AllyHelpInteraction.Prompt(context, pending, recipient, intelligence, ref window);
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
             var result = new OwnedList<NamedValue>([new("admitted", new CommandValue.Boolean(operation.Admitted)), new("helped", new CommandValue.Boolean(operation.Helped))]);
@@ -42,11 +42,11 @@ internal static class AllyHelpInteraction
         pending is AllyHelpDecision.Emissary emissary ? EmissaryInteraction.Reply(emissary.Decision, input)
         : input.Kind == OperationInputKind.Choice ? input.Choice
         : input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout ? 0 : null;
-    internal static InteractionSpec Prompt(AllyHelpDecision pending, Func<int, ParticipantId> recipient,
+    internal static InteractionSpec Prompt(OperationContext context, AllyHelpDecision pending, Func<int, ParticipantId> recipient,
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
         if (pending is AllyHelpDecision.Emissary receive)
-        { return EmissaryInteraction.Prompt(receive.Decision, recipient, intelligence, ref window); }
+        { return EmissaryInteraction.Prompt(context, receive.Decision, recipient, intelligence, ref window); }
         var request = pending is AllyHelpDecision.Demand demand ? demand.Request : ((AllyHelpDecision.Bonus)pending).Request;
         string payment = pending is AllyHelpDecision.Bonus ? $" They offer {request.Payment} gold." : string.Empty;
         return new($"The {request.Ally.Plural} request help against the {request.Enemy.Plural}.{payment}",

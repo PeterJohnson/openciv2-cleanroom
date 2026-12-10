@@ -13470,6 +13470,35 @@
         "P07.foreign-text-native-restore",
         "P07.foreign-text-native-veto"
       ]
+    },
+    {
+      "id": "audience-native-text",
+      "status": "partial",
+      "contract": "V05 reception, audience/conversation and gifts; P07 Contact; P05 native content",
+      "publicSurface": "NativeAudienceText.Read; DiplomaticAudienceOperation; DiplomaticConversationOperation; DiplomaticGiftOperation; SinglePlayerDiplomacyPresentation; SinglePlayerEmissaryPresentation",
+      "review": "Selected native fragments retain semantic choices and private recipients. Actual P07 Contact reaches allied conversation and nested gold gift, using existing waiting/accepted owner saves and producer-free replay. Desktop Save/restoration compares the unchanged gift amount, prompt, replies, effects and random streams. Other diplomatic consumers, complete catalogs and wider M5 qualification remain open; no new checkpoint or cold-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/AudienceText.cs",
+        "src/OpenCiv2.Session/AudienceText.cs",
+        "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+        "src/OpenCiv2.Session/DiplomaticConversationOperation.cs",
+        "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+        "src/OpenCiv2.Session/EmissaryOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+        "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+        "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeAudienceTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeAudience.cs"
+      ],
+      "sharedGroups": [
+        "V05.audience-text-native-catalog",
+        "V05.audience-text-native-failure",
+        "V05.audience-text-native-notices",
+        "V05.audience-text-native-privacy",
+        "V05.audience-text-native-restore"
+      ]
     }
   ]
 }

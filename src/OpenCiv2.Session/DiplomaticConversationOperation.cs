@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -60,15 +61,15 @@ internal static class DiplomaticConversationInteraction
             case DiplomaticConversationDecision.Gift gift:
                 return DiplomaticGiftInteraction.Prompt(context, gift.Decision, recipient, intelligence, ref window);
             case DiplomaticConversationDecision.Emissary emissary:
-                return EmissaryInteraction.Prompt(emissary.Decision, recipient, intelligence, ref window);
+                return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window);
             case DiplomaticConversationDecision.Intelligence report:
                 return window ??= intelligence(report.Visit) with { Recipient = recipient(report.Visit.Observer) };
             case DiplomaticConversationDecision.Menu menu:
                 window = null;
-                string[] labels = ["End audience", "Propose an alliance", "Propose peace", "Request aid",
-                    "Demand tribute", "Demand withdrawal", "Cancel alliance", "Request a favor", "Offer a gift"];
-                return new($"Speak with the {menu.Partner.Plural}", recipient(menu.Recipient), null, menu.Options)
-                { Options = new(menu.Options.Select(value => new InteractionOption(value, labels[value]))) };
+                (AudienceTextKind Kind, string Stock)[] labels = [(AudienceTextKind.End, "End audience"), (AudienceTextKind.ProposeAlliance, "Propose an alliance"), (AudienceTextKind.ProposePeace, "Propose peace"), (AudienceTextKind.RequestAid, "Request aid"),
+                    (AudienceTextKind.DemandTribute, "Demand tribute"), (AudienceTextKind.DemandWithdrawal, "Demand withdrawal"), (AudienceTextKind.CancelAlliance, "Cancel alliance"), (AudienceTextKind.RequestFavor, "Request a favor"), (AudienceTextKind.OfferGift, "Offer a gift")];
+                return new(AudienceText.Read(context, AudienceTextKind.Conversation, $"Speak with the {menu.Partner.Plural}", new(Name: menu.Partner.Plural)), recipient(menu.Recipient), null, menu.Options)
+                { Options = new(menu.Options.Select(value => new InteractionOption(value, AudienceText.Read(context, labels[value].Kind, labels[value].Stock)))) };
             default:
                 throw new InvalidOperationException("Unknown conversation decision");
         }

@@ -53,7 +53,7 @@ internal static class DiplomaticContactInteraction
             DiplomaticContactDecision.Scenario d => LifecycleInteraction.Prompt(context, d.Value, recipient, ref window, intelligence),
             DiplomaticContactDecision.Audience d => DiplomaticAudienceInteraction.Prompt(context, d.Value, recipient, intelligence, ref window),
             DiplomaticContactDecision.Grant d => ResearchGrantInteraction.Prompt(context, d.Value, recipient, intelligence, ref window),
-            DiplomaticContactDecision.Ally d => AllyHelpInteraction.Prompt(d.Value, recipient, intelligence, ref window),
+            DiplomaticContactDecision.Ally d => AllyHelpInteraction.Prompt(context, d.Value, recipient, intelligence, ref window),
             _ => throw new InvalidOperationException("Unknown contact decision")
         };
 }

@@ -28,7 +28,7 @@ internal static class TechnologyNegotiationInteraction
         if (decision is TechnologyNegotiationDecision.Captured { Decision: CapturedTechnologyDecision.Goal goal })
         { return ResearchGoalInteraction.Prompt(context, goal.Decision, recipient); }
         if (decision is TechnologyNegotiationDecision.Emissary emissary)
-        { return EmissaryInteraction.Prompt(emissary.Decision, recipient, intelligence, ref window); }
+        { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window); }
         if (decision is TechnologyNegotiationDecision.Grant grant)
         { return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref window); }
         if (decision is TechnologyNegotiationDecision.Captured { Decision: CapturedTechnologyDecision.Grant acquired })

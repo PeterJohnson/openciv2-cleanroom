@@ -69,7 +69,7 @@ internal static class CombatInteraction
         {
             CombatDecision.Attack attack => AttackConfirmationInteraction.Prompt(attack.Warning, recipient(attack.Warning.Actor.Civilization)),
             CombatDecision.Lifecycle incident => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
-            CombatDecision.Help help => AllyHelpInteraction.Prompt(help.Decision, recipient, intelligence, ref intelligenceWindow),
+            CombatDecision.Help help => AllyHelpInteraction.Prompt(context, help.Decision, recipient, intelligence, ref intelligenceWindow),
             CombatDecision.Continuation child => CombatContinuationInteraction.Prompt(context, child.Decision, recipient, city, ref cityWindow, ref intelligenceWindow, intelligence),
             _ => throw new InvalidOperationException("Unknown combat decision")
         };

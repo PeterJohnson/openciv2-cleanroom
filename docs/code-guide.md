@@ -188,6 +188,13 @@ for report, emissary and city-mission windows. Appraisal/disclosure and private
 interaction ownership stay in their existing operations; text lookups add no
 world queries. See the [native profile](content/data-format.md#foreign-minister-and-embassy-reports).
 
+`Formats/Content/NativeAudienceText` binds selected V05 reception, conversation,
+audience-offer and gift fragments through the local operation context. Session
+interaction adapters retain their numeric choices, and the diplomatic/emissary
+presenters retain scoped notices and branch operands. Shared reception callers
+pass the same context; the binding adds no Core behavior or checkpoint support.
+See the [audience profile](content/data-format.md#audience-conversation-and-gifts).
+
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
 current rules, labels (including null versus empty), Scenario mode and only the

@@ -1586,3 +1586,116 @@ category cases under the declared safe profile rather than inventing a category.
 Native graph object order is immaterial, and no parser cursor is runtime state.
 P09 defines successful classic interpretation. EOF or failed decoding may reject
 an unpublished resource safely without publishing the original partial parser.
+
+#### Audience, conversation and gifts
+
+V05 uses selected `audience.*` fragments for emissary reception, audience demands,
+the conversation menu and notices, and all gift selectors/notices. These are
+noninteractive text fragments. Core and Session retain the numeric reply values,
+available choices, private recipient, disclosure gates and continuation state.
+Only the following text parameters may be declared for each suffix:
+
+| Suffix | Permitted text parameters |
+| --- | --- |
+| `end` | none |
+| `propose-alliance` | none |
+| `propose-peace` | none |
+| `request-aid` | none |
+| `demand-tribute` | none |
+| `demand-withdrawal` | none |
+| `cancel-alliance` | none |
+| `request-favor` | none |
+| `offer-gift` | none |
+| `conversation` | `name` |
+| `join-war` | `name`, `target` |
+| `tribute` | `number`, `name` |
+| `give-technology` | `advance`, `name` |
+| `over-abarrel` | `name`, `advance` |
+| `decline` | none |
+| `accept` | none |
+| `cancel` | none |
+| `technology` | none |
+| `gold` | none |
+| `military-unit` | none |
+| `gift-technology` | none |
+| `gift-gold` | none |
+| `gift-city` | none |
+| `gift-unit` | none |
+| `gift` | `name` |
+| `gold-amount` | `number` |
+| `receive` | none |
+| `refuse` | none |
+| `intelligence` | none |
+| `receive-prompt` | `title`, `leader`, `name` |
+| `notice-continue-un` | `wonder`, `name` |
+| `notice-continue-hawks` | `name` |
+| `notice-senate-cease` | `name` |
+| `notice-wall-peace` | `name`, `wonder` |
+| `notice-unpeace` | `name`, `wonder` |
+| `notice-wall-cease` | `name`, `wonder` |
+| `notice-uncease` | `name`, `wonder` |
+| `notice-notorious-big` | `name`, `target` |
+| `notice-notorious-hate` | `name`, `target` |
+| `notice-attitude-ally` | `name` |
+| `notice-attitude-peace` | `name` |
+| `notice-attitude` | `name` |
+| `notice-welcome-ally` | `name` |
+| `notice-welcome-peace` | `name` |
+| `notice-welcome` | `name` |
+| `notice-doody-ally` | `name` |
+| `notice-doody` | `name` |
+| `notice-please-city` | `name`, `city` |
+| `notice-ally-plea` | `name` |
+| `notice-ally-brag` | `name` |
+| `notice-patience-ally` | `name` |
+| `notice-cease-expire` | `name` |
+| `notice-ambassadors` | `name`, `unit` |
+| `attitude` | `attitude` |
+| `gift-notice-know-no` | `name` |
+| `gift-notice-wasting` | `name` |
+| `gift-notice-accept` | `name` |
+| `gift-notice-military-none` | `name` |
+| `gift-notice-military-no` | `name` |
+| `gift-notice-breakthrough` | `name`, `advance` |
+| `audience-outa-here` | `name` |
+| `audience-begone` | `name` |
+| `audience-provoke` | `name` |
+| `audience-accursed-wall` | `name`, `wonder` |
+| `audience-accursed-un` | `name`, `wonder` |
+| `leader` | `title`, `leader`, `name` |
+| `forced-reception` | `leader` |
+| `greeting` | `leader`, `name`, `attitude` |
+| `vendetta` | none |
+| `nuclear-weapons` | none |
+| `your-nuclear-weapons` | `leader` |
+| `both-nuclear-weapons` | none |
+
+`name` is the civilization named by the selected semantic notice/decision;
+`target` is its third party. `advance`, `city`, `unit`, `wonder`, `title`, `leader`
+and `attitude` are installed names or captured presentation values. `number` is
+invariant decimal text for the actual Core offer or amount. Technology/city/unit
+option identities and names remain those of the prepared selector; native text
+cannot create extra options. Cancel retains 0 for menu/technology/gold and −1 for
+city/unit, and conversation actions retain 0–8 with only Core's available subset.
+
+The emissary `leader` fragment composes title/leader/civilization for notice
+operands. Greeting appends `vendetta` and `nuclear-weapons` only when admitted;
+`both-nuclear-weapons` is used only for variant 2 of the nuclear acknowledgement.
+Conversation greeting/displeasure notices append `attitude` using the current
+Core attitude category and installed name. These appended fragments supply their
+own separators. Identical stock branches share their listed fragment (for
+example Welcome/Howdy and PleaseCity/PleaseCities). Schism retains the existing
+tutorial profile. Each fragment and composed notice is bounded to 65,536 UTF-16
+code units. Literal percent/caret text is not parsed as classic substitutions.
+
+Only selected content is interpreted. Missing/invalid reached content fails
+without a native-to-stock fallback. Earlier charges, gifts or other committed
+effects survive presentation failure. Prepared text, options and delivered
+notices survive the existing owner checkpoints; neither repaint nor restoration
+re-renders accepted effects. Ordinary/classic owners retain existing prose.
+
+This is not a complete V05 catalog: opening treaties, technology bargaining,
+favors, demands, ally requests and general war/contact announcements remain
+separate consumers. The native end-to-end qualification here is P07 Contact →
+allied conversation → Offer gift → Gold → return/end audience. No Core algorithm,
+wire format, or supported pending-operation set changes with this profile.

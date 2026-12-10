@@ -63,7 +63,7 @@ internal static class OpeningTreatyInteraction
         if (decision is OpeningTreatyDecision.Grant grant)
         { return ResearchGrantInteraction.Prompt(context, grant.Value, recipient, intelligence, ref window); }
         if (decision is OpeningTreatyDecision.Emissary emissary)
-        { return EmissaryInteraction.Prompt(emissary.Value, recipient, intelligence, ref window); }
+        { return EmissaryInteraction.Prompt(context, emissary.Value, recipient, intelligence, ref window); }
         var offer = ((OpeningTreatyDecision.Offer)decision).Value;
         string title = offer.Kind switch
         {

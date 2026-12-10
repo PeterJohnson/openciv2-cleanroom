@@ -1,5 +1,6 @@
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -64,16 +65,16 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         }));
     public void Notice(DiplomaticGiftNotice notice) => Tell(notice.Recipient,
-        $"The {notice.Counterpart.Plural}: " + (notice.Kind switch
+        notice.Kind switch
         {
-            DiplomaticGiftNoticeKind.KnowNo => "You have no new knowledge to offer us.",
-            DiplomaticGiftNoticeKind.Wasting => "We regret that you chose not to offer a gift.",
-            DiplomaticGiftNoticeKind.Accept => "We accept your gift.",
-            DiplomaticGiftNoticeKind.MilitaryNone => "There are no eligible military units to give us.",
-            DiplomaticGiftNoticeKind.MilitaryNo => "We cannot accept that military unit.",
-            DiplomaticGiftNoticeKind.Breakthrough => $"Your gift has made a breakthrough in {Technology(notice.Advance)} possible.",
+            DiplomaticGiftNoticeKind.KnowNo => AudienceText.Read(Current, AudienceTextKind.GiftNoticeKnowNo, $"The {notice.Counterpart.Plural}: You have no new knowledge to offer us.", new(Name: notice.Counterpart.Plural)),
+            DiplomaticGiftNoticeKind.Wasting => AudienceText.Read(Current, AudienceTextKind.GiftNoticeWasting, $"The {notice.Counterpart.Plural}: We regret that you chose not to offer a gift.", new(Name: notice.Counterpart.Plural)),
+            DiplomaticGiftNoticeKind.Accept => AudienceText.Read(Current, AudienceTextKind.GiftNoticeAccept, $"The {notice.Counterpart.Plural}: We accept your gift.", new(Name: notice.Counterpart.Plural)),
+            DiplomaticGiftNoticeKind.MilitaryNone => AudienceText.Read(Current, AudienceTextKind.GiftNoticeMilitaryNone, $"The {notice.Counterpart.Plural}: There are no eligible military units to give us.", new(Name: notice.Counterpart.Plural)),
+            DiplomaticGiftNoticeKind.MilitaryNo => AudienceText.Read(Current, AudienceTextKind.GiftNoticeMilitaryNo, $"The {notice.Counterpart.Plural}: We cannot accept that military unit.", new(Name: notice.Counterpart.Plural)),
+            DiplomaticGiftNoticeKind.Breakthrough => AudienceText.Read(Current, AudienceTextKind.GiftNoticeBreakthrough, $"The {notice.Counterpart.Plural}: Your gift has made a breakthrough in {Technology(notice.Advance)} possible.", new(Name: notice.Counterpart.Plural, Advance: Technology(notice.Advance))),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }));
+        });
     public void Notice(DiplomaticDemandNotice notice) => Tell(notice.Recipient,
         $"The {notice.Other.Plural}: " + (notice.Kind switch
         {
@@ -90,11 +91,11 @@ public sealed partial class SinglePlayerDiplomacyPresentation
         }));
     public void Notice(AudienceNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        AudienceNoticeKind.OutaHere or AudienceNoticeKind.OutaHereAlly => $"The {notice.Partner.Plural} have ended this audience.",
-        AudienceNoticeKind.Begone => $"The {notice.Partner.Plural} dismiss your emissary.",
-        AudienceNoticeKind.Provoke or AudienceNoticeKind.Reject or AudienceNoticeKind.Rid => $"The {notice.Partner.Plural} have declared war on you.",
-        AudienceNoticeKind.AccursedWall => $"The {notice.Partner.Plural} resent the protection of your {Wonder(WonderIds.GreatWall)}.",
-        AudienceNoticeKind.AccursedUN => $"The {notice.Partner.Plural} resent the protection of your {Wonder(WonderIds.UnitedNations)}.",
+        AudienceNoticeKind.OutaHere or AudienceNoticeKind.OutaHereAlly => AudienceText.Read(Current, AudienceTextKind.AudienceOutaHere, $"The {notice.Partner.Plural} have ended this audience.", new(Name: notice.Partner.Plural)),
+        AudienceNoticeKind.Begone => AudienceText.Read(Current, AudienceTextKind.AudienceBegone, $"The {notice.Partner.Plural} dismiss your emissary.", new(Name: notice.Partner.Plural)),
+        AudienceNoticeKind.Provoke or AudienceNoticeKind.Reject or AudienceNoticeKind.Rid => AudienceText.Read(Current, AudienceTextKind.AudienceProvoke, $"The {notice.Partner.Plural} have declared war on you.", new(Name: notice.Partner.Plural)),
+        AudienceNoticeKind.AccursedWall => AudienceText.Read(Current, AudienceTextKind.AudienceAccursedWall, $"The {notice.Partner.Plural} resent the protection of your {Wonder(WonderIds.GreatWall)}.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.GreatWall))),
+        AudienceNoticeKind.AccursedUN => AudienceText.Read(Current, AudienceTextKind.AudienceAccursedUN, $"The {notice.Partner.Plural} resent the protection of your {Wonder(WonderIds.UnitedNations)}.", new(Name: notice.Partner.Plural, Wonder: Wonder(WonderIds.UnitedNations))),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
 }

@@ -41,7 +41,7 @@ public sealed class DiplomacyTurnOperation(DiplomacyTurn.Operation operation, Fu
                 {
                     DiplomacyTurnDecision.Research research => ResearchGrantInteraction.Prompt(context, research.Decision, recipient, intelligence, ref window),
                     DiplomacyTurnDecision.WarAlly ally => WarAllyInteraction.Prompt(context, ally.Decision, recipient, intelligence, ref window),
-                    DiplomacyTurnDecision.Review review => RelationReviewInteraction.Prompt(review.Decision, recipient, intelligence, ref window),
+                    DiplomacyTurnDecision.Review review => RelationReviewInteraction.Prompt(context, review.Decision, recipient, intelligence, ref window),
                     DiplomacyTurnDecision.Contact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient, intelligence, ref window),
                     _ => throw new InvalidOperationException("Unknown diplomacy decision")
                 };
@@ -67,11 +67,11 @@ internal static class RelationReviewInteraction
         : input.Kind == OperationInputKind.Choice ? input.Choice
         : input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout ? 0 : null;
 
-    internal static InteractionSpec Prompt(RelationReviewDecision pending, Func<int, ParticipantId> recipient,
+    internal static InteractionSpec Prompt(OperationContext context, RelationReviewDecision pending, Func<int, ParticipantId> recipient,
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
         if (pending is RelationReviewDecision.Emissary emissary)
-        { return EmissaryInteraction.Prompt(emissary.Decision, recipient, intelligence, ref window); }
+        { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window); }
         var request = ((RelationReviewDecision.Border)pending).Request;
         string location = request.Cities < 2 ? request.City : $"{request.City} and other cities";
         return request.Repeated
@@ -98,7 +98,7 @@ internal static class WarAllyInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
         if (pending is WarAllyDecision.Emissary emissary)
-        { return EmissaryInteraction.Prompt(emissary.Decision, recipient, intelligence, ref window); }
+        { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window); }
         if (pending is WarAllyDecision.Grant grant)
         { return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref window); }
         var offer = ((WarAllyDecision.Offer)pending).Request;

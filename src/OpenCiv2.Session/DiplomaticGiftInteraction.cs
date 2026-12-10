@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -28,30 +29,30 @@ internal static class DiplomaticGiftInteraction
         {
             case DiplomaticGiftDecision.Menu menu:
                 player = menu.Recipient;
-                title = $"Offer a gift to the {menu.Counterpart.Plural}";
-                options = [new(0, "Cancel"), new(1, "Technology"), new(2, "Gold"), new(3, "Military unit")];
+                title = AudienceText.Read(context, AudienceTextKind.Gift, $"Offer a gift to the {menu.Counterpart.Plural}", new(Name: menu.Counterpart.Plural));
+                options = [new(0, AudienceText.Read(context, AudienceTextKind.Cancel, "Cancel")), new(1, AudienceText.Read(context, AudienceTextKind.Technology, "Technology")), new(2, AudienceText.Read(context, AudienceTextKind.Gold, "Gold")), new(3, AudienceText.Read(context, AudienceTextKind.MilitaryUnit, "Military unit"))];
                 break;
             case DiplomaticGiftDecision.Technology technology:
                 player = technology.Recipient;
-                title = "Choose a technology to give";
-                options = [new(0, "Cancel"), new(1, technology.Best.Name)];
+                title = AudienceText.Read(context, AudienceTextKind.GiftTechnology, "Choose a technology to give");
+                options = [new(0, AudienceText.Read(context, AudienceTextKind.Cancel, "Cancel")), new(1, technology.Best.Name)];
                 if (technology.Second is { } second)
                 { options.Add(new(2, second.Name)); }
                 break;
             case DiplomaticGiftDecision.Gold gold:
                 player = gold.Recipient;
-                title = "Choose gold to give";
-                options = [new(0, "Cancel"), .. gold.Amounts.Select(a => new InteractionOption(a, a + " gold"))];
+                title = AudienceText.Read(context, AudienceTextKind.GiftGold, "Choose gold to give");
+                options = [new(0, AudienceText.Read(context, AudienceTextKind.Cancel, "Cancel")), .. gold.Amounts.Select(a => new InteractionOption(a, AudienceText.Read(context, AudienceTextKind.GoldAmount, a + " gold", new(Number: AudienceText.Number(a)))))];
                 break;
             case DiplomaticGiftDecision.City city:
                 player = city.Recipient;
-                title = "Choose a city with a unit to give";
-                options = [new(-1, "Cancel"), .. city.Options.Select(c => new InteractionOption(c.City.Value, c.Name))];
+                title = AudienceText.Read(context, AudienceTextKind.GiftCity, "Choose a city with a unit to give");
+                options = [new(-1, AudienceText.Read(context, AudienceTextKind.Cancel, "Cancel")), .. city.Options.Select(c => new InteractionOption(c.City.Value, c.Name))];
                 break;
             case DiplomaticGiftDecision.Unit unit:
                 player = unit.Recipient;
-                title = "Choose a unit to give";
-                options = [new(-1, "Cancel"), .. unit.Options.Select(u => new InteractionOption(u.Unit.Value, u.Name))];
+                title = AudienceText.Read(context, AudienceTextKind.GiftUnit, "Choose a unit to give");
+                options = [new(-1, AudienceText.Read(context, AudienceTextKind.Cancel, "Cancel")), .. unit.Options.Select(u => new InteractionOption(u.Unit.Value, u.Name))];
                 break;
             default:
                 throw new InvalidOperationException("Unknown gift decision");
