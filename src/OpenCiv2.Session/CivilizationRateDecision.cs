@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -84,10 +85,10 @@ public sealed partial class CivilizationRateDecision(IPreferenceWriter preferenc
             }
             if (input.Kind != OperationInputKind.Choice || input.Choice is not int value)
             {
-                return Decision();
+                return Decision(context);
             }
-            if (!Decision().Interaction!.Choices.Contains(value))
-            { return Decision(); }
+            if (!Decision(context).Interaction!.Choices.Contains(value))
+            { return Decision(context); }
             prepared = null;
             if (menu == 0)
             {
@@ -115,7 +116,7 @@ public sealed partial class CivilizationRateDecision(IPreferenceWriter preferenc
                 menu = 0;
             }
         }
-        return Decision();
+        return Decision(context);
     }
 
     private void Preview(OperationContext context, CivilizationRates rates, int owner)
@@ -129,33 +130,27 @@ public sealed partial class CivilizationRateDecision(IPreferenceWriter preferenc
         new("tax", new CommandValue.Integer(values.Tax)), new("science", new CommandValue.Integer(values.Science)),
         new("luxury", new CommandValue.Integer(values.Luxury))]);
 
-    private OperationStep Decision()
+    private OperationStep Decision(OperationContext context)
     {
         if (prepared is not null)
         { return new(CommandStatus.AwaitingInteraction, Interaction: prepared); }
         var selected = draft!.Selected;
         var held = draft.Holds;
-        string hold = held.Tax != 0 ? "Tax" : held.Science != 0 ? "Science" : held.Luxury != 0 ? "Luxury" : "None";
-        string prompt = $"Tax {selected.Tax * 10}% · Science {selected.Science * 10}% · Luxury {selected.Luxury * 10}%\n"
-            + $"Income {report.Preview.Tax}, upkeep {report.Preview.Upkeep}, science {report.Preview.Science}. "
-            + $"Discovery in {report.DiscoveryTurns} turns.\nMaximum {draft.Cap * 10}% · Hold: {hold}.";
-        InteractionOption[] options;
-        if (menu == 0)
+        int hold = held.Tax != 0 ? 1 : held.Science != 0 ? 2 : held.Luxury != 0 ? 3 : 0;
+        var kind = menu switch
+        { 0 => RateTextKind.Overview, 2 => RateTextKind.Tax, 3 => RateTextKind.Science, 4 => RateTextKind.Luxury, _ => RateTextKind.Hold };
+        var values = new RateTextValues(context.RateText is null ? "" : context.Process.Rules.Definitions.Governments[government].Identity.Name,
+            selected.Tax, selected.Science, selected.Luxury, report.Preview.Tax, report.Preview.Upkeep,
+            report.Preview.Science, report.DiscoveryTurns, draft.Cap, hold);
+        var text = RateText.Read(context, kind, values);
+        int count = menu == 0 ? 5 : menu == 5 ? 4 : draft.Cap + 1;
+        if (text.Labels.Count != count)
         {
-            options = [new(1, "Apply rates"), new(2, "Adjust tax"), new(3, "Adjust science"),
-                new(4, "Adjust luxury"), new(5, "Choose a hold")];
+            throw new InvalidDataException("Rate text changed the available choice count");
         }
-        else if (menu == 5)
-        {
-            prompt += "\nChoose a rate to hold while adjusting another rate.";
-            options = [new(0, "No hold"), new(1, "Hold tax"), new(2, "Hold science"), new(3, "Hold luxury")];
-        }
-        else
-        {
-            prompt += $"\nChoose {(RateKind)(menu - 2)}; the other rates will balance to 100%.";
-            options = Enumerable.Range(0, draft.Cap + 1).Select(value => new InteractionOption(value, $"{value * 10}%")).ToArray();
-        }
-        prepared = new(prompt, recipient, null, new(options.Select(option => option.Value))) { Options = new(options) };
+
+        var options = Enumerable.Range(0, count).Select(i => new InteractionOption(menu == 0 ? i + 1 : i, text.Labels[i])).ToArray();
+        prepared = new(text.Prompt, recipient, null, new(options.Select(option => option.Value))) { Options = new(options) };
         return new(CommandStatus.AwaitingInteraction, Interaction: prepared);
     }
 

@@ -63,6 +63,7 @@ public sealed record OperationContext(
     public Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; init; }
     public Func<TurnNoticeTextKind, TurnNoticeTextValues, string>? TurnNoticeText { get; init; }
     public Func<GovernmentTextKind, GovernmentTextValues, GovernmentPromptText>? GovernmentText { get; init; }
+    public Func<RateTextKind, RateTextValues, RatePromptText>? RateText { get; init; }
 }
 /// <summary>
 /// Owns the explicit state needed to suspend and resume one admitted command.

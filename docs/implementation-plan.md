@@ -753,6 +753,9 @@ ordering; see the [turn-notice record](m5-desktop.md#native-turn-notice-integrat
 Native government chooser/revolution fragments and labels now join existing
 private selection and Library-grant saves/replay without changing numeric replies
 or pending-save admission; see the [government-text record](m5-desktop.md#native-government-decision-text).
+The following rate report, adjustment and hold menus now use native text through
+the existing retained draft, with desktop editor/Save/Apply/Cancel qualification;
+see the [rate-text record](m5-desktop.md#native-government-to-rates-flow).
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,

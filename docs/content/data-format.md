@@ -690,6 +690,41 @@ its revolution offer. A pending ordinary player revolution remains unsupported
 by native owner saves. This binding adds no checkpoint format or admission and
 does not qualify the separate rate-dialog text or classic GAME section mappings.
 
+#### Rate reports and controls
+
+V02 rate decisions use `rates.overview`, `rates.adjustment` and `rates.hold`.
+Each admits text parameters `government`, `tax`, `science`, `luxury`, `income`,
+`upkeep`, `research`, `discoveryTurns`, `maximum` and `hold`. The adjustment
+fragment additionally admits `rate`. Government is the installed name; numeric
+values are invariant decimal strings, with tax/science/luxury/maximum expressed
+as percentages. Income, upkeep, research and discovery turns come from the
+operation's prepared report. They are not recalculated by text rendering.
+
+`hold` is the selected literal label `rates.none`, `rates.tax`, `rates.science`
+or `rates.luxury`. The adjustment's `rate` uses the corresponding named rate
+label. Only labels reached by the current menu are required. Overview choices
+use `rates.apply`, `rates.adjust-tax`, `rates.adjust-science`,
+`rates.adjust-luxury` and `rates.choose-hold`, in numeric reply order 1–5.
+The hold menu uses `rates.no-hold`, `rates.hold-tax`, `rates.hold-science` and
+`rates.hold-luxury`, in numeric reply order 0–3. Adjustment options use the
+`rates.percentage` fragment with text parameter `percentage`, rendered for each
+admitted value from zero through the captured cap. The reply remains the number
+of tenths; authored percentage labels never determine its value.
+
+All selected labels and rendered fragments must be nonblank and at most 65,536
+UTF-16 code units. The noninteractive fragment rules above apply, including
+literal substitutions, no authored choices/inputs/defaults, and explicit errors
+for missing selected content. Unreached menu content is not required. A fragment
+may use a subset of its permitted parameters.
+
+The existing rate decision retains its prepared text/options with its draft,
+report and shared holds. Repainting/restoring the same decision does not reread
+the catalog or repeat preview effects. A later accepted menu transition prepares
+new text from archived selected content. Text failure retains earlier government,
+normalization and preview effects; it does not apply an unaccepted draft. This
+consumer adds no checkpoint format or pending-operation admission. Ordinary
+classic owners retain their existing wording; classic GAME bindings remain open.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

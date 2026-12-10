@@ -13369,6 +13369,28 @@
         "V02.government-native-prepared",
         "V02.government-native-selection"
       ]
+    },
+    {
+      "id": "rates-native-text",
+      "status": "partial",
+      "contract": "V02 sections 8\u201310 rate normalization, balancing, retained reports and accepted changes; P05 native content",
+      "publicSurface": "NativeRateText.Read; CivilizationRateDecision",
+      "review": "Selected native report, adjustment, hold and percentage text retains the existing reply identities and prepared draft. Actual player rate commands and government children preserve waiting/accepted input through native owner restore/replay. Missing text retains government/preview effects. Desktop editor, Save, hold/adjustment and Apply/Cancel controls qualify fresh same-process owner restoration. Complete catalogs, classic GAME bindings and other M5 gates remain open; no new pending admission or cold-process claim.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/RateTextContent.cs",
+        "src/OpenCiv2.Session/CivilizationRateDecision.cs",
+        "src/OpenCiv2.Session/RateText.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeRateTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeRates.cs"
+      ],
+      "sharedGroups": [
+        "V02.rates-native-catalog",
+        "V02.rates-native-missing",
+        "V02.rates-native-prepared",
+        "V02.rates-native-restore"
+      ]
     }
   ]
 }

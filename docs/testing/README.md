@@ -31,6 +31,15 @@ that file into a fresh owner in the same process and compares both replies with
 uninterrupted completion. It does not add pending player-revolution admission or
 claim a separate-process cold restart for this text binding.
 
+`NativeRateTextCases` covers authored rate report/adjustment/hold/percentage
+text, strict selected-content admission and all waiting/accepted menu boundaries
+through actual rate commands and government children. Native restore and replay
+compare world/random state and effect counts; a prepared decision works without
+later catalog access, and missing rate text preserves an already applied
+Monarchy change and preview. The desktop native-rate probe starts from the
+civilization editor, sets a science hold, saves during tax adjustment and checks
+Apply/Cancel after same-process file restoration against uninterrupted completion.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

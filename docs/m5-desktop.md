@@ -12080,3 +12080,49 @@ new original-game or physical-media evidence.
 These are authored integration regressions. Full native catalogs, classic GAME
 bindings, remaining presentation consumers and broader M5 gates remain open.
 Browser and additional-platform delivery stays deferred.
+
+
+## Native government-to-rates flow
+
+The next menu after native government selection now uses selected authored
+content for the rate report, tax/science/luxury adjustments, hold selection and
+percentage labels. Numeric reply identities, captured caps, balancing, shared
+holds, preview calculations and accepted changes remain owned by V02. Existing
+ordinary/classic wording is preserved. The content registry permits government
+names, prepared report values and translated rate/hold names without giving
+content control over the offered choices.
+
+Four shared groups cover selected locales and literal values, malformed/missing
+content, every menu boundary with waiting and accepted responses, real player
+rate commands and government children, authorized recipients, native file
+restoration and isolated replay. Saved prompts survive unavailable later catalog
+access. Missing overview text after selecting Monarchy retains that government
+and the already applied preview. The binding adds no Core checkpoint or codec
+version and does not expand supported pending-operation admission.
+
+The desktop probe opens the civilization editor, invokes government selection,
+chooses Republic, sets a science hold and enters tax adjustment. Actual Save
+writes the pending draft; a fresh owner in the same process reads that file and
+restores the exact prompt, options and interaction identity. Repaint does not
+repeat preview effects. Apply and Cancel are compared against uninterrupted
+completion, with one government effect, at most one accepted rate effect and
+matching world and both random streams. This is an authored integration check,
+not a new cold-process or original-game observation.
+
+Validation: all 3,386 native tests pass, with 11 existing platform/opt-in skips
+(`build/test-results/m5-rate-text-native.log`). All 18 selected native-rate,
+government and existing rate-editor groups pass against the final formatted
+build (`build/test-results/m5-rate-text-focused-final.log`). Root/App Release
+builds, required formatters and affected-file formatting verification pass.
+Graph/coverage checks cover 44 projects, 433 families and 3,245 shared groups.
+All 2,016 protected C# files remain unchanged.
+
+The receipt at `build/test-results/m5-rate-text-advisors/desktop-advisors.json`
+passes 1,060 checks, with optional council-video decoding disabled. Its identity
+receipt matches all 1,962 compiled source inputs. Both restored-rate screenshots
+were inspected: authored report values and percentage choices are readable in
+the scrollable dialog. The probe exercises real desktop controls in the isolated
+compositor. It provides no new original-game or physical-media evidence.
+
+Complete catalogs, classic GAME mappings, remaining runtime consumers and wider
+M5 acceptance remain open. Browser and additional platforms stay deferred.

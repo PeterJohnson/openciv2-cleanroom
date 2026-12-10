@@ -185,8 +185,10 @@ revolution offer now read selected native prompt fragments and confirmation
 labels. Their [registry](data-format.md#government-decisions) preserves installed
 government options and the callers' different numeric reply meanings. Existing
 supported checkpoints retain the displayed text and accepted response. Missing
-text fails explicitly after any already applied grant; rate-dialog text, complete
-catalogs and classic mappings remain open.
+text fails explicitly after any already applied grant. The subsequent
+[rate report and controls](data-format.md#rate-reports-and-controls) also consume
+native fragments/labels through their existing prepared draft and save/replay
+path. Complete catalogs and classic mappings remain open.
 
 ### Native tutorial caller bindings
 

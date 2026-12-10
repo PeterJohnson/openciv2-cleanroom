@@ -41,6 +41,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             CityNoticeText = (kind, values) => NativeCityNoticeText.Read(Profile.Pack, kind, values),
             TurnNoticeText = (kind, values) => NativeTurnNoticeText.Read(Profile.Pack, kind, values),
             GovernmentText = (kind, values) => NativeGovernmentText.Read(Profile.Pack, kind, values),
+            RateText = (kind, values) => NativeRateText.Read(Profile.Pack, kind, values),
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
             Ransom = new NativeRansomText(Profile.Pack),
