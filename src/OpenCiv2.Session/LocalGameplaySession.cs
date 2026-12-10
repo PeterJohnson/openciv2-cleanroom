@@ -47,6 +47,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     internal Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; }
     internal Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; }
     internal Func<TurnNoticeTextKind, TurnNoticeTextValues, string>? TurnNoticeText { get; }
+    internal Func<GovernmentTextKind, GovernmentTextValues, GovernmentPromptText>? GovernmentText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
     private readonly IPreferenceWriter editorPreferences;
@@ -76,6 +77,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         TutorialText = content.TutorialText;
         CityNoticeText = content.CityNoticeText;
         TurnNoticeText = content.TurnNoticeText;
+        GovernmentText = content.GovernmentText;
         this.hall = hall;
         editorPreferences = preferences;
         editorRateChoices = rateChoices;

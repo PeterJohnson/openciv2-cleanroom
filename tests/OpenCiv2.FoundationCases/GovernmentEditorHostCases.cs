@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -43,7 +44,7 @@ public static partial class FoundationSuite
         game.Dispose(); Throws<ObjectDisposedException>(() => editor.SubmitGovernmentSelection(draft));
     }
     public static void WithGovernmentOwner(bool ordinary, bool failPreferences,
-        Action<SinglePlayerGame, SessionRuntime, BufferedPreferenceWriter> run)
+        Action<SinglePlayerGame, SessionRuntime, BufferedPreferenceWriter> run, Action<JsonObject>? editText = null)
     {
         using var f = new LoadedOwnerFixture(); PrepareNativeLibraryCity(f);
         var preferences = new BufferedPreferenceWriter();
@@ -52,7 +53,7 @@ public static partial class FoundationSuite
         {
             // The rate continuation can reach V08; its native package must supply
             // the selected ending instead of relying on a missing-content fallback.
-            var text = NativeEndingDocument();
+            var text = NativeEndingDocument(); editText?.Invoke(text);
             pack.Manifest["files"]!["text"]!["en"] = pack.Source("government.en.json", text.ToJsonString());
         }));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);

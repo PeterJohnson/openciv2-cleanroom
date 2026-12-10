@@ -13342,6 +13342,33 @@
         "S01.package-rule-owner",
         "S01.package-rule-selection"
       ]
+    },
+    {
+      "id": "government-native-text",
+      "status": "partial",
+      "contract": "V02 section 5 government selection/player revolution; V03 research government offer; P05 native content and private retained decisions",
+      "publicSurface": "NativeGovernmentText.Read; GovernmentSelectionOperation; PlayerRevolutionOperation; ResearchGrantInteraction",
+      "review": "Selected native prompt fragments and confirmation labels preserve installed choices, private recipients and distinct Start/Keep numeric meanings. Existing trusted government selection and scenario Library grant checkpoints retain prepared text and accepted replies through native owner restore/replay. Missing grant text preserves prior acquisition. Desktop Save and reply controls qualify the Library offer through a fresh same-process owner. Full catalogs, classic section mappings and rate-dialog text remain open; pending ordinary player revolution still rejects native capture. Browser and additional platforms remain deferred.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/GovernmentTextContent.cs",
+        "src/OpenCiv2.Session/GovernmentSelectionOperation.cs",
+        "src/OpenCiv2.Session/GovernmentText.cs",
+        "src/OpenCiv2.Session/PlayerRevolutionOperation.cs",
+        "src/OpenCiv2.Session/ResearchGrantOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeGovernmentTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeGovernment.cs"
+      ],
+      "sharedGroups": [
+        "V02.government-native-admission",
+        "V02.government-native-catalog",
+        "V02.government-native-grant",
+        "V02.government-native-missing",
+        "V02.government-native-player",
+        "V02.government-native-prepared",
+        "V02.government-native-selection"
+      ]
     }
   ]
 }

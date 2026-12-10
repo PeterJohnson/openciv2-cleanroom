@@ -12031,3 +12031,52 @@ is claimed.
 These are authored integration regressions. Complete native catalogs, classic
 GAME mappings, remaining text consumers and the wider M5 acceptance gates remain
 open. Browser and additional-platform work remains deferred.
+
+## Native government decision text
+
+Three V02/V03 government decisions now use the selected native package: the
+government chooser, the player's revolution confirmation and the revolution
+offer following a research grant. Native fragments admit only the caller's current
+and proposed government names. Confirmation labels supply prose only: Start=0
+and Keep=1 for the player action, versus Keep=0 and Start=1 for the research offer.
+Available governments, identity/order, cancellation and private recipients remain
+with the existing operations. Ordinary/classic wording remains unchanged.
+
+Seven new shared groups cover the selected locale, literal markers/Unicode,
+missing/invalid messages and labels, government selection through its real rate
+child, both player replies, the Library grant's private replies and committed
+acquisition on missing text. A direct checkpoint check makes the catalog reader
+unavailable after preparation and verifies that the government picker still
+renders its saved prompt and completes without a new lookup. Whole-owner tests
+cover waiting and accepted responses, saved command ownership and isolated replay.
+Accepted scenario replies withdraw the player's visible interaction; their
+private command result remains with the authorized scenario client.
+
+The desktop probe opens the real Library offer, saves through the actual Save
+control, reads the encoded file into a fresh owner in the same process, checks
+the restored prompt/labels and interaction identity, then answers Keep and Start
+through their controls. Both outcomes match uninterrupted world and random state,
+retain the acquired advance once and keep completed scenario results private.
+This text binding adds no checkpoint format or pending-operation support. A
+pending ordinary player revolution remains unsavable; rate-dialog text is a
+separate consumer. This probe does not claim a new separate-process cold restart.
+
+Validation: all 3,382 native tests pass, with 11 existing platform/opt-in skips
+(`build/test-results/m5-government-text-native.log`). The formatted build passes
+all 13 selected new and existing government groups
+(`build/test-results/m5-government-text-focused-final.log`). Root/App Release
+builds, both required formatters and affected-file formatting verification pass.
+All 2,008 protected C# files remain unchanged. Graph/coverage checks pass for
+44 projects, 432 families and 3,241 shared groups.
+
+The desktop receipt at
+`build/test-results/m5-government-text-advisors/desktop-advisors.json` passes
+1,038 checks, with optional council-video decoding disabled. Its identity receipt
+matches all 1,958 current source inputs. Both restored government screenshots
+were inspected; the authored prompt and both action labels are visible. These
+checks exercise real controls in the isolated desktop compositor and provide no
+new original-game or physical-media evidence.
+
+These are authored integration regressions. Full native catalogs, classic GAME
+bindings, remaining presentation consumers and broader M5 gates remain open.
+Browser and additional-platform delivery stays deferred.

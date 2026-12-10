@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -56,7 +57,8 @@ public sealed partial class GovernmentSelectionOperation(int owner, ParticipantI
             var options = Enumerable.Range(allGovernments ? 0 : 1, allGovernments ? 7 : 6)
                 .Where(g => allGovernments || governments.Available(owner, g))
                 .Select(g => new InteractionOption(g, Name(context, g))).ToArray();
-            decision = new("Choose a new government.", recipient, null, new(options.Select(o => o.Value))) { Options = new(options) };
+            var text = GovernmentText.Read(context, GovernmentTextKind.Selection);
+            decision = new(text.Prompt, recipient, null, new(options.Select(o => o.Value))) { Options = new(options) };
             return new(CommandStatus.AwaitingInteraction, Interaction: decision);
         }
         if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)

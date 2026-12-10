@@ -16,6 +16,7 @@ public static partial class FoundationSuite
         AddNativeCityNoticeMessages(document);
         AddNativeTurnNoticeMessages(document);
         document["labels"] = NativeCalendarLabels();
+        AddNativeGovernmentMessages(document);
         document["messages"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"throne.introduction","parameters":{},"title":[{"text":"A room for your achievements"}],
              "body":[{"text":"Native honors, literally %STRING0 ^."}],"choices":[]}

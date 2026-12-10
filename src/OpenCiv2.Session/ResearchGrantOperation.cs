@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -59,7 +60,8 @@ internal static class ResearchGrantInteraction
         var rules = context.Process.Rules.Definitions;
         string current = rules.Governments[(int)choice.Current].Identity.Name;
         string proposed = rules.Governments[(int)choice.Proposed].Identity.Name;
-        return new($"Begin a revolution from {current} toward {proposed}?", recipient(choice.Civilization), null, new([0, 1]))
-        { Options = new([new(0, "Keep current government"), new(1, "Start revolution")]) };
+        var text = GovernmentText.Read(context, GovernmentTextKind.AdvanceRevolution, current, proposed);
+        return new(text.Prompt, recipient(choice.Civilization), null, new([0, 1]))
+        { Options = new([new(0, text.KeepCurrent), new(1, text.StartRevolution)]) };
     }
 }

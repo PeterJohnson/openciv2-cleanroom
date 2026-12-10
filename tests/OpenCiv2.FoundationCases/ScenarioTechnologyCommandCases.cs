@@ -13,11 +13,16 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // S02 §9 / V03 §10: actual owner, Library recursion and prepared private decisions.
-    public static void WithScenarioTechnologyOwner(Action<SinglePlayerGame, SessionRuntime, int> run, bool library = true)
+    public static void WithScenarioTechnologyOwner(Action<SinglePlayerGame, SessionRuntime, int> run, bool library = true, Action<JsonObject>? editText = null)
     {
         using var fixture = new LoadedOwnerFixture();
         if (library) PrepareNativeLibraryCity(fixture);
-        using var game = StartNativeOwner(fixture, NativeOwnerSelection(fixture, []));
+        using var game = StartNativeOwner(fixture, NativeOwnerSelection(fixture, [], configure: pack =>
+        {
+            if (editText is null) return;
+            var document = NativeEspionageDocument(); editText(document);
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("government.en.json", document.ToJsonString());
+        }));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         int other = PrepareNativeGrant(fixture.Candidate!, game.Player, library);
         run(game, fixture.Candidate!, other);

@@ -657,6 +657,39 @@ without rolling back warming terrain changes or an already applied withdrawal.
 Restored owners and replay use the archived native selection. No new pending-save
 domain or classic GAME mapping is implied.
 
+#### Government decisions
+
+The V02/V03 native consumer registers three prompt fragments:
+
+| Message ID | Permitted text parameters |
+| --- | --- |
+| `government.selection` | none |
+| `government.revolution` | `current` |
+| `government.advance-revolution` | `current`, `proposed` |
+
+`current` and `proposed` are the government names supplied by the existing
+caller. A fragment may declare/use a subset of its parameters. Titles, bodies
+and inserted values are literal, including Unicode, percent tokens and carets.
+A nonempty title precedes a nonempty body with one newline. Choices/inputs must
+be empty and any `defaults.choice` must be null. Rendered prompts must be
+nonblank and at most 65,536 UTF-16 code units. Missing selected fragments,
+duplicate IDs, invalid parameters or unavailable referenced values fail explicitly.
+
+Both confirmation branches also require literal labels
+`government.start-revolution` and `government.keep-current`, each nonblank and
+within the same bound. The selection branch does not read those labels: its
+available government identities and names come from installed rules. Labels do
+not select replies or defaults. The player revolution retains Start=0/Keep=1;
+the research-triggered offer retains Keep=0/Start=1. Cancellation, eligibility,
+private recipients and setters remain with the owning operations.
+
+Existing government-selection and scenario-grant checkpoints retain the prepared
+prompt/options exactly, including accepted responses; restoration does not
+re-render them. Missing text does not roll back an advance already granted before
+its revolution offer. A pending ordinary player revolution remains unsupported
+by native owner saves. This binding adds no checkpoint format or admission and
+does not qualify the separate rate-dialog text or classic GAME section mappings.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

@@ -1,6 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -55,8 +56,9 @@ public sealed class PlayerRevolutionOperation(IPreferenceWriter preferences, Rat
             if (world.Civilizations[owner].Government == Government.Anarchy)
             { return new(Result: values); }
             var name = RuleText.Display(context.Process.Rules.Definitions.Governments[(byte)world.Civilizations[owner].Government].Identity.Name);
-            decision = new($"Start a revolution against {name}?", context.Actor.Participant, null, new([0, 1]))
-            { Options = new([new(0, "Start revolution"), new(1, "Keep the current government")]) };
+            var text = GovernmentText.Read(context, GovernmentTextKind.Revolution, name);
+            decision = new(text.Prompt, context.Actor.Participant, null, new([0, 1]))
+            { Options = new([new(0, text.StartRevolution), new(1, text.KeepCurrent)]) };
         }
         else if (input.Kind == OperationInputKind.Choice)
         {

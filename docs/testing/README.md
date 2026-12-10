@@ -22,6 +22,15 @@ and unrevealed uprisings suppress lookup. Whole-owner restore/replay compares
 world/RNG state after warming, and `DesktopAdvisorChecks.NativeTurnNotices`
 exercises restored End turn and Messages controls.
 
+`NativeGovernmentTextCases` covers the three native government prompt fragments,
+confirmation labels, unchanged reply identities, private grant/result visibility,
+prepared text without later catalog access, and waiting/accepted owner restores
+with replay. Missing grant text leaves acquired advances intact. The desktop
+government probe saves a real Library revolution choice through Save, reopens
+that file into a fresh owner in the same process and compares both replies with
+uninterrupted completion. It does not add pending player-revolution admission or
+claim a separate-process cold restart for this text binding.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

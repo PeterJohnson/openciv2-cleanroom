@@ -750,6 +750,9 @@ locale catalogs and classic section bindings remain open. See the
 The 18 global/civilization-turn notices also bind native warming, uprising,
 border, war-ended and casualty text while retaining Core disclosure and failure
 ordering; see the [turn-notice record](m5-desktop.md#native-turn-notice-integration).
+Native government chooser/revolution fragments and labels now join existing
+private selection and Library-grant saves/replay without changing numeric replies
+or pending-save admission; see the [government-text record](m5-desktop.md#native-government-decision-text).
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,

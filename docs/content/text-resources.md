@@ -178,6 +178,16 @@ ordering still govern these messages. Native lookup errors are explicit; existin
 ordinary/classic prose remains available to those owners. Full locale catalogs
 and classic section mapping remain separate work.
 
+### Native government decision bindings
+
+The government chooser, player revolution confirmation and research-triggered
+revolution offer now read selected native prompt fragments and confirmation
+labels. Their [registry](data-format.md#government-decisions) preserves installed
+government options and the callers' different numeric reply meanings. Existing
+supported checkpoints retain the displayed text and accepted response. Missing
+text fails explicitly after any already applied grant; rate-dialog text, complete
+catalogs and classic mappings remain open.
+
 ### Native tutorial caller bindings
 
 The native text reader registers fourteen informational messages:
