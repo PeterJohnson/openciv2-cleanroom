@@ -1,7 +1,9 @@
+using System.Globalization;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -12,12 +14,12 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
     IRelationReviewEffects, IBarbarianSpawningEffects
 {
     private OperationContext Current => current();
-    private void Tell(int recipient, string text)
+    private void Tell(int recipient, string text, TurnNoticeTextKind kind, TurnNoticeTextValues? values = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
         (Current.Notify ?? throw new InvalidOperationException("Turn presentation requires a scoped notice publisher"))(
-            new((byte)recipient), text);
+            new((byte)recipient), Current.TurnNoticeText is { } authored ? authored(kind, values ?? new()) : text);
     }
 
     public SinglePlayerCivilizationTurnEffects Civilization(
@@ -38,12 +40,18 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
     public void CenterNotice(MapPoint point) => new SinglePlayerEmissaryPresentation(current).EnsureVisible(point, viewer());
 
     public void WarEnded(int first, int second) => Tell(viewer(),
-        $"The war between the {OutcomeText.Plural(Current, first)} and the {OutcomeText.Plural(Current, second)} has ended.");
+        $"The war between the {OutcomeText.Plural(Current, first)} and the {OutcomeText.Plural(Current, second)} has ended.",
+        TurnNoticeTextKind.WarEnded, new(First: OutcomeText.Plural(Current, first), Second: OutcomeText.Plural(Current, second)));
 
     public void Notice(WarmingNotice notice) => Tell(viewer(), notice switch
     {
         WarmingNotice.FearWarming => "Scientists warn that pollution may cause global warming.",
         WarmingNotice.GlobalWarming => "Global warming is changing the world's terrain.",
+        _ => throw new ArgumentOutOfRangeException(nameof(notice))
+    }, notice switch
+    {
+        WarmingNotice.FearWarming => TurnNoticeTextKind.FearWarming,
+        WarmingNotice.GlobalWarming => TurnNoticeTextKind.GlobalWarming,
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
 
@@ -59,7 +67,16 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
             BarbarianUprisingKind.Fanatic => "A fanatic uprising",
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        Tell(notice.Owner, $"{kind} has occurred near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).");
+        Tell(notice.Owner, $"{kind} has occurred near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).", notice.Kind switch
+        {
+            BarbarianUprisingKind.Uprising => TurnNoticeTextKind.Uprising,
+            BarbarianUprisingKind.LargeUprising => TurnNoticeTextKind.LargeUprising,
+            BarbarianUprisingKind.Gunpowder => TurnNoticeTextKind.Gunpowder,
+            BarbarianUprisingKind.Industrial => TurnNoticeTextKind.Industrial,
+            BarbarianUprisingKind.Modern => TurnNoticeTextKind.Modern,
+            BarbarianUprisingKind.Fanatic => TurnNoticeTextKind.Fanatic,
+            _ => throw new ArgumentOutOfRangeException(nameof(notice))
+        }, new(City: notice.CityName, X: notice.Position.X.ToString(CultureInfo.InvariantCulture), Y: notice.Position.Y.ToString(CultureInfo.InvariantCulture)));
     }
 
     public void Notice(BorderNotice notice) => Tell(notice.Recipient, notice.Kind switch
@@ -73,9 +90,20 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
         BorderNoticeKind.SenateScandal => $"Your refusal to withdraw from {notice.Owner.Adjective} territory has caused a senate scandal.",
         BorderNoticeKind.Violate => $"Your violation of {notice.Owner.Adjective} territory has led to war with the {notice.Owner.Plural}.",
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+    }, notice.Kind switch
+    {
+        BorderNoticeKind.Terms => TurnNoticeTextKind.BorderTerms,
+        BorderNoticeKind.NearCity => TurnNoticeTextKind.BorderNearCity,
+        BorderNoticeKind.AdmireCity => TurnNoticeTextKind.BorderAdmireCity,
+        BorderNoticeKind.Withdrawn => notice.Units == 1 ? TurnNoticeTextKind.WithdrawnOne : TurnNoticeTextKind.WithdrawnMany,
+        BorderNoticeKind.SenateScandal => TurnNoticeTextKind.SenateScandal,
+        BorderNoticeKind.Violate => TurnNoticeTextKind.BorderViolation,
+        _ => throw new ArgumentOutOfRangeException(nameof(notice))
+    }, new(City: notice.City, Adjective: notice.Owner.Adjective, Plural: notice.Owner.Plural, Count: notice.Units.ToString(CultureInfo.InvariantCulture)));
 
     public void Casualties(LocalCasualtyNotice notice) => Tell(notice.Civilization, notice.NewCasualties == 1
         ? "One new casualty has been recorded."
-        : $"{notice.NewCasualties} new casualties have been recorded.");
+        : $"{notice.NewCasualties} new casualties have been recorded.",
+        notice.NewCasualties == 1 ? TurnNoticeTextKind.CasualtyOne : TurnNoticeTextKind.CasualtyMany,
+        new(Count: notice.NewCasualties.ToString(CultureInfo.InvariantCulture)));
 }

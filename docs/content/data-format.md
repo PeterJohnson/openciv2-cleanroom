@@ -624,6 +624,39 @@ operation retains its existing failure policy. Native owners restore the archive
 catalog reader, and replay uses the same selection. This adds no pending-save
 admission or classic GAME section mapping and supplies no full locale catalog.
 
+#### Global and civilization-turn notices
+
+The F04/W05/W06/A08/V04 presenter registers 18 informational messages prefixed
+`turn-notice.` in the selected native text locale:
+
+| ID suffix | Permitted text parameters |
+| --- | --- |
+| `war-ended` | `first`, `second` |
+| `fear-warming`, `global-warming` | none |
+| `uprising`, `large-uprising`, `gunpowder-uprising`, `industrial-uprising`, `modern-uprising`, `fanatic-uprising` | `city`, `x`, `y` |
+| `border-terms`, `border-near-city`, `border-admire-city` | `plural`, `city` |
+| `withdrawn-one`, `withdrawn-many` | `adjective`, `count` |
+| `senate-scandal` | `adjective` |
+| `border-violation` | `adjective`, `plural` |
+| `casualty-one`, `casualty-many` | `count` |
+
+`first` and `second` are the two civilizations' plural names in caller order.
+`plural`/`adjective` name the border's owner. `city` is the supplied city name;
+`x`/`y` are the uprising's map coordinates. `count` is the withdrawal unit count
+or newly reported casualty count. Numbers use invariant decimal text. Counts
+equal to one select the singular message; other counts select the plural one.
+
+Only the reached message is required, and it may declare/use a subset of its
+parameters. Informational fragment validation, literal rendering and the 65,536
+UTF-16-unit nonblank bound are the same as [city notices](#city-turn-notices).
+Content cannot add choices or change eligibility, visibility or recipients.
+Warming/war-ended notices retain the current viewer; uprising/border/casualty
+notices retain the supplied recipient. Core autoplay and revelation gates precede
+lookup. Missing selected text fails under the owning operation's existing policy,
+without rolling back warming terrain changes or an already applied withdrawal.
+Restored owners and replay use the archived native selection. No new pending-save
+domain or classic GAME mapping is implied.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

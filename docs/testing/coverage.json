@@ -7750,16 +7750,26 @@
       "id": "single-player-turn-presentation",
       "contract": "F04 \u00a7\u00a73\u20136; W05 warming, W06 uprisings, V04 stale contact and A08 border information; X01 presentation and Session observer boundaries",
       "publicSurface": "SinglePlayerTurnPresentation; SinglePlayerGameplayPresentation.Turns; Civilization/Rounds presentation factories",
-      "review": "Concrete turn presentation routes border and uprising facts to explicit recipients, warming and observed war announcements to the current viewer, and casualty notices to the captured local civilization. Required host ports own view/timer/history/storage only. Actual warming, spawning, withdrawal, diplomacy and round scheduling cases cover distinct initiator/viewer/recipient identities, core disclosure gates, custom names, committed effects on notice failure, casualty snapshots and continued AI upkeep after history failure. General desktop binding, generated complete games and graphical acceptance remain open. Browser/cross-platform execution is deferred.",
+      "review": "Concrete turn presentation routes border and uprising facts to explicit recipients, warming and observed war announcements to the current viewer, and casualty notices to the captured local civilization. Required host ports own view/timer/history/storage only. Actual warming, spawning, withdrawal, diplomacy and round scheduling cases cover distinct initiator/viewer/recipient identities, core disclosure gates, custom names, committed effects on notice failure, casualty snapshots and continued AI upkeep after history failure. General desktop binding, generated complete games and graphical acceptance remain open. Browser/cross-platform execution is deferred. Native packages now supply all 18 existing turn-notice branches. Actual warming, withdrawal, uprising and stale-war checks retain Core gates, private recipients and committed effects on missing text. Whole-owner restoration/replay and desktop End turn/Messages cover authored global warming. Full native catalogs and classic message-section mappings remain open.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Formats/Content/TurnNoticeTextContent.cs",
         "src/OpenCiv2.Session/SinglePlayerGameplayPresentation.cs",
         "src/OpenCiv2.Session/SinglePlayerTurnPresentation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/TurnPresentationCases.cs"
+        "tests/OpenCiv2.FoundationCases/NativeTurnNoticeCases.cs",
+        "tests/OpenCiv2.FoundationCases/TurnPresentationCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeTurnNotices.cs"
       ],
       "sharedGroups": [
+        "F04.turn-notice-native-admission",
+        "F04.turn-notice-native-catalog",
+        "F04.turn-notice-native-owner",
+        "F04.turn-notice-native-recipients",
+        "F04.turn-notice-native-uprising",
+        "F04.turn-notice-native-warming",
+        "F04.turn-notice-native-withdrawal",
         "F04.turn-presentation-border-withdrawal",
         "F04.turn-presentation-round-casualties",
         "F04.turn-presentation-uprising",

@@ -39,6 +39,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             NativeEndingText = (kind, values) => OpenCiv2.Formats.Content.NativeEndingText.Read(Profile.Pack, kind, values),
             TutorialText = (kind, values) => NativeTutorialText.Read(Profile.Pack, kind, values),
             CityNoticeText = (kind, values) => NativeCityNoticeText.Read(Profile.Pack, kind, values),
+            TurnNoticeText = (kind, values) => NativeTurnNoticeText.Read(Profile.Pack, kind, values),
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
             Ransom = new NativeRansomText(Profile.Pack),

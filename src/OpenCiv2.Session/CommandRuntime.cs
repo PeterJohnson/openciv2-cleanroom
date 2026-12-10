@@ -494,7 +494,7 @@ public sealed partial class SessionRuntime
                         history.Add(state.World.Globals.Turn, text);
                         state.Publish();
                     })
-                { Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText };
+                { Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText };
                 step = record.Continuation.Resume(context, work.Input);
             }
             catch (RuleHookException hookError)

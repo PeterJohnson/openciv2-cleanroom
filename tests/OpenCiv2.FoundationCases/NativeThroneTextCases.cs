@@ -14,6 +14,7 @@ public static partial class FoundationSuite
     {
         var document = ProductionAdviceDocument();
         AddNativeCityNoticeMessages(document);
+        AddNativeTurnNoticeMessages(document);
         document["labels"] = NativeCalendarLabels();
         document["messages"]!.AsArray().Add(JsonNode.Parse("""
             {"id":"throne.introduction","parameters":{},"title":[{"text":"A room for your achievements"}],

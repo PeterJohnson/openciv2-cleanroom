@@ -15,6 +15,13 @@ authored notice. `DesktopAdvisorChecks.NativeCityNotices` exercises restored
 End turn and Messages controls. These are authored integration regressions, not
 independent original-game observations.
 
+`NativeTurnNoticeCases` covers all 18 selected native turn-notice IDs, literal
+values, private casualty delivery and actual warming, uprising, border withdrawal
+and stale-war callers. Missing text retains warming/withdrawal effects; autoplay
+and unrevealed uprisings suppress lookup. Whole-owner restore/replay compares
+world/RNG state after warming, and `DesktopAdvisorChecks.NativeTurnNotices`
+exercises restored End turn and Messages controls.
+
 `HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
 government choice through native owner encoding, private command restoration and
 accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/

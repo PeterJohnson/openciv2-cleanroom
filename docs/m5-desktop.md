@@ -11987,3 +11987,47 @@ These are authored integration regressions, not original-game observations.
 Complete standalone catalogs, classic GAME section mappings, other runtime text
 families and wider M5 acceptance remain open; browser/platform delivery stays
 deferred.
+
+## Native turn-notice integration
+
+Native packages now supply all 18 existing global/civilization-turn notice
+branches: warming warning/transformation, six uprising descriptions, seven
+border notices, war ending and singular/plural casualty summaries. Only the
+reached `turn-notice.*` message is required. Its admitted values preserve literal
+Unicode and substitution markers, with invariant decimal coordinates/counts.
+Catalog content cannot introduce choices or change gameplay eligibility.
+
+Core retains recipient, revelation and autoplay gates. Actual W05 tests cover
+the warning threshold and terrain transformation, missing-message failure after
+which terrain/counter work still completes, and autoplay suppression before
+lookup. Actual A08 withdrawal retains relocation and intruder-marker clearing
+when native text fails. W06 spawning retains its creation and revelation behavior;
+an unrevealed uprising never consults its message. V04 stale-war notices use live
+installed civilization names, and casualty summaries stay private to their
+supplied owner. Ordinary/classic owners keep their existing stock prose.
+
+A whole native owner saves before warming, completes the next round, then
+restores/replays from archived content. World and both random streams match
+uninterrupted execution, with one authored warming notice. The desktop check
+restores that owner, clicks End turn, closes intermediate council choices and
+verifies the Messages panel. Repainting changes neither world/RNG state nor
+notice count. No new pending-operation support or codec version is added.
+
+Validation: all 3,375 native tests pass, with 11 existing platform/opt-in skips
+(`build/test-results/m5-turn-notice-native.log`). The formatted build passes all
+12 selected new/native and existing presenter groups
+(`build/test-results/m5-turn-notice-focused-final.log`). Root/App Release builds,
+both required formatters and affected-file formatting verification pass. All
+2,008 protected C# files remain unchanged. Graph/coverage checks pass for
+44 projects, 431 families and 3,234 shared groups.
+
+The desktop receipt at
+`build/test-results/m5-turn-notice-advisors/desktop-advisors.json` passes 1,020
+checks, with optional council-video decoding disabled. Its identity receipt
+matches all 1,954 current source inputs. These checks use real controls in the
+isolated desktop compositor; no new physical-media or original-game evidence
+is claimed.
+
+These are authored integration regressions. Complete native catalogs, classic
+GAME mappings, remaining text consumers and the wider M5 acceptance gates remain
+open. Browser and additional-platform work remains deferred.

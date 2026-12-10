@@ -168,6 +168,16 @@ eligibility, effects and recipient scope; absent selected content fails explicit
 Ordinary/classic owners retain the existing stock notices. Complete classic
 section mappings and full standalone locales remain open.
 
+### Native turn caller bindings
+
+The 18 global/civilization-turn branches now use selected native
+`turn-notice.*` fragments for warming, uprisings, border notices, war endings and
+casualty summaries. The [registry](data-format.md#global-and-civilization-turn-notices)
+defines their admitted values. Existing Core disclosure, autoplay and effect
+ordering still govern these messages. Native lookup errors are explicit; existing
+ordinary/classic prose remains available to those owners. Full locale catalogs
+and classic section mapping remain separate work.
+
 ### Native tutorial caller bindings
 
 The native text reader registers fourteen informational messages:

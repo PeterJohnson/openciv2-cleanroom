@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -20,6 +21,7 @@ public static partial class FoundationSuite
         public IPlayerClient Initiator { get; private set; } = null!;
         public CommandUpdate Result => RequiredResult(Initiator, command);
         public bool FailNotice;
+        public Func<TurnNoticeTextKind, TurnNoticeTextValues, string>? TurnText;
         private OperationContext? current;
         private CommandId command;
         public TurnPresentationSession()
@@ -39,6 +41,7 @@ public static partial class FoundationSuite
                     {
                         current = context with
                         {
+                            TurnNoticeText = TurnText,
                             Notify = (recipient, text) =>
                         {
                             context.Notify!(recipient, text);
@@ -135,11 +138,17 @@ public static partial class FoundationSuite
     }
 
     // V04: actual AI stale-contact admission owns visibility/autoplay gates; names come from installed world state.
-    private static void TurnPresentationWarEnded()
+    private static void TurnPresentationWarEnded() => TurnPresentationWarEnded(false);
+    private static void TurnPresentationWarEnded(bool native)
     {
         foreach (bool autoplay in new[] { false, true })
         {
             using var s = new TurnPresentationSession();
+            if (native)
+            {
+                var pack = TurnNoticePack();
+                s.TurnText = (kind, values) => NativeTurnNoticeText.Read(pack, kind, values);
+            }
             var f = new ContactTurnFixture(data: s.Data, warEnded: s.Presentation.WarEnded); var w = f.World;
             w.Civilizations[2].Treaties[6] = w.Civilizations[6].Treaties[2] = new() { Contact = true, War = true };
             w.Globals.RevealMap = 1; w.Multiplayer.Saved.AutoplayActive = autoplay;
@@ -150,7 +159,11 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected intelligence")), new([new("completed", ValueKind.Boolean)]));
             Equal(CommandStatus.Completed, s.Result.Status); Equal(autoplay ? 0 : 1, f.WarEnds);
             var notices = TurnPresentationSession.Notices(s.Viewer); Equal(autoplay ? 0 : 1, notices.Length);
-            if (!autoplay) { Equal("The war between the Riverfolk and the Hillfolk has ended.", notices.Single()); }
+            if (!autoplay)
+            {
+                Equal(native ? "Turn authored war-ended café %STRING0 ^ | first=Riverfolk | second=Hillfolk"
+                : "The war between the Riverfolk and the Hillfolk has ended.", notices.Single());
+            }
             Equal(0, TurnPresentationSession.Notices(s.Owner).Length); f.F.F.T.T.Random.RequireChoicesConsumed();
         }
     }
