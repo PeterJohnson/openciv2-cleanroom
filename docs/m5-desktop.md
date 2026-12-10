@@ -11860,3 +11860,29 @@ receipt matches all 2,030 compiled source inputs. The rendered Save map result w
 visually inspected. Graph/lock checks pass for 44 projects; coverage accounts for
 431 families and all 3,215 shared groups. All 49 protected unrelated files retain
 their recorded hashes.
+
+## Native tutorial text integration
+
+The selected native text catalog now supplies fourteen existing F04/V03/U02/V05
+tutorial callers, including the five human-turn hints and six advance tutorials.
+The local gameplay owner supplies an operation-scoped reader. Core still owns
+eligibility, ordering, recipients and acknowledgment effects. Missing selected
+native messages fail explicitly; classic/ordinary callers retain their existing
+stock prose. No checkpoint format or gameplay timing changes are introduced.
+
+Five focused regression groups pass: catalog selection/admission, private caller
+routing, retained prompt restoration without a new lookup, and complete native
+owner restoration for waiting and already accepted tutorial replies. Completion
+matches uninterrupted world, notices and random state. The desktop advisor suite
+passes 1,008 checks on an isolated KWin virtual Xwayland display, including exact
+authored prompt text, repaint stability and Continue returning to player input.
+The receipt is `build/test-results/m5-tutorial-advisors-final/desktop-advisors.json`;
+its 1,947 source-identity inputs matched the tested checkout. Optional council
+video was disabled in this run. These are implementation regression observations.
+
+Both required solution formatters pass and preserve all unrelated C# inputs.
+The full native suite passes 3,361 tests with 11 expected skips and no failures
+(`build/test-results/m5-tutorial-native.log`). Formatting verification in both solutions and final desktop source-identity
+reconciliation pass. Classic
+TUTORIAL section/parameter mapping, additional tutorial callers and complete
+standalone locale qualification remain open. This integration does not complete M5.

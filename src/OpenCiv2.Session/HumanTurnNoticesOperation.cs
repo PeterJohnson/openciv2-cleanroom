@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -99,6 +100,16 @@ public sealed partial class HumanTurnNoticesOperation(HumanTurnNotices.Operation
                 HumanTurnHint.Expansion => "Expanding your civilization\nConsider producing Settlers and finding a suitable location for another city.",
                 _ => throw new InvalidOperationException("Unknown turn hint")
             };
+            var kind = hint.Kind switch
+            {
+                HumanTurnHint.FirstMove => TutorialTextKind.FirstMove,
+                HumanTurnHint.FirstHelp => TutorialTextKind.FirstHelp,
+                HumanTurnHint.SecondHelp => TutorialTextKind.SecondHelp,
+                HumanTurnHint.OneCity => TutorialTextKind.OneCity,
+                HumanTurnHint.Expansion => TutorialTextKind.Expansion,
+                _ => throw new InvalidOperationException("Unknown turn hint")
+            };
+            text = TutorialText.Read(context, kind, text);
         }
         else
         { throw new InvalidOperationException("Unknown turn notice"); }

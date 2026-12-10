@@ -6832,15 +6832,19 @@
       "status": "partial",
       "contract": "F04 section 8 council/tutorial scheduling and last-city writes; P09 stock advice presentation freedom",
       "publicSurface": "HumanTurnNotices.Begin; CouncilSummary.Prepare; HumanTurnNoticesOperation; LocalPlayCommands turn.end",
-      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. The council-session family covers the native authored child in single-player/hotseat round hosts. Classic authored binding is covered by council-session; browser/cross-platform execution deferred.",
+      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. The council-session family covers the native authored child in single-player/hotseat round hosts. Classic authored binding is covered by council-session; browser/cross-platform execution deferred. Native tutorial catalogs bind fourteen existing F04/V03/U02/V05 callers with literal text, scoped delivery and retained prompt restoration. Whole-owner waiting/accepted restoration and desktop Continue are covered; classic tutorial section mapping and complete locale coverage remain open.",
       "sources": [
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
+        "src/OpenCiv2.Formats/Content/TutorialTextContent.cs",
         "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
-        "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs"
+        "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
+        "src/OpenCiv2.Session/TutorialText.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/HumanTurnNoticesCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeTutorialTextCases.cs",
         "tests/OpenCiv2.FoundationProbe/Program.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeTutorial.cs",
         "tools/dotnet/run_local_play_native.py"
       ],
       "sharedGroups": [
@@ -6850,7 +6854,12 @@
         "F04.human-notices-failure-disposal",
         "F04.human-notices-private-session",
         "F04.human-notices-tutorial-schedule",
-        "F04.local-human-notices-replay"
+        "F04.local-human-notices-replay",
+        "F04.tutorial-native-admission",
+        "F04.tutorial-native-callers",
+        "F04.tutorial-native-owner",
+        "F04.tutorial-native-retained",
+        "F04.tutorial-native-text"
       ]
     },
     {

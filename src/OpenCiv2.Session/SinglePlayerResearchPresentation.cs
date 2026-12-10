@@ -1,6 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -63,7 +64,8 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public void FirstCivilization(int civilization)
     {
         Record(civilization, "research.first_civilization");
-        Tell(civilization, "Choose an advance to direct your civilization's research.");
+        Tell(civilization, TutorialText.Read(Current, TutorialTextKind.FirstResearch,
+            "Choose an advance to direct your civilization's research."));
     }
     public void Advice(ResearchAdvice advice)
     {
@@ -108,7 +110,18 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
             ResearchTutorial.Writing => AdvanceIds.Writing,
             _ => throw new ArgumentOutOfRangeException(nameof(tutorial))
         };
-        Tell(civilization, "Research guide: " + ResearchReference.Text(Current.Process.Rules.Definitions, ResearchTopic.Advance, advance));
+        var kind = tutorial switch
+        {
+            ResearchTutorial.Republic => TutorialTextKind.Republic,
+            ResearchTutorial.Railroad => TutorialTextKind.Railroad,
+            ResearchTutorial.Refrigeration => TutorialTextKind.Refrigeration,
+            ResearchTutorial.Trade => TutorialTextKind.Trade,
+            ResearchTutorial.Seafaring => TutorialTextKind.Seafaring,
+            ResearchTutorial.Writing => TutorialTextKind.Writing,
+            _ => throw new ArgumentOutOfRangeException(nameof(tutorial))
+        };
+        string details = ResearchReference.Text(Current.Process.Rules.Definitions, ResearchTopic.Advance, advance);
+        Tell(civilization, TutorialText.Read(Current, kind, "Research guide: " + details, new(Advance(advance), details)));
     }
     private static InvalidOperationException Retained() => new("Player research decisions require their retained operation");
     public int ConfirmGovernment(ResearchGovernmentChoice choice) => throw Retained();

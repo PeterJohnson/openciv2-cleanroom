@@ -2,6 +2,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -46,7 +47,8 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
 
     public void NotOnMap(int recipient, UnitTarget unit) => Tell(recipient, "This unit is not currently on the map.");
     public void TooManyCities() => Tell(viewer(), "No free city capacity remains. The new city could not be created.");
-    public void ZoneTutorial(int recipient) => Tell(recipient, "An enemy zone of control blocks this move. Choose another route.");
+    public void ZoneTutorial(int recipient) => Tell(recipient, TutorialText.Read(Current, TutorialTextKind.ZoneOfControl,
+        "An enemy zone of control blocks this move. Choose another route."));
     public void AlliedRepair(AlliedRepairNotice notice) => Tell(notice.Recipient,
         $"Your {notice.UnitName} stopped for allied repairs with the {notice.CivilizationName}.");
     public void NoLandfall(UnitSlot ship, string name) => Tell(Current.World.Entities.Units.At(ship).Owner.Value,

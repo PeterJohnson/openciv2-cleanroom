@@ -157,3 +157,27 @@ The `stock-content` gap in the [coverage ledger](../conformance/coverage.json)
 tracks this implementation and content work. Separate companion-tool support and
 legacy-consumer uncertainty remain explicit; they must not block classifying the
 established core resources, or be quietly claimed as completed compatibility.
+
+### Native tutorial caller bindings
+
+The native text reader registers fourteen informational messages:
+`tutorial.first-move`, `tutorial.first-help`, `tutorial.second-help`,
+`tutorial.one-city`, `tutorial.expansion`, `tutorial.first-research`,
+`tutorial.republic`, `tutorial.railroad`, `tutorial.refrigeration`,
+`tutorial.trade`, `tutorial.seafaring`, `tutorial.writing`,
+`tutorial.zone-of-control` and `tutorial.schism`.
+The six advance-specific messages may declare text parameters `advance` (the
+installed display name) and `details` (the current research reference text).
+The other messages take no parameters. Title and body are literal native runs;
+classic percent tokens and carets have no special meaning. These messages cannot
+supply choices or input fields. The rendered message must be nonblank and at most
+65,536 characters. A missing or invalid selected message fails explicitly.
+
+F04, V03, U02 and V05 retain tutorial eligibility, recipient and effect timing.
+The local session supplies the selected package reader per operation step.
+F04's already prepared prompt remains in its existing checkpoint representation;
+restoration does not look it up again. These bindings do not establish classic
+TUTORIAL section/slot mappings, add missing tutorial callers, or qualify a complete
+standalone locale. Regression coverage includes private caller delivery, retained
+turn prompts, waiting/accepted whole-owner restoration and the desktop Continue
+control; these are authored implementation tests, not original-game observations.

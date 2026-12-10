@@ -1,5 +1,6 @@
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -34,7 +35,8 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             ConversationNoticeKind.CeaseExpire => $"Your ceasefire with the {partner} has expired.",
             ConversationNoticeKind.Ambassadors => $"You are exchanging ambassadors with the {partner}. "
                 + $"{notice.UnitName ?? throw new InvalidOperationException("An embassy guide requires its unit name")} units can establish embassies.",
-            ConversationNoticeKind.SchismTutorial => "Capturing a rival's capital may split their civilization in a civil war.",
+            ConversationNoticeKind.SchismTutorial => TutorialText.Read(Current, TutorialTextKind.Schism,
+                "Capturing a rival's capital may split their civilization in a civil war."),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
         if (notice.Kind is ConversationNoticeKind.AttitudeAlly or ConversationNoticeKind.AttitudePeace or ConversationNoticeKind.Attitude

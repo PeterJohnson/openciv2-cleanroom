@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -58,6 +59,7 @@ public sealed record OperationContext(
 {
     public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("This operation has no player actor"); init => PlayerActor = value; }
     public ScenarioIdentity? Scenario { get; init; }
+    public Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; init; }
 }
 /// <summary>
 /// Owns the explicit state needed to suspend and resume one admitted command.

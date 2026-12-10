@@ -5,6 +5,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -43,6 +44,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     public CivilizationScore Score { get; }
     public GlobalTurn Global { get; }
     internal CalendarValues EditorCalendar { get; }
+    internal Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
     private readonly IPreferenceWriter editorPreferences;
@@ -69,6 +71,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
         EditorCalendar = content.Values.Calendar;
+        TutorialText = content.TutorialText;
         this.hall = hall;
         editorPreferences = preferences;
         editorRateChoices = rateChoices;
