@@ -45,32 +45,32 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public void Slide(MovementSlide movement) => Publish();
     public void Enter(ExpulsionEntry entry) => Publish();
 
-    public void NotOnMap(int recipient, UnitTarget unit) => Tell(recipient, "This unit is not currently on the map.");
-    public void TooManyCities() => Tell(viewer(), "No free city capacity remains. The new city could not be created.");
+    public void NotOnMap(int recipient, UnitTarget unit) => Tell(recipient, MovementText.Read(Current, MovementTextKind.NotOnMap, "This unit is not currently on the map."));
+    public void TooManyCities() => Tell(viewer(), MovementText.Read(Current, MovementTextKind.TooManyCities, "No free city capacity remains. The new city could not be created."));
     public void ZoneTutorial(int recipient) => Tell(recipient, TutorialText.Read(Current, TutorialTextKind.ZoneOfControl,
         "An enemy zone of control blocks this move. Choose another route."));
     public void AlliedRepair(AlliedRepairNotice notice) => Tell(notice.Recipient,
-        $"Your {notice.UnitName} stopped for allied repairs with the {notice.CivilizationName}.");
+        MovementText.Read(Current, MovementTextKind.AlliedRepair, $"Your {notice.UnitName} stopped for allied repairs with the {notice.CivilizationName}.", new(Unit: notice.UnitName, Name: notice.CivilizationName)));
     public void NoLandfall(UnitSlot ship, string name) => Tell(Current.World.Entities.Units.At(ship).Owner.Value,
-        $"The troops aboard {name} have insufficient movement left to make landfall.");
-    public void CannotOccupy(OccupationDenied notice) => Tell(notice.Recipient, $"Your {notice.UnitName} cannot occupy this foreign city.");
+        MovementText.Read(Current, MovementTextKind.NoLandfall, $"The troops aboard {name} have insufficient movement left to make landfall.", new(Unit: name)));
+    public void CannotOccupy(OccupationDenied notice) => Tell(notice.Recipient, MovementText.Read(Current, MovementTextKind.CannotOccupy, $"Your {notice.UnitName} cannot occupy this foreign city.", new(Unit: notice.UnitName)));
     public void Landing(MovementLandingNotice notice) => Tell(notice.Recipient,
-        $"Troops from the {OutcomeText.Plural(Current, notice.MoverCivilization)} are landing near {notice.CityName}.");
+        MovementText.Read(Current, MovementTextKind.Landing, $"Troops from the {OutcomeText.Plural(Current, notice.MoverCivilization)} are landing near {notice.CityName}.", new(Name: OutcomeText.Plural(Current, notice.MoverCivilization), City: notice.CityName)));
     public void Lost(MovementLossNotice notice) => Tell(notice.Viewer, notice.Sinking
-        ? $"Your {notice.Name} was lost at sea." : $"Your {notice.Name} ran out of fuel and was lost.");
+        ? MovementText.Read(Current, MovementTextKind.Sinking, $"Your {notice.Name} was lost at sea.", new(Name: notice.Name)) : MovementText.Read(Current, MovementTextKind.FuelLoss, $"Your {notice.Name} ran out of fuel and was lost.", new(Name: notice.Name)));
     public void Notice(ForeignUnitNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        ForeignUnitNoticeKind.RequiresAmphibious => $"Your {notice.UnitName} needs amphibious attack capability to attack from the sea.",
-        ForeignUnitNoticeKind.NoncombatUnit => $"Your {notice.UnitName} cannot attack another unit.",
-        ForeignUnitNoticeKind.RequiresFighter => $"Your {notice.UnitName} cannot make this attack. A fighter is required.",
+        ForeignUnitNoticeKind.RequiresAmphibious => MovementText.Read(Current, MovementTextKind.ForeignRequiresAmphibious, $"Your {notice.UnitName} needs amphibious attack capability to attack from the sea.", new(Unit: notice.UnitName)),
+        ForeignUnitNoticeKind.NoncombatUnit => MovementText.Read(Current, MovementTextKind.ForeignNoncombatUnit, $"Your {notice.UnitName} cannot attack another unit.", new(Unit: notice.UnitName)),
+        ForeignUnitNoticeKind.RequiresFighter => MovementText.Read(Current, MovementTextKind.ForeignRequiresFighter, $"Your {notice.UnitName} cannot make this attack. A fighter is required.", new(Unit: notice.UnitName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
     public void Notice(ExpulsionNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        ExpulsionNoticeKind.CannotExpel => $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} cannot be expelled.",
-        ExpulsionNoticeKind.VictimReturned => $"The {notice.Offer.ActorPlural} expelled the {notice.Offer.VictimAdjective} {notice.Offer.TargetName} to {notice.CityName}.",
-        ExpulsionNoticeKind.AlliedReturn => $"The allied {notice.Offer.VictimAdjective} {notice.Offer.TargetName} returned to {notice.CityName}.",
-        ExpulsionNoticeKind.Expelled => $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} was expelled to {notice.CityName}.",
+        ExpulsionNoticeKind.CannotExpel => MovementText.Read(Current, MovementTextKind.ExpulsionCannotExpel, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} cannot be expelled.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName)),
+        ExpulsionNoticeKind.VictimReturned => MovementText.Read(Current, MovementTextKind.ExpulsionVictimReturned, $"The {notice.Offer.ActorPlural} expelled the {notice.Offer.VictimAdjective} {notice.Offer.TargetName} to {notice.CityName}.", new(Name: notice.Offer.ActorPlural, Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
+        ExpulsionNoticeKind.AlliedReturn => MovementText.Read(Current, MovementTextKind.ExpulsionAlliedReturn, $"The allied {notice.Offer.VictimAdjective} {notice.Offer.TargetName} returned to {notice.CityName}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
+        ExpulsionNoticeKind.Expelled => MovementText.Read(Current, MovementTextKind.ExpulsionExpelled, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} was expelled to {notice.CityName}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
 }

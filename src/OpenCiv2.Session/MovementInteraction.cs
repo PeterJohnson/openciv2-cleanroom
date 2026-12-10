@@ -43,7 +43,7 @@ public sealed class MovementInteraction(Func<int, ParticipantId> recipient,
             MovementDecision.Land { Decision: LandEntryDecision.Unit unit } => UnitMissionInteraction.Prompt(context, unit.Decision, recipient, ref intelligenceWindow, intelligence),
             MovementDecision.Land { Decision: LandEntryDecision.City city } => CityMissionInteraction.Prompt(context, city.Decision, recipient, visit, capture, ref visitWindow, ref captureWindow, ref intelligenceWindow, intelligence),
             MovementDecision.ForeignUnit unit => ForeignUnitInteraction.Prompt(context, unit.Decision, recipient, intelligence, capture, ref intelligenceWindow, ref captureWindow),
-            MovementDecision.Landfall landfall => LandfallInteraction.Prompt(landfall.Choice, recipient(landfall.Choice.Actor)),
+            MovementDecision.Landfall landfall => LandfallInteraction.Prompt(context, landfall.Choice, recipient(landfall.Choice.Actor)),
             MovementDecision.ForeignCity { Decision: ForeignCityDecision.Attack attack } => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization)),
             MovementDecision.ForeignCity { Decision: ForeignCityDecision.Lifecycle incident } => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
             MovementDecision.Finish { Decision: MovementCompletionDecision.Contact contact } => ContactPrompt(context, contact.Decision),
@@ -51,7 +51,7 @@ public sealed class MovementInteraction(Func<int, ParticipantId> recipient,
             MovementDecision.Finish { Decision: MovementCompletionDecision.Grant grant } => ResearchGrantInteraction.Prompt(context, grant.Decision, recipient, intelligence, ref intelligenceWindow),
             MovementDecision.Finish { Decision: MovementCompletionDecision.Lifecycle incident } => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
             MovementDecision.Finish { Decision: MovementCompletionDecision.Hut city } => hutWindow ??= hut(city.Visit) with { Recipient = recipient(city.Visit.Actor) },
-            MovementDecision.Finish { Decision: MovementCompletionDecision.LongMove move } => LongMoveInteraction.Prompt(move.Question, recipient(move.Question.Actor)),
+            MovementDecision.Finish { Decision: MovementCompletionDecision.LongMove move } => LongMoveInteraction.Prompt(context, move.Question, recipient(move.Question.Actor)),
             _ => throw new InvalidOperationException("Unknown movement decision")
         };
     }

@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -56,9 +57,9 @@ internal static class CaravanInteraction
         {
             var request = menu.Request;
             var options = new OwnedList<InteractionOption>(request.Actions.Select(action => new InteractionOption((int)action,
-                action switch { CaravanAction.Deliver => "Deliver", CaravanAction.HelpBuildWonder => "Help build wonder", _ => "Continue" })));
-            string demand = request.Demanded is null ? "" : request.Demanded.Value ? " This cargo is demanded." : " This cargo is not demanded.";
-            prompt = new($"{request.CargoName} caravan at {request.CityName}.{demand}", recipient(request.Actor),
+                action switch { CaravanAction.Deliver => MovementText.Read(context, MovementTextKind.Deliver, "Deliver"), CaravanAction.HelpBuildWonder => MovementText.Read(context, MovementTextKind.HelpWonder, "Help build wonder"), _ => MovementText.Read(context, MovementTextKind.Continue, "Continue") })));
+            string demand = request.Demanded is null ? "" : request.Demanded.Value ? MovementText.Read(context, MovementTextKind.Demanded, " This cargo is demanded.") : MovementText.Read(context, MovementTextKind.NotDemanded, " This cargo is not demanded.");
+            prompt = new(MovementText.Read(context, MovementTextKind.Caravan, $"{request.CargoName} caravan at {request.CityName}.{demand}", new(Cargo: request.CargoName, City: request.CityName, Demand: demand)), recipient(request.Actor),
                 new CommandValue.City(request.City), new(options.Select(o => o.Value)))
             { Options = options };
         }

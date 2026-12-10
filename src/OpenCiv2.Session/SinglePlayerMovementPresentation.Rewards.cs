@@ -1,33 +1,32 @@
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
 public sealed partial class SinglePlayerMovementPresentation
 {
     public void Delivery(CaravanDeliveryNotice notice) => Tell(notice.Recipient,
-        $"{notice.CargoName} delivery from {notice.HomeName} to {notice.DestinationName}."
-        + (notice.Delivery.Cargo < 0 ? " Food shipment." : $" Payment: {notice.Delivery.Payment} gold and {notice.Delivery.Payment} research."));
+        notice.Delivery.Cargo < 0 ? MovementText.Read(Current, MovementTextKind.FoodDelivery, $"{notice.CargoName} delivery from {notice.HomeName} to {notice.DestinationName}. Food shipment.", new(Cargo: notice.CargoName, Home: notice.HomeName, City: notice.DestinationName)) : MovementText.Read(Current, MovementTextKind.TradeDelivery, $"{notice.CargoName} delivery from {notice.HomeName} to {notice.DestinationName}. Payment: {notice.Delivery.Payment} gold and {notice.Delivery.Payment} research.", new(Cargo: notice.CargoName, Home: notice.HomeName, City: notice.DestinationName, Number: MovementText.Number(notice.Delivery.Payment))));
     public void Reciprocal(CaravanReciprocalNotice notice) => Tell(notice.Recipient,
-        $"{notice.Adjective} trade from {notice.HomeName} delivered {notice.CargoName} to {notice.DestinationName}. "
-        + $"Return cargo from {notice.DestinationName} to {notice.HomeName}: {notice.ReturnName}.");
+        MovementText.Read(Current, MovementTextKind.Reciprocal, $"{notice.Adjective} trade from {notice.HomeName} delivered {notice.CargoName} to {notice.DestinationName}. Return cargo from {notice.DestinationName} to {notice.HomeName}: {notice.ReturnName}.", new(Adjective: notice.Adjective, Home: notice.HomeName, Cargo: notice.CargoName, City: notice.DestinationName, Return: notice.ReturnName)));
     public void Donation(CaravanDonationNotice notice) => Tell(notice.Recipient,
-        $"{notice.CityName} received {notice.Shields} shields toward its wonder. {notice.Remaining} shields remain to be produced.");
+        MovementText.Read(Current, MovementTextKind.Donation, $"{notice.CityName} received {notice.Shields} shields toward its wonder. {notice.Remaining} shields remain to be produced.", new(City: notice.CityName, Number: MovementText.Number(notice.Shields), Remaining: MovementText.Number(notice.Remaining))));
     public void Notice(HutNotice notice)
     {
         string text = notice.Kind switch
         {
-            HutNoticeKind.Tribe => "This village offers to join your civilization.",
-            HutNoticeKind.Mercenaries => "Mercenaries offer to join your civilization.",
-            HutNoticeKind.Metals => $"You found treasure worth {notice.Amount} gold.",
-            HutNoticeKind.Nothing => "The village is deserted.",
-            HutNoticeKind.Barbarians => "You disturbed a hostile village.",
-            HutNoticeKind.Scrolls => "Ancient scrolls describe " + RuleText.Display(Current.Process.Rules.Definitions.Advances[
-                notice.Advance ?? throw new InvalidOperationException("Scrolls require their captured advance")].Identity.Name) + ".",
-            HutNoticeKind.Nomads => "A band of nomads offers to join your civilization.",
+            HutNoticeKind.Tribe => MovementText.Read(Current, MovementTextKind.HutTribe, "This village offers to join your civilization."),
+            HutNoticeKind.Mercenaries => MovementText.Read(Current, MovementTextKind.HutMercenaries, "Mercenaries offer to join your civilization."),
+            HutNoticeKind.Metals => MovementText.Read(Current, MovementTextKind.HutMetals, $"You found treasure worth {notice.Amount} gold.", new(Number: notice.Amount is { } amount ? MovementText.Number(amount) : null)),
+            HutNoticeKind.Nothing => MovementText.Read(Current, MovementTextKind.HutNothing, "The village is deserted."),
+            HutNoticeKind.Barbarians => MovementText.Read(Current, MovementTextKind.HutBarbarians, "You disturbed a hostile village."),
+            HutNoticeKind.Scrolls => MovementText.Read(Current, MovementTextKind.HutScrolls, "Ancient scrolls describe " + RuleText.Display(Current.Process.Rules.Definitions.Advances[
+                notice.Advance ?? throw new InvalidOperationException("Scrolls require their captured advance")].Identity.Name) + ".", new(Advance: RuleText.Display(Current.Process.Rules.Definitions.Advances[notice.Advance ?? throw new InvalidOperationException("Scrolls require their captured advance")].Identity.Name))),
+            HutNoticeKind.Nomads => MovementText.Read(Current, MovementTextKind.HutNomads, "A band of nomads offers to join your civilization."),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        Tell(notice.Actor, $"Village at ({notice.Position.X}, {notice.Position.Y}): {text}");
+        Tell(notice.Actor, MovementText.Read(Current, MovementTextKind.Village, $"Village at ({notice.Position.X}, {notice.Position.Y}): {text}", new(X: MovementText.Number(notice.Position.X), Y: MovementText.Number(notice.Position.Y), Text: text)));
     }
 }

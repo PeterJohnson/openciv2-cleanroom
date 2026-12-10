@@ -20,6 +20,11 @@ if (args is ["--capture-move-fixture", string captureFixture])
     DesktopHutMoveFiles.Create(captureFixture, capture: true);
     return;
 }
+if (args is ["--native-capture-text-move-fixture", string nativeCaptureTextFixture])
+{
+    DesktopHutMoveFiles.CreateScenario(nativeCaptureTextFixture, nativeText: true);
+    return;
+}
 if (args is ["--scenario-capture-move-fixture", string scenarioCaptureFixture])
 {
     DesktopHutMoveFiles.CreateScenario(scenarioCaptureFixture);

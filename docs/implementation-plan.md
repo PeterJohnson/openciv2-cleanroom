@@ -772,6 +772,10 @@ local diplomacy consumers now bind selected native text for treaty/technology
 negotiation, favors/aid, attack permission and announcements, including desktop
 map-exchange Save/restore; see the
 [diplomacy record](m5-desktop.md#native-local-diplomacy-text-integration).
+Movement/trade/village and combat/capture text consumers now bind native fragments;
+the existing native scenario capture-report path qualifies desktop Save and cold
+restart. Native scenario hut-government choices remain explicitly rejected for
+Save; see the [movement record](m5-desktop.md#native-movement-and-combat-text).
 Complete redistributable catalogs and classic section mapping remain open.
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario

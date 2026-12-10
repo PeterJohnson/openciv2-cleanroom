@@ -47,7 +47,7 @@ public sealed class MovementCompletionOperation(MovementCompletion.Operation ope
                         intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
                     MovementCompletionDecision.Lifecycle incident => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
                     MovementCompletionDecision.Hut hut => hutPrompt ??= hutWindow(hut.Visit) with { Recipient = recipient(hut.Visit.Actor) },
-                    MovementCompletionDecision.LongMove move => LongMoveInteraction.Prompt(move.Question, recipient(move.Question.Actor)),
+                    MovementCompletionDecision.LongMove move => LongMoveInteraction.Prompt(context, move.Question, recipient(move.Question.Actor)),
                     _ => throw new InvalidOperationException("Unknown movement completion decision")
                 };
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);

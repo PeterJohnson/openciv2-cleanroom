@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -83,16 +84,16 @@ internal static class CityCaptureInteraction
                 prompt = windowPrompt ??= window(visit.Request) with { Recipient = recipient(visit.Request.Owner) };
                 break;
             case CityCaptureDecision.Palace palace:
-                prompt = new($"Move the Palace to {palace.Choice.CityName} for {palace.Choice.Cost}?", recipient(palace.Choice.Owner), null, new([0, 1]))
-                { Options = new([new(0, "Decline"), new(1, "Move Palace")]) };
+                prompt = new(MovementText.Read(context, MovementTextKind.Palace, $"Move the Palace to {palace.Choice.CityName} for {palace.Choice.Cost}?", new(City: palace.Choice.CityName, Number: MovementText.Number(palace.Choice.Cost))), recipient(palace.Choice.Owner), null, new([0, 1]))
+                { Options = new([new(0, MovementText.Read(context, MovementTextKind.Decline, "Decline")), new(1, MovementText.Read(context, MovementTextKind.MovePalace, "Move Palace"))]) };
                 break;
             case CityCaptureDecision.Technology technology:
                 var choice = technology.Choice;
                 var options = choice.Options.Select(a => new InteractionOption(a.Identity, a.Name)).ToList();
                 if (options.Count == 0)
                 { options.Add(new(choice.Recommendation, context.Process.Rules.Definitions.Advances[choice.Recommendation].Identity.Name)); }
-                options.Add(new(100, "Research goal"));
-                prompt = new("Choose captured technology", recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
+                options.Add(new(100, MovementText.Read(context, MovementTextKind.ResearchGoal, "Research goal")));
+                prompt = new(MovementText.Read(context, MovementTextKind.CapturedTechnology, "Choose captured technology"), recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
                 { Options = new(options) };
                 break;
             default:

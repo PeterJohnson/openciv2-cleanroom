@@ -11,7 +11,7 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    public static void WithDesktopScenarioCaptureMove(Action<SinglePlayerGame, SessionRuntime, UnitTarget, CityTarget> run)
+    public static void WithDesktopScenarioCaptureMove(Action<SinglePlayerGame, SessionRuntime, UnitTarget, CityTarget> run, Action<JsonObject>? editText = null)
     {
         using var fixture = new LoadedOwnerFixture();
         ConfigureScenarioRuleCapture(fixture);
@@ -23,6 +23,11 @@ public static partial class FoundationSuite
         });
         using var game = StartNativeOwner(fixture, NativeOwnerSelection(fixture, [], selectedBundle: ScenarioVariableBundle(), configure: pack =>
         {
+            if (editText is not null)
+            {
+                var document = NativeThroneDocument(); editText(document);
+                pack.Manifest["files"]!["text"]!["en"] = pack.Source("capture-text.en.json", document.ToJsonString());
+            }
             pack.Manifest["files"]!["events"] = pack.Source("capture-events.json", new JsonObject
             {
                 ["format"] = "openciv2-events/1",
@@ -42,6 +47,9 @@ public static partial class FoundationSuite
         => WithRestoredNativeOwnerState(first, (a, left) => WithRestoredNativeOwnerState(second, (b, right) =>
         {
             SameArrivalMoveWorld(left, right);
+            Equal(a.Game.Player.ObserveNotices(), b.Game.Player.ObserveNotices());
+            var nativeCaptures = a.Game.Player.ObserveNotices()!.Items.Count(n => n.Text.StartsWith("movement.capture-capture", StringComparison.Ordinal));
+            if (nativeCaptures != 0) Equal(1, nativeCaptures);
             Equal(first.PendingPlayerCommand, second.PendingPlayerCommand);
             if (first.PendingPlayerCommand is { } command)
                 Equal(a.Game.Player.Result(command), b.Game.Player.Result(command));

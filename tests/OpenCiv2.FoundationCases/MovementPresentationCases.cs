@@ -21,6 +21,7 @@ public static partial class FoundationSuite
         public IPlayerClient Initiator { get; private set; } = null!;
         public CommandId Command { get; private set; }
         public bool FailNotice, FailPublication;
+        public Func<OpenCiv2.Formats.Content.MovementTextKind, OpenCiv2.Formats.Content.MovementTextValues, string>? Text;
         private OperationContext? current;
         public MovementPresentationSession(List<Choice>? choices = null)
         {
@@ -36,11 +37,12 @@ public static partial class FoundationSuite
                 {
                     current = context with
                     {
+                        MovementText = Text,
                         Publish = () => { context.Publish(); if (FailPublication) throw new InvalidOperationException("Display unavailable"); },
                         Notify = (recipient, text) =>
                         { context.Notify!(recipient, text); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); }
                     };
-                    try { child ??= create(); return child.Resume(context, input); }
+                    try { child ??= create(); return child.Resume(context with { MovementText = Text }, input); }
                     finally { current = null; }
                 }, () => child?.Dispose())));
             Runtime.RegisterCommand(new(new(1, "test.after-selection", "Queued command", AccessClass.Player, new([]), new([])),

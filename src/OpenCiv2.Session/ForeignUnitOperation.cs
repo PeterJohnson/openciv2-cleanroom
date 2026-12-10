@@ -3,6 +3,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -59,12 +60,12 @@ internal static class ForeignUnitInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, Func<CaptureCityVisit, InteractionSpec> city,
         ref InteractionSpec? intelligenceWindow, ref InteractionSpec? cityWindow) => pending switch
         {
-            ForeignUnitDecision.Expel expel => new InteractionSpec($"Expel the {expel.Offer.VictimAdjective} {expel.Offer.TargetName}?",
+            ForeignUnitDecision.Expel expel => new InteractionSpec(MovementText.Read(context, MovementTextKind.ExpelPrompt, $"Expel the {expel.Offer.VictimAdjective} {expel.Offer.TargetName}?", new(Adjective: expel.Offer.VictimAdjective, Unit: expel.Offer.TargetName)),
                 recipient(expel.Offer.Actor), null, new([0, 1, 2]))
-            { Options = new([new(0, "Expel"), new(1, "Attack"), new(2, "Cancel")]) },
-            ForeignUnitDecision.Fatigue fatigue => new InteractionSpec($"Attack with {fatigue.Choice.MovementLeft} of {fatigue.Choice.RoadMultiplier} movement remaining?",
+            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Expel, "Expel")), new(1, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(2, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) },
+            ForeignUnitDecision.Fatigue fatigue => new InteractionSpec(MovementText.Read(context, MovementTextKind.Fatigue, $"Attack with {fatigue.Choice.MovementLeft} of {fatigue.Choice.RoadMultiplier} movement remaining?", new(Number: MovementText.Number(fatigue.Choice.MovementLeft), Remaining: MovementText.Number(fatigue.Choice.RoadMultiplier))),
                 recipient(fatigue.Choice.Actor), null, new([0, 1]))
-            { Options = new([new(0, "Attack"), new(1, "Cancel")]) },
+            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(1, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) },
             ForeignUnitDecision.Combat child => CombatInteraction.Prompt(context, child.Decision, recipient, intelligence, city, ref intelligenceWindow, ref cityWindow),
             _ => throw new InvalidOperationException("Unknown foreign-unit decision")
         };

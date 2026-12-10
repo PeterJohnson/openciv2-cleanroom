@@ -2,6 +2,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -56,39 +57,38 @@ public sealed partial class SinglePlayerCombatPresentation(
     public void Rejected(UnitSlot unit, ParadropRejection reason, int range) => Tell(Current.World.Entities.Units.At(unit).Owner.Value,
         reason switch
         {
-            ParadropRejection.AlreadyMoved => "This unit has already moved or paradropped this turn.",
-            ParadropRejection.RequiresCityOrAirbase => "A paradrop must begin in a city or at an airbase.",
-            ParadropRejection.Ocean => "A paradrop cannot land in the ocean.",
-            ParadropRejection.ForeignUnit => "A foreign unit occupies the paradrop destination.",
-            ParadropRejection.Range => $"The destination is beyond this unit's paradrop range of {range}.",
+            ParadropRejection.AlreadyMoved => MovementText.Read(Current, MovementTextKind.ParadropAlreadyMoved, "This unit has already moved or paradropped this turn."),
+            ParadropRejection.RequiresCityOrAirbase => MovementText.Read(Current, MovementTextKind.ParadropRequiresCityOrAirbase, "A paradrop must begin in a city or at an airbase."),
+            ParadropRejection.Ocean => MovementText.Read(Current, MovementTextKind.ParadropOcean, "A paradrop cannot land in the ocean."),
+            ParadropRejection.ForeignUnit => MovementText.Read(Current, MovementTextKind.ParadropForeignUnit, "A foreign unit occupies the paradrop destination."),
+            ParadropRejection.Range => MovementText.Read(Current, MovementTextKind.ParadropRange, $"The destination is beyond this unit's paradrop range of {range}.", new(Number: MovementText.Number(range))),
             _ => throw new ArgumentOutOfRangeException(nameof(reason))
         });
     public void Announce(ParadropAnnouncement announcement) => Tell(viewer(),
-        $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y})"
-        + (announcement.CityName is { } city ? $" near {city}." : "."));
+        announcement.CityName is { } city ? MovementText.Read(Current, MovementTextKind.ParadropCity, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}) near {city}.", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y), City: city)) : MovementText.Read(Current, MovementTextKind.ParadropDestination, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}).", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y))));
     public void Notice(CapturePartisansNotice notice) => Tell(viewer(),
-        $"{notice.Adjective} partisans have gathered near {notice.CityName}.");
+        MovementText.Read(Current, MovementTextKind.Partisans, $"{notice.Adjective} partisans have gathered near {notice.CityName}.", new(Adjective: notice.Adjective, City: notice.CityName)));
     public void Notice(NuclearNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        NuclearNoticeKind.UseWeapons => $"The {notice.Name} have used nuclear weapons.",
-        NuclearNoticeKind.Intercepted => $"The nuclear attack was intercepted by the defenses of {notice.Name}.",
+        NuclearNoticeKind.UseWeapons => MovementText.Read(Current, MovementTextKind.NuclearUseWeapons, $"The {notice.Name} have used nuclear weapons.", new(Name: notice.Name)),
+        NuclearNoticeKind.Intercepted => MovementText.Read(Current, MovementTextKind.NuclearIntercepted, $"The nuclear attack was intercepted by the defenses of {notice.Name}.", new(Name: notice.Name)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
     public void Treaty(CombatTreatyNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        CombatTreatyNoticeKind.SneakAttack => $"The {notice.AttackerName} have launched a sneak attack.",
-        CombatTreatyNoticeKind.BreakCeasefire => $"The {notice.AttackerName} have broken the ceasefire by attacking.",
+        CombatTreatyNoticeKind.SneakAttack => MovementText.Read(Current, MovementTextKind.TreatySneakAttack, $"The {notice.AttackerName} have launched a sneak attack.", new(Winner: notice.AttackerName)),
+        CombatTreatyNoticeKind.BreakCeasefire => MovementText.Read(Current, MovementTextKind.TreatyBreakCeasefire, $"The {notice.AttackerName} have broken the ceasefire by attacking.", new(Winner: notice.AttackerName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
-    public void Promotion(CombatPromotionNotice notice) => Tell(notice.Owner, $"Your {notice.Name} has become a veteran.");
+    public void Promotion(CombatPromotionNotice notice) => Tell(notice.Owner, MovementText.Read(Current, MovementTextKind.Promotion, $"Your {notice.Name} has become a veteran.", new(Name: notice.Name)));
     public void Notice(CombatFinalNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
-        CombatFinalNoticeKind.MultipleLoss => $"You lost {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.",
-        CombatFinalNoticeKind.MultipleWin => $"You defeated {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.",
-        CombatFinalNoticeKind.Ransom => $"You received {notice.Gold} gold in ransom for the captured barbarian leader.",
-        CombatFinalNoticeKind.CancelPeace => $"The battle between the {notice.AttackerName} and the {notice.DefenderName} has ended their peace agreement.",
-        CombatFinalNoticeKind.AllyUnderAttack => $"Your allies, the {notice.DefenderName}, are under attack by the {notice.AttackerName}.",
-        CombatFinalNoticeKind.AllyAttacking => $"Your allies, the {notice.AttackerName}, are attacking the {notice.DefenderName}.",
+        CombatFinalNoticeKind.MultipleLoss => MovementText.Read(Current, MovementTextKind.CombatMultipleLoss, $"You lost {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.", new(Number: MovementText.Number(notice.Count), Winner: notice.AttackerName, Loser: notice.DefenderName)),
+        CombatFinalNoticeKind.MultipleWin => MovementText.Read(Current, MovementTextKind.CombatMultipleWin, $"You defeated {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.", new(Number: MovementText.Number(notice.Count), Winner: notice.AttackerName, Loser: notice.DefenderName)),
+        CombatFinalNoticeKind.Ransom => MovementText.Read(Current, MovementTextKind.CombatRansom, $"You received {notice.Gold} gold in ransom for the captured barbarian leader.", new(Number: MovementText.Number(notice.Gold))),
+        CombatFinalNoticeKind.CancelPeace => MovementText.Read(Current, MovementTextKind.CombatCancelPeace, $"The battle between the {notice.AttackerName} and the {notice.DefenderName} has ended their peace agreement.", new(Winner: notice.AttackerName, Loser: notice.DefenderName)),
+        CombatFinalNoticeKind.AllyUnderAttack => MovementText.Read(Current, MovementTextKind.CombatAllyUnderAttack, $"Your allies, the {notice.DefenderName}, are under attack by the {notice.AttackerName}.", new(Loser: notice.DefenderName, Winner: notice.AttackerName)),
+        CombatFinalNoticeKind.AllyAttacking => MovementText.Read(Current, MovementTextKind.CombatAllyAttacking, $"Your allies, the {notice.AttackerName}, are attacking the {notice.DefenderName}.", new(Winner: notice.AttackerName, Loser: notice.DefenderName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
 }

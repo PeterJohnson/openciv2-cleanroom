@@ -1869,3 +1869,123 @@ agreement's world changes. The text binding changes no checkpoint formats or
 supported pending-operation set. Ordinary/classic owners retain existing prose;
 complete redistributable locale catalogs and classic section mapping are separate
 acceptance work.
+
+
+### Movement, trade, combat and capture
+
+The `movement.*` profile binds the existing local U02/U04/U05/U06/U07, C07/C09
+and W06 prompts and notices. Each selected fragment uses literal native runs and
+only the text parameters listed below. Optional titles precede bodies with a
+newline. Choices, inputs and non-null defaults are prohibited. Rendered text must
+be nonblank and at most 65,536 UTF-16 characters, including composed village and
+caravan text. A missing/invalid selected fragment fails explicitly; unused bodies
+remain opaque, while duplicate message IDs always fail. Classic percent tokens
+and carets remain literal. Numeric operands use invariant decimal formatting.
+
+Core retains visibility, recipient selection, reply values, gameplay and effect
+order. Installed advance names remain rule data. Captured and recaptured outcomes
+have separate whole sentences; food/trade deliveries and paradrops with/without
+a nearby city likewise select whole sentences. No optional branch requires its
+fragment until selected. `argument0`–`argument3` are the already disclosed combat
+opening operands, not additional world queries. `text` embeds a selected village
+notice; `demand` is empty or a selected cargo-demand sentence.
+
+| Message suffix after `movement.` | Allowed text parameters |
+| --- | --- |
+| `not-on-map` | None |
+| `too-many-cities` | None |
+| `allied-repair` | `unit`, `name` |
+| `no-landfall` | `unit` |
+| `cannot-occupy` | `unit` |
+| `landing` | `name`, `city` |
+| `sinking` | `name` |
+| `fuel-loss` | `name` |
+| `foreign-requires-amphibious` | `unit` |
+| `foreign-noncombat-unit` | `unit` |
+| `foreign-requires-fighter` | `unit` |
+| `expulsion-cannot-expel` | `adjective`, `unit` |
+| `expulsion-victim-returned` | `name`, `adjective`, `unit`, `city` |
+| `expulsion-allied-return` | `adjective`, `unit`, `city` |
+| `expulsion-expelled` | `adjective`, `unit`, `city` |
+| `food-delivery` | `cargo`, `home`, `city` |
+| `trade-delivery` | `cargo`, `home`, `city`, `number` |
+| `reciprocal` | `adjective`, `home`, `cargo`, `city`, `return` |
+| `donation` | `city`, `number`, `remaining` |
+| `hut-scrolls` | `advance` |
+| `hut-tribe` | None |
+| `hut-mercenaries` | None |
+| `hut-metals` | `number` |
+| `hut-nothing` | None |
+| `hut-barbarians` | None |
+| `hut-nomads` | None |
+| `village` | `x`, `y`, `text` |
+| `landfall` | `unit` |
+| `stay-aboard` | None |
+| `disembark` | None |
+| `stop-movement` | None |
+| `continue` | None |
+| `stop` | None |
+| `deliver` | None |
+| `help-wonder` | None |
+| `demanded` | None |
+| `not-demanded` | None |
+| `caravan` | `cargo`, `city`, `demand` |
+| `expel-prompt` | `adjective`, `unit` |
+| `fatigue` | `number`, `remaining` |
+| `expel` | None |
+| `attack` | None |
+| `cancel` | None |
+| `palace` | `city`, `number` |
+| `decline` | None |
+| `move-palace` | None |
+| `research-goal` | None |
+| `captured-technology` | None |
+| `paradrop-already-moved` | None |
+| `paradrop-requires-city-or-airbase` | None |
+| `paradrop-ocean` | None |
+| `paradrop-foreign-unit` | None |
+| `paradrop-range` | `number` |
+| `nuclear-use-weapons` | `name` |
+| `nuclear-intercepted` | `name` |
+| `treaty-sneak-attack` | `winner` |
+| `treaty-break-ceasefire` | `winner` |
+| `combat-multiple-loss` | `number`, `winner`, `loser` |
+| `combat-multiple-win` | `number`, `winner`, `loser` |
+| `combat-ransom` | `number` |
+| `combat-cancel-peace` | `winner`, `loser` |
+| `combat-ally-under-attack` | `loser`, `winner` |
+| `combat-ally-attacking` | `winner`, `loser` |
+| `paradrop-city` | `adjective`, `unit`, `x`, `y`, `city` |
+| `paradrop-destination` | `adjective`, `unit`, `x`, `y` |
+| `partisans` | `adjective`, `city` |
+| `promotion` | `name` |
+| `recapture-capture` | `winner`, `city`, `loser`, `number` |
+| `capture-capture` | `winner`, `city`, `loser`, `number` |
+| `recapture-winner-ally` | `winner`, `city`, `loser` |
+| `capture-winner-ally` | `winner`, `city`, `loser` |
+| `recapture-general` | `winner`, `city`, `loser` |
+| `capture-general` | `winner`, `city`, `loser` |
+| `capture-incited` | `city`, `loser`, `winner` |
+| `capture-palace-escape` | `loser`, `city`, `number` |
+| `capture-abandoned-wonder` | `loser`, `wonder`, `city` |
+| `capture-still-one-wonder` | `loser`, `wonder`, `city` |
+| `capture-still-wonders` | `loser`, `wonder`, `number`, `city` |
+| `capture-captured-wonder` | `wonder`, `city` |
+| `capture-lost-wonder` | `wonder`, `city`, `winner` |
+| `capture-loser-ally` | `loser`, `city`, `winner` |
+| `opening-missile-attack` | `argument0` |
+| `opening-pearl-harbor` | `argument0`, `argument1`, `argument2` |
+| `opening-battery` | `argument1`, `argument2` |
+| `opening-battery-with-sdi` | `argument1`, `argument3`, `argument2` |
+| `opening-scramble` | `argument0`, `argument1`, `argument2` |
+| `opening-amphibious-attack` | `argument1`, `argument2` |
+
+Landfall retains 0 stay / 1 disembark. Long movement retains 0 continue / 1 stop.
+Expulsion retains 0 expel / 1 attack / 2 cancel; fatigue retains 0 attack / 1
+cancel. Caravan options retain the Core action values (0 continue, 1 deliver,
+2 help wonder). Palace relocation retains 0 decline / 1 relocate. Captured
+technology uses installed advance indices and 100 for the research goal. Existing
+cancellation, timeout and noncancellable rules remain unchanged. This text
+profile grants no additional pending-operation save support.
+
+Standalone full locales and classic section/slot mappings remain separate work.

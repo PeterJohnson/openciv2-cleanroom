@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -22,7 +23,7 @@ public sealed class LongMoveOperation(LongMove.Operation operation, Func<int, Pa
             if (pending is { } question)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: LongMoveInteraction.Prompt(question, recipient(question.Actor)));
+                return new(CommandStatus.AwaitingInteraction, Interaction: LongMoveInteraction.Prompt(context, question, recipient(question.Actor)));
             }
             context.Effect("unit.long-move.completed", OwnedList<NamedValue>.Empty);
             return completed = new();
@@ -34,7 +35,7 @@ public sealed class LongMoveOperation(LongMove.Operation operation, Func<int, Pa
 
 internal static class LongMoveInteraction
 {
-    internal static InteractionSpec Prompt(LongMoveQuestion question, ParticipantId recipient) =>
-        new("Stop this unit's automated movement?", recipient, new CommandValue.Unit(question.Unit), new([0, 1]))
-        { Options = new([new(0, "Continue"), new(1, "Stop")]) };
+    internal static InteractionSpec Prompt(OperationContext context, LongMoveQuestion question, ParticipantId recipient) =>
+        new(MovementText.Read(context, MovementTextKind.StopMovement, "Stop this unit's automated movement?"), recipient, new CommandValue.Unit(question.Unit), new([0, 1]))
+        { Options = new([new(0, MovementText.Read(context, MovementTextKind.Continue, "Continue")), new(1, MovementText.Read(context, MovementTextKind.Stop, "Stop"))]) };
 }

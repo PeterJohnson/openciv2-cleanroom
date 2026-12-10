@@ -13531,6 +13531,41 @@
         "V05.diplomacy-text-native-requests",
         "V05.diplomacy-text-native-restore"
       ]
+    },
+    {
+      "id": "movement-native-text",
+      "status": "partial",
+      "contract": "U02/U04/U05/U06/U07 movement/combat; C07/C09 trade/capture; W06 village; V03 nested grant; P05 native text",
+      "publicSurface": "NativeMovementText.Read; SinglePlayerMovementPresentation; SinglePlayerCombatPresentation; LandfallOperation; LongMoveOperation; CaravanOperation; ForeignUnitOperation; CityCaptureOperation",
+      "review": "Selected native text bindings preserve gameplay, recipient and numeric response contracts. Native scenario CityTaken/capture-report path exercises waiting/accepted owner save, reply privacy, producer-free replay and actual desktop cold restart using existing admitted checkpoints. Native village-scrolls choices remain explicitly rejected by save admission. Full locale catalogs, classic mappings and broader M5 remain open.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/MovementText.cs",
+        "src/OpenCiv2.Session/CaravanOperation.cs",
+        "src/OpenCiv2.Session/CityCaptureOperation.cs",
+        "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+        "src/OpenCiv2.Session/LandfallOperation.cs",
+        "src/OpenCiv2.Session/LongMoveOperation.cs",
+        "src/OpenCiv2.Session/MovementText.cs",
+        "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+        "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+        "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeMovementTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHutMoveFiles.cs",
+        "tools/dotnet/run_hut_move_desktop.py"
+      ],
+      "sharedGroups": [
+        "U02.movement-text-native-catalog",
+        "U02.movement-text-native-failure",
+        "U02.movement-text-native-hut",
+        "U02.movement-text-native-notices",
+        "U02.movement-text-native-privacy",
+        "U02.movement-text-native-requests",
+        "U02.movement-text-native-restore",
+        "U02.movement-text-native-trade"
+      ]
     }
   ]
 }

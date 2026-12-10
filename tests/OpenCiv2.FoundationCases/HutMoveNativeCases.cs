@@ -18,38 +18,44 @@ public static partial class FoundationSuite
     public static void WithDesktopHutMove(Action<SinglePlayerGame, SessionRuntime, UnitTarget> run)
         => WithOrdinaryOwner((game, runtime) =>
         {
-            var world = runtime.World;
-            var selected = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
-            var from = new MapPoint(18, 12); var to = new MapPoint(20, 12);
-            foreach (var point in new[] { from, to })
-            {
-                ref var tile = ref world.Map.TileAt(point);
-                tile.Terrain = Terrain.Grassland; tile.Features = default;
-            }
-            new StackOperations(world, new(100_000, 100)).Relocate(selected.Slot.Value, from, false);
-            ref var unit = ref world.Entities.Units.At(selected.Slot);
-            unit.MovesUsed = 0; unit.Orders = UnitOrder.None;
-            world.Map.TileAt(to).Owner = null;
-            for (int seed = 0; !world.Map.Hut(to) && seed < 65536; ++seed) world.Map.PatternSeed = (ushort)seed;
-            Equal(true, world.Map.Hut(to));
-            world.Globals.Turn = 12;
-            world.Civilizations[game.Player.Identity.Observer.Value].Government = Government.Despotism;
-            world.Civilizations[game.Player.Identity.Observer.Value].Advances = default;
             var rules = runtime.Process.Rules.Definitions;
             rules.Governments[(int)Government.Despotism] = rules.Governments[(int)Government.Despotism] with { Identity = new("despotism", "Despotism") };
             rules.Governments[(int)Government.Monarchy] = rules.Governments[(int)Government.Monarchy] with { Identity = new("monarchy", "Monarchy") };
             for (int i = 0; i < RuleLimits.Advances; ++i)
                 rules.Advances[i] = rules.Advances[i] with { Enabled = i == AdvanceIds.Monarchy };
-            // Find a deterministic ordinary RNG seed whose first hut outcome is scrolls.
-            for (ulong seed = 0; ; ++seed)
-            {
-                var random = new GameplayRandom(seed, runtime.GameplayRandom.Context);
-                if (random.PrimaryModulo(new ChoiceKey("fixture", "hut"), 5) != 4) continue;
-                runtime.GameplayRandom.Restore(new GameplayRandom(seed, runtime.GameplayRandom.Context).Capture(), 0);
-                break;
-            }
-            run(game, runtime, new(selected.Slot, selected.Token));
+            var selected = PrepareDesktopHutMove(game, runtime);
+            run(game, runtime, selected);
         });
+
+    private static UnitTarget PrepareDesktopHutMove(SinglePlayerGame game, SessionRuntime runtime)
+    {
+        var world = runtime.World;
+        var selected = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+        var from = new MapPoint(18, 12); var to = new MapPoint(20, 12);
+        foreach (var point in new[] { from, to })
+        {
+            ref var tile = ref world.Map.TileAt(point);
+            tile.Terrain = Terrain.Grassland; tile.Features = default;
+        }
+        new StackOperations(world, new(100_000, 100)).Relocate(selected.Slot.Value, from, false);
+        ref var unit = ref world.Entities.Units.At(selected.Slot);
+        unit.MovesUsed = 0; unit.Orders = UnitOrder.None;
+        world.Map.TileAt(to).Owner = null;
+        for (int seed = 0; !world.Map.Hut(to) && seed < 65536; ++seed) world.Map.PatternSeed = (ushort)seed;
+        Equal(true, world.Map.Hut(to));
+        world.Globals.Turn = 12;
+        world.Civilizations[game.Player.Identity.Observer.Value].Government = Government.Despotism;
+        world.Civilizations[game.Player.Identity.Observer.Value].Advances = default;
+        // Find a deterministic ordinary RNG seed whose first hut outcome is scrolls.
+        for (ulong seed = 0; ; ++seed)
+        {
+            var random = new GameplayRandom(seed, runtime.GameplayRandom.Context);
+            if (random.PrimaryModulo(new ChoiceKey("fixture", "hut"), 5) != 4) continue;
+            runtime.GameplayRandom.Restore(new GameplayRandom(seed, runtime.GameplayRandom.Context).Capture(), 0);
+            break;
+        }
+        return new(selected.Slot, selected.Token);
+    }
 
     private static CommandRequest ArrivalMoveRequest(UnitTarget unit) => new(PlayerMovementCommands.Move,
         new([new("unit", new CommandValue.Unit(unit)), new("direction", new CommandValue.Integer(1))]));

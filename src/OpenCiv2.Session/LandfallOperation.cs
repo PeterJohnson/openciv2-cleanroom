@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -28,7 +29,7 @@ public sealed class LandfallOperation(TransportMovement.LandfallOperation operat
             if (pending is not null)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: LandfallInteraction.Prompt(pending, recipient(pending.Actor)));
+                return new(CommandStatus.AwaitingInteraction, Interaction: LandfallInteraction.Prompt(context, pending, recipient(pending.Actor)));
             }
             var result = new OwnedList<NamedValue>([new("restart", new CommandValue.Boolean(operation.Restart))]);
             context.Effect("movement.landfall.completed", result);
@@ -41,7 +42,7 @@ public sealed class LandfallOperation(TransportMovement.LandfallOperation operat
 
 internal static class LandfallInteraction
 {
-    internal static InteractionSpec Prompt(LandfallChoice pending, ParticipantId recipient) =>
-        new($"Disembark from {pending.ShipName}?", recipient, new CommandValue.Unit(pending.Ship), new([0, 1]))
-        { Options = new([new(0, "Stay aboard"), new(1, "Disembark")]) };
+    internal static InteractionSpec Prompt(OperationContext context, LandfallChoice pending, ParticipantId recipient) =>
+        new(MovementText.Read(context, MovementTextKind.Landfall, $"Disembark from {pending.ShipName}?", new(Unit: pending.ShipName)), recipient, new CommandValue.Unit(pending.Ship), new([0, 1]))
+        { Options = new([new(0, MovementText.Read(context, MovementTextKind.StayAboard, "Stay aboard")), new(1, MovementText.Read(context, MovementTextKind.Disembark, "Disembark"))]) };
 }

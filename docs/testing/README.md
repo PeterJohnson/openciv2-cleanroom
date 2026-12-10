@@ -84,6 +84,11 @@ terminal scenario command history and producer-free replay. The driver uses
 `--flow scenario-capture` with the desktop automation launcher to exercise normal
 resume approval and save/cold-load at this report. Other pending movement and
 espionage branches still reject.
+`NativeMovementTextCases` and `--flow native-capture-text` qualify the same
+capture-report boundary with selected native movement/combat text and retained
+private notices. Use the desktop automation launcher for its existing resume
+approval. Native scenario hut-government choices still reject Save; this binding
+adds no pending-operation admission. See the [text integration record](../m5-desktop.md#native-movement-and-combat-text).
 
 `TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard
 prompts, retained candidate and live city/type inputs, targeted research-help and

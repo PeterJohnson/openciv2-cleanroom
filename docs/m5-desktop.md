@@ -12452,3 +12452,81 @@ catalogs and remaining runtime families beyond diplomacy; classic text-section
 mapping remains separate. Original-game editor interchange, wider event/mechanic
 joins and the remaining M5 acceptance review remain open. Browser and additional
 platforms remain deferred.
+
+
+### Native movement and combat text
+
+The existing local movement/trade/village and combat/capture presentation
+consumers now select 87 `movement.*` fragments from the native content archive.
+Landfall, automated-movement stop, caravan actions, expulsion/fatigue, palace
+relocation and captured-technology choices preserve their numeric response and
+cancellation contracts. The selected reader travels through the existing local
+operation context; ordinary/classic owners retain their stock prose. The
+[profile](content/data-format.md#movement-trade-combat-and-capture) documents each
+fragment and its permitted operands. No Core mechanic, file version or checkpoint
+admission changed.
+
+The integrated desktop path is **native scenario land move → surviving city
+capture → one-shot CityTaken event → required captured-city report**. It reuses
+the existing movement/capture children, native scenario owner codec, session
+reply ownership and desktop Save controls. The fixture authors visibly distinct
+native capture notices containing literal `%STRING0` and `^`. Captured ownership,
+plunder/population effects and the event's treasury change are already applied at
+the report. The saved report, private notices, full world/process state and both
+RNG checkpoints must agree with uninterrupted execution after restoration and
+completion. Waiting and accepted responses, cancellation, stale replies and
+producer-free replay are covered separately by automated owner regressions.
+
+The initial village-scrolls candidate was smaller mechanically but fails the
+existing native scenario admission rule: `CanCaptureScenarioArrivalBoundary`
+requires a capture child. The implementation retains that rejection and tests
+it explicitly. Native village text and the nested Monarchy choice are covered
+without broadening Save admission. Earlier ordinary-owner hut cold-restart
+qualification retains its recorded scope.
+
+The desktop driver supports `--flow native-capture-text`. It starts three distinct
+application processes: uninterrupted baseline, save-and-terminate, then cold load
+and completion. It uses real Move, event acknowledgment, Save and city-report
+controls. The fixture's empty task envelope grants no scenario script authority;
+existing resume approval controls remain exercised. Comparisons include private
+notice history and require exactly one native capture notice when present.
+
+Reproduction on the isolated Linux KWin/Xwayland display:
+
+```sh
+DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/m5-movement-cold-compositor.log \
+  python3 tools/dotnet/run_hut_move_desktop.py --flow native-capture-text \
+  --assets build/desktop/content/assets --fonts build/desktop/content/fonts \
+  --probe tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --output build/test-results/m5-movement-desktop-cold \
+  --adapter dotnet src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll --human
+```
+
+This closes another native runtime text family, not the M5 acceptance inventory.
+Unit-execution/lifecycle and other unbound consumers, complete redistributable
+catalogs, classic section mappings, original-game interchange and wider M5
+qualification remain open. Browser and additional-platform delivery stay deferred.
+All fixtures here are authored cleanroom regressions, not independent original-game
+observations.
+
+
+Validation: root, App and desktop-automation Release builds pass with zero
+warnings/errors. Full root/App formatting and affected-file verification pass.
+All 498 focused movement/combat/trade/capture/village groups pass; the full native
+suite passes 3,418 tests with 11 existing platform/media skips (3,429 total).
+The desktop advisor suite passes 1,129 checks. Coverage accounts for 3,277 shared
+groups across 439 families; all 44 project boundaries pass.
+
+`build/test-results/m5-movement-desktop-cold/receipt.json` records three distinct
+application processes and all three successful pending/completed comparisons.
+Its 2,039 compiled source identities match the validated workspace. The restored
+`City: Last Citadel` report and enabled Save/Close controls were inspected in
+`restarted/pending.png`. The advisor receipt independently matches 1,984 compiled
+inputs. All 2,024 protected C# files retain their initial hashes, including the
+unrelated rendering changes. Logs use `build/test-results/m5-movement-`.
+
+The final successful runs supersede preliminary fixture/launcher failures: the
+shared fixture now adds only the text reader to the operation context, and the
+cold driver runs the automation launcher with `--human`, preserving resume
+approval. No production authentication or checkpoint rule was relaxed.

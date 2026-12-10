@@ -196,8 +196,8 @@ The V03 chooser, forced selection, goal categories, Help navigation, formatted
 future/prerequisite labels and research/steal paths read selected native
 [research fragments](data-format.md#research-navigation). Retained choices keep
 exact prepared text, captured Help operands, artwork and reference targets through
-native owner saves/replay. The P08 rule-derived Help body and research notices/
-advice still need their own native bindings; complete catalogs remain open.
+native owner saves/replay. The P08 rule-derived Help body and research notices/advice also have native
+[bindings](data-format.md#research-notices-and-rule-derived-help). Complete catalogs remain open.
 
 ### Native tutorial caller bindings
 
@@ -222,3 +222,16 @@ TUTORIAL section/slot mappings, add missing tutorial callers, or qualify a compl
 standalone locale. Regression coverage includes private caller delivery, retained
 turn prompts, waiting/accepted whole-owner restoration and the desktop Continue
 control; these are authored implementation tests, not original-game observations.
+
+### Native movement and combat bindings
+
+The existing movement/trade/village and combat/capture presenters and their
+movement choices select 87 `movement.*` fragments. The
+[registry](data-format.md#movement-trade-combat-and-capture) specifies operands
+and reply meanings. Core retains recipient scope and effect order; selected
+lookup failures preserve already applied effects. The existing native scenario
+capture-report path qualifies Save and cold restart.
+Native scenario village-scrolls choices remain explicitly unsaveable; ordinary
+owner hut qualification retains its earlier recorded scope.
+Remaining unit execution/lifecycle text, full catalogs and classic mappings are
+separate work.

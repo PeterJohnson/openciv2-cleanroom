@@ -24,7 +24,7 @@ def main():
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--flow', choices=['hut', 'capture', 'scenario-capture'], default='hut')
+    parser.add_argument('--flow', choices=['hut', 'capture', 'scenario-capture', 'native-capture-text'], default='hut')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     root = args.output.resolve()
@@ -32,7 +32,8 @@ def main():
     (root / 'receipt.json').unlink(missing_ok=True)
     source = root / 'initial.oc2save'
     subprocess.run(['dotnet', str(args.probe), f'--{args.flow}-move-fixture', str(source)], check=True)
-    scenario = args.flow == 'scenario-capture'
+    scenario = args.flow in ('scenario-capture', 'native-capture-text')
+    hut = args.flow == 'hut'
     if scenario:
         # Authored empty-task fixture in the documented desktop/task envelopes.
         # Production decoders validate it on each load; no script authority is granted.
@@ -59,7 +60,7 @@ def main():
         destination.write_bytes(value)
         return destination
 
-    heading, answer = ('Begin a revolution', '1') if args.flow == 'hut' else ('City: ', '0')
+    heading, answer = ('Begin a revolution', '1') if hut else ('City: ', '0')
     driver = X11()
     checks = []
     processes = []
@@ -111,7 +112,7 @@ def main():
                     shutil.copyfile(target, destination)
                 if move:
                     click('move.1')
-                    if args.flow != 'hut':
+                    if not hut:
                         warning = wait(lambda s: (s.get('prompt') or '').startswith(('Attack the ', 'Capture event applied', heading))
                                        and (s.get('choices', {}).get('1') or s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
                         if warning['prompt'].startswith('Attack the '):
@@ -159,8 +160,8 @@ def main():
         compiled_sources.update(expected)
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [next(Path(a).resolve().parent for a in args.adapter if a.endswith('.dll')), args.probe.resolve().parent]
                  for p in parent.glob('*.dll')}
-    scope = ('single-player land move / hut scroll / Monarchy government choice' if args.flow == 'hut'
-             else ('native scenario / one-shot CityTaken event / surviving city capture / required city report' if scenario
+    scope = ('single-player land move / hut scroll / Monarchy government choice' if hut
+             else (('native movement text / ' if args.flow == 'native-capture-text' else '') + 'native scenario / one-shot CityTaken event / surviving city capture / required city report' if scenario
                    else 'single-player land move / surviving city capture / required city report'))
     receipt = {'passed': True, 'scope': scope,
                'freshProcesses': processes, 'worldAndRandomStateEqual': True, 'checks': checks,

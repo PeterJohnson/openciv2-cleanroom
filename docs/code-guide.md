@@ -200,6 +200,11 @@ permission, and war/contact announcements. Every existing attack adapter now
 carries its current operation context. Private versus viewer delivery and all
 mechanic ordering stay with their existing owners. See the
 [diplomacy profile](content/data-format.md#remaining-local-diplomacy).
+`Formats/Content/NativeMovementText` supplies existing movement, trade, village,
+combat and capture notices plus landfall, long-move, caravan, expulsion/fatigue,
+palace and captured-technology choices. `OperationContext` carries the selected
+reader; Core owns choices, disclosure, effects and checkpoint eligibility.
+See the [movement profile](content/data-format.md#movement-trade-combat-and-capture).
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
