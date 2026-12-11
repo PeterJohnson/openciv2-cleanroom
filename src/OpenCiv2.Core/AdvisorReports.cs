@@ -45,6 +45,7 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
             AdvisorKind.Science => Science(heading),
             AdvisorKind.Wonders => Wonders(heading),
             AdvisorKind.Demographics => Demographics(heading),
+            AdvisorKind.Casualties => Casualties(heading),
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
     }

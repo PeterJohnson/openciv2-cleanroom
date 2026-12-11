@@ -1159,7 +1159,7 @@ only the actor's values/ranks and permitted leader details. P05/P07 unrestricted
 report access is a trusted presentation-mode input, not a player argument or an
 inference from saved Scored state.
 
-`App/AdvisorView` presents these nine owned report types with search, stable name
+`App/AdvisorView` presents these ten owned report types with search, stable name
 sorting, selected rule artwork and exact owned-city links. `SinglePlayerView.Advisors`
 submits one `advisor.prepare` command for each explicit opening/refresh. It captures
 the published result before retirement and holds the desktop pump at that input
@@ -4792,3 +4792,20 @@ command. `SinglePlayerDesktopGame` selects its capture predicate/save delegate,
 with task-aware continuations retaining precedence. `RequiresTaskState` and the
 unscripted owner predicate prevent this path from bypassing script metadata and
 approval. This changes desktop composition only, not Core checkpoint coverage.
+
+### Classic report and Civilopedia menu routes
+
+Classic information-menu routes retain P05 Appendix B command identity alongside
+the existing base control. `DesktopMenuActions` maps report/category operands;
+`SinglePlayerView.Menus` captures those operands only from decoded classic menu
+entries and invokes the existing preparation/open handlers after the ordinary
+client, target, generation and availability checks. Native authored menu IDs are
+not interpreted as classic commands. `EncyclopediaView.Open` accepts an optional
+category; refresh retains that filter and explicit subject links retain their
+target. The native action registry and archived content formats do not change.
+
+Casualty history is prepared in `AdvisorReports.Casualties.cs` from the actor-owned
+U06 ring. `CasualtyReport` owns captured row identities and positions;
+`NativeScenarioOwnerStateCodec.Casualties.cs` persists the report cache using
+advisor tag 10. `SinglePlayerView.Advisors.cs` admits location navigation against
+the current private report before centering the existing map view.

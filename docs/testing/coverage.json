@@ -7988,27 +7988,32 @@
     },
     {
       "id": "advisor-report-preparation",
-      "contract": "P07 required layout-independent preparation and \u00a7\u00a73\u20134,6\u20138,11 city/attitude/top-city/military/trade/science/wonder facts; C03/C08/V03 owning calculations",
+      "contract": "P07 required layout-independent preparation and \u00a7\u00a73\u20134,6\u20138,11,13 city/attitude/top-city/military/trade/science/wonder/casualty facts; C03/C08/V03 owning calculations",
       "publicSurface": "AdvisorReports.Prepare, advisor.prepare, immutable AdvisorReport models and IPlayerClient.ObserveAdvisor",
-      "review": "Actual shared-session preparation uses stored city values for Status/Trade/Science, consumes AttitudeDirty and runs full C03 for all owned Republic/Democracy cities, and preserves required global Top Cities/wonder information and military intelligence predicates. Models retain identities, signed custom values, stored counts, upkeep and distinct Trade/Science estimate rules. Pure reads are private and immutable, invalidated by gameplay publication and session end. Shared tests exercise actual gameplay services, admission, cancellation, required failure prefixes, disclosure and retained report lifetime. Remaining report interactions, desktop bindings and generated-game M4 acceptance remain open; browser and cross-platform execution remain deferred.",
+      "review": "Actual shared-session preparation uses stored city values for Status/Trade/Science, consumes AttitudeDirty and runs full C03 for all owned Republic/Democracy cities, and preserves required global Top Cities/wonder information and military intelligence predicates. Models retain identities, signed custom values, stored counts, upkeep and distinct Trade/Science estimate rules. Casualty history snapshots the actor-owned retained ring newest first with stored dates, positions and opponent identities; native report tag 10 preserves that snapshot. Pure reads are private and immutable, invalidated by gameplay publication and session end. Shared tests exercise actual gameplay services, admission, cancellation, required failure prefixes, disclosure and retained report lifetime. Remaining report interactions, desktop bindings and generated-game M4 acceptance remain open; browser and cross-platform execution remain deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Contracts/AdvisorReports.cs",
         "src/OpenCiv2.Contracts/Clients.cs",
+        "src/OpenCiv2.Core/AdvisorReports.Casualties.cs",
         "src/OpenCiv2.Core/AdvisorReports.cs",
         "src/OpenCiv2.Session/AdvisorReportPublication.cs",
         "src/OpenCiv2.Session/LocalGameplaySession.Advisors.cs",
         "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Casualties.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
         "src/OpenCiv2.Session/SessionRuntime.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/AdvisorReportCases.cs"
+        "tests/OpenCiv2.FoundationCases/AdvisorReportCases.cs",
+        "tests/OpenCiv2.FoundationCases/CasualtyReportCases.cs"
       ],
       "sharedGroups": [
         "P07.advisor-admission-failure-lifetime",
         "P07.advisor-attitude-preparation",
+        "P07.advisor-casualty-history",
+        "P07.advisor-casualty-native-codec",
         "P07.advisor-city-status",
         "P07.advisor-military",
         "P07.advisor-science",
@@ -13719,7 +13724,7 @@
       "id": "classic-desktop-menus",
       "contract": "P05 Appendix B menu IDs and resource order / Appendix D loading the main menu; F03 selected stream; F06 retained desktop resources; N04 private view barriers",
       "publicSurface": "ClassicMenuText, ClassicMenuResources, desktop resource binding and classic menu command routes",
-      "review": "Fixed sections/IDs and separator row accounting, literal labels, language selection, stream reuse/rewind, partial section lookup failure, truncation rejection; archived bytes/absences and explicit legacy uncaptured diagnostics; production desktop Save/Load/resave from Tax nested choice after source removal with matching completion/world/RNG. Unsupported IDs remain disabled. Full classic action availability and standalone catalogs remain open.",
+      "review": "Fixed sections/IDs and separator row accounting, literal labels, language selection, stream reuse/rewind, partial section lookup failure, truncation rejection; archived bytes/absences and explicit legacy uncaptured diagnostics; production desktop Save/Load/resave from Tax nested choice after source removal with matching completion/world/RNG. All nine prepared-report and seven Civilopedia category commands now route by classic identity through existing admission/privacy barriers. Unsupported IDs remain disabled. Full classic action availability remains open; the bundled registered standalone profile is qualified separately.",
       "sharedGroups": [
         "P05.classic-menu-failures",
         "P05.classic-menu-rows",
@@ -13737,6 +13742,7 @@
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicMenuResourceTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicMenuCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicInformationMenus.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicMenus.cs"
       ]
     },

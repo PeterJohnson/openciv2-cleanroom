@@ -1,3 +1,5 @@
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
@@ -57,11 +59,38 @@ internal static class DesktopMenuActions
         0x470 => SinglePlayerSession.Wait,
         0x490 => "end",
         0x500 => SinglePlayerSession.Council,
-        0x501 => "advisors",
         0x503 => SinglePlayerSession.Foreign,
         0x603 => SinglePlayerSession.ViewScore,
         0x606 => SinglePlayerSession.Spaceship,
         0x9f0 => "credits",
+        _ when ClassicAdvisor(command) is not null => "advisors",
+        _ when ClassicEncyclopedia(command) is not null => "encyclopedia",
+        _ => null
+    };
+
+    public static AdvisorKind? ClassicAdvisor(int command) => command switch
+    {
+        0x501 => AdvisorKind.CityStatus,
+        0x502 => AdvisorKind.Military,
+        0x504 => AdvisorKind.Attitudes,
+        0x505 => AdvisorKind.Trade,
+        0x506 => AdvisorKind.Science,
+        0x508 => AdvisorKind.Casualties,
+        0x601 => AdvisorKind.Wonders,
+        0x602 => AdvisorKind.TopCities,
+        0x605 => AdvisorKind.Demographics,
+        _ => null
+    };
+
+    public static EncyclopediaKind? ClassicEncyclopedia(int command) => command switch
+    {
+        0x901 => EncyclopediaKind.Advance,
+        0x903 => EncyclopediaKind.Improvement,
+        0x905 => EncyclopediaKind.Wonder,
+        0x907 => EncyclopediaKind.Unit,
+        0x909 => EncyclopediaKind.Government,
+        0x90b => EncyclopediaKind.Terrain,
+        0x90d => EncyclopediaKind.Concept,
         _ => null
     };
 }

@@ -2,7 +2,7 @@ using OpenCiv2.Base;
 
 namespace OpenCiv2.Contracts;
 
-public enum AdvisorKind { CityStatus, Attitudes, TopCities, Military, MilitaryLosses, Trade, Science, Wonders, Demographics }
+public enum AdvisorKind { CityStatus, Attitudes, TopCities, Military, MilitaryLosses, Trade, Science, Wonders, Demographics, Casualties }
 public enum CityAttitude { Ordinary, Content, Unhappy }
 public enum MilitaryAbility
 {
@@ -73,3 +73,9 @@ public sealed record DemographicLeader(CivilizationSlot Civilization, string Nam
 public sealed record DemographicRow(DemographicMetric Metric, int Value, int Rank, DemographicLeader? Leader);
 public sealed record DemographicsReport(AdvisorHeading Heading, OwnedList<DemographicRow> Rows) : AdvisorReport(Heading)
 { public override AdvisorKind Kind => AdvisorKind.Demographics; }
+
+/// <summary>Owned combat-history entry, captured independently of the mutable ring slot.</summary>
+public sealed record CasualtyRow(int Record, int Type, string Name, int Year, string? DateText,
+    MapPoint Position, int OpponentColor, string OpponentName);
+public sealed record CasualtyReport(AdvisorHeading Heading, OwnedList<CasualtyRow> Records) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Casualties; }

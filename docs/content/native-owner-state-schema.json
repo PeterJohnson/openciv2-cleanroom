@@ -1221,7 +1221,7 @@
       "kind": "union", "valueType": false,
       "members": [
       ],
-      "variants": ["OpenCiv2.Contracts.CityAttitudesReport", "OpenCiv2.Contracts.CityStatusReport", "OpenCiv2.Contracts.DemographicsReport", "OpenCiv2.Contracts.MilitaryLossReport", "OpenCiv2.Contracts.MilitaryReport", "OpenCiv2.Contracts.ScienceAdvisorReport", "OpenCiv2.Contracts.TopCitiesReport", "OpenCiv2.Contracts.TradeAdvisorReport", "OpenCiv2.Contracts.WondersReport"], "length": 0
+      "variants": ["OpenCiv2.Contracts.CityAttitudesReport", "OpenCiv2.Contracts.CityStatusReport", "OpenCiv2.Contracts.DemographicsReport", "OpenCiv2.Contracts.MilitaryLossReport", "OpenCiv2.Contracts.MilitaryReport", "OpenCiv2.Contracts.ScienceAdvisorReport", "OpenCiv2.Contracts.TopCitiesReport", "OpenCiv2.Contracts.TradeAdvisorReport", "OpenCiv2.Contracts.WondersReport", "OpenCiv2.Contracts.CasualtyReport"], "length": 0
     },
     "OpenCiv2.Base.OwnedList<System.UInt32>": {
       "kind": "list", "valueType": false,
@@ -1556,6 +1556,31 @@
         {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
       ],
       "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CasualtyReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Records", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CasualtyRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ], "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CasualtyRow>": {
+      "kind": "list", "valueType": false,
+      "members": [{"name": "value", "type": "OpenCiv2.Contracts.CasualtyRow", "optional": false}],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CasualtyRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Record", "type": "System.Int32", "optional": false},
+        {"name": "Type", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Year", "type": "System.Int32", "optional": false},
+        {"name": "DateText", "type": "System.String", "optional": true},
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "OpponentColor", "type": "System.Int32", "optional": false},
+        {"name": "OpponentName", "type": "System.String", "optional": false}
+      ], "variants": [], "length": 0
     },
     "OpenCiv2.Contracts.MilitaryLossReport": {
       "kind": "record", "valueType": false,

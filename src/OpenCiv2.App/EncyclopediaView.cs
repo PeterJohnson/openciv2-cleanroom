@@ -35,6 +35,7 @@ internal sealed class EncyclopediaView : UserControl
     internal EncyclopediaPage? Page { get; private set; }
     internal bool TreeVisible => position >= 0 && history[position].Tree;
     internal bool HasBook => book is not null;
+    internal EncyclopediaKind? SelectedCategory => (category.SelectedItem as Category)?.Kind;
     internal IReadOnlyDictionary<string, Control> Controls => controls;
     internal IReadOnlyList<EncyclopediaPageTopic> VisibleTopics => topics.ItemsSource is IEnumerable<TopicChoice> items ? items.Select(i => i.Topic).ToArray() : [];
 
@@ -97,14 +98,16 @@ internal sealed class EncyclopediaView : UserControl
         button.Click += (_, _) => action();
         return button;
     }
-    internal void Open(EncyclopediaPages pages, string? topicId = null)
+    internal void Open(EncyclopediaPages pages, string? topicId = null, EncyclopediaKind? kind = null)
     {
         string? previous = topicId ?? Page?.Topic.Id;
         Conceal();
         book = pages;
         IsVisible = true;
+        category.SelectedItem = ((IEnumerable<Category>)category.ItemsSource!).Single(c => c.Kind == kind);
         Filter();
-        string? first = pages.Find(previous ?? "")?.Id ?? VisibleTopics.FirstOrDefault()?.Id;
+        string? first = (topicId is not null ? pages.Find(topicId)?.Id : VisibleTopics.FirstOrDefault(t => t.Id == previous)?.Id)
+            ?? VisibleTopics.FirstOrDefault()?.Id;
         if (first is not null)
         { Navigate(first); }
         else

@@ -10,6 +10,7 @@ using OpenCiv2.App.Map;
 using OpenCiv2.Base;
 using OpenCiv2.Console;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using OpenCiv2.Session;
@@ -108,7 +109,7 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
         throne = new(CloseThrone);
         credits = new(CloseCredits);
-        advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction);
+        advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction, LocateAdvisorCasualty);
         DetachedFromVisualTree += (_, _) => { ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
@@ -540,9 +541,9 @@ internal sealed partial class SinglePlayerView : UserControl
         && interaction.Recipient == identity.Client.Participant && interaction.Observer == identity.Client.Observer
         && EncyclopediaSubject.FromTarget(interaction.Spec.Target) == subject;
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
-    private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject);
+    private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
     private void OpenEncyclopediaReference(DialogIdentity identity, EncyclopediaSubject subject) => OpenEncyclopedia(identity, subject);
-    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject)
+    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null)
     {
         panel.Refresh();
         bool reference = interaction is not null && subject is not null && CurrentReference(interaction, subject);
@@ -575,7 +576,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 if (subject is not null && topic is null)
                 { encyclopedia.Reset("No Civilopedia entry is available for this subject."); }
                 else
-                { encyclopedia.Open(pages, topic); }
+                { encyclopedia.Open(pages, topic, category); }
             }
         }
         catch (Exception problem) { encyclopedia.Reset("Unable to load Civilopedia: " + problem.Message); }

@@ -15,12 +15,13 @@ internal sealed partial class AdvisorView : UserControl
 {
     internal enum ReportAction { ResearchGoals, CommoditySearch }
     internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null,
-        EncyclopediaSubject? Reference = null);
+        EncyclopediaSubject? Reference = null, MapPoint? Location = null);
     private readonly RuleIconSource icons;
     private readonly Action<AdvisorKind> prepare;
     private readonly Action<CityTarget> city;
     private readonly Action<EncyclopediaSubject> reference;
     private readonly Action<ReportAction> reportAction;
+    private readonly Action<MapPoint>? locate;
     private readonly ComboBox category = new(), sort = new();
     private readonly TextBox search = new() { PlaceholderText = "Find in this report" };
     private readonly TextBlock heading = Text(""), summary = Text(""), status = Text("");
@@ -34,13 +35,14 @@ internal sealed partial class AdvisorView : UserControl
     internal IReadOnlyList<Row> VisibleRows { get; private set; } = [];
     internal Dictionary<string, Control> Controls { get; } = [];
     internal AdvisorView(RuleIconSource icons, Action<AdvisorKind> prepare, Action<CityTarget> city, Action close,
-        Action<EncyclopediaSubject> reference, Action<ReportAction> reportAction)
+        Action<EncyclopediaSubject> reference, Action<ReportAction> reportAction, Action<MapPoint>? locate = null)
     {
         this.icons = icons;
         this.prepare = prepare;
         this.city = city;
         this.reference = reference;
         this.reportAction = reportAction;
+        this.locate = locate;
         IsVisible = false;
         Background = Brushes.White;
         AutomationProperties.SetAutomationId(this, "advisors");
@@ -78,6 +80,7 @@ internal sealed partial class AdvisorView : UserControl
         AdvisorKind.Science => "Science",
         AdvisorKind.Wonders => "Wonders",
         AdvisorKind.Demographics => "Demographics",
+        AdvisorKind.Casualties => "Casualty history",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
     internal void Pending(AdvisorKind kind)
@@ -187,6 +190,14 @@ internal sealed partial class AdvisorView : UserControl
                 var button = new Button { Content = "Open city…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(button, "advisors.city." + row.Key);
                 button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { city(target); } };
+                text.Children.Add(button);
+            }
+            if (row.Location is { } position && locate is not null)
+            {
+                var report = Report;
+                var button = new Button { Content = "Show location…", HorizontalAlignment = HorizontalAlignment.Left };
+                AutomationProperties.SetAutomationId(button, "advisors.location." + row.Key);
+                button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { locate(position); } };
                 text.Children.Add(button);
             }
             if (row.Reference is { } subject)

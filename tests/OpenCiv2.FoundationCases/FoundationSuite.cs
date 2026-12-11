@@ -1530,6 +1530,8 @@ public static partial class FoundationSuite
         ("P07.advisor-trade", AdvisorTrade),
         ("P07.advisor-science", AdvisorScience),
         ("P07.advisor-military", AdvisorMilitary),
+        ("P07.advisor-casualty-history", AdvisorCasualtyHistory),
+        ("P07.advisor-casualty-native-codec", AdvisorCasualtyNativeCodec),
         ("P07.advisor-wonders", AdvisorWonders),
         ("P07.advisor-admission-failure-lifetime", AdvisorAdmissionFailureAndLifetime),
         ("P07.demographics-all-metrics", DemographicsAllMetrics),

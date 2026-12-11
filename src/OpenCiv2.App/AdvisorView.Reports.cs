@@ -34,6 +34,11 @@ internal sealed partial class AdvisorView
                 return ("Recorded losses for disclosed civilizations.", r.Units.Select(u => new Row("losses." + u.Type, u.Name,
                     string.Join('\n', u.Losses.Select(l => $"{l.Name}: {Number(l.Count)}").DefaultIfEmpty("No disclosed losses.")),
                     new(RuleIllustrationKind.Unit, u.Type))).ToArray());
+            case CasualtyReport r:
+                return ("Your recorded combat losses, newest first.", r.Records.Select(c => new Row("casualty." + c.Record, c.Name,
+                    $"{c.DateText ?? Number(c.Year)} · Location ({c.Position.X}, {c.Position.Y})\nOpponent: {c.OpponentName}",
+                    c.Type is >= 0 and < RuleLimits.UnitTypes ? new(RuleIllustrationKind.Unit, c.Type) : null,
+                    Location: c.Position)).ToArray());
             case TradeAdvisorReport r:
                 return ($"Tax {Number(r.Tax)} · Science {Number(r.Science)} · Upkeep {Number(r.Upkeep)} · Estimated research turns {Number(r.ResearchTurns)}",
                     r.Cities.Select(c => new Row(CityKey(c.City), c.Name,

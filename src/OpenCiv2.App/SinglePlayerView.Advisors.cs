@@ -111,6 +111,18 @@ internal sealed partial class SinglePlayerView
         presentation.SelectedCity = target;
         OpenCity();
     }
+    private void LocateAdvisorCasualty(MapPoint position)
+    {
+        panel.Refresh();
+        RefreshAdvisors();
+        if (panel.View.SinglePlayer?.CanAct != true || advisors.Report is not CasualtyReport report
+            || !report.Records.Any(row => row.Position == position))
+        { return; }
+        ConcealAdvisors();
+        presentation.Cursor = position;
+        map.Recenter(position);
+        Refresh();
+    }
     private void OpenAdvisorReference(EncyclopediaSubject subject)
     {
         panel.Refresh();

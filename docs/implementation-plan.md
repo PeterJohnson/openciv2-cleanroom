@@ -1177,6 +1177,10 @@ The bundled English desktop pack now joins approved stock data, independently
 authored catalogs, the actual new-game wizard and exact native manual saves.
 See the [standalone integration](m5-desktop.md#bundled-standalone-english-desktop).
 Wider classic menu availability/action coverage and the remaining M5 gates stay open.
+Classic MENU now also routes all nine prepared-report commands and all seven
+Civilopedia category commands to their specific semantic destinations, retaining
+current-target admission and private hotseat cleanup. See the
+[information menu integration](m5-desktop.md#classic-report-and-civilopedia-menu-routes).
 
 ### Scenario rule customization
 

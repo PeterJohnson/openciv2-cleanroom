@@ -2376,6 +2376,10 @@ public static partial class NativeScenarioOwnerStateCodec
                 output.U8(8);
                 Write(output, item);
                 break;
+            case global::OpenCiv2.Contracts.CasualtyReport item:
+                output.U8(10);
+                Write(output, item);
+                break;
             case global::OpenCiv2.Contracts.WondersReport item:
                 output.U8(9);
                 Write(output, item);
@@ -2399,6 +2403,7 @@ public static partial class NativeScenarioOwnerStateCodec
             7 => Required(ReadTopCitiesReport(ref input)),
             8 => Required(ReadTradeAdvisorReport(ref input)),
             9 => Required(ReadWondersReport(ref input)),
+            10 => Required(ReadCasualtyReport(ref input)),
             _ => throw new InvalidDataException("Invalid native owner value tag")
         };
     }

@@ -68,6 +68,7 @@ internal sealed partial class SinglePlayerView
             {
                 var native = owner.ReadMenuContent();
                 OwnedList<MenuGroup> groups;
+                Dictionary<(string Group, string Entry), int> classicCommands = [];
                 if (native is not null)
                 {
                     native.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(controls.ContainsKey).Select(DesktopMenuActions.Identity));
@@ -81,6 +82,8 @@ internal sealed partial class SinglePlayerView
                         new(group.Items.Select((entry, index) =>
                         {
                             string? control = DesktopMenuActions.ClassicControl(entry.Command);
+                            if (entry.Command != 0)
+                            { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
                             if (control is not null)
                             { mapped.Add(control); }
                             else if (entry.Command != 0)
@@ -104,7 +107,7 @@ internal sealed partial class SinglePlayerView
                 {
                     var item = new MenuItem { Header = new TextBlock { Text = group.Label } };
                     AutomationProperties.SetAutomationId(item, "single-player.menu/" + group.Id);
-                    AddMenuItems(item, group.Items, group.Id);
+                    AddMenuItems(item, group.Items, group.Id, classicCommands);
                     gameMenu.Items.Add(item);
                 }
             }
@@ -157,7 +160,8 @@ internal sealed partial class SinglePlayerView
             DesktopMenuActions.Identity(id), ((Button)controls[id]).Content?.ToString() ?? "", OwnedList<MenuEntry>.Empty)))))
         .Where(group => group.Items.Count != 0);
 
-    private void AddMenuItems(MenuItem parent, OwnedList<MenuEntry> entries, string group)
+    private void AddMenuItems(MenuItem parent, OwnedList<MenuEntry> entries, string group,
+        IReadOnlyDictionary<(string Group, string Entry), int> classicCommands)
     {
         foreach (var entry in entries)
         {
@@ -168,7 +172,7 @@ internal sealed partial class SinglePlayerView
             AutomationProperties.SetAutomationId(item, "single-player.menu/" + group + "/" + entry.Id);
             if (entry.Kind == MenuEntryKind.Submenu)
             {
-                AddMenuItems(item, entry.Items, group);
+                AddMenuItems(item, entry.Items, group, classicCommands);
             }
             else if (entry.Action is null)
             {
@@ -180,13 +184,21 @@ internal sealed partial class SinglePlayerView
                 string control = entry.Action!["desktop.".Length..];
                 menuLeaves.Add(new(control, item, caption, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null));
                 ulong generation = menuGeneration;
-                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation); };
+                Action? route = null;
+                if (classicCommands.TryGetValue((group, entry.Id), out int command))
+                {
+                    if (DesktopMenuActions.ClassicAdvisor(command) is { } advisor)
+                    { route = () => OpenAdvisor(advisor); }
+                    else if (DesktopMenuActions.ClassicEncyclopedia(command) is { } category)
+                    { route = () => OpenEncyclopedia(null, null, category); }
+                }
+                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route); };
             }
             parent.Items.Add(item);
         }
     }
 
-    private void DispatchMenu(string control, ulong generation)
+    private void DispatchMenu(string control, ulong generation, Action? route)
     {
         if (generation != menuGeneration)
         {
@@ -203,7 +215,7 @@ internal sealed partial class SinglePlayerView
         }
 
         gameMenu.Close();
-        execute();
+        (route ?? execute)();
         Refresh();
     }
 }

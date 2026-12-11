@@ -15,7 +15,7 @@ public abstract partial class LocalGameplaySession
         string? Check(CommandActor actor, CommandRequest request) => PlayerAdmission(actor)
             ?? (!Enum.IsDefined((AdvisorKind)Number(request, "kind")) ? "advisor_not_available" : null);
         runtime.RegisterCommand(new(new(1, PrepareAdvisor,
-            "Prepare advisor facts: 0 cities, 1 attitudes, 2 top cities, 3 military, 4 losses, 5 trade, 6 science, 7 wonders, 8 demographics.",
+            "Prepare advisor facts: 0 cities, 1 attitudes, 2 top cities, 3 military, 4 losses, 5 trade, 6 science, 7 wonders, 8 demographics, 9 casualty history.",
             AccessClass.Player, new([new("kind")]), new([new("kind")])),
             (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
                 context => Check(context.Actor, request), context => Immediate(() =>

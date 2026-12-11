@@ -92,13 +92,26 @@ their existing meaning.
 - `CommandValue` and `AdvisorReport` use u8 tags: 0 is null; tags 1 onward follow
   their schema's ordered variants. The selected concrete reference record then
   uses its own presence flag and fields. Unknown tags are invalid. The format
-  includes all nine advisor report alternatives and complete city report facts;
+  includes ten advisor report alternatives and complete city report facts;
   restoration must not recompute them.
 - Original event-binding `RuleDefinitions` use a presence flag and length-prefixed
   OC2PRC01 carrier. Only the definition tables/behavior tree are populated;
   all other process fields have default values and executable bindings are
   absent. Decode requires exact re-encoding of this carrier, rejecting unrelated
   process data. This shares the bounded rule-tree codec with live process state.
+
+## Casualty report alternative
+
+Advisor report discriminator 10 explicitly adds `CasualtyReport`; existing tags
+0–9 retain their exact payloads. Older readers reject tag 10 rather than treating
+it as an aggregate military-loss report. The concrete record has a required
+presence byte, required list of `CasualtyRow`, then the existing required heading.
+Each row has a required presence byte followed by record index i32, unit type i32,
+required name string, year i32, optional formatted date string, MapPoint, opponent
+color i32 and required stored opponent name string. The list contains 0–299 rows
+with unique ring indices 0–299. No world casualty ring or outer mechanic encoding
+changes. A saved report restores its captured display without recalculation;
+explicit refresh prepares a new snapshot from the restored actor's history.
 
 ## Versioned interaction options
 

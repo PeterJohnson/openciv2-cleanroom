@@ -26,6 +26,8 @@ internal static partial class DesktopAdvisorChecks
         string saves = Path.Combine(Path.GetFullPath(output), "classic-menu-saves");
         Directory.CreateDirectory(source); Directory.CreateDirectory(saves);
         File.WriteAllText(Path.Combine(source, "MENU.FRE"), FoundationSuite.ClassicMenuFixture(), Encoding.Latin1);
+        File.WriteAllText(Path.Combine(source, "DESCRIBE.FRE"), ClassicInformationDescribe, Encoding.Latin1);
+        File.WriteAllText(Path.Combine(source, "PEDIA.FRE"), DesktopEncyclopediaFixture.Pedia, Encoding.Latin1);
         var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source, "FRE"), "GAME", new(), source, source);
         Directory.Delete(source, true);
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
@@ -42,6 +44,7 @@ internal static partial class DesktopAdvisorChecks
             {
                 SessionPanel? panel = null;
                 view.AttachAutomation((_, current) => { panel = current; return null; }); view.Activate(); Dispatcher.UIThread.RunJobs();
+                checks += ClassicInformationMenus(view, owner, runtime, presentation, output);
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
                 Require(menu.Items.Count == 10 && ((TextBlock)((MenuItem)menu.Items[9]!).Header!).Text == "More"
                     && ((MenuItem)menu.Items[9]!).Bounds.Right <= menu.Bounds.Width,
@@ -98,6 +101,10 @@ internal static partial class DesktopAdvisorChecks
                         Require(NativeWorldCodec.Encode(runtime.World, runtime.Process).SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process))
                             && runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture() && runtime.PresentationRandom.Capture() == target.PresentationRandom.Capture(),
                             "classic menu completion preserves full world and both random streams"));
+                    ClickMenuItem(OpenClassicMenu(nextView, "PEDIA", 0x90b)); nextView.Tick(false);
+                    var restoredBook = nextView.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
+                    Require(restoredBook.HasBook && restoredBook.SelectedCategory == OpenCiv2.Formats.Content.EncyclopediaKind.Terrain,
+                        "restored captured classic menu opens its exact category without original files");
                 }
                 finally { nextWindow.Close(); }
             }
@@ -131,7 +138,7 @@ internal static partial class DesktopAdvisorChecks
                 }
                 finally { window.Close(); }
             });
-        return checks;
+        return checks + ClassicInformationHotseat(atlas, fonts, resources);
     }
     private static MenuItem OpenClassicMenu(SinglePlayerView view, string section, int command)
     {
