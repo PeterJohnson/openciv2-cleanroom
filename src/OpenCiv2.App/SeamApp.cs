@@ -26,6 +26,8 @@ public sealed partial class SeamApp : Application
     internal static IPresentationMedia Media { get; private set; } = new SilentMedia();
     internal static IPresentationVideo? Video { get; private set; }
     internal static StockMedia? StockMedia { get; private set; }
+    private static int mediaPreviews;
+    internal static bool PreviewingMedia => mediaPreviews != 0;
     internal static Func<ReadOnlyMemory<byte>, CancellationToken, Task<PcmAudio>>? AudioDecoder { get; private set; }
     public static void ConfigureStockMedia(StockMedia stock,
         Func<ReadOnlyMemory<byte>, CancellationToken, Task<PcmAudio>> decoder)
@@ -37,8 +39,11 @@ public sealed partial class SeamApp : Application
         { return; }
         var view = new MediaLibraryView(StockMedia, AudioDecoder, Media, Video);
         var window = new Window { Title = "OpenCiv2 · Media", Width = 760, Height = 680, MinWidth = 480, MinHeight = 450, Content = view };
-        window.Closed += (_, _) => view.Stop();
-        window.Show(parent);
+        ++mediaPreviews;
+        window.Closed += (_, _) => { view.Stop(); --mediaPreviews; };
+        try
+        { window.Show(parent); }
+        catch { --mediaPreviews; throw; }
     }
     public static async Task ConfigureServicesAsync(IByteStore storage, IFileTransfer? transfer = null,
         IPlatformClock? clock = null, IPresentationMedia? media = null, IPresentationVideo? video = null)

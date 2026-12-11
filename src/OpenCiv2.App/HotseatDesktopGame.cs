@@ -118,6 +118,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         graphics = read;
     }
     private readonly SessionRuntime runtime;
+    public IDesktopMusic? Music { get; set; }
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly Func<HotseatGame, CoreSaveStatus> save;
     private readonly Action release;

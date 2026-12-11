@@ -50,10 +50,13 @@ same WAV contract, restored owners never reopen stock paths, and older recorded
 absences are not reinterpreted. Newly added editor sounds use the same policy.
 The embedded baseline pins bind acquisition; no new classic save/wire fields exist.
 
-Native scenario logical music tracks 2–12 use the free catalog. Classic CD-drive
-emulation and background playlist scheduling remain outside this implementation;
-the stock library is not advertised as an installed CD. Unsupported logical tracks
-retain the existing skip policy. Native/classic explicitly authored WAV stays on
+Native scenario logical music tracks 2–12 use the free catalog. The active desktop
+game also schedules the stock playlist, with mute/next controls. Explicit native
+requests replace that selection; unavailable tracks report without substitution.
+Private concealment, view detach and foreground movies suspend the stream. Classic
+CD-drive emulation remains outside this implementation; the stock library is not
+advertised as an installed CD. Cosmetic playback position and per-owner mute are
+not native checkpoint fields. Native/classic explicitly authored WAV stays on
 the existing PCM decoder; original AVI remains on the independent AVI provider.
 
 ## Acquisition and playback

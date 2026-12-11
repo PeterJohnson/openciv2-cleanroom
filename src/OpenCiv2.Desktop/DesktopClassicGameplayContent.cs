@@ -33,6 +33,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly TextDirectories directories = initialResources.Context.Directories();
     private readonly NativeAudio audio = new();
     private readonly DesktopMusicPlayback music = new();
+    internal DesktopMusicPlayback Music => music;
     private readonly CancellationTokenSource cancellation = new();
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
@@ -43,6 +44,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     public SinglePlayerGameplayContent Load(SessionRuntime runtime, StartingPositions starts, GameplayBundle bundle,
         MapCompatibility map, bool prepareScenarioText, bool nativeEvents = false)
     {
+        music.BindPreference(() => runtime.World.Globals.GameOptions.Music);
         if (!nativeEvents)
         { resources.ValidateEvents(runtime.World.Events.Collection); }
         return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,

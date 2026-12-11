@@ -45,6 +45,7 @@ internal sealed class InteractionDialogView : UserControl
     public DialogView? Model => model.View;
     public string Prompt => prompt.Text ?? "";
     public string Target => target.Text ?? "";
+    internal bool PlayingMedia => video.Playing || herald.Playing || ending.Playing || launch.Playing;
     public IReadOnlyDictionary<int, DialogChoiceButton> Choices => buttons;
     public TextBox? ReplyInput => replyInput;
     public TextBox TextEditor => textInput;

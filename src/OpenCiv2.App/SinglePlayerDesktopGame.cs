@@ -11,6 +11,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDesktopGame
 {
     private bool disposed;
+    public IDesktopMusic? Music { get; set; }
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)

@@ -5208,3 +5208,23 @@ reference, enabled/pending, accepted-response and cold-restored behavior, cancel
 approval isolation and exact save/replay comparisons. The output contains saved
 owners, recordings, screenshots and a source/artifact-bound `result.json`. The
 fixture selects Go; its alternate Stay reward is not a new coverage claim.
+
+### Desktop gameplay music
+
+After building `solutions/OpenCiv2.App.slnx`, run:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1600x1100 \
+  --compositor-log build/test-results/music-ui.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/music-ui --music-ui-checks
+```
+
+The probe uses controlled output to test real mute/next controls, replacement
+serialization, unavailable explicit tracks, view lifecycle and authenticated
+hotseat restoration. It compares complete world/process state, both random streams
+and command cursor across cosmetic controls. It also decodes pinned stock tracks
+2 and 12 through the production media path. The compiled identity, assertion list
+and rendered controls accompany the result. This is not physical speaker or
+original-game evidence; browser product qualification remains deferred.

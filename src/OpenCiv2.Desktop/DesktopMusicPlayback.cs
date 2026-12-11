@@ -1,39 +1,157 @@
-/// <summary>One music stream per owner. Replacement waits for the prior device to stop.</summary>
-internal sealed class DesktopMusicPlayback : IDisposable
+using OpenCiv2.App;
+using OpenCiv2.Base;
+
+/// <summary>One cosmetic music stream per owner. No device work until the view is active.
+/// Explicit scenario tracks replace stock selection; unavailable requests never substitute another track.</summary>
+internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
 {
-    private readonly OpenCiv2.Platform.Native.NativeAudio output = new();
+    private readonly (int Track, string Title)[] tracks;
+    private readonly Func<int, CancellationToken, Task<MediaResult>> play;
+    private Func<bool> permitted = () => true;
+    private readonly object sync = new();
     private CancellationTokenSource? cancellation;
     private Task playing = Task.CompletedTask;
-    private bool disposed;
-    private readonly object sync = new();
+    private bool disposed, active, running, completed, failed;
+    private bool enabled = true;
+    private int selected, generation;
+    private string status = "Music paused.";
+
+    internal DesktopMusicPlayback() : this(
+        DesktopStockMedia.Catalog?.Entries.Where(e => e.Kind == "music" && e.Track is not null)
+            .Select(e => (e.Track!.Value, e.Title)).ToArray() ?? [],
+        (track, token) => DesktopStockMedia.PlayTrack(track, new OpenCiv2.Platform.Native.NativeAudio(), token))
+    { }
+
+    internal DesktopMusicPlayback((int Track, string Title)[] tracks,
+        Func<int, CancellationToken, Task<MediaResult>> play)
+    {
+        this.tracks = tracks.ToArray();
+        this.play = play;
+        selected = tracks.Length == 0 ? -1 : tracks[0].Track;
+    }
+
+    // Read only on the caller's serialized desktop thread, never on a decoder continuation.
+    internal void BindPreference(Func<bool> read) => permitted = read;
+    public bool Enabled { get { lock (sync) { return enabled; } } }
+    public string Status { get { lock (sync) { return status; } } }
+    public void Refresh(bool visible)
+    {
+        lock (sync)
+        {
+            if (disposed)
+            { return; }
+            active = visible;
+            if (!visible || !enabled || !permitted())
+            {
+                Stop();
+                status = !enabled ? "Music muted." : !visible ? "Music paused." : "Music disabled by game options.";
+                return;
+            }
+            if (running || failed)
+            { return; }
+            if (completed)
+            { SelectNext(); }
+            Start();
+        }
+    }
+    public void SetEnabled(bool value)
+    {
+        lock (sync)
+        {
+            if (disposed || enabled == value)
+            { return; }
+            enabled = value;
+            failed = false;
+            Refresh(active);
+        }
+    }
+    public void Next()
+    {
+        lock (sync)
+        {
+            if (disposed)
+            { return; }
+            SelectNext();
+            Stop();
+            failed = false;
+            Refresh(active);
+        }
+    }
     internal void Play(int track)
     {
         lock (sync)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            cancellation?.Cancel();
-            var lifetime = cancellation = new CancellationTokenSource();
-            playing = Replace(playing, track, lifetime);
+            if (disposed)
+            { return; }
+            selected = track;
+            completed = failed = false;
+            Stop();
+            Refresh(active);
         }
     }
-    private async Task Replace(Task previous, int track, CancellationTokenSource lifetime)
+    private void SelectNext()
     {
+        int index = Array.FindIndex(tracks, t => t.Track == selected);
+        selected = tracks.Length == 0 ? -1 : tracks[(index + 1) % tracks.Length].Track;
+        completed = false;
+    }
+    private void Stop()
+    {
+        ++generation;
+        cancellation?.Cancel();
+        cancellation = null;
+        running = false;
+    }
+    private void Start()
+    {
+        if (!tracks.Any(t => t.Track == selected))
+        {
+            failed = true;
+            status = selected == -1 ? "Music unavailable." : "Music track " + selected + " is unavailable.";
+            return;
+        }
+        var lifetime = cancellation = new CancellationTokenSource();
+        running = true;
+        status = "Playing “" + tracks.First(t => t.Track == selected).Title + "”…";
+        playing = Replace(playing, selected, generation, lifetime);
+    }
+    private async Task Replace(Task previous, int track, int expected, CancellationTokenSource lifetime)
+    {
+        MediaResult result = MediaResult.Cancelled;
+        string? diagnostic = null;
         try
         {
             await previous.ConfigureAwait(false);
             lifetime.Token.ThrowIfCancellationRequested();
-            await DesktopStockMedia.PlayTrack(track, output, lifetime.Token).ConfigureAwait(false);
+            result = await play(track, lifetime.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) { }
+        catch (Exception error) { diagnostic = "Music unavailable: " + error.Message; }
         finally
         {
             lock (sync)
             {
+                if (generation == expected && !disposed)
+                {
+                    running = false;
+                    completed = result == MediaResult.Completed && diagnostic is null;
+                    failed = !completed;
+                    status = diagnostic ?? "Music " + result.ToString().ToLowerInvariant() + ".";
+                }
                 if (ReferenceEquals(cancellation, lifetime))
                 { cancellation = null; }
                 lifetime.Dispose();
             }
         }
     }
-    public void Dispose() { lock (sync) { disposed = true; cancellation?.Cancel(); cancellation = null; } }
+    public void Dispose()
+    {
+        lock (sync)
+        {
+            if (disposed)
+            { return; }
+            disposed = true;
+            Stop();
+        }
+    }
 }

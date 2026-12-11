@@ -129,6 +129,7 @@ internal static class LoadedHotseatGame
         }
         if (owner is not null)
         {
+            owner.Music = gameplay!.Music;
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
             catch { owner.Dispose(); throw; }

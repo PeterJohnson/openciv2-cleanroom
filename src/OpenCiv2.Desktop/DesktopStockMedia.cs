@@ -138,13 +138,10 @@ internal static class DesktopStockMedia
         { BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(44 + i * 2), (short)Math.Clamp((int)MathF.Round(pcm.Samples[i] * 32768), -32768, 32767)); }
         return bytes;
     }
-    internal static async Task PlayTrack(int track, IPresentationMedia output, CancellationToken cancellation)
+    internal static async Task<MediaResult> PlayTrack(int track, IPresentationMedia output, CancellationToken cancellation)
     {
         if (Catalog?.Music(track) is not { } item || Decoder is null)
-        { return; }
-        try
-        { await output.PlayAsync(new(item.Id, item.Title, await Decoder.DecodeAudioAsync(item.Bytes.ToArray(), cancellation)), cancellation); }
-        catch (OperationCanceledException) { }
-        catch (Exception error) { Console.Error.WriteLine("Music unavailable: " + error.Message); }
+        { return MediaResult.Unavailable; }
+        return await output.PlayAsync(new(item.Id, item.Title, await Decoder.DecodeAudioAsync(item.Bytes.ToArray(), cancellation)), cancellation);
     }
 }

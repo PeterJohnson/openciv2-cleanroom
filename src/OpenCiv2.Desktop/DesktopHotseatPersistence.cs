@@ -68,6 +68,7 @@ internal static class DesktopHotseatPersistence
         try
         {
             cancellation.ThrowIfCancellationRequested();
+            owner.Music = content.Music;
             var save = Attach(owner, saved.Resources, saved.PrepareScenarioText, destination, storage.Files, primary: true);
             if (tasks is not null)
             { tasks.Attach(owner, save); }

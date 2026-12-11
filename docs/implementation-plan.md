@@ -1094,7 +1094,9 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
   playback and accepted spaceship-launch media are integrated, including captured
   resources, Skip and seat cleanup. Launch Continue preserves V07 ownership and
   exactly-once completion across missing/failed media.
-  Complete other gameplay media callers, background music, remaining free movies,
+  Automatic desktop stock music now follows the active game view, with mute/next
+  controls, explicit scenario-track priority and authenticated hotseat gating.
+  Complete other gameplay media callers, remaining free movies,
   other desktop providers and browser delivery.
   Test completion, skip/cancel, privacy and incoming events during playback;
   content availability is not evidence of physical A/V or full flow qualification.

@@ -9,6 +9,7 @@ internal sealed class ClassicGameMedia(ClassicStorage storage, string scenario, 
 {
     private readonly NativeAudio audio = new();
     private readonly DesktopMusicPlayback music = new();
+    internal DesktopMusicPlayback Music => music;
     private readonly CancellationTokenSource cancellation = new();
     public string ScenarioDirectory => scenarioDirectory?.Invoke() ?? scenario;
     public string HomeDirectory => home;

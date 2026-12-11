@@ -4848,3 +4848,13 @@ paths. No test-only command or game-state injection is added to the application.
 Formats also includes the bundled English catalog/provenance inputs in its
 compiled receipt. `test_identity.py` checks that catalog changes invalidate those
 expected inputs. See the [edited-package task evidence](m5-desktop.md#edited-package-task-continuation-and-replay).
+
+`DesktopMusicPlayback` owns the desktop game's single cosmetic music stream and
+serializes cancellation/replacement. `IDesktopMusic` exposes only activation, mute,
+next and status to `MusicControls`; `SinglePlayerView` silences it across detach,
+private concealment and active foreground media. Captured gameplay content binds
+the live F03 Music option and the same controller used by explicit scenario track
+requests. Generated/load/native restore factories attach it to both local owners;
+replay never activates a view. `DesktopMusicChecks` verifies cancellation races,
+actual game controls, restored hotseat authentication, pure gameplay state and
+pinned Ogg decoding. See the [M5 music record](m5-desktop.md#automatic-desktop-gameplay-music).

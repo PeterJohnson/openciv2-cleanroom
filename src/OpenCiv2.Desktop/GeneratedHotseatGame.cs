@@ -89,6 +89,7 @@ internal static class GeneratedHotseatGame
             services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose());
         if (owner is not null)
         {
+            owner.Music = gameplay!.Music;
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }

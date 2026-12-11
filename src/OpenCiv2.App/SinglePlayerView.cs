@@ -28,6 +28,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly StackPanel scenarioAutomationBar = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
     private readonly TextBlock scenarioAutomationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
     private readonly IDesktopGame owner;
+    private readonly MusicControls? music;
     private IPlayerClient? boundPlayer;
     private MapObservation? editorMap;
     private readonly SinglePlayerDesktopPresentation presentation;
@@ -187,6 +188,13 @@ internal sealed partial class SinglePlayerView : UserControl
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
         var fileActions = new WrapPanel { Children = { save } };
+        if (owner.Music is { } playback)
+        {
+            music = new(playback);
+            fileActions.Children.Add(music);
+            controls.Add("music.toggle", music.Toggle);
+            controls.Add("music.next", music.NextTrack);
+        }
         if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
         { fileActions.Children.Add(Button("save-native", "Save native game", () => SaveNative(owner))); }
         if (owner is HotseatDesktopGame passwords)
@@ -314,6 +322,7 @@ internal sealed partial class SinglePlayerView : UserControl
             }
             catch (AccessException) { }
         }
+        music?.Refresh(false);
         boundPlayer = null;
         ConcealGameMenu();
         panel.Bind(null);
@@ -701,7 +710,7 @@ internal sealed partial class SinglePlayerView : UserControl
         if (controls.TryGetValue("password", out var passwordControl))
         { passwordControl.IsEnabled = owner is HotseatDesktopGame passwords && passwords.CanSave && passwords.Game.CanSave; }
         if (boundPlayer is null)
-        { ConcealGameMenu(); return; }
+        { music?.Refresh(false); ConcealGameMenu(); return; }
         panel.Refresh();
         var view = panel.View;
         RefreshAdvisors();
@@ -841,6 +850,8 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         dialog.Refresh(map);
         dialog.IsEnabled = !encyclopedia.IsVisible;
+        music?.Refresh(TopLevel.GetTopLevel(this) is not null && owner.Ready && !owner.Stopped
+            && !dialog.PlayingMedia && !wonderMovie.Playing && !credits.IsVisible && !SeamApp.PreviewingMedia);
         RefreshGameMenu();
     }
     private void RebindEditorPlayer()
