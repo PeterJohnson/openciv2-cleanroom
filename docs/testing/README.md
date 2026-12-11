@@ -46,6 +46,16 @@ The supplemental general editor remains reachable for scenario preparation.
 These are authored desktop integration regressions, not original-game evidence
 or a new cold-restart claim. Scenario toggle and classic Cheat routes remain open.
 
+`PixelAssetHostCases` covers current parent/revision/source validation, reserved
+palette admission, logical9→7 conversion, marker publication, callback exclusion,
+retained acceptance on output failure and tamper-rejecting replay v36.
+`DesktopPixelAssetChecks` in `--editor-checks` exercises actual ordinary/native
+unit pixel controls, marker placement, undo, single import, cancellation, late
+chooser completion, stale acceptance and scoped non-unit ICONS output. It deletes
+source files, replays captured acceptance without disk output, restores fresh
+owners and resaves exact graphics. These are authored same-process regressions;
+they do not add independent original-game or cold-process evidence.
+
 `StockNativeRulesCases` admits the approved stock rule/name components, verifies
 fresh installation isolation and raw movement scaling, then generates real F05
 single-player and hotseat games without original content access. Founding Rome,

@@ -4,17 +4,21 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.Session;
 
 /// <summary>Native owner binding for S04 rule-linked bulk imports and inert previews.</summary>
-internal sealed class DesktopRuleAssetImporter : IRuleAssetImporter, IRuleAssetPreviewSource, IRuleAssetExporter
+internal sealed class DesktopRuleAssetImporter : IRuleAssetImporter, IRuleAssetPreviewSource, IRuleAssetExporter, IPixelAssetEditor, IPixelAssetPreviewSource
 {
     private readonly DesktopAssetArchiveSource source;
+    private readonly DesktopPixelAssets pixels;
     private readonly IRuleAssetExporter exporter;
     private readonly IRuleAssetImporter port;
     private DesktopRuleAssetImporter(SinglePlayerGame game, DesktopClassicGameplayContent content)
-    { source = new(content); port = game.RuleAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, new DesktopAssetExportStorage())); }
+    { pixels = new(game, content); source = new(content); port = game.RuleAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, new DesktopAssetExportStorage())); }
     internal static IRuleAssetImporter? Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content)
         => content is null ? null : new DesktopRuleAssetImporter(game, content);
     public RuleAssetInspection? Inspect(RuleAssetRequest request) => port.Inspect(request);
     public RuleAssetImportResult Apply(RuleAssetImportEdit edit) => port.Apply(edit);
+    public PixelAssetResult Apply(PixelAssetEdit edit) => pixels.Apply(edit);
+    RuleAssetInspection? IPixelAssetEditor.Inspect(RuleAssetRequest request) => pixels.Inspect(request);
+    public PixelAssetPreview OpenPixels(RuleAssetInspection selection) => pixels.OpenPixels(selection);
     public RuleAssetExportResult Export(RuleAssetExportEdit edit) => exporter.Export(edit);
     public RuleAssetPreview Preview(RuleAssetInspection selection, ClassicAssetSelection image)
     {

@@ -9,12 +9,13 @@ using OpenCiv2.Formats.Graphics;
 namespace OpenCiv2.App;
 
 /// <summary>S04 §11: selecting and previewing are inert; only confirmation publishes.
-/// This is the all-unit operation, independent of the unfinished pixel editor.</summary>
+/// Bulk and pixel publication are independent of the outer rule draft.</summary>
 internal sealed class UnitAssetImportPanel : StackPanel
 {
     private readonly IUnitAssetImporter port;
     private readonly IClassicAssetPicker picker;
     private readonly AssetSheetExportPanel export;
+    private readonly PixelAssetPanel pixels;
     private readonly Action changed, closed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel draft = new() { Spacing = 8 }, confirmation = new() { Spacing = 8, IsVisible = false };
@@ -70,6 +71,13 @@ internal sealed class UnitAssetImportPanel : StackPanel
         }
 
         Children.Add(export);
+        pixels = new(port, picker, () => inspection, () => { if (inspection is { } prior) { inspection = port.Inspect(prior.Request.Row); } ClearSelection(); changed(); }, Refresh, "world-editor.rule-unit.images");
+        foreach (var item in pixels.Controls)
+        {
+            Controls.Add("pixel." + item.Key, item.Value);
+        }
+
+        Children.Add(pixels);
         Children.Add(feedback);
         cells.SelectionChanged += (_, _) =>
         {
@@ -92,21 +100,22 @@ internal sealed class UnitAssetImportPanel : StackPanel
     internal void Load(int row)
     { Reset(); inspection = port.Inspect(row); IsVisible = inspection is not null; feedback.Text = ""; Refresh(); }
     internal void Close() { Reset(); inspection = null; IsVisible = false; closed(); }
-    private void Reset() { export.Clear(); ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
+    private void Reset() { pixels.Clear(); export.Clear(); ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
     private void ClearSelection()
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
     private void Refresh()
     {
-        export.Refresh(picking is null && !confirmation.IsVisible);
-        Controls["choose"].IsEnabled = inspection is not null && port is IUnitAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending;
+        pixels.Refresh(picking is null && !confirmation.IsVisible && !export.Pending);
+        export.Refresh(picking is null && !confirmation.IsVisible && !pixels.Pending);
+        Controls["choose"].IsEnabled = inspection is not null && port is IUnitAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;
         draft.IsVisible = selected is not null;
-        draft.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending;
+        draft.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;
         state.Text = inspection is null ? "Unit image import is unavailable."
             : $"Unit images — {inspection.Name}\nChoose a UNITS BMP or GIF to preview. Import all replaces every unit image, including the extra unit sprite.";
     }
     private async Task Choose()
     {
-        if (picking is not null || confirmation.IsVisible || export.Pending || inspection is not { } view || port is not IUnitAssetPreviewSource source)
+        if (picking is not null || confirmation.IsVisible || export.Pending || pixels.Pending || inspection is not { } view || port is not IUnitAssetPreviewSource source)
         { return; }
         int epoch = generation;
         using var cancel = new CancellationTokenSource();

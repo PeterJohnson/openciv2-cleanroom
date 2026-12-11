@@ -2,7 +2,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 
-/// <summary>Matches actual accepted resource publications to v29/v30 owner inputs. Ordinary
+/// <summary>Matches actual accepted resource publications to accepted asset owner inputs. Ordinary
 /// resource refreshes cannot introduce graphics, even if a later refresh restores them.</summary>
 internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
 {
@@ -44,6 +44,7 @@ internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
         int position = 0;
         foreach (var input in tape.Frames.Select(f => f.Input))
         {
+            bool pixels = false;
             string? sheet;
             AssetArchiveRead? read;
             InputReceipt receipt;
@@ -64,6 +65,15 @@ internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
                     receipt = rule.Result.Receipt;
                     hash = rule.PublishedSha256;
                     break;
+                case SinglePlayerReplayInput.PixelAsset pixel:
+                    if (pixel.Target is { } pt && (!Enum.IsDefined(pt.Kind) || pt.Cell < 0 || pt.Cell >= ClassicAssetLayout.Count(pt.Kind)))
+                    { throw new InvalidDataException("Invalid pixel target"); }
+                    pixels = true;
+                    sheet = pixel.Target is { } pv ? ClassicAssetLayout.SheetName(pv.Kind) : null;
+                    read = pixel.Source;
+                    receipt = pixel.Result.Receipt;
+                    hash = pixel.PublishedSha256;
+                    break;
                 default:
                     continue;
             }
@@ -74,11 +84,22 @@ internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
                 var before = Decode(bytes);
                 if (before.Family(sheet!) is null)
                 { throw new InvalidDataException("Missing recorded graphics source"); }
-                // A read may initialize only its missing sheet. Removing that sheet must
-                // recover exactly the last accepted archive, even after other imports.
-                string previous = initialized.Contains(sheet!) ? before.Identity
-                    : new ClassicAssetArchive(before.Families.Where(f => f.SheetName != sheet)).Identity;
-                if (previous != expected)
+                // Pixel opening may initialize UNITS marker backing and selected-sheet
+                // backdrops. Only removing these additions may recover the exact prior hash.
+                // Existing sprites, palettes, markers and backdrops cannot be replaced by a read.
+                var retained = before.Families.Where(f => initialized.Contains(f.SheetName)
+                    || f.SheetName != sheet && (!pixels || f.SheetName != "UNITS")).ToArray();
+                bool matches = new ClassicAssetArchive(retained).Identity == expected;
+                if (!matches && pixels && retained.FirstOrDefault(f => f.SheetName == sheet) is { } selected)
+                {
+                    for (int mask = 1; mask <= 3 && !matches; mask++)
+                    {
+                        var stripped = new ClassicAssetSnapshot(selected.OpenFamily(), selected.Palette.ToArray(),
+                            (mask & 1) != 0 ? null : selected.UnitBackdrop, (mask & 2) != 0 ? null : selected.TileBackdrop);
+                        matches = new ClassicAssetArchive(retained.Select(f => f.SheetName == sheet ? stripped : f)).Identity == expected;
+                    }
+                }
+                if (!matches || pixels && before.Family("UNITS") is null)
                 { throw new InvalidDataException("Graphics source differs from accepted resources"); }
             }
             if (!receipt.Accepted)
@@ -92,6 +113,10 @@ internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
             { throw new InvalidDataException("Graphics publication capture is incomplete"); }
             expected = hash;
             initialized.Add(sheet);
+            if (pixels)
+            {
+                initialized.Add("UNITS");
+            }
         }
         if (position != publications.Count || expected != current)
         { throw new InvalidDataException("Graphics publication history differs from replay inputs"); }

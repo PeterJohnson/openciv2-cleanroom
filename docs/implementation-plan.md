@@ -926,8 +926,9 @@ Accepted UNITS and CITIES archives now supply owned pixels to desktop map
 presentation, including source-free restoration, subsequent resource refresh
 and baseline restoration on removal or candidate cancellation. Unit shield
 markers and existing city anchors/colors are retained. This closes these
-archive presentation joins; other sheet families, city editing authority,
-pixel acceptance and original-game export evidence remain open. Trusted all-unit
+archive presentation joins. Later entries below cover additional sheet families,
+city editing authority and pixel acceptance; independent sheet-export evidence
+remains open. Trusted all-unit
 imports now have shared ordinary/native owner replay audits and cumulative
 archive preflight. Desktop ports publish accepted archives to map-facing
 resources and native saves, with ordered graphics journals and source-free
@@ -1202,8 +1203,11 @@ and stale/busy-response checks. See the
 Scenario toggle, Cheat actions and other unmapped classic commands remain open.
 An [independent original pixel-editor observation](m5-desktop.md#original-pixel-editor-color-contract)
 now resolves the S04 OK color pair as logical palette9→7. This removes that
-contract blocker; cleanroom pixel acceptance and its desktop/file integration
-remain implementation work, distinct from the connected-terrain mapping gaps.
+contract blocker. The [accepted pixel integration](m5-desktop.md#desktop-pixel-acceptance)
+now joins host validation, actual desktop painting/single import, classic sheet
+output, native restoration and source-free replay. Bulk-under-pixel refresh and
+wider target selection remain open, alongside connected-terrain mapping gaps;
+this closes an integration slice, not M5.
 
 ### Scenario rule customization
 

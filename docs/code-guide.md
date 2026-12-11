@@ -42,8 +42,8 @@ the selected writer, including the separate technology/building ICONS scopes.
 `ClassicAssetFile` resolves scenario BMP/GIF then home GIF, diagnoses unavailable
 sources, and prepares owned BMP bytes for `IExportFileStorage.ReplaceAll`.
 The sheet-export host below supplies the exclusive asset context and retains
-accepted resources even when file output fails. Pixel controls and independent
-original-game interchange remain open.
+accepted resources even when file output fails. The pixel host and controls below
+now join accepted drafts to this writer; independent sheet interchange remains separate.
 
 `ClassicPixelEditor` owns the source-pixel working draft: fixed-point line/dot
 strokes, clipped brushes, keyed undo swaps, palette/swatch operations, marker
@@ -52,9 +52,9 @@ within an editor owner; there is no process-global mutable palette selection.
 Single import remains staged, while refresh after a separate family bulk import
 cannot undo accepted sprites when the pixel draft is cancelled. `Snapshot` is
 for preview only. P03 now resolves S04's encoded OK pair as logical palette9→7
-using an independent original-editor observation. Acceptance/publication is still
-not exposed by this draft; the remaining work must join validated host authority,
-assets, file output and actual desktop controls.
+using an independent original-editor observation. `PrepareAcceptance` applies
+that conversion without publication. The host below repeats it over owned input
+after current-selection validation.
 
 `ClassicAssetSnapshot`/`ClassicAssetArchive` retain accepted families as immutable
 native data. `ClassicAssetArchiveCodec` writes OC2GFX01 with exact live dimensions,
@@ -318,7 +318,7 @@ an explicit native path within the 4 MiB input bound, translates separators and
 releases the file before returning. These are data/workflow helpers, not host
 editing authority. The trusted bulk UNITS port below supplies parent-session
 admission and resource publication. Its desktop bulk picker is described below;
-single-image pixel imports remain open.
+the pixel child below stages single-image imports until Apply.
 
 `Session/RuleAssetImportHost` adds `IRuleAssetImporter` for current staged advance,
 unit, improvement and terrain parents. The request resolves through `RuleAssets`;
@@ -335,8 +335,8 @@ technology, improvement and terrain rule panels. It captures the staged parent,
 marks source cells omitted from bulk import, requires explicit confirmation and
 cancels late chooser completions on close, parent Cancel or detachment. The
 parent fields/export stay held while the child is open. The existing native file
-picker and exact indexed preview are shared with units. Pixel/cursor acceptance
-and single-image city editing remain separate.
+picker and exact indexed preview are shared with units. The pixel child below
+uses this current target; unsupported marker rows remain unavailable.
 
 The standalone City graphics section uses the same importer with `RuleAssetParent.City`,
 session zero and a current world-editor revision. Inspection requires enabled idle
@@ -364,7 +364,35 @@ before allocation and uses native prepared replacement. The unit and generic ass
 ports expose `IRuleAssetExporter`; their shared `AssetSheetExportPanel` shows a
 separate destination confirmation and retains accepted images on cancellation or
 failure. Native saves still use the lossless graphics archive independently of BMP
-output. Pixel acceptance and independent original-game interchange remain open.
+output. Pixel acceptance uses the dedicated host below; independent exported-sheet
+interchange remains separate.
+
+`Session/PixelAssetEditorHost` supplies `IPixelAssetEditor` only to trusted desktop
+owners. It validates the exact staged selection/revision, whole source archive
+identity, fixed sprite extent, reserved palette entries and 64-row marker backing.
+It applies P03's logical9→7 conversion, publishes the selected sprite/palette and
+UNITS marker, then attempts the scoped classic BMP writer. Output failure retains
+accepted resources and reports `asset_output_failed`; parent Cancel cannot undo
+them. Non-unit rows >=64 are unavailable because S04's original offset read would
+exceed the defined backing; no adjacent state or invented marker is supplied.
+
+Replay v36 captures the owned final draft, selected target, source archive,
+publication hash, file outcomes and world/parent audit. Pixel frames count against
+both recording and decoding budgets. `DesktopGraphicsJournal` permits first-read
+initialization of the selected sheet, UNITS and missing selected backdrops only;
+removing those additions must recover the exact previous archive hash. Source-free
+replay composes against recorded reads without opening or writing recorded paths.
+Native graphics archives already preserve accepted pixels, keys, palettes, markers
+and backdrops; unsubmitted drafts are intentionally not checkpoints.
+
+`DesktopPixelAssets` binds both existing desktop import adapters to this capability.
+`PixelAssetPanel` offers pointer painting and a logical palette, numeric pixel/color
+controls, tools/brushes, undo, clear, replace/swap, unit markers, staged single-image
+import, Apply and Cancel. A per-content-owner color selection is shared across
+children. Close/detach invalidates asynchronous import completions. Competing bulk
+import/export controls are disabled while the pixel child is open. Bulk-under-pixel
+refresh, wider target-choice controls and original pixel-window layout fidelity
+remain separate work; the existing pure draft supports the underlying refresh.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable
@@ -387,7 +415,8 @@ admission. `IUnitAssetPreviewSource` rechecks the parent's captured revision bef
 reading source data and retains the current initialized palette. Previewing does
 not publish, record a command or grant sheet-output authority. Closing, parent
 cancellation and detachment discard pending picker completions. Single-image
-pixel acceptance and other asset families remain separate work.
+pixel acceptance uses the separate child described above; generic imports own
+the other supported asset families.
 
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled

@@ -14,6 +14,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private ClassicGameplayResources resources = initialResources;
     internal event Action<ClassicGameplayResources>? ResourcesChanged;
     internal event Action<DesktopSoundPublication>? SoundPublished;
+    internal ClassicPixelColors PixelColors { get; } = new();
     internal event Action<ClassicAssetArchive>? GraphicsPublished;
     internal void PublishGraphics(ClassicAssetArchive graphics)
     {

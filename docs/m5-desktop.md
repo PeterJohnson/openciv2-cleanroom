@@ -13655,3 +13655,63 @@ host asset authority, accepted sprite/marker publication, failure-preserving she
 output, save/replay resources and actual desktop controls. Connected Hills/
 Mountains mapping and broader M5 acceptance remain open. No C# production code,
 checkpoint support, script grants or platform scope changed in this slice.
+
+
+## Desktop pixel acceptance
+
+The accepted-pixel path now joins S04's owned draft to the trusted host, current
+editor selection, accepted graphics archive, classic sheet writer, native saves
+and replay. The supported desktop flow is **Unit editor → Images → Edit selected
+pixels → paint or import one cell → Apply pixels and write sheet → Cancel the
+outer rule draft → native Save → restore accepted graphics**. The same host
+validates admitted advance, improvement, terrain and city targets; the actual
+non-unit integration check edits the staged technology ICONS cell.
+
+Apply validates the parent session/revision, complete source identity, fixed
+sprite extent, reserved palette entries and defined marker backing. It converts
+logical9 to7, publishes the selected sprite/palette and UNITS marker, then attempts
+classic sheet output. Failure retains accepted graphics and reports that only
+file output failed. A duplicate or stale Apply cannot republish. Opening, painting,
+single import and Cancel leave live resources untouched until acceptance. Accepted
+images survive outer rule Cancel. Required backdrops and palettes are captured
+with accepted resources, so later source deletion does not prevent reopening.
+
+The desktop child provides pointer painting, palette selection, line/dot tools,
+brushes, eyedropper, unit marker, numeric color/pixel controls, undo, clear,
+replace/swap and staged single-image import. It cancels late chooser callbacks on
+close/reopen and excludes competing bulk import/export while open. Color choices
+are shared within the content owner. Native graphics archives retain exact
+pixels, keys, dimensions, palettes, all markers and backdrops; drafts are not
+checkpointed. Replay v36 records final owned input and file outcomes, bounds
+retained frame cost and all three sheet fallback reads, audits first-read initialization against prior accepted
+resources, and replays without reading or writing recorded paths.
+
+Validation: the final graphical editor suite passes all **2,179 checks**, including
+**230 new pixel-flow checks**, across ordinary/native owners and empty/initialized
+archives. It covers routed canvas/palette pointer input, line continuity over the
+palette, marker placement, undo, single import, stale/cancelled/late input, actual
+BMP output, failed output after source deletion, exact fresh-owner restoration,
+source-free replay and rejection of injected unrelated graphics. The final report
+is `build/test-results/m5-pixel-editor/desktop-editor.json`; its companion identity
+matches all **2,139 source hashes** in the checkout. The captured 720×700 pixel
+window was inspected; this is not a full visual-feel qualification.
+
+The final S04 run passes **198 tests**, including the four pixel host groups and
+the three-path output-failure replay. Its log/XML are
+`build/test-results/m5-pixel-s04.{log,xml}`. The preceding full native run passed
+3,457 tests with 11 environment-specific skips; subsequent changes were covered
+by the final S04 and desktop runs. Root/desktop formatting, affected formatting
+verification, Release build (zero warnings/errors), graph (44 projects) and
+coverage (449 families, 3,315 shared groups) pass. All 14 unrelated tracked files
+and other baseline C# inputs are preserved. These authored checks do not extend
+the independent original-executable observation above.
+
+Remaining limitations: marker rows >=64 are explicitly unavailable, unresolved
+connected Hills/Mountains choices remain rejected, and desktop bulk-under-pixel
+refresh and wider target-choice controls remain open. This is a fresh-owner
+same-process restoration check, not a new cold-process claim. Independent
+original-game loading of sheets exported by this cleanroom path, broader editor
+qualification, the separate v32 sheet-export fallback-read audit, classic
+scenario/Cheat routes and the other M5 gates remain open.
+No Core checkpoint coverage, script authority, hotseat authentication or platform
+scope changes. Browser and additional-platform deferrals remain in place.

@@ -18,7 +18,7 @@ public sealed class ClassicPixelColors(byte left = 10, byte right = 41, byte pre
 
 /// <summary>S04 §§10–11: owned source-pixel draft, independent of live sprites/files.
 /// Snapshot is for inspection/preview, not the OK conversion/publication operation.
-/// The encoded-color OK contract must be resolved before adding acceptance here.</summary>
+/// P03 defines S04's encoded OK pair as logical palette9→7.</summary>
 public sealed class ClassicPixelEditor
 {
     private readonly byte[] pixels;
@@ -67,6 +67,25 @@ public sealed class ClassicPixelEditor
     }
 
     public ClassicIndexedSprite Snapshot() { RequireOpen(); return Capture(Key); }
+
+    /// <summary>Prepare accepted content without publishing or closing this draft.
+    /// The host must still validate current selection and separately publish/export it.</summary>
+    public ClassicIndexedSprite PrepareAcceptance() => NormalizeAcceptance(Snapshot());
+
+    public static ClassicIndexedSprite NormalizeAcceptance(ClassicIndexedSprite source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        byte[] values = new byte[source.Width * source.Height];
+        source.CopyPixels(values);
+        for (int i = 0; i < values.Length; ++i)
+        {
+            if (values[i] == 9)
+            {
+                values[i] = 7;
+            }
+        }
+        return new(source.Width, source.Height, source.Key, values);
+    }
 
     public void SelectTool(ClassicPixelTool tool)
     {

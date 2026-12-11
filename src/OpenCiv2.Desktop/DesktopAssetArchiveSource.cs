@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
@@ -19,6 +20,28 @@ internal sealed class DesktopAssetArchiveSource(DesktopClassicGameplayContent co
             selection.Files.Home, ClassicAssetPalette.Create());
         var palette = Enumerable.Range(0, 256).Select(i => source.Sheet.Color((byte)i)).ToArray();
         return archive.With(new(ClassicAssetFamily.Load(kind, source.Sheet), palette));
+    }
+    internal ClassicAssetArchive ReadPixels(RuleAssetInspection selection)
+    {
+        var archive = Read(selection);
+        if (archive.Family("UNITS") is null)
+        {
+            var units = ClassicAssetFile.Load(storage, ClassicAssetKind.Unit, selection.Files.Scenario,
+                selection.Files.Home, ClassicAssetPalette.Create());
+            archive = archive.With(new(ClassicAssetFamily.Load(ClassicAssetKind.Unit, units.Sheet),
+                Enumerable.Range(0, 256).Select(i => units.Sheet.Color((byte)i)).ToArray()));
+        }
+        var selected = archive.Family(ClassicAssetLayout.SheetName(selection.Target.Kind))!;
+        bool needUnit = selected.SheetName is "UNITS" or "CITIES";
+        bool needTile = selected.SheetName is "TERRAIN1" or "TERRAIN2" || selection.Target.Kind == ClassicAssetKind.Cursor;
+        if (needUnit && selected.UnitBackdrop is null || needTile && selected.TileBackdrop is null)
+        {
+            var backdrops = ClassicAssetFile.LoadEditorBackdrops(storage, selection.Files.Home, selected.Palette.ToArray());
+            archive = archive.With(new(selected.OpenFamily(), selected.Palette.ToArray(),
+                selected.UnitBackdrop ?? (needUnit ? backdrops.Unit : null),
+                selected.TileBackdrop ?? (needTile ? backdrops.Tile : null)));
+        }
+        return archive;
     }
     private sealed class SourceStorage : IBackupFileStorage
     {

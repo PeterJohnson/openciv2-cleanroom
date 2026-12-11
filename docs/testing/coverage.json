@@ -13824,6 +13824,34 @@
         "tests/OpenCiv2.MapProbe/DesktopMusicChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "pixel-asset-acceptance",
+      "contract": "S04 \u00a710\u201311; P03 \u00a75 logical palette9\u21927 acceptance; X01 prepared output",
+      "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v36 and desktop draft controls",
+      "review": "Exact current parent/revision and source identity, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim.",
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/PixelAssetPanel.cs",
+        "src/OpenCiv2.App/PixelAssetPreview.cs",
+        "src/OpenCiv2.Contracts/PixelAssetEditing.cs",
+        "src/OpenCiv2.Desktop/DesktopAssetArchiveSource.cs",
+        "src/OpenCiv2.Desktop/DesktopGraphicsJournal.cs",
+        "src/OpenCiv2.Desktop/DesktopPixelAssets.cs",
+        "src/OpenCiv2.Formats/Graphics/ClassicPixelEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.Pixels.cs",
+        "src/OpenCiv2.Session/PixelAssetEditorHost.cs"
+      ],
+      "sharedGroups": [
+        "S04.pixel-asset-budget",
+        "S04.pixel-asset-guards",
+        "S04.pixel-asset-owners",
+        "S04.pixel-asset-replay"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/PixelAssetHostCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopPixelAssetChecks.cs"
+      ]
     }
   ]
 }
