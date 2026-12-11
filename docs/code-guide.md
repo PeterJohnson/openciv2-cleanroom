@@ -51,8 +51,10 @@ overlays and fixed-extent import refresh. `ClassicPixelColors` is shared explici
 within an editor owner; there is no process-global mutable palette selection.
 Single import remains staged, while refresh after a separate family bulk import
 cannot undo accepted sprites when the pixel draft is cancelled. `Snapshot` is
-for preview only. The S04 encoded-color conversion on OK remains a contract
-question; acceptance/publication is intentionally not exposed by this draft yet.
+for preview only. P03 now resolves S04's encoded OK pair as logical palette9→7
+using an independent original-editor observation. Acceptance/publication is still
+not exposed by this draft; the remaining work must join validated host authority,
+assets, file output and actual desktop controls.
 
 `ClassicAssetSnapshot`/`ClassicAssetArchive` retain accepted families as immutable
 native data. `ClassicAssetArchiveCodec` writes OC2GFX01 with exact live dimensions,

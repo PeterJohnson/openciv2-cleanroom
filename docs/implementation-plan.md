@@ -1200,6 +1200,10 @@ live scenario/editing/directory admission, with actual event authoring/export
 and stale/busy-response checks. See the
 [editor menu integration](m5-desktop.md#classic-editor-menu-routes).
 Scenario toggle, Cheat actions and other unmapped classic commands remain open.
+An [independent original pixel-editor observation](m5-desktop.md#original-pixel-editor-color-contract)
+now resolves the S04 OK color pair as logical palette9→7. This removes that
+contract blocker; cleanroom pixel acceptance and its desktop/file integration
+remain implementation work, distinct from the connected-terrain mapping gaps.
 
 ### Scenario rule customization
 

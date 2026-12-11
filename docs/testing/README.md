@@ -5334,3 +5334,32 @@ original runtime externally. The later authored scenario/event checks in the loa
 driver have separate provenance and are not evidence of this original event.
 Other triggers/actions, matching custom rules and pre-consumption saves require
 their own qualification.
+
+### Original indexed pixel-editor acceptance observation
+
+`run_original_pixel_observation.py` uses the original English MGE unit editor and
+ordinary BMP output to resolve S04's indexed OK pair. It requires the existing
+`INTEROP.SCN` emitted by `DesktopEventInterchangeChecks`, Pillow, Wine and a fresh
+external workspace. It copies only selected runtime and top-level TXT/GIF inputs;
+existing saves, personal settings and executable patches are not copied.
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1280x900 \
+  --compositor-log /tmp/oc2-pixel-compositor.log \
+  python3 tools/dotnet/run_original_pixel_observation.py \
+  --installation /path/to/original/Civ2 \
+  --wine /path/to/wine/bin/wine \
+  --scenario build/test-results/editor/event-interchange/INTEROP.SCN \
+  --workspace /tmp/oc2-original-pixel-new
+```
+
+The native menu, original eyedropper, Clear, palette selections, Cancel and OK
+must execute. Assert that Cancel preserves the baseline file, that the sampled
+logical9 paints become logical7 on acceptance, and that logical10,201,17,19
+remain unchanged. File index9 must survive: it is logical19, not the encoded
+source color. Compare every output pixel against the source backdrop and all
+sheet pixels outside the edited sprite against the baseline; compare palettes
+too. The final result and limitations are in the
+[metadata receipt](../validation/m5-original-pixel-2026-12-11.json). Original images,
+BMPs and runtime remain external. This establishes the specific indexed pair,
+not general native color APIs or cleanroom desktop pixel integration.

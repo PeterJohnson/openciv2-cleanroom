@@ -643,9 +643,10 @@ in marker tool. Pixels equal to254 in an undo sprite remain keyed, not an
 unconditional complete pixel-array replacement.
 
 OK performs surface color replacement with encoded source/destination colors
-`0x109` and `0x107` (P03 decoding), replaces the live target from the original
-editor extent, then writes marker X followed by Y using the live current row
-for each access. Invoke the live save callback if non-null, clear Running, end
+`0x109` and `0x107` (P03: logical palette index9→7 for the classic indexed editor),
+replaces the live target from the original editor extent, then writes marker X
+followed by Y using the live current row for each access. Invoke the live save
+callback if non-null, clear Running, end
 modal processing and repaint the main map. Non-unit rows0…63 can therefore
 change valid unit-offset entries. Writes for rows≥64 are excluded overwrites,
 not legitimate writes into another asset; preserve earlier valid sprite work
@@ -989,7 +990,9 @@ opening another editor retains current values. Cursor resources are ordinary513,
 paint516 and selection517. These numbers can be represented by logical roles.
 Undo key254, sheet key7, imported-color conversion9→7 and UNITS marker colors8/4
 are file/sprite semantics. The surface replacement arguments on OK include the
-surface API's color encoding, so do not infer a raw9→7 operation without P03.
+surface API's color encoding. P03 now defines this specific indexed pair as
+logical9→7 from an independent original-editor observation; this is not a
+replacement of raw file index9, which represents logical19 at palette origin10.
 
 The marker overlay saves window clip, restricts it to the enlarged canvas and
 restores clip before presenting. Relative to origin, palette106 guide rectangles

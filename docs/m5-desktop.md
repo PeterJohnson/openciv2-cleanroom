@@ -13599,3 +13599,59 @@ Classic scenario toggle (801), Cheat actions, other unmapped commands, remaining
 editor/event/hotseat acceptance and full qualitative desktop review remain open.
 No Core checkpoint coverage, native archive format or script grants changed.
 M5 remains active with browser/additional-platform deferrals.
+
+## Original pixel-editor color contract
+
+An independent original-executable observation resolves the previously recorded
+S04 pixel-OK color question. For the classic indexed editor, encoded pair
+`0x109` → `0x107` means logical palette9→7. The file adapter's palette origin10
+makes these file indices255→253; file index9 means logical19 and remains intact.
+This conversion applies to the accepted sprite; later sheet composition can
+draw backdrop color9 again. P03 now states this specific decoded pair, and S04
+references it. This is not a
+general rule for arbitrary encoded colors, fills or RGB surfaces.
+
+`tools/dotnet/run_original_pixel_observation.py` runs the original English MGE
+unit editor on the existing authored INTEROP.SCN fixture. It creates a fresh
+external runtime copy and Wine prefix, selects the scenario, enables editing,
+and saves one unedited icon as a baseline. The experiment clears the working
+unit sprite, samples the unit backdrop's logical9 with the original eyedropper,
+paints that over a logical7 backdrop position, and paints four ordinary control
+colors. It first cancels, then repeats the same draft and accepts. This uses
+only real UI input and ordinary image files; no game memory, executable patches
+or reconstruction code are involved. The generic X11 helper supplies pointer
+motion/buttons without forcing focus onto transient native menus.
+
+The final fresh-workspace run passes. Cancel leaves the baseline BMP byte-for-byte
+unchanged. On OK, source pixel(32,6) becomes file253/logical7, while controls at
+(36,6),(40,6),(44,6),(48,6) remain file0,191,7,9 / logical10,201,17,19.
+The complete 64×48 accepted sprite equals the original unit backdrop except for
+those four control pixels. The palette and every pixel outside that sprite,
+including shield-marker rows, remain unchanged. Both BMPs are 308,278 bytes;
+baseline SHA-256 is `b386b0f50875758d8ddc10ff3c3ba4dd7cc7013d4381663a97819b2f58335875`
+and accepted SHA-256 is `11d2bb39efe6d9df80b0e179530b8270b403582052f75854458e15dfec5038d6`.
+The original editor/menu, identical painted drafts and accepted-unit screenshots
+were inspected. The supplied original executable, Wine and all 55 unchanged
+original input files are identified by the
+[metadata receipt](validation/m5-original-pixel-2026-12-11.json).
+Original runtime, images and full interaction records remain in
+`/tmp/openciv2-m5-pixel-verified/`; no original asset payload enters the repository.
+
+The reusable driver passes Python compilation and rejects existing workspaces,
+repository workspaces and workspaces beneath the source installation. Its final
+source hash matches the successful observation, as do all receipt file/helper/
+screenshot hashes. Graph and coverage checks retain 44 projects, 448 families
+and 3,311 shared groups. All 14 unrelated tracked changes remain unchanged.
+Earlier exploratory UI work,
+including a terminated interactive process and a corrected one-row coordinate
+error, is not substituted for the final fresh-workspace result. The supplied
+executable's pristine vendor patch authenticity has not been independently
+established; the receipt bounds the evidence to that executable. No other pixel
+tool, marker change or editor family is claimed as independently qualified.
+
+This removes the color-decoding blocker, but does not expose cleanroom pixel
+acceptance yet. The next implementation must join the existing draft, validated
+host asset authority, accepted sprite/marker publication, failure-preserving sheet
+output, save/replay resources and actual desktop controls. Connected Hills/
+Mountains mapping and broader M5 acceptance remain open. No C# production code,
+checkpoint support, script grants or platform scope changed in this slice.

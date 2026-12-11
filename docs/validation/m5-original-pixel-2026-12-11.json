@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "dateUtc": "2026-12-11T13:10:01.395853+00:00",
+  "evidence": "independent-original-program-observation",
+  "scope": "S04 indexed unit pixel-editor OK/Cancel conversion, ordinary palette controls, and UNITS sheet preservation.",
+  "originalInstallation": "/home/peter/project/civ2/Civ2",
+  "originalExecutableSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "originalRuntimeMetadataReference": "m5-original-scenario-2026-12-11.json",
+  "originalSelectedFileCount": 55,
+  "originalSelectedFilesUnchanged": true,
+  "wineVersion": "wine-11.0",
+  "wineExecutableSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+  "winePackageSha256": "3ea2463584eb0891f3e1230c3d1d71d09c9f3a03f696d46d98d79bce17808194",
+  "driver": {
+    "path": "tools/dotnet/run_original_pixel_observation.py",
+    "sha256": "af1df1c4a0eb3bbb4f9ae83e7c2e69a93b8e52483a5e77ae1986938487b6c489",
+    "bytes": 11346
+  },
+  "helpers": {
+    "tools/dotnet/run_application_native.py": "85c1bff1ccf2b3714c5a2f062453474d91102a4a4ad045c9d65d9b7c720b0f6a",
+    "tools/dotnet/run_original_map_interchange.py": "e65879d078b1a3e92ced2e95f3f651ff9eaee52c6cf975177f032e4d6ba4a9fc",
+    "tools/dotnet/run_xwayland_virtual.py": "1d2108c22f4d8d5cfcf090b4969220b857a0d5e360d858428b2a9acd309bd8d9"
+  },
+  "externalWorkspace": "/tmp/openciv2-m5-pixel-verified",
+  "externalFullReport": {
+    "path": "/tmp/openciv2-m5-pixel-verified/report.json",
+    "sha256": "c46d4f5a4f5747d9767177ff2d38600ca0e2072d27cbd36300671a3256b3a6d7",
+    "bytes": 10428
+  },
+  "inputScenario": {
+    "path": "/tmp/openciv2-m5-pixel-verified/application/scenario/pixels/pixels.scn",
+    "sha256": "a82cdc848ccc55430dd9e4e6ab5a756097bb650d25b0d60a7e328245be10c18e",
+    "bytes": 43359
+  },
+  "sourceBackdrop": {
+    "filename": "EDITORPT.GIF",
+    "sha256": "56a958b6e3a111ab3ef7127ae939f955e016aa1e4a5bd91a9805ebef2b9e1402",
+    "rectangle": [
+      575,
+      1,
+      64,
+      48
+    ],
+    "sourcePixel": [
+      5,
+      6
+    ],
+    "sourceFileIndex": 255,
+    "sourceLogicalIndex": 9,
+    "targetPixel": [
+      32,
+      6
+    ],
+    "targetBackdropFileIndex": 253,
+    "targetBackdropLogicalIndex": 7
+  },
+  "before": {
+    "path": "/tmp/openciv2-m5-pixel-verified/before.bmp",
+    "sha256": "b386b0f50875758d8ddc10ff3c3ba4dd7cc7013d4381663a97819b2f58335875",
+    "bytes": 308278
+  },
+  "after": {
+    "path": "/tmp/openciv2-m5-pixel-verified/accepted.bmp",
+    "sha256": "11d2bb39efe6d9df80b0e179530b8270b403582052f75854458e15dfec5038d6",
+    "bytes": 308278
+  },
+  "cancelSha256": "b386b0f50875758d8ddc10ff3c3ba4dd7cc7013d4381663a97819b2f58335875",
+  "output": {
+    "mode": "P",
+    "size": [
+      640,
+      480
+    ],
+    "samplePoints": [
+      [
+        32,
+        6
+      ],
+      [
+        36,
+        6
+      ],
+      [
+        40,
+        6
+      ],
+      [
+        44,
+        6
+      ],
+      [
+        48,
+        6
+      ]
+    ],
+    "fileIndices": [
+      253,
+      0,
+      191,
+      7,
+      9
+    ],
+    "logicalIndices": [
+      7,
+      10,
+      201,
+      17,
+      19
+    ],
+    "onlyDifferencesFromBackdrop": [
+      [
+        36,
+        6,
+        0
+      ],
+      [
+        40,
+        6,
+        191
+      ],
+      [
+        44,
+        6,
+        7
+      ],
+      [
+        48,
+        6,
+        9
+      ]
+    ],
+    "otherSheetPixelsUnchanged": true,
+    "paletteEqual": true
+  },
+  "screenshots": {
+    "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+    "admitted-editor-menu.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+    "units-editor.png": "3186188b9d4e61e02ee2ced8a7d17539068906100867e2c64c2bc5373e6dcdbc",
+    "cancel-draft.png": "5bd23b8d4b67973869889139ed6a29a6f697ff6d75f58df70da2c057a232a881",
+    "accepted-draft.png": "5bd23b8d4b67973869889139ed6a29a6f697ff6d75f58df70da2c057a232a881",
+    "accepted-unit.png": "88e44e35c9e2e1e163ebcc538cf805cb3a839170eab0f5c98a53cc7878a6d16e"
+  },
+  "conclusions": [
+    "A no-edit original OK created the baseline sheet.",
+    "Clear, eyedropper of logical9, paint over a logical7 backdrop position, and four control paints produced identical displayed Cancel and OK drafts.",
+    "Cancel preserved the baseline file byte for byte.",
+    "OK converted the painted logical9 to logical7 (file253); logical10,201,17,19 remained file0,191,7,9.",
+    "The accepted unit sprite differed from the backdrop only at the four ordinary control pixels.",
+    "The palette and every sheet pixel outside the first 64x48 unit sprite were unchanged."
+  ],
+  "limits": [
+    "Metadata only; original runtime, source graphics, output BMPs and screenshots remain outside the repository.",
+    "The supplied original executable is identified by hash; pristine vendor patch authenticity was not independently established.",
+    "This observes the specific S04 indexed color pair through the unit caller; it does not establish arbitrary encoded color APIs, RGB surfaces, other tools, markers, or all editor callers.",
+    "No original or reconstructed executable implementation was read, copied into the repository, or used as a code source.",
+    "The exploratory interactive session ended with status143; only the later successful fresh-workspace automated run is the cited final observation.",
+    "No cleanroom pixel acceptance or desktop implementation is claimed by this receipt."
+  ]
+}

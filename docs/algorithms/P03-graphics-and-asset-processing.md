@@ -531,6 +531,21 @@ Replacing a color clips the rectangle and scans rows/columns, replacing equal
 bytes; extents remain live during the scan. Native access acquisition and
 empty-region row-table reads are reference details.
 
+For S04's classic indexed pixel-editor acceptance, the encoded replacement pair
+`0x109` → `0x107` denotes logical palette index **9 → 7**. This is an accepted
+sprite-content conversion, before the sheet writer adds its backdrop and before
+file-index conversion. With the classic palette origin 10, those logical values
+encode as file indices 255 and 253 respectively. File index 9 is logical 19 and
+is not changed by this operation. Other painted logical indices retain their
+values. This defines this specific S04 pair; it does not infer a general decoding
+rule for arbitrary wider color arguments, fills or RGB surfaces.
+
+The [independent original-editor observation](../validation/m5-original-pixel-2026-12-11.json)
+samples logical 9 from EDITORPT, paints it over a logical-7 backdrop position,
+and compares actual Cancel/OK output with four ordinary palette controls. It
+resolves the previously missing indexed meaning without consulting reconstructed
+code. Other pixel/marker publication rules remain in S04.
+
 #### Fill and copy
 
 Indexed fill establishes writable pixels, intersects with the current clip

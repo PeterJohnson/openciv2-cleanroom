@@ -49,6 +49,13 @@ joins eight existing panels to captured MENU command IDs, with live admission,
 event export and pending-choice/stale-click checks. It is desktop integration
 evidence, separate from the independent original-game observations above.
 
+The [original pixel-editor observation](../m5-desktop.md#original-pixel-editor-color-contract)
+resolves S04's indexed OK conversion using an original unit editor, Cancel/OK
+file comparisons and ordinary palette controls. Its
+[metadata receipt](m5-original-pixel-2026-12-11.json) binds the reusable driver,
+external original runtime, screenshots and output. Cleanroom pixel acceptance
+is still pending.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage
