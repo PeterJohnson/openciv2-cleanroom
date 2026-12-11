@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "evidence": "independent-original-program-observation-with-authored-desktop-inputs",
+  "dateUtc": "2026-12-11",
+  "scope": "Five desktop-exported sheet families loaded and rewritten through original editors; no-edit/first-pixel/center-pixel unit controls establish sampled acceptance key. Cleanroom acceptance-key correction remains pending.",
+  "originalInstallation": "/home/peter/project/civ2/Civ2",
+  "originalRuntimeMetadataReference": "m5-original-scenario-2026-12-11.json",
+  "driver": {
+    "path": "tools/dotnet/run_original_asset_interchange.py",
+    "sha256": "ec1be14278b686ed43fd3250b10d268c1e06639b3052f8252ed616e59f3ec19a"
+  },
+  "helpers": {
+    "tools/dotnet/run_original_pixel_observation.py": "af1df1c4a0eb3bbb4f9ae83e7c2e69a93b8e52483a5e77ae1986938487b6c489",
+    "tools/dotnet/run_original_map_interchange.py": "e65879d078b1a3e92ced2e95f3f651ff9eaee52c6cf975177f032e4d6ba4a9fc",
+    "tools/dotnet/run_application_native.py": "85c1bff1ccf2b3714c5a2f062453474d91102a4a4ad045c9d65d9b7c720b0f6a",
+    "tools/dotnet/run_xwayland_virtual.py": "1d2108c22f4d8d5cfcf090b4969220b857a0d5e360d858428b2a9acd309bd8d9"
+  },
+  "runs": [
+    {
+      "control": "none",
+      "dateUtc": "2026-12-11T14:41:24.263093+00:00",
+      "workspace": "/tmp/openciv2-m5-asset-final-none",
+      "reportSha256": "77062b5d1250d3c48cf56d3c8811a78b17a6ef00d75379015876a61714ddf1b9",
+      "unitCancelUnchanged": true,
+      "sheets": {
+        "UNITS": {
+          "inputSha256": "6e2dd04a8d38d01797a46ae978f46a54a4bb123870604be7992a599bbf06b650",
+          "returnedSha256": "442186afc5dfbc2846a942e3cdcdb4ec3ddde241327247ad15f707410fb2f44e",
+          "changedPixels": 1440,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 42,
+          "matchesSampledKeyCapture": true
+        },
+        "CITIES": {
+          "inputSha256": "373b99516fd513303cdc19950ddc1fab2de3b81b6d8da8baa53792da702feb30",
+          "returnedSha256": "49a1a6b4d6f49fe4c43601cea2802d42cfa2f4adfe39a9b9416fe3297006c8c7",
+          "changedPixels": 1440,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            39,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "ICONS": {
+          "inputSha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c",
+          "returnedSha256": "3155ab96ee104f2a97b9e11a8ac6f5651ad0a063f6f5de4c4159f12013d4c184",
+          "changedPixels": 0,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            343,
+            1,
+            36,
+            20
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN1": {
+          "inputSha256": "b732354e96739d23fc6b95e6c24a7d4536647ce92884ca0100498e5f5a810495",
+          "returnedSha256": "b784ac00855f7ea8f5aa3db170416a6ebd5e85ac896bb0cd5820cc719945a47a",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN2": {
+          "inputSha256": "7a5ee2ff065f1dffcddce8bf9aee814be0988465e9783690fe0cce0af5f1870c",
+          "returnedSha256": "00f72ab4d99cd24f88f427e6e9dcc3389a58625370bcd8b97dab59aa9c90661e",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            67,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        }
+      },
+      "screenshots": {
+        "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+        "loaded-exported-sheets.png": "c72dd161e7c2db1b44dd21d3744a64ee84ce5155a90516ef6f329984b4b88a12",
+        "editor-menu-139.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "units-loaded.png": "4a0c363601570db7999eb17881222db262d2314d5cd341eb5ad1c699ed6fd805",
+        "unit-pixels-loaded.png": "bce9dc382ca8e801bd28abff168010b2fbfe54f7c68d29f15a8b065f787cb77b",
+        "editor-menu-55.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "cities-loaded.png": "9140506e79868cfec893a675b313394b808b24bfe914c367f85ec4558dc92167",
+        "city-pixels-loaded.png": "50caa94d49ab3e844feb5d79463dfdbecc8b98540a107121047337069ff4b5ef",
+        "editor-menu-89.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "improvements-loaded.png": "abf4b91414c1bd46ba40b167b19545fc428198454ac12b46eccb539e57edc0ca",
+        "improvement-pixels-loaded.png": "beb92d89a242a44c64edf69cefb424865a66261c205ec34bb721678131ee4e4b",
+        "editor-menu-106.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "terrain-loaded.png": "abb69d86b7c5f696463c0b6fdb2365cd847df2cb3793f5a3c7bc7509a65359b1",
+        "terrain-pixels-loaded.png": "6b9c1362fccf08aa3b562d5eea2cd94e40b83e424f8922c1614af18c746e7c25",
+        "river-choice.png": "0fb66f75c3efa008ca4c4498992fba81da3a4572cc90cb3b1e305cc5c0f7aa15",
+        "river-pixels-loaded.png": "6b9c1362fccf08aa3b562d5eea2cd94e40b83e424f8922c1614af18c746e7c25",
+        "completed-editors.png": "d11f211f4f03c8289c38883b8eb9560f071daf9ff4ecccc2b84e10875a24cec2"
+      }
+    },
+    {
+      "control": "first",
+      "dateUtc": "2026-12-11T14:41:41.038645+00:00",
+      "workspace": "/tmp/openciv2-m5-asset-final-first",
+      "reportSha256": "3ff6dcfa9f64e5fe30e3cdcb7c52080c8eaa4fffffe76c1ee99a9fb9a60bd28b",
+      "unitCancelUnchanged": true,
+      "sheets": {
+        "UNITS": {
+          "inputSha256": "6e2dd04a8d38d01797a46ae978f46a54a4bb123870604be7992a599bbf06b650",
+          "returnedSha256": "3b0268aa3bc23758cfd6c14fae0c5f56122b262f0315c967a1380f69909b6f64",
+          "changedPixels": 1,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 10,
+          "matchesSampledKeyCapture": true
+        },
+        "CITIES": {
+          "inputSha256": "373b99516fd513303cdc19950ddc1fab2de3b81b6d8da8baa53792da702feb30",
+          "returnedSha256": "1d093c00b712dcbe39e18a4162d650feb60895c09314f0cf900a14748bbde0b7",
+          "changedPixels": 1440,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            39,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "ICONS": {
+          "inputSha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c",
+          "returnedSha256": "9049c2d12197edabfaed94ae3ee0770e9c61c20d4b41ed9ae920f76eee883a59",
+          "changedPixels": 0,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            343,
+            1,
+            36,
+            20
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN1": {
+          "inputSha256": "b732354e96739d23fc6b95e6c24a7d4536647ce92884ca0100498e5f5a810495",
+          "returnedSha256": "b784ac00855f7ea8f5aa3db170416a6ebd5e85ac896bb0cd5820cc719945a47a",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN2": {
+          "inputSha256": "7a5ee2ff065f1dffcddce8bf9aee814be0988465e9783690fe0cce0af5f1870c",
+          "returnedSha256": "00f72ab4d99cd24f88f427e6e9dcc3389a58625370bcd8b97dab59aa9c90661e",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            67,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        }
+      },
+      "screenshots": {
+        "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+        "loaded-exported-sheets.png": "c72dd161e7c2db1b44dd21d3744a64ee84ce5155a90516ef6f329984b4b88a12",
+        "editor-menu-139.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "units-loaded.png": "4a0c363601570db7999eb17881222db262d2314d5cd341eb5ad1c699ed6fd805",
+        "unit-pixels-loaded.png": "bce9dc382ca8e801bd28abff168010b2fbfe54f7c68d29f15a8b065f787cb77b",
+        "unit-painted-control.png": "a8b13c3436b6cd4a5a2770b21b0bfe8188c83e5713539abb9d9cc3a78798cad6",
+        "editor-menu-55.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "cities-loaded.png": "9140506e79868cfec893a675b313394b808b24bfe914c367f85ec4558dc92167",
+        "city-pixels-loaded.png": "e6b73688a78e53e58ae16ae2d06f09074fab6619e288ff8c59cec9cbbd0685d9",
+        "editor-menu-89.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "improvements-loaded.png": "abf4b91414c1bd46ba40b167b19545fc428198454ac12b46eccb539e57edc0ca",
+        "improvement-pixels-loaded.png": "4f341bc985db4d8aea5e51351d1863b9d4f3c5cf14cfbf3662a5efd7f5550372",
+        "editor-menu-106.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "terrain-loaded.png": "abb69d86b7c5f696463c0b6fdb2365cd847df2cb3793f5a3c7bc7509a65359b1",
+        "terrain-pixels-loaded.png": "13c51fc7da53572eb5aa6ed735f66e57bf6f9688f591ad76fbc718c488c6f065",
+        "river-choice.png": "0fb66f75c3efa008ca4c4498992fba81da3a4572cc90cb3b1e305cc5c0f7aa15",
+        "river-pixels-loaded.png": "13c51fc7da53572eb5aa6ed735f66e57bf6f9688f591ad76fbc718c488c6f065",
+        "completed-editors.png": "94d61ae6f764d3a0f0095e1bbbcaf427462f6d7fda49225b957381260d098f35"
+      }
+    },
+    {
+      "control": "center",
+      "dateUtc": "2026-12-11T14:41:41.911393+00:00",
+      "workspace": "/tmp/openciv2-m5-asset-final-center",
+      "reportSha256": "77bd686d9b65b95d3e620c5dfae95bacc2798d845e278fe280f6b750a6977a65",
+      "unitCancelUnchanged": true,
+      "sheets": {
+        "UNITS": {
+          "inputSha256": "6e2dd04a8d38d01797a46ae978f46a54a4bb123870604be7992a599bbf06b650",
+          "returnedSha256": "b8fc8029ca236ccbd90afb7d5d54e689a03b90ee486414f4b0f9f9c4dfb34528",
+          "changedPixels": 1441,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 42,
+          "matchesSampledKeyCapture": true
+        },
+        "CITIES": {
+          "inputSha256": "373b99516fd513303cdc19950ddc1fab2de3b81b6d8da8baa53792da702feb30",
+          "returnedSha256": "8555d24258d78e029321b262a54b84f9cc04a5f35479e0c1c04f2061b5ff6d8b",
+          "changedPixels": 1440,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            39,
+            64,
+            48
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "ICONS": {
+          "inputSha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c",
+          "returnedSha256": "3155ab96ee104f2a97b9e11a8ac6f5651ad0a063f6f5de4c4159f12013d4c184",
+          "changedPixels": 0,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            343,
+            1,
+            36,
+            20
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN1": {
+          "inputSha256": "b732354e96739d23fc6b95e6c24a7d4536647ce92884ca0100498e5f5a810495",
+          "returnedSha256": "b784ac00855f7ea8f5aa3db170416a6ebd5e85ac896bb0cd5820cc719945a47a",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            1,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        },
+        "TERRAIN2": {
+          "inputSha256": "7a5ee2ff065f1dffcddce8bf9aee814be0988465e9783690fe0cce0af5f1870c",
+          "returnedSha256": "00f72ab4d99cd24f88f427e6e9dcc3389a58625370bcd8b97dab59aa9c90661e",
+          "changedPixels": 960,
+          "paletteEqual": true,
+          "selectedRectangle": [
+            1,
+            67,
+            64,
+            32
+          ],
+          "sampledKeyLogical": 13,
+          "matchesSampledKeyCapture": true
+        }
+      },
+      "screenshots": {
+        "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+        "loaded-exported-sheets.png": "c72dd161e7c2db1b44dd21d3744a64ee84ce5155a90516ef6f329984b4b88a12",
+        "editor-menu-139.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "units-loaded.png": "4a0c363601570db7999eb17881222db262d2314d5cd341eb5ad1c699ed6fd805",
+        "unit-pixels-loaded.png": "bce9dc382ca8e801bd28abff168010b2fbfe54f7c68d29f15a8b065f787cb77b",
+        "unit-painted-control.png": "496a91744fae8a1eb04715672a86204cd32b11534041c3870945374e7ee1087a",
+        "editor-menu-55.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "cities-loaded.png": "9140506e79868cfec893a675b313394b808b24bfe914c367f85ec4558dc92167",
+        "city-pixels-loaded.png": "e6b73688a78e53e58ae16ae2d06f09074fab6619e288ff8c59cec9cbbd0685d9",
+        "editor-menu-89.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "improvements-loaded.png": "abf4b91414c1bd46ba40b167b19545fc428198454ac12b46eccb539e57edc0ca",
+        "improvement-pixels-loaded.png": "4f341bc985db4d8aea5e51351d1863b9d4f3c5cf14cfbf3662a5efd7f5550372",
+        "editor-menu-106.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+        "terrain-loaded.png": "abb69d86b7c5f696463c0b6fdb2365cd847df2cb3793f5a3c7bc7509a65359b1",
+        "terrain-pixels-loaded.png": "13c51fc7da53572eb5aa6ed735f66e57bf6f9688f591ad76fbc718c488c6f065",
+        "river-choice.png": "0fb66f75c3efa008ca4c4498992fba81da3a4572cc90cb3b1e305cc5c0f7aa15",
+        "river-pixels-loaded.png": "13c51fc7da53572eb5aa6ed735f66e57bf6f9688f591ad76fbc718c488c6f065",
+        "completed-editors.png": "94d61ae6f764d3a0f0095e1bbbcaf427462f6d7fda49225b957381260d098f35"
+      }
+    }
+  ],
+  "originalExecutableSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "originalSelectedFiles": {
+    "LEADERS.TXT": "11d3b73da204fc6360af4cbeeefdd3fb3fda62bbbd4651de2e57e41795076411",
+    "MAPMENU.TXT": "0b5665cc4d671e7186832df20b3148e2bb70788af964585b12d9d515c34e5bba",
+    "MISC.TXT": "f85674795031026019070a46f28fcf32fca145259fcedbc4a9c0f5164a514eb9",
+    "PEDIA.TXT": "01ea9f900a2847cbc350600d59159b420bdc16eb3a3bde006b2ddec788a5fe77",
+    "CREDITS.TXT": "73a723ebf06e8cd95e0fce6a9ffb1ac6bb5798cf78abcde82e6f9a373d0ba45f",
+    "WWII.TXT": "1e2cfb88b2d0b20ddb2000b5170a052d5627746a54e79cbf34ba587b778ffc35",
+    "SCREDITS.GIF": "1b5f6e8b8fc0b3640089bf88cbb4805aedfb4e2236d27844d05aa11c0381d1c6",
+    "CIV2FAQ.TXT": "f4542d1cab01241e501fbd2579f723ccc6dcd13515881c0cf585b601f9030e8f",
+    "ALEXANDR.TXT": "f4b3b7b2e9b1e4a18ea945dc21e4090e497d566e3b34e352c25ba5279a2a0049",
+    "CITIES.GIF": "a78f6e3736c31d5a18167e39daa643f315ac641ef5401087dd4d0a6ecf99fe6c",
+    "CITY.GIF": "96d45d56d41bdac1bd0b88650cd2338c613cf2d237417dbfccbe2c97c8f2dca9",
+    "mk.dll": "1a1d503e70f411a891fdb834011f91bcbdbbafd9750d4aeea2d20e3d7576e196",
+    "fcredits.txt": "8d1e02a0e388e97d73cf4eecc8749efd6290e41c2ef2a111798c3bdc01793996",
+    "COUNCIL1.TXT": "4d1e63261666cee628e4486e405876dd528918422e35635cacf91726ccaf9442",
+    "Menu.txt": "cf1ac5f4f202a0afa3654e3abdfd3a5176a22e1fc002a9446cf4f52b5fd3a545",
+    "Intro.dll": "92bfd8a0837a65e31b94b2e28c30195644600d7951da1d975f25599a49153467",
+    "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+    "TUTORIAL.TXT": "4e126db8587d08895222569f265955ee979a578d3f4a126bef5fdcd900838aea",
+    "PATCH.TXT": "5481fb8974667a8147ae672a4ed9040cb0bec5569eb4fee62bca1ec6dc034cb6",
+    "Tiles.dll": "4d76c5abe1d2a3bce9b0c31538fb144caf383605cf9612f8882469b1615c5862",
+    "CIV2FANW.TXT": "a6e8951e1de27350c6736378d20a93a00b508c4016f44cd6482fd8b9261eb807",
+    "ADVICE.TXT": "0f6a2220dd1afd5f57e22d442aa3f43cb23b8ed2dddb378e1537ea476f7db8cb",
+    "HERALD.TXT": "74796493376351896a25157ae2fa430d8735380db749c689e1092e5d4a85b2ee",
+    "ss.dll": "2a163a486ccfe90ee4adfdb14408d2d7637949a2dfbbe2afc334301b4c86db6a",
+    "pv.dll": "b06fbcd8dbff7590bcc894bffbccacda6202f73442dcbf62c08c8fd86fcc4459",
+    "PEOPLE.GIF": "0818d85567b3567c50148bd8d7606548a0f9a4457d8b709113ca5bdc6ad809e8",
+    "timerdll.dll": "8ea9ad5807d8d2fcda36fb7fd0090ced6ac7b6f9d9210c521127b33931d66ba8",
+    "XDaemon.dll": "ae6c1c142cebc04b5cd2daee75b31a52ed0d16b5492fd9a96fa992b4b5fef157",
+    "Describe.txt": "421cda9df5c930a6071293f75ba3c7bfbb0b0fb591efb63e0501cc31f56eb5c2",
+    "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+    "Civ2Art.dll": "9ce4b263fa55f7e895258dce5b537175885e0546b7d28c4ca5bda65eecd708dc",
+    "Readmev13.txt": "af3f684698b3099429b9774ca5fa9dab700a65783bd5466d04edf4738adf1111",
+    "COUNCIL0.TXT": "b8878a92bc2bc06d22b6497c9b6802577762b3bdb5dccdf31dfdb23dc6792a71",
+    "TERRAIN1.GIF": "1562bfaf6b0a2982c00f7dc59dac7c5e990a0cca44d2d8f071982195b2fac248",
+    "ICONS.GIF": "9e5f3f3a98b4702214d4fcbeacc5c2309f32a13de8a8ae626ef7e920713bdb29",
+    "civ2.exe": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+    "HELP.TXT": "0c4acad8b44654a23971d39388d659f291ef1085a1fbfb084b822895303432ce",
+    "cv.dll": "f3b96918f09ac281b5480af548084264c845747fdc8a7e3b178df72e1a237c80",
+    "SC.TXT": "1c20667543d0eff8a2b3fd18d9427a9d7c590ebee4896e1e128ad4eaca2f58b8",
+    "Civ2Map.exe": "32b0b137177515e6fd7cb3a3281c52de8acd6097d73641088f4c9b26db43d31b",
+    "EDITORPT.GIF": "56a958b6e3a111ab3ef7127ae939f955e016aa1e4a5bd91a9805ebef2b9e1402",
+    "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+    "EDITORSQ.GIF": "6b39a291a4c03ed82b95d63bd6b94f88baac2e7255cfcd5a308db980f7d3b5be",
+    "SCREDITS.TXT": "86f1786a7b9d07ec73a0d3ce01dd9a0d1453d89880d8fc2935d6ac46b78b4c01",
+    "UNITS.GIF": "d9bb45540c8faa582e500e9260737e81cb3020d79b4941188d6e0c356b1aae5b",
+    "ROME.TXT": "b5c92aee69de50b4a648b50fbe3f37371e110d773e1ac233fdfd4415069ab4c0",
+    "EDITORAS.GIF": "0d18926ffd3425aba1170c5cc10060d9f5a28a4256c72cc41aa8f506917c836d",
+    "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+    "DEBUG.TXT": "d7169e2146df0df2dc1a6d6a82145ce64201994e75a0495ce58709c5008718e3",
+    "Wonder.dll": "1f5bb79dafbdb6021fd482246e8c0c121cdb8190d2fed123a48cf4ff1a70258f",
+    "README.TXT": "5f46248d3d449d1b30ecbb33f08b91dd6d0d6aacdaa20db668164b6e73c18b20",
+    "COUNCIL2.TXT": "22dd5123fd717d1527412a50d61bff005609b15ea1fc67f78073ed9ee469fc78",
+    "TERRAIN2.GIF": "c512c451630a3d9835738a26874e5e9a8209681c6bb4dc007ebe36dd9ae179b9",
+    "EDITORSA.GIF": "6704308112c422d5e0337ee3bdef7904440f76b0f811345af1a2dee5af92ba69",
+    "mpcredits.txt": "884ef9fb68b9cbe5af0e8dca40ac2d184cb1ec4eaf5b2c34826b141af24c1c3f"
+  },
+  "originalSelectedFilesUnchanged": true,
+  "wineExecutableSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+  "wineVersion": "wine-11.0",
+  "inputScenarioSha256": "a82cdc848ccc55430dd9e4e6ab5a756097bb650d25b0d60a7e328245be10c18e",
+  "inputSheets": {
+    "ICONS": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-asset-interop/asset-targets-False/exported/ICONS.BMP",
+      "sha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c"
+    },
+    "CITIES": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-asset-interop/asset-targets-False/exported/CITIES.BMP",
+      "sha256": "373b99516fd513303cdc19950ddc1fab2de3b81b6d8da8baa53792da702feb30"
+    },
+    "TERRAIN1": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-asset-interop/asset-targets-False/exported/TERRAIN1.BMP",
+      "sha256": "b732354e96739d23fc6b95e6c24a7d4536647ce92884ca0100498e5f5a810495"
+    },
+    "TERRAIN2": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-asset-interop/asset-targets-False/exported/TERRAIN2.BMP",
+      "sha256": "7a5ee2ff065f1dffcddce8bf9aee814be0988465e9783690fe0cce0af5f1870c"
+    },
+    "UNITS": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-asset-interop/pixels-False-False/exported/UNITS.BMP",
+      "sha256": "6e2dd04a8d38d01797a46ae978f46a54a4bb123870604be7992a599bbf06b650"
+    }
+  },
+  "desktopProducer": {
+    "report": "build/test-results/m5-asset-interop/desktop-editor.json",
+    "reportSha256": "59f4afb90c4229df80d9bc1525f8ea2444b7674fe8671afe12914dcbd010300b",
+    "identity": "build/test-results/m5-asset-interop/desktop-editor.identity.json",
+    "identitySha256": "9cadac5264cce576d228a251ea96f4950b107a76607602232c54917601cfd4db",
+    "checks": 3725,
+    "matchingSourceHashes": 2141,
+    "fixtureSources": {
+      "tests/OpenCiv2.MapProbe/DesktopAssetTargetChecks.cs": "dff7bad8c741f75d116047dd1030ff45d86e965bc31be0ba2eba7ee3cc1cef34",
+      "tests/OpenCiv2.MapProbe/DesktopPixelAssetChecks.cs": "d1bfdc594a42862abd3085b0ae3049245f6b9b11191e7665736c5cd416398670"
+    },
+    "sourceCommitBeforeThisSlice": "04aabb4b",
+    "unrelatedWorkingTreeFiles": {
+      "README.md": "2deae18782eaee824897d911376d1cf388bfc41b990228827212eca015f97b65",
+      "docs/BUILDING.md": "bfb2e634c63a59670db14a0ad141dac0759a6b6ea0def5c99220f00e9d47f710",
+      "docs/performance/map-rendering.md": "a3aad541db871db19198ecab9a21e0b753ea33fcf5b5ea185561dc29ce9b2c31",
+      "src/OpenCiv2.MapRendering/MapPainter.Art.cs": "8586a479e46a720d84125c8e645be69aed25cc91f45fd9960af6cdf1fcbec055",
+      "src/OpenCiv2.MapRendering/MapPainter.Foreground.cs": "0bd8cc75706a78b3290b2a5a30407e711b47a10f48edebe2859b5a2be3869be0",
+      "src/OpenCiv2.MapRendering/MapPainter.Ground.cs": "44f5a2cc2f314f93b9072df710192fc81f596885f5a8c023d4fa6c402d267a26",
+      "src/OpenCiv2.MapRendering/MapPainter.GroundAtlas.cs": "0cf1bd1194c63cdba61a4153adbb79ad99f0f1f263885f8dda3cd52587163c2f",
+      "src/OpenCiv2.MapRendering/MapPainter.cs": "132d9cb2ca60a5dd34c6d02f34fd3f79c1fef6eed84c8dd5e60f34634519e527",
+      "src/OpenCiv2.MapRendering/MapTextures.cs": "34b18dbc058c842949fd43917db09270ce3c054f283c6f8d14d346dd3c4ccf20",
+      "src/OpenCiv2.Query/MapProjection.cs": "b1b8227030de53f2779f1bb6de23a005172ef858016d1964c157515e59910825",
+      "tests/OpenCiv2.FoundationCases/MapObservationCases.cs": "00a0c7fae91dd469689677028909efc62135d818f8db712f2dc2fb81e2bce37e",
+      "tests/OpenCiv2.MapProbe/NativeMapMatrix.Scroll.cs": "ca77fa8766335877a82598f1063e7fb5e268e5f097866de477c601702db0ffe4",
+      "tests/OpenCiv2.MapProbe/NativeMapMatrix.cs": "a7fc955ce31ea56d4c03228af0d11f5ab43fbaa376a22daeb5c288cbb7c60cea",
+      "tests/OpenCiv2.MapProbe/NativeMapPerformance.cs": "3f1422bf799835e1162e53f2aba3e3a9ded1bba0d796321210f876e815df0b89"
+    }
+  }
+}

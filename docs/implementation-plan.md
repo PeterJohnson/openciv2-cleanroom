@@ -1213,6 +1213,11 @@ The desktop target selector now reaches the supported city, flag, explosion,
 cursor, terrain/detail, Forest, river and coast choices through the existing host.
 Connected Hills/Mountains mapping gaps remain open; these integrations do not
 complete M5. See [target selection](m5-desktop.md#desktop-asset-target-selection).
+The [original asset observation](m5-desktop.md#original-asset-interchange-and-capture-key)
+loads all five exported sheet families and checks original editor output. It
+resolves another S04 detail: accepted-target capture samples its key from the
+normalized top-left pixel. Correcting the cleanroom acceptance path and auditing
+save/replay compatibility is the next asset gate; current code retains the draft key.
 
 ### Scenario rule customization
 

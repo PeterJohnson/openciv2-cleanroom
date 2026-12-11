@@ -645,7 +645,13 @@ unconditional complete pixel-array replacement.
 OK performs surface color replacement with encoded source/destination colors
 `0x109` and `0x107` (P03: logical palette index9→7 for the classic indexed editor),
 replaces the live target from the original editor extent, then writes marker X
-followed by Y using the live current row for each access. Invoke the live save
+followed by Y using the live current row for each access. This accepted-target
+capture uses P03's transparent extraction: sample the normalized working pixel
+at (0,0) as the new sprite key. The working surface's prior key remains an input
+to backdrop drawing; acceptance can produce a different live key. An independent
+[original-editor observation](../validation/m5-original-assets-2026-12-11.json)
+distinguishes top-left and center-pixel controls and verifies the resulting
+sheet pixels. Invoke the live save
 callback if non-null, clear Running, end
 modal processing and repaint the main map. Non-unit rows0…63 can therefore
 change valid unit-offset entries. Writes for rows≥64 are excluded overwrites,

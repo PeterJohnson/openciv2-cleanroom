@@ -27,11 +27,11 @@ internal static partial class DesktopEditorChecks
                 if (Directory.Exists(root)) Directory.Delete(root, true);
                 string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves"); Directory.CreateDirectory(home); Directory.CreateDirectory(saves);
                 File.WriteAllBytes(Path.Combine(home, "EDITORPT.GIF"), FoundationSuite.AssetInputGif());
-                File.WriteAllBytes(Path.Combine(home, "UNITS.BMP"), AssetSheet(13).EncodeBmp());
-                File.WriteAllBytes(Path.Combine(home, "ICONS.BMP"), AssetSheet(13).EncodeBmp());
-                var initialUnits = ClassicAssetFamily.Load(ClassicAssetKind.Unit, AssetSheet(13));
+                File.WriteAllBytes(Path.Combine(home, "UNITS.BMP"), DistinctAssetSheet(13).EncodeBmp());
+                File.WriteAllBytes(Path.Combine(home, "ICONS.BMP"), DistinctAssetSheet(13).EncodeBmp());
+                var initialUnits = ClassicAssetFamily.Load(ClassicAssetKind.Unit, DistinctAssetSheet(13));
                 if (initialized) initialUnits.Replace(ClassicAssetKind.Unit, 0, new(80, 50, 7, Enumerable.Repeat((byte)13, 80 * 50).ToArray()));
-                var initial = initialized ? new ClassicAssetArchive([new(initialUnits, ClassicAssetPalette.Create())]) : ClassicAssetArchive.Empty;
+                var initial = initialized ? new ClassicAssetArchive([new(initialUnits, DistinctAssetPalette())]) : ClassicAssetArchive.Empty;
                 void Run(SinglePlayerGame game)
                 {
                     Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable editor");
@@ -92,16 +92,16 @@ internal static partial class DesktopEditorChecks
                     Require(sprite.Pixel(4, 3) == 42, "palette pointer selection and line drag preserve continuity over palette: " + sprite.Pixel(2, 3) + "," + sprite.Pixel(4, 3));
                     Require(sprite.Pixel(5, 6) == 19 && sprite.Pixel(7, 6) == 7 && units.UnitMarker(0) == new ArtPoint(14, 8), "Apply publishes painted sprite, OK conversion and marker");
                     Require(((TextBlock)panel.Controls["images.pixel.feedback"]).Text!.Contains("sheet written", StringComparison.Ordinal), "Apply reports actual file publication");
-                    var outputSheet = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, "UNITS.BMP")), ClassicAssetPalette.Create()); var cell = ClassicAssetLayout.Cell(ClassicAssetKind.Unit, 0);
+                    var outputSheet = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, "UNITS.BMP")), DistinctAssetPalette()); var cell = ClassicAssetLayout.Cell(ClassicAssetKind.Unit, 0);
                     Require(outputSheet.Pixel(cell.X + 5, cell.Y + 6) == 19 && outputSheet.Pixel(cell.X + 7, cell.Y + 6) == 11,
                         "written sprite retains ordinary color and recomposes accepted transparency over captured backdrop");
                     Click("images.pixel.open");
-                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(42).EncodeBmp()))); Click("images.pixel.import");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(42).EncodeBmp()))); Click("images.pixel.import");
                     ((ComboBox)panel.Controls["images.pixel.import-cell"]).SelectedIndex = 2; Click("images.pixel.import-use");
                     Require(owner.Graphics.Identity == accepted.Identity, "single import changes only draft"); Click("images.pixel.cancel");
                     Click("images.pixel.open");
                     ((ComboBox)panel.Controls["images.pixel.tool"]).SelectedItem = ClassicPixelTool.Marker; Coordinates(31, 9); Click("images.pixel.paint");
-                    var bulkSheet = AssetSheet(61); bulkSheet.Paint(ClassicAssetKind.Unit, 2, new(64, 48, 7, Enumerable.Repeat((byte)74, 64 * 48).ToArray()));
+                    var bulkSheet = DistinctAssetSheet(61); bulkSheet.Paint(ClassicAssetKind.Unit, 2, new(64, 48, 7, Enumerable.Repeat((byte)74, 64 * 48).ToArray()));
                     bulkSheet.PaintUnitMarker(0, 44, 14);
                     var priorFile = File.ReadAllBytes(Path.Combine(home, "UNITS.BMP"));
                     picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(bulkSheet.EncodeBmp()))); Click("images.pixel.import");
@@ -129,14 +129,14 @@ internal static partial class DesktopEditorChecks
                     Require(afterBulkPixel.Width == (initialized ? 80 : 64) && afterBulkPixel.Pixel(0, 0) == 61
                         && afterBulkPixel.Pixel(initialized ? 70 : 10, initialized ? 49 : 10) == 55, "pixel acceptance retains old extent and refreshed target instead of selected source cell");
                     Click("images.pixel.open");
-                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(65).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(65).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");
                     accepted = owner.Graphics!; Click("images.pixel.cancel");
                     Require(owner.Graphics.Identity == accepted.Identity && owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0) == 65,
                         "outer pixel Cancel retains accepted nested bulk images");
                     Click("images.pixel.open"); var pending = new TaskCompletionSource<ClassicAssetSelection?>(); picker.Next = pending.Task; Click("images.pixel.import");
-                    Click("images.pixel.cancel"); Click("images.pixel.open"); pending.SetResult(new("UNITS.BMP", new(AssetSheet(55).EncodeBmp()))); Dispatcher.UIThread.RunJobs();
+                    Click("images.pixel.cancel"); Click("images.pixel.open"); pending.SetResult(new("UNITS.BMP", new(DistinctAssetSheet(55).EncodeBmp()))); Dispatcher.UIThread.RunJobs();
                     Require(picker.LastCancellation.IsCancellationRequested && !panel.Controls["images.pixel.import-use"].IsEffectivelyVisible, "late chooser cannot populate a reopened draft");
-                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(88).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(88).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all");
                     var rules = owner.UnitRuleEditor!; var current = rules.Inspect()!;
                     Require(rules.Apply(new(UnitRuleEditKind.Rename, current.Revision, current.Session, Name: "Changed unit")).Receipt.Accepted, "advance parent revision while pixel draft is open");
                     Click("images.pixel.bulk-confirm"); Require(owner.Graphics.Identity == accepted.Identity
@@ -145,9 +145,9 @@ internal static partial class DesktopEditorChecks
                     Click("images.pixel.apply"); Require(((TextBlock)panel.Controls["images.pixel.feedback"]).Text!.Contains("selection changed", StringComparison.Ordinal) && owner.Graphics.Identity == accepted.Identity,
                         "stale pixel acceptance cannot overwrite accepted graphics");
                     Click("images.pixel.cancel"); Click("images.close"); Click("images"); Click("images.pixel.open");
-                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(42).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-use"); Click("images.pixel.apply");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(42).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-use"); Click("images.pixel.apply");
                     Require(owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0) == 42, "accepted single import reaches live graphics");
-                    Click("images.pixel.open"); picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(88).EncodeBmp())));
+                    Click("images.pixel.open"); picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(88).EncodeBmp())));
                     Click("images.pixel.import"); Click("images.pixel.import-all"); var abandonedBulk = (Button)panel.Controls["images.pixel.bulk-confirm"];
                     accepted = owner.Graphics; Click("cancel"); abandonedBulk.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Require(owner.Graphics.Identity == accepted.Identity && owner.CanSave, "outer Cancel retains accepted pixels and releases Save");
                     window.Close(); Dispatcher.UIThread.RunJobs();
@@ -159,6 +159,8 @@ internal static partial class DesktopEditorChecks
                     var sp = d.Snapshot(); byte[] raw = new byte[sp.Width * sp.Height]; sp.CopyPixels(raw);
                     Require(pixels.Apply(new(selection.Request, opened.SourceSha256!, sp.Width, sp.Height, sp.Key, new(raw), opened.Palette, new(d.Marker.X, d.Marker.Y), true)).Exported == true,
                         "non-unit acceptance publishes and writes scoped ICONS"); d.Cancel(); cancel();
+                    string exported = Path.Combine(root, "exported"); Directory.CreateDirectory(exported);
+                    File.Copy(Path.Combine(home, "UNITS.BMP"), Path.Combine(exported, "UNITS.BMP"));
                     Directory.Delete(home, true);
                     // Existing captured backdrops make reopening independent of source files; failed output retains acceptance.
                     ClicklessBegin(owner.UnitRuleEditor!);
@@ -201,7 +203,7 @@ internal static partial class DesktopEditorChecks
                         DesktopGraphicsJournal.Validate(start, hashes, end.Identity, tape);
                         var frames = tape.Frames.ToArray(); int i = Array.FindIndex(frames, f => f.Input is SinglePlayerReplayInput.PixelAsset { Source.Succeeded: true });
                         var first = (SinglePlayerReplayInput.PixelAsset)frames[i].Input; var source = ClassicAssetArchiveCodec.Decode(first.Source!.Archive!.ToArray());
-                        var forged = source.With(new(ClassicAssetFamily.Load(ClassicAssetKind.City, AssetSheet(88)), ClassicAssetPalette.Create()));
+                        var forged = source.With(new(ClassicAssetFamily.Load(ClassicAssetKind.City, DistinctAssetSheet(88)), DistinctAssetPalette()));
                         frames[i] = frames[i] with { Input = first with { Source = new(true, new(ClassicAssetArchiveCodec.Encode(forged))) } };
                         try { DesktopGraphicsJournal.Validate(start, hashes, end.Identity, tape with { Frames = new(frames) }); }
                         catch (InvalidDataException) { Require(true, "journal rejects unrelated first-read graphics injection"); return; }

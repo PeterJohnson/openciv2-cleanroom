@@ -16,6 +16,19 @@ using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
 {
+    // Authored distinct colors keep original indexed UI observations meaningful.
+    // Reserved palette entries retain P03's definition; no original art is embedded.
+    private static uint[] DistinctAssetPalette()
+    {
+        uint[] palette = ClassicAssetPalette.Create();
+        for (int i = 10; i <= 201; i++) palette[i] = (uint)((i + 22) << 16 | 0x60a0);
+        palette[13] = 0x226699; palette[42] = 0x22aa55; palette[65] = 0x8855cc;
+        palette[101] = 0xffcc22; palette[201] = 0xee3344;
+        return palette;
+    }
+    private static ClassicAssetSheet DistinctAssetSheet(byte color)
+        => new(Enumerable.Repeat(color, 640 * 480).ToArray(), DistinctAssetPalette());
+
     // S04 §9–11: actual target selection and accepted pixels, independent of source-cell selection.
     private static void AssetTargetControls(string output, List<string> checks)
     {
@@ -27,8 +40,8 @@ internal static partial class DesktopEditorChecks
             Directory.CreateDirectory(home); Directory.CreateDirectory(saves);
             var kinds = new[] { ClassicAssetKind.City, ClassicAssetKind.Technology, ClassicAssetKind.Unit, ClassicAssetKind.Terrain, ClassicAssetKind.TerrainOverlay };
             var initial = new ClassicAssetArchive(kinds.Select(k => new ClassicAssetSnapshot(
-                ClassicAssetFamily.Load(k, AssetSheet(13)), ClassicAssetPalette.Create(), new(64, 48, 7, new byte[64 * 48]), new(64, 32, 7, new byte[64 * 32]))));
-            foreach (var kind in kinds) File.WriteAllBytes(Path.Combine(home, ClassicAssetLayout.SheetName(kind) + ".BMP"), AssetSheet(13).EncodeBmp());
+                ClassicAssetFamily.Load(k, DistinctAssetSheet(13)), DistinctAssetPalette(), new(64, 48, 7, new byte[64 * 48]), new(64, 32, 7, new byte[64 * 32]))));
+            foreach (var kind in kinds) File.WriteAllBytes(Path.Combine(home, ClassicAssetLayout.SheetName(kind) + ".BMP"), DistinctAssetSheet(13).EncodeBmp());
             void Run(SinglePlayerGame game)
             {
                 Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable editing");
@@ -61,6 +74,11 @@ internal static partial class DesktopEditorChecks
                 Check(RuleAssetParent.Terrain, 5, 0, 1, 0, ClassicAssetKind.Terrain, 5);
                 Check(RuleAssetParent.Terrain, 14, 0, 1, 0, ClassicAssetKind.Terrain, 25);
                 var final = owner.Graphics!;
+                // Retain authored, actually exported sheets for an independent original-game
+                // interchange run; source-free restoration still deletes its own inputs.
+                string exported = Path.Combine(root, "exported"); Directory.CreateDirectory(exported);
+                foreach (string sheet in new[] { "ICONS", "CITIES", "TERRAIN1", "TERRAIN2" })
+                    File.Copy(Path.Combine(home, sheet + ".BMP"), Path.Combine(exported, sheet + ".BMP"));
                 Directory.Delete(home, true);
                 byte[] saved = Save(owner); owner.Dispose();
                 if (recording is not null)
@@ -120,7 +138,7 @@ internal static partial class DesktopEditorChecks
                     }
                     if (kind == ClassicAssetKind.Cursor)
                     {
-                        picker.Next = Task.FromResult<ClassicAssetSelection?>(RuleChosen(kind)); Click("choose");
+                        picker.Next = Task.FromResult<ClassicAssetSelection?>(new("ICONS.BMP", new(DistinctAssetSheet(42).EncodeBmp()))); Click("choose");
                         Require(!controls["import-all"].IsEnabled, "cursor parent disables bulk import");
                         ((Button)controls["import-all"]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Require(!controls["confirmation"].IsVisible && owner.Graphics.Identity == before, "forced cursor bulk click cannot open confirmation"); Click("discard");
@@ -129,7 +147,7 @@ internal static partial class DesktopEditorChecks
                     Require(!targets.IsEnabled && !modes.IsEnabled, "open pixel draft locks target and group selection");
                     if (kind == ClassicAssetKind.Cursor)
                     {
-                        picker.Next = Task.FromResult<ClassicAssetSelection?>(RuleChosen(kind)); Click("pixel.import");
+                        picker.Next = Task.FromResult<ClassicAssetSelection?>(new("ICONS.BMP", new(DistinctAssetSheet(42).EncodeBmp()))); Click("pixel.import");
                         Require(!controls["pixel.import-all"].IsEnabled, "cursor child disables bulk but allows single import"); Click("pixel.import-use");
                     }
                     ((NumericUpDown)controls["pixel.color"]).Value = 101;
@@ -149,7 +167,7 @@ internal static partial class DesktopEditorChecks
                         byte[] a = new byte[old.Width * old.Height], b = new byte[now.Width * now.Height]; old.CopyPixels(a); now.CopyPixels(b);
                         Require(a.AsSpan().SequenceEqual(b), "unselected sprites remain unchanged");
                     }
-                    var bmp = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, ClassicAssetLayout.SheetName(kind) + ".BMP")), ClassicAssetPalette.Create());
+                    var bmp = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, ClassicAssetLayout.SheetName(kind) + ".BMP")), DistinctAssetPalette());
                     Require(bmp.Extract(kind, cell).Pixel(3, 4) == 101, "exported sheet contains the selected target edit");
                     panel.Close(); close(); window.Close(); Dispatcher.UIThread.RunJobs();
                     Require(owner.Graphics.Identity != before && owner.CanSave, "closing target and parent retains acceptance and releases saving");

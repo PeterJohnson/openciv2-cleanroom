@@ -53,8 +53,13 @@ The [original pixel-editor observation](../m5-desktop.md#original-pixel-editor-c
 resolves S04's indexed OK conversion using an original unit editor, Cancel/OK
 file comparisons and ordinary palette controls. Its
 [metadata receipt](m5-original-pixel-2026-12-11.json) binds the reusable driver,
-external original runtime, screenshots and output. Cleanroom pixel acceptance
-is still pending.
+external original runtime, screenshots and output. Desktop pixel acceptance,
+nested bulk import and target selection now have authored integration evidence.
+The subsequent [five-family original asset observation](../m5-desktop.md#original-asset-interchange-and-capture-key)
+loads exported UNITS, CITIES, ICONS and both TERRAIN sheets. Its
+[receipt](m5-original-assets-2026-12-11.json) records three fresh controls and exact
+pixel/palette comparisons. It exposes an additional sampled-capture-key contract
+that the cleanroom acceptance path has not yet implemented.
 
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,

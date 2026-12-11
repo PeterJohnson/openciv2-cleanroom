@@ -5383,3 +5383,30 @@ too. The final result and limitations are in the
 [metadata receipt](../validation/m5-original-pixel-2026-12-11.json). Original images,
 BMPs and runtime remain external. This establishes the specific indexed pair,
 not general native color APIs or cleanroom desktop pixel integration.
+
+### Original five-family asset interchange and capture key
+
+`run_original_asset_interchange.py` consumes retained authored exports from
+`--editor-checks`. Run that desktop producer first; then run the original driver
+three times with fresh external workspaces and `--unit-control none`, `first` and
+`center`. The controls paint logical10 at (0,0) or (32,24), or leave the unit alone.
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1280x900 \
+  --compositor-log /tmp/oc2-assets-compositor.log \
+  python3 tools/dotnet/run_original_asset_interchange.py \
+  --installation /path/to/original/Civ2 --wine /path/to/wine/bin/wine \
+  --scenario build/test-results/editor/event-interchange/INTEROP.SCN \
+  --units build/test-results/editor/pixels-False-False/exported/UNITS.BMP \
+  --sheets build/test-results/editor/asset-targets-False/exported \
+  --workspace /tmp/oc2-original-assets-new --unit-control none
+```
+
+The original unit, city, improvement, terrain and river editors must load and
+write their selected sheets. Assert Cancel byte preservation, exact full-sheet
+pixels under the sampled-key capture/composition contract and complete RGB palette
+preservation. Original runtime, BMP outputs and screenshots stay external; only
+the [metadata receipt](../validation/m5-original-assets-2026-12-11.json) is checked in.
+The [work record](../m5-desktop.md#original-asset-interchange-and-capture-key) records
+the newly resolved key detail and the remaining production correction. This is
+not a complete asset/editor or qualitative presentation acceptance claim.

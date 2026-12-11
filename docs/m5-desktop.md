@@ -13818,3 +13818,54 @@ build pass (zero warnings/errors). Graph and coverage checks pass for 44 project
 449 families and 3,317 shared groups. The 14 unrelated tracked files remain unchanged.
 This slice changes desktop controls only; it adds no new native gameplay-suite or
 browser qualification claim.
+
+## Original asset interchange and capture key
+
+`run_original_asset_interchange.py` loads actual desktop-exported UNITS, CITIES,
+ICONS, TERRAIN1 and TERRAIN2 BMPs alongside the authored INTEROP.SCN in a fresh
+external original MGE runtime. It opens the original unit, city, improvement,
+terrain and river editors and writes each family through pixel OK. The desktop
+fixtures now retain their exported files separately before deleting source
+directories for the existing restoration/replay checks. Their distinct palette
+colors are authored test data; no original assets enter the repository.
+
+Three fresh original runs pass: no unit paint, logical10 painted at source(0,0),
+and logical10 painted at source(32,24). Unit opening/Cancel leaves the input BMP
+byte-for-byte unchanged. The original displays the exported sprites; the full
+output-pixel comparisons establish the following accepted-target capture:
+after logical9→7 normalization, the new transparency key is the working surface's
+top-left pixel. The subsequent writer fills with this new key, draws the original
+backdrop and draws the captured sprite using that key. S04 §10 now states this
+previously unspecified capture detail explicitly.
+
+| Original operation | Changed file pixels | Captured logical key |
+| --- | ---: | ---: |
+| UNITS, no paint | 1,440 backdrop pixels | 42 |
+| UNITS, top-left control | 1 painted pixel | 10 |
+| UNITS, center control | 1,440 backdrop pixels and 1 painted pixel | 42 |
+| CITIES, first city OK | 1,440 backdrop pixels | 13 |
+| ICONS, Palace OK | 0 | 13 |
+| TERRAIN1, Desert OK | 960 backdrop pixels | 13 |
+| TERRAIN2, first river OK | 960 backdrop pixels | 13 |
+
+All 15 sheet outputs match that ordered capture/composition comparison exactly,
+including every pixel outside the selected rectangle and the complete RGB palette.
+The three unit controls distinguish top-left sampling from a uniform-image-only
+optimization. BMP byte identity is not claimed: original output can vary reserved
+palette bytes while preserving pixels and RGB entries. The
+[metadata receipt](validation/m5-original-assets-2026-12-11.json) binds all inputs,
+driver/helpers, screenshots, original outputs and source hashes. The three full
+reports and original payloads remain in `/tmp/openciv2-m5-asset-final-{none,first,center}`.
+All 55 selected original installation files remain unchanged. The supplied binary
+and Wine are the same pinned executables used in the earlier original observations;
+pristine vendor-patch authenticity remains unestablished.
+
+The updated desktop producer passes 3,725 checks, with all 2,141 captured source
+hashes matching. Root/desktop formatting, affected-file verification and Release
+build pass with zero warnings/errors. This is original-file loading and output
+evidence for the stated fixture, not completed cleanroom pixel parity: current
+`NormalizeAcceptance` retains the incoming key. Correct that acceptance behavior,
+audit stored-resource/replay compatibility, and repeat the integrated checks next.
+No production gameplay, checkpoint coverage or script authority changed here.
+Connected Hills/Mountains mappings, broader editor/play qualification and the other
+M5 gates remain open; browser and additional platforms stay deferred.

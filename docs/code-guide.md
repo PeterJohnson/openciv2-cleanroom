@@ -374,12 +374,18 @@ interchange remains separate.
 owners. It validates the exact staged selection/revision, whole source archive
 identity, bounded owned pixels/extent, reserved palette entries and 64-row marker
 backing. A nested bulk import may replace the live sprite with a different size or
-key; acceptance preserves the original outer draft's extent/key, as S04 requires.
+key; the outer draft preserves its original extent/key, as S04 requires.
 It applies P03's logical9→7 conversion, publishes the selected sprite/palette and
 UNITS marker, then attempts the scoped classic BMP writer. Output failure retains
 accepted resources and reports `asset_output_failed`; parent Cancel cannot undo
 them. Non-unit rows >=64 are unavailable because S04's original offset read would
 exceed the defined backing; no adjacent state or invented marker is supplied.
+
+The [original five-family observation](m5-desktop.md#original-asset-interchange-and-capture-key)
+now resolves S04 OK's accepted-target key as the normalized top-left working
+pixel. `ClassicPixelEditor.NormalizeAcceptance` still retains its incoming key;
+that semantic correction and its save/replay compatibility audit are pending.
+Existing integration evidence does not establish that newly clarified behavior.
 
 Replay v36 captures the owned final draft, selected target, source archive,
 publication hash, file outcomes and world/parent audit. Pixel frames count against
