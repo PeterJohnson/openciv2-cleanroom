@@ -123,6 +123,18 @@ internal sealed class CivilizationEditorPanel : StackPanel
         ChooseCivilization();
         feedback.Text = "";
     }
+    internal void SelectClassicAction(DesktopWorldEditorAction action)
+    {
+        int localHuman = editor.InspectControl()?.LocalHuman ?? -1;
+        int human = inspection?.Civilizations.ToList().FindIndex(c => c.Slot.Value == localHuman) ?? -1;
+        civilization.SelectedIndex = action == DesktopWorldEditorAction.Turn ? 0
+            : human >= 0 ? human + 1 : -1;
+        ChooseCivilization();
+        if (action == DesktopWorldEditorAction.Government)
+        { government.Focus(); }
+        else
+        { value.Focus(); }
+    }
     private EditorCivilization? Selected => inspection is not null && civilization.SelectedIndex > 0
         && civilization.SelectedIndex <= inspection.Civilizations.Count ? inspection.Civilizations[civilization.SelectedIndex - 1] : null;
     private EditorCivilization? Other => inspection is not null && other.SelectedIndex >= 0
@@ -131,7 +143,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
         ? operations[operation.SelectedIndex] : null;
     private void ChooseCivilization()
     {
-        operations = inspection is null ? [] : Selected is null ? [CivilizationWorldEditKind.Turn]
+        operations = inspection is null || civilization.SelectedIndex < 0 ? [] : Selected is null ? [CivilizationWorldEditKind.Turn]
             : Enum.GetValues<CivilizationWorldEditKind>().Where(k => k is not (CivilizationWorldEditKind.Turn or CivilizationWorldEditKind.Names)).ToArray();
         updating = true;
         operation.ItemsSource = operations.Select(Label).ToArray();

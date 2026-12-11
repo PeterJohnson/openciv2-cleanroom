@@ -4866,7 +4866,18 @@ admission at click time in addition to its client/target/generation checks.
 Opening selects the panel without beginning a content session or changing the
 world. S04 Begin/Finish still owns content holds, validation and file publication.
 The supplemental general editor remains available for scenario preparation and
-other world edits; scenario-toggle and Cheat IDs are not aliases for it.
+other world edits.
+
+Classic CHEAT IDs and Scenario toggle carry a `DesktopWorldEditorAction` into
+`WorldEditorView.Classic`. They select the intended existing draft or explicitly
+begin mode confirmation/export. Menu admission requires a single-player owner,
+the live editor boundary, applicable capabilities and cursor objects. Toggle and
+control/view actions also admit the established completed-round boundary;
+ordinary world edits still require an idle player. Password-blocked toggles show
+the existing notice without attempting confirmation. Civilization defaults use
+the live local slot without substituting another civilization. Draft selection
+does not grant authority or change world state; accepted controls keep their existing
+host revision/identity checks, command ownership and cancellation semantics.
 
 Casualty history is prepared in `AdvisorReports.Casualties.cs` from the actor-owned
 U06 ring. `CasualtyReport` owns captured row identities and positions;

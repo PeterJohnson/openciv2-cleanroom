@@ -57,7 +57,7 @@ internal static partial class DesktopEditorChecks
                     .Single(i => AutomationProperties.GetAutomationId(i)!.EndsWith("/editor", StringComparison.Ordinal));
                 menu.Open(); more.IsSubMenuOpen = true; ClickMenu(general);
                 Require(editor.IsVisible && !game.Editor.Status.Enabled, "supplemental editor opens without enabling editing");
-                Press("scenario-mode.toggle"); Press("scenario-mode.confirm");
+                Press("close"); ClickMenu(Open(0x801)); Press("scenario-mode.confirm");
                 Require(!runtime.World.Globals.Status.Scenario, "accepted preparation still needs a scenario folder");
                 ((TextBox)editor.Controls["scenario-mode.name"]).Text = "MENUS"; Press("scenario-mode.create"); Press("close");
                 Require(mode.Inspect() is { Scenario: true, Editing: true } prepared && prepared.Directory != prepared.Home,
@@ -65,7 +65,7 @@ internal static partial class DesktopEditorChecks
                 var absent = new WorldEditorView(game.Editor, () => { }, () => { }, _ => { }, scenarioModeEditor: mode);
                 Require(Enum.GetValues<DesktopEditorSection>().All(section => !absent.CanOpenClassicSection(section)),
                     "missing editor capabilities remain unavailable even in an admitted scenario");
-                Require(!Open(0x801).IsEnabled, "unmapped scenario toggle remains disabled"); menu.Close();
+                Require(Open(0x801).IsEnabled, "prepared scenario retains its mode toggle"); menu.Close();
                 byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 string[] names = ["Technology rules", "City graphics", "Cosmic rules", "Improvement and wonder rules", "Terrain rules", "Tribe rules", "Unit rules", "Events"];

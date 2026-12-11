@@ -1200,7 +1200,11 @@ Classic EDITOR IDs 802–809 now open their matching existing desktop panels aft
 live scenario/editing/directory admission, with actual event authoring/export
 and stale/busy-response checks. See the
 [editor menu integration](m5-desktop.md#classic-editor-menu-routes).
-Scenario toggle, Cheat actions and other unmapped classic commands remain open.
+Classic CHEAT IDs 701–770 and the Scenario toggle (801) now route to the
+corresponding existing single-player world editor actions, including explicit
+turn/treasury and unit/city selection, mode confirmation and scenario export.
+See the [world-menu integration](m5-desktop.md#classic-world-editor-menu-routes).
+Other unmapped classic commands and the wider editor acceptance gates remain open.
 An [independent original pixel-editor observation](m5-desktop.md#original-pixel-editor-color-contract)
 now resolves the S04 OK color pair as logical palette9→7. This removes that
 contract blocker. The [accepted pixel integration](m5-desktop.md#desktop-pixel-acceptance)

@@ -10,7 +10,7 @@ using OpenCiv2.Contracts;
 namespace OpenCiv2.App;
 
 /// <summary>S03 desktop drafts over a separately issued host editor port.</summary>
-internal sealed class WorldEditorView : Border
+internal sealed partial class WorldEditorView : Border
 {
     private readonly IWorldEditor editor;
     private readonly Action changed;
@@ -54,6 +54,7 @@ internal sealed class WorldEditorView : Border
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
     private readonly Button? exportScenario, exportMap;
+    private readonly Action? saveScenario;
     private WorldEditorTile? tile;
     private MapPoint position;
     private WorldEditKind[] operations = [];
@@ -79,6 +80,7 @@ internal sealed class WorldEditorView : Border
         this.editor = editor;
         this.changed = changed;
         this.closed = closed;
+        saveScenario = export;
         scenarioModePort = scenarioModeEditor;
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
@@ -319,18 +321,22 @@ internal sealed class WorldEditorView : Border
         && SectionIndex(section) >= 0 && editor.Status is { Available: true, Enabled: true }
         && scenarioModePort?.Inspect() is { Scenario: true, Editing: true } mode && mode.Directory != mode.Home;
 
-    public void Open(MapPoint point, bool controlOnly = false, DesktopEditorSection? section = null)
+    public void Open(MapPoint point, bool controlOnly = false, DesktopEditorSection? section = null, DesktopWorldEditorAction? action = null)
     {
         position = point;
         title.Text = $"World editor · {point.X}, {point.Y}";
         feedback.Text = "";
         confirmation.IsVisible = false;
         IsVisible = true;
-        if (controlOnly)
+        if (action is { } intent)
+        { updating = true; scope.SelectedIndex = ActionScope(intent); updating = false; }
+        else if (controlOnly)
         { updating = true; scope.SelectedIndex = 7; updating = false; }
         else if (section is { } selected)
         { updating = true; scope.SelectedIndex = SectionIndex(selected); updating = false; }
         Load();
+        if (action is { } opened)
+        { SelectClassicAction(opened); }
     }
     private void Close()
     {

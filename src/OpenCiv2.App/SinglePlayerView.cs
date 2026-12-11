@@ -509,11 +509,13 @@ internal sealed partial class SinglePlayerView : UserControl
         Refresh();
     }
     private void OpenEditor() => OpenEditor(null);
-    private void OpenEditor(DesktopEditorSection? section)
+    private void OpenEditor(DesktopEditorSection? section, DesktopWorldEditorAction? action = null)
     {
         if (editor is null || owner.Editor is not { } port || !owner.Ready || owner.Stopped)
         { return; }
         if (section is { } selected && !editor.CanOpenClassicSection(selected))
+        { return; }
+        if (action is { } intent && (owner is not SinglePlayerDesktopGame || !editor.CanOpenClassicAction(intent, presentation.Cursor)))
         { return; }
         cityOpen = false;
         cityManagement.Close();
@@ -522,7 +524,7 @@ internal sealed partial class SinglePlayerView : UserControl
         ConcealCredits();
         ConcealAdvisors();
         if (port.Status.ControlAvailable)
-        { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available, section: section); }
+        { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available, section: section, action: action); }
         else
         { pauseForControl = true; feedback = "Finishing the current operation before changing control. Any open question still needs an answer."; }
         Refresh();

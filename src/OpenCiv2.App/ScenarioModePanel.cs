@@ -63,7 +63,7 @@ internal sealed class ScenarioModePanel : StackPanel
     }
     internal void Clear() { draft = null; confirm.IsVisible = folder.IsVisible = false; name.Text = feedback.Text = ""; }
     private void Cancel() { Clear(); changed(true); feedback.Text = "Cancelled. Earlier applied changes are retained."; }
-    private void Begin()
+    internal void Begin()
     {
         draft = editor.Inspect();
         if (draft is null)

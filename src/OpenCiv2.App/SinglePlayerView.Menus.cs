@@ -86,7 +86,8 @@ internal sealed partial class SinglePlayerView
                             if (entry.Command != 0)
                             { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
                             // The general editor also owns mode preparation and world edits.
-                            if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null)
+                            if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
+                                && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null)
                             { mapped.Add(control); }
                             else if (control is null && entry.Command != 0)
                             { ++unsupported; }
@@ -197,6 +198,11 @@ internal sealed partial class SinglePlayerView
                     {
                         available = () => editor?.CanOpenClassicSection(section) == true;
                         route = () => OpenEditor(section);
+                    }
+                    else if (DesktopMenuActions.ClassicWorldEditor(command) is { } action)
+                    {
+                        available = () => owner is SinglePlayerDesktopGame && editor?.CanOpenClassicAction(action, presentation.Cursor) == true;
+                        route = () => OpenEditor(null, action);
                     }
                 }
                 menuLeaves.Add(new(control, item, caption, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));

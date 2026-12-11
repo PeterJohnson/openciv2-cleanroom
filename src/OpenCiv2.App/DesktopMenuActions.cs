@@ -5,6 +5,11 @@ using OpenCiv2.Session;
 namespace OpenCiv2.App;
 
 internal enum DesktopEditorSection { Advances, Cities, Effects, Improvements, Terrain, Tribes, Units, Events }
+internal enum DesktopWorldEditorAction
+{
+    Toggle, CreateUnit, Reveal, Human, Turn, DestroyCivilization, CompleteResearch, Technologies,
+    Government, Terrain, DestroyUnits, Money, Unit, City, Civilization, ScenarioParameters, SaveScenario, ScenarioMode
+}
 
 /// <summary>The main desktop menu surface. IDs select existing handlers, never authored code.</summary>
 internal static class DesktopMenuActions
@@ -68,6 +73,7 @@ internal static class DesktopMenuActions
         _ when ClassicAdvisor(command) is not null => "advisors",
         _ when ClassicEncyclopedia(command) is not null => "encyclopedia",
         _ when ClassicEditor(command) is not null => "editor",
+        _ when ClassicWorldEditor(command) is not null => "editor",
         _ => null
     };
 
@@ -81,6 +87,29 @@ internal static class DesktopMenuActions
         0x807 => DesktopEditorSection.Tribes,
         0x808 => DesktopEditorSection.Units,
         0x809 => DesktopEditorSection.Events,
+        _ => null
+    };
+
+    public static DesktopWorldEditorAction? ClassicWorldEditor(int command) => command switch
+    {
+        0x701 => DesktopWorldEditorAction.Toggle,
+        0x711 => DesktopWorldEditorAction.CreateUnit,
+        0x712 => DesktopWorldEditorAction.Reveal,
+        0x713 => DesktopWorldEditorAction.Human,
+        0x721 => DesktopWorldEditorAction.Turn,
+        0x722 => DesktopWorldEditorAction.DestroyCivilization,
+        0x731 => DesktopWorldEditorAction.CompleteResearch,
+        0x732 => DesktopWorldEditorAction.Technologies,
+        0x740 => DesktopWorldEditorAction.Government,
+        0x748 => DesktopWorldEditorAction.Terrain,
+        0x750 => DesktopWorldEditorAction.DestroyUnits,
+        0x752 => DesktopWorldEditorAction.Money,
+        0x755 => DesktopWorldEditorAction.Unit,
+        0x760 => DesktopWorldEditorAction.City,
+        0x765 => DesktopWorldEditorAction.Civilization,
+        0x768 => DesktopWorldEditorAction.ScenarioParameters,
+        0x770 => DesktopWorldEditorAction.SaveScenario,
+        0x801 => DesktopWorldEditorAction.ScenarioMode,
         _ => null
     };
 

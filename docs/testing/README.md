@@ -44,7 +44,16 @@ menu. Navigation preserves complete world and random state; duplicate/stale
 clicks, active content holds and pending player replies cannot replace a dialog.
 The supplemental general editor remains reachable for scenario preparation.
 These are authored desktop integration regressions, not original-game evidence
-or a new cold-restart claim. Scenario toggle and classic Cheat routes remain open.
+or a new cold-restart claim.
+`DesktopClassicWorldMenuChecks` additionally exercises all 17 classic CHEAT
+commands and Scenario toggle through their actual menu controls. It checks exact
+draft destinations, local-civilization defaults, distinct unit/city targets,
+confirmation/password/busy gates, duplicate and stale clicks, and unchanged
+world/RNG state during navigation. Accepted treasury, turn and reveal edits use
+the existing host ports; menu Save Scenario cancels or writes a decodable SCN
+through the asynchronous chooser. Scenario folder cancellation and disable retain
+earlier accepted effects. This extends single-player menu access, without a new
+checkpoint, original-game comparison or cold-process claim.
 
 `PixelAssetHostCases` covers current parent/revision/source validation, reserved
 palette admission, logical9→7 conversion, marker publication, callback exclusion,

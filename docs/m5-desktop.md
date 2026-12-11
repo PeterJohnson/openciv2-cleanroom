@@ -14034,3 +14034,56 @@ policy is expanded. The next acceptance review should reconcile the remaining
 S03/S04 caller and lifecycle requirements with the actual desktop controls and
 interchange evidence, then prioritize the next integrated M5 gate. Browser and
 additional platform delivery remain deferred.
+
+## Classic world-editor menu routes
+
+The S03/S04 desktop audit found the classic Scenario toggle and every CHEAT row
+still unbound even though their underlying editors were implemented. This slice
+connects all 17 CHEAT commands and EDITOR 801 to the existing single-player
+controls. Toggle enters the established confirmation/password notice; Scenario
+enters its preparation/folder flow; Save Scenario opens the actual asynchronous
+export chooser. Other entries select the intended draft and leave acceptance to
+its existing controls. Year selects world turn, Money selects treasury, Reveal
+and Human select distinct actions, and Unit/City select the corresponding object
+at the captured cursor. Civilization commands default to the live local slot
+without falling back to another civilization. Research completion and government
+selection retain their normal child commands rather than direct stores.
+
+The existing menu generation/client/target checks still run before dispatch.
+Single-player, current availability, capabilities and cursor objects determine
+admission; another visible editor, a pending player response or a stale menu
+cannot replace the active operation. Control/view and editing-mode toggle retain
+the existing completed-round admission, while other edits require an idle player.
+The general editor remains reachable through More. No native menu registry,
+content catalog, Core checkpoint, save/replay format or authentication rule changes.
+
+Actual Avalonia checks pass **4,725 editor checks**, including **110 new world-menu
+checks**, and **1,348 advisor/menu checks**. The new cases open every route, compare
+complete world and both RNG states across navigation and duplicate clicks, cancel
+confirmation/destruction/export, apply treasury/turn/reveal edits, and write/decode
+a classic SCN through the menu. Scenario preparation now also starts from 801 in
+the prior event-authoring test. Folder cancellation keeps accepted editing flags;
+disabling Scenario retains its folder and does not toggle twice on duplicate clicks.
+Password and busy-response cases preserve the original choice and world state.
+The export screenshot was inspected; it is not a full qualitative play review.
+
+The final reports and compiled identities are under
+`build/test-results/m5-world-menu-editor/` and `m5-world-menu-advisor/`.
+All **2,145 editor** and **2,112 advisor** source hashes match the checked-out
+inputs. Root/App formatting and affected-file verification pass; the desktop
+Release build has zero warnings/errors. Graph and coverage checks retain 44
+projects, 450 families and 3,321 shared groups; the shared headless suite was not
+rerun for these frontend-only changes. The
+[metadata receipt](validation/m5-world-editor-menus-2026-12-11.json) binds reports,
+exports, screenshot and build/format logs. All 14 unrelated tracked files retain
+their pre-slice hashes. Initial compile/launcher mistakes were corrected before
+the successful build and full graphical runs.
+
+This closes classic single-player world-editor menu access, not M5. Multiplayer
+cheat override/timer behavior is not newly qualified; other unmapped classic
+commands, S03/S04 caller/lifecycle and custom-content interchange review, remaining
+scenario/event/hotseat gates and qualitative desktop review stay open. The new
+SCN check uses the cleanroom decoder and adds no independent original-game or
+cold-process evidence. Earlier interchange and mandatory nested-choice cold
+restoration results retain their recorded scope. Unsupported pending operations
+remain rejected; browser and additional-platform delivery remain deferred.

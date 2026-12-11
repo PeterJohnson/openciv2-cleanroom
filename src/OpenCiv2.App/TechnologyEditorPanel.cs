@@ -90,6 +90,15 @@ internal sealed class TechnologyEditorPanel : StackPanel
         updating = false;
         ChooseCivilization();
     }
+    internal void SelectClassicAction(bool completion)
+    {
+        int localHuman = editor.InspectControl()?.LocalHuman ?? -1;
+        civilization.SelectedIndex = Array.FindIndex(civilizations, c => c.Slot.Value == localHuman);
+        if (completion)
+        { completeResearch.Focus(); }
+        else
+        { advance.Focus(); }
+    }
     private void ChooseCivilization()
     {
         inspection = civilization.SelectedIndex >= 0 && civilization.SelectedIndex < civilizations.Length

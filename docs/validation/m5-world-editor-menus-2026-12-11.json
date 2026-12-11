@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "sourceCommitBeforeThisSlice": "79ff92d2",
+  "scope": "Classic single-player CHEAT menu commands and Scenario toggle through existing desktop controls. No new checkpoint, wire format, original-game comparison or cold-process qualification.",
+  "commands": [
+    "701",
+    "711",
+    "712",
+    "713",
+    "721",
+    "722",
+    "731",
+    "732",
+    "740",
+    "748",
+    "750",
+    "752",
+    "755",
+    "760",
+    "765",
+    "768",
+    "770",
+    "801"
+  ],
+  "desktop": {
+    "editor": {
+      "checks": 4725,
+      "matchingCompiledSourceHashes": 2145,
+      "report": {
+        "path": "build/test-results/m5-world-menu-editor/desktop-editor.json",
+        "sha256": "a5c7ef238f102d0efe5b31989a02a478d66cc98a6ad2cd314744762a007ea8dd"
+      },
+      "identity": {
+        "path": "build/test-results/m5-world-menu-editor/desktop-editor.identity.json",
+        "sha256": "62528a10558f421a17bfbde06c3ad5ddf6e31d2514fdb7667f4a35c9c2678f47"
+      },
+      "exitCode": 0,
+      "classicWorldMenuChecks": 110
+    },
+    "advisor": {
+      "checks": 1348,
+      "matchingCompiledSourceHashes": 2112,
+      "report": {
+        "path": "build/test-results/m5-world-menu-advisor/desktop-advisors.json",
+        "sha256": "260887c4dfa83dccbd76e9185a2fcae9cd56a9977dd73783739047e57a466b4e"
+      },
+      "identity": {
+        "path": "build/test-results/m5-world-menu-advisor/desktop-advisors.identity.json",
+        "sha256": "0ac51892a38c65fdc9ae2f050ddbe09f96a6dac0d8d7cb1b7392bf76675a5803"
+      },
+      "exitCode": 0
+    }
+  },
+  "outputs": [
+    {
+      "path": "build/test-results/m5-world-menu-editor/classic-world-menus/MENU.SCN",
+      "sha256": "9859849c23e796340d284847c7a65c5b3887717dda52b096a66f3f7953ba2253"
+    },
+    {
+      "path": "build/test-results/m5-world-menu-editor/classic-world-menus/SCENARIO/WORLD/WORLD.SCN",
+      "sha256": "9859849c23e796340d284847c7a65c5b3887717dda52b096a66f3f7953ba2253"
+    },
+    {
+      "path": "build/test-results/m5-world-menu-editor/classic-world-menus/scenario-from-cheat-menu.png",
+      "sha256": "279b745b1d27337531cf4fe1d2ae9bf4d92a36cd9eb6b756342521c9cf873f6d"
+    }
+  ],
+  "validation": {
+    "rootAndAppFormatting": "passed",
+    "affectedRootAndAppFormattingVerification": "passed",
+    "releaseBuildWarnings": 0,
+    "releaseBuildErrors": 0,
+    "graphProjects": 44,
+    "coverageFamilies": 450,
+    "coverageGroups": 3321,
+    "sharedNativeSuiteRerun": false,
+    "protectedUnrelatedTrackedFiles": 14,
+    "logs": {
+      "build": {
+        "path": "build/test-results/m5-world-menu-build.log",
+        "sha256": "c9bf8367875101274fb251591c0ccff8a79d5d29bff865c478106da404184701"
+      },
+      "format": {
+        "path": "build/test-results/m5-world-menu-format.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "verify": {
+        "path": "build/test-results/m5-world-menu-verify.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "correctedPreflightFailures": [
+    "Missing namespace import in the new action router and a test assertion using a nonexistent implementation field were corrected before the successful Release build.",
+    "The first advisor launch used an unsupported switch; the documented --advisor-ui-checks invocation passed."
+  ],
+  "limitations": [
+    "Routes are single-player only; multiplayer cheat override/timer qualification is not added.",
+    "Research, government, creation, elimination and other effect paths retain their existing host/control coverage; this slice adds their menu access, not fresh independent gameplay compatibility evidence.",
+    "The actual menu export is decoded with the cleanroom codec; earlier independent original-game interchange evidence retains its separate scope.",
+    "Missing capabilities, absent cursor targets and busy or stale actions remain unavailable. Unsupported pending operations stay rejected.",
+    "Remaining classic commands, wider scenario/editor/event/hotseat gates, qualitative play review and M5 acceptance remain open. Browser and additional-platform delivery remain deferred."
+  ]
+}

@@ -51,6 +51,7 @@ internal sealed class ControlEditorPanel : StackPanel
             : "Control editing is unavailable until the current operation finishes.";
         ChooseAction();
     }
+    internal void SelectReveal(bool reveal) => action.SelectedIndex = reveal ? 1 : 0;
     private void ChooseAction()
     {
         choices = [];
