@@ -13404,3 +13404,86 @@ imports still need their own independent evidence. Full M5 editor/event/hotseat
 and qualitative presentation acceptance remains open. Browser and additional
 product platforms retain their existing deferrals; Wine here is an external
 comparison tool, not a new supported product platform.
+
+## Original scenario and returned-save interchange
+
+One actual desktop scenario export now completes this observed path:
+
+1. **Edit world → Scenario parameters → Export scenario** produces the current
+   editor fixture's `export-True.SCN`.
+2. The supplied original MGE executable opens it through **Begin Scenario**,
+   displays the briefing and civilization choices, enters play as civilization 4
+   and writes `returned.sav` through **Save Game**.
+3. A fresh production cleanroom desktop loads that original save through its
+   setup controls and saves `OUTPUT.initial.SAV`. The nine existing load-driver
+   checks also pass, including candidate failures/cancellation, the separately
+   authored event, reload and a continued human/AI round.
+4. The original game opens the unchanged `.initial.SAV` through **Load Game**,
+   displays the same ruler/date/difficulty, reaches its map and writes `final.sav`.
+
+This is independent original-program file-interchange evidence joined to actual
+desktop controls, with [metadata and field differences retained](validation/m5-original-scenario-2026-12-11.json).
+Original interaction was driven with keyboard/pointer input on an isolated X11
+display, following inspected dialogs. The generic helper is this repository's
+`run_application_native.X11`; no reconstruction code, game-memory access,
+executable patching or UIA injection was used. The original files, Wine prefix,
+UI screenshots, detailed CLI inspections and command transcript remain external
+at `/tmp/openciv2-m5-scenario/`. All 55 selected installation files retain their
+source hashes. Personal saves/preferences were excluded from the runtime copy.
+The executable SHA-256 is
+`edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c`;
+Wine package provenance is the same verified Wine 11.0 package as the preceding
+map observation. Vendor patch authenticity was not independently verified.
+
+The source is the existing synthetic `WithGovernmentOwner` regression world,
+with an 80×50 round map, two city records, five unit slots, turn 12, scenario
+government lock and technology paradigm 10. The original uses its stock rules
+and resources; this is not a claim that the fixture's custom rules were exported.
+The briefing showed 3450 B.C. to A.D. 2000 and 10/10 research cost. The selected
+choices were **tribes 3**, **Prince**, **Male**, **Leader**, then **Alphabet**.
+The initial original city processing raised gold 123 → 124, research progress
+0 → 1, food 0 → 1 and shields 0 → 2, with other derived city/civilization changes
+listed in the receipt. It did not alter map header, all 2,000 tile records,
+remembered/coarse/region records, five unit records or scenario parameters.
+Whole-save byte identity at scenario entry would therefore be the wrong check.
+
+The cleanroom desktop displayed turn 12 / 3450 B.C., 124 gold, Fundamentalism,
+Alphabet progress 1/10 and tax/science/luxury 4/6/0. Its first save and the final
+original save both decode and pass available stored-file validation. Comparing
+the original `returned.sav` to original `final.sav` finds only ten decoded field
+changes: three unit tokens, two city tokens, four leader-title text indices and
+one `track_moves` view preference. All other decoded fields agree, including
+treasury, research, economy, city identity/ownership/location and scenario data.
+This does not compare independent simulation/RNG continuations: classic files
+carry no mandatory cleanroom RNG metadata and the original random state was
+neither controlled nor captured.
+
+All four files are 43,535 bytes. Their SHA-256 identities are:
+
+| File | SHA-256 |
+| --- | --- |
+| Desktop scenario export | `346bd1778130bfeecc00fe2ede6eb737ade8475a1b76ec33e80ea9367f980ce3` |
+| Original save | `d0388facb111a798b0d04eede9ce533693ba0f703f413e8008cd031a11846553` |
+| Cleanroom desktop save | `cc93d2bb83a6759bc174681e770a3c912fce191be146dcf929e0f332195718b4` |
+| Original reopened save | `1aaa3681632494bdd18fd4ccbaab19e2ec6f8a05a8263390e1f12f6e1b9b485c` |
+
+`run_load_desktop.py` now retains its first saved output, screenshot and hash,
+separately from its later authored scenario/event output. The final run is
+`build/test-results/m5-original-scenario-return.json`, SHA-256
+`1e3c17781733cf3355d0094173183c82ac2436acf0f4f7302d2aacdb89140551`.
+All nine checks pass and all 1,416 compiled inputs, invoked artifacts, selected
+content and reporting-source hashes match. The preceding unchanged driver also
+passed its nine checks in `m5-original-scenario-load.json`; these are repeated
+runs of the same domain, not eighteen independent acceptance cases. The source
+export retains the preceding editor probe's 1,892 checks / 2,129 input identities.
+The first desktop screenshot and original briefing/map/save screenshots were
+inspected. No C# or production behavior changed.
+
+Limitations remain explicit: the synthetic fixture has blank city names and
+its own test-rule history; matching custom rules, original event execution,
+scenario asset/media interchange and other scenario forms need their own
+observations. The desktop driver used the basic map presentation without pinned
+graphics, so it does not qualify visual feel. The later authored event/candidate
+checks are cleanroom regressions, not original event evidence. Broader M5
+editor/event/hotseat and qualitative acceptance remains open; browser and
+additional product-platform deferrals are unchanged.

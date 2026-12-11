@@ -791,6 +791,10 @@ an exact load/save and reload/save through the supplied original MGE map editor;
 other map domains and scenario/asset interchange remain separate gates. See the
 [map-export record](m5-desktop.md#desktop-classic-map-export) and
 [original-map observation](m5-desktop.md#original-map-editor-interchange).
+One authored scenario export also completes original begin/save → cleanroom
+desktop load/save → original reopen/save. This qualifies its file path under
+the original installation's rules, not matching custom rules/events/assets or
+simulation parity; see the [scenario observation](m5-desktop.md#original-scenario-and-returned-save-interchange).
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 

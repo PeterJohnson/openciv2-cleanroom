@@ -2032,7 +2032,12 @@ failure/cancellation, replacement, cleanup, consumed-event persistence and resum
 human/AI play. Supply a generated save with ordinary stock ruler titles: the
 driver compares the title before and after its authored scenario conversion,
 where F06 restores titles differently from ordinary custom-name saves. These are
-integration checks, not original-game interoperability evidence. Run on an
+integration checks. When the explicit input is an independently observed original
+save, join its recorded hash to that separate provenance; the derived scenario
+and event checks remain authored regressions. The driver retains the first
+load/save as `OUTPUT.initial.SAV`, its screenshot as `OUTPUT.initial.png`, and its
+hash in the final report so an original program can reopen the unchanged result.
+Run on an
 isolated native display:
 
 ```sh
@@ -5262,3 +5267,32 @@ dialogs as well as the receipt. The checked-in
 [2026-12-11 receipt](../validation/m5-original-map-2026-12-11.json) contains metadata
 only. Its scope and remaining domains are recorded in the
 [M5 work record](../m5-desktop.md#original-map-editor-interchange).
+
+### Original scenario and returned-save interchange
+
+The [2026-12-11 scenario observation](../m5-desktop.md#original-scenario-and-returned-save-interchange)
+joins an actual desktop `.SCN` export to observed original **Begin Scenario** and
+**Save Game**, the production desktop load/save driver above, and original
+**Load Game** / **Save Game** of its `.initial.SAV`. The
+[metadata receipt](../validation/m5-original-scenario-2026-12-11.json) names each
+file, relevant original UI choice, content/runtime identity and comparison limit.
+
+Reproduce the original portions in a fresh external runtime copy and Wine prefix,
+using the supplied original executable without UIA/patch injection. Keep original
+binaries and screenshots outside the repository/build. Select the exported
+`export-True.SCN` from the current `--editor-checks` fixture, choose **tribes 3**,
+**Prince**, **Male**, retain **Leader**, and select **Alphabet**. Save under a new
+name before ending the turn. Supply that original output to `run_load_desktop.py`
+with the same original text/rules directory. Once its complete receipt passes,
+copy its `.initial.SAV` to the external original workspace, load it through MGE's
+normal **Load Game**, acknowledge the difficulty notice and save under another
+new name. Do not substitute the driver's later `.SAV`: that file includes its
+separately authored scenario/event regression.
+
+Use the cleanroom CLI's stored inspection on all four files. Compare map/scenario
+records and the declared gameplay fields; account explicitly for scenario-entry
+city processing/research selection and subsequent token/text-index/view changes.
+Original RNG is uncontrolled and no byte-identical whole-save claim is made.
+The initial fixture has synthetic rules and blank city names; this observation
+uses original stock rules to interpret its exported world. Matching custom-rule,
+event and resource interchange needs separate fixtures and observations.

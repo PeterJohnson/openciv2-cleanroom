@@ -31,6 +31,13 @@ reload/save. Its [metadata receipt](m5-original-map-2026-12-11.json) identifies 
 supplied binary, Wine, input/output and screenshots. Other map domains and
 scenario/asset interchange remain open.
 
+The [2026-12-11 scenario round trip](../m5-desktop.md#original-scenario-and-returned-save-interchange)
+also reaches original play/save, production desktop load/save and original
+reopen/save for one authored exported world. Its
+[receipt](m5-original-scenario-2026-12-11.json) separates original observations
+from nine cleanroom regression checks and records all comparison differences.
+Matching custom rules/events/assets and broader scenario acceptance remain open.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage

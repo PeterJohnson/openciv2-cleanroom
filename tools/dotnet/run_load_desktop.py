@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Exercise general F06 desktop loading, private decisions and candidate replacement.
 
-Run only on isolated Xvfb. The source is an implementation-generated classic save;
-the scenario fixture is authored input, not an original-game observation.
+Run only on an isolated X11 display. The explicit source may be a cleanroom or
+original-program save; its recorded hash must be joined to separate provenance.
+The derived scenario fixture is authored input, not an original-game observation.
 """
 import argparse
 import json
@@ -101,6 +102,8 @@ def main():
             wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
             checks.append({'name': 'missing-content-retry', 'state': read()})
             load(source); first = playable(); initial = save(); baseline = semantic(first)
+            Path(str(args.output) + '.initial.SAV').write_bytes(initial)
+            subprocess.run(['import', '-window', str(window), str(args.output) + '.initial.png'], check=True, timeout=10)
             checks.append({'name': 'saved-game-entry', 'state': first})
             old_identity = first['play']['Observation']['Runtime']
 
@@ -152,7 +155,8 @@ def main():
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
             args.output.write_text(json.dumps({'format': 'openciv2-load-desktop/1', 'checks': checks, 'identity': build,
-                'compiledSources': compiled, 'contentInputs': content, 'saveInputs': inputs, 'authoredFixture': authored,
+                'compiledSources': compiled, 'contentInputs': content, 'saveInputs': inputs,
+                'initialSaveSha256': identity.sha(Path(str(args.output) + '.initial.SAV')), 'authoredFixture': authored,
                 'fixtureCommand': fixture_command, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} general-load desktop checks passed.')
         except BaseException:
