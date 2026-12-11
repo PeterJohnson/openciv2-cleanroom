@@ -13345,3 +13345,62 @@ invoked artifacts, selected graphics/fonts and reporting sources. This preserves
 the earlier completed integration and does not expand checkpoint admission.
 M5's remaining editor, event integration, original-game interchange and broader
 qualitative presentation gates remain open.
+
+## Original map-editor interchange
+
+The ordinary desktop **Edit world → Scenario parameters → Save map** fixture now
+has an independent original-program observation. Its 80×50 round map (2,000
+stored tiles), pattern seed 91 and all 21 absent starting positions opened and
+displayed in the supplied MGE `Civ2Map.exe`. **Save Map As** produced an exact
+12,098-byte copy. Reloading that original output and saving it under a second
+name again preserved every byte. The map display and both original **Map Saved**
+confirmations were inspected. This qualifies that concrete export's original
+readability and round trip; it does not claim new original terrain-generation
+evidence or a cleanroom import of a newly edited original map.
+
+`tools/dotnet/run_original_map_interchange.py` makes the observation repeatable on
+an isolated X11 display. It reuses this repository's generic XTest input helper;
+its only game-specific automation is the observed English map-editor dialogs and
+shortcuts. F06 section 4 supplies the map layout used for receipt summaries.
+The driver does not read executable code/private memory, inject hooks or patch
+the original. Original runtime/text/graphics files are copied only to a new
+external workspace; personal saves, preferences and UIA files are excluded.
+The source installation hashes remain unchanged. Only metadata is committed in
+[the observation receipt](validation/m5-original-map-2026-12-11.json).
+
+Observation provenance, 2026-12-11 UTC:
+
+- Supplied installation: `/home/peter/project/civ2/Civ2`. Original map-editor
+  SHA-256 `32b0b137177515e6fd7cb3a3281c52de8acd6097d73641088f4c9b26db43d31b`.
+  The receipt identifies every selected runtime/data file. Executable vendor
+  patch authenticity was not independently established; the claim is bounded
+  to this supplied binary, not every MGE installation.
+- Wine 11.0, official `wine-stable_11.0.0.0~resolute-1_amd64.deb`, SHA-256
+  `3ea2463584eb0891f3e1230c3d1d71d09c9f3a03f696d46d98d79bce17808194`.
+  The WineHQ signed InRelease and Packages hashes were verified with signing key
+  `D43F640145369C51D786DDEA76F1A20FF987672F`. It was extracted outside the repository;
+  no system package installation was needed. The driver records its Wine launcher
+  hash and version separately from this package provenance.
+- Fresh current desktop probe: `build/test-results/m5-original-export-inputs/`.
+  `desktop-editor.json` passes 1,892 checks; all 2,129 compiled input hashes in
+  `desktop-editor.identity.json` match the checkout. The source is
+  `map-export-True.MP`, exported through the real control and picker continuation
+  to the native filesystem adapter. The fixture supplies its picker result;
+  it does not qualify the operating system's native picker.
+- Input and both original outputs: SHA-256
+  `a5c4f7356e5584eab93903b10258be810a698ed1a542bca1e64b5e84c8ee2b48`.
+  Original runtime, prefix, output maps and 12 screenshots remain outside the
+  repository at `/tmp/openciv2-m5-original-verified/`. The checked-in report's
+  SHA-256 is `521e8d546bcdc454f1df8e184ea9487522721e3fc9c8c4917dfa22e52767607f`.
+
+The initial automated attempt wrote the exact map but stopped at the original
+**Map Saved** dialog before reload. The final driver explicitly acknowledges that
+dialog and the full repeat passes. The earlier manual observation is corroborating
+evidence, not counted as another map domain. No C# or production behavior changed.
+
+Flat maps, nonempty/custom starts, additional dimensions and terrain/feature
+domains, original scenario/save loading, scenario assets and original edited-map
+imports still need their own independent evidence. Full M5 editor/event/hotseat
+and qualitative presentation acceptance remains open. Browser and additional
+product platforms retain their existing deferrals; Wine here is an external
+comparison tool, not a new supported product platform.

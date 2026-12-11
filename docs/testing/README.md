@@ -5228,3 +5228,37 @@ and command cursor across cosmetic controls. It also decodes pinned stock tracks
 2 and 12 through the production media path. The compiled identity, assertion list
 and rendered controls accompany the result. This is not physical speaker or
 original-game evidence; browser product qualification remains deferred.
+
+### Original map-editor interchange
+
+The opt-in observation driver uses an explicitly supplied original MGE installation
+and Wine on a dedicated X11 display. It copies selected runtime/text/graphics
+files into a fresh **external** workspace and creates its own Wine prefix; it does
+not copy personal saves/preferences, launch UIA, patch executables, inspect game
+memory or put original binaries in the repository/build. The installation remains
+unchanged. The driver requires the observed English dialogs and a Wine installation
+with a sibling `wineserver`; it is not a portable product dependency.
+
+First build `solutions/OpenCiv2.App.slnx` and create the desktop export through the
+existing `--editor-checks` MapProbe command. Then, substituting external paths:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1280x900 \
+  --compositor-log /tmp/original-map-compositor.log \
+  python3 tools/dotnet/run_original_map_interchange.py \
+  --installation /external/Civ2 \
+  --wine /external/wine/bin/wine \
+  --map build/test-results/editor/map-export-True.MP \
+  --workspace /tmp/original-map-observation
+```
+
+Use a new workspace for every run. The driver selects the original first-run
+defaults, uses **Load Map** and **Save Map As**, acknowledges **Map Saved**, then
+reloads that output and saves a second copy. Both outputs must match every input
+byte. `report.json` records original runtime/driver/input/output hashes, map
+header/start arrays, screenshot hashes and results. Screenshots, copied original
+runtime files and Wine state stay external; review the displayed map and success
+dialogs as well as the receipt. The checked-in
+[2026-12-11 receipt](../validation/m5-original-map-2026-12-11.json) contains metadata
+only. Its scope and remaining domains are recorded in the
+[M5 work record](../m5-desktop.md#original-map-editor-interchange).

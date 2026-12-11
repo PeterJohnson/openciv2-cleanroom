@@ -25,6 +25,12 @@ cross-platform M3 acceptance remains pending.
 
 ## Current local validation
 
+The [2026-12-11 original map-editor observation](../m5-desktop.md#original-map-editor-interchange)
+qualifies one desktop-exported round map through exact original load/save and
+reload/save. Its [metadata receipt](m5-original-map-2026-12-11.json) identifies the
+supplied binary, Wine, input/output and screenshots. Other map domains and
+scenario/asset interchange remain open.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage

@@ -786,8 +786,11 @@ Complete redistributable catalogs and classic section mapping remain open.
 
 The trusted desktop editor now exports classic `.MP` files through **Scenario
 parameters → Save map…**. It retains F06 map metadata without game-save effects,
-and records output results for isolated replay. Original-game interchange remains
-a separate gate; see the [map-export record](m5-desktop.md#desktop-classic-map-export).
+and records output results for isolated replay. One round-world export now passes
+an exact load/save and reload/save through the supplied original MGE map editor;
+other map domains and scenario/asset interchange remain separate gates. See the
+[map-export record](m5-desktop.md#desktop-classic-map-export) and
+[original-map observation](m5-desktop.md#original-map-editor-interchange).
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
