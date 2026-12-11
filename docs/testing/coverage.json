@@ -13687,6 +13687,33 @@
         "tests/rules_cli.py",
         "tests/test_classic_gameplay_data.py"
       ]
+    },
+    {
+      "id": "native-desktop-menus",
+      "contract": "P05 semantic command/input obligations; native content \u00a76.3 menus; F06 native archive ownership; N04 private view barriers",
+      "publicSurface": "NativeMenuContent, local owner ReadMenuContent, DesktopMenuActions and SinglePlayerView menu routing",
+      "review": "Ordered nested trees, literal selected-locale labels, unique identities and registered/required action admission; source-free owner restoration; actual menu founding and pending rate Save/restoration; stale contexts, duplicate clicks, live labels, invalid content diagnostics, hotseat deadline/authentication and detached control invalidation. Classic MENU decoding, complete default catalogs and other platforms remain separate.",
+      "sharedGroups": [
+        "P05.native-menu-admission",
+        "P05.native-menu-owner",
+        "P05.native-menu-selection"
+      ],
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/DesktopMenuActions.cs",
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.Menus.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Formats/Content/MenuContent.cs",
+        "src/OpenCiv2.Session/LocalGameMenus.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/MenuContentCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Menus.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
+      ]
     }
   ]
 }

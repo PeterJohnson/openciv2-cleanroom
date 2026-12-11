@@ -76,6 +76,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
         wonderMovie = read;
     }
     private Func<CreditsContext, CreditsPages>? credits;
+    // Static selected content is independent of timer/access state; the view owns concealment.
+    public OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => disposed ? null : Game.ReadMenuContent();
     public CreditsPages? PrepareCreditsPages() => disposed || stopped || concealed || restoring || suspendedTimer || credits is null ? null
         : Game.PrepareCredits() is { } context ? credits(context) : null;
     public void ConfigureCredits(Func<CreditsContext, CreditsPages> prepare)

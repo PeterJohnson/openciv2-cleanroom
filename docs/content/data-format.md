@@ -1070,6 +1070,40 @@ Classic MENU mapping is specified in Appendix A and P05. The distinct companion
 map-editor surface can use this tree format, but needs its own registered actions;
 representing its labels is not a claim that its executable has been implemented.
 
+#### Current desktop menu surface
+
+The main desktop game consumes selected native menus through `NativeMenuContent`.
+The registered action IDs are `desktop.` followed by a control identity from
+[`DesktopMenuActions`](../../src/OpenCiv2.App/DesktopMenuActions.cs). For example,
+`desktop.save`, `desktop.end`, `desktop.city.found`,
+`desktop.civilization.rates.edit`, `desktop.move.0` and `desktop.editor` route to
+existing Save, End turn, founding, rate adjustment, northeast movement and editor
+handlers. Movement/work arguments belong to the registry, never the catalog.
+The complete registry includes Game, Orders, Movement, Terrain, City, Reports,
+Tools and Help controls; authored trees may regroup or repeat those actions.
+Entry IDs remain separate from action IDs, so reordering does not change dispatch.
+
+Every registered action whose control exists for that desktop owner is required
+in its selected menu tree, including currently disabled or hidden controls.
+Optional host controls may be declared even when absent: those entries remain
+hidden and acquire no authority. Unknown actions and missing required actions
+produce a visible menu-content diagnostic. Other existing controls remain usable;
+an invalid selected tree never silently substitutes the built-in tree.
+Ordinary owners without native content use the application's existing control
+labels and registered grouping. Original `MENU` decoding is a separate adapter
+and is not supplied by this native binding.
+
+Labels are displayed literally, including underscores and classic-looking tokens.
+Only an actual live control-label transition replaces the initial authored label;
+repaint does not reload it. Availability comes from the same controls and owner
+as the existing route, followed by ordinary command admission. Opening a menu
+captures client and target context; stale context, detached controls and outgoing
+seat controls cannot dispatch. Save remains reachable during admitted pending
+choices. Menu trees add no retained gameplay state: the existing content archive
+preserves the selected source and locale. Desktop reader budgets are 4,096 total
+menu/entry nodes and 16 item nesting levels, additionally constrained by the
+shared JSON byte/depth limits.
+
 ### 6.4 Scenario briefings and credits
 
 Format `openciv2-documents/1` requires `briefings` and `credits` arrays.

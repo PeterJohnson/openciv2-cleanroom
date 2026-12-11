@@ -33,7 +33,7 @@ public static partial class FoundationSuite
         Equal(1, bundle.Rules.MovementPoints[0]); // Raw movement installs exactly once per owner.
     }
 
-    public static NativeScenarioSelection StockNativeGeneratedStartup()
+    public static NativeScenarioSelection StockNativeGeneratedStartup(JsonObject? menus = null, JsonArray? menuLabels = null)
     {
         var pack = new PackInput(); var bundle = ClassicRulesContent.Builtin;
         foreach (var source in bundle.Sources)
@@ -46,18 +46,21 @@ public static partial class FoundationSuite
         pack.Manifest["scenarios"] = JsonNode.Parse("""[{"id":"generated.stock-rules","world":null,"ruleSource":"package"}]""");
         pack.Manifest["files"]!["documents"]!["en"] = pack.Source("documents.en.json",
             """{"format":"openciv2-documents/1","locale":"en","briefings":[],"credits":[]}""");
-        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", NativeEspionageDocument().ToJsonString());
+        var text = NativeEspionageDocument();
+        if (menuLabels is not null) foreach (var label in menuLabels) text["labels"]!.AsArray().Add(label!.DeepClone());
+        if (menus is not null) pack.Manifest["files"]!["menus"]!["en"] = pack.Source("menus.en.json", menus.ToJsonString());
+        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", text.ToJsonString());
         pack.Manifest["files"]!["events"] = pack.Source("events.json", """{"format":"openciv2-events/1","events":[]}""");
         var archive = ContentArchive.Capture(pack.Mount()); pack.Files.Clear();
         return new(archive, "generated.stock-rules", _ => { }, _ => { });
     }
 
-    public static void WithStockNativeGeneratedOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    public static void WithStockNativeGeneratedOwner(Action<SinglePlayerGame, SessionRuntime> run, JsonObject? menus = null, JsonArray? menuLabels = null)
     {
         using var fixture = new GeneratedOwnerFixture();
         fixture.Services = fixture.Services with
         {
-            NativeContent = StockNativeGeneratedStartup(),
+            NativeContent = StockNativeGeneratedStartup(menus, menuLabels),
             HomeDirectory = "stock-native",
             Setup = fixture.Services.Setup with { LoadContent = () => throw new InvalidOperationException("Stock native generation consulted original rules") }
         };

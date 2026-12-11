@@ -270,3 +270,15 @@ preserves numeric replies and Core preparation/launch ordering. The selected
 calendar catalog formats saved years directly. See the [registry](data-format.md#native-spaceship-reports-and-launch-choices).
 The 30 fragments close this consumer, not the complete standalone catalog or
 classic GAME/Spaceship/Launch mapping obligations.
+
+
+### Native desktop menu actions
+
+Selected native action trees now drive the main desktop game through the existing
+handlers and availability gates. Literal labels, nested grouping, source-free
+restoration, pending rate Save, stale context rejection and hotseat menu lifetime
+have integration checks. Invalid selected menus report a visible diagnostic;
+ordinary owners use application labels. This closes the semantic JSON consumer,
+not original MENU grammar/row decoding, a complete default catalog or unregistered
+companion-tool actions. See the [registered surface](data-format.md#current-desktop-menu-surface)
+and [desktop work record](../m5-desktop.md#native-desktop-menu-actions).

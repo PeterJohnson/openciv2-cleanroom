@@ -1166,8 +1166,11 @@ readers and package-generated single-player/hotseat owners, with founding,
 restoration and replay checks. Their original conversion provenance is retained;
 the source branch's Civilopedia and presentation payloads were not imported.
 See the [stock-data integration](m5-desktop.md#approved-stock-rules-and-city-names).
-Complete standalone presentation catalogs, menu binding and the wider M5 gates
-remain open.
+Native action trees now reach the main desktop game's existing command controls,
+including pending-choice Save, archived restoration and hotseat concealment.
+See the [menu integration](m5-desktop.md#native-desktop-menu-actions).
+Complete standalone presentation catalogs, original MENU decoding, wider menu
+availability/action coverage and the remaining M5 gates stay open.
 
 ### Scenario rule customization
 

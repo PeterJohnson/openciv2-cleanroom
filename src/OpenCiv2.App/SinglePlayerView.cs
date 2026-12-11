@@ -109,7 +109,7 @@ internal sealed partial class SinglePlayerView : UserControl
         throne = new(CloseThrone);
         credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction);
-        DetachedFromVisualTree += (_, _) => { ConcealAdvisors(); ConcealWonderMovies(); };
+        DetachedFromVisualTree += (_, _) => { ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
@@ -224,6 +224,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
         Grid.SetRow(body, 1);
         var toolbar = new StackPanel { Children = { fileActions, automationBar, scenarioAutomationBar } };
+        AttachGameMenu(toolbar);
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
         if (cancelLoad is not null)
         {
@@ -313,6 +314,7 @@ internal sealed partial class SinglePlayerView : UserControl
             catch (AccessException) { }
         }
         boundPlayer = null;
+        ConcealGameMenu();
         panel.Bind(null);
         presentation.ClearPrivateView();
         updating = true;
@@ -365,7 +367,7 @@ internal sealed partial class SinglePlayerView : UserControl
         Refresh();
     }
     internal void CloseCityForTimer()
-    { suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
+    { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
@@ -397,6 +399,7 @@ internal sealed partial class SinglePlayerView : UserControl
         var button = new Button { Content = label, Margin = new(2) };
         AutomationProperties.SetAutomationId(button, "single-player." + id);
         controls.Add(id, button);
+        menuHandlers.Add(id, action);
         button.Click += (_, _) => action();
         return button;
     }
@@ -697,7 +700,7 @@ internal sealed partial class SinglePlayerView : UserControl
         if (controls.TryGetValue("password", out var passwordControl))
         { passwordControl.IsEnabled = owner is HotseatDesktopGame passwords && passwords.CanSave && passwords.Game.CanSave; }
         if (boundPlayer is null)
-        { return; }
+        { ConcealGameMenu(); return; }
         panel.Refresh();
         var view = panel.View;
         RefreshAdvisors();
@@ -837,6 +840,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         dialog.Refresh(map);
         dialog.IsEnabled = !encyclopedia.IsVisible;
+        RefreshGameMenu();
     }
     private void RebindEditorPlayer()
     {
@@ -845,6 +849,7 @@ internal sealed partial class SinglePlayerView : UserControl
         // S03 changes control within the retained turn. Clear controller-owned displays,
         // not the cursor or the session's input continuation as at a hotseat handoff.
         automation?.PlayerControlChanged();
+        ConcealGameMenu();
         boundPlayer = current;
         panel.Bind(current);
         editorMap = null;

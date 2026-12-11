@@ -11,6 +11,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDesktopGame
 {
     private bool disposed;
+    public OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => disposed ? null : Game.ReadMenuContent();
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public ThronePresentation? ReadThrone() => disposed ? null : Game.ReadThrone();

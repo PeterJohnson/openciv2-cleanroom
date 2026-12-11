@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`MenuContentCases` verifies selected-locale native action trees, literal labels,
+identity/action validation, bounded parsing and source-free owner restoration
+without world/RNG mutation. `DesktopAdvisorChecks.Menus` opens actual nested menu
+controls to found Rome and save/restore an owner; it also saves during a nested
+rate choice and compares restored completion with uninterrupted execution. Checks
+cover stale targets, duplicate clicks, live labels, disabled Save, invalid selected
+content, detached controls and hotseat authentication/deadline/handoff barriers.
+This is the current desktop action surface, not original MENU decoding or a
+complete standalone presentation catalog.
+
 `StockNativeRulesCases` admits the approved stock rule/name components, verifies
 fresh installation isolation and raw movement scaling, then generates real F05
 single-player and hotseat games without original content access. Founding Rome,

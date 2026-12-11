@@ -965,6 +965,16 @@ numbers. The owner pumps commands, supports settled F06 saves, captures preferen
 for later games and tears down pending commands and the round pin. It does not
 replace the authored `LocalGame` profile.
 
+`Formats/Content/NativeMenuContent` admits literal selected-locale menu trees;
+`RequireActions` validates a consumer's registered and required surface. Local
+owners expose only immutable menu content, not executable callbacks. In App,
+`DesktopMenuActions` registers the main game's existing control identities and
+`SinglePlayerView.Menus` renders the tree, mirrors control availability and routes
+one accepted click to its existing handler. Client/target snapshots and menu
+generations reject stale input. Detach, control rebind, hotseat concealment and
+native deadlines invalidate outgoing controls. The existing content archive
+retains source/locale; menu widget state is not a gameplay checkpoint.
+
 `Formats/Content/ClassicRulesContent` supplies the approved embedded stock rules,
 compatibility slots, city names and empty city preferences. It verifies the pinned
 component hashes and uses the ordinary native readers. `Builtin.Sources` carries

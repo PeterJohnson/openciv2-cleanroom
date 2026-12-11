@@ -28,7 +28,7 @@ internal static partial class DesktopAdvisorChecks
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-        Directory.CreateDirectory(output); int checks = StockRulesActions(atlas, fonts, output) + NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
+        Directory.CreateDirectory(output); int checks = NativeMenuActions(atlas, fonts, output) + StockRulesActions(atlas, fonts, output) + NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
         string referenceRoot = Path.Combine(Path.GetTempPath(), "oc2-foreign-reference-" + Guid.NewGuid().ToString("N"));
         ClassicGameplayResources referenceResources;
@@ -448,7 +448,10 @@ internal static partial class DesktopAdvisorChecks
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs();
             var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single(); var open = Find(view, "single-player.advisors");
             Click(open); Require(!report.IsVisible && report.Report is null, "authentication gate cannot open advisor content");
+            var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
+            Require(!menu.IsEffectivelyVisible, "hotseat menu is concealed before authentication");
             owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled();
+            var outgoingSave = ((MenuItem)menu.Items[0]!).Items.OfType<MenuItem>().First();
             Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 1, "authenticated report belongs to restored seat: " + ((TextBlock)report.Controls["status"]).Text);
             var retained = report.Report; ulong cursor = owner.Player!.SubmissionCursor;
@@ -456,12 +459,17 @@ internal static partial class DesktopAdvisorChecks
             Require(ReferenceEquals(retained, report.Report) && owner.Player.SubmissionCursor == cursor, "open hotseat report holds input tail without recalculation");
             using (var stop = new CancellationTokenSource(1800)) Dispatcher.UIThread.MainLoop(stop.Token);
             Require(!report.IsVisible && report.Report is null && report.VisibleRows.Count == 0, "native deadline clears report without game pump");
+            Require(!menu.IsEffectivelyVisible && menu.Items.Count == 0, "deadline destroys outgoing menu controls before handoff");
             for (int i = 0; i < 100000 && !(owner.CanSave && owner.Player!.Identity.Observer.Value == 2); ++i)
             {
                 if (owner.Handoff is { ReadyForReply: true } handoff) owner.Answer(handoff, true, "");
                 else if (owner.Access is { } access) owner.Answer(access, true, ""); else Require(owner.AdvanceOne(), "hotseat round advances");
             }
-            view.Activate(); Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+            view.Activate();
+            menu.Open(); ulong incomingCursor = owner.Player!.SubmissionCursor;
+            ClickMenuItem(outgoingSave); menu.Close();
+            Require(owner.Player.SubmissionCursor == incomingCursor, "outgoing menu controls cannot use a fresh authenticated seat");
+            Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 2, "incoming seat prepares its own report");
             Click((Button)report.Controls["close"]);
             fixture.TargetRuntime.World.Civilizations[2].Treaties[1].Contact = true;

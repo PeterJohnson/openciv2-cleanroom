@@ -12828,3 +12828,81 @@ DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
   build/desktop/content/assets build/desktop/content/fonts \
   build/test-results/m5-stock-data-advisors-final --advisor-ui-checks
 ```
+
+## Native desktop menu actions
+
+The native `menus` component previously had a schema and source archive but no
+main-game consumer. The prototype shell's menu adapter did not route the main
+desktop game's controls. `NativeMenuContent` now admits selected-locale action
+trees and literal catalog labels, validates identities and bounded structure,
+and checks registered/required actions at the owning surface. No authored field
+can introduce a handler, predicate or command argument.
+
+`DesktopMenuActions` registers the existing main-game controls. The menu routes
+through the same handlers, live enabled state and command admission as those
+controls, preserving direction/work operands and current actors/targets.
+Authored grouping/order and action identity are independent. Missing/unknown
+required actions yield a visible diagnostic; invalid native content does not
+fall back to an application menu. Ordinary owners use application labels.
+Actual live label transitions replace initial authored text, while repaint does
+not reset it. This work adds no Core checkpoint or native archive version.
+
+The native desktop flow is **authored nested menu → Found → Rome naming choice
+→ city report → menu Save → fresh owner using archived menu content**. It checks
+one accepted command, disabled pending-founding Save, stale selection rejection,
+no duplicate activation and unchanged names/world/RNG after settled restoration.
+A second flow is **ordinary menu → rates → Adjust tax → menu Save while pending
+→ fresh owner → answer retained choice → Apply**, compared to uninterrupted
+completion with identical command receipt, one rate publication and full world
+and both random streams. These restorations use fresh owners in the same process;
+the separately qualified movement/capture cold-process gate retains its scope.
+
+Menu opening retains the client and selected targets. Deadline close, hotseat
+concealment, editor player rebind and window detach invalidate old menu controls;
+a fresh seat cannot reuse the old controls even after opening its own menu.
+Authentication remains the existing hotseat boundary. The preflight caught a
+missing deadline menu invalidation beside the existing report close callback;
+that callback now invalidates the menu as well, without changing timer semantics.
+
+This closes native action-tree consumption for currently registered main-game
+controls. Original MENU decoding/row mappings, unimplemented actions or finer
+availability predicates, complete standalone presentation catalogs, and remaining
+M5 editor/interchange gates stay open. The code uses in-window Avalonia menus on
+the current Linux desktop; browser and additional-platform qualification remain
+deferred. Fixtures and expected gameplay are authored cleanroom regressions,
+not independent original-game observations or imported Civilopedia content.
+
+The static hotseat menu accessor also keeps selected content independent of timer
+suspension and pending authentication. The frontend still conceals the menu until
+it has a player binding. An unavailable private view must not make native content
+look like an ordinary profile and silently select application labels. A regression
+checks native selection while the restored player's access remains concealed.
+
+Validation: root/App formatting, both Release builds, and affected-file formatting
+verification pass. The seven focused P05/stock checks and all 3,443 native tests
+pass (3,454 total, 11 existing skips). The final desktop suite passes 1,230 checks,
+including native menus, pending Save/restoration, invalid content, live labels,
+detached controls and the existing hotseat deadline/authentication suite. The last
+accessor correction affected only App and its GUI check; it received a fresh
+Release rebuild and desktop run after formatting verification on those sources.
+The final receipt records 2,010 compiled source hashes, all matching the workspace.
+All 2,059 protected C# files retain their starting hashes. Coverage accounts for
+3,302 shared groups in 444 families, and all 44 project boundaries pass.
+
+Evidence is in `build/test-results/m5-menu-advisors-content-final/`:
+`native-menu-orders.png`, `native-menus.oc2owner`, `native-menus-name-prompt.png`,
+`native-menus-founding.png`, `native-menus-restored.png`,
+`menu-pending-rates.oc2owner`, `menu-pending-restored.png`,
+`desktop-advisors.json` and `desktop-advisors.identity.json`. The open Orders popup
+and restored tax-choice screenshots were visually inspected. Logs use
+`build/test-results/m5-menu-`; `compositor-content-final.log` records the completed
+final desktop execution. Preflight evidence retains the discovered deadline
+invalidation failure, rather than relabeling it as a pass.
+
+```sh
+DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/m5-menu-compositor-content-final.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/m5-menu-advisors-content-final --advisor-ui-checks
+```
