@@ -55,6 +55,39 @@ through the asynchronous chooser. Scenario folder cancellation and disable retai
 earlier accepted effects. This extends single-player menu access, without a new
 checkpoint, original-game comparison or cold-process claim.
 
+`DesktopRuleInterchangeChecks` supplies a separate optional full-file observation
+fixture. It starts the bundled stock rules, uses external RULES/DEBUG only as
+S04 rewrite context, and applies all six rule editors through actual controls.
+Use a fresh output directory; the selected installation is read-only:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --compositor-log /tmp/rule-desktop.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts /tmp/rule-desktop \
+  --rule-interchange-checks /external/original-content
+```
+
+`tools/dotnet/run_original_rule_interchange.py` accepts explicit `--installation`,
+`--wine`, `--scenario`, `--rules` and fresh external `--workspace` paths. Run it
+through the same virtual-display helper with `--screen 1280x900`. It loads the
+exported scenario/rules, accepts the original editors and changes the first unit's
+cost to six shield rows. All 356 required rows across nine rewritten sections
+are compared with the input plus that edit. The original runtime and returned
+files stay outside the repository. An optional `--advance-input 19` diagnoses a
+separate original numeric-control discrepancy; it is not the passing interchange
+profile and its failed comparisons must not be reported as passes.
+
+The production F03 reader separately verifies the complete returned rule input:
+
+```sh
+dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --rule-return-checks /tmp/rule-desktop/home/SCENARIO/RULETEST/RULES.TXT \
+  /external/observation/returned-RULES.TXT /tmp/rule-return.json
+```
+
+The [M5 work record](../m5-desktop.md#original-rule-editor-interchange) distinguishes
+this original observation from cleanroom self-round trips and records its limits.
+
 `PixelAssetHostCases` covers current parent/revision/source validation, reserved
 palette admission, logical9→7 conversion, marker publication, callback exclusion,
 retained acceptance on output failure and tamper-rejecting replay v38.

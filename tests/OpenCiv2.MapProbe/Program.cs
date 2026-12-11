@@ -15,6 +15,11 @@ if (args is ["--hut-move-fixture", string hutFixture])
     DesktopHutMoveFiles.Create(hutFixture);
     return;
 }
+if (args is ["--rule-return-checks", string ruleExported, string ruleReturned, string ruleReturnOutput])
+{
+    DesktopRuleInterchangeChecks.VerifyReturned(ruleExported, ruleReturned, ruleReturnOutput);
+    return;
+}
 if (args is ["--capture-move-fixture", string captureFixture])
 {
     DesktopHutMoveFiles.Create(captureFixture, capture: true);
@@ -72,6 +77,7 @@ bool rendererOptions = args.Length == 4 && args[3] == "--renderer-options";
 bool desktopBindings = args.Length == 4 && args[3] == "--desktop-binding-checks";
 bool desktopMusic = args.Length == 4 && args[3] == "--music-ui-checks";
 bool desktopEditor = args.Length == 4 && args[3] == "--editor-checks";
+bool ruleInterchange = args.Length == 5 && args[3] == "--rule-interchange-checks";
 bool desktopEncyclopedia = args.Length == 4 && args[3] == "--encyclopedia-ui-checks";
 bool bundledStartup = args.Length == 4 && args[3] is "--bundled-startup-checks" or "--bundled-resume-checks";
 bool packageEditor = args.Length == 4 && args[3] is "--package-editor-checks" or "--package-editor-open-checks" or "--package-editor-step-checks";
@@ -94,8 +100,8 @@ bool performance = args.Length is 4 or 5 && args[3] is "--performance" or "--dia
 bool replay = args.Length == 5 && args[3] is "--replay-native-map" or "--replay-native-navigation" or "--replay-gpu-map" or "--replay-gpu-experiment";
 bool panOverlap = args.Length == 5 && args[3] == "--diagnostic-pan-overlap";
 bool pixels = args.Length == 4 && args[3] == "--atlas-pixels";
-if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !desktopMusic && !desktopEditor && !desktopEncyclopedia && !desktopAdvisors && !packageStartup && !packageEditor && !bundledStartup && !ordinaryReplay && !hotseatReplay && !desktopHotseatOwner && !desktopHotseatFile && !desktopSingleFile && !desktopHotseatContinuation && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
-    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--music-ui-checks | --package-editor-checks | --package-editor-open-checks | --package-editor-step-checks | --bundled-startup-checks | --bundled-resume-checks | --package-startup-checks | --package-resume-checks | --generated-package-startup-checks | --generated-package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --ending-ui-checks | --launch-ui-checks | --encyclopedia-ui-checks | --editor-checks | --ordinary-replay-checks CLASSIC_CONTENT | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
+if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !desktopMusic && !desktopEditor && !ruleInterchange && !desktopEncyclopedia && !desktopAdvisors && !packageStartup && !packageEditor && !bundledStartup && !ordinaryReplay && !hotseatReplay && !desktopHotseatOwner && !desktopHotseatFile && !desktopSingleFile && !desktopHotseatContinuation && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
+    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--music-ui-checks | --package-editor-checks | --package-editor-open-checks | --package-editor-step-checks | --bundled-startup-checks | --bundled-resume-checks | --package-startup-checks | --package-resume-checks | --generated-package-startup-checks | --generated-package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --ending-ui-checks | --launch-ui-checks | --encyclopedia-ui-checks | --editor-checks | --rule-interchange-checks CLASSIC_CONTENT | --ordinary-replay-checks CLASSIC_CONTENT | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
 
 Func<string, Stream> Root(string directory) => name => File.OpenRead(Path.Combine(directory, name));
 var start = Stopwatch.GetTimestamp();
@@ -140,6 +146,11 @@ if (desktopEncyclopedia)
 if (desktopEditor)
 {
     DesktopEditorChecks.Run(atlas, fonts, args[2]);
+    return;
+}
+if (ruleInterchange)
+{
+    DesktopRuleInterchangeChecks.Run(atlas, fonts, args[2], args[4]);
     return;
 }
 if (ordinaryReplay)

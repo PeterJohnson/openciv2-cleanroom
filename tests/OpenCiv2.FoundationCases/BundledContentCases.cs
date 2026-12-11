@@ -80,13 +80,13 @@ public static partial class FoundationSuite
         Throws<ContentException>(() => ClassicContent.Validate(bad));
     }
 
-    public static void WithBundledGeneratedOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    public static void WithBundledGeneratedOwner(Action<SinglePlayerGame, SessionRuntime> run, string? home = null)
     {
         using var fixture = new GeneratedOwnerFixture();
         fixture.Services = fixture.Services with
         {
             NativeContent = new(ClassicContent.Builtin, ClassicContent.ScenarioId, _ => { }, _ => { }),
-            HomeDirectory = "bundled-content",
+            HomeDirectory = home ?? "bundled-content",
             Setup = fixture.Services.Setup with { LoadContent = () => throw new InvalidOperationException("Bundled generation read original content") }
         };
         using var game = fixture.Start()!;

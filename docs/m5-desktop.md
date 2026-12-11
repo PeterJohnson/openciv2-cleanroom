@@ -14087,3 +14087,72 @@ SCN check uses the cleanroom decoder and adds no independent original-game or
 cold-process evidence. Earlier interchange and mandatory nested-choice cold
 restoration results retain their recorded scope. Unsupported pending operations
 remain rejected; browser and additional-platform delivery remain deferred.
+
+## Original rule-editor interchange
+
+The remaining S04 interchange audit identified that the rule-editor desktop
+checks used small synthetic rewrite files. The new optional
+`--rule-interchange-checks` probe starts the approved bundled stock definitions,
+prepares a scenario folder through the actual desktop controls, and uses all six
+rule editors to publish one complete RULES file. External original RULES/DEBUG
+provide only the rewrite context and cosmic descriptions; their paths/hashes
+are recorded, and their bytes are not committed as fixtures. The source
+installation remains read-only.
+
+The authored changes cover technology name/AI value/modifier, improvement
+name/cost/upkeep, unit name/cost/movement, terrain name/food/trade, government
+name/title, commodity name and the cosmic road multiplier. Cosmic export leaves
+the current live parameters unchanged, as S04 requires. The final desktop
+scenario export accompanies the complete rules file. All 47 actual-control
+checks pass and both random streams are unchanged by rule authoring.
+
+The supplied original MGE executable, in the existing pinned Wine runtime and
+a fresh external application/prefix, loads those exact desktop outputs. Its
+editors display the authored values. Accepting the original editors rewrites
+all nine sections: COSMIC 22, CIVILIZE 100, IMPROVE 67, ENDWONDER 28, UNITS 62,
+TERRAIN 33, GOVERNMENTS 7, LEADERS 21 and CARAVAN 16. The original unit editor
+changes the first unit's build cost from five to six shield rows. All **356
+required rows** match the cleanroom export plus that edit. The separate
+`--rule-return-checks` command loads both files through the production F03
+reader and compares the entire RuleInput, including definitions, references,
+movement scaling and title overrides, after applying only that expected edit.
+It passes. The original-written file stays outside the repository.
+
+The final desktop reports are under `build/test-results/m5-rules-desktop-final/`;
+the original observation is `/tmp/openciv2-m5-rules-original-qualified/`.
+Although the original run consumed the preflight export paths, both input hashes
+exactly match the fresh final desktop outputs. All **2,122 compiled source
+hashes** match the final tree. The 20 original screenshots include the loaded
+editors and the accepted unit-cost draft; representative original and desktop
+captures were visually inspected. The original's 55 selected installation files
+retain their hashes. Its pristine vendor-patch authenticity remains unestablished,
+as in the earlier observations.
+
+A separate diagnostic is **not a passing comparison**: typing 19 in the
+original technology AI field displays 19 but exports 0, including after leaving
+the field with Tab. The unchanged-field control preserves the loaded 17, and
+the passing interchange profile uses that control. The first attempted typing
+driver also wrongly assumed Ctrl+A selected all; its appended-digit results
+were discarded, then editing was repeated with End/Backspace. This evidence
+does not resolve the original numeric-control discrepancy or justify changing
+S04's explicit signed-byte numeric contract. No gameplay implementation was
+changed from these observations. `--advance-input 19` retains the diagnostic
+and fails when that discrepancy recurs; it is separate from the default profile.
+
+Root/App formatting and affected-source verification pass. The final desktop
+Release build has zero warnings/errors; all four bundled-content admission,
+rejection, single-player and hotseat regression groups pass. Project/coverage
+checks retain 44 projects, 450 families and 3,321 registered groups. An earlier
+App formatter terminated with 143; its replacement completed successfully.
+The [metadata receipt](validation/m5-original-rules-2026-12-11.json) records the
+positive scope and the separate failed diagnostic. All 14 unrelated tracked
+files retain their pre-slice hashes.
+
+This adds complete-file rule interchange evidence; it does not establish every
+custom value combination, original numeric-edit behavior or the full M5 exit
+gate. Earlier capture-choice cold restoration retains its scope. No Core
+checkpoint, native archive, automation grant or privacy policy changes. The next
+integrated capability should address M5-R01's current-world scenario package
+export, rather than further expanding retained-state coverage. Other scenario,
+event, hotseat and qualitative play requirements remain open; browser and
+additional-platform delivery remain deferred.

@@ -1230,6 +1230,13 @@ initial loading and bulk import. Initial/accepted rendering and desktop targets
 now use that mapping; replay v39 preserves historical rejected requests separately
 from new admission. See [the integration evidence](m5-desktop.md#connected-terrain-desktop-integration)
 for validation and remaining gates.
+The six desktop rule editors now have a complete-file original-MGE interchange
+observation: custom exports load in the original editors, all 356 required rows
+across nine sections survive original rewriting with one intentional unit-cost
+edit, and the production F03 reader verifies the complete returned definitions.
+The separate original technology numeric-input discrepancy remains recorded,
+without changing the explicit S04 contract. See
+[rule interchange](m5-desktop.md#original-rule-editor-interchange).
 
 ### Scenario rule customization
 

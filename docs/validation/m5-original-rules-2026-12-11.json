@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "sourceCommitBeforeThisSlice": "dfc8b6c8",
+  "scope": "Actual desktop six-editor complete RULES export, original MGE loading/rewriting of nine required sections, original-authored unit-cost change and complete production F03 reimport. Original technology numeric-input editing is a separately failed diagnostic.",
+  "desktop": {
+    "checks": 47,
+    "matchingCompiledSourceHashes": 2122,
+    "report": {
+      "path": "build/test-results/m5-rules-desktop-final/rules-desktop.json",
+      "sha256": "1b7283ba3b9073dcf19437c01757711aae7ca8e7af9e38d7d7fe85dcfd678350"
+    },
+    "identity": {
+      "path": "build/test-results/m5-rules-desktop-final/rules-desktop.identity.json",
+      "sha256": "2da0bf9145e46974b34a412eb51f20a400bf89fa8cfc936de50f7603ece12cfc"
+    },
+    "inputs": {
+      "/home/peter/project/civ2/Civ2/RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "/home/peter/project/civ2/Civ2/DEBUG.TXT": "d7169e2146df0df2dc1a6d6a82145ce64201994e75a0495ce58709c5008718e3"
+    },
+    "rules": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-rules-desktop-final/home/SCENARIO/RULETEST/RULES.TXT",
+      "sha256": "2c5a5db1150fd110b5e8234eb9c6fb586772271024425010339f7225626e240f"
+    },
+    "scenario": {
+      "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-rules-desktop-final/home/SCENARIO/RULETEST/RULETEST.SCN",
+      "sha256": "7bc4362350b8d9b85e7ab1573834ccaa33a12bc1b7b73086e7b6ba1a434d0fa5"
+    },
+    "originalInputsByteIdenticalToFinalDesktop": true,
+    "screenshots": {
+      "rule-cosmic.png": "d098ce715060ba5ef1b8ab48ef32cd386ef07f6efe3e58289af3212d85f9d8b0",
+      "rule-improvement.png": "bb46a19ca57f9d3408758c898a31e6af92a702e31a69ce498fd81122eaf59b9c",
+      "rule-technology.png": "acabb192a6639e75477912d284c1567f03511a3ec6e0c5c9b78fa301c3e58cf7",
+      "rule-terrain.png": "ae45c9774151a2810305077a2b2078032d2347fd567527b07ac3e19583ffe7c1",
+      "rule-tribe.png": "eb8a57e84e669beb4fca8924499a9015cc8c1365f80a0ebe2e48d5771e09740c",
+      "rule-unit.png": "8e6145e8ef45b72cb01c9ee6976a6fa495a699059b2e3e115f81ac673dd93926"
+    }
+  },
+  "original": {
+    "report": {
+      "path": "/tmp/openciv2-m5-rules-original-qualified/report.json",
+      "sha256": "505352cd945c177dda6085bf281f53b23f5b6dd5070b3f0259528812bd8776aa"
+    },
+    "driver": {
+      "path": "tools/dotnet/run_original_rule_interchange.py",
+      "sha256": "a2d8975b607202a9a59eede6d0865ba6fbf47472a14ee5e760a1f71636982223"
+    },
+    "dateUtc": "2026-12-11T16:38:12.450897+00:00",
+    "runtimeReference": "m5-original-assets-2026-12-11.json",
+    "wineSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+    "installationFilesUnchanged": 55,
+    "installationManifestSha256": "c3cfdb03d5f01b0b10f8b656c47760b67fdd0dde1b665a3e826381beae95c978",
+    "roundtrip": {
+      "returnedSha256": "038b0efb14176d1c980bc32c1a4db342d99b2075ad9c922a62fcabdebb5e0574",
+      "rowsCompared": 356,
+      "sectionRows": {
+        "COSMIC": 22,
+        "CIVILIZE": 100,
+        "IMPROVE": 67,
+        "ENDWONDER": 28,
+        "UNITS": 62,
+        "TERRAIN": 33,
+        "GOVERNMENTS": 7,
+        "LEADERS": 21,
+        "CARAVAN": 16
+      },
+      "differences": [],
+      "originalEdits": {
+        "advance0AiValue": "keep",
+        "unit0CostRows": 6
+      }
+    },
+    "returned": {
+      "path": "/tmp/openciv2-m5-rules-original-qualified/returned-RULES.TXT",
+      "sha256": "038b0efb14176d1c980bc32c1a4db342d99b2075ad9c922a62fcabdebb5e0574"
+    },
+    "screenshots": {
+      "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+      "loaded-exported-sheets.png": "f4caeee7c06f448480bcb9dfdfde45ac05a7100b7b6a21e423026178c7391ea5",
+      "editor-menu-38.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "advances-loaded.png": "5d14456a8a4410363b12e70b86871e11a911fe22c28f8e0b34cbeaa882daec29",
+      "advances-returned.png": "6bb75077e178dce9fd9a0506c92c3deabab711dc8abdc412b07c73fd2353743f",
+      "editor-menu-89.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "improvements-loaded.png": "9da29a63e71cddabdeed4b242864edc2e1271ce508005c8450b0545a07ecdd76",
+      "improvements-returned.png": "596ed36686d21ecfca18d59e4e45401b5c0575094946ba67b51961dd73779ede",
+      "editor-menu-139.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "units-loaded.png": "c9fce45ef917458f48bbfd59ed1ba1eb3c3b925e11f218341cfeea2686c92177",
+      "units-edited.png": "e0dac099dce3aac46355d5c65c7eb08f07c7a4ebc79c7bd1980a990aa13994fa",
+      "units-returned.png": "6bb75077e178dce9fd9a0506c92c3deabab711dc8abdc412b07c73fd2353743f",
+      "editor-menu-106.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "terrain-loaded.png": "1ecfa2638afad29c4f952bb9700836eec3fd5c0b496c19b4c95d009cad5a02da",
+      "terrain-returned.png": "596ed36686d21ecfca18d59e4e45401b5c0575094946ba67b51961dd73779ede",
+      "editor-menu-123.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "tribes-loaded.png": "5e3d75b821a14fb2589db7cfc9b42cc45202e265465ac30461d3b59fcd27b74f",
+      "tribes-returned.png": "6bb75077e178dce9fd9a0506c92c3deabab711dc8abdc412b07c73fd2353743f",
+      "editor-menu-72.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "cosmic-loaded.png": "d46d0de1a43472ff096912ea1f43f253c28e4913232d65e8d6041ec513670beb"
+    },
+    "exitCode": 0
+  },
+  "reimport": {
+    "report": {
+      "path": "build/test-results/m5-rules-original-return.json",
+      "sha256": "056b91111cb6cabbc246a61350ed80829e65cc1583e4975c0a05ac3916f005ee"
+    },
+    "comparison": "Complete serialized RuleInput after the sole expected unit0 CostRows=6 change",
+    "exitCode": 0
+  },
+  "originalNumericInputDiscrepancy": {
+    "passed": false,
+    "report": {
+      "path": "/tmp/openciv2-m5-rules-original-focus/report.json",
+      "sha256": "b76b088d43608c0a25be3809583b673452660686968d662a2e5cd5487e436aac"
+    },
+    "displayedInput": "19",
+    "exportedAiValue": 0,
+    "untouchedLoadedValue": 17,
+    "untouchedValuePreserved": true,
+    "differences": [
+      {
+        "section": "CIVILIZE",
+        "row": 0,
+        "expected": [
+          "OC2 Flight",
+          "19",
+          "-3",
+          "Rad",
+          "Too",
+          "3",
+          "4"
+        ],
+        "actual": [
+          "OC2 Flight",
+          "0",
+          "-3",
+          "Rad",
+          "Too",
+          "3",
+          "4"
+        ]
+      }
+    ],
+    "screenshots": {
+      "advances-loaded.png": "5d14456a8a4410363b12e70b86871e11a911fe22c28f8e0b34cbeaa882daec29",
+      "advances-edited.png": "ee16d75de8a869b15f93abb38a3be1d619f78c6c3930913e8bb42785f197746d"
+    },
+    "disposition": "Unresolved original technology numeric-control observation; not used to alter the explicit S04 numeric contract. The passing interchange keeps this loaded field unchanged. --advance-input 19 retains the failing diagnostic."
+  },
+  "validation": {
+    "rootFormat": "passed before first App invocation",
+    "appFormat": "passed on retry after prior exit143",
+    "affectedRootAndAppVerification": "passed",
+    "releaseBuildWarnings": 0,
+    "releaseBuildErrors": 0,
+    "bundledGroups": [
+      "F03.bundled-content-admission",
+      "F03.bundled-content-rejection",
+      "F05.bundled-content-generated",
+      "F05.bundled-content-hotseat"
+    ],
+    "graphProjects": 44,
+    "coverageFamilies": 450,
+    "registeredSharedGroups": 3321,
+    "completeNativeSuiteRerun": false,
+    "logs": {
+      "format": {
+        "path": "build/test-results/m5-rules-format.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "app-format": {
+        "path": "build/test-results/m5-rules-app-format.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "build": {
+        "path": "build/test-results/m5-rules-build.log",
+        "sha256": "42ef5e733dc0f3f3bd20548d94def8dedfa6e333c8ce3a2fa1f1b24e9b36da50"
+      },
+      "verify": {
+        "path": "build/test-results/m5-rules-verify.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "bundled-regression": {
+        "path": "build/test-results/m5-rules-bundled-regression.log",
+        "sha256": "b04a20c767eb9ea50993101603c232ad43ce0375f90d5d7432a81801cdff3a93"
+      }
+    },
+    "protectedUnrelatedFiles": 14
+  },
+  "limitations": [
+    "The supplied original executable pristine vendor-patch authenticity remains unestablished.",
+    "The exact supported interchange uses the authored changes shown in the desktop report; it does not qualify every combination of custom rule values.",
+    "Original numeric editing of the technology AI value is a failed separate comparison, not evidence for a new gameplay formula or a passing editor command.",
+    "No new cold-process game restoration, Core checkpoint, script grant or privacy behavior is added. Existing cold-restoration evidence retains its scope.",
+    "M5 remains active; current-world native scenario-package export and other scenario/editor/event/hotseat/qualitative gates remain. Browser and additional-platform delivery stay deferred."
+  ]
+}
