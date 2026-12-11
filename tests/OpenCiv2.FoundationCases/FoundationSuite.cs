@@ -2396,6 +2396,8 @@ public static partial class FoundationSuite
         ("S04.accepted-city-art", AcceptedCityArt),
         ("S04.accepted-ground-art", AcceptedGroundArt),
         ("S04.accepted-overlay-art", AcceptedOverlayArt),
+        ("P03.connected-terrain-art", ClassicConnectedTerrainArt),
+        ("S04.connected-terrain-legacy-replay", ConnectedTerrainLegacyReplay),
         ("P03.classic-map-icons", ClassicMapIconArt),
         ("S04.accepted-map-icons", AcceptedMapIconArt),
         ("P03.rule-icon-bindings", RuleIconBindingsAndClassic),

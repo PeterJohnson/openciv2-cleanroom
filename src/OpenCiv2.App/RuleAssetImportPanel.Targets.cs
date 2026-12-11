@@ -8,7 +8,7 @@ internal sealed partial class RuleAssetImportPanel
     { public override string ToString() => Caption; }
 
     // S04 §9: these are target choices, independent of the imported source cell.
-    // The host remains authoritative and filters unresolved/unsupported targets.
+    // The host remains authoritative and filters unsupported targets.
     private RuleAssetRequest TargetRequest(Mode mode, TargetChoice target) => request! with
     {
         Action = mode.Action,

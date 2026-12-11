@@ -66,8 +66,10 @@ The [connected-terrain observation](../m5-desktop.md#original-connected-terrain-
 resolves the remaining P03/S04 bank discrepancy across all connected Hills and
 Mountains, before and after bulk import. Its
 [receipt](m5-connected-terrain-2026-12-11.json) binds the original observations and
-exact complete-sheet output. The cleanroom routing/rendering correction remains
-an implementation task; the observation alone does not close the asset-editor gate.
+exact complete-sheet output. The subsequent
+[desktop integration](../m5-desktop.md#connected-terrain-desktop-integration)
+records corrected routing/rendering, persistence and replay checks. These bounded
+results do not close the whole asset-editor gate.
 
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,

@@ -48,11 +48,9 @@ public static class ClassicAssetRouting
         Range(choice, row is 3 or 4 or 5 ? 17 : 1);
         if (choice != 0)
         {
-            // P03 §5 and S04 §11 disagree on the Hills/Mountains banks. Do not turn
-            // that unresolved contract into a target for live edits.
-            if (row != 3)
-            { throw new NotSupportedException("Hills/Mountains editor banks require contract resolution"); }
-            return new(ClassicAssetKind.TerrainOverlay, 16 + choice - 1);
+            // P03 §5 / S04 §9, §11: Forest, Hills, Mountains use distinct sheet banks.
+            int bank = row switch { 3 => 16, 4 => 48, _ => 32 };
+            return new(ClassicAssetKind.TerrainOverlay, bank + choice - 1);
         }
         // The sheet's unused second column does not represent a terrain-rule variant.
         return new(ClassicAssetKind.Terrain, row < 11 ? row : row + 11);

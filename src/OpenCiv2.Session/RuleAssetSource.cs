@@ -8,9 +8,13 @@ public sealed partial class SinglePlayerGame
 {
     /// <summary>S04 §9: issue a read-only child source through the trusted owner. Selections
     /// use the active parent's staged data and captured file context, never live-rule guesses.</summary>
-    public IRuleAssetSource RuleAssets() { CheckAlive(); return new RuleAssetSource(this); }
+    public IRuleAssetSource RuleAssets() => RuleAssets(connectedTerrain: true);
 
-    private sealed class RuleAssetSource(SinglePlayerGame game) : IRuleAssetSource
+    // Only replay can retain the historical rejection of connected Hills/Mountains.
+    private IRuleAssetSource RuleAssets(bool connectedTerrain)
+    { CheckAlive(); return new RuleAssetSource(this, connectedTerrain); }
+
+    private sealed class RuleAssetSource(SinglePlayerGame game, bool connectedTerrain) : IRuleAssetSource
     {
         public RuleAssetInspection? Inspect(RuleAssetRequest request)
         {
@@ -61,6 +65,8 @@ public sealed partial class SinglePlayerGame
                     case RuleAssetParent.Terrain when game.terrainRuleEditorPort is { AssetReady: true } terrains:
                         var terrain = terrains.Inspect()!;
                         if (!Current(terrain.Revision, terrain.Session, terrain.Rows.Count) || !terrain.Rows[request.Row].Selectable)
+                        { return null; }
+                        if (!connectedTerrain && request.Action == RuleAssetAction.Icon && request.Row is 4 or 5 && request.Choice != 0)
                         { return null; }
                         var terrainTarget = request.Action switch
                         {

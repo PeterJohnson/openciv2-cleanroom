@@ -64,8 +64,7 @@ public static partial class FoundationSuite
         for (int i = 0; i < 16; i++)
         {
             Pixel(catalog.Rivers[i], 20 + i); Pixel(catalog.Relief[3][i], 36 + i);
-            // Explicit existing contract deferral: do not guess which S04 bank is Hills.
-            foreach (int type in new[] { 4, 5 }) { Equal(true, ReferenceEquals(baseline.Image(catalog.Relief[type][i]), selected.Image(catalog.Relief[type][i]))); }
+            Pixel(catalog.Relief[4][i], 68 + i); Pixel(catalog.Relief[5][i], 52 + i);
         }
         for (int q = 0; q < 4; q++)
         {
@@ -73,18 +72,21 @@ public static partial class FoundationSuite
             for (int variant = 0; variant < 8; variant++) { Pixel(catalog.Coasts[q].Variants[variant], 100 + variant * 4 + q); }
         }
         Equal(true, ReferenceEquals(baseline.Image(catalog.Terrain[0].Body), selected.Image(catalog.Terrain[0].Body)));
-        Equal(baseline.Diagnostics.Count + 1, selected.Diagnostics.Count);
-        Equal(true, selected.Diagnostics.Last().Contains("Hills/Mountains", StringComparison.Ordinal));
+        Sequence(baseline.Diagnostics, selected.Diagnostics);
         Equal(new MapArtReceipt("accepted/TERRAIN2", archive.Identity), selected.Sources.Last());
         var stock = MapArtSelection.ApplyAccepted(null, archive)!;
-        Equal(null, stock.Image(catalog.Relief[4][0])); Equal(null, stock.Image(catalog.Relief[5][0]));
+        for (int i = 0; i < 16; i++)
+        {
+            BytesEqual(selected.Image(catalog.Relief[4][i])!.Pixels.Pixels.ToArray(), stock.Image(catalog.Relief[4][i])!.Pixels.Pixels.ToArray());
+            BytesEqual(selected.Image(catalog.Relief[5][i])!.Pixels.Pixels.ToArray(), stock.Image(catalog.Relief[5][i])!.Pixels.Pixels.ToArray());
+        }
         var combined = archive.With(new(ClassicAssetFamily.Load(ClassicAssetKind.Terrain, SolidAssetSheet(13)), palette))
             .With(new(ClassicAssetFamily.Load(ClassicAssetKind.City, SolidAssetSheet(14)), palette))
             .With(new(ClassicAssetFamily.Load(ClassicAssetKind.Unit, SolidAssetSheet(15)), palette));
         var all = MapArtSelection.ApplyAccepted(null, combined)!;
         Equal((byte)13, all.Image(catalog.Terrain[0].Body)!.Pixels.Pixels[2]);
         Equal((byte)14, all.Image(catalog.Cities[0].Body)!.Pixels.Pixels[2]); Equal((byte)15, all.Image(catalog.Units[0].Body)!.Pixels.Pixels[2]);
-        Equal(4, all.Sources.Count); Equal(1, all.Diagnostics.Count);
+        Equal(4, all.Sources.Count); Equal(0, all.Diagnostics.Count);
         family.Replace(ClassicAssetKind.Coast, 0, SolidAsset(7)); palette[100] = 0; Pixel(catalog.Coasts[0].Variants[0], 100);
         void Pixel(string key, int index) => BytesEqual(new byte[] { 16, 0, (byte)index, 255 }, selected.Image(key)!.Pixels.Pixels.ToArray());
     }

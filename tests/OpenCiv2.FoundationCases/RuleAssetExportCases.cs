@@ -109,7 +109,7 @@ public static partial class FoundationSuite
                 close();
             }
             var document = NativeReplayRoundTrip(recording.Capture()); var encoded = SinglePlayerReplayCodec.Encode(document.Replay);
-            Equal(32u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
+            Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
             var body = encoded[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 31);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
             storage.Files.Clear();
@@ -143,7 +143,7 @@ public static partial class FoundationSuite
             var document = NativeReplayRoundTrip(recording.Capture());
             var frame = document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.RuleAssetExport>().Single();
             Equal(capturedBackdrop ? 3 : 4, frame.Output.Reads.Count);
-            var bytes = SinglePlayerReplayCodec.Encode(document.Replay); Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8)));
+            var bytes = SinglePlayerReplayCodec.Encode(document.Replay); Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8)));
             byte[] body = bytes[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 36);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
             var tooMany = frame with { Output = frame.Output with { Reads = new(frame.Output.Reads.Concat(Enumerable.Repeat(frame.Output.Reads[0], 5 - frame.Output.Reads.Count))) } };

@@ -12462,7 +12462,7 @@
       "id": "classic-asset-archives",
       "contract": "S04 accepted assets/cancellation and P03 source pixels; architecture native continuation and explicit replay input identity",
       "publicSurface": "ClassicAssetSnapshot/ClassicAssetArchive immutable accepted family state; OC2GFX01 bounded codec; OC2GRC02 captured graphics; OC2ENV03 initial native replay graphics; ordinary replay media preservation; MapArtSelection.ApplyAccepted/ApplyAcceptedUnits and desktop owner/view refresh",
-      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. UNITS and CITIES rendering preserves exact keys and dimensions, retains unit markers and baseline city anchors/colors, tints occupied airbases, invalidates cached art on publication and restores baseline/canceled-candidate selections. Audited unit-import mutations have separate coverage. TERRAIN1 bodies/resources/details and unambiguous TERRAIN2 rivers/forest/mouths/coasts retain exact keys/extents, baseline blends/fog and unresolved Hills/Mountains. A trusted terrain import refreshes desktop drawing, survives parent Cancel and cold native save/resave after source removal. Classic ICONS cursor/grids/disorder/explosion source loading and accepted cursor/explosion mapping preserve keys, dimensions, independent archives and untouched baseline targets. Desktop tests render all eight accepted explosion frames and verify trusted import refresh and source-free native restoration. Technology/building icon UI, city import authority, pixel acceptance and original-game interchange remain open.",
+      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. UNITS and CITIES rendering preserves exact keys and dimensions, retains unit markers and baseline city anchors/colors, tints occupied airbases, invalidates cached art on publication and restores baseline/canceled-candidate selections. Audited unit-import mutations have separate coverage. TERRAIN1 bodies/resources/details and TERRAIN2 rivers/Forest/Hills/Mountains/mouths/coasts retain exact keys/extents and baseline blends/fog. A trusted terrain import refreshes desktop drawing, survives parent Cancel and cold native save/resave after source removal. Classic ICONS cursor/grids/disorder/explosion source loading and accepted cursor/explosion mapping preserve keys, dimensions, independent archives and untouched baseline targets. Desktop tests render all eight accepted explosion frames and verify trusted import refresh and source-free native restoration. Technology/building icon UI, city import authority, pixel acceptance and original-game interchange remain open.",
       "sharedGroups": [
         "P03.classic-map-icons",
         "S04.accepted-city-art",
@@ -12533,7 +12533,7 @@
       "id": "rule-asset-source-routing",
       "contract": "S04 \u00a79 asset routing and staged parent selections; X01 explicit trusted commands and read-only queries",
       "publicSurface": "ClassicAssetKind/ClassicAssetTarget shared values; ClassicAssetRouting; SinglePlayerGame.RuleAssets and IRuleAssetSource.Inspect",
-      "review": "Resolved rule/city/miscellaneous source routing with explicit Hills/Mountains bank deferral, actual ordinary/native parent admission, staged fields/names, exact session/revision and file context, preserved marker-row metadata, parent gameplay/save holds, invalid choices, disposal and sound callback exclusion. No mutation, file I/O, world/RNG publication or new script/player authority. Pixel acceptance, live publication and UI integration remain open.",
+      "review": "Resolved rule/city/miscellaneous source routing including resolved Hills/Mountains banks, actual ordinary/native parent admission, staged fields/names, exact session/revision and file context, preserved marker-row metadata, parent gameplay/save holds, invalid choices, disposal and sound callback exclusion. No mutation, file I/O, world/RNG publication or new script/player authority. Pixel acceptance, live publication and UI integration remain open.",
       "sharedGroups": [
         "S04.asset-routing-miscellaneous",
         "S04.asset-routing-rules",
@@ -13830,8 +13830,8 @@
     {
       "id": "pixel-asset-acceptance",
       "contract": "S04 \u00a79\u201311; P03 \u00a75 logical palette9\u21927 acceptance; X01 prepared output",
-      "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v38 and desktop draft controls",
-      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow. Desktop host-filtered target selection reaches city variants, flags, cursor, explosion frames, Forest, river mouths, coast quarters and terrain details; accepted nonfirst targets survive native persistence and replay with exact sheet pixels and unselected sprites preserved. Independent original five-family observation resolves accepted-target key sampling from the normalized top-left pixel; NormalizeAcceptance now samples after normalization. Replay v38 marks each capture; v36/v37 retain legacy incoming-key semantics, including mixed old/new histories.",
+      "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v39 and desktop draft controls",
+      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow. Desktop host-filtered target selection reaches city variants, flags, cursor, explosion frames, Forest/Hills/Mountains, river mouths, coast quarters and terrain details; accepted nonfirst targets survive native persistence and replay with exact sheet pixels and unselected sprites preserved. Independent original five-family observation resolves accepted-target key sampling from the normalized top-left pixel; NormalizeAcceptance now samples after normalization. Replay v38 marks each capture; v36/v37 retain legacy incoming-key semantics, including mixed old/new histories.",
       "status": "implemented",
       "sources": [
         "src/OpenCiv2.App/PixelAssetPanel.cs",
@@ -13859,6 +13859,32 @@
         "tests/OpenCiv2.MapProbe/DesktopAssetTargetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopPixelAssetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs"
+      ]
+    },
+    {
+      "id": "connected-terrain-integration",
+      "contract": "P03 \u00a75 and S04 \u00a79\u201311, resolved by independent original-editor observation; retained classic assets and versioned replay admission",
+      "publicSurface": "Initial/accepted connected terrain art, desktop target selection/import/output and replay v39 admission tags",
+      "review": "All initial and accepted Forest/Hills/Mountains cells have distinct-color and transparency checks. Actual desktop first/last connected edits preserve unselected sprites, file pixels and source-free save/replay; accepted Hills/Mountains render through the map owner/view and survive restored resources. Pre-change v38 fixture retains twelve rejected import/export/pixel requests, new operations append into a mixed v39 history, mode tampering and version downgrade reject. No archive migration or new Core checkpoint coverage; broader M5/editor/presentation gates remain.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Graphics/ClassicAssetRouting.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.AcceptedTerrain.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/PixelAssetEditorHost.cs",
+        "src/OpenCiv2.Session/RuleAssetExportHost.cs",
+        "src/OpenCiv2.Session/RuleAssetImportHost.cs",
+        "src/OpenCiv2.Session/RuleAssetSource.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ConnectedTerrainCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAssetTargetChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopTerrainArchiveChecks.cs"
+      ],
+      "sharedGroups": [
+        "P03.connected-terrain-art",
+        "S04.connected-terrain-legacy-replay"
       ]
     }
   ]

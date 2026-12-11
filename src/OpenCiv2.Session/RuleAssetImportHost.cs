@@ -12,13 +12,15 @@ public sealed record RuleAssetImportServices(Func<RuleAssetInspection, ClassicAs
 
 public sealed partial class SinglePlayerGame
 {
-    public IRuleAssetImporter RuleAssetImporter(RuleAssetImportServices services)
+    public IRuleAssetImporter RuleAssetImporter(RuleAssetImportServices services) => RuleAssetImporter(services, connectedTerrain: true);
+
+    internal IRuleAssetImporter RuleAssetImporter(RuleAssetImportServices services, bool connectedTerrain)
     {
         CheckAlive();
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Read);
         ArgumentNullException.ThrowIfNull(services.Publish);
-        return new RuleAssetImportPort(this, services);
+        return new RuleAssetImportPort(this, services, connectedTerrain);
     }
     private bool AssetCallbacksActive => assetApplying || unitSoundApplying || advanceRuleEditorPort?.AssetApplying == true
         || improvementRuleEditorPort?.AssetApplying == true || terrainRuleEditorPort?.AssetApplying == true || unitRuleEditorPort?.AssetApplying == true;
@@ -30,9 +32,9 @@ public sealed partial class SinglePlayerGame
         RuleAssetParent.Unit => unitRuleEditorPort?.SoundDraftHash() ?? SinglePlayerReplayCodec.UnitRuleDraftSha256(new([])),
         _ => ContentIdentity.Sha256([])
     };
-    private sealed class RuleAssetImportPort(SinglePlayerGame game, RuleAssetImportServices services) : IRuleAssetImporter
+    private sealed class RuleAssetImportPort(SinglePlayerGame game, RuleAssetImportServices services, bool connectedTerrain) : IRuleAssetImporter
     {
-        public RuleAssetInspection? Inspect(RuleAssetRequest request) => game.RuleAssets().Inspect(request);
+        public RuleAssetInspection? Inspect(RuleAssetRequest request) => game.RuleAssets(connectedTerrain).Inspect(request);
         public RuleAssetImportResult Apply(RuleAssetImportEdit edit)
         {
             game.CheckAlive();
@@ -52,7 +54,7 @@ public sealed partial class SinglePlayerGame
                 var view = recorder?.CaptureView();
                 var result = Execute();
                 recorder?.Record(new SinglePlayerReplayInput.RuleAssetImport(edit, selected?.Target, result, source, published,
-                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent)), view);
+                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent), connectedTerrain), view);
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
@@ -123,12 +125,14 @@ public sealed partial class SinglePlayerGame
 
 internal sealed class RuleAssetImportReplay
 {
-    private readonly IRuleAssetImporter editor;
+    private readonly SinglePlayerGame game;
+    private readonly RuleAssetImportServices services;
     private AssetArchiveRead? source;
     private bool read;
     internal RuleAssetImportReplay(SinglePlayerGame game, Action<AssetArchivePublication>? publish)
     {
-        editor = game.RuleAssetImporter(new(_ =>
+        this.game = game;
+        services = new(_ =>
         {
             if (read || source is null)
             { throw new InvalidDataException("Unrecorded rule asset read"); }
@@ -138,13 +142,13 @@ internal sealed class RuleAssetImportReplay
             if (source.Archive is not { } bytes || bytes.Count > ClassicAssetArchiveCodec.MaximumBytes)
             { throw new InvalidDataException("Invalid recorded asset source"); }
             return ClassicAssetArchiveCodec.Decode(bytes.ToArray());
-        }, archive => publish?.Invoke(new(new(ClassicAssetArchiveCodec.Encode(archive))))));
+        }, archive => publish?.Invoke(new(new(ClassicAssetArchiveCodec.Encode(archive)))));
     }
     internal void Apply(SinglePlayerReplayInput.RuleAssetImport input)
     {
         source = input.Source;
         read = false;
-        _ = editor.Apply(input.Edit);
+        _ = game.RuleAssetImporter(services, input.ConnectedTerrain).Apply(input.Edit);
         if (read != (source is not null))
         { throw new InvalidDataException("Unused asset read outcome"); }
     }

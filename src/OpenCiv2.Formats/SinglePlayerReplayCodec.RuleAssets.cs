@@ -49,7 +49,7 @@ public static partial class SinglePlayerReplayCodec
         w.Hash(input.WorldSha256);
         w.Hash(input.DraftSha256);
     }
-    private static SinglePlayerReplayInput.RuleAssetImport ReadRuleAsset(ref Reader r)
+    private static SinglePlayerReplayInput.RuleAssetImport ReadRuleAsset(ref Reader r, bool connectedTerrain = false)
     {
         var request = new RuleAssetRequest((RuleAssetParent)r.I32(), r.U64(), r.U64(), r.I32(), (RuleAssetAction)r.I32(), r.I32());
         string path = r.Text();
@@ -66,7 +66,7 @@ public static partial class SinglePlayerReplayCodec
         }
         ValidateRuleAssetSource(source, target);
         return new(new(request, path, image, confirmed), target, result, source,
-            r.Bool() ? r.Hash() : null, r.Hash(), r.Hash());
+            r.Bool() ? r.Hash() : null, r.Hash(), r.Hash(), connectedTerrain);
     }
     private static void ValidateRuleAssetTarget(ClassicAssetTarget? target)
     {

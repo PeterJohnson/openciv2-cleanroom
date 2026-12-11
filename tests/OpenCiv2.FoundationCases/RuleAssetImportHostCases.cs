@@ -69,8 +69,8 @@ public static partial class FoundationSuite
                 }
                 if (parent == RuleAssetParent.Terrain)
                 {
-                    Equal(null, port.Inspect(current() with { Row = 4, Choice = 1 }));
-                    Equal(null, port.Inspect(current() with { Row = 5, Choice = 16 }));
+                    Import(current() with { Row = 4, Choice = 1 });
+                    Import(current() with { Row = 5, Choice = 16 });
                     Import(current() with { Action = RuleAssetAction.Miscellaneous });
                     Import(current() with { Action = RuleAssetAction.River });
                     Import(current() with { Action = RuleAssetAction.Coast });
@@ -167,7 +167,7 @@ public static partial class FoundationSuite
                 Equal(!fail, port.Apply(RuleAssetEdit(port, current())).Receipt.Accepted); cancel();
             }
             var document = NativeReplayRoundTrip(recording.Capture());
-            Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(SinglePlayerReplayCodec.Encode(document.Replay).AsSpan(8)));
+            Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(SinglePlayerReplayCodec.Encode(document.Replay).AsSpan(8)));
             using var next = new LoadedOwnerFixture(); var outputs = new List<AssetArchivePublication>();
             using var restored = NativeScenarioReplay.Run(document, ReplayInitialization, ReplayScript, NativeOwnerRestoreServices(next), _ => { }, _ => { },
                 NativeScenarioOwnerStateCodec.Decode(document.Owner.ToArray()).Authorizations, ReplayBindings(document), ruleAssetPublished: outputs.Add);
@@ -180,7 +180,7 @@ public static partial class FoundationSuite
         var input = new SinglePlayerReplayInput.RuleAssetImport(new(new((RuleAssetParent)999, 2, 3, -1, (RuleAssetAction)(-1), 700), "ICONS.BMP", new([0, 255]), true),
             new(ClassicAssetKind.Technology, 19), new(new(false, "invalid_image")), source, null, ReplayScript, ReplayScript);
         var document = CodecDocument(input); document = document with { Tape = document.Tape with { RulesSha256 = ReplayScript } };
-        byte[] bytes = SinglePlayerReplayCodec.Encode(document); Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8)));
+        byte[] bytes = SinglePlayerReplayCodec.Encode(document); Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8)));
         Equal(document, SinglePlayerReplayCodec.Decode(bytes)); BytesEqual(bytes, SinglePlayerReplayCodec.Encode(SinglePlayerReplayCodec.Decode(bytes)));
         byte[] body = bytes[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 29);
         Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));

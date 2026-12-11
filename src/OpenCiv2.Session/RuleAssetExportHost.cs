@@ -10,17 +10,19 @@ public sealed record RuleAssetExportServices(Func<RuleAssetInspection, ClassicAs
 
 public sealed partial class SinglePlayerGame
 {
-    public IRuleAssetExporter RuleAssetExporter(RuleAssetExportServices services)
+    public IRuleAssetExporter RuleAssetExporter(RuleAssetExportServices services) => RuleAssetExporter(services, connectedTerrain: true);
+
+    internal IRuleAssetExporter RuleAssetExporter(RuleAssetExportServices services, bool connectedTerrain)
     {
         CheckAlive();
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Read);
         ArgumentNullException.ThrowIfNull(services.Storage);
-        return new RuleAssetExportPort(this, services);
+        return new RuleAssetExportPort(this, services, connectedTerrain);
     }
-    private sealed class RuleAssetExportPort(SinglePlayerGame game, RuleAssetExportServices services) : IRuleAssetExporter
+    private sealed class RuleAssetExportPort(SinglePlayerGame game, RuleAssetExportServices services, bool connectedTerrain) : IRuleAssetExporter
     {
-        public RuleAssetInspection? Inspect(RuleAssetRequest request) => game.RuleAssets().Inspect(request);
+        public RuleAssetInspection? Inspect(RuleAssetRequest request) => game.RuleAssets(connectedTerrain).Inspect(request);
         public RuleAssetExportResult Export(RuleAssetExportEdit edit)
         {
             game.CheckAlive();
@@ -40,7 +42,7 @@ public sealed partial class SinglePlayerGame
                 var view = recorder?.CaptureView();
                 var result = Execute();
                 recorder?.Record(new SinglePlayerReplayInput.RuleAssetExport(edit, selected?.Target, result, source, storage.Capture(),
-                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent)), view);
+                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent), connectedTerrain), view);
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
@@ -118,12 +120,14 @@ public sealed partial class SinglePlayerGame
 internal sealed class RuleAssetExportReplay
 {
     private readonly RuleEditorReplayStorage storage = new();
-    private readonly IRuleAssetExporter editor;
+    private readonly SinglePlayerGame game;
+    private readonly RuleAssetExportServices services;
     private AssetArchiveRead? source;
     private bool read;
     internal RuleAssetExportReplay(SinglePlayerGame game)
     {
-        editor = game.RuleAssetExporter(new(_ =>
+        this.game = game;
+        services = new(_ =>
         {
             if (read || source is null)
             {
@@ -137,13 +141,13 @@ internal sealed class RuleAssetExportReplay
             }
 
             return ClassicAssetArchiveCodec.Decode(source.Archive!.ToArray());
-        }, storage));
+        }, storage);
     }
     internal void Apply(SinglePlayerReplayInput.RuleAssetExport input)
     {
         source = input.Source;
         read = false;
-        storage.Apply(input.Output, () => editor.Export(input.Edit));
+        storage.Apply(input.Output, () => game.RuleAssetExporter(services, input.ConnectedTerrain).Export(input.Edit));
         if (read != (source is not null))
         {
             throw new InvalidDataException("Unused asset export source");

@@ -19,9 +19,9 @@ adapter implements the guarded calculation profile. C# remains the default.
 `Base/ClassicAssetKind` and `ClassicAssetTarget` are the shared semantic source
 selections; moving the kind from Formats does not change OC2GFX01's numeric
 encoding. `Formats/Graphics/ClassicAssetRouting` maps S04 rule/city/miscellaneous
-choices to those targets. Connected Hills/Mountains targets remain unavailable
-pending implementation of the now-resolved bank mapping: Hills48…63 and
-Mountains32…47. `Contracts/IRuleAssetSource` is a trusted read-only
+choices to those targets, including connected Hills48…63 and Mountains32…47.
+Legacy replay tags retain the former admission restriction; new live requests
+always use the resolved mapping. `Contracts/IRuleAssetSource` is a trusted read-only
 child query issued by `SinglePlayerGame.RuleAssets`. It requires the active
 advance/unit/improvement/terrain parent session and exact revision, uses staged
 names/category/epoch and captured rule-file context, and rejects publication
@@ -79,9 +79,8 @@ baseline, with stock defaults when absent. The archive conveys no city-anchor
 or civilization-color mutation. `SinglePlayerView` uses the existing art-selection
 refresh to invalidate renderer caches, restore removed families and recover after
 a canceled candidate. `MapArtSelection.AcceptedTerrain` maps TERRAIN1 bodies,
-resources and details, plus TERRAIN2 rivers, forest, mouths and coasts. Separately
-loaded blend/fog sprites remain baseline art, as do connected Hills/Mountains
-until the corrected P03/S04 bank mapping is integrated. `MapArtSelection.Load` also loads
+resources and details, plus TERRAIN2 rivers, Forest, Hills, Mountains, mouths and
+coasts. Separately loaded blend/fog sprites remain baseline art. `MapArtSelection.Load` also loads
 ICONS cursor/grid/radius/disorder/explosion sprites. `AcceptedIcons` layers the
 accepted cursor and eight explosion frames while retaining the other baseline
 images. `RuleIconBindings` adds the 20 technology category/epoch and 66 building/
@@ -412,11 +411,12 @@ and survives pixel or rule Cancel. `PixelAssetPreview.AcceptedSprite` supplies t
 owned raw target for this refresh, independently of its backdrop-composed preview.
 Cursor bulk import stays disabled. `RuleAssetImportPanel.Targets` exposes a separate
 host-filtered target selector for city styles/sizes/variants, flags and miscellaneous
-images, explosions/cursor, terrain details, Forest variants, rivers/mouths and coasts.
+images, explosions/cursor, terrain details, Forest/Hills/Mountains variants,
+rivers/mouths and coasts.
 The selected target remains independent of the imported source cell. Pixel drafts,
 file selection and output confirmation lock the selector; changing selection
-invalidates abandoned child work. Hills/Mountains targets are still filtered
-by host admission. Original pixel-window layout fidelity remains separate work.
+invalidates abandoned child work. Unsupported targets remain filtered by host
+admission. Original pixel-window layout fidelity remains separate work.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

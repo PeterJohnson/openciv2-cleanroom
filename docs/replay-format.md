@@ -1570,8 +1570,8 @@ asset exports (tag32); it does not change pixel inputs. These are single-player
 editor formats; hotseat remains on its separate profiles.
 
 Version38 adds input tag41 with the same payload as tag40. Tag41 decodes
-with `SampledKey=true`; tag40 retains `SampledKey=false`. New live edits
-always use tag41. They normalize logical9→7 and capture the accepted
+with `SampledKey=true`; tag40 retains `SampledKey=false`. Version38 live edits
+use tag41 (version39 routing uses tag44 below). They normalize logical9→7 and capture the accepted
 sprite with the normalized top-left pixel as its transparency key, as specified
 by S04 §10 and P03. The incoming key still describes the draft, not its acceptance.
 
@@ -1585,3 +1585,27 @@ without matching recorded effects is detected by the existing replay audits.
 
 The flag grants no command or file authority. It is absent from live pixel edit
 requests, and playback still uses isolated captured source/output services.
+
+### Connected terrain admission (version 39)
+
+Version39 enables the resolved Hills/Mountains target mapping for new asset
+inputs. Tags42/43 are rule asset import/export; tag44 is sampled-key pixel
+acceptance and tag45 retains incoming-key pixel acceptance. Their payloads are
+unchanged from tags31/32/41/40 respectively; the tags encode
+`ConnectedTerrain=true`, without adding payload bytes or capture-budget cost.
+New live asset commands always use the current routing and sampled pixel keys.
+
+Earlier tags decode with `ConnectedTerrain=false`. During replay only, the
+trusted source query rejects Hills/Mountains Icon requests with a nonzero choice,
+as the old implementation did. Other targets and all authority, revision,
+source/output and effect checks still run normally. This preserves recorded
+rejections that the old desktop UI could not offer but the trusted host could
+receive. Admission is selected by the input tag, never inferred from a claimed
+result. Mixed histories retain both versions per input; legacy-only histories
+retain their previous wire format. Version39 is single-player editor scope and
+retains the version35 Save flags and version37 output-read bounds.
+
+The new admission flag is absent from live edit requests and grants no scenario,
+player or file access. Physical sheet cells and stored OC2GFX01 keys are unchanged;
+archives need no migration. Initial and accepted relief presentation uses the
+corrected P03/S04 bank mapping, independent of replay's historical admission mode.

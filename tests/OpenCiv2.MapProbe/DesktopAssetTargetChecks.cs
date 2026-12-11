@@ -70,10 +70,15 @@ internal static partial class DesktopEditorChecks
                 Check(RuleAssetParent.Terrain, 0, 1, 24, 23, ClassicAssetKind.TerrainMiscellaneous, 23);
                 Check(RuleAssetParent.Terrain, 0, 2, 20, 19, ClassicAssetKind.TerrainOverlay, 67);
                 Check(RuleAssetParent.Terrain, 0, 3, 32, 31, ClassicAssetKind.Coast, 31);
-                Check(RuleAssetParent.Terrain, 4, 0, 1, 0, ClassicAssetKind.Terrain, 4);
-                Check(RuleAssetParent.Terrain, 5, 0, 1, 0, ClassicAssetKind.Terrain, 5);
+                Check(RuleAssetParent.Terrain, 4, 0, 17, 0, ClassicAssetKind.Terrain, 4);
+                Check(RuleAssetParent.Terrain, 5, 0, 17, 0, ClassicAssetKind.Terrain, 5);
+                Check(RuleAssetParent.Terrain, 4, 0, 17, 1, ClassicAssetKind.TerrainOverlay, 48);
+                Check(RuleAssetParent.Terrain, 4, 0, 17, 16, ClassicAssetKind.TerrainOverlay, 63);
+                Check(RuleAssetParent.Terrain, 5, 0, 17, 1, ClassicAssetKind.TerrainOverlay, 32);
+                Check(RuleAssetParent.Terrain, 5, 0, 17, 16, ClassicAssetKind.TerrainOverlay, 47);
                 Check(RuleAssetParent.Terrain, 14, 0, 1, 0, ClassicAssetKind.Terrain, 25);
                 var final = owner.Graphics!;
+                CheckConnectedArt(final);
                 // Retain authored, actually exported sheets for an independent original-game
                 // interchange run; source-free restoration still deletes its own inputs.
                 string exported = Path.Combine(root, "exported"); Directory.CreateDirectory(exported);
@@ -85,17 +90,31 @@ internal static partial class DesktopEditorChecks
                 {
                     byte[] capsule = recording.Capture(); var document = DesktopNativeReplayCodec.Decode(capsule);
                     var inputs = document.Document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.PixelAsset>().ToArray();
-                    Require(inputs.Length == 12 && inputs.All(p => p.Result.Receipt.Accepted && p.Result.Exported == true), "recorder captures exactly twelve accepted target edits with sheet output");
-                    string? replayed = null;
-                    DesktopNativeReplay.Replay(capsule, new string('a', 64), null, a => replayed = a.Identity);
-                    Require(replayed == final.Identity && !Directory.Exists(home), "selected targets replay exactly without source files or new output");
+                    Require(inputs.Length == 16 && inputs.All(p => p.Result.Receipt.Accepted && p.Result.Exported == true), "recorder captures exactly sixteen accepted target edits with sheet output");
+                    ClassicAssetArchive? replayed = null;
+                    DesktopNativeReplay.Replay(capsule, new string('a', 64), null, a => replayed = a);
+                    CheckConnectedArt(replayed!);
+                    Require(replayed!.Identity == final.Identity && !Directory.Exists(home), "selected targets replay exactly without source files or new output");
                 }
                 using var restored = native
                     ? DesktopScenarioResources.Load(saved, saves, new(), null, null, CancellationToken.None, persistence, _ => throw new InvalidOperationException(), null)!
                     : DesktopSinglePlayerPersistence.Load(saved, saves, new(), null, null, CancellationToken.None, null, null)!;
                 Require(restored.Graphics!.Identity == final.Identity && restored.RuleAssetImporter is IPixelAssetEditor, "restored owner retains every selected target and editor capability");
+                CheckConnectedArt(restored.Graphics);
                 _ = Save(restored);
                 Require(!Directory.Exists(home), "restoration and resave do not recreate source paths");
+
+                void CheckConnectedArt(ClassicAssetArchive archive)
+                {
+                    var art = MapArtSelection.ApplyAccepted(null, archive)!;
+                    foreach (int type in new[] { 4, 5 }) foreach (int variant in new[] { 0, 15 })
+                    {
+                        var image = art.Image(MapArtCatalog.Stock.Relief[type][variant])!.Pixels;
+                        int at = (4 * image.Width + 3) * 4;
+                        Require(image.Pixels.Slice(at, 4).SequenceEqual(new byte[] { 255, 204, 34, 255 }),
+                            $"connected terrain {type}/{variant} presents the accepted pixel after owner persistence/replay");
+                    }
+                }
 
                 byte[] Save(SinglePlayerDesktopGame target)
                 { if (native) return persistence.Save(); Require(target.SaveNative() == CoreSaveStatus.Success, "native file save succeeds"); return File.ReadAllBytes(target.NativeSavePath!); }
@@ -156,6 +175,11 @@ internal static partial class DesktopEditorChecks
                     Require(controls["pixel.apply"].TranslatePoint(new(0, 0), scroll) is { Y: >= 0 and < 700 }, "target Apply remains reachable in compact window");
                     if (kind == ClassicAssetKind.Flag)
                     { using var bitmap = new RenderTargetBitmap(new(720, 700), new(96, 96)); bitmap.Render(scroll); bitmap.Save(Path.Combine(root, "dark-flag.png"), PngBitmapEncoderOptions.Default); }
+                    if (parent == RuleAssetParent.Terrain && row is 4 or 5 && selected != 0)
+                    {
+                        using var bitmap = new RenderTargetBitmap(new(720, 700), new(96, 96)); bitmap.Render(scroll);
+                        bitmap.Save(Path.Combine(root, $"connected-{row}-{selected}.png"), PngBitmapEncoderOptions.Default);
+                    }
                     Click("pixel.apply");
                     Require(targets.SelectedIndex == selected && targets.IsEnabled, "accepted edit retains the selected target");
                     var family = owner.Graphics!.Family(ClassicAssetLayout.SheetName(kind))!.OpenFamily();

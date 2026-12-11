@@ -94,8 +94,8 @@ public sealed partial class MapArtSelection
                 int x = 1 + 65 * (i % 8), y = 33 * (i / 8);
                 Add(overlays, catalog.Rivers[i], x, 67 + y);
                 Add(overlays, catalog.Relief[3][i], x, 133 + y);
-                Add(overlays, catalog.Relief[4][i], x, 199 + y);
-                Add(overlays, catalog.Relief[5][i], x, 265 + y);
+                Add(overlays, catalog.Relief[4][i], x, 265 + y);
+                Add(overlays, catalog.Relief[5][i], x, 199 + y);
             }
             for (int i = 0; i < 8; i++)
             {

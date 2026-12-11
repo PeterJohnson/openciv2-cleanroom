@@ -20,9 +20,16 @@ public static partial class FoundationSuite
         for (int row = 0; row < cells.Length; row++)
         { Equal(new ClassicAssetTarget(ClassicAssetKind.Terrain, cells[row]), ClassicAssetRouting.Terrain(row)); }
         for (int choice = 1; choice <= 16; choice++)
-        { Equal(new ClassicAssetTarget(ClassicAssetKind.TerrainOverlay, 16 + choice - 1), ClassicAssetRouting.Terrain(3, choice)); }
-        Throws<NotSupportedException>(() => ClassicAssetRouting.Terrain(4, 1));
-        Throws<NotSupportedException>(() => ClassicAssetRouting.Terrain(5, 16));
+        {
+            Equal(new ClassicAssetTarget(ClassicAssetKind.TerrainOverlay, 16 + choice - 1), ClassicAssetRouting.Terrain(3, choice));
+            Equal(new ClassicAssetTarget(ClassicAssetKind.TerrainOverlay, 48 + choice - 1), ClassicAssetRouting.Terrain(4, choice));
+            Equal(new ClassicAssetTarget(ClassicAssetKind.TerrainOverlay, 32 + choice - 1), ClassicAssetRouting.Terrain(5, choice));
+        }
+        foreach (int row in new[] { 3, 4, 5 })
+        {
+            Throws<ArgumentOutOfRangeException>(() => ClassicAssetRouting.Terrain(row, -1));
+            Throws<ArgumentOutOfRangeException>(() => ClassicAssetRouting.Terrain(row, 17));
+        }
         Throws<ArgumentOutOfRangeException>(() => ClassicAssetRouting.Technology(5, 0));
         Throws<ArgumentOutOfRangeException>(() => ClassicAssetRouting.Technology(0, 4));
         Throws<ArgumentOutOfRangeException>(() => ClassicAssetRouting.Unit(63));
@@ -142,8 +149,7 @@ public static partial class FoundationSuite
                 for (int choice = 0; choice <= 16; choice++)
                 {
                     var selection = assets.Inspect(request with { Row = row, Choice = choice });
-                    if (row != 3 && choice != 0) { Equal(null, selection); }
-                    else { Equal(ClassicAssetRouting.Terrain(row, choice), selection!.Target); }
+                    Equal(ClassicAssetRouting.Terrain(row, choice), selection!.Target);
                 }
             foreach (var (action, count) in new[] { (RuleAssetAction.River, 20), (RuleAssetAction.Coast, 32), (RuleAssetAction.Miscellaneous, 24) })
             {

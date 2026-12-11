@@ -5436,5 +5436,11 @@ original outputs and runtime remain external; no original game implementation is
 part of the driver or build. Completed exploratory Wine prefixes are disposable;
 the reports, marked sheets and captures are the observation artifacts.
 
-This resolves the P03/S04 bank disagreement. It does not qualify the still-pending
-cleanroom Hills/Mountains routing and rendering integration.
+This resolves the P03/S04 bank disagreement. The observation alone does not
+qualify the cleanroom integration. `ConnectedTerrainCases` now checks every
+initial/accepted connected sprite and a pre-change v38 rejected-command fixture
+followed by newly admitted v39 commands. `DesktopAssetTargetChecks` adds first/last
+Hills/Mountains edits in ordinary and native owners, exact sheet output and
+source-free save/replay. `DesktopTerrainArchiveChecks` also checks accepted relief
+through actual map drawing, parent Cancel and restored owner resources. See the
+[integration record](../m5-desktop.md#connected-terrain-desktop-integration).

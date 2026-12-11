@@ -118,7 +118,7 @@ public static partial class FoundationSuite
             Equal(true, editor.Apply(PixelEdit(selected, archive)).Exported);
             storage.Files.Clear(); Equal(false, editor.Apply(PixelEdit(editor.Inspect(current())!, archive)).Exported); close();
             var document = NativeReplayRoundTrip(recording.Capture()); byte[] encoded = SinglePlayerReplayCodec.Encode(document.Replay);
-            Equal(38u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
+            Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
             byte[] body = encoded[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 35);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
             storage.Files.Clear(); WithReplayedNativeScenario(document, (_, target) => SameNativeReplayWorld(runtime, target));

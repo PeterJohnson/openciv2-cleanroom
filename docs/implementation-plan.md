@@ -939,9 +939,8 @@ and source-free ordinary/native replay with mixed-sheet journals. Desktop rule
 editors now offer cell previews and confirmed bulk imports for units, technology
 icons, buildings/wonders, explosions, terrain textures/details, overlays and coasts.
 Accepted terrain now reaches map presentation for bodies/resources/details,
-rivers, forest, mouths and coasts. Baseline blends/fog remain separately loaded;
-connected Hills/Mountains retain baseline art pending integration of the corrected
-P03/S04 bank mapping.
+rivers, Forest, Hills, Mountains, mouths and coasts. Baseline blends/fog remain
+separately loaded; both initial and accepted relief use the corrected P03/S04 banks.
 Classic ICONS now supplies map cursors, grids, disorder markers and explosions;
 accepted archives refresh cursor/explosion sprites and retain the other baseline
 images. Technology and improvement rule editors now show selected icons, and
@@ -1212,7 +1211,7 @@ through Cancel, Save and replay; extended sheet fallback traces use replay v37.
 See [pixel import completion](m5-desktop.md#nested-pixel-import-and-export-fallbacks).
 The desktop target selector now reaches the supported city, flag, explosion,
 cursor, terrain/detail, Forest, river and coast choices through the existing host.
-Connected Hills/Mountains integration remains pending; these integrations do not
+Connected Hills/Mountains now use the resolved mapping; these integrations do not
 complete M5. See [target selection](m5-desktop.md#desktop-asset-target-selection).
 The [original asset observation](m5-desktop.md#original-asset-interchange-and-capture-key)
 loads all five exported sheet families and checks original editor output. It
@@ -1223,8 +1222,10 @@ graphics are not migrated. See the [capture correction](m5-desktop.md#sampled-pi
 for validation and remaining editor gates.
 The [connected-terrain observation](m5-desktop.md#original-connected-terrain-bank-resolution)
 now resolves the remaining bank question: Hills48…63, Mountains32…47 for both
-initial loading and bulk import. Correct initial/accepted rendering and expose
-these desktop targets next, with persistence/replay and original-output checks.
+initial loading and bulk import. Initial/accepted rendering and desktop targets
+now use that mapping; replay v39 preserves historical rejected requests separately
+from new admission. See [the integration evidence](m5-desktop.md#connected-terrain-desktop-integration)
+for validation and remaining gates.
 
 ### Scenario rule customization
 

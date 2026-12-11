@@ -43,12 +43,12 @@ public abstract record SinglePlayerReplayInput
     public sealed record UnitAssetImport(UnitAssetImportEdit Edit, UnitAssetImportResult Result, UnitAssetRead? Source,
         string? PublishedSha256, string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record RuleAssetImport(RuleAssetImportEdit Edit, ClassicAssetTarget? Target, RuleAssetImportResult Result, AssetArchiveRead? Source,
-        string? PublishedSha256, string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
+        string? PublishedSha256, string WorldSha256, string DraftSha256, bool ConnectedTerrain = true) : SinglePlayerReplayInput;
     public sealed record RuleAssetExport(RuleAssetExportEdit Edit, ClassicAssetTarget? Target, RuleAssetExportResult Result,
-        AssetArchiveRead? Source, RuleFileOutput Output, string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
+        AssetArchiveRead? Source, RuleFileOutput Output, string WorldSha256, string DraftSha256, bool ConnectedTerrain = true) : SinglePlayerReplayInput;
     public sealed record PixelAsset(PixelAssetEdit Edit, ClassicAssetTarget? Target, PixelAssetResult Result,
         AssetArchiveRead? Source, string? PublishedSha256, RuleFileOutput Output, string WorldSha256, string DraftSha256,
-        bool SampledKey = true) : SinglePlayerReplayInput;
+        bool SampledKey = true, bool ConnectedTerrain = true) : SinglePlayerReplayInput;
     public sealed record CosmicRules(CosmicRuleEdit Edit, CosmicRuleResult Result, RuleFileOutput Output,
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record TribeRules(TribeRuleEdit Edit, TribeRuleResult Result, RuleFileOutput Output, RuleFileOutput CityOutput,

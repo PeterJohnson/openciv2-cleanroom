@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "sourceCommitBeforeThisSlice": "19f4ca58",
+  "scope": "Connected Hills/Mountains initial and accepted art, trusted desktop target admission/output, source-free owner restoration and mixed legacy/current replay. Not complete M5 or a new process-restart qualification.",
+  "contractEvidence": "m5-connected-terrain-2026-12-11.json",
+  "desktop": {
+    "checks": 4615,
+    "matchingCompiledSourceHashes": 2143,
+    "report": {
+      "path": "build/test-results/m5-connected-desktop-final/desktop-editor.json",
+      "sha256": "9d72f962ae76389347406b01e162ccd89e0fb0b5030fc86701bef3afd57e2be4"
+    },
+    "identity": {
+      "path": "build/test-results/m5-connected-desktop-final/desktop-editor.identity.json",
+      "sha256": "4fbae825ed31cb987f4248637a397848d6ce33a38556f0db092929f78b125081"
+    },
+    "screenshots": {
+      "terrain-archive/connected-map-4.png": "3b59e273aa184e44cb6e8f09a827504148cc1de51f742add594f8871a38ea8a4",
+      "terrain-archive/connected-map-5.png": "042194da7229084428aacd200b4f5e95022a114284398be10b1dd6191cd6e989",
+      "terrain-archive/connected-map-restored.png": "042194da7229084428aacd200b4f5e95022a114284398be10b1dd6191cd6e989",
+      "asset-targets-False/connected-4-1.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-False/connected-4-16.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-False/connected-5-1.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-False/connected-5-16.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-True/connected-4-1.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-True/connected-4-16.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-True/connected-5-1.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df",
+      "asset-targets-True/connected-5-16.png": "0c2c35c05c349f88bba36f0fd4e31646f3346e1518e95588257b72ed7013d8df"
+    },
+    "ordinaryAndNativeExportsByteIdentical": {
+      "ICONS": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c",
+      "CITIES": "80a1080b609deb3c861290b646d6d6c54ee9b12cd8a411bf2a13921ade45287e",
+      "TERRAIN1": "a20a61a603c83b003bcd37b2a8aec74d21605dccf09e7be5b4c3276d518d5a00",
+      "TERRAIN2": "ee55980641ca0e78b38cef2861d1e04dc7856e194cc8dc8b647b27a88f9be66c"
+    },
+    "newApplicationProcessRestart": false
+  },
+  "native": {
+    "groups": 3321,
+    "report": {
+      "path": "build/test-results/m5-connected-shared.json",
+      "sha256": "5c4c491523b7412865774ba6af8fbaf1105c8808a8612fa40a8bcd9fa26ea456"
+    },
+    "runner": {
+      "path": "/tmp/m5-connected-runner/Program.cs",
+      "sha256": "156ab4fc1a8caa6fdacd8ea8c983d582aefdf36e1be0fecaece629f9674f9958"
+    },
+    "log": {
+      "path": "build/test-results/m5-connected-native-final.log",
+      "sha256": "c1a21460b24a4c8e9be2b06f77831cc9002bca79c4ea94e82b36f486bac58fb6"
+    },
+    "exitCode": 0
+  },
+  "compiledAssemblies": {
+    "OpenCiv2.FoundationCases": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.FoundationCases.dll",
+      "sha256": "c4dfb49b9a99798a8a93874c5cc3b66c03bbd6267699d4ece1ab27132cfdd63c"
+    },
+    "OpenCiv2.Contracts": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.Contracts.dll",
+      "sha256": "c4e90c66d7262f75815c54ed405ae6afe48e9aaa063e92e2c8167b84b7541fd4"
+    },
+    "OpenCiv2.Formats": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.Formats.dll",
+      "sha256": "bcfea5d59b1fb1bdcd713fb2582190452f45ab4c2d71d1d89c785d5edf222feb"
+    },
+    "OpenCiv2.Session": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.Session.dll",
+      "sha256": "e85c070ced9e9168457b9f59a4340b488d1b52822e97bfb26c48f1c0fa15e9da"
+    },
+    "OpenCiv2.App": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.App.dll",
+      "sha256": "b5c45c64804f4470e408e63708fcf04ae99eae7b963daa490855b8599b917d26"
+    },
+    "OpenCiv2.MapRendering": {
+      "path": "tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapRendering.dll",
+      "sha256": "0473e87f95dbae4a007f796e3796375abaca08bdabc5ca8caf56202f9e6ed70a"
+    }
+  },
+  "legacyFixture": {
+    "file": {
+      "path": "tests/OpenCiv2.FoundationCases/Fixtures/connected-targets-v38.oc2replay.gz",
+      "sha256": "7c5b3ac3ee9a88409185dbca4a1d3ea82a50bfc0abfbaad67fcf101dc644dac8"
+    },
+    "decompressedSha256": "893c7c349ed9bb126d4a6109c6ab021579b6d408adb0cac67ed58730b4ec14dc",
+    "captureProgram": {
+      "path": "/tmp/m5-connected-fixture/Program.cs",
+      "sha256": "d1fbba48761cb92682cd979e46c4a2a38d535a0e881628fb8ac208e6fc46dab3"
+    },
+    "captureAssemblyReference": "m5-pixel-capture-2026-12-11.json",
+    "capturedRejectedRequests": 12,
+    "mixedReplayVersion": 39
+  },
+  "original": {
+    "report": {
+      "path": "/tmp/openciv2-m5-connected-integration-original/report.json",
+      "sha256": "5928fb02f8a50dc60b5d93bdc52584d461aeef4433e2eb01873c37346f437680"
+    },
+    "dateUtc": "2026-12-11T15:59:29.650584+00:00",
+    "driver": {
+      "path": "tools/dotnet/run_original_asset_interchange.py",
+      "sha256": "ec1be14278b686ed43fd3250b10d268c1e06639b3052f8252ed616e59f3ec19a"
+    },
+    "inputSheets": {
+      "ICONS": {
+        "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-connected-desktop-final/asset-targets-False/exported/ICONS.BMP",
+        "sha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c"
+      },
+      "CITIES": {
+        "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-connected-desktop-final/asset-targets-False/exported/CITIES.BMP",
+        "sha256": "80a1080b609deb3c861290b646d6d6c54ee9b12cd8a411bf2a13921ade45287e"
+      },
+      "TERRAIN1": {
+        "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-connected-desktop-final/asset-targets-False/exported/TERRAIN1.BMP",
+        "sha256": "a20a61a603c83b003bcd37b2a8aec74d21605dccf09e7be5b4c3276d518d5a00"
+      },
+      "TERRAIN2": {
+        "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-connected-desktop-final/asset-targets-False/exported/TERRAIN2.BMP",
+        "sha256": "ee55980641ca0e78b38cef2861d1e04dc7856e194cc8dc8b647b27a88f9be66c"
+      },
+      "UNITS": {
+        "path": "/home/peter/project/openciv2-cleanroom/build/test-results/m5-connected-desktop-final/pixels-False-False/exported/UNITS.BMP",
+        "sha256": "d061e1f7311a2f9fcc13db2f6e542785d21890b7efecc7efd25d92a1114cf826"
+      }
+    },
+    "scenarioSha256": "a82cdc848ccc55430dd9e4e6ab5a756097bb650d25b0d60a7e328245be10c18e",
+    "sheets": {
+      "UNITS": {
+        "inputSha256": "d061e1f7311a2f9fcc13db2f6e542785d21890b7efecc7efd25d92a1114cf826",
+        "returnedSha256": "88806f306f8a4461efed6042640cd472f2aebab2c7602f8cfedd41016bfa1cca",
+        "changedPixels": 1440,
+        "paletteEqual": true,
+        "selectedRectangle": [
+          1,
+          1,
+          64,
+          48
+        ],
+        "sampledKeyLogical": 11,
+        "matchesSampledKeyCapture": true
+      },
+      "CITIES": {
+        "inputSha256": "80a1080b609deb3c861290b646d6d6c54ee9b12cd8a411bf2a13921ade45287e",
+        "returnedSha256": "91a1aca69348b8fe3063870388786cba962807126696419875630ffa84435a1e",
+        "changedPixels": 1440,
+        "paletteEqual": true,
+        "selectedRectangle": [
+          1,
+          39,
+          64,
+          48
+        ],
+        "sampledKeyLogical": 13,
+        "matchesSampledKeyCapture": true
+      },
+      "ICONS": {
+        "inputSha256": "f107e99383166f9db2e578c05568502bb524db2c495b1df8f70e225b54854f2c",
+        "returnedSha256": "9049c2d12197edabfaed94ae3ee0770e9c61c20d4b41ed9ae920f76eee883a59",
+        "changedPixels": 0,
+        "paletteEqual": true,
+        "selectedRectangle": [
+          343,
+          1,
+          36,
+          20
+        ],
+        "sampledKeyLogical": 13,
+        "matchesSampledKeyCapture": true
+      },
+      "TERRAIN1": {
+        "inputSha256": "a20a61a603c83b003bcd37b2a8aec74d21605dccf09e7be5b4c3276d518d5a00",
+        "returnedSha256": "1b7d271b77bceb19ff59dacaa1f462a6dfc791082efccfa791112d934bed5931",
+        "changedPixels": 960,
+        "paletteEqual": true,
+        "selectedRectangle": [
+          1,
+          1,
+          64,
+          32
+        ],
+        "sampledKeyLogical": 13,
+        "matchesSampledKeyCapture": true
+      },
+      "TERRAIN2": {
+        "inputSha256": "ee55980641ca0e78b38cef2861d1e04dc7856e194cc8dc8b647b27a88f9be66c",
+        "returnedSha256": "da91b59ae1751579fde4ff7dba401a6bc738d0e2e188669c555a44b9dbbb9297",
+        "changedPixels": 960,
+        "paletteEqual": true,
+        "selectedRectangle": [
+          1,
+          67,
+          64,
+          32
+        ],
+        "sampledKeyLogical": 13,
+        "matchesSampledKeyCapture": true
+      }
+    },
+    "screenshots": {
+      "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+      "loaded-exported-sheets.png": "f0afe70d5db6e65d253bc4845cc178a125eb47c2b38c40fabc97c5be70fbd15a",
+      "editor-menu-139.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "units-loaded.png": "d77c1880f927b8e3e46746a249d5a7b098d3e8c359ae6dc6adaf6cbcfba4b0f7",
+      "unit-pixels-loaded.png": "ac5e840a96819aededf85f2bd3e3a558fe923ef5b414b5017fde4d3839ec8e5a",
+      "editor-menu-55.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "cities-loaded.png": "9140506e79868cfec893a675b313394b808b24bfe914c367f85ec4558dc92167",
+      "city-pixels-loaded.png": "50caa94d49ab3e844feb5d79463dfdbecc8b98540a107121047337069ff4b5ef",
+      "editor-menu-89.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "improvements-loaded.png": "abf4b91414c1bd46ba40b167b19545fc428198454ac12b46eccb539e57edc0ca",
+      "improvement-pixels-loaded.png": "beb92d89a242a44c64edf69cefb424865a66261c205ec34bb721678131ee4e4b",
+      "editor-menu-106.png": "8fac885859d74968ce03b7b30cdc99e5e67d54054b62cf38e19a72d2c450558b",
+      "terrain-loaded.png": "abb69d86b7c5f696463c0b6fdb2365cd847df2cb3793f5a3c7bc7509a65359b1",
+      "terrain-pixels-loaded.png": "6b9c1362fccf08aa3b562d5eea2cd94e40b83e424f8922c1614af18c746e7c25",
+      "river-choice.png": "0fb66f75c3efa008ca4c4498992fba81da3a4572cc90cb3b1e305cc5c0f7aa15",
+      "river-pixels-loaded.png": "6b9c1362fccf08aa3b562d5eea2cd94e40b83e424f8922c1614af18c746e7c25",
+      "completed-editors.png": "07f53bbba4a8b2920cc5775c74f1c809b7b71da3f14a993b17e7aec192aa419e"
+    },
+    "connectedBankPixelsPreserved": 65536,
+    "editedCellsPreserved": [
+      32,
+      47,
+      48,
+      63
+    ],
+    "editedLogicalColor": 101,
+    "editedRgb": "ffcc22",
+    "installationFilesUnchanged": 55,
+    "installationManifestSha256": "c3cfdb03d5f01b0b10f8b656c47760b67fdd0dde1b665a3e826381beae95c978",
+    "wineSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+    "runtimeReference": "m5-original-assets-2026-12-11.json"
+  },
+  "checks": {
+    "rootAndAppFormat": "passed",
+    "affectedRootAndAppVerification": "passed",
+    "finalTestOnlyWhitespaceRecheck": "passed",
+    "releaseBuildWarnings": 0,
+    "releaseBuildErrors": 0,
+    "graphProjects": 44,
+    "coverageFamilies": 450,
+    "coverageGroups": 3321,
+    "formatBuildLog": {
+      "path": "/tmp/m5-connected-final-checks.log",
+      "sha256": "2a5b7a1da4c77c8c4543d30651d70b223fd80ed9834e4fed137794236b45da0f"
+    },
+    "finalBuildLog": {
+      "path": "/tmp/m5-connected-build-final.log",
+      "sha256": "2c491526c9686030b061928b91a20ca9b37f60ca45787f5307f01e6180a20110"
+    },
+    "finalTestRecheckLog": {
+      "path": "/tmp/m5-connected-recheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "protectedUnrelatedFiles": 14
+  },
+  "correctedValidationFailures": [
+    "Initial-art comparison originally included invisible RGB bytes under alpha zero; corrected to check transparency plus exact opaque pixels.",
+    "First complete native attempt found two obsolete connected-target rejection assertions; replaced with accepted import checks in both owners before rebuilding and rerunning all groups."
+  ],
+  "limitations": [
+    "Original executable pristine vendor-patch authenticity remains unestablished; this uses the same supplied MGE executable and pinned Wine as preceding observations.",
+    "Original outputs/captures/runtime remain external; committed evidence is metadata only.",
+    "Map restore checks construct fresh owners within the probe process, not a fresh application process. Earlier cold-restart gate evidence retains its scope.",
+    "Marker rows outside defined backing remain explicitly unavailable; no Core checkpoint coverage or authentication/privacy policy changed.",
+    "Broader S03/S04 caller and lifecycle qualification, other M5 acceptance gates and browser/additional-platform delivery remain outside this slice."
+  ]
+}

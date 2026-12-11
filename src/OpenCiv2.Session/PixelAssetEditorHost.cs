@@ -13,23 +13,23 @@ public sealed record PixelAssetServices(Func<RuleAssetInspection, ClassicAssetAr
 
 public sealed partial class SinglePlayerGame
 {
-    public IPixelAssetEditor PixelAssetEditor(PixelAssetServices services) => PixelAssetEditor(services, sampledKey: true);
+    public IPixelAssetEditor PixelAssetEditor(PixelAssetServices services) => PixelAssetEditor(services, sampledKey: true, connectedTerrain: true);
 
     // Legacy semantics are admitted only by replay, never by a live editor request.
-    internal IPixelAssetEditor PixelAssetEditor(PixelAssetServices services, bool sampledKey)
+    internal IPixelAssetEditor PixelAssetEditor(PixelAssetServices services, bool sampledKey, bool connectedTerrain)
     {
         CheckAlive();
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Read);
         ArgumentNullException.ThrowIfNull(services.Publish);
         ArgumentNullException.ThrowIfNull(services.Storage);
-        return new PixelAssetPort(this, services, sampledKey);
+        return new PixelAssetPort(this, services, sampledKey, connectedTerrain);
     }
-    private sealed class PixelAssetPort(SinglePlayerGame game, PixelAssetServices services, bool sampledKey) : IPixelAssetEditor
+    private sealed class PixelAssetPort(SinglePlayerGame game, PixelAssetServices services, bool sampledKey, bool connectedTerrain) : IPixelAssetEditor
     {
         public RuleAssetInspection? Inspect(RuleAssetRequest request)
         {
-            var selected = game.RuleAssets().Inspect(request);
+            var selected = game.RuleAssets(connectedTerrain).Inspect(request);
             // The original non-unit offset read can exceed its 64-cell backing.
             // This profile refuses that child; it does not invent a marker or touch adjacent state.
             return selected is { MarkerRow: >= 0 and < 64 } ? selected : null;
@@ -57,7 +57,7 @@ public sealed partial class SinglePlayerGame
                 var view = recorder?.CaptureView();
                 var result = Execute();
                 recorder?.Record(new SinglePlayerReplayInput.PixelAsset(edit, selected?.Target, result, source, published, storage.Capture(),
-                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent), sampledKey), view);
+                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent), sampledKey, connectedTerrain), view);
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
@@ -206,7 +206,7 @@ internal sealed class PixelAssetReplay
     {
         source = input.Source;
         read = false;
-        storage.Apply(input.Output, () => game.PixelAssetEditor(services, input.SampledKey).Apply(input.Edit));
+        storage.Apply(input.Output, () => game.PixelAssetEditor(services, input.SampledKey, input.ConnectedTerrain).Apply(input.Edit));
         if (read != (source is not null))
         {
             throw new InvalidDataException("Unused pixel source outcome");

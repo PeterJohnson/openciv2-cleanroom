@@ -99,7 +99,7 @@ public static partial class FoundationSuite
             }
             var document = NativeReplayRoundTrip(recording.Capture());
             var encoded = SinglePlayerReplayCodec.Encode(document.Replay);
-            Equal(31u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
+            Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
             var body = encoded[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 30);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
             using var next = new LoadedOwnerFixture(); var outputs = new List<AssetArchivePublication>();

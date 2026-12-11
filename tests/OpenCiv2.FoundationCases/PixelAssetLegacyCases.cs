@@ -50,7 +50,7 @@ public static partial class FoundationSuite
             }
         };
         mixed = NativeReplayRoundTrip(mixed);
-        Equal(38u, BinaryPrimitives.ReadUInt32LittleEndian(SinglePlayerReplayCodec.Encode(mixed.Replay).AsSpan(8)));
+        Equal(39u, BinaryPrimitives.ReadUInt32LittleEndian(SinglePlayerReplayCodec.Encode(mixed.Replay).AsSpan(8)));
         Equal("False,True", string.Join(',', mixed.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.PixelAsset>().Select(p => p.SampledKey)));
         WithReplayedNativeScenario(mixed, (_, restored) => SameNativeReplayWorld(fixture.Candidate!, restored));
 

@@ -45,7 +45,7 @@ public static partial class SinglePlayerReplayCodec
         w.Hash(input.WorldSha256);
         w.Hash(input.DraftSha256);
     }
-    private static SinglePlayerReplayInput.RuleAssetExport ReadRuleAssetExport(ref Reader r, int maximumReads)
+    private static SinglePlayerReplayInput.RuleAssetExport ReadRuleAssetExport(ref Reader r, int maximumReads, bool connectedTerrain = false)
     {
         var request = new RuleAssetRequest((RuleAssetParent)r.I32(), r.U64(), r.U64(), r.I32(), (RuleAssetAction)r.I32(), r.I32());
         bool confirmed = r.Bool();
@@ -59,6 +59,6 @@ public static partial class SinglePlayerReplayCodec
             source = new(succeeded, succeeded ? new(r.Raw(r.Count(ClassicAssetArchiveCodec.MaximumBytes)).ToArray()) : null);
         }
         ValidateRuleAssetSource(source, target);
-        return new(new(request, confirmed), target, result, source, ReadRuleFileOutput(ref r, maximumReads), r.Hash(), r.Hash());
+        return new(new(request, confirmed), target, result, source, ReadRuleFileOutput(ref r, maximumReads), r.Hash(), r.Hash(), connectedTerrain);
     }
 }

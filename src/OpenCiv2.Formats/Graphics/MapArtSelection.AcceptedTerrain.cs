@@ -44,6 +44,8 @@ public sealed partial class MapArtSelection
             {
                 Add(overlays, ClassicAssetKind.TerrainOverlay, i, catalog.Rivers[i]);
                 Add(overlays, ClassicAssetKind.TerrainOverlay, i + 16, catalog.Relief[3][i]);
+                Add(overlays, ClassicAssetKind.TerrainOverlay, i + 48, catalog.Relief[4][i]);
+                Add(overlays, ClassicAssetKind.TerrainOverlay, i + 32, catalog.Relief[5][i]);
             }
             for (int q = 0; q < catalog.Mouths.Count; q++)
             {
@@ -51,9 +53,6 @@ public sealed partial class MapArtSelection
                 for (int variant = 0; variant < catalog.Coasts[q].Variants.Count; variant++)
                 { Add(overlays, ClassicAssetKind.Coast, variant * 4 + q, catalog.Coasts[q].Variants[variant]); }
             }
-            // P03 assigns Hills/Mountains to banks 32/48; S04 assigns Mountains/Hills.
-            // Until that existing contract question is resolved, retain both baselines.
-            diagnostics.Add("Accepted TERRAIN2 keeps baseline connected Hills/Mountains: the P03/S04 bank mapping remains unresolved.");
             sources.Add(new("accepted/TERRAIN2", archive.Identity));
         }
         return new(images, colors, sources, diagnostics);
