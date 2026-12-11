@@ -12438,8 +12438,9 @@
       "id": "classic-pixel-drafts",
       "contract": "S04 \u00a7\u00a710\u201311 and Appendix A/C; P03 keyed source drawing; X01 nominal input admission",
       "publicSurface": "ClassicPixelEditor source-pixel drafts, fixed-point strokes, brushes, keyed undo, color tools, marker editing and import refresh; explicit owner-scoped ClassicPixelColors",
-      "review": "Specification-derived positive/reverse/descending stroke pixels and endpoint omission, outside/reentry and held-color behavior, brush clipping, raw replacement/three-pass swaps, key254 undo, ordered swatches, marker/backdrop separation, fixed import extents and independent bulk publication/cancel. Buttonless strokes are excluded. Snapshot is preview-only; OK encoded-color conversion, acceptance, desktop controls and session/save/replay joins remain open.",
+      "review": "Specification-derived positive/reverse/descending stroke pixels and endpoint omission, outside/reentry and held-color behavior, brush clipping, raw replacement/three-pass swaps, key254 undo, ordered swatches, marker/backdrop separation, fixed import extents and independent bulk publication/cancel. Buttonless strokes are excluded. Snapshot is preview-only; PrepareAcceptance normalizes logical9 to7 then samples the top-left key without mutating the draft. Host, desktop and persistence joins are covered separately by pixel-asset-acceptance.",
       "sharedGroups": [
+        "S04.pixel-acceptance",
         "S04.pixel-admission-ownership",
         "S04.pixel-brushes",
         "S04.pixel-color-tools",
@@ -13829,8 +13830,8 @@
     {
       "id": "pixel-asset-acceptance",
       "contract": "S04 \u00a79\u201311; P03 \u00a75 logical palette9\u21927 acceptance; X01 prepared output",
-      "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v36 and desktop draft controls",
-      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow. Desktop host-filtered target selection reaches city variants, flags, cursor, explosion frames, Forest, river mouths, coast quarters and terrain details; accepted nonfirst targets survive native persistence and replay with exact sheet pixels and unselected sprites preserved. Independent original five-family observation resolves accepted-target key sampling from the normalized top-left pixel; current NormalizeAcceptance retains its incoming key, so that correction and replay compatibility remain pending.",
+      "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v38 and desktop draft controls",
+      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow. Desktop host-filtered target selection reaches city variants, flags, cursor, explosion frames, Forest, river mouths, coast quarters and terrain details; accepted nonfirst targets survive native persistence and replay with exact sheet pixels and unselected sprites preserved. Independent original five-family observation resolves accepted-target key sampling from the normalized top-left pixel; NormalizeAcceptance now samples after normalization. Replay v38 marks each capture; v36/v37 retain legacy incoming-key semantics, including mixed old/new histories.",
       "status": "implemented",
       "sources": [
         "src/OpenCiv2.App/PixelAssetPanel.cs",
@@ -13848,11 +13849,13 @@
         "S04.pixel-asset-budget",
         "S04.pixel-asset-bulk-extent",
         "S04.pixel-asset-guards",
+        "S04.pixel-asset-legacy-replay",
         "S04.pixel-asset-owners",
         "S04.pixel-asset-replay"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/PixelAssetHostCases.cs",
+        "tests/OpenCiv2.FoundationCases/PixelAssetLegacyCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAssetTargetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopPixelAssetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs"

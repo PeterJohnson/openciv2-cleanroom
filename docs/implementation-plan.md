@@ -1216,8 +1216,10 @@ complete M5. See [target selection](m5-desktop.md#desktop-asset-target-selection
 The [original asset observation](m5-desktop.md#original-asset-interchange-and-capture-key)
 loads all five exported sheet families and checks original editor output. It
 resolves another S04 detail: accepted-target capture samples its key from the
-normalized top-left pixel. Correcting the cleanroom acceptance path and auditing
-save/replay compatibility is the next asset gate; current code retains the draft key.
+normalized top-left pixel. The cleanroom acceptance path now samples that key;
+replay v38 distinguishes new captures from legacy v36/v37 frames. Existing stored
+graphics are not migrated. See the [capture correction](m5-desktop.md#sampled-pixel-capture-and-legacy-replay)
+for validation and remaining editor gates.
 
 ### Scenario rule customization
 

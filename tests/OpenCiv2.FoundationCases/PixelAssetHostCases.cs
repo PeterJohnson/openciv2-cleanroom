@@ -40,7 +40,7 @@ public static partial class FoundationSuite
                 Equal("invalid_pixels", editor.Apply(edit with { Palette = new(wrongPalette) }).Receipt.Code);
                 Equal(true, editor.Apply(edit).Exported); Equal(prior + 1, published);
                 var sprite = archive.Family(sheet)!.OpenFamily().Sprite(selected.Target.Kind, selected.Target.Cell);
-                Equal((byte)7, sprite.Pixel(0, 0)); Equal((byte)10, sprite.Pixel(1, 0)); Equal((byte)19, sprite.Pixel(2, 0)); Equal((byte)201, sprite.Pixel(3, 0));
+                Equal((byte)7, sprite.Key); Equal((byte)7, sprite.Pixel(0, 0)); Equal((byte)10, sprite.Pixel(1, 0)); Equal((byte)19, sprite.Pixel(2, 0)); Equal((byte)201, sprite.Pixel(3, 0));
                 Equal(new ArtPoint(12, 3), archive.Family("UNITS")!.OpenFamily().UnitMarker(selected.MarkerRow));
                 Equal("stale_target", editor.Apply(edit).Receipt.Code); Equal(prior + 1, published);
                 Equal(random, runtime.GameplayRandom.Capture()); Equal(presentation, runtime.PresentationRandom.Capture()); BytesEqual(world, NativeWorldCodec.Encode(runtime.World, runtime.Process));
@@ -101,7 +101,7 @@ public static partial class FoundationSuite
             var editor = game.PixelAssetEditor(new(_ => archive, next => archive = next, new RuleExportStorage()));
             var result = editor.Apply(new(current(), archive.Identity, sprite.Width, sprite.Height, sprite.Key, new(pixels), initial.Palette, new(draft.Marker.X, draft.Marker.Y), true));
             Equal(true, result.Receipt.Accepted); var saved = archive.Family("UNITS")!.OpenFamily(); var accepted = saved.Sprite(ClassicAssetKind.Unit, 0);
-            Equal((80, 50, (byte)253), (accepted.Width, accepted.Height, accepted.Key)); Equal((byte)55, accepted.Pixel(70, 49));
+            Equal((80, 50, (byte)42), (accepted.Width, accepted.Height, accepted.Key)); Equal((byte)55, accepted.Pixel(70, 49));
             Equal(new ArtPoint(31, 9), saved.UnitMarker(0)); draft.Cancel(); close();
             var document = NativeReplayRoundTrip(recording.Capture()); WithReplayedNativeScenario(document, (_, restored) => SameNativeReplayWorld(runtime, restored));
         });
@@ -118,7 +118,7 @@ public static partial class FoundationSuite
             Equal(true, editor.Apply(PixelEdit(selected, archive)).Exported);
             storage.Files.Clear(); Equal(false, editor.Apply(PixelEdit(editor.Inspect(current())!, archive)).Exported); close();
             var document = NativeReplayRoundTrip(recording.Capture()); byte[] encoded = SinglePlayerReplayCodec.Encode(document.Replay);
-            Equal(36u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
+            Equal(38u, BinaryPrimitives.ReadUInt32LittleEndian(encoded.AsSpan(8)));
             byte[] body = encoded[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 35);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
             storage.Files.Clear(); WithReplayedNativeScenario(document, (_, target) => SameNativeReplayWorld(runtime, target));

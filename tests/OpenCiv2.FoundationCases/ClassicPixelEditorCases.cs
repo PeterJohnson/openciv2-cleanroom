@@ -173,6 +173,24 @@ public static partial class FoundationSuite
         Equal((byte)55, keyed.Snapshot().Pixel(0, 0)); Equal((byte)254, keyed.Snapshot().Pixel(1, 0));
     }
 
+    // S04 §10: independent original first/center controls distinguish capture from draft key.
+    private static void ClassicPixelAcceptance()
+    {
+        foreach (byte incoming in new byte[] { 7, 13, 253 })
+            foreach (byte first in new byte[] { 9, 10, 42 })
+            {
+                var source = new ClassicIndexedSprite(3, 2, incoming, [first, 9, 42, 10, 19, 201]);
+                var accepted = ClassicPixelEditor.NormalizeAcceptance(source);
+                Equal(first == 9 ? (byte)7 : first, accepted.Key);
+                Equal((byte)7, accepted.Pixel(1, 0)); Equal((byte)42, accepted.Pixel(2, 0));
+                Equal(incoming, source.Key); Equal((byte)9, source.Pixel(1, 0));
+                var draft = new ClassicPixelEditor(ClassicAssetKind.Technology, source, default, new());
+                byte prior = draft.Key;
+                var prepared = draft.PrepareAcceptance();
+                Equal(prepared.Pixel(0, 0), prepared.Key); Equal(prior, draft.Key); Equal(true, draft.IsOpen);
+            }
+    }
+
     private static void ClassicPixelAdmissionAndOwnership()
     {
         var colors = new ClassicPixelColors(); var editor = PixelDraft(colors: colors);

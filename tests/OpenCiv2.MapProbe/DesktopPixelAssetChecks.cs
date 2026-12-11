@@ -90,11 +90,11 @@ internal static partial class DesktopEditorChecks
                     Click("images.pixel.apply"); var accepted = owner.Graphics!;
                     var units = accepted.Family("UNITS")!.OpenFamily(); var sprite = units.Sprite(ClassicAssetKind.Unit, 0);
                     Require(sprite.Pixel(4, 3) == 42, "palette pointer selection and line drag preserve continuity over palette: " + sprite.Pixel(2, 3) + "," + sprite.Pixel(4, 3));
-                    Require(sprite.Pixel(5, 6) == 19 && sprite.Pixel(7, 6) == 7 && units.UnitMarker(0) == new ArtPoint(14, 8), "Apply publishes painted sprite, OK conversion and marker");
+                    Require(sprite.Key == 13 && sprite.Pixel(5, 6) == 19 && sprite.Pixel(7, 6) == 7 && units.UnitMarker(0) == new ArtPoint(14, 8), "Apply publishes painted sprite, OK conversion and marker");
                     Require(((TextBlock)panel.Controls["images.pixel.feedback"]).Text!.Contains("sheet written", StringComparison.Ordinal), "Apply reports actual file publication");
                     var outputSheet = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, "UNITS.BMP")), DistinctAssetPalette()); var cell = ClassicAssetLayout.Cell(ClassicAssetKind.Unit, 0);
-                    Require(outputSheet.Pixel(cell.X + 5, cell.Y + 6) == 19 && outputSheet.Pixel(cell.X + 7, cell.Y + 6) == 11,
-                        "written sprite retains ordinary color and recomposes accepted transparency over captured backdrop");
+                    Require(outputSheet.Pixel(cell.X + 5, cell.Y + 6) == 19 && outputSheet.Pixel(cell.X + 7, cell.Y + 6) == 7,
+                        "written sprite retains normalized color 7 as opaque when the sampled key is 13");
                     Click("images.pixel.open");
                     picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(42).EncodeBmp()))); Click("images.pixel.import");
                     ((ComboBox)panel.Controls["images.pixel.import-cell"]).SelectedIndex = 2; Click("images.pixel.import-use");
@@ -126,7 +126,7 @@ internal static partial class DesktopEditorChecks
                     ((ComboBox)panel.Controls["images.pixel.tool"]).SelectedItem = ClassicPixelTool.Dots;
                     Paint(55, initialized ? 70 : 10, initialized ? 49 : 10); Click("images.pixel.apply");
                     var afterBulkPixel = owner.Graphics!.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0);
-                    Require(afterBulkPixel.Width == (initialized ? 80 : 64) && afterBulkPixel.Pixel(0, 0) == 61
+                    Require(afterBulkPixel.Key == 61 && afterBulkPixel.Width == (initialized ? 80 : 64) && afterBulkPixel.Pixel(0, 0) == 61
                         && afterBulkPixel.Pixel(initialized ? 70 : 10, initialized ? 49 : 10) == 55, "pixel acceptance retains old extent and refreshed target instead of selected source cell");
                     Click("images.pixel.open");
                     picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(DistinctAssetSheet(65).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");

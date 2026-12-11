@@ -71,7 +71,7 @@ public static partial class SinglePlayerReplayCodec
         w.Hash(input.WorldSha256);
         w.Hash(input.DraftSha256);
     }
-    private static SinglePlayerReplayInput.PixelAsset ReadPixelAsset(ref Reader r)
+    private static SinglePlayerReplayInput.PixelAsset ReadPixelAsset(ref Reader r, bool sampledKey)
     {
         var request = new RuleAssetRequest((RuleAssetParent)r.I32(), r.U64(), r.U64(), r.I32(), (RuleAssetAction)r.I32(), r.I32());
         string identity = r.Text();
@@ -91,6 +91,6 @@ public static partial class SinglePlayerReplayCodec
         { bool succeeded = r.Bool(); source = new(succeeded, succeeded ? new(r.Raw(r.Count(ClassicAssetArchiveCodec.MaximumBytes)).ToArray()) : null); }
         ValidateRuleAssetSource(source, target);
         return new(new(request, identity, width, height, key, pixels, palette, marker, confirmed), target, result, source,
-            r.Bool() ? r.Hash() : null, ReadRuleFileOutput(ref r, 3), r.Hash(), r.Hash());
+            r.Bool() ? r.Hash() : null, ReadRuleFileOutput(ref r, 3), r.Hash(), r.Hash(), sampledKey);
     }
 }

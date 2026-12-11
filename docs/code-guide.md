@@ -382,12 +382,13 @@ them. Non-unit rows >=64 are unavailable because S04's original offset read woul
 exceed the defined backing; no adjacent state or invented marker is supplied.
 
 The [original five-family observation](m5-desktop.md#original-asset-interchange-and-capture-key)
-now resolves S04 OK's accepted-target key as the normalized top-left working
-pixel. `ClassicPixelEditor.NormalizeAcceptance` still retains its incoming key;
-that semantic correction and its save/replay compatibility audit are pending.
-Existing integration evidence does not establish that newly clarified behavior.
+resolves S04 OK's accepted-target key as the normalized top-left working
+pixel. `ClassicPixelEditor.NormalizeAcceptance` now samples that pixel after
+logical9→7 conversion. Existing graphics archives retain their recorded keys.
+Replay v38 carries a per-frame capture flag; v36/v37 inputs retain their legacy
+incoming-key behavior exclusively during replay, including mixed old/new histories.
 
-Replay v36 captures the owned final draft, selected target, source archive,
+Pixel replay (introduced in v36) captures the owned final draft, selected target, source archive,
 publication hash, file outcomes and world/parent audit. Pixel frames count against
 both recording and decoding budgets. `DesktopGraphicsJournal` permits first-read
 initialization of the selected sheet, UNITS and missing selected backdrops only;

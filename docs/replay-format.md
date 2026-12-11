@@ -1558,3 +1558,30 @@ recorded. The existing Save status and attempted-byte SHA-256 cover successful
 output and open/write/close failure. Playback uses bounded memory output, never
 the recorded external path, and verifies the same state audit and output hash.
 The export has no world, process, publication-revision or random-stream effect.
+
+### Pixel acceptance and capture keys (versions 36–38)
+
+Version36 adds input tag40 for pixel acceptance: selected parent/request, source
+archive identity, owned draft dimensions/key/pixels/palette, marker and confirmation;
+then target, result, optional captured source archive, publication hash, observed
+file output, world hash and parent draft hash. Pixel file output permits three
+source reads. Version37 additionally permits four fallback reads for ordinary
+asset exports (tag32); it does not change pixel inputs. These are single-player
+editor formats; hotseat remains on its separate profiles.
+
+Version38 adds input tag41 with the same payload as tag40. Tag41 decodes
+with `SampledKey=true`; tag40 retains `SampledKey=false`. New live edits
+always use tag41. They normalize logical9→7 and capture the accepted
+sprite with the normalized top-left pixel as its transparency key, as specified
+by S04 §10 and P03. The incoming key still describes the draft, not its acceptance.
+
+Version36/37 pixel frames decode with `SampledKey=false`. Replay alone preserves
+their earlier incoming-key behavior, including exact publication and file-output
+hashes. Existing OC2GFX01 resources retain their stored keys without migration.
+Version38 carries the flag per frame so an old history can be followed by new
+edits. Histories containing only legacy frames retain their older encoding;
+the unchanged payload size preserves prior capture-budget accounting. Changing the flag
+without matching recorded effects is detected by the existing replay audits.
+
+The flag grants no command or file authority. It is absent from live pixel edit
+requests, and playback still uses isolated captured source/output services.

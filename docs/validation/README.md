@@ -59,7 +59,8 @@ The subsequent [five-family original asset observation](../m5-desktop.md#origina
 loads exported UNITS, CITIES, ICONS and both TERRAIN sheets. Its
 [receipt](m5-original-assets-2026-12-11.json) records three fresh controls and exact
 pixel/palette comparisons. It exposes an additional sampled-capture-key contract
-that the cleanroom acceptance path has not yet implemented.
+now implemented by cleanroom acceptance, with legacy replay semantics retained
+by versioned pixel frames. See the [correction record](../m5-desktop.md#sampled-pixel-capture-and-legacy-replay).
 
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,

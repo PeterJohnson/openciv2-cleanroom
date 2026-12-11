@@ -167,6 +167,7 @@ internal static partial class DesktopEditorChecks
                         byte[] a = new byte[old.Width * old.Height], b = new byte[now.Width * now.Height]; old.CopyPixels(a); now.CopyPixels(b);
                         Require(a.AsSpan().SequenceEqual(b), "unselected sprites remain unchanged");
                     }
+                    Require(family.Sprite(kind, cell).Key == (kind == ClassicAssetKind.Cursor ? 42 : 13), "accepted target samples its top-left pixel key");
                     var bmp = ClassicAssetSheet.Decode(File.ReadAllBytes(Path.Combine(home, ClassicAssetLayout.SheetName(kind) + ".BMP")), DistinctAssetPalette());
                     Require(bmp.Extract(kind, cell).Pixel(3, 4) == 101, "exported sheet contains the selected target edit");
                     panel.Close(); close(); window.Close(); Dispatcher.UIThread.RunJobs();

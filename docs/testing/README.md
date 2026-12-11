@@ -48,7 +48,11 @@ or a new cold-restart claim. Scenario toggle and classic Cheat routes remain ope
 
 `PixelAssetHostCases` covers current parent/revision/source validation, reserved
 palette admission, logical9→7 conversion, marker publication, callback exclusion,
-retained acceptance on output failure and tamper-rejecting replay v36.
+retained acceptance on output failure and tamper-rejecting replay v38.
+`PixelAssetLegacyCases` replays an unchanged pre-fix v36 fixture, checks a derived
+v37 header, appends a sampled-key edit and replays the mixed history. The fixture
+is authored cleanroom regression data; its [provenance](../../tests/OpenCiv2.FoundationCases/Fixtures/README.md)
+is separate from original-game observations.
 `DesktopPixelAssetChecks` in `--editor-checks` exercises actual ordinary/native
 unit pixel controls, marker placement, undo, single/nested bulk import, cancellation, late
 chooser completion, stale acceptance and scoped non-unit ICONS output. It deletes
@@ -5408,5 +5412,7 @@ pixels under the sampled-key capture/composition contract and complete RGB palet
 preservation. Original runtime, BMP outputs and screenshots stay external; only
 the [metadata receipt](../validation/m5-original-assets-2026-12-11.json) is checked in.
 The [work record](../m5-desktop.md#original-asset-interchange-and-capture-key) records
-the newly resolved key detail and the remaining production correction. This is
+the independently resolved key detail; the subsequent
+[capture correction](../m5-desktop.md#sampled-pixel-capture-and-legacy-replay) records
+its implementation and compatibility checks. This is
 not a complete asset/editor or qualitative presentation acceptance claim.

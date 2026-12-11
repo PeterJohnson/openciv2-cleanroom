@@ -13,16 +13,19 @@ public sealed record PixelAssetServices(Func<RuleAssetInspection, ClassicAssetAr
 
 public sealed partial class SinglePlayerGame
 {
-    public IPixelAssetEditor PixelAssetEditor(PixelAssetServices services)
+    public IPixelAssetEditor PixelAssetEditor(PixelAssetServices services) => PixelAssetEditor(services, sampledKey: true);
+
+    // Legacy semantics are admitted only by replay, never by a live editor request.
+    internal IPixelAssetEditor PixelAssetEditor(PixelAssetServices services, bool sampledKey)
     {
         CheckAlive();
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Read);
         ArgumentNullException.ThrowIfNull(services.Publish);
         ArgumentNullException.ThrowIfNull(services.Storage);
-        return new PixelAssetPort(this, services);
+        return new PixelAssetPort(this, services, sampledKey);
     }
-    private sealed class PixelAssetPort(SinglePlayerGame game, PixelAssetServices services) : IPixelAssetEditor
+    private sealed class PixelAssetPort(SinglePlayerGame game, PixelAssetServices services, bool sampledKey) : IPixelAssetEditor
     {
         public RuleAssetInspection? Inspect(RuleAssetRequest request)
         {
@@ -54,7 +57,7 @@ public sealed partial class SinglePlayerGame
                 var view = recorder?.CaptureView();
                 var result = Execute();
                 recorder?.Record(new SinglePlayerReplayInput.PixelAsset(edit, selected?.Target, result, source, published, storage.Capture(),
-                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent)), view);
+                    ContentIdentity.Sha256(NativeWorldCodec.Encode(game.runtime.World, game.runtime.Process)), game.AssetDraftHash(edit.Request.Parent), sampledKey), view);
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
@@ -130,6 +133,13 @@ public sealed partial class SinglePlayerGame
                 // S04 keeps the outer pixel draft's old extent/key. This trusted capability
                 // therefore validates owned bounded draft data, not equality to the new sprite.
                 var accepted = ClassicPixelEditor.NormalizeAcceptance(new(edit.Width, edit.Height, edit.Key, edit.Pixels.ToArray()));
+                if (!sampledKey)
+                {
+                    // Replay v36/v37 retained the incoming key. Preserve its publication/output hashes.
+                    byte[] legacy = new byte[accepted.Width * accepted.Height];
+                    accepted.CopyPixels(legacy);
+                    accepted = new(accepted.Width, accepted.Height, edit.Key, legacy);
+                }
                 family.Replace(kind, selected.Target.Cell, accepted);
                 ClassicAssetArchive after;
                 try
@@ -170,11 +180,13 @@ public sealed partial class SinglePlayerGame
 internal sealed class PixelAssetReplay
 {
     private readonly RuleEditorReplayStorage storage = new();
-    private readonly IPixelAssetEditor editor;
+    private readonly SinglePlayerGame game;
+    private readonly PixelAssetServices services;
     private AssetArchiveRead? source; private bool read;
     internal PixelAssetReplay(SinglePlayerGame game, Action<AssetArchivePublication>? publish)
     {
-        editor = game.PixelAssetEditor(new(_ =>
+        this.game = game;
+        services = new(_ =>
         {
             if (read || source is null)
             {
@@ -188,13 +200,13 @@ internal sealed class PixelAssetReplay
             }
 
             return ClassicAssetArchiveCodec.Decode(source.Archive!.ToArray());
-        }, archive => publish?.Invoke(new(new(ClassicAssetArchiveCodec.Encode(archive)))), storage));
+        }, archive => publish?.Invoke(new(new(ClassicAssetArchiveCodec.Encode(archive)))), storage);
     }
     internal void Apply(SinglePlayerReplayInput.PixelAsset input)
     {
         source = input.Source;
         read = false;
-        storage.Apply(input.Output, () => editor.Apply(input.Edit));
+        storage.Apply(input.Output, () => game.PixelAssetEditor(services, input.SampledKey).Apply(input.Edit));
         if (read != (source is not null))
         {
             throw new InvalidDataException("Unused pixel source outcome");

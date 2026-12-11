@@ -84,7 +84,8 @@ public sealed class ClassicPixelEditor
                 values[i] = 7;
             }
         }
-        return new(source.Width, source.Height, source.Key, values);
+        // S04 OK uses P03 transparent capture after normalization.
+        return new(source.Width, source.Height, values[0], values);
     }
 
     public void SelectTool(ClassicPixelTool tool)

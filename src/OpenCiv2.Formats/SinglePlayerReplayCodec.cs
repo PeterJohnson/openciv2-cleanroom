@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–37. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–38. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -42,6 +42,7 @@ public static partial class SinglePlayerReplayCodec
         bool assetFallbacks = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.RuleAssetExport { Output.Reads.Count: > 2 });
         if (hotseat && assetFallbacks)
         { throw new ArgumentException("Asset exports require a single-player editor owner"); }
+        bool sampledKeys = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.PixelAsset { SampledKey: true });
         bool pixelAssets = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.PixelAsset);
         if (hotseat && pixelAssets)
         { throw new ArgumentException("Pixel edits require a single-player editor owner"); }
@@ -88,7 +89,7 @@ public static partial class SinglePlayerReplayCodec
         WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport, mapExports || pixelAssets || assetFallbacks, assetFallbacks);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(assetFallbacks ? 37u : pixelAssets ? 36u : mapExports ? 35u : document.Tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.HotseatTimerCallback or SinglePlayerReplayInput.HotseatTimerControl) ? 34u : hotseat ? 33u : assetExports ? 32u : cityAssets ? 31u : ruleAssets ? 30u : unitAssets ? 29u : unitSounds ? 28u : cosmicRules ? 27u : tribeRules ? 26u : terrainRules ? 25u : unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(sampledKeys ? 38u : assetFallbacks ? 37u : pixelAssets ? 36u : mapExports ? 35u : document.Tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.HotseatTimerCallback or SinglePlayerReplayInput.HotseatTimerControl) ? 34u : hotseat ? 33u : assetExports ? 32u : cityAssets ? 31u : ruleAssets ? 30u : unitAssets ? 29u : unitSounds ? 28u : cosmicRules ? 27u : tribeRules ? 26u : terrainRules ? 25u : unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors || hotseat)
         {
             output.Bool(scenarios);
@@ -123,7 +124,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 28 or 29 or 30 or 31 or 32 or 33 or 34 or 35 or 36 or 37))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 28 or 29 or 30 or 31 or 32 or 33 or 34 or 35 or 36 or 37 or 38))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -145,7 +146,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24, version >= 25, version >= 26, version >= 27, version >= 28, version >= 29, version >= 30, version >= 31, version >= 32, version is 33 or 34, version == 34, version >= 35, version >= 36, version >= 37);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24, version >= 25, version >= 26, version >= 27, version >= 28, version >= 29, version >= 30, version >= 31, version >= 32, version is 33 or 34, version == 34, version >= 35, version >= 36, version >= 37, version >= 38);
         reader.End();
         if ((version is 33 or 34) != (initialization.Profile == "native-hotseat-owner/1"))
         { throw new ArgumentException("Replay owner profile does not match its wire version"); }
@@ -418,7 +419,7 @@ public static partial class SinglePlayerReplayCodec
                     writer.Text(edit.Code);
                     break;
                 case SinglePlayerReplayInput.PixelAsset edit:
-                    writer.U8(40);
+                    writer.U8(edit.SampledKey ? (byte)41 : (byte)40);
                     WritePixelAsset(writer, edit);
                     break;
                 case SinglePlayerReplayInput.RuleAssetExport edit:
@@ -532,7 +533,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors, bool terrainRules, bool tribeRules, bool cosmicRules, bool unitSounds, bool unitAssets, bool ruleAssets, bool cityAssets, bool assetExports, bool hotseat, bool timerCallbacks, bool mapExports, bool pixelAssets, bool assetFallbacks)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors, bool terrainRules, bool tribeRules, bool cosmicRules, bool unitSounds, bool unitAssets, bool ruleAssets, bool cityAssets, bool assetExports, bool hotseat, bool timerCallbacks, bool mapExports, bool pixelAssets, bool assetFallbacks, bool sampledKeys)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -609,7 +610,10 @@ public static partial class SinglePlayerReplayCodec
                     input = new SinglePlayerReplayInput.Stop();
                     break;
                 case 40 when pixelAssets:
-                    input = ReadPixelAsset(ref reader);
+                    input = ReadPixelAsset(ref reader, false);
+                    break;
+                case 41 when sampledKeys:
+                    input = ReadPixelAsset(ref reader, true);
                     break;
                 case 32 when assetExports:
                     input = ReadRuleAssetExport(ref reader, assetFallbacks ? 4 : 2);

@@ -13869,3 +13869,59 @@ audit stored-resource/replay compatibility, and repeat the integrated checks nex
 No production gameplay, checkpoint coverage or script authority changed here.
 Connected Hills/Mountains mappings, broader editor/play qualification and the other
 M5 gates remain open; browser and additional platforms stay deferred.
+
+## Sampled pixel capture and legacy replay
+
+Pixel acceptance now normalizes logical9→7, then uses the normalized top-left
+pixel as the accepted sprite's transparency key. Drafts still retain their own
+extent/key and remain unchanged by `PrepareAcceptance`. The trusted host always
+uses the corrected capture for new live edits, including nested bulk-import
+refreshes. Existing graphics archives retain their recorded keys.
+
+Replay format38 distinguishes new sampled captures (tag41) from legacy captures
+(tag40) without enlarging the pixel payload or changing its budget accounting.
+Version36/37 frames retain incoming-key behavior exclusively during replay.
+Both kinds can appear in one history. Live edit requests cannot select legacy
+behavior, and recorded inputs still grant no file access or scenario authority.
+
+The authored [pre-fix fixture](../tests/OpenCiv2.FoundationCases/Fixtures/README.md)
+replays unchanged, including its 80×50 draft, key253, first pixel42, accepted
+bulk import and later marker. A new accepted edit follows it, and the combined
+history encodes/restores/replays through format38 with matching world and RNG
+audits. Flipping the legacy capture mode is rejected when its effects diverge.
+A derived format37 header checks the older decoder as well; it is not a second
+historical capture. Positive dimensions, normalization ordering, source ownership,
+stale edits, output failures and budget rejection retain focused checks.
+
+The actual desktop editor run passes 3,749 checks. It asserts sampled keys across
+unit drafts, nested bulk refreshes and 24 ordinary/native target selections,
+retains exact sheet pixels and unselected sprites, saves/restores the accepted
+archives and replays without the deleted source directories. All 2,142 captured
+source hashes match. Root and App formatting, affected-file verification and
+Release builds pass with zero warnings/errors.
+
+Three fresh original MGE processes load these updated desktop exports and pass
+all 15 full-sheet pixel/RGB-palette comparisons. Cancel preserves input bytes.
+The unit no-paint/center controls now sample logical11, the authored backdrop
+present in the corrected desktop export; the top-left control samples logical10.
+Changed-pixel counts remain 1,440 / 1 / 1,441. City and both terrain controls
+retain their earlier counts, and Palace has no changed pixels. All 55 selected
+original installation files remain unchanged. Original images/runtime remain
+external in `/tmp/openciv2-m5-pixel-key-{none,first,center}`. This qualifies the
+stated exported fixtures and capture rule, not all possible sprite geometry or
+qualitative presentation. The earlier vendor-patch authenticity limitation remains.
+
+All 3,319 shared native groups pass through a diagnostic runner that enumerates
+`FoundationSuite.Names` and calls `FoundationSuite.Run`, with one START/PASS pair
+per group. Its complete inventory matches the prior 3,317 groups plus the two new
+groups. Two standard report-only attempts exited143 without reports, including
+one isolated attempt; their termination cause remains unknown and neither is
+counted as passing evidence. The diagnostic runner uses the same FoundationCases,
+Contracts, Formats and Session DLLs as the desktop run (verified byte hashes).
+The [metadata receipt](validation/m5-pixel-capture-2026-12-11.json) binds the
+runner, complete log/report, desktop identity, original inputs/outputs and captures.
+
+Connected Hills/Mountains mappings and marker rows outside defined backing remain
+explicitly unavailable. Broader editor callers, original interchange and the
+other M5 acceptance gates remain open. No Core checkpoint coverage, Lua machinery,
+authentication rules or browser/platform delivery scope changed in this slice.
