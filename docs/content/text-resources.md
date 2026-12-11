@@ -256,3 +256,11 @@ save/replay and actual desktop settled-purchase Save/restoration exercise those
 bindings. Pending purchases remain rejected; full catalogs, other consumers and
 classic mappings remain separate work. See the
 [profile](data-format.md#native-production-transactions-and-city-turn-choices).
+
+
+The V07 native `spaceship.*` family now supplies existing selection, calculated
+status, annual/monthly arrival, launch confirmation and presentation text. It
+preserves numeric replies and Core preparation/launch ordering. The selected
+calendar catalog formats saved years directly. See the [registry](data-format.md#native-spaceship-reports-and-launch-choices).
+The 30 fragments close this consumer, not the complete standalone catalog or
+classic GAME/Spaceship/Launch mapping obligations.

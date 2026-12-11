@@ -56,6 +56,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     internal Func<MovementTextKind, MovementTextValues, string>? MovementText { get; }
     internal Func<UnitActionTextKind, UnitActionTextValues, string>? UnitActionText { get; }
     internal Func<ProductionTextKind, ProductionTextValues, string>? ProductionText { get; }
+    internal Func<SpaceshipTextKind, SpaceshipTextValues, string>? SpaceshipText { get; }
     internal Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
@@ -95,6 +96,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         MovementText = content.MovementText;
         UnitActionText = content.UnitActionText;
         ProductionText = content.ProductionText;
+        SpaceshipText = content.SpaceshipText;
         ResearchInformationText = content.ResearchInformationText;
         this.hall = hall;
         editorPreferences = preferences;

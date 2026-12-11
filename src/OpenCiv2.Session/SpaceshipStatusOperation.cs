@@ -41,9 +41,9 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                 Report = SpaceshipReport.Prepare(context.World, context.Process.Rules.Definitions,
                     values ?? GameplayContent.Builtin.Values.Spaceship, calendar ?? GameplayContent.Builtin.Values.Calendar,
                     owner, allowLaunch);
-                var options = new List<InteractionOption> { new(0, "Close report") };
+                var options = new List<InteractionOption> { new(0, SpaceshipText.Read(context, SpaceshipTextKind.CloseReport, "Close report")) };
                 if (Report.CanLaunch)
-                { options.Add(new(1, "Launch spaceship")); }
+                { options.Add(new(1, SpaceshipText.Read(context, SpaceshipTextKind.LaunchSpaceship, "Launch spaceship"))); }
                 prompt = new(Text(context, Report), recipient, null, new(options.Select(o => o.Value)))
                 { Options = new(options) };
                 context.Publish();
@@ -56,10 +56,10 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                 if (confirming)
                 {
                     launching = true;
-                    prompt = new($"Launching the {OutcomeText.Adjective(context, owner)} spaceship", recipient,
+                    prompt = new(SpaceshipText.Read(context, SpaceshipTextKind.Launching, $"Launching the {OutcomeText.Adjective(context, owner)} spaceship", new(Adjective: OutcomeText.Adjective(context, owner))), recipient,
                         null, new([0]), Cancellable: false)
                     {
-                        Options = new([new(0, "Continue")]),
+                        Options = new([new(0, SpaceshipText.Read(context, SpaceshipTextKind.Continue, "Continue"))]),
                         SpaceshipLaunch = new((byte)owner)
                     };
                     return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
@@ -67,9 +67,9 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                 // Session validates normal offered choices. A trusted custom modal's extra result
                 // may be any nonzero value, even when callbacks changed the report's eligibility.
                 int success = context.World.Spaceship.Success;
-                prompt = new($"Launch spaceship?\nSuccess probability: {success.ToString(CultureInfo.InvariantCulture)}%",
+                prompt = new(SpaceshipText.Read(context, SpaceshipTextKind.Confirm, $"Launch spaceship?\nSuccess probability: {success.ToString(CultureInfo.InvariantCulture)}%", new(Number: SpaceshipText.Number(success))),
                     recipient, null, new([0, 1]))
-                { Options = new([new(0, "Keep building"), new(1, "Launch")]) };
+                { Options = new([new(0, SpaceshipText.Read(context, SpaceshipTextKind.KeepBuilding, "Keep building")), new(1, SpaceshipText.Read(context, SpaceshipTextKind.Launch, "Launch"))]) };
                 confirming = true;
             }
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
@@ -79,18 +79,31 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
 
     private static string Text(OperationContext context, SpaceshipReport report)
     {
+        string Read(SpaceshipTextKind kind, string stock, SpaceshipTextValues? values = null) => SpaceshipText.Read(context, kind, stock, values);
+        string Count(SpaceshipTextKind kind, string stock, long number) => Read(kind, stock, new(Number: SpaceshipText.Number(number)));
+        var lines = new List<string>
+        {
+            Read(SpaceshipTextKind.Heading, $"{OutcomeText.Adjective(context, report.Civilization)} spaceship", new(Adjective: OutcomeText.Adjective(context, report.Civilization))),
+            Read(SpaceshipTextKind.Ruler, $"{OutcomeText.Leader(context, report.Civilization)} · {OutcomeText.Plural(context, report.Civilization)}", new(Leader: OutcomeText.Leader(context, report.Civilization), Plural: OutcomeText.Plural(context, report.Civilization)))
+        };
+        SpaceshipTextKind[] parts = [report.OverCapacity ? SpaceshipTextKind.StructuralOverCapacity : SpaceshipTextKind.Structural,
+            SpaceshipTextKind.Propulsion, SpaceshipTextKind.FuelParts, SpaceshipTextKind.Habitation, SpaceshipTextKind.LifeSupport, SpaceshipTextKind.SolarEnergy];
         string[] names = ["Structural", "Propulsion", "Fuel", "Habitation", "Life support", "Solar energy"];
-        var lines = new List<string> { $"{OutcomeText.Adjective(context, report.Civilization)} spaceship",
-            $"{OutcomeText.Leader(context, report.Civilization)} · {OutcomeText.Plural(context, report.Civilization)}" };
         for (int i = 0; i < 6; ++i)
-        { lines.Add($"{names[i]}: {report.Parts[i]}{(i == 0 && report.OverCapacity ? "*" : "")}"); }
-        lines.AddRange(["", $"Population: {(long)report.Population * 10000}", $"Support: {report.Support}%",
-            $"Energy: {report.Energy}%", $"Mass: {(long)report.Mass * 100} tons",
-            $"Fuel: {report.Fuel}%{(report.Fusion ? " (Fusion power)" : "")}",
-            $"Flight time: {(report.FlightTime / 10m).ToString("0.0", CultureInfo.InvariantCulture)} years", $"Success: {report.Success}%"]);
+        { lines.Add(Count(parts[i], $"{names[i]}: {report.Parts[i]}{(i == 0 && report.OverCapacity ? "*" : "")}", report.Parts[i])); }
+        lines.AddRange(["", Count(SpaceshipTextKind.Population, $"Population: {(long)report.Population * 10000}", (long)report.Population * 10000),
+            Count(SpaceshipTextKind.Support, $"Support: {report.Support}%", report.Support), Count(SpaceshipTextKind.Energy, $"Energy: {report.Energy}%", report.Energy),
+            Count(SpaceshipTextKind.Mass, $"Mass: {(long)report.Mass * 100} tons", (long)report.Mass * 100),
+            Count(report.Fusion ? SpaceshipTextKind.FusionFuel : SpaceshipTextKind.Fuel, $"Fuel: {report.Fuel}%{(report.Fusion ? " (Fusion power)" : "")}", report.Fuel),
+            Read(SpaceshipTextKind.Flight, $"Flight time: {(report.FlightTime / 10m).ToString("0.0", CultureInfo.InvariantCulture)} years", new(Number: (report.FlightTime / 10m).ToString("0.0", CultureInfo.InvariantCulture))),
+            Count(SpaceshipTextKind.Success, $"Success: {report.Success}%", report.Success)]);
         if (report.Launched)
-        { lines.Add(report.Arrived ? "Arrived" : $"In flight · Arrival {OutcomeText.Date(context.World, report.ArrivalYear)}"); }
-        return string.Join("\n", lines);
+        {
+            lines.Add(report.Arrived ? Read(SpaceshipTextKind.Arrived, "Arrived")
+                : Read(SpaceshipTextKind.InFlight, $"In flight · Arrival {OutcomeText.Date(context.World, report.ArrivalYear)}",
+                    new(ArrivalYear: report.ArrivalYear, Monthly: context.World.Globals.Status.Scenario && context.World.Scenario.YearIncrement < 0)));
+        }
+        return SpaceshipText.Bound(context, string.Join("\n", lines));
     }
 
     public void Dispose() { disposed = true; }

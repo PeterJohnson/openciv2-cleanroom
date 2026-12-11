@@ -35,6 +35,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     public Func<MovementTextKind, MovementTextValues, string>? MovementText { get; init; }
     public Func<UnitActionTextKind, UnitActionTextValues, string>? UnitActionText { get; init; }
     public Func<ProductionTextKind, ProductionTextValues, string>? ProductionText { get; init; }
+    public Func<SpaceshipTextKind, SpaceshipTextValues, string>? SpaceshipText { get; init; }
     public Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;

@@ -4738,3 +4738,12 @@ It captures starts, topology, seed and compatible tile bytes under a world pin
 before opening output, without scenario-save preparation. The shared desktop
 export picker flow suspends pumping and rejects stale selection; map outputs
 join Save replay inputs through v35 and `DesktopReplaySaves` isolates destinations.
+
+
+`Formats/Content/NativeSpaceshipText` owns the 30 V07 report/launch fragments and
+selected calendar formatting of already-converted arrival years. The local
+content/context binding supplies it to `SpaceshipSelectionOperation` and
+`SpaceshipStatusOperation`; both keep existing response identities and calculation
+ownership. The report is captured once; confirmation reads live shared success.
+The Session helper bounds the composed native report. Existing launch media
+identity, owner privacy and pending-save rejection remain unchanged.

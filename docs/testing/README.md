@@ -5109,3 +5109,14 @@ retries and aggregate report bounds. Native owner restore/replay compares comple
 world/RNG state. The advisor desktop suite uses city-management Buy, Cancel,
 confirmation and Save controls, then a fresh desktop owner. Pending purchases
 remain unsaveable; this does not add a cold-process checkpoint qualification.
+
+
+The `spaceship-native-text` groups cover all 30 fragments, selected locale/calendar
+labels, report values/overcapacity/Fusion, retained report versus live confirmation,
+wrong/stale participant replies, cancellation, accepted launch timing, malformed
+content and aggregate bounds. Native owner checks compare uninterrupted launch,
+restore-before-launch, settled restore and producer-free replay. Unsupported
+pending/media delivery encoding stays rejected. `--launch-ui-checks` additionally
+uses actual native ship selector/report/confirmation/Continue and Save controls,
+then opens the launched report in a fresh desktop owner. This is same-process
+fresh-owner evidence; it makes no new cold-process checkpoint claim.

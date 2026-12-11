@@ -1157,6 +1157,12 @@ Replay recorded operations and choices without executing Lua again. Exercise tas
 failure after effects and two-player hotseat routing on native and browser hosts;
 retain the shared Lua resource tests for both profiles.
 
+Native spaceship selection/status and launch confirmation/presentation now use
+selected catalog text, including native arrival dates. Actual desktop cancel,
+launch and settled Save/restoration qualify this consumer; pending launch saves
+remain rejected. See the [work record](m5-desktop.md#native-spaceship-report-to-launch-flow).
+Complete standalone catalogs and the wider M5 gates remain open.
+
 ### Scenario rule customization
 
 Extend M4a's four slices according to the

@@ -23,7 +23,7 @@ internal static partial class DesktopAdvisorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output);
-        int checks = LaunchMovieActions(atlas, fonts, output);
+        int checks = NativeSpaceshipTextActions(atlas, fonts, output) + LaunchMovieActions(atlas, fonts, output);
         File.WriteAllText(Path.Combine(output, "launches.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "launches.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         Console.WriteLine("Desktop launch checks passed: " + checks);

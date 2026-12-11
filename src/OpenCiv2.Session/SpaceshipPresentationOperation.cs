@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -97,10 +98,10 @@ public sealed class SpaceshipSelectionOperation(Func<OperationContext, Spaceship
                 .Select(c => new InteractionOption(c, OutcomeText.Plural(context, c))).ToList();
             empty = options.Count == 0;
             if (empty)
-            { options.Add(new(0, "Close")); }
+            { options.Add(new(0, SpaceshipText.Read(context, SpaceshipTextKind.Close, "Close"))); }
             else
-            { options.Add(new(-1, "Cancel")); }
-            selection = new(empty ? "No spaceships." : "View a spaceship", context.Actor.Participant, null,
+            { options.Add(new(-1, SpaceshipText.Read(context, SpaceshipTextKind.Cancel, "Cancel"))); }
+            selection = new(empty ? SpaceshipText.Read(context, SpaceshipTextKind.None, "No spaceships.") : SpaceshipText.Read(context, SpaceshipTextKind.Select, "View a spaceship"), context.Actor.Participant, null,
                 new(options.Select(o => o.Value)))
             { Options = new(options) };
             return new(CommandStatus.AwaitingInteraction, Interaction: selection);

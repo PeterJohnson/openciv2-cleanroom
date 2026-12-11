@@ -13641,6 +13641,31 @@
         "C06.production-text-native-report-bound",
         "C06.production-text-native-transactions"
       ]
+    },
+    {
+      "id": "spaceship-native-text",
+      "status": "partial",
+      "contract": "V07 \u00a77 reports and launch boundary; P04 native calendar text; native content",
+      "publicSurface": "NativeSpaceshipText.Read; SpaceshipSelectionOperation; SpaceshipStatusOperation",
+      "review": "Selected native text preserves raw/prepared report values, live confirmation success, reply ownership and one launch. Native owner save/replay and actual desktop settled Save/restoration are covered. Pending ship operations and unconsumed launch deliveries remain rejected. Complete catalogs, classic mappings and wider M5 stay open.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/SpaceshipText.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs",
+        "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+        "src/OpenCiv2.Session/SpaceshipText.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeSpaceshipTextCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeSpaceship.cs"
+      ],
+      "sharedGroups": [
+        "V07.spaceship-text-native-catalog",
+        "V07.spaceship-text-native-failures",
+        "V07.spaceship-text-native-owner",
+        "V07.spaceship-text-native-report",
+        "V07.spaceship-text-native-session"
+      ]
     }
   ]
 }

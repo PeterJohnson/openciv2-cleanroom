@@ -2185,3 +2185,69 @@ null nationality chooses a separate row fragment. Spaceship components use
 Spaceship choice remains noncancellable. The text profile adds no checkpoint
 support: unsupported pending production operations remain explicitly rejected.
 Complete redistributable catalogs and classic resource mappings remain separate.
+
+
+## Native spaceship reports and launch choices
+
+Native owners select 30 `spaceship.*` fragments for V07 §7's existing ship
+selector, status report, confirmation and launch presentation. Each fragment
+admits only the following literal text parameters, no authored choices, nonblank
+output and at most 65,536 rendered characters. The composed report has the same
+aggregate limit. Missing or malformed reached text fails explicitly; unoffered
+launch labels and unreached arrival branches are not loaded. Classic-looking
+percent/caret tokens and supplied names remain literal.
+
+| Suffix after `spaceship.` | Allowed text parameters |
+| --- | --- |
+| `none` | None |
+| `select` | None |
+| `close` | None |
+| `cancel` | None |
+| `close-report` | None |
+| `launch-spaceship` | None |
+| `heading` | `adjective` |
+| `ruler` | `leader`, `plural` |
+| `structural` | `number` |
+| `structural-over-capacity` | `number` |
+| `propulsion` | `number` |
+| `fuel-parts` | `number` |
+| `habitation` | `number` |
+| `life-support` | `number` |
+| `solar-energy` | `number` |
+| `population` | `number` |
+| `support` | `number` |
+| `energy` | `number` |
+| `mass` | `number` |
+| `fuel` | `number` |
+| `fusion-fuel` | `number` |
+| `flight` | `number` |
+| `success` | `number` |
+| `arrived` | None |
+| `in-flight` | `date` |
+| `confirm` | `number` |
+| `keep-building` | None |
+| `launch` | None |
+| `launching` | `adjective` |
+| `continue` | None |
+
+`number` uses invariant decimal text, except flight time is fixed to one decimal
+place. Population is the raw Habitation count times 10,000; mass is the prepared
+mass times 100. All six part rows use raw counts in V07 order. Any over-limit
+part selects `structural-over-capacity` for the Structural row. Fusion chooses
+`fusion-fuel`. These are prepared Core values, not catalog calculations.
+`date` formats the already-converted saved arrival year with the selected native
+calendar labels and active annual/monthly mode. Equality with the current year
+still selects `in-flight`; strictly earlier arrival selects `arrived`.
+
+Selection retains civilization values 1…7 and -1 cancel (empty uses 0 close).
+The status report retains 0 close and eligible 1 launch; confirmation retains
+0 keep building / 1 launch. The confirmation reads current shared success after
+the report, preserving V07's accepted-input boundary. Launch presentation retains
+its private media identity and noncancellable 0 Continue. Cosmetic playback does
+not answer the command. The existing V07 launch executes once after acknowledgement.
+
+This text integration adds no checkpoint state or archive version. Pending ship
+operations and unconsumed launch-media interaction deliveries remain explicitly
+rejected by owner encoding. Once the desktop has consumed deliveries and the
+operation completes, its settled owner can be saved and restored normally.
+Complete redistributable catalogs and classic section mappings remain open.
