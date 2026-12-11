@@ -583,7 +583,7 @@ transaction. A normal rules/city-editor wrapper return repaints the main map.
 | Improvement miscellaneous | Choice0 map cursor mode5; choices1…8 explosion[choice−1] mode6; ICONS building writer. |
 | City icon | City[style][size][variant];1; CITIES. |
 | City miscellaneous | Choice0 fortify,1 airbase,2…9 normal civilization flags0…7,10 fortress,11 occupied airbase,12…19 dark flags0…7. Flags use3, other targets2; CITIES. |
-| Terrain icon | Base row0…10 or resource row11…21 /22…32 at row modulo11;7; TERRAIN1. For Forest3, Hills4, Mountains5, first choose base0 or overlay1…16; overlays use8 and TERRAIN2. |
+| Terrain icon | Base row0…10 or resource row11…21 /22…32 at row modulo11;7; TERRAIN1. For Forest3, Hills4, Mountains5, first choose base0 or overlay1…16; overlays use8 and TERRAIN2, at cell `(choice−1)+16`, `(choice−1)+48`, `(choice−1)+32` respectively. |
 | Rivers | Choices0…15 river variants,16…19 river mouths;8; TERRAIN2. |
 | Coasts | Choices0…31 grouped quarters;9; TERRAIN2. |
 | Terrain miscellaneous | Choices0…2 land improvements,3…11 roads,12 pollution,13 shield,14 hut,15…23 railroads;10; TERRAIN1. |
@@ -782,6 +782,13 @@ therefore leave a released or partially replaced live family. Traversal order is
 |9|Group0…7, each four coast quarters in §9 order.|
 |10|Three land improvements, pollution, shield, hut at cells0…5; then each road i+6 and railroad i+15 for i0…8.|
 |11|All63 unit cells0…62, including the sprite beyond the62 editable rule rows.|
+
+The connected terrain banks are the same for initial P03 loading and this bulk
+import. An [independent original observation](../validation/m5-connected-terrain-2026-12-11.json)
+checks all16 Hills and all16 Mountains before and after import, the refreshed
+outer draft, accepted imports surviving Cancel without a file write, and the
+subsequent complete TERRAIN2 output. P03's earlier Hills/Mountains origin pair
+was swapped; there is no separate load-versus-import bank reversal.
 
 Then replace Original by a copy of the current live target, recreate working
 surface at its **old editor extent**, draw backdrop/Original, replace Undo by

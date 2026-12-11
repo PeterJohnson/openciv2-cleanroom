@@ -62,6 +62,13 @@ pixel/palette comparisons. It exposes an additional sampled-capture-key contract
 now implemented by cleanroom acceptance, with legacy replay semantics retained
 by versioned pixel frames. See the [correction record](../m5-desktop.md#sampled-pixel-capture-and-legacy-replay).
 
+The [connected-terrain observation](../m5-desktop.md#original-connected-terrain-bank-resolution)
+resolves the remaining P03/S04 bank discrepancy across all connected Hills and
+Mountains, before and after bulk import. Its
+[receipt](m5-connected-terrain-2026-12-11.json) binds the original observations and
+exact complete-sheet output. The cleanroom routing/rendering correction remains
+an implementation task; the observation alone does not close the asset-editor gate.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage

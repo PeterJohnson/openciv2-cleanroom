@@ -20,7 +20,8 @@ adapter implements the guarded calculation profile. C# remains the default.
 selections; moving the kind from Formats does not change OC2GFX01's numeric
 encoding. `Formats/Graphics/ClassicAssetRouting` maps S04 rule/city/miscellaneous
 choices to those targets. Connected Hills/Mountains targets remain unavailable
-until the conflicting P03/S04 bank mappings are resolved. `Contracts/IRuleAssetSource` is a trusted read-only
+pending implementation of the now-resolved bank mapping: Hills48…63 and
+Mountains32…47. `Contracts/IRuleAssetSource` is a trusted read-only
 child query issued by `SinglePlayerGame.RuleAssets`. It requires the active
 advance/unit/improvement/terrain parent session and exact revision, uses staged
 names/category/epoch and captured rule-file context, and rejects publication
@@ -80,7 +81,7 @@ refresh to invalidate renderer caches, restore removed families and recover afte
 a canceled candidate. `MapArtSelection.AcceptedTerrain` maps TERRAIN1 bodies,
 resources and details, plus TERRAIN2 rivers, forest, mouths and coasts. Separately
 loaded blend/fog sprites remain baseline art, as do connected Hills/Mountains
-until the P03/S04 bank question is resolved. `MapArtSelection.Load` also loads
+until the corrected P03/S04 bank mapping is integrated. `MapArtSelection.Load` also loads
 ICONS cursor/grid/radius/disorder/explosion sprites. `AcceptedIcons` layers the
 accepted cursor and eight explosion frames while retaining the other baseline
 images. `RuleIconBindings` adds the 20 technology category/epoch and 66 building/
@@ -414,7 +415,7 @@ host-filtered target selector for city styles/sizes/variants, flags and miscella
 images, explosions/cursor, terrain details, Forest variants, rivers/mouths and coasts.
 The selected target remains independent of the imported source cell. Pixel drafts,
 file selection and output confirmation lock the selector; changing selection
-invalidates abandoned child work. Unresolved Hills/Mountains targets are filtered
+invalidates abandoned child work. Hills/Mountains targets are still filtered
 by host admission. Original pixel-window layout fidelity remains separate work.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the

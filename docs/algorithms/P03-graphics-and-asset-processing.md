@@ -363,9 +363,17 @@ TERRAIN2:
 
 | Family | Indices and traversal | Origin | Size |
 | --- | --- | --- | --- |
-| River, Forest, Hills, Mountains | i=0..15; reset all four, then extract in that order | x=1+65*(i mod 8), y=base+33*floor(i/8), bases 67,133,199,265 | 64×32 |
+| River, Forest, Hills, Mountains | i=0..15; reset all four, then extract in that order | x=1+65*(i mod 8), y=base+33*floor(i/8), bases 67,133,265,199 | 64×32 |
 | Coast quarters | variant i=0..7, quadrant q=0..3 | Let x=1+66i,y=429; q origins (x,y), (x+33,y+34), (x,y+17), (x,y+34) | 32×16 |
 | River mouths | i=0..3 | (1+65i,331) | 64×32 |
+
+The Hills/Mountains origins above correct the earlier swapped pair. Independent
+[original-editor observations](../validation/m5-connected-terrain-2026-12-11.json)
+identify every connected variant using distinct authored cell colors, both after
+initial scenario loading and after S04 bulk import. Hills use cells48…63 (base265)
+and Mountains cells32…47 (base199), consistently with S04 §11. The observation
+establishes source/target mapping and output, not internal native reset/allocation
+order.
 
 Release the surface, then destroy the temporary Ocean-blend and mask sprites
 in that order. P02 owns which connections select these extracted sprites.

@@ -5416,3 +5416,25 @@ the independently resolved key detail; the subsequent
 [capture correction](../m5-desktop.md#sampled-pixel-capture-and-legacy-replay) records
 its implementation and compatibility checks. This is
 not a complete asset/editor or qualitative presentation acceptance claim.
+
+### Original connected terrain banks
+
+`run_original_connected_terrain.py` takes the same arguments as the five-family
+driver above. Supply the authored distinct-palette `--editor-checks` exports and
+a fresh external workspace with at least2 GiB free for Wine. It creates two
+marked TERRAIN sheets only in that workspace, giving all32 connected cells
+distinct colors and using a different set of colors for bulk import.
+
+The driver checks all16 Hills and all16 Mountains after scenario load and after
+confirmed Import All, plus the immediately refreshed outer draft. Each captured
+64×32 canvas must uniquely match one input cell at all2,048 source-pixel centers.
+It checks that initial Cancel and bulk/outer Cancel leave the disk file unchanged,
+then paints Mountain16, accepts it and compares every output sheet pixel and RGB
+palette entry. The [receipt](../validation/m5-connected-terrain-2026-12-11.json)
+records the source-to-target mapping and exact source/capture hashes. Inputs,
+original outputs and runtime remain external; no original game implementation is
+part of the driver or build. Completed exploratory Wine prefixes are disposable;
+the reports, marked sheets and captures are the observation artifacts.
+
+This resolves the P03/S04 bank disagreement. It does not qualify the still-pending
+cleanroom Hills/Mountains routing and rendering integration.
