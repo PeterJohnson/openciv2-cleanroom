@@ -253,6 +253,8 @@ internal static class LoadedGame
                         Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);
                     persistence?.PreparePlayer(owner, save);
                 }
+                if (standalone && native is not null && captured is not null && resume is null)
+                { DesktopPackageWorkspace.AttachWorldExport(owner, captured); }
                 recording?.Attach(owner, presentation);
                 if (captured is not null && (!captureOrdinary || replayStartup is not null))
                 {

@@ -1257,8 +1257,11 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    archive editing, inheritance, locale selection and fresh-process startup are
    covered. Editor-produced single-player step tasks now have waiting/accepted
    private-choice cold restoration, cancelled-approval isolation and producer-free
-   replay evidence. Current-world export and other editor/profile exit review
-   remain separate M5 work.
+   replay evidence. Current-world export now connects standalone native single-player
+   world authoring to a new package and fresh-process scenario startup; live
+   rule/event/media edits, enabled tasks, scenario variables and restored-owner
+   export remain rejected. See [the supported path](m5-desktop.md#current-world-scenario-package-export).
+   Other editor/profile exit review remains separate M5 work.
 2. **M5-R02 — Scenario terrain and building checks.** Bind declared scenario
    facts/restrictions at their owning eligibility sites and exercise real
    scenario/editor callers. Preserve the existing classic scenario gates and

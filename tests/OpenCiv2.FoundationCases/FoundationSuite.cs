@@ -2497,6 +2497,8 @@ public static partial class FoundationSuite
         ("Content.descriptor-admission", GameplayDescriptorAdmission),
         ("Content.invalid-documents", GameplayInvalidDocuments),
         ("Pack.owned-receipts", PackOwnedReceipts),
+        ("Pack.current-world-export", CurrentWorldPackageExport),
+        ("Pack.current-world-export-replay", CurrentWorldPackageReplay),
         ("Pack.archive-selection", PackArchiveSelection),
         ("Pack.archive-gameplay-events", PackArchiveGameplayAndEvents),
         ("Pack.archive-admission", PackArchiveAdmission),

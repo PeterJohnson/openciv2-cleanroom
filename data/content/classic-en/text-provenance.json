@@ -3091,6 +3091,10 @@
     },
     "advice.production.unit.warriors": {
       "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "scenario.loaded": {
+      "authorship": "OpenCiv2 contributors; independently authored S01 fallback briefing using the native briefing parameter contract",
+      "contract": "src/OpenCiv2.Formats/Content/ScenarioBriefingContent.cs"
     }
   },
   "catalogs": {

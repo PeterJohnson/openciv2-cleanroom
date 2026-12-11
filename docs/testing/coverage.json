@@ -13886,6 +13886,28 @@
         "P03.connected-terrain-art",
         "S04.connected-terrain-legacy-replay"
       ]
+    },
+    {
+      "id": "desktop-current-world-package-export",
+      "status": "partial",
+      "contract": "M5-R01 package authoring; S01 fresh scenario entry; F06 scenario preparation; native content archive v1",
+      "publicSurface": "ScenarioPackageExport.Create; SinglePlayerGame.ExportScenarioPackage; desktop Scenario parameters export control",
+      "review": "Exports a settled standalone native single-player world as an inherited starting-world overlay over captured package sources. Keeps all scenario rows and exact authored scripts as declarations without authority; validates the briefing and preserves source provenance. Rejects live rule/event metadata edits, pending/content work, enabled tasks, scenario variables and edited desktop media. Uses the existing F06 save replay record and atomic desktop publisher. Actual desktop cancellation/duplicate/stale selection, edited-world export and separate-process startup are covered; exact continuation and other authoring profiles remain separate.",
+      "sources": [
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Desktop/DesktopPackageWorkspace.cs",
+        "src/OpenCiv2.Formats/Content/ScenarioPackageExport.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.PackageExport.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioPackageExportCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopWorldPackageChecks.cs"
+      ],
+      "sharedGroups": [
+        "Pack.current-world-export",
+        "Pack.current-world-export-replay"
+      ]
     }
   ]
 }

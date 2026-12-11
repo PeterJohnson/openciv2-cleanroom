@@ -11,6 +11,20 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDesktopGame
 {
     private bool disposed;
+    private Func<OpenCiv2.Formats.Content.ContentArchive>? packageExport;
+    public void ConfigureScenarioPackageExport(Func<OpenCiv2.Formats.Content.ContentArchive> capture)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (packageExport is not null)
+        { throw new InvalidOperationException("Package export already attached"); }
+        packageExport = capture ?? throw new ArgumentNullException(nameof(capture));
+    }
+    public OpenCiv2.Formats.Content.ContentArchive ExportScenarioPackage()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        return (packageExport ?? throw new NotSupportedException("Current-world package export requires a standalone native package start; restored owners and installation-backed games are not yet supported"))();
+    }
+
     public IDesktopMusic? Music { get; set; }
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();

@@ -75,6 +75,8 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly Func<string, CoreSaveStatus>? exportScenario;
     private readonly Func<Task<string?>>? chooseMapPath;
     private readonly Func<string, CoreSaveStatus>? exportMap;
+    private readonly Func<Task<string?>>? choosePackagePath;
+    private readonly IScenarioPackageWorkspace? packageWorkspace;
     private bool positioned;
     private string feedback = "";
     private readonly Dictionary<string, Control> controls = [];
@@ -85,7 +87,8 @@ internal sealed partial class SinglePlayerView : UserControl
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
         MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null,
-        Func<Task<string?>>? chooseMapPath = null, Func<string, CoreSaveStatus>? exportMap = null)
+        Func<Task<string?>>? chooseMapPath = null, Func<string, CoreSaveStatus>? exportMap = null,
+        Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
@@ -93,6 +96,8 @@ internal sealed partial class SinglePlayerView : UserControl
         icons.Select(baselineArt);
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;
+        this.choosePackagePath = choosePackagePath;
+        this.packageWorkspace = packageWorkspace;
         this.chooseMapPath = chooseMapPath;
         this.exportMap = exportMap;
         this.presentation = presentation;
@@ -224,7 +229,8 @@ internal sealed partial class SinglePlayerView : UserControl
             }, Refresh, id => { panel.Follow(id); Refresh(); },
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor,
                 (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons,
-                exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null);
+                exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null,
+                exportPackage: owner is SinglePlayerDesktopGame && choosePackagePath is not null && packageWorkspace is not null ? () => ExportWorld(false, true) : null);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
             fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
@@ -598,7 +604,7 @@ internal sealed partial class SinglePlayerView : UserControl
     }
     private void ExportScenario() => ExportWorld(false);
     private void ExportMap() => ExportWorld(true);
-    private async void ExportWorld(bool mapExport)
+    private async void ExportWorld(bool mapExport, bool packageExport = false)
     {
         if (exportingWorld || owner is not SinglePlayerDesktopGame single || single.IsDisposed
             || owner.Editor?.InspectScenario() is not { } initial)
@@ -608,11 +614,11 @@ internal sealed partial class SinglePlayerView : UserControl
 
         exportingWorld = true;
         IsEnabled = false;
-        string kind = mapExport ? "map" : "scenario";
+        string kind = packageExport ? "scenario package" : mapExport ? "map" : "scenario";
         string result = $"Export of {kind} cancelled.";
         try
         {
-            string? path = await (mapExport ? chooseMapPath : chooseScenarioPath)!();
+            string? path = await (packageExport ? choosePackagePath : mapExport ? chooseMapPath : chooseScenarioPath)!();
             if (single.IsDisposed)
             {
                 return;
@@ -622,12 +628,20 @@ internal sealed partial class SinglePlayerView : UserControl
             {
                 if (owner.Editor.InspectScenario()?.Revision != initial.Revision)
                 { result = $"The game changed. Reopen {kind} export before saving."; }
+                else if (packageExport)
+                {
+                    if (!path.EndsWith(".oc2pack", StringComparison.OrdinalIgnoreCase))
+                    { throw new ArgumentException("Choose the .oc2pack extension for native package export"); }
+                    var content = single.ExportScenarioPackage();
+                    await packageWorkspace!.ExportAsync(new(content, content.Load()), path, CancellationToken.None);
+                    result = "Saved new scenario package to " + path;
+                }
                 else
                 { result = (mapExport ? exportMap : exportScenario)!(path) == CoreSaveStatus.Success ? $"Saved {kind} to " + path : $"Could not save the {kind}."; }
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or ArgumentException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or ArgumentException or ContentException)
         { result = error.Message; }
         finally
         {

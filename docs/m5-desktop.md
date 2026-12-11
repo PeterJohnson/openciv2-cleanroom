@@ -14156,3 +14156,78 @@ integrated capability should address M5-R01's current-world scenario package
 export, rather than further expanding retained-state coverage. Other scenario,
 event, hotseat and qualitative play requirements remain open; browser and
 additional-platform delivery remain deferred.
+
+
+## Current-world scenario package export
+
+M5-R01 now connects **Edit world → Scenario parameters → Export current-world
+package** to the session's existing F06 scenario writer and native source archive
+publisher. The qualified path is **standalone bundled single-player → name the
+world Native Workshop → set the human treasury to 777 → export CurrentWorld.oc2pack
+→ terminate the probe → start that archive in a fresh desktop process**.
+The new owner reaches playable input with the authored name, treasury and player
+unit count intact, using no original installation directory. An invalid adjacent
+RULES.TXT is deliberately ignored. The package remains unchanged after startup.
+
+The exporter keeps the captured base chain and all declared scenario rows, replacing
+only the selected starting world. It retains source provenance, locale catalogs,
+behavior documents and declared script bytes; script declarations do not transfer
+runtime grants or task state. Reopening still uses the existing explicit script
+consent path. The world image contains no saved event block. This is a fresh S01
+scenario start, so authored events and ScenarioLoaded can run again, task execution
+starts afresh if enabled, and F01 supplies new startup seeds. Exact continuation
+remains the native save owner's responsibility.
+
+The source must have package-owned rules and a valid selected briefing. A fresh
+process exposed that the bundled generated profile lacked its fallback briefing;
+independently authored `scenario.loaded` text now closes that dependency. Bundled
+content admission checks its native parameter contract. No original or branch
+Civilopedia text was imported.
+
+The current profile rejects pending/content work, live rule edits (including
+retained tribe parameters and unit flags), live event edits, scenario variables,
+enabled/previously used scenario authority and edited desktop sounds/graphics.
+The desktop attaches the export port only for standalone native package starts;
+restored desktop owners and installation-backed games reject, and hotseat/network
+owners have no port. These limits prevent silently exporting old packaged
+resources in place of accepted edits. They remain M5 authoring gaps.
+
+Chooser cancellation, duplicate invocation and stale revision completion preserve
+the live owner and write nothing. Once admitted, export uses the existing F06
+scenario preparation and its replay save record. Later packaging/output failure
+retains those accepted preparation effects. Archive publication uses the existing
+private staged file, flush and atomic replacement. No Core checkpoint, native
+save version, replay version, command ownership or authentication policy changes.
+
+Final validation uses the actual Avalonia desktop controls in separate Xwayland
+processes, with an injected asynchronous file chooser. The operating system's file
+picker is wired through the production launcher but is not separately qualified
+by this semantic-control fixture. The 11 export checks and 8 fresh-start checks
+pass. Fourteen native shared groups cover the new export/admission and isolated
+producer-free replay, existing archives, bundled single-player/hotseat content and
+S01 briefing selection/admission/locale. Replay reproduces the full world/process,
+both random streams and the exact exported SCN bytes. Cancelling export preserves
+both random streams; the newly started scenario deliberately uses fresh seeds.
+
+Evidence is recorded in
+[`m5-world-package-2026-12-11.json`](validation/m5-world-package-2026-12-11.json),
+with local reports and screenshots under `build/test-results/m5-world-package-final/`.
+These are owned integration regressions, not original-game compatibility evidence
+or a new pending-choice cold-restoration claim. The earlier nested-choice gate
+retains its recorded scope. Browser and additional-platform work remain deferred.
+
+This completes the basic current-world package/startup connection. The remaining
+M5 review still needs broader authoring profiles, including accepted rule/event/media
+edits and scenario variables, restored-owner export, hotseat package-editor
+qualification and the remaining G13–G15/G19–G22 presentation/editor exit gates.
+The next authoring work should close those integrated gaps, without expanding Core
+checkpoint branches merely for coverage counts. M5 remains active.
+
+The existing desktop editor suite also passes all 4,725 checks. The release build
+has zero warnings/errors, root/App formatting and final verification pass for all
+16 intended C# files, project boundaries cover 44 projects, and coverage accounts
+for 451 families / 3,323 shared groups. Content validation passes 27 schemas and
+9 complete examples with 2 expected rejected fragments. Export/startup identities
+match 2,117 compiled source hashes each; the wider editor fixture matches 2,150.
+The 14 unrelated worktree files retain their original hashes. These checks do not
+claim a clean-HEAD build excluding those separately owned changes.

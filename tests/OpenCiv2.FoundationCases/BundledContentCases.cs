@@ -45,6 +45,9 @@ public static partial class FoundationSuite
         Equal(20, encyclopedia.Entries.Count(e => e.Topic.Kind == EncyclopediaKind.Concept));
         Equal(102, NativeCouncilContent.Load(pack).Dialogues.Count);
         Equal("2000 AD", NativeCalendarText.Format(pack, 2000, false));
+        var briefing = new ScenarioBriefingContent(pack, ClassicContent.ScenarioId).Render("Authored world", 10, "4000 BC", "2000 AD");
+        Equal("Scenario: Authored world", briefing.Title);
+        Equal("Research cost: 10/10.\nStart date: 4000 BC\nEnd date: 2000 AD", briefing.Body);
         Equal("Construction enables fortress construction.", new NativeResearchInformationText(pack).Read(ResearchInformationKind.Fortress, new(Name: "Construction")));
         Equal("City name", new NativeUnitActionText(pack).Read(UnitActionTextKind.CityName, new()));
         foreach (var stock in ClassicRulesContent.Builtin.Sources)

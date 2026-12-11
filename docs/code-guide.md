@@ -4912,6 +4912,17 @@ input. The [M5 record](m5-desktop.md#desktop-package-authoring-and-archive-start
 distinguishes that evidence from enabled-task continuation/replay and live-world
 export, which this fixture does not qualify.
 
+`ScenarioPackageExport` builds a source-only child overlay from the session's
+current F06 scenario image and captured native archive. `SinglePlayerGame.ExportScenarioPackage`
+admits the bounded idle authoring profile and uses the existing journaled scenario
+writer. `DesktopPackageWorkspace.AttachWorldExport` supplies the standalone desktop
+resource guard; `SinglePlayerView` connects the actual scenario-panel control,
+revision-checked chooser and atomic archive publication. `DesktopWorldPackageChecks`
+exports a treasury-edited bundled world, checks cancelled/duplicate/stale requests,
+and starts its output in a separate process. See the
+[current-world contract](content/content-archive-format.md#exporting-a-current-desktop-world)
+for fresh-start semantics and rejected profiles.
+
 `DesktopPackageEditorChecks.Steps` supplies the versioned step variant for
 `--package-editor-step-checks`. `tools/dotnet/run_edited_package_desktop.py` composes
 that real editor/export fixture with the production Lua desktop launcher, X11

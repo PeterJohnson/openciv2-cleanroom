@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "sourceCommitBeforeThisSlice": "68c0fdaa",
+  "scope": "Standalone native single-player current-world scenario package export through desktop controls, followed by fresh-process startup. No continuation format or Core checkpoint expansion.",
+  "path": "Bundled new game -> enable editing -> treasury 777 and scenario name Native Workshop -> CurrentWorld.oc2pack -> new process Start package -> playable authored world",
+  "desktop": {
+    "platform": "Linux Xwayland, Avalonia production controls with an injected asynchronous file chooser",
+    "processes": "Two sequential executable invocations; exporter exited successfully before startup process. OS file-picker UI is not separately qualified.",
+    "exportChecks": 11,
+    "startupChecks": 8,
+    "export": {
+      "path": "build/test-results/m5-world-package-final/export.json",
+      "sha256": "2723581c59dd7d602995ee0e9b2989de10c1272651600c5b98e0c64aae9f4aeb"
+    },
+    "startup": {
+      "path": "build/test-results/m5-world-package-final/open.json",
+      "sha256": "be0e9d61b3e56af826ec5b3df73712e9fb66e1caa25975dc4cc58a82ab095b1c"
+    },
+    "expected": {
+      "path": "build/test-results/m5-world-package-final/expected.json",
+      "sha256": "70c47eda48cd6a1c360421d7443c80d721bee6d9e6892307ec926ace8f599ddc"
+    },
+    "package": {
+      "path": "build/test-results/m5-world-package-final/CurrentWorld.oc2pack",
+      "sha256": "85899b0a9137c4107ab1aa09ebe5b4107c11769f7cf73fbc65f5f3479107d6f1"
+    },
+    "exportIdentity": {
+      "artifact": {
+        "path": "build/test-results/m5-world-package-final/export.identity.json",
+        "sha256": "47fba6372758ecef5892809d61cfaa06423730722eccc1b5c399fd84c43b9dab"
+      },
+      "matchingCompiledSourceHashes": 2117
+    },
+    "startupIdentity": {
+      "artifact": {
+        "path": "build/test-results/m5-world-package-final/open.identity.json",
+        "sha256": "47fba6372758ecef5892809d61cfaa06423730722eccc1b5c399fd84c43b9dab"
+      },
+      "matchingCompiledSourceHashes": 2117
+    },
+    "screenshots": [
+      {
+        "path": "build/test-results/m5-world-package-final/exported-world.png",
+        "sha256": "ea1c419db1ef0da08a2dada5b03b0b43c73e178fec09549d934a3e291f6d8834"
+      },
+      {
+        "path": "build/test-results/m5-world-package-final/started-world.png",
+        "sha256": "3c4fdea1b033620c77af7fc58e2fdf958d4c774d752ef9a511f80eaea1c520f6"
+      }
+    ],
+    "screenshotsVisuallyReviewed": true
+  },
+  "regression": {
+    "groups": [
+      "Pack.current-world-export",
+      "Pack.current-world-export-replay",
+      "Pack.archive-selection",
+      "Pack.archive-gameplay-events",
+      "Pack.archive-admission",
+      "Pack.archive-codec-admission",
+      "Pack.archive-declared-scripts",
+      "F03.bundled-content-admission",
+      "F03.bundled-content-rejection",
+      "F05.bundled-content-generated",
+      "F05.bundled-content-hotseat",
+      "S01.native-briefing-selection",
+      "S01.native-briefing-admission",
+      "S01.native-briefing-locale"
+    ],
+    "log": {
+      "path": "build/test-results/m5-world-package-regression.log",
+      "sha256": "ecd90eebc573545d4e5e946e4f2423b182e60b90e44f4e825700c993b161d550"
+    },
+    "editorChecks": 4725,
+    "editors": {
+      "path": "build/test-results/m5-world-package-editors/desktop-editor.json",
+      "sha256": "a5c7ef238f102d0efe5b31989a02a478d66cc98a6ad2cd314744762a007ea8dd"
+    },
+    "editorIdentity": {
+      "artifact": {
+        "path": "build/test-results/m5-world-package-editors/desktop-editor.identity.json",
+        "sha256": "ff3dc087324f176590e19531b5eaf4fc4cf9461d914057747295b95daadbed15"
+      },
+      "matchingCompiledSourceHashes": 2150
+    },
+    "replay": "Existing scenario-save frame reproduces exact SCN bytes, complete native world/process and both RNG streams using isolated output storage."
+  },
+  "validation": {
+    "build": {
+      "passed": true,
+      "warnings": 0,
+      "errors": 0,
+      "log": {
+        "path": "build/test-results/m5-world-package-final-build.log",
+        "sha256": "5f364389e18449409b502651da77205566b17c9496a9ce9d754a82c7e932c686"
+      }
+    },
+    "rootFormat": {
+      "path": "build/test-results/m5-world-package-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "appFormat": {
+      "path": "build/test-results/m5-world-package-app-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "finalProbeFormat": {
+      "path": "build/test-results/m5-world-package-probe-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rootFormatVerification": {
+      "path": "build/test-results/m5-world-package-root-verify.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "appFormatVerification": {
+      "path": "build/test-results/m5-world-package-app-verify.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "intendedCSharpFilesVerified": 16,
+    "checks": {
+      "path": "build/test-results/m5-world-package-checks.json",
+      "sha256": "3efbf550ebb2ac5c915e31ec7066a39446152596b9adfdf35be3f21836911ccc"
+    }
+  },
+  "content": "Added independently authored S01 fallback briefing; original or branch Civilopedia content is not imported. All base sources retain provenance; task declarations do not grant execution authority.",
+  "limitations": [
+    "Fresh S01 scenario start, not exact resume: events start from source definitions and F01 uses new startup seeds.",
+    "Live rules/retained tribe or unit metadata edits, live event edits, enabled or previously used scenario authority, scenario variables, pending/content work and edited desktop media reject.",
+    "Desktop export is attached only to standalone native starts. Restored desktop owners and installation-backed games reject; hotseat/network have no port.",
+    "Existing atomic package publisher and startup consent policies are reused. Other authoring profiles and remaining M5 gates remain open.",
+    "Owned integration evidence, not original-game interchange or a new pending-choice cold-restore qualification.",
+    "Browser and additional platforms remain deferred; no Lua-CSharp automation implementation changes."
+  ],
+  "unrelatedWorktreeFilesPreserved": 14,
+  "worktreeScope": "Compiled identities bind the tested checkout, including pre-existing unrelated map changes; these unrelated changes are not included in this commit."
+}

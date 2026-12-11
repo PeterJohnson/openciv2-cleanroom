@@ -55,6 +55,18 @@ through the asynchronous chooser. Scenario folder cancellation and disable retai
 earlier accepted effects. This extends single-player menu access, without a new
 checkpoint, original-game comparison or cold-process claim.
 
+`DesktopWorldPackageChecks` uses `--world-package-export-checks` to start the
+bundled game through actual desktop setup, edit its treasury, reject cancelled,
+duplicate and stale export requests, and publish `CurrentWorld.oc2pack` through
+the scenario-panel control. A separate invocation with `--world-package-open-checks`
+uses the same output directory and starts that archive without an original
+installation. `Pack.current-world-export` covers exact captured resources/script
+declarations, archive nesting, unsupported rule/event/task/pending profiles and
+unchanged RNG during export. `Pack.current-world-export-replay` compares world,
+both RNG streams and the exported SCN bytes after producer-free replay through
+isolated storage. This is new-scenario authoring/startup evidence, not an extension
+of native pending-operation coverage or an original-game observation.
+
 `DesktopRuleInterchangeChecks` supplies a separate optional full-file observation
 fixture. It starts the bundled stock rules, uses external RULES/DEBUG only as
 S04 rewrite context, and applies all six rule editors through actual controls.

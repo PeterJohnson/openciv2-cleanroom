@@ -11011,6 +11011,64 @@
       "choices": []
     },
     {
+      "id": "scenario.loaded",
+      "parameters": {
+        "name": "text",
+        "technologyParadigm": "integer",
+        "start": "text",
+        "end": "text"
+      },
+      "title": [
+        {
+          "text": "Scenario: "
+        },
+        {
+          "parameter": "name"
+        }
+      ],
+      "body": [
+        {
+          "text": "Research cost: "
+        },
+        {
+          "parameter": "technologyParadigm"
+        },
+        {
+          "text": "/10.\nStart date: "
+        },
+        {
+          "parameter": "start"
+        },
+        {
+          "text": "\nEnd date: "
+        },
+        {
+          "parameter": "end"
+        }
+      ],
+      "choices": [
+        {
+          "id": "continue",
+          "label": [
+            {
+              "text": "Continue"
+            }
+          ]
+        },
+        {
+          "id": "reselect",
+          "label": [
+            {
+              "text": "Choose another scenario"
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "choice": "continue"
+      }
+    },
+    {
       "id": "spaceship.arrived",
       "parameters": {},
       "body": [

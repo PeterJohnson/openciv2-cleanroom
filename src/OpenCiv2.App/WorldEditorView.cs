@@ -53,7 +53,7 @@ internal sealed partial class WorldEditorView : Border
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
-    private readonly Button? exportScenario, exportMap;
+    private readonly Button? exportScenario, exportMap, exportPackage;
     private readonly Action? saveScenario;
     private WorldEditorTile? tile;
     private MapPoint position;
@@ -75,7 +75,7 @@ internal sealed partial class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null, Action? exportMap = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null, Action? exportMap = null, Action? exportPackage = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -264,6 +264,12 @@ internal sealed partial class WorldEditorView : Border
             scenario.Children.Add(new TextBlock { Text = "Classic scenario export writes the world. Distribute rules, events and assets separately.", TextWrapping = TextWrapping.Wrap });
             scenario.Children.Add(exportScenario);
         }
+        if (exportPackage is not null)
+        {
+            this.exportPackage = Make("export-package", "Export current-world package…", exportPackage);
+            scenario.Children.Add(new TextBlock { Text = "Start a new scenario from this world and its captured package. Events restart from their definitions; scripts require fresh consent. This is not a continuation save. Live rule/event edits, scenario variables and edited desktop media are not yet supported.", TextWrapping = TextWrapping.Wrap });
+            scenario.Children.Add(this.exportPackage);
+        }
         if (exportMap is not null)
         {
             this.exportMap = Make("export-map", "Save map…", exportMap);
@@ -450,6 +456,8 @@ internal sealed partial class WorldEditorView : Border
         {
             exportScenario.IsEnabled = status.Available && status.Enabled;
         }
+        if (exportPackage is not null)
+        { exportPackage.IsEnabled = status.Available && status.Enabled; }
         if (exportMap is not null)
         { exportMap.IsEnabled = status.Available && status.Enabled; }
     }

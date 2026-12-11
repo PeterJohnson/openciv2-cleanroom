@@ -6,7 +6,7 @@ namespace OpenCiv2.App;
 /// <summary>Desktop selection only. The owning game writes after acceptance and admission checks.</summary>
 internal static class AvaloniaScenarioExport
 {
-    internal static async Task<string?> ChoosePath(TopLevel owner, bool map = false)
+    internal static async Task<string?> ChoosePath(TopLevel owner, bool map = false, bool package = false)
     {
         var provider = owner.StorageProvider;
         if (!provider.CanSave)
@@ -16,17 +16,17 @@ internal static class AvaloniaScenarioExport
 
         using var file = await provider.SaveFilePickerAsync(new()
         {
-            Title = map ? "Save map" : "Save as scenario",
-            SuggestedFileName = map ? "World.MP" : "Scenario.SCN",
-            DefaultExtension = map ? "mp" : "scn",
+            Title = package ? "Export current-world package" : map ? "Save map" : "Save as scenario",
+            SuggestedFileName = package ? "World.oc2pack" : map ? "World.MP" : "Scenario.SCN",
+            DefaultExtension = package ? "oc2pack" : map ? "mp" : "scn",
             ShowOverwritePrompt = true,
-            FileTypeChoices = [new(map ? "Classic map" : "Classic scenario") { Patterns = [map ? "*.mp" : "*.scn"] }]
+            FileTypeChoices = [new(package ? "Native scenario package" : map ? "Classic map" : "Classic scenario") { Patterns = [package ? "*.oc2pack" : map ? "*.mp" : "*.scn"] }]
         });
         if (file is null)
         {
             return null;
         }
 
-        return file.TryGetLocalPath() ?? throw new NotSupportedException("Choose a local file for classic export.");
+        return file.TryGetLocalPath() ?? throw new NotSupportedException("Choose a local file for export.");
     }
 }

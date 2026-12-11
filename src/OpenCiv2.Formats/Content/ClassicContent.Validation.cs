@@ -20,6 +20,7 @@ public static partial class ClassicContent
         _ = new NativeEncyclopediaTextSource(pack).Load(rules);
         _ = NativeCouncilContent.Load(pack);
         _ = new NativeMenuContent(pack);
+        _ = new ScenarioBriefingContent(pack, ScenarioId).Render("world", 10, "4000 BC", "2000 AD");
         var credits = new NativeCreditsContent(pack);
         foreach (string id in NativeCreditsContent.StandardIds)
         {

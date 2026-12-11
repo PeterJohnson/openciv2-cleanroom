@@ -8,6 +8,19 @@ using OpenCiv2.IO.Native;
 /// References resolve inside their selected mount; archives never reopen source identities.</summary>
 internal sealed class DesktopPackageWorkspace : IScenarioPackageWorkspace
 {
+    internal static void AttachWorldExport(SinglePlayerDesktopGame owner, DesktopClassicGameplayContent content)
+    {
+        bool editedMedia = false;
+        content.SoundPublished += _ => editedMedia = true;
+        content.GraphicsPublished += _ => editedMedia = true;
+        owner.ConfigureScenarioPackageExport(() =>
+        {
+            if (editedMedia || content.Resources.Graphics.Families.Count != 0)
+            { throw new NotSupportedException("Current-world package export does not yet carry edited desktop sounds or graphics"); }
+            return owner.Game.ExportScenarioPackage();
+        });
+    }
+
     private static readonly UTF8Encoding Utf8 = new(false, true);
     internal static bool IsArchive(string path) => Path.GetExtension(path).Equals(".oc2pack", StringComparison.OrdinalIgnoreCase);
     internal static ContentArchive ReadArchive(string path)

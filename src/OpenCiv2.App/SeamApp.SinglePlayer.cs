@@ -84,7 +84,9 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame tribeRuleOwner ? tribeRuleOwner.TribeRuleEditor : null,
                 candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt, iconAtlas,
                 chooseMapPath: candidate is SinglePlayerDesktopGame && mapExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window, map: true) : null,
-                exportMap: candidate is SinglePlayerDesktopGame mapOwner && mapExport is not null ? path => mapExport(mapOwner.Game, path) : null);
+                exportMap: candidate is SinglePlayerDesktopGame mapOwner && mapExport is not null ? path => mapExport(mapOwner.Game, path) : null,
+                choosePackagePath: candidate is SinglePlayerDesktopGame && packageWorkspace is not null ? () => AvaloniaScenarioExport.ChoosePath(window, package: true) : null,
+                packageWorkspace: packageWorkspace);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

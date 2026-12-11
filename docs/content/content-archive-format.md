@@ -106,3 +106,35 @@ classic `.SCN` export. It does not edit child resource documents inline or repla
 a running owner's rules. Package validation cannot promise successful execution
 of arbitrary scripts or complete runtime text coverage. Existing session admission,
 script capability checks and continuation formats remain separate boundaries.
+
+## Exporting a current desktop world
+
+**Edit world → Scenario parameters → Export current-world package** authors a
+new starting-world overlay for a standalone native single-player package. It
+uses the current world and the exact captured base chain; it never reopens source
+paths. All scenario rows remain declared, with the selected row's world replaced.
+Inherited briefings, locale catalogs, gameplay definitions, task descriptors and
+resource provenance remain associated with their captured owners. Task bytes and
+requested grants are data; starting the exported package still requires the
+ordinary launcher consent.
+
+The admitted profile requires enabled editing at idle human input, package-owned
+rules, unchanged live definitions/retained rule metadata and unedited native event
+definitions. Enabled scenario tasks, used scenario authority, scenario variables,
+edited desktop graphics/sounds, installation-backed games and restored desktop
+owners are currently rejected. Hotseat and network owners have no export port.
+Classic scenario export and exact native saves retain their existing roles.
+
+This is a **new scenario**, not a continuation: S01 setup and ScenarioLoaded run
+again, events begin from their authored definitions, task state/grants do not
+transfer and startup chooses fresh F01 random seeds. The F06 scenario writer
+retains its ordinary preparation effects in the live owner; later packaging or
+publication failure does not undo those accepted effects. It records the existing
+scenario-save replay input, without a new replay version or checkpoint branch.
+
+The asynchronous chooser freezes game pumping and checks the original editor
+revision before preparation. Cancellation and stale selections write nothing.
+The selected briefing is validated before preparing the world. Publication uses
+the same private staged file and atomic replacement as offline package authoring.
+The bundled English package supplies independently authored fallback briefing
+text, including raw technology paradigm `/10` and formatted start/end dates.
