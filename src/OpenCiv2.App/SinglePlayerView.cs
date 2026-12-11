@@ -508,9 +508,12 @@ internal sealed partial class SinglePlayerView : UserControl
         { feedback = error.Message; }
         Refresh();
     }
-    private void OpenEditor()
+    private void OpenEditor() => OpenEditor(null);
+    private void OpenEditor(DesktopEditorSection? section)
     {
         if (editor is null || owner.Editor is not { } port || !owner.Ready || owner.Stopped)
+        { return; }
+        if (section is { } selected && !editor.CanOpenClassicSection(selected))
         { return; }
         cityOpen = false;
         cityManagement.Close();
@@ -519,7 +522,7 @@ internal sealed partial class SinglePlayerView : UserControl
         ConcealCredits();
         ConcealAdvisors();
         if (port.Status.ControlAvailable)
-        { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available); }
+        { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available, section: section); }
         else
         { pauseForControl = true; feedback = "Finishing the current operation before changing control. Any open question still needs an answer."; }
         Refresh();

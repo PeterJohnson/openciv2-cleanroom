@@ -4804,6 +4804,15 @@ not interpreted as classic commands. `EncyclopediaView.Open` accepts an optional
 category; refresh retains that filter and explicit subject links retain their
 target. The native action registry and archived content formats do not change.
 
+Classic EDITOR IDs 802–809 carry a `DesktopEditorSection` into the existing world
+editor. `WorldEditorView` resolves each optional panel and checks current editing,
+scenario and unequal home/scenario directory state. The menu repeats this
+admission at click time in addition to its client/target/generation checks.
+Opening selects the panel without beginning a content session or changing the
+world. S04 Begin/Finish still owns content holds, validation and file publication.
+The supplemental general editor remains available for scenario preparation and
+other world edits; scenario-toggle and Cheat IDs are not aliases for it.
+
 Casualty history is prepared in `AdvisorReports.Casualties.cs` from the actor-owned
 U06 ring. `CasualtyReport` owns captured row identities and positions;
 `NativeScenarioOwnerStateCodec.Casualties.cs` persists the report cache using

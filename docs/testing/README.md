@@ -36,6 +36,16 @@ and loader, source-free menu restoration/resaving and identical nested rate
 completion. This is a fresh owner in the same process, not a new cold-process claim.
 Complete classic action/availability coverage remains open.
 
+`DesktopClassicEditorMenuChecks` in `--editor-checks` connects captured classic
+EDITOR IDs 802–809 to the actual technology, city graphics, cosmic, improvement,
+terrain, tribe, unit and event panels. It prepares a scenario through the real
+controls, checks each exact destination, and authors/exports an event from the
+menu. Navigation preserves complete world and random state; duplicate/stale
+clicks, active content holds and pending player replies cannot replace a dialog.
+The supplemental general editor remains reachable for scenario preparation.
+These are authored desktop integration regressions, not original-game evidence
+or a new cold-restart claim. Scenario toggle and classic Cheat routes remain open.
+
 `StockNativeRulesCases` admits the approved stock rule/name components, verifies
 fresh installation isolation and raw movement scaling, then generates real F05
 single-player and hotseat games without original content access. Founding Rome,

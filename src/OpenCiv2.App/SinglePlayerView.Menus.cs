@@ -10,12 +10,13 @@ namespace OpenCiv2.App;
 internal sealed partial class SinglePlayerView
 {
     private sealed record MenuContext(ClientIdentity Client, UnitTarget? Unit, CityTarget? City, MapPoint Cursor);
-    private sealed class MenuLeaf(string control, MenuItem item, TextBlock caption, string? initial)
+    private sealed class MenuLeaf(string control, MenuItem item, TextBlock caption, string? initial, Func<bool>? available)
     {
         public string Control { get; } = control;
         public MenuItem Item { get; } = item;
         public TextBlock Caption { get; } = caption;
         public string? LastControlText { get; set; } = initial;
+        public Func<bool>? Available { get; } = available;
     }
     private readonly Menu gameMenu = new();
     private readonly TextBlock menuError = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
@@ -84,9 +85,10 @@ internal sealed partial class SinglePlayerView
                             string? control = DesktopMenuActions.ClassicControl(entry.Command);
                             if (entry.Command != 0)
                             { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
-                            if (control is not null)
+                            // The general editor also owns mode preparation and world edits.
+                            if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null)
                             { mapped.Add(control); }
-                            else if (entry.Command != 0)
+                            else if (control is null && entry.Command != 0)
                             { ++unsupported; }
                             return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
                                 entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
@@ -122,8 +124,8 @@ internal sealed partial class SinglePlayerView
         {
             bool exists = controls.TryGetValue(leaf.Control, out var control);
             leaf.Item.IsVisible = exists && MenuVisible(leaf.Control);
-            leaf.Item.IsEnabled = exists && control!.IsEffectivelyEnabled && leaf.Item.IsVisible;
-            if (exists && control is Button button && button.Content?.ToString() is { } current && current != leaf.LastControlText)
+            leaf.Item.IsEnabled = exists && control!.IsEffectivelyEnabled && leaf.Item.IsVisible && (leaf.Available?.Invoke() ?? true);
+            if (leaf.Available is null && exists && control is Button button && button.Content?.ToString() is { } current && current != leaf.LastControlText)
             {
                 // Authored text is initial text. Only a real control-label transition replaces it.
                 leaf.Caption.Text = current;
@@ -182,23 +184,29 @@ internal sealed partial class SinglePlayerView
             else
             {
                 string control = entry.Action!["desktop.".Length..];
-                menuLeaves.Add(new(control, item, caption, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null));
                 ulong generation = menuGeneration;
                 Action? route = null;
+                Func<bool>? available = null;
                 if (classicCommands.TryGetValue((group, entry.Id), out int command))
                 {
                     if (DesktopMenuActions.ClassicAdvisor(command) is { } advisor)
                     { route = () => OpenAdvisor(advisor); }
                     else if (DesktopMenuActions.ClassicEncyclopedia(command) is { } category)
                     { route = () => OpenEncyclopedia(null, null, category); }
+                    else if (DesktopMenuActions.ClassicEditor(command) is { } section)
+                    {
+                        available = () => editor?.CanOpenClassicSection(section) == true;
+                        route = () => OpenEditor(section);
+                    }
                 }
-                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route); };
+                menuLeaves.Add(new(control, item, caption, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));
+                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available); };
             }
             parent.Items.Add(item);
         }
     }
 
-    private void DispatchMenu(string control, ulong generation, Action? route)
+    private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available)
     {
         if (generation != menuGeneration)
         {
@@ -209,7 +217,7 @@ internal sealed partial class SinglePlayerView
         menuContext = null;
         Refresh();
         if (generation != menuGeneration || acceptedContext is null || acceptedContext != CurrentMenuContext() || !MenuVisible(control)
-            || !controls[control].IsEffectivelyEnabled || !menuHandlers.TryGetValue(control, out var execute))
+            || !controls[control].IsEffectivelyEnabled || !(available?.Invoke() ?? true) || !menuHandlers.TryGetValue(control, out var execute))
         {
             return;
         }

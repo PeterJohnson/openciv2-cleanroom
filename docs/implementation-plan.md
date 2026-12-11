@@ -1195,6 +1195,11 @@ Classic MENU now also routes all nine prepared-report commands and all seven
 Civilopedia category commands to their specific semantic destinations, retaining
 current-target admission and private hotseat cleanup. See the
 [information menu integration](m5-desktop.md#classic-report-and-civilopedia-menu-routes).
+Classic EDITOR IDs 802–809 now open their matching existing desktop panels after
+live scenario/editing/directory admission, with actual event authoring/export
+and stale/busy-response checks. See the
+[editor menu integration](m5-desktop.md#classic-editor-menu-routes).
+Scenario toggle, Cheat actions and other unmapped classic commands remain open.
 
 ### Scenario rule customization
 

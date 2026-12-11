@@ -34,6 +34,7 @@ internal sealed class WorldEditorView : Border
     private readonly DestructionEditorPanel destruction;
     private readonly ControlEditorPanel control;
     private readonly ScenarioModePanel? scenarioMode;
+    private readonly IScenarioModeEditor? scenarioModePort;
     private readonly EventEditorPanel? events;
     private readonly AdvanceRuleEditorPanel? rules;
     private readonly int ruleScope = -1;
@@ -78,6 +79,7 @@ internal sealed class WorldEditorView : Border
         this.editor = editor;
         this.changed = changed;
         this.closed = closed;
+        scenarioModePort = scenarioModeEditor;
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
         scenario = new(editor, changed);
@@ -300,7 +302,24 @@ internal sealed class WorldEditorView : Border
         button.Click += (_, _) => action();
         return button;
     }
-    public void Open(MapPoint point, bool controlOnly = false)
+    private int SectionIndex(DesktopEditorSection section) => section switch
+    {
+        DesktopEditorSection.Advances => ruleScope,
+        DesktopEditorSection.Cities => cityImageScope,
+        DesktopEditorSection.Effects => cosmicRuleScope,
+        DesktopEditorSection.Improvements => improvementScope,
+        DesktopEditorSection.Terrain => terrainRuleScope,
+        DesktopEditorSection.Tribes => tribeRuleScope,
+        DesktopEditorSection.Units => unitRuleScope,
+        DesktopEditorSection.Events => events is null ? -1 : 8,
+        _ => -1
+    };
+    // P05 menu admission, separate from S04's Begin/Finish ownership checks.
+    internal bool CanOpenClassicSection(DesktopEditorSection section) => !IsVisible
+        && SectionIndex(section) >= 0 && editor.Status is { Available: true, Enabled: true }
+        && scenarioModePort?.Inspect() is { Scenario: true, Editing: true } mode && mode.Directory != mode.Home;
+
+    public void Open(MapPoint point, bool controlOnly = false, DesktopEditorSection? section = null)
     {
         position = point;
         title.Text = $"World editor · {point.X}, {point.Y}";
@@ -309,6 +328,8 @@ internal sealed class WorldEditorView : Border
         IsVisible = true;
         if (controlOnly)
         { updating = true; scope.SelectedIndex = 7; updating = false; }
+        else if (section is { } selected)
+        { updating = true; scope.SelectedIndex = SectionIndex(selected); updating = false; }
         Load();
     }
     private void Close()

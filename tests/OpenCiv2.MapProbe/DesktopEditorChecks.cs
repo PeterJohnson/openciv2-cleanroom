@@ -46,6 +46,7 @@ internal static partial class DesktopEditorChecks
         EventMediaPersistence(output, checks);
         EventEditing(atlas, fonts, output, checks);
         EventInterchangeExport(atlas, fonts, output, checks);
+        ClassicEditorMenus(atlas, fonts, output, checks);
         AdvanceRuleEditing(atlas, fonts, output, checks);
         ImprovementRuleEditing(atlas, fonts, output, checks);
         UnitRuleEditing(atlas, fonts, output, checks);

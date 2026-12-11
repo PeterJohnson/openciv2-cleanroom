@@ -13555,3 +13555,47 @@ rules; independent simulation and RNG parity are not claimed. The desktop load
 driver uses basic map presentation without pinned graphics, so this does not
 qualify visual feel. Production code and pending-save admission did not change.
 M5 remains active with the existing browser/additional-platform deferrals.
+
+## Classic Editor menu routes
+
+The next integrated G19/G14 slice connects classic EDITOR IDs 802–809 to the
+existing technology rules, city graphics, cosmic effects, improvement rules,
+terrain rules, tribe rules, unit rules and event panels. P05 Appendix B supplies
+command identity; labels and shortcut suffixes do not choose behavior. Admission
+requires the actual optional capability, current editing/scenario mode, unequal
+home/scenario directory strings and an available host editor. Menu dispatch
+rechecks these conditions alongside its existing client, target and generation
+checks. A visible editor, content hold or pending player response cannot be
+replaced. Opening selects the appropriate panel without implicitly beginning a
+content session, changing the world or consuming randomness. The general editor
+remains in More for scenario preparation and other world operations.
+
+`DesktopClassicEditorMenuChecks` prepares a real scenario through the general
+editor controls, checks all eight classic destinations and captured labels,
+rejects duplicate/stale clicks and missing capabilities, then opens Events from
+the menu, begins a real content session, authors a Turn 77 trigger and exports
+EVENTS.TXT into the selected scenario directory. Finishing releases the hold.
+A later pending tax choice prevents another editor from opening and remains
+unanswered. Navigation compares complete encoded world state and both random
+streams. This closes these menu entry routes; the panels' prior Begin/Finish,
+file, asset, replay and save contracts remain their existing owners' work.
+
+Validation: the App Release build passes with zero warnings/errors; root and App
+formatters and affected-file verification pass. The full graphical editor probe
+passes 1,949 checks (56 in the new menu flow), and the advisor/menu probe passes
+1,348 checks, including existing report/category routing, private hotseat
+behavior, nested Save and restored desktop menus. Reports, build identities,
+exports and screenshots are under `build/test-results/m5-editor-menu-editor/`
+and `build/test-results/m5-editor-menu-advisor/`; build/formatter/compositor logs
+use the `build/test-results/m5-editor-menu-` prefix. All 2,131 editor and 2,098
+advisor compiled source hashes match the checked-out inputs. These are authored Avalonia
+integration regressions on Linux, not new cold-process or original-game evidence.
+The event-export screenshot was inspected; it does not qualify overall visual
+feel. Graph/coverage checks retain 44 projects, 448 families and 3,311 shared
+groups. The 14 unrelated tracked changes and 2,093 protected C# inputs are
+preserved.
+
+Classic scenario toggle (801), Cheat actions, other unmapped commands, remaining
+editor/event/hotseat acceptance and full qualitative desktop review remain open.
+No Core checkpoint coverage, native archive format or script grants changed.
+M5 remains active with browser/additional-platform deferrals.

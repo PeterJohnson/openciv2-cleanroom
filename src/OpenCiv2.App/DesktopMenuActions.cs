@@ -4,6 +4,8 @@ using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
+internal enum DesktopEditorSection { Advances, Cities, Effects, Improvements, Terrain, Tribes, Units, Events }
+
 /// <summary>The main desktop menu surface. IDs select existing handlers, never authored code.</summary>
 internal static class DesktopMenuActions
 {
@@ -65,6 +67,20 @@ internal static class DesktopMenuActions
         0x9f0 => "credits",
         _ when ClassicAdvisor(command) is not null => "advisors",
         _ when ClassicEncyclopedia(command) is not null => "encyclopedia",
+        _ when ClassicEditor(command) is not null => "editor",
+        _ => null
+    };
+
+    public static DesktopEditorSection? ClassicEditor(int command) => command switch
+    {
+        0x802 => DesktopEditorSection.Advances,
+        0x803 => DesktopEditorSection.Cities,
+        0x804 => DesktopEditorSection.Effects,
+        0x805 => DesktopEditorSection.Improvements,
+        0x806 => DesktopEditorSection.Terrain,
+        0x807 => DesktopEditorSection.Tribes,
+        0x808 => DesktopEditorSection.Units,
+        0x809 => DesktopEditorSection.Events,
         _ => null
     };
 

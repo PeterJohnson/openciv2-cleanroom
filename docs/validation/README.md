@@ -44,6 +44,11 @@ game. Consumed survives desktop load/save and suppresses the next original turn'
 reward/message. Its [receipt](m5-original-event-2026-12-11.json) retains the exact
 event fields and eight desktop load checks; other event families remain open.
 
+The [classic Editor menu integration](../m5-desktop.md#classic-editor-menu-routes)
+joins eight existing panels to captured MENU command IDs, with live admission,
+event export and pending-choice/stale-click checks. It is desktop integration
+evidence, separate from the independent original-game observations above.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage
