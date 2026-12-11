@@ -21,7 +21,7 @@ public static partial class FoundationSuite
             var resource = pack.Source("launch.avi", video);
             resource["id"] = "spaceship.launch-video";
             resource["kind"] = invalidVideoKind ? "audio" : "video";
-            pack.Manifest["resources"] ??= new JsonArray(); pack.Manifest["resources"]!.AsArray().Add(resource);
+            pack.Manifest["resources"] ??= new JsonArray(); pack.Manifest["resources"]!.AsArray().Add((JsonNode)resource);
         });
     }
     public static void WithLaunchHotseatOwner(Action<HotseatGame, SessionRuntime> run)

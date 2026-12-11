@@ -58,7 +58,7 @@ public static partial class FoundationSuite
         Reject((_, m) => m["choices"] = new JsonArray(new JsonObject { ["id"] = "pay" }));
         Reject((_, m) => m["body"] = new JsonArray(new JsonObject { ["text"] = new string('x', NativeRansomText.MaximumCharacters + 1) }));
         var document = NativeRansomDocument();
-        document["messages"]!.AsArray().Add(new JsonObject { ["id"] = "unused" });
+        document["messages"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "unused" });
         _ = new NativeRansomText(NativeThronePack(document)).Read(new(12, 10));
         // An absent source does not validate unused message bodies or fabricate a prompt.
         document["barbarianRansom"] = null;

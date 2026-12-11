@@ -74,8 +74,6 @@ COMMON = (
     "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/scenario-scripts.md", "docs/content/declared-scenario-checkpoint-format.md", "docs/content/player-scenario-checkpoint-format.md", "docs/content/desktop-scenario-checkpoint-format.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
     "docs/content/rule-continuation-format.md", "docs/content/native-workspaces-format.md", "docs/content/native-entities-format.md", "docs/content/native-map-format.md", "docs/content/native-world-records-format.md", "docs/content/native-process-format.md", "docs/content/native-event-state-format.md", "docs/content/native-world-format.md", "docs/content/scenario-command-state-format.md", "docs/content/native-owner-state-format.md", "docs/content/native-hotseat-owner-format.md", "docs/content/native-single-player-owner-format.md", "docs/content/desktop-single-player-save-format.md", "docs/content/native-owner-state-schema.json", "docs/content/native-owner-round-state-schema.json", "docs/replay-format.md",
     "docs/content/native-foreign-minister-state-format.md", "docs/content/native-contact-state-format.md", "docs/content/native-contact-state-schema.json",
-    *["data/gameplay/classic-mge-5.4.0f/" + name + ".json" for name in
-      ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring", "behaviors")],
 )
 LIBRARIES = {"OpenCiv2.ViewModels", "OpenCiv2.Console", "OpenCiv2.Base", "OpenCiv2.IO", "OpenCiv2.Contracts", "OpenCiv2.FoundationCases", "OpenCiv2.Core", "OpenCiv2.Formats", "OpenCiv2.Query", "OpenCiv2.Network", "OpenCiv2.Session"}
 HOSTS = {"OpenCiv2.FoundationProbe", "OpenCiv2.Browser.Tests"}
@@ -98,6 +96,9 @@ def expected_inputs(root, name):
     kind = "src" if name in (LIBRARIES - {"OpenCiv2.FoundationCases"}) | {"OpenCiv2.App", "OpenCiv2.MapRendering", "OpenCiv2.Desktop", "OpenCiv2.Desktop.Automation", "OpenCiv2.Browser", "OpenCiv2.Automation", "OpenCiv2.IO.Native", "OpenCiv2.Platform.Native"} else "tests"
     directory = root / kind / name
     paths = [root / p for p in COMMON]
+    # Match the build target's complete native gameplay catalog, including stock
+    # rules/names and provenance added after the original eight-document profile.
+    paths += sorted((root / "data/gameplay/classic-mge-5.4.0f").glob("*.json"))
     paths += [directory / f"{name}.csproj", directory / "packages.lock.json"]
     paths += sorted(p for p in directory.rglob("*.cs") if not {"bin", "obj"} & set(p.relative_to(directory).parts))
     paths += sorted(p for p in (directory / "wwwroot").rglob("*") if p.is_file())
@@ -105,6 +106,8 @@ def expected_inputs(root, name):
         paths += [root / "native/audio/oc2_audio.c", root / "tools/dotnet/build_audio.py"]
     if name == "OpenCiv2.Desktop":
         paths += [root / "tools/dotnet/build_video.py"]
+    if name == "OpenCiv2.Formats":
+        paths += sorted((root / "data/content/classic-en").glob("*.json"))
     if name == "OpenCiv2.AutomationCases":
         paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs", "PlayerScenarioTasks.cs", "PlayerScenarioCheckpointCodec.cs", "HotseatPlayerCheckpointCodec.cs", "HotseatScenarioTasks.cs", "HotseatScenarioCheckpointCodec.cs")]
         paths += [root / "src/OpenCiv2.App/SinglePlayerDesktopState.cs"]

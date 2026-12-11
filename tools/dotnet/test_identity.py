@@ -13,6 +13,24 @@ import run_application as application
 
 
 class IdentityTests(unittest.TestCase):
+    def test_bundled_catalogs_and_provenance_are_identity_inputs(self):
+        names = ['src/OpenCiv2.Formats/OpenCiv2.Formats.csproj', 'src/OpenCiv2.Formats/packages.lock.json',
+                 'data/gameplay/classic-mge-5.4.0f/rules.json', 'data/gameplay/classic-mge-5.4.0f/city-names.json',
+                 'data/gameplay/classic-mge-5.4.0f/classic-data-provenance.json',
+                 'data/content/classic-en/text.json', 'data/content/classic-en/text-provenance.json']
+        for name in names:
+            path = self.root / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(name)
+        with patch.object(identity, 'COMMON', ()):
+            before = identity.expected_inputs(self.root, 'OpenCiv2.Formats')
+            self.assertEqual(set(before), set(names))
+            changed = self.root / 'data/content/classic-en/text.json'; changed.write_text('different catalog')
+            after = identity.expected_inputs(self.root, 'OpenCiv2.Formats')
+        self.assertNotEqual(before, after)
+        target = (identity.ROOT / 'Directory.Build.targets').read_text()
+        project = (identity.ROOT / 'src/OpenCiv2.Formats/OpenCiv2.Formats.csproj').read_text()
+        self.assertIn('data/gameplay/classic-mge-5.4.0f/*.json', target)
+        self.assertIn('<Oc2AdditionalIdentityInput Include="../../data/content/classic-en/*.json"', project)
+
     def test_behavior_specifications_match_build_manifest(self):
         target = (identity.ROOT / 'Directory.Build.targets').read_text()
         compiled = set(re.findall(r'\$\(Oc2RepositoryRoot\)(docs/algorithms/[^;\s]+\.md)', target))
@@ -104,11 +122,14 @@ class IdentityTests(unittest.TestCase):
                 directory.mkdir(parents=True)
                 for filename in (f"{name}.csproj", "packages.lock.json", "Case.cs"):
                     (directory / filename).write_text(filename)
+                expected_paths = {path.relative_to(self.root).as_posix() for path in directory.iterdir()}
+                if name == 'OpenCiv2.Desktop':
+                    helper = self.root / 'tools/dotnet/build_video.py'
+                    helper.parent.mkdir(parents=True, exist_ok=True); helper.write_text('owned helper fixture')
+                    expected_paths.add(helper.relative_to(self.root).as_posix())
                 with patch.object(identity, "COMMON", ()):
                     actual = identity.expected_inputs(self.root, name)
-                self.assertEqual(set(actual), {
-                    path.relative_to(self.root).as_posix() for path in directory.iterdir()
-                })
+                self.assertEqual(set(actual), expected_paths)
 
     def test_map_browser_tracks_linked_production_and_matrix_inputs(self):
         names = ['tests/OpenCiv2.MapBrowser/OpenCiv2.MapBrowser.csproj',

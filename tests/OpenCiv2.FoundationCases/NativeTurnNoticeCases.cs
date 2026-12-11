@@ -40,10 +40,10 @@ public static partial class FoundationSuite
             foreach (string name in names)
             {
                 parameters[name] = "text";
-                body.Add(new JsonObject { ["text"] = " | " + name + "=" });
-                body.Add(new JsonObject { ["parameter"] = name });
+                body.Add((JsonNode)new JsonObject { ["text"] = " | " + name + "=" });
+                body.Add((JsonNode)new JsonObject { ["parameter"] = name });
             }
-            document["messages"]!.AsArray().Add(new JsonObject
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             { ["id"] = "turn-notice." + id, ["parameters"] = parameters, ["body"] = body, ["choices"] = new JsonArray() });
         }
     }

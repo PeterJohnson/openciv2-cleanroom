@@ -78,12 +78,12 @@ public static partial class FoundationSuite
             var parameters = new JsonObject(); var body = new JsonArray(); int cursor = 0;
             foreach (Match match in Regex.Matches(template, "\\{([a-z]+)\\}"))
             {
-                if (cursor < match.Index) body.Add(new JsonObject { ["text"] = template[cursor..match.Index] });
-                string name = match.Groups[1].Value; parameters[name] = "text"; body.Add(new JsonObject { ["parameter"] = name });
+                if (cursor < match.Index) body.Add((JsonNode)new JsonObject { ["text"] = template[cursor..match.Index] });
+                string name = match.Groups[1].Value; parameters[name] = "text"; body.Add((JsonNode)new JsonObject { ["parameter"] = name });
                 cursor = match.Index + match.Length;
             }
-            if (cursor < template.Length) body.Add(new JsonObject { ["text"] = template[cursor..] });
-            document["messages"]!.AsArray().Add(new JsonObject
+            if (cursor < template.Length) body.Add((JsonNode)new JsonObject { ["text"] = template[cursor..] });
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             { ["id"] = "foreign-report." + id, ["parameters"] = parameters, ["body"] = body, ["choices"] = new JsonArray() });
         }
     }
@@ -93,7 +93,7 @@ public static partial class FoundationSuite
         {
             var body = new JsonArray(new JsonObject { ["text"] = (string?)message!["id"] + " café %STRING0 ^" });
             foreach (string parameter in message!["parameters"]!.AsObject().Select(p => p.Key))
-            { body.Add(new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add(new JsonObject { ["parameter"] = parameter }); }
+            { body.Add((JsonNode)new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add((JsonNode)new JsonObject { ["parameter"] = parameter }); }
             message["body"] = body;
         }
     }

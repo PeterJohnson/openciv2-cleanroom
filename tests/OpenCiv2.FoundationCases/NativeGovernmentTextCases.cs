@@ -22,11 +22,11 @@ public static partial class FoundationSuite
         })
         {
             var parameters = new JsonObject(); foreach (string name in names) parameters[name] = "text";
-            document["messages"]!.AsArray().Add(new JsonObject
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             { ["id"] = "government." + id, ["parameters"] = parameters, ["body"] = JsonNode.Parse(body), ["choices"] = new JsonArray() });
         }
-        document["labels"]!.AsArray().Add(new JsonObject { ["id"] = "government.start-revolution", ["text"] = "Start revolution" });
-        document["labels"]!.AsArray().Add(new JsonObject { ["id"] = "government.keep-current", ["text"] = "Keep current government" });
+        document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "government.start-revolution", ["text"] = "Start revolution" });
+        document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "government.keep-current", ["text"] = "Keep current government" });
     }
     private static void AuthorGovernmentMessages(JsonObject document)
     {
@@ -36,8 +36,8 @@ public static partial class FoundationSuite
             var body = new JsonArray(new JsonObject { ["text"] = "Polity " + id + " café %STRING0 ^" });
             foreach (string parameter in message["parameters"]!.AsObject().Select(p => p.Key))
             {
-                body.Add(new JsonObject { ["text"] = " | " + parameter + "=" });
-                body.Add(new JsonObject { ["parameter"] = parameter });
+                body.Add((JsonNode)new JsonObject { ["text"] = " | " + parameter + "=" });
+                body.Add((JsonNode)new JsonObject { ["parameter"] = parameter });
             }
             message["body"] = body;
         }

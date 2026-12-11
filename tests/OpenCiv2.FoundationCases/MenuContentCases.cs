@@ -54,7 +54,7 @@ public static partial class FoundationSuite
         Reject((m, _) => m["menus"]![0]!["label"] = "absent.label");
         Reject((_, labels) => labels.Add(labels[0]!.DeepClone()));
         Reject((_, labels) => labels[0]!["text"] = 1);
-        Reject((m, _) => { var items = m["menus"]![0]!["items"]!.AsArray(); for (int i = 0; i < 4096; ++i) items.Add(new JsonObject { ["id"] = "divider." + i, ["kind"] = "separator" }); });
+        Reject((m, _) => { var items = m["menus"]![0]!["items"]!.AsArray(); for (int i = 0; i < 4096; ++i) items.Add((JsonNode)new JsonObject { ["id"] = "divider." + i, ["kind"] = "separator" }); });
         // Same action may appear more than once; entry IDs are scoped to a menu.
         var repeated = MenuPack((m, _) => { var copy = m["menus"]![0]!.DeepClone(); copy["id"] = "other"; m["menus"]!.AsArray().Add(copy); });
         Equal(2, repeated.Groups.Count); Equal(2, repeated.Actions.Count);

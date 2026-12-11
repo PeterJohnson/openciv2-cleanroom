@@ -26,7 +26,7 @@ public static partial class FoundationSuite
     {
         var document = NativeThroneDocument();
         foreach (var (_, id) in TutorialMessages)
-            document["messages"]!.AsArray().Add(new JsonObject
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             {
                 ["id"] = "tutorial." + id,
                 ["parameters"] = new JsonObject(),

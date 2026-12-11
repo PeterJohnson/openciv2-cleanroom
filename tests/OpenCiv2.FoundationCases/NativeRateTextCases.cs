@@ -19,8 +19,8 @@ public static partial class FoundationSuite
             var names = id == "percentage" ? new[] { "percentage" } : id == "adjustment" ? [.. parameters, "rate"] : parameters;
             var declarations = new JsonObject(); foreach (string name in names) declarations[name] = "text";
             var body = new JsonArray();
-            void Text(string value) => body.Add(new JsonObject { ["text"] = value });
-            void Value(string name) => body.Add(new JsonObject { ["parameter"] = name });
+            void Text(string value) => body.Add((JsonNode)new JsonObject { ["text"] = value });
+            void Value(string name) => body.Add((JsonNode)new JsonObject { ["parameter"] = name });
             if (id == "percentage") { Value("percentage"); Text("%"); }
             else
             {
@@ -30,13 +30,13 @@ public static partial class FoundationSuite
                 if (id == "hold") Text("\nChoose a rate to hold while adjusting another rate.");
                 if (id == "adjustment") { Text("\nChoose "); Value("rate"); Text("; the other rates will balance to 100%."); }
             }
-            document["messages"]!.AsArray().Add(new JsonObject
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             { ["id"] = "rates." + id, ["parameters"] = declarations, ["body"] = body, ["choices"] = new JsonArray() });
         }
         foreach (var (id, label) in new[] { ("tax", "Tax"), ("science", "Science"), ("luxury", "Luxury"), ("none", "None"),
             ("apply", "Apply rates"), ("adjust-tax", "Adjust tax"), ("adjust-science", "Adjust science"), ("adjust-luxury", "Adjust luxury"),
             ("choose-hold", "Choose a hold"), ("no-hold", "No hold"), ("hold-tax", "Hold tax"), ("hold-science", "Hold science"), ("hold-luxury", "Hold luxury") })
-            document["labels"]!.AsArray().Add(new JsonObject { ["id"] = "rates." + id, ["text"] = label });
+            document["labels"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "rates." + id, ["text"] = label });
     }
     private static void AuthorRateMessages(JsonObject document)
     {
@@ -45,7 +45,7 @@ public static partial class FoundationSuite
         {
             var body = new JsonArray(new JsonObject { ["text"] = (string?)message!["id"] + " café %STRING0 ^" });
             foreach (string parameter in message!["parameters"]!.AsObject().Select(p => p.Key))
-            { body.Add(new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add(new JsonObject { ["parameter"] = parameter }); }
+            { body.Add((JsonNode)new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add((JsonNode)new JsonObject { ["parameter"] = parameter }); }
             message["body"] = body;
         }
         foreach (var label in document["labels"]!.AsArray().Where(m => ((string?)m!["id"])!.StartsWith("rates.", StringComparison.Ordinal)))

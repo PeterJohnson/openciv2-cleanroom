@@ -111,12 +111,12 @@ public static partial class FoundationSuite
             var parameters = new JsonObject(); var body = new JsonArray(); int cursor = 0;
             foreach (Match match in Regex.Matches(template, "\\{([a-z0-9]+)\\}"))
             {
-                if (cursor < match.Index) body.Add(new JsonObject { ["text"] = template[cursor..match.Index] });
-                string name = match.Groups[1].Value; parameters[name] = "text"; body.Add(new JsonObject { ["parameter"] = name });
+                if (cursor < match.Index) body.Add((JsonNode)new JsonObject { ["text"] = template[cursor..match.Index] });
+                string name = match.Groups[1].Value; parameters[name] = "text"; body.Add((JsonNode)new JsonObject { ["parameter"] = name });
                 cursor = match.Index + match.Length;
             }
-            if (cursor < template.Length) body.Add(new JsonObject { ["text"] = template[cursor..] });
-            document["messages"]!.AsArray().Add(new JsonObject
+            if (cursor < template.Length) body.Add((JsonNode)new JsonObject { ["text"] = template[cursor..] });
+            document["messages"]!.AsArray().Add((JsonNode)new JsonObject
             { ["id"] = "movement." + id, ["parameters"] = parameters, ["body"] = body, ["choices"] = new JsonArray() });
         }
     }
@@ -126,7 +126,7 @@ public static partial class FoundationSuite
         {
             var body = new JsonArray(new JsonObject { ["text"] = (string?)message!["id"] + " café %STRING0 ^" });
             foreach (string parameter in message!["parameters"]!.AsObject().Select(p => p.Key))
-            { body.Add(new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add(new JsonObject { ["parameter"] = parameter }); }
+            { body.Add((JsonNode)new JsonObject { ["text"] = " | " + parameter + "=" }); body.Add((JsonNode)new JsonObject { ["parameter"] = parameter }); }
             message["body"] = body;
         }
     }
@@ -169,7 +169,7 @@ public static partial class FoundationSuite
             d["messages"]!.AsArray().Single(m => (string?)m!["id"] == "movement.village")!["body"] =
                 new JsonArray(new JsonObject { ["text"] = new string('x', 40_000) }, new JsonObject { ["parameter"] = "text" })));
         ContentError("invalid-content", () => composed.Read(MovementTextKind.Village, new(Text: new string('y', 40_000))));
-        var sparse = new NativeMovementText(MovementTextPack(d => d["messages"]!.AsArray().Add(new JsonObject { ["id"] = "unused" })));
+        var sparse = new NativeMovementText(MovementTextPack(d => d["messages"]!.AsArray().Add((JsonNode)new JsonObject { ["id"] = "unused" })));
         Equal(true, sparse.Read(MovementTextKind.NotOnMap, new()).StartsWith("movement.not-on-map", StringComparison.Ordinal));
     }
     private static void NativeMovementTextNotices()
