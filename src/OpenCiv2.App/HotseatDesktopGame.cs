@@ -77,6 +77,16 @@ public sealed class HotseatDesktopGame : IDesktopGame
     }
     private Func<CreditsContext, CreditsPages>? credits;
     // Static selected content is independent of timer/access state; the view owns concealment.
+    private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
+    public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
+    public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (classicMenus is not null)
+        { throw new InvalidOperationException("Desktop menus already attached"); }
+        classicMenus = read;
+    }
     public OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => disposed ? null : Game.ReadMenuContent();
     public CreditsPages? PrepareCreditsPages() => disposed || stopped || concealed || restoring || suspendedTimer || credits is null ? null
         : Game.PrepareCredits() is { } context ? credits(context) : null;

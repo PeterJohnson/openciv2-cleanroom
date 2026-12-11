@@ -974,6 +974,15 @@ one accepted click to its existing handler. Client/target snapshots and menu
 generations reject stale input. Detach, control rebind, hotseat concealment and
 native deadlines invalidate outgoing controls. The existing content archive
 retains source/locale; menu widget state is not a gameplay checkpoint.
+`Formats/Classic/ClassicMenuText` reads P05's nine fixed MENU sections and command
+IDs through F03, retaining earlier groups when a section is absent. It does not
+turn label shortcut suffixes into bindings. `Platform.Native/ClassicMenuResources`
+reads captured search/home inputs, distinguishing missing files from older archives
+that never captured MENU. `DesktopEncyclopedia.Attach` binds those immutable reads
+for ordinary single-player and hotseat hosts, including restored/replay owners.
+Native selected catalogs take precedence. The App maps supported classic IDs to
+existing handlers and leaves unsupported IDs disabled; More contains supplemental
+groups for application actions without a classic binding. No file codec version changes.
 
 `Formats/Content/ClassicRulesContent` supplies the approved embedded stock rules,
 compatibility slots, city names and empty city preferences. It verifies the pinned

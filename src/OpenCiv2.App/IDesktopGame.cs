@@ -16,6 +16,7 @@ public interface IDesktopGame : IDisposable
     bool Stopped { get; }
     bool CanSave { get; }
     OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => null;
+    OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => null;
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
     HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => null;

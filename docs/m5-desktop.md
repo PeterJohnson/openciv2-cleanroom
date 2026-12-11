@@ -12906,3 +12906,71 @@ DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
   build/desktop/content/assets build/desktop/content/fonts \
   build/test-results/m5-menu-advisors-content-final --advisor-ui-checks
 ```
+
+
+## Classic MENU resource integration
+
+2026-12-11: P05's original MENU input now reaches the desktop's existing command
+routes. This is the next integration gate after native menu selection; it adds no
+Core checkpoint domain and does not complete M5.
+
+`ClassicMenuText` reads GAME, KINGDOM, VIEW, ORDERS, ADVISORS, WORLD, CHEAT, EDITOR
+and PEDIA through F03. The fixed 99 action IDs and 27 separators preserve row
+accounting; the first row names each group. Only the first lookup supplies MENU's
+filename, with selected extension/search/home resolution; subsequent lookups reuse
+and may rewind that stream. A missing section retains preceding groups. Truncated
+row reads reject. Labels remain literal and shortcut suffixes grant no bindings.
+Fixtures are independently authored from the repository contract; no original or
+reconstructed game code, stock MENU text or branch Civilopedia payload was used.
+
+`ClassicGameplayResources` captures both MENU lookup layers, including absence.
+`ClassicMenuResources` distinguishes absent files from older archives that never
+captured this input. Existing resource/save/replay formats retain these entries
+without version changes or restoration filesystem access. The desktop composition
+binds the resource provider for single-player and hotseat owners; selected native
+menu catalogs take precedence. Legacy uncaptured input gets a visible diagnostic.
+
+Implemented classic actions map to the existing control handlers: Save/Load,
+Password where offered, Retire/Quit, Tax/Throne/Revolution, Build/Join, the seven
+terrain jobs, Automate/Pillage/Unload/Goto/Paradrop/Airlift/Home/Fortify/Sleep/
+Disband/Wait/End Turn, Council/City/Foreign reports, Score/Spaceship and About.
+Conditional availability and stale-input/privacy barriers remain those of the
+existing desktop surface. Unsupported IDs have no handler and appear disabled;
+application actions without a supplied classic binding remain in supplemental
+groups under More. Similar report/editor names are not treated as interchangeable commands.
+Full P05 availability/action coverage, mutable classic label variants, view-mode
+commands, the companion MAPMENU registry and complete redistributable presentation
+catalogs remain open. Browser/additional-platform deferrals are unchanged.
+
+The actual desktop regression opens authored classic Tax (`0x201`), enters its
+nested percentage choice, then uses classic Save (`0x110`). The production
+`DesktopSinglePlayerPersistence` writer/codec/loader retains the choice and menu,
+with source files deleted before use. A fresh owner restores the exact private
+interaction, resaves through its restored menu, answers 30% and applies rates.
+Its terminal receipt, one rate publication, complete world and both RNG streams
+match uninterrupted execution. Unsupported and duplicate clicks have no added
+effects; partial menus and legacy input diagnostics are exercised separately.
+This is same-process fresh-owner validation, not another cold-process claim; the
+earlier mandatory movement/capture cold-process evidence retains its own scope.
+
+Validation: required root/App formatting, affected-file formatting verification
+and Release builds passed. Seven focused P05 groups passed, as did all 59 native
+resource tests. Full native regression passed 3,448 tests with 11 existing
+environment/platform skips (3,459 total). The final App layout adjustment received
+both formatting verifications, a fresh App build and a final actual-desktop run:
+1,248 checks passed, including a visible More submenu at the tested window size.
+All 2,068 source hashes in the final compiled identity receipt match the checkout;
+all 2,061 protected C# files remain unchanged. Coverage/graph/conformance checks
+passed: 445 families, all 3,305 shared groups and 44 managed projects. No browser
+or additional-platform qualification is claimed. These are cleanroom regressions,
+not independent original-game observations.
+
+Final desktop evidence is under
+`build/test-results/m5-classic-menu-advisors-layout-final/`: `desktop-advisors.json`,
+`desktop-advisors.identity.json`, `classic-menu-game.png`,
+`classic-menu-restored.png`, and `classic-menu-saves/menu.oc2save` plus its restored
+resave. The Game popup and restored nested choice were visually inspected.
+Validation/build logs use the `build/test-results/m5-classic-menu-` prefix; the
+final layout validation log records the receipt/source-preservation checks.
+Earlier preflight receipts retain their own scope. Unrelated working-tree changes
+were preserved and excluded from this commit.

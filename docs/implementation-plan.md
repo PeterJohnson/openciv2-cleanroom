@@ -1169,8 +1169,12 @@ See the [stock-data integration](m5-desktop.md#approved-stock-rules-and-city-nam
 Native action trees now reach the main desktop game's existing command controls,
 including pending-choice Save, archived restoration and hotseat concealment.
 See the [menu integration](m5-desktop.md#native-desktop-menu-actions).
-Complete standalone presentation catalogs, original MENU decoding, wider menu
-availability/action coverage and the remaining M5 gates stay open.
+Original MENU files now decode through F03 and retained desktop resource archives;
+supported classic command IDs reach the same handlers, including nested-choice
+Save and production desktop restoration. Unsupported classic commands remain
+disabled. See the [classic menu integration](m5-desktop.md#classic-menu-resource-integration).
+Complete standalone presentation catalogs, wider menu availability/action coverage
+and the remaining M5 gates stay open.
 
 ### Scenario rule customization
 

@@ -32,6 +32,7 @@ public sealed class ClassicGameplayResources
     public ClassicEncyclopediaResources Encyclopedia { get; }
     public ClassicCouncilResources Council { get; }
     public ClassicCreditsResources Credits { get; }
+    public ClassicMenuResources Menus { get; }
     public ClassicCouncilVideos CouncilVideos { get; }
     public ClassicWonderVideos WonderVideos { get; }
     public ClassicHeraldVideos HeraldVideos { get; }
@@ -64,6 +65,7 @@ public sealed class ClassicGameplayResources
         Encyclopedia = new(this);
         Council = new(this);
         Credits = new(this);
+        Menus = new(this);
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
@@ -95,6 +97,7 @@ public sealed class ClassicGameplayResources
         VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
         VisitCouncilText(context, capture.Open);
         VisitCreditsText(context, capture.Open);
+        VisitMenuText(context, capture.Open);
         VisitAdviceText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
@@ -121,6 +124,7 @@ public sealed class ClassicGameplayResources
         VisitEncyclopediaText(context, scenarioDirectory, Missing);
         VisitCouncilText(context, Missing);
         VisitCreditsText(context, Missing);
+        VisitMenuText(context, Missing);
         VisitAdviceText(context, Missing);
         return new(working, context, scenarioDirectory, mediaHome,
             new(new(text.Values.OrderBy(r => r.Directory, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))),
@@ -268,6 +272,12 @@ public sealed class ClassicGameplayResources
         using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
         foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
         { reader.OpenSource(directory, "ADVICE"); reader.Close(); }
+    }
+    private static void VisitMenuText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
+    {
+        using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
+        foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
+        { reader.OpenSource(directory, "MENU"); reader.Close(); }
     }
     private static void VisitCreditsText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
     {

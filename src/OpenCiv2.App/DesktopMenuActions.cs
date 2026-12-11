@@ -23,4 +23,45 @@ internal static class DesktopMenuActions
     public static string Identity(string control) => "desktop." + control;
     public static IEnumerable<string> Controls => Groups.SelectMany(group => group.Controls);
     public static IEnumerable<string> Registered => Controls.Select(Identity);
+
+    // P05 Appendix B. Unmapped commands have no handler and remain disabled;
+    // similar-looking report/editor commands must not alias a different operation.
+    public static string? ClassicControl(int command) => command switch
+    {
+        0x110 => "save",
+        0x120 => "new-game",
+        0x131 => "password",
+        0x1f0 => SinglePlayerSession.Retire,
+        0x1f1 => SinglePlayerSession.Quit,
+        0x201 => SinglePlayerSession.EditRates,
+        0x205 => "throne",
+        0x220 => SinglePlayerSession.Revolution,
+        0x401 => SinglePlayerSession.Found,
+        0x410 => "work.5",
+        0x411 => "work.6",
+        0x412 => "work.7",
+        0x413 => "work.8",
+        0x417 => "work.10",
+        0x418 => "work.4",
+        0x420 => "work.9",
+        0x41b => SinglePlayerSession.Automate,
+        0x421 => SinglePlayerSession.Pillage,
+        0x430 => SinglePlayerSession.Unload,
+        0x440 => "goto",
+        0x441 => "paradrop",
+        0x442 => SinglePlayerSession.Airlift,
+        0x445 => SinglePlayerSession.Home,
+        0x450 => SinglePlayerSession.Fortify,
+        0x451 => SinglePlayerSession.Sleep,
+        0x460 => SinglePlayerSession.Disband,
+        0x470 => SinglePlayerSession.Wait,
+        0x490 => "end",
+        0x500 => SinglePlayerSession.Council,
+        0x501 => "advisors",
+        0x503 => SinglePlayerSession.Foreign,
+        0x603 => SinglePlayerSession.ViewScore,
+        0x606 => SinglePlayerSession.Spaceship,
+        0x9f0 => "credits",
+        _ => null
+    };
 }

@@ -2,6 +2,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.App;
@@ -72,12 +73,33 @@ internal sealed partial class SinglePlayerView
                     native.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(controls.ContainsKey).Select(DesktopMenuActions.Identity));
                     groups = native.Groups;
                 }
-                else
+                else if (owner.ReadClassicMenuContent() is { } classic)
                 {
-                    groups = new(DesktopMenuActions.Groups.Select((group, index) => new MenuGroup("group." + index, group.Group,
-                        new(group.Controls.Where(controls.ContainsKey).Select(id => new MenuEntry(id, MenuEntryKind.Action,
-                            DesktopMenuActions.Identity(id), ((Button)controls[id]).Content?.ToString() ?? "", OwnedList<MenuEntry>.Empty))))));
+                    var mapped = new HashSet<string>(StringComparer.Ordinal);
+                    int unsupported = 0;
+                    var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
+                        new(group.Items.Select((entry, index) =>
+                        {
+                            string? control = DesktopMenuActions.ClassicControl(entry.Command);
+                            if (control is not null)
+                            { mapped.Add(control); }
+                            else if (entry.Command != 0)
+                            { ++unsupported; }
+                            return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
+                                entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
+                                control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
+                        })))).ToArray();
+                    var additional = DefaultMenuGroups(mapped).ToArray();
+                    groups = new(selected.Concat(additional.Length == 0 ? [] : new[]
+                    {
+                        new MenuGroup("group.additional", "More", new(additional.Select(group =>
+                            new MenuEntry(group.Id, MenuEntryKind.Submenu, null, group.Label, group.Items))))
+                    }));
+                    menuError.Text = (classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ". ")
+                        + (unsupported == 0 ? "" : "Some classic menu commands are not yet supported and are disabled.");
                 }
+                else
+                { groups = new(DefaultMenuGroups(new HashSet<string>(StringComparer.Ordinal))); }
                 foreach (var group in groups)
                 {
                     var item = new MenuItem { Header = new TextBlock { Text = group.Label } };
@@ -86,7 +108,7 @@ internal sealed partial class SinglePlayerView
                     gameMenu.Items.Add(item);
                 }
             }
-            catch (ContentException error)
+            catch (Exception error) when (error is ContentException or InvalidDataException or TextException or InvalidOperationException)
             {
                 gameMenu.Items.Clear();
                 menuLeaves.Clear();
@@ -130,6 +152,11 @@ internal sealed partial class SinglePlayerView
         menuError.IsVisible = !string.IsNullOrEmpty(menuError.Text);
     }
 
+    private IEnumerable<MenuGroup> DefaultMenuGroups(IReadOnlySet<string> excluded) => DesktopMenuActions.Groups.Select((group, index) => new MenuGroup("group." + index, group.Group,
+        new(group.Controls.Where(id => controls.ContainsKey(id) && !excluded.Contains(id)).Select(id => new MenuEntry(id, MenuEntryKind.Action,
+            DesktopMenuActions.Identity(id), ((Button)controls[id]).Content?.ToString() ?? "", OwnedList<MenuEntry>.Empty)))))
+        .Where(group => group.Items.Count != 0);
+
     private void AddMenuItems(MenuItem parent, OwnedList<MenuEntry> entries, string group)
     {
         foreach (var entry in entries)
@@ -142,6 +169,11 @@ internal sealed partial class SinglePlayerView
             if (entry.Kind == MenuEntryKind.Submenu)
             {
                 AddMenuItems(item, entry.Items, group);
+            }
+            else if (entry.Action is null)
+            {
+                item.IsEnabled = false;
+                ToolTip.SetTip(item, "This classic command is not yet supported.");
             }
             else
             {

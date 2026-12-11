@@ -48,6 +48,7 @@ internal static partial class DesktopAdvisorChecks
             string path = Path.Combine(output, "native-menus.oc2owner"); int saves = 0;
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = new SinglePlayerDesktopGame(game, () => { File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())); ++saves; return CoreSaveStatus.Success; }, path, presentation);
+            owner.ConfigureClassicMenus(() => throw new InvalidOperationException("Native selection must not read classic menus"));
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation, painter, false);
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();

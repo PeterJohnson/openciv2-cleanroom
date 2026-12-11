@@ -278,7 +278,21 @@ Selected native action trees now drive the main desktop game through the existin
 handlers and availability gates. Literal labels, nested grouping, source-free
 restoration, pending rate Save, stale context rejection and hotseat menu lifetime
 have integration checks. Invalid selected menus report a visible diagnostic;
-ordinary owners use application labels. This closes the semantic JSON consumer,
-not original MENU grammar/row decoding, a complete default catalog or unregistered
-companion-tool actions. See the [registered surface](data-format.md#current-desktop-menu-surface)
+ordinary owners without a classic menu provider use application labels. This
+closes the semantic JSON consumer; complete default catalogs and unregistered
+companion-tool actions remain separate. See the [registered surface](data-format.md#current-desktop-menu-surface)
 and [desktop work record](../m5-desktop.md#native-desktop-menu-actions).
+
+### Classic desktop menu inputs
+
+`ClassicMenuText` now consumes all nine MENU sections with P05's 99 fixed action
+IDs and 27 inserted separators. F03 chooses the initial stream; later section
+lookups reuse it and retain accumulated groups on failure. Labels remain literal,
+including shortcut suffixes, which never define input bindings. Search/home inputs
+and absences are captured with the existing desktop resource snapshot, so saves
+and replay do not reopen source paths. Older uncaptured inputs report a diagnostic.
+Supported IDs route the desktop's existing handlers; unsupported IDs remain
+disabled and supplemental application actions remain reachable. Production Save,
+Load and resave during a nested Tax choice preserve labels, command ownership and
+completion. Full classic action/availability coverage remains open. See the
+[work record](../m5-desktop.md#classic-menu-resource-integration).

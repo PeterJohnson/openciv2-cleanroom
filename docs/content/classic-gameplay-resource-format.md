@@ -21,6 +21,13 @@ Older envelopes without these entries remain loadable, but council preparation
 reports uncaptured inputs instead of inventing missing-file observations or
 reopening the filesystem. Partially captured council sets also remain unavailable.
 This adds text entries within the existing encoding and limits, not a new version.
+The same capture includes `MENU` in the selected language at both search/home
+identities. `ClassicMenuResources` reads P05's fixed rows only from that snapshot;
+missing files remain missing and older uncaptured MENU inputs are diagnosed.
+Once the initial `GAME` lookup selects a stream, subsequent sections reuse it,
+with F03 rewind. A missing later section retains preceding groups; a truncated
+row sequence is rejected. Desktop save, load and replay use these retained inputs;
+this addition does not change the resource codec version.
 For every present wave name on an enabled sound action, it captures the exact S02
 scenario and home
 `directory + "\\SOUND\\" + name` lookups, deduplicating identical paths. Missing

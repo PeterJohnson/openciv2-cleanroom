@@ -13,8 +13,15 @@ controls to found Rome and save/restore an owner; it also saves during a nested
 rate choice and compares restored completion with uninterrupted execution. Checks
 cover stale targets, duplicate clicks, live labels, disabled Save, invalid selected
 content, detached controls and hotseat authentication/deadline/handoff barriers.
-This is the current desktop action surface, not original MENU decoding or a
-complete standalone presentation catalog.
+This is the current desktop action surface, not a complete standalone catalog.
+`ClassicMenuCases` separately covers P05's fixed MENU section/row/separator/ID
+contract, F03 language and stream reuse, partial section failure and truncated
+rows. `ClassicMenuResourceTests` verifies source deletion, absence and legacy
+uncaptured-input behavior. `DesktopAdvisorChecks.ClassicMenus` exercises disabled
+unsupported IDs, exact classic Tax/Save routing, the production desktop save codec
+and loader, source-free menu restoration/resaving and identical nested rate
+completion. This is a fresh owner in the same process, not a new cold-process claim.
+Complete classic action/availability coverage remains open.
 
 `StockNativeRulesCases` admits the approved stock rule/name components, verifies
 fresh installation isolation and raw movement scaling, then generates real F05
