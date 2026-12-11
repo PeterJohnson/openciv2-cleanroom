@@ -38,6 +38,12 @@ reopen/save for one authored exported world. Its
 from nine cleanroom regression checks and records all comparison differences.
 Matching custom rules/events/assets and broader scenario acceptance remain open.
 
+The [one-time event observation](../m5-desktop.md#original-event-execution-and-consumption-interchange)
+qualifies one desktop-authored every-turn message and gold grant in the original
+game. Consumed survives desktop load/save and suppresses the next original turn's
+reward/message. Its [receipt](m5-original-event-2026-12-11.json) retains the exact
+event fields and eight desktop load checks; other event families remain open.
+
 The [Windows M2 validation](m2-windows-2026-11-20.md) on 2026-11-20 Pacific
 records managed/Native AOT input and shutdown, native pickers and persistence,
 the 31-board CPU raster matrix and offline audio checks. Its two native storage

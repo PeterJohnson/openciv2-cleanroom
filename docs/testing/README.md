@@ -5296,3 +5296,31 @@ Original RNG is uncontrolled and no byte-identical whole-save claim is made.
 The initial fixture has synthetic rules and blank city names; this observation
 uses original stock rules to interpret its exported world. Matching custom-rule,
 event and resource interchange needs separate fixtures and observations.
+
+### Original one-time event interchange
+
+The desktop `--editor-checks` run also creates `event-interchange/INTEROP.SCN`
+and `event-interchange/EVENTS.TXT` through actual event/scenario controls.
+`DesktopEventInterchangeChecks` authors Turn(-1), the distinctive one-time grant
+message, ChangeMoney for civilization 1 with amount 23, and JustOnce. Finish must
+write the file; scenario export must leave the live event unconsumed and omit its
+serialized list so original scenario startup selects the separate EVENTS text.
+This adds one named desktop check, not independent original evidence by itself.
+
+For the [recorded original observation](../m5-desktop.md#original-event-execution-and-consumption-interchange),
+copy both exact exports to a fresh external original runtime workspace and use
+**Begin Scenario**. Choose **tribes 0**, retain the Prince/Male/Leader defaults,
+acknowledge the authored grant message and save as `consumed.sav`. Inspect its
+event record and treasury through the cleanroom CLI: one Turn event, actions
+`0x2049`, receiver 1, amount 23, treasury 23. Run `run_load_desktop.py` against that
+original save and its stock text/rules directory. Its first `.initial.SAV` must
+retain those values. Load that exact first output in the original game, skip the
+settler with Space, and save after advancing to turn 13. Verify treasury remains
+23, the event remains consumed, and the authored message did not repeat.
+
+The [metadata receipt](../validation/m5-original-event-2026-12-11.json) binds the
+editor, original outputs and desktop input/output. Preserve screenshots and the
+original runtime externally. The later authored scenario/event checks in the load
+driver have separate provenance and are not evidence of this original event.
+Other triggers/actions, matching custom rules and pre-consumption saves require
+their own qualification.

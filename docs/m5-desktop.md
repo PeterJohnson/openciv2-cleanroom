@@ -13487,3 +13487,71 @@ graphics, so it does not qualify visual feel. The later authored event/candidate
 checks are cleanroom regressions, not original event evidence. Broader M5
 editor/event/hotseat and qualitative acceptance remains open; browser and
 additional product-platform deferrals are unchanged.
+
+## Original event execution and consumption interchange
+
+The actual desktop event and scenario editors now supply a focused independent
+original-program fixture. `DesktopEventInterchangeChecks` opens the trusted
+editor, authors an every-turn trigger, the text
+“OpenCiv2 interchange: one-time 23 gold grant.”, a 23-gold grant to human
+civilization 1 and JustOnce. **Finish** writes `EVENTS.TXT`; the actual scenario
+export control writes the matching turn-12 `INTEROP.SCN` without executing the
+event or serializing its event list. Both files are used unchanged in the
+original observation. This fixture avoids the existing all-actions editor
+fixture's unrelated destruction, movement and media effects.
+
+The supplied MGE executable accepted those exports through **Begin Scenario**.
+Choosing tribes 0 / Prince / Male / Leader reached the authored message and
+changed treasury from 0 to 23. Its `consumed.sav` contains exactly one event:
+trigger 4 (Turn), turn −1, receiver 1, amount 23 and action word `0x2049`
+(Text, ChangeMoney, JustOnce and Consumed). The original save retains the exact
+authored text and receiver name `tribes 0`.
+
+A fresh production desktop then loaded that original save through its setup
+controls, displayed 23 gold, and saved it through **Save game**. Its first output
+retains the same logical event, strings, treasury and turn. The original game
+reopened that exact output. Skipping the settler with Space advanced to turn 13
+/ 3400 B.C.; the grant message did not recur and gold remained 23. The resulting
+original `nextturn.sav` still contains one consumed event with the same action
+word, recipient, reward and text. This tests real parser/executor/file/desktop
+joins and persistence across a repeated matching turn, not just codec symmetry.
+
+The [metadata receipt](validation/m5-original-event-2026-12-11.json) records the
+input/output hashes, logical event fields, observed UI sequence and limitations.
+Original runtime, command transcript, detailed inspections and screenshots remain
+outside the repository at `/tmp/openciv2-m5-event-original/`. All 55 selected
+original installation files remain unchanged. This uses the same supplied
+executable and verified Wine 11.0 package as the preceding scenario observation;
+the receipt links that runtime provenance. No game-code inspection, executable
+patching, private-memory access or UIA injection was used.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Desktop `INTEROP.SCN` | `a82cdc848ccc55430dd9e4e6ab5a756097bb650d25b0d60a7e328245be10c18e` |
+| Desktop `EVENTS.TXT` | `0167d41ea0b6ae7d84bc846e52200971f0b85aacaeb17ad4fe13c0b9d4c842c1` |
+| Original consumed save | `a6854cefc2831ede7fe4239215f31f613406f79cfefcc53d43eee7c544723949` |
+| Cleanroom desktop save | `73820a4cbe6da3e78a0b3496d317acae0561a0d4c6e943679d2fdad14e54c810` |
+| Original next-turn save | `0453019cc3520a079404b7642f1911b086c86fca179be56c79d969fc65608927` |
+
+`build/test-results/m5-event-interchange-editor/desktop-editor.json` passes all
+1,893 checks; all 2,130 compiled input hashes match. The new fixture checks
+accepted recipient/reward, unconsumed state, real output and scenario/event-file
+separation. `m5-original-event-load.json` passes eight actual desktop load/save,
+candidate failure/cancellation, authored event/reload and continued-play checks;
+all 1,416 compiled inputs and the invoked artifacts/content/reporting inputs
+match. Its later authored scenario/event checks remain cleanroom regressions;
+only its first saved output participates in this mixed-engine event observation.
+Original grant/play/reload/next-turn images and the editor/desktop screenshots
+were inspected. Root and App formatters, affected-file formatting verification
+and the App Release build pass; the build has zero warnings/errors. Graph and
+coverage checks retain 44 projects, 448 families and 3,311 shared groups. All
+14 unrelated tracked changes and 2,096 protected C# files remain unchanged.
+
+This closes the observed Turn/Text/ChangeMoney/JustOnce path only. Other trigger
+and action families, interrupted execution before Consumed, matching custom
+rules, scenario assets/media and broader editor/event/hotseat acceptance remain
+open. The world has synthetic test-rule history and the original uses its stock
+rules; independent simulation and RNG parity are not claimed. The desktop load
+driver uses basic map presentation without pinned graphics, so this does not
+qualify visual feel. Production code and pending-save admission did not change.
+M5 remains active with the existing browser/additional-platform deferrals.

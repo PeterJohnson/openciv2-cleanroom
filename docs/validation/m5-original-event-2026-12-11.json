@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "passed": true,
+  "dateUtc": "2026-12-11",
+  "evidence": "independent-original-program-observation-with-desktop-authoring-and-load-regressions",
+  "scope": "Desktop-authored Turn(-1), Text, ChangeMoney(1,23), JustOnce through original execution, cleanroom desktop restoration/save, and a subsequent original-game turn.",
+  "originalInstallation": "/home/peter/project/civ2/Civ2",
+  "originalExecutableSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "originalRuntimeMetadataReference": "m5-original-scenario-2026-12-11.json",
+  "originalSelectedFileCount": 55,
+  "originalSelectedFilesUnchanged": true,
+  "wineVersion": "wine-11.0",
+  "winePackageSha256": "3ea2463584eb0891f3e1230c3d1d71d09c9f3a03f696d46d98d79bce17808194",
+  "originalDriver": {
+    "path": "/tmp/openciv2-m5-event-original/drive.py",
+    "sha256": "729e4d168cb561e107c66d1b7a8025876b3680a6313b51de533af6a3e2d25d66",
+    "x11HelperSha256": "85c1bff1ccf2b3714c5a2f062453474d91102a4a4ad045c9d65d9b7c720b0f6a"
+  },
+  "authoredEvents": {
+    "path": "/tmp/openciv2-m5-event-original/application/EVENTS.TXT",
+    "sha256": "0167d41ea0b6ae7d84bc846e52200971f0b85aacaeb17ad4fe13c0b9d4c842c1",
+    "bytes": 180,
+    "text": "@BEGINEVENTS\n\n@IF\nTURN\nturn=-1\n@THEN\nTEXT\nOpenCiv2 interchange: one-time 23 gold grant.\nENDTEXT\nCHANGEMONEY\nreceiver=tribes 0\namount=23\nJUSTONCE\n@ENDIF\n\n@ENDEVENTS\n"
+  },
+  "files": {
+    "input": {
+      "path": "/tmp/openciv2-m5-event-original/application/INTEROP.SCN",
+      "sha256": "a82cdc848ccc55430dd9e4e6ab5a756097bb650d25b0d60a7e328245be10c18e",
+      "bytes": 43359,
+      "turn": 12,
+      "gold": 0,
+      "validation": {
+        "status": "passed-available-checks",
+        "complete": false,
+        "checks": [
+          "F06.current-save-structure",
+          "F06.map-size-consistency",
+          "W01.tile-scalar-domains",
+          "F06.fixed-text-termination",
+          "F06.selector-view-history-domains",
+          "F02.live-entity-references",
+          "F02.stack-reciprocity-position-cycles"
+        ],
+        "unavailable": [
+          "rule-dependent-validation",
+          "loaded-state",
+          "gameplay-compatibility"
+        ]
+      }
+    },
+    "consumed": {
+      "path": "/tmp/openciv2-m5-event-original/application/consumed.sav",
+      "sha256": "a6854cefc2831ede7fe4239215f31f613406f79cfefcc53d43eee7c544723949",
+      "bytes": 43866,
+      "turn": 12,
+      "gold": 23,
+      "validation": {
+        "status": "passed-available-checks",
+        "complete": false,
+        "checks": [
+          "F06.current-save-structure",
+          "F06.map-size-consistency",
+          "W01.tile-scalar-domains",
+          "F06.fixed-text-termination",
+          "F06.selector-view-history-domains",
+          "F02.live-entity-references",
+          "F02.stack-reciprocity-position-cycles"
+        ],
+        "unavailable": [
+          "rule-dependent-validation",
+          "loaded-state",
+          "gameplay-compatibility"
+        ]
+      },
+      "event": {
+        "triggers": 4,
+        "actions": 8265,
+        "turn": -1,
+        "money_receiver_civ": 1,
+        "money_amount": 23,
+        "text": "OpenCiv2 interchange: one-time 23 gold grant.",
+        "receiverName": "tribes 0"
+      }
+    },
+    "cleanroom": {
+      "path": "/tmp/openciv2-m5-event-original/application/cleanroom.sav",
+      "sha256": "73820a4cbe6da3e78a0b3496d317acae0561a0d4c6e943679d2fdad14e54c810",
+      "bytes": 43866,
+      "turn": 12,
+      "gold": 23,
+      "validation": {
+        "status": "passed-available-checks",
+        "complete": false,
+        "checks": [
+          "F06.current-save-structure",
+          "F06.map-size-consistency",
+          "W01.tile-scalar-domains",
+          "F06.fixed-text-termination",
+          "F06.selector-view-history-domains",
+          "F02.live-entity-references",
+          "F02.stack-reciprocity-position-cycles"
+        ],
+        "unavailable": [
+          "rule-dependent-validation",
+          "loaded-state",
+          "gameplay-compatibility"
+        ]
+      },
+      "event": {
+        "triggers": 4,
+        "actions": 8265,
+        "turn": -1,
+        "money_receiver_civ": 1,
+        "money_amount": 23,
+        "text": "OpenCiv2 interchange: one-time 23 gold grant.",
+        "receiverName": "tribes 0"
+      }
+    },
+    "nextturn": {
+      "path": "/tmp/openciv2-m5-event-original/application/nextturn.sav",
+      "sha256": "0453019cc3520a079404b7642f1911b086c86fca179be56c79d969fc65608927",
+      "bytes": 44010,
+      "turn": 13,
+      "gold": 23,
+      "validation": {
+        "status": "passed-available-checks",
+        "complete": false,
+        "checks": [
+          "F06.current-save-structure",
+          "F06.map-size-consistency",
+          "W01.tile-scalar-domains",
+          "F06.fixed-text-termination",
+          "F06.selector-view-history-domains",
+          "F02.live-entity-references",
+          "F02.stack-reciprocity-position-cycles"
+        ],
+        "unavailable": [
+          "rule-dependent-validation",
+          "loaded-state",
+          "gameplay-compatibility"
+        ]
+      },
+      "event": {
+        "triggers": 4,
+        "actions": 8265,
+        "turn": -1,
+        "money_receiver_civ": 1,
+        "money_amount": 23,
+        "text": "OpenCiv2 interchange: one-time 23 gold grant.",
+        "receiverName": "tribes 0"
+      }
+    }
+  },
+  "observations": [
+    "Original Begin Scenario accepted the exact editor exports.",
+    "The original displayed the authored message and changed human treasury from 0 to 23.",
+    "Original consumed.sav serialized one event with actions 0x2049 (Text, ChangeMoney, JustOnce, Consumed).",
+    "The production desktop displayed 23 gold and its first save retained the same logical event, text and recipient.",
+    "The original reopened the desktop output; pressing Space to skip the settler advanced to turn 13, with no repeated authored message and gold still 23.",
+    "Original nextturn.sav retained one consumed event and gold 23 at turn 13."
+  ],
+  "editor": {
+    "report": "build/test-results/m5-event-interchange-editor/desktop-editor.json",
+    "sha256": "3d15698a83b6740fb047b338ec96e5f7164b8cb4b098b784009f24ab45fc9f4f",
+    "checkCount": 1893,
+    "compiledInputCount": 2130,
+    "identitySha256": "4a2a1b7e34f32782d9cffe7ed26eb2b0465532432fc43a0377e75236fc7aa61b",
+    "fixtureSourceSha256": "a9955e6b202a17a78d85936d7e20ea5380e48530554a3997f2e911e88dd430d6",
+    "screenshotSha256": "83cec1ca5bc502c68803dcf757cb5e34e01f05772877ebc9d3e19946e913acbb"
+  },
+  "desktop": {
+    "report": "build/test-results/m5-original-event-load.json",
+    "sha256": "271047a88e63f078d31a4e3c076a877758f2e7da8abab05bd1e51f6c8e879e42",
+    "checkCount": 8,
+    "checks": [
+      "missing-content-retry",
+      "saved-game-entry",
+      "malformed-candidate-preserves-game",
+      "private-load-cancellation-preserves-game",
+      "private-load-reply-cleanup-and-resume",
+      "consumed-event-survives-save-reload",
+      "loaded-game-continues-human-ai-round",
+      "native-close"
+    ],
+    "compiledInputCount": 1416,
+    "initialSaveSha256": "73820a4cbe6da3e78a0b3496d317acae0561a0d4c6e943679d2fdad14e54c810",
+    "screenshotSha256": "3be048bf38ffd2ef97f6e4e8d0135869a9d94619a412698ec86698ca88e78c00"
+  },
+  "originalScreenshots": {
+    "010.png": "6c6c8254106e74bf5acd4fa45d49d2b22e452e48c4fe57eeec057825057fa0fa",
+    "012.png": "c1d4fde6f88a8b11b8d16499e1dc70fb35e58dbdd6fb44d178e87bae3e6376df",
+    "016.png": "c04bf41ff180f22c766994bbfdc52baeb0d4ca0b5a61008afac2e4124a1f9300",
+    "020.png": "607902fb3a29c98e9fd6e83bb529aaaddf734e2a4ee09ddeeea7844088deb955",
+    "022.png": "a8bc3eb78ffea72589b5fd7abb258980a661e084fabcb3160c7ed9a8ce63d69f",
+    "030.png": "75a4487219c16fb0b9201a8c80c1b564b15de40b719909d66b4c7817cce4aa49",
+    "033.png": "87e93b277fbaaf93d44b6c70f393741d9eeb1173f10ff711905978ec88c06e6d",
+    "037.png": "9d24e0ed180f82d0c6e180b3a1bb7c25d94c25e0b9d285def0d216d8488d74b4"
+  },
+  "validation": {
+    "rootFormat": "passed",
+    "appFormat": "passed",
+    "affectedFormatVerification": "passed",
+    "appReleaseBuild": "passed, zero warnings/errors",
+    "projectGraph": 44,
+    "coverageFamilies": 448,
+    "sharedGroups": 3311
+  },
+  "limitations": [
+    "One Turn/Text/ChangeMoney/JustOnce combination; other triggers/actions and pre-consumption interruption are unqualified by this observation.",
+    "The world comes from synthetic test rules; original stock rules interpret the exported state. Matching custom rule and resource interchange remains separate.",
+    "The later authored load-driver event/candidate tests do not execute this original event. Only the first load/save participates in this mixed-engine round trip.",
+    "Original random state was not controlled or compared.",
+    "The load driver uses basic map presentation without pinned graphics; this is not qualitative rendering acceptance.",
+    "No hotseat, network, browser or additional product-platform qualification.",
+    "Original binary vendor patch authenticity was not independently verified."
+  ]
+}

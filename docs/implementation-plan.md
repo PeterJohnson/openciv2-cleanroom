@@ -795,6 +795,11 @@ One authored scenario export also completes original begin/save → cleanroom
 desktop load/save → original reopen/save. This qualifies its file path under
 the original installation's rules, not matching custom rules/events/assets or
 simulation parity; see the [scenario observation](m5-desktop.md#original-scenario-and-returned-save-interchange).
+An actual desktop-authored every-turn message / 23-gold / JustOnce event now also
+executes in the original game, retains Consumed through a cleanroom desktop save,
+and stays suppressed on the next original turn. Other event families and
+pre-consumption interruptions remain separate; see the
+[event observation](m5-desktop.md#original-event-execution-and-consumption-interchange).
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
