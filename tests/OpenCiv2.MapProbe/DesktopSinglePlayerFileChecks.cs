@@ -18,7 +18,7 @@ using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
-internal static class DesktopSinglePlayerFileChecks
+internal static partial class DesktopSinglePlayerFileChecks
 {
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
@@ -30,6 +30,7 @@ internal static class DesktopSinglePlayerFileChecks
         Directory.CreateDirectory(source); Directory.CreateDirectory(storage);
         try
         {
+            NativeContentFiles(storage);
             FoundationSuite.WithOrdinaryOwner((game, _) =>
             {
                 var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);

@@ -1,0 +1,119 @@
+{
+  "format": "openciv2-documents/1",
+  "locale": "en",
+  "briefings": [],
+  "credits": [
+    {
+      "id": "base",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "OpenCiv2"
+        },
+        {
+          "kind": "text",
+          "text": "An independent cleanroom implementation by OpenCiv2 contributors."
+        },
+        {
+          "kind": "blank"
+        },
+        {
+          "kind": "text",
+          "text": "English presentation and reference prose: OpenCiv2 contributors, under the repository MIT license."
+        },
+        {
+          "kind": "text",
+          "text": "Stock rules and city names: user-approved redistributable data from codex/classic-menus-civilopedia, revision 03b586456fd42f3c55a4533deff65f190eb30753. Original data retains its original copyright and license. See the classic-data-provenance receipt."
+        },
+        {
+          "kind": "text",
+          "text": "Graphics and media are distributed separately with their own notices. This pack contains no original game prose or Civilopedia content from the source branch."
+        }
+      ]
+    },
+    {
+      "id": "multiplayer",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "OpenCiv2"
+        },
+        {
+          "kind": "text",
+          "text": "An independent cleanroom implementation by OpenCiv2 contributors."
+        },
+        {
+          "kind": "blank"
+        },
+        {
+          "kind": "text",
+          "text": "English presentation and reference prose: OpenCiv2 contributors, under the repository MIT license."
+        },
+        {
+          "kind": "text",
+          "text": "Stock rules and city names: user-approved redistributable data from codex/classic-menus-civilopedia, revision 03b586456fd42f3c55a4533deff65f190eb30753. Original data retains its original copyright and license. See the classic-data-provenance receipt."
+        },
+        {
+          "kind": "text",
+          "text": "Graphics and media are distributed separately with their own notices. This pack contains no original game prose or Civilopedia content from the source branch."
+        }
+      ]
+    },
+    {
+      "id": "fantastic-worlds",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "OpenCiv2"
+        },
+        {
+          "kind": "text",
+          "text": "An independent cleanroom implementation by OpenCiv2 contributors."
+        },
+        {
+          "kind": "blank"
+        },
+        {
+          "kind": "text",
+          "text": "English presentation and reference prose: OpenCiv2 contributors, under the repository MIT license."
+        },
+        {
+          "kind": "text",
+          "text": "Stock rules and city names: user-approved redistributable data from codex/classic-menus-civilopedia, revision 03b586456fd42f3c55a4533deff65f190eb30753. Original data retains its original copyright and license. See the classic-data-provenance receipt."
+        },
+        {
+          "kind": "text",
+          "text": "Graphics and media are distributed separately with their own notices. This pack contains no original game prose or Civilopedia content from the source branch."
+        }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "OpenCiv2"
+        },
+        {
+          "kind": "text",
+          "text": "An independent cleanroom implementation by OpenCiv2 contributors."
+        },
+        {
+          "kind": "blank"
+        },
+        {
+          "kind": "text",
+          "text": "English presentation and reference prose: OpenCiv2 contributors, under the repository MIT license."
+        },
+        {
+          "kind": "text",
+          "text": "Stock rules and city names: user-approved redistributable data from codex/classic-menus-civilopedia, revision 03b586456fd42f3c55a4533deff65f190eb30753. Original data retains its original copyright and license. See the classic-data-provenance receipt."
+        },
+        {
+          "kind": "text",
+          "text": "Graphics and media are distributed separately with their own notices. This pack contains no original game prose or Civilopedia content from the source branch."
+        }
+      ]
+    }
+  ]
+}

@@ -258,7 +258,7 @@
           "type": "object",
           "properties": {
             "parameter": {
-              "$ref": "common.schema.json#/$defs/id"
+              "$ref": "common.schema.json#/$defs/parameterName"
             }
           },
           "required": [
@@ -284,7 +284,7 @@
         ]
       },
       "propertyNames": {
-        "$ref": "common.schema.json#/$defs/id"
+        "$ref": "common.schema.json#/$defs/parameterName"
       }
     },
     "clip": {
@@ -306,6 +306,10 @@
         "endFrame"
       ],
       "additionalProperties": false
+    },
+    "parameterName": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9_.-]*(?![\\s\\S])"
     }
   }
 }

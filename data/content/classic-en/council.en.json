@@ -1,0 +1,2166 @@
+{
+  "format": "openciv2-council/1",
+  "locale": "en",
+  "eras": [
+    {
+      "era": "early",
+      "opinions": [
+        {
+          "advisor": "military",
+          "opinion": "unit-shortage",
+          "opening": {
+            "caption": "Our armed forces are too small. Recruit defenders before committing to another campaign."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "land-capability-lag",
+          "opening": {
+            "caption": "Our land forces lag behind potential opponents. Research and build stronger units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "naval-capability-lag",
+          "opening": {
+            "caption": "Our fleet needs better ships to compete at sea."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "no-barracks",
+          "opening": {
+            "caption": "We need a barracks to train experienced land units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "undefended-capital",
+          "opening": {
+            "caption": "The capital is undefended. Station a defensive unit there."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "ready",
+          "opening": {
+            "caption": "Our forces are prepared. Preserve that readiness as our cities grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "peaceful-power",
+          "opening": {
+            "caption": "Our strength can protect a peaceful future. Avoid spending lives without a clear purpose."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lag",
+          "opening": {
+            "caption": "Our research is falling behind. Invest in the knowledge our civilization needs."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "low-science-rate",
+          "opening": {
+            "caption": "Too little of our income goes to research. Review the science rate."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "research-building-shortage",
+          "opening": {
+            "caption": "More research buildings would help our cities turn trade into discoveries."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "trade-shortage",
+          "opening": {
+            "caption": "Our researchers need more trade. Improve the economy that supports them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "competitive-research",
+          "opening": {
+            "caption": "Our researchers remain competitive. Keep investing in the next discovery."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "reserved",
+          "opening": {
+            "caption": "Choose a research goal that serves our longer plans; each discovery opens new possibilities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lead",
+          "opening": {
+            "caption": "We lead in knowledge. Use that advantage wisely and continue our research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "treasury-deficit",
+          "opening": {
+            "caption": "Our treasury is shrinking. Balance tax income against upkeep before our reserves run out."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-technology-needed",
+          "opening": {
+            "caption": "New economic knowledge could improve our income. Consider it when choosing research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-building-shortage",
+          "opening": {
+            "caption": "Our cities need buildings that strengthen their economy."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-technology-needed",
+          "opening": {
+            "caption": "Research can open new trade opportunities. Invest in the necessary advances."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-capacity-shortage",
+          "opening": {
+            "caption": "We need more capacity for trade. Develop routes and the units that establish them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "low-surplus",
+          "opening": {
+            "caption": "Our surplus is small. Keep enough income to meet future expenses."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "healthy-surplus",
+          "opening": {
+            "caption": "Our economy produces a healthy surplus. Maintain reserves while investing in growth."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "no-contact",
+          "opening": {
+            "caption": "We have no diplomatic contacts. Exploration may reveal our neighbors."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "alliance-opportunity",
+          "opening": {
+            "caption": "There may be an opportunity for an alliance. Consult the Foreign Minister before approaching a partner."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "diplomatic-technology-needed",
+          "opening": {
+            "caption": "Further discoveries would give us more diplomatic options."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "poor-relations",
+          "opening": {
+            "caption": "Relations with other civilizations need attention. Consider the consequences before making another demand."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "intelligence-needed",
+          "opening": {
+            "caption": "We need better information about our neighbors. Establish embassies where possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "seek-exchanges",
+          "opening": {
+            "caption": "Diplomacy may offer useful exchanges. Consider what we can gain and what we are willing to give."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "relations-established",
+          "opening": {
+            "caption": "We have established relations abroad. Keep informed about our partners and rivals."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "democratic-disorder",
+          "opening": {
+            "caption": "Disorder threatens our democratic government. Restore order in the affected cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "luxury-spending-needed",
+          "opening": {
+            "caption": "Our people need more luxury spending. Review the rates and city happiness."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "unhappiness",
+          "opening": {
+            "caption": "Unhappy citizens need attention. Check each troubled city for ways to restore contentment."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "balanced-without-luxuries",
+          "opening": {
+            "caption": "Our cities are balanced without luxury spending. Watch their happiness as they grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "content",
+          "opening": {
+            "caption": "Our people are content. Preserve that stability while developing our cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "celebrating",
+          "opening": {
+            "caption": "Our people are celebrating. Keep the conditions that make those celebrations possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "era": "middle",
+      "opinions": [
+        {
+          "advisor": "military",
+          "opinion": "unit-shortage",
+          "opening": {
+            "caption": "Our armed forces are too small. Recruit defenders before committing to another campaign."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "land-capability-lag",
+          "opening": {
+            "caption": "Our land forces lag behind potential opponents. Research and build stronger units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "naval-capability-lag",
+          "opening": {
+            "caption": "Our fleet needs better ships to compete at sea."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "no-barracks",
+          "opening": {
+            "caption": "We need a barracks to train experienced land units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "undefended-capital",
+          "opening": {
+            "caption": "The capital is undefended. Station a defensive unit there."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "ready",
+          "opening": {
+            "caption": "Our forces are prepared. Preserve that readiness as our cities grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "peaceful-power",
+          "opening": {
+            "caption": "Our strength can protect a peaceful future. Avoid spending lives without a clear purpose."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lag",
+          "opening": {
+            "caption": "Our research is falling behind. Invest in the knowledge our civilization needs."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "low-science-rate",
+          "opening": {
+            "caption": "Too little of our income goes to research. Review the science rate."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "research-building-shortage",
+          "opening": {
+            "caption": "More research buildings would help our cities turn trade into discoveries."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "trade-shortage",
+          "opening": {
+            "caption": "Our researchers need more trade. Improve the economy that supports them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "competitive-research",
+          "opening": {
+            "caption": "Our researchers remain competitive. Keep investing in the next discovery."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "reserved",
+          "opening": {
+            "caption": "Choose a research goal that serves our longer plans; each discovery opens new possibilities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lead",
+          "opening": {
+            "caption": "We lead in knowledge. Use that advantage wisely and continue our research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "treasury-deficit",
+          "opening": {
+            "caption": "Our treasury is shrinking. Balance tax income against upkeep before our reserves run out."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-technology-needed",
+          "opening": {
+            "caption": "New economic knowledge could improve our income. Consider it when choosing research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-building-shortage",
+          "opening": {
+            "caption": "Our cities need buildings that strengthen their economy."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-technology-needed",
+          "opening": {
+            "caption": "Research can open new trade opportunities. Invest in the necessary advances."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-capacity-shortage",
+          "opening": {
+            "caption": "We need more capacity for trade. Develop routes and the units that establish them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "low-surplus",
+          "opening": {
+            "caption": "Our surplus is small. Keep enough income to meet future expenses."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "healthy-surplus",
+          "opening": {
+            "caption": "Our economy produces a healthy surplus. Maintain reserves while investing in growth."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "no-contact",
+          "opening": {
+            "caption": "We have no diplomatic contacts. Exploration may reveal our neighbors."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "alliance-opportunity",
+          "opening": {
+            "caption": "There may be an opportunity for an alliance. Consult the Foreign Minister before approaching a partner."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "diplomatic-technology-needed",
+          "opening": {
+            "caption": "Further discoveries would give us more diplomatic options."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "poor-relations",
+          "opening": {
+            "caption": "Relations with other civilizations need attention. Consider the consequences before making another demand."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "intelligence-needed",
+          "opening": {
+            "caption": "We need better information about our neighbors. Establish embassies where possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "seek-exchanges",
+          "opening": {
+            "caption": "Diplomacy may offer useful exchanges. Consider what we can gain and what we are willing to give."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "relations-established",
+          "opening": {
+            "caption": "We have established relations abroad. Keep informed about our partners and rivals."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "democratic-disorder",
+          "opening": {
+            "caption": "Disorder threatens our democratic government. Restore order in the affected cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "luxury-spending-needed",
+          "opening": {
+            "caption": "Our people need more luxury spending. Review the rates and city happiness."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "unhappiness",
+          "opening": {
+            "caption": "Unhappy citizens need attention. Check each troubled city for ways to restore contentment."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "balanced-without-luxuries",
+          "opening": {
+            "caption": "Our cities are balanced without luxury spending. Watch their happiness as they grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "content",
+          "opening": {
+            "caption": "Our people are content. Preserve that stability while developing our cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "celebrating",
+          "opening": {
+            "caption": "Our people are celebrating. Keep the conditions that make those celebrations possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "era": "late",
+      "opinions": [
+        {
+          "advisor": "military",
+          "opinion": "unit-shortage",
+          "opening": {
+            "caption": "Our armed forces are too small. Recruit defenders before committing to another campaign."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "land-capability-lag",
+          "opening": {
+            "caption": "Our land forces lag behind potential opponents. Research and build stronger units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "naval-capability-lag",
+          "opening": {
+            "caption": "Our fleet needs better ships to compete at sea."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "no-barracks",
+          "opening": {
+            "caption": "We need a barracks to train experienced land units."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "undefended-capital",
+          "opening": {
+            "caption": "The capital is undefended. Station a defensive unit there."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "ready",
+          "opening": {
+            "caption": "Our forces are prepared. Preserve that readiness as our cities grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "military",
+          "opinion": "peaceful-power",
+          "opening": {
+            "caption": "Our strength can protect a peaceful future. Avoid spending lives without a clear purpose."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "science",
+              "opinion": "science-lag",
+              "caption": "Scientific progress is part of our defense. We must not let our research fall behind.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lag",
+          "opening": {
+            "caption": "Our research is falling behind. Invest in the knowledge our civilization needs."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "low-science-rate",
+          "opening": {
+            "caption": "Too little of our income goes to research. Review the science rate."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "research-building-shortage",
+          "opening": {
+            "caption": "More research buildings would help our cities turn trade into discoveries."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "trade-shortage",
+          "opening": {
+            "caption": "Our researchers need more trade. Improve the economy that supports them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "competitive-research",
+          "opening": {
+            "caption": "Our researchers remain competitive. Keep investing in the next discovery."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "reserved",
+          "opening": {
+            "caption": "Choose a research goal that serves our longer plans; each discovery opens new possibilities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "science",
+          "opinion": "science-lead",
+          "opening": {
+            "caption": "We lead in knowledge. Use that advantage wisely and continue our research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "treasury-deficit",
+              "caption": "We must fund that work sustainably; our treasury is already shrinking.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "treasury-deficit",
+          "opening": {
+            "caption": "Our treasury is shrinking. Balance tax income against upkeep before our reserves run out."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-technology-needed",
+          "opening": {
+            "caption": "New economic knowledge could improve our income. Consider it when choosing research."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "economic-building-shortage",
+          "opening": {
+            "caption": "Our cities need buildings that strengthen their economy."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-technology-needed",
+          "opening": {
+            "caption": "Research can open new trade opportunities. Invest in the necessary advances."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "trade-capacity-shortage",
+          "opening": {
+            "caption": "We need more capacity for trade. Develop routes and the units that establish them."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "low-surplus",
+          "opening": {
+            "caption": "Our surplus is small. Keep enough income to meet future expenses."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "economic",
+          "opinion": "healthy-surplus",
+          "opening": {
+            "caption": "Our economy produces a healthy surplus. Maintain reserves while investing in growth."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "domestic",
+              "opinion": "unhappiness",
+              "caption": "We should also consider the people in our troubled cities.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "no-contact",
+          "opening": {
+            "caption": "We have no diplomatic contacts. Exploration may reveal our neighbors."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "alliance-opportunity",
+          "opening": {
+            "caption": "There may be an opportunity for an alliance. Consult the Foreign Minister before approaching a partner."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "diplomatic-technology-needed",
+          "opening": {
+            "caption": "Further discoveries would give us more diplomatic options."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "poor-relations",
+          "opening": {
+            "caption": "Relations with other civilizations need attention. Consider the consequences before making another demand."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "intelligence-needed",
+          "opening": {
+            "caption": "We need better information about our neighbors. Establish embassies where possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "seek-exchanges",
+          "opening": {
+            "caption": "Diplomacy may offer useful exchanges. Consider what we can gain and what we are willing to give."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "foreign",
+          "opinion": "relations-established",
+          "opening": {
+            "caption": "We have established relations abroad. Keep informed about our partners and rivals."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "military",
+              "opinion": "unit-shortage",
+              "caption": "Our small army makes careful diplomacy especially valuable.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "democratic-disorder",
+          "opening": {
+            "caption": "Disorder threatens our democratic government. Restore order in the affected cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "luxury-spending-needed",
+          "opening": {
+            "caption": "Our people need more luxury spending. Review the rates and city happiness."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "unhappiness",
+          "opening": {
+            "caption": "Unhappy citizens need attention. Check each troubled city for ways to restore contentment."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "balanced-without-luxuries",
+          "opening": {
+            "caption": "Our cities are balanced without luxury spending. Watch their happiness as they grow."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "content",
+          "opening": {
+            "caption": "Our people are content. Preserve that stability while developing our cities."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        },
+        {
+          "advisor": "domestic",
+          "opinion": "celebrating",
+          "opening": {
+            "caption": "Our people are celebrating. Keep the conditions that make those celebrations possible."
+          },
+          "start": "response",
+          "dialogue": {
+            "response": {
+              "kind": "response",
+              "advisor": "economic",
+              "opinion": "low-surplus",
+              "caption": "Our small surplus leaves little room for additional expenses.",
+              "whenIncluded": "end",
+              "whenSkipped": "end"
+            },
+            "end": {
+              "kind": "end"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "anarchy": {
+    "caption": "The council cannot meet while the civilization is in anarchy. Form a new government first."
+  }
+}

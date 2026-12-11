@@ -94,10 +94,15 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         bool scriptsAvailable = false, IDesktopScenarioPersistence? persistence = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (request.NativeScenarioPath is not null || request.LoadPath is { } selectedLoad && IsNative(selectedLoad))
+        if (DesktopNativeScenario.UsesBundledContent(request) || request.NativeScenarioPath is not null || request.LoadPath is { } selectedLoad && IsNative(selectedLoad))
         {
             native = new(EngineIdentity(DesktopNativeReplay.Profile), scriptSha256);
             var rules = DesktopRuleSelection.Load(request.GameplayPath);
+            if (DesktopNativeScenario.UsesBundledContent(request))
+            {
+                return LoadedGame.StartNativeScenario("", saveDirectory, request.Seed, presentation, ask, cancellation,
+                    DesktopNativeScenario.Bundled(), rules, ruleHooks, persistence, native, request.Customize);
+            }
             if (request.NativeScenarioPath is { } package)
             {
                 var scenario = DesktopNativeScenario.Select(package, ask, cancellation, scriptsAvailable);
@@ -720,6 +725,6 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         using var file = File.OpenRead(path);
         Span<byte> magic = stackalloc byte[8];
         return file.Read(magic) == 8 && (ScenarioContinuationCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8)
-            || DesktopScenarioResourcesCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSP01"u8));
+            || DesktopScenarioResourcesCodec.Recognizes(magic) || DesktopNativeContentSaveCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSP01"u8));
     }
 }

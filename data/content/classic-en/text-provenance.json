@@ -1,0 +1,3103 @@
+{
+  "format": "openciv2-owned-text-provenance/1",
+  "baseline": "58e98c54",
+  "notice": "Presentation prose is authored in this cleanroom repository. No original MENU, GAME, PEDIA or branch Civilopedia payload is included. Source paths/lines refer to the recorded baseline; they are not independent original-game observations.",
+  "messages": {
+    "advice.default": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.domestic": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.military": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.wonder": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.accept": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 86,
+      "kind": "AudienceTextKind.Accept"
+    },
+    "audience.attitude": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 47,
+      "kind": "AudienceTextKind.Attitude"
+    },
+    "audience.audience-accursed-un": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 97,
+      "kind": "AudienceTextKind.AudienceAccursedUN"
+    },
+    "audience.audience-accursed-wall": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 96,
+      "kind": "AudienceTextKind.AudienceAccursedWall"
+    },
+    "audience.audience-begone": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 94,
+      "kind": "AudienceTextKind.AudienceBegone"
+    },
+    "audience.audience-outa-here": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 93,
+      "kind": "AudienceTextKind.AudienceOutaHere"
+    },
+    "audience.audience-provoke": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 95,
+      "kind": "AudienceTextKind.AudienceProvoke"
+    },
+    "audience.both-nuclear-weapons": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 30,
+      "kind": "AudienceTextKind.BothNuclearWeapons"
+    },
+    "audience.cancel": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 33,
+      "kind": "AudienceTextKind.Cancel"
+    },
+    "audience.cancel-alliance": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.conversation": {
+      "file": "src/OpenCiv2.Session/DiplomaticConversationOperation.cs",
+      "line": 71,
+      "kind": "AudienceTextKind.Conversation"
+    },
+    "audience.decline": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 86,
+      "kind": "AudienceTextKind.Decline"
+    },
+    "audience.demand-tribute": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.demand-withdrawal": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.end": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.forced-reception": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 24,
+      "kind": "AudienceTextKind.ForcedReception"
+    },
+    "audience.gift": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 32,
+      "kind": "AudienceTextKind.Gift"
+    },
+    "audience.gift-city": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 49,
+      "kind": "AudienceTextKind.GiftCity"
+    },
+    "audience.gift-gold": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 44,
+      "kind": "AudienceTextKind.GiftGold"
+    },
+    "audience.gift-notice-accept": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 71,
+      "kind": "AudienceTextKind.GiftNoticeAccept"
+    },
+    "audience.gift-notice-breakthrough": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 74,
+      "kind": "AudienceTextKind.GiftNoticeBreakthrough"
+    },
+    "audience.gift-notice-know-no": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 69,
+      "kind": "AudienceTextKind.GiftNoticeKnowNo"
+    },
+    "audience.gift-notice-military-no": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 73,
+      "kind": "AudienceTextKind.GiftNoticeMilitaryNo"
+    },
+    "audience.gift-notice-military-none": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 72,
+      "kind": "AudienceTextKind.GiftNoticeMilitaryNone"
+    },
+    "audience.gift-notice-wasting": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 70,
+      "kind": "AudienceTextKind.GiftNoticeWasting"
+    },
+    "audience.gift-technology": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 37,
+      "kind": "AudienceTextKind.GiftTechnology"
+    },
+    "audience.gift-unit": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 54,
+      "kind": "AudienceTextKind.GiftUnit"
+    },
+    "audience.give-technology": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 81,
+      "kind": "AudienceTextKind.GiveTechnology"
+    },
+    "audience.gold": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 33,
+      "kind": "AudienceTextKind.Gold"
+    },
+    "audience.gold-amount": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.greeting": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.intelligence": {
+      "file": "src/OpenCiv2.Session/EmissaryOperation.cs",
+      "line": 56,
+      "kind": "AudienceTextKind.Intelligence"
+    },
+    "audience.join-war": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 79,
+      "kind": "AudienceTextKind.JoinWar"
+    },
+    "audience.leader": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 21,
+      "kind": "AudienceTextKind.Leader"
+    },
+    "audience.military-unit": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 33,
+      "kind": "AudienceTextKind.MilitaryUnit"
+    },
+    "audience.notice-ally-brag": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 33,
+      "kind": "AudienceTextKind.NoticeAllyBrag"
+    },
+    "audience.notice-ally-plea": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 32,
+      "kind": "AudienceTextKind.NoticeAllyPlea"
+    },
+    "audience.notice-ambassadors": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 36,
+      "kind": "AudienceTextKind.NoticeAmbassadors"
+    },
+    "audience.notice-attitude": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 25,
+      "kind": "AudienceTextKind.NoticeAttitude"
+    },
+    "audience.notice-attitude-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 23,
+      "kind": "AudienceTextKind.NoticeAttitudeAlly"
+    },
+    "audience.notice-attitude-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 24,
+      "kind": "AudienceTextKind.NoticeAttitudePeace"
+    },
+    "audience.notice-cease-expire": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 35,
+      "kind": "AudienceTextKind.NoticeCeaseExpire"
+    },
+    "audience.notice-continue-hawks": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 15,
+      "kind": "AudienceTextKind.NoticeContinueHawks"
+    },
+    "audience.notice-continue-un": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 14,
+      "kind": "AudienceTextKind.NoticeContinueUN"
+    },
+    "audience.notice-doody": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 30,
+      "kind": "AudienceTextKind.NoticeDoody"
+    },
+    "audience.notice-doody-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 29,
+      "kind": "AudienceTextKind.NoticeDoodyAlly"
+    },
+    "audience.notice-notorious-big": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 21,
+      "kind": "AudienceTextKind.NoticeNotoriousBig"
+    },
+    "audience.notice-notorious-hate": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 22,
+      "kind": "AudienceTextKind.NoticeNotoriousHate"
+    },
+    "audience.notice-patience-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 34,
+      "kind": "AudienceTextKind.NoticePatienceAlly"
+    },
+    "audience.notice-please-city": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 31,
+      "kind": "AudienceTextKind.NoticePleaseCity"
+    },
+    "audience.notice-senate-cease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 16,
+      "kind": "AudienceTextKind.NoticeSenateCease"
+    },
+    "audience.notice-uncease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 20,
+      "kind": "AudienceTextKind.NoticeUNCease"
+    },
+    "audience.notice-unpeace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 18,
+      "kind": "AudienceTextKind.NoticeUNPeace"
+    },
+    "audience.notice-wall-cease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 19,
+      "kind": "AudienceTextKind.NoticeWallCease"
+    },
+    "audience.notice-wall-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 17,
+      "kind": "AudienceTextKind.NoticeWallPeace"
+    },
+    "audience.notice-welcome": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 28,
+      "kind": "AudienceTextKind.NoticeWelcome"
+    },
+    "audience.notice-welcome-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 26,
+      "kind": "AudienceTextKind.NoticeWelcomeAlly"
+    },
+    "audience.notice-welcome-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
+      "line": 27,
+      "kind": "AudienceTextKind.NoticeWelcomePeace"
+    },
+    "audience.nuclear-weapons": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 28,
+      "kind": "AudienceTextKind.NuclearWeapons"
+    },
+    "audience.offer-gift": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.over-abarrel": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 82,
+      "kind": "AudienceTextKind.OverABarrel"
+    },
+    "audience.propose-alliance": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.propose-peace": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.receive": {
+      "file": "src/OpenCiv2.Session/EmissaryOperation.cs",
+      "line": 54,
+      "kind": "AudienceTextKind.Receive"
+    },
+    "audience.receive-prompt": {
+      "file": "src/OpenCiv2.Session/EmissaryOperation.cs",
+      "line": 57,
+      "kind": "AudienceTextKind.ReceivePrompt"
+    },
+    "audience.refuse": {
+      "file": "src/OpenCiv2.Session/EmissaryOperation.cs",
+      "line": 54,
+      "kind": "AudienceTextKind.Refuse"
+    },
+    "audience.request-aid": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.request-favor": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "audience.technology": {
+      "file": "src/OpenCiv2.Session/DiplomaticGiftInteraction.cs",
+      "line": 33,
+      "kind": "AudienceTextKind.Technology"
+    },
+    "audience.tribute": {
+      "file": "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+      "line": 80,
+      "kind": "AudienceTextKind.Tribute"
+    },
+    "audience.vendetta": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 27,
+      "kind": "AudienceTextKind.Vendetta"
+    },
+    "audience.your-nuclear-weapons": {
+      "file": "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs",
+      "line": 29,
+      "kind": "AudienceTextKind.YourNuclearWeapons"
+    },
+    "city-notice.almost-wonder": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.astronauts": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.bad-space": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.capital-moved": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.celebration": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.celebration-ended": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.disorder": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.famine-population": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.famine-route": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.famine-support": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.food-shortage": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.growth-halted": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.improvement-built": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.in-hock": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.invalid-build": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.launched": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.manhattan": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.meltdown": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.no-further-parts": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.pollution": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.production-upgraded": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.restored": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.revolt": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.support-shortage": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.unit-built": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.wonder-built": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "city-notice.worker-overflow": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.accept": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 83,
+      "kind": "DiplomacyTextKind.Accept"
+    },
+    "diplomacy.alliance": {
+      "file": "src/OpenCiv2.Session/DiplomacyText.cs",
+      "line": 12,
+      "kind": "DiplomacyTextKind.Alliance"
+    },
+    "diplomacy.alliance-cancelled": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 76,
+      "kind": "DiplomacyTextKind.AllianceCancelled"
+    },
+    "diplomacy.ally-bonus": {
+      "file": "src/OpenCiv2.Session/AllyHelpOperation.cs",
+      "line": 52,
+      "kind": "DiplomacyTextKind.AllyBonus"
+    },
+    "diplomacy.ally-declare-war": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 110,
+      "kind": "DiplomacyTextKind.AllyDeclareWar"
+    },
+    "diplomacy.ally-request": {
+      "file": "src/OpenCiv2.Session/AllyHelpOperation.cs",
+      "line": 53,
+      "kind": "DiplomacyTextKind.AllyRequest"
+    },
+    "diplomacy.anger": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 51,
+      "kind": "DiplomacyTextKind.Anger"
+    },
+    "diplomacy.attack": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 53,
+      "kind": "DiplomacyTextKind.Attack"
+    },
+    "diplomacy.attack-notice-aggressor": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 60,
+      "kind": "DiplomacyTextKind.AttackNoticeAggressor"
+    },
+    "diplomacy.attack-notice-allied": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 56,
+      "kind": "DiplomacyTextKind.AttackNoticeAllied"
+    },
+    "diplomacy.attack-notice-hawks": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 59,
+      "kind": "DiplomacyTextKind.AttackNoticeHawks"
+    },
+    "diplomacy.attack-notice-overruled": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 57,
+      "kind": "DiplomacyTextKind.AttackNoticeOverruled"
+    },
+    "diplomacy.attack-notice-united-nations": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 58,
+      "kind": "DiplomacyTextKind.AttackNoticeUnitedNations"
+    },
+    "diplomacy.back": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 35,
+      "kind": "DiplomacyTextKind.Back"
+    },
+    "diplomacy.border-warning": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 82,
+      "kind": "DiplomacyTextKind.BorderWarning"
+    },
+    "diplomacy.break-ceasefire": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 50,
+      "kind": "DiplomacyTextKind.BreakCeasefire"
+    },
+    "diplomacy.break-peace": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 48,
+      "kind": "DiplomacyTextKind.BreakPeace"
+    },
+    "diplomacy.break-tribute": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 49,
+      "kind": "DiplomacyTextKind.BreakTribute"
+    },
+    "diplomacy.buy-technology": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 51,
+      "kind": "DiplomacyTextKind.BuyTechnology"
+    },
+    "diplomacy.cancel": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 54,
+      "kind": "DiplomacyTextKind.Cancel"
+    },
+    "diplomacy.contact-city": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 90,
+      "kind": "DiplomacyTextKind.ContactCity"
+    },
+    "diplomacy.contact-notice-ally-makes-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 87,
+      "kind": "DiplomacyTextKind.ContactNoticeAllyMakesPeace"
+    },
+    "diplomacy.contact-notice-ally-makes-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 91,
+      "kind": "DiplomacyTextKind.ContactNoticeAllyMakesWar"
+    },
+    "diplomacy.contact-notice-cancel-allied": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 89,
+      "kind": "DiplomacyTextKind.ContactNoticeCancelAllied"
+    },
+    "diplomacy.contact-notice-cancel-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 93,
+      "kind": "DiplomacyTextKind.ContactNoticeCancelPeace"
+    },
+    "diplomacy.contact-notice-declare-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 92,
+      "kind": "DiplomacyTextKind.ContactNoticeDeclareWar"
+    },
+    "diplomacy.contact-notice-sign-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 88,
+      "kind": "DiplomacyTextKind.ContactNoticeSignPeace"
+    },
+    "diplomacy.contact-notice-un-force": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 85,
+      "kind": "DiplomacyTextKind.ContactNoticeUNForce"
+    },
+    "diplomacy.contact-notice-wall-force": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 86,
+      "kind": "DiplomacyTextKind.ContactNoticeWallForce"
+    },
+    "diplomacy.contact-sign-alliance": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 90,
+      "kind": "DiplomacyTextKind.ContactSignAlliance"
+    },
+    "diplomacy.continue": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 84,
+      "kind": "DiplomacyTextKind.Continue"
+    },
+    "diplomacy.declare-war": {
+      "file": "src/OpenCiv2.Session/AllyHelpOperation.cs",
+      "line": 55,
+      "kind": "DiplomacyTextKind.DeclareWar"
+    },
+    "diplomacy.decline": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 51,
+      "kind": "DiplomacyTextKind.Decline"
+    },
+    "diplomacy.demand-notice-apologize": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 81,
+      "kind": "DiplomacyTextKind.DemandNoticeApologize"
+    },
+    "diplomacy.demand-notice-feeble": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 83,
+      "kind": "DiplomacyTextKind.DemandNoticeFeeble"
+    },
+    "diplomacy.demand-notice-feeble-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 85,
+      "kind": "DiplomacyTextKind.DemandNoticeFeebleAlly"
+    },
+    "diplomacy.demand-notice-give-gold": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 87,
+      "kind": "DiplomacyTextKind.DemandNoticeGiveGold"
+    },
+    "diplomacy.demand-notice-give-technology": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 88,
+      "kind": "DiplomacyTextKind.DemandNoticeGiveTechnology"
+    },
+    "diplomacy.demand-notice-no-violators": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 82,
+      "kind": "DiplomacyTextKind.DemandNoticeNoViolators"
+    },
+    "diplomacy.demand-notice-provoke": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 80,
+      "kind": "DiplomacyTextKind.DemandNoticeProvoke"
+    },
+    "diplomacy.demand-notice-sympathy": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 84,
+      "kind": "DiplomacyTextKind.DemandNoticeSympathy"
+    },
+    "diplomacy.demand-notice-taunt-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 86,
+      "kind": "DiplomacyTextKind.DemandNoticeTauntAlly"
+    },
+    "diplomacy.did-not-help": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 75,
+      "kind": "DiplomacyTextKind.DidNotHelp"
+    },
+    "diplomacy.ends-alliance": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 107,
+      "kind": "DiplomacyTextKind.EndsAlliance"
+    },
+    "diplomacy.exchange-maps": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 31,
+      "kind": "DiplomacyTextKind.ExchangeMaps"
+    },
+    "diplomacy.exchange-technology": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 31,
+      "kind": "DiplomacyTextKind.ExchangeTechnology"
+    },
+    "diplomacy.favor": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 30,
+      "kind": "DiplomacyTextKind.Favor"
+    },
+    "diplomacy.favor-notice-at-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 57,
+      "kind": "DiplomacyTextKind.FavorNoticeAtWar"
+    },
+    "diplomacy.favor-notice-betray-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 62,
+      "kind": "DiplomacyTextKind.FavorNoticeBetrayAlly"
+    },
+    "diplomacy.favor-notice-betray-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 63,
+      "kind": "DiplomacyTextKind.FavorNoticeBetrayPeace"
+    },
+    "diplomacy.favor-notice-declare": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 61,
+      "kind": "DiplomacyTextKind.FavorNoticeDeclare"
+    },
+    "diplomacy.favor-notice-eternal-allies": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 59,
+      "kind": "DiplomacyTextKind.FavorNoticeEternalAllies"
+    },
+    "diplomacy.favor-notice-map-no": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 55,
+      "kind": "DiplomacyTextKind.FavorNoticeMapNo"
+    },
+    "diplomacy.favor-notice-no-contact": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 56,
+      "kind": "DiplomacyTextKind.FavorNoticeNoContact"
+    },
+    "diplomacy.favor-notice-refused-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 58,
+      "kind": "DiplomacyTextKind.FavorNoticeRefusedWar"
+    },
+    "diplomacy.favor-notice-unaffordable": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 60,
+      "kind": "DiplomacyTextKind.FavorNoticeUnaffordable"
+    },
+    "diplomacy.fight": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 81,
+      "kind": "DiplomacyTextKind.Fight"
+    },
+    "diplomacy.gold-price": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.join-war": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 31,
+      "kind": "DiplomacyTextKind.JoinWar"
+    },
+    "diplomacy.leave": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 31,
+      "kind": "DiplomacyTextKind.Leave"
+    },
+    "diplomacy.maps-accepted": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 77,
+      "kind": "DiplomacyTextKind.MapsAccepted"
+    },
+    "diplomacy.offer-technology": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 54,
+      "kind": "DiplomacyTextKind.OfferTechnology"
+    },
+    "diplomacy.opening-alliance": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 71,
+      "kind": "DiplomacyTextKind.OpeningAlliance"
+    },
+    "diplomacy.opening-gold": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 76,
+      "kind": "DiplomacyTextKind.OpeningGold"
+    },
+    "diplomacy.opening-gold-for-peace": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 77,
+      "kind": "DiplomacyTextKind.OpeningGoldForPeace"
+    },
+    "diplomacy.opening-grant-cease": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 73,
+      "kind": "DiplomacyTextKind.OpeningGrantCease"
+    },
+    "diplomacy.opening-grovel": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 78,
+      "kind": "DiplomacyTextKind.OpeningGrovel"
+    },
+    "diplomacy.opening-notice-continue-hawks": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 25,
+      "kind": "DiplomacyTextKind.OpeningNoticeContinueHawks"
+    },
+    "diplomacy.opening-notice-continue-un": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 24,
+      "kind": "DiplomacyTextKind.OpeningNoticeContinueUN"
+    },
+    "diplomacy.opening-notice-continue-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 29,
+      "kind": "DiplomacyTextKind.OpeningNoticeContinueWar"
+    },
+    "diplomacy.opening-notice-did-not-prove": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 23,
+      "kind": "DiplomacyTextKind.OpeningNoticeDidNotProve"
+    },
+    "diplomacy.opening-notice-no-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 34,
+      "kind": "DiplomacyTextKind.OpeningNoticeNoPeace"
+    },
+    "diplomacy.opening-notice-overrule-cease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 26,
+      "kind": "DiplomacyTextKind.OpeningNoticeOverruleCease"
+    },
+    "diplomacy.opening-notice-overrule-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 31,
+      "kind": "DiplomacyTextKind.OpeningNoticeOverrulePeace"
+    },
+    "diplomacy.opening-notice-un-over-cease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 28,
+      "kind": "DiplomacyTextKind.OpeningNoticeUNOverCease"
+    },
+    "diplomacy.opening-notice-un-over-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 33,
+      "kind": "DiplomacyTextKind.OpeningNoticeUNOverPeace"
+    },
+    "diplomacy.opening-notice-wall-over-cease": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 27,
+      "kind": "DiplomacyTextKind.OpeningNoticeWallOverCease"
+    },
+    "diplomacy.opening-notice-wall-over-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 32,
+      "kind": "DiplomacyTextKind.OpeningNoticeWallOverPeace"
+    },
+    "diplomacy.opening-notice-worthless": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 30,
+      "kind": "DiplomacyTextKind.OpeningNoticeWorthless"
+    },
+    "diplomacy.opening-peace": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 74,
+      "kind": "DiplomacyTextKind.OpeningPeace"
+    },
+    "diplomacy.opening-solidarity": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 72,
+      "kind": "DiplomacyTextKind.OpeningSolidarity"
+    },
+    "diplomacy.opening-technology": {
+      "file": "src/OpenCiv2.Session/OpeningTreatyOperation.cs",
+      "line": 75,
+      "kind": "DiplomacyTextKind.OpeningTechnology"
+    },
+    "diplomacy.oppose": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 36,
+      "kind": "DiplomacyTextKind.Oppose"
+    },
+    "diplomacy.other-cities": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 77,
+      "kind": "DiplomacyTextKind.OtherCities"
+    },
+    "diplomacy.peace": {
+      "file": "src/OpenCiv2.Session/DiplomacyText.cs",
+      "line": 12,
+      "kind": "DiplomacyTextKind.Peace"
+    },
+    "diplomacy.proceed": {
+      "file": "src/OpenCiv2.Session/AttackConfirmationOperation.cs",
+      "line": 54,
+      "kind": "DiplomacyTextKind.Proceed"
+    },
+    "diplomacy.receive-technology": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 43,
+      "kind": "DiplomacyTextKind.ReceiveTechnology"
+    },
+    "diplomacy.research-goal": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 42,
+      "kind": "DiplomacyTextKind.ResearchGoal"
+    },
+    "diplomacy.technology-exchange": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 57,
+      "kind": "DiplomacyTextKind.TechnologyExchange"
+    },
+    "diplomacy.technology-notice-gift": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 17,
+      "kind": "DiplomacyTextKind.TechnologyNoticeGift"
+    },
+    "diplomacy.technology-notice-not-now": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 15,
+      "kind": "DiplomacyTextKind.TechnologyNoticeNotNow"
+    },
+    "diplomacy.technology-notice-petty": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 18,
+      "kind": "DiplomacyTextKind.TechnologyNoticePetty"
+    },
+    "diplomacy.technology-notice-refused-mad": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 13,
+      "kind": "DiplomacyTextKind.TechnologyNoticeRefusedMad"
+    },
+    "diplomacy.technology-notice-refused-medium": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 12,
+      "kind": "DiplomacyTextKind.TechnologyNoticeRefusedMedium"
+    },
+    "diplomacy.technology-notice-unavailable": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 16,
+      "kind": "DiplomacyTextKind.TechnologyNoticeUnavailable"
+    },
+    "diplomacy.technology-notice-wonder-blocked": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 14,
+      "kind": "DiplomacyTextKind.TechnologyNoticeWonderBlocked"
+    },
+    "diplomacy.technology-price": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.technology-sale": {
+      "file": "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs",
+      "line": 49,
+      "kind": "DiplomacyTextKind.TechnologySale"
+    },
+    "diplomacy.technology-taken": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 79,
+      "kind": "DiplomacyTextKind.TechnologyTaken"
+    },
+    "diplomacy.treaty-agreed": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 72,
+      "kind": "DiplomacyTextKind.TreatyAgreed"
+    },
+    "diplomacy.treaty-alliance": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 67,
+      "kind": "DiplomacyTextKind.TreatyAlliance"
+    },
+    "diplomacy.treaty-ceasefire": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 69,
+      "kind": "DiplomacyTextKind.TreatyCeasefire"
+    },
+    "diplomacy.treaty-gold": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-goodbye": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Negotiation.cs",
+      "line": 48,
+      "kind": "DiplomacyTextKind.TreatyNoticeGoodbye"
+    },
+    "diplomacy.treaty-notice-no-betray-weak": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-no-dislike": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-no-patience": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-no-small": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-no-thanks": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-no-winning": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-notice-thanks-anyway": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.treaty-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 68,
+      "kind": "DiplomacyTextKind.TreatyPeace"
+    },
+    "diplomacy.treaty-solidarity": {
+      "file": "src/OpenCiv2.Session/TreatyNegotiationInteraction.cs",
+      "line": 28,
+      "kind": "DiplomacyTextKind.TreatySolidarity"
+    },
+    "diplomacy.treaty-technology": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "diplomacy.war-alliance": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 108,
+      "kind": "DiplomacyTextKind.WarAlliance"
+    },
+    "diplomacy.war-notice-alliance-cancelled": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 47,
+      "kind": "DiplomacyTextKind.WarNoticeAllianceCancelled"
+    },
+    "diplomacy.war-notice-ally-activated": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 49,
+      "kind": "DiplomacyTextKind.WarNoticeAllyActivated"
+    },
+    "diplomacy.war-notice-ally-helps": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 48,
+      "kind": "DiplomacyTextKind.WarNoticeAllyHelps"
+    },
+    "diplomacy.war-notice-joined-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.cs",
+      "line": 50,
+      "kind": "DiplomacyTextKind.WarNoticeJoinedWar"
+    },
+    "diplomacy.war-payment": {
+      "file": "src/OpenCiv2.Session/DiplomaticFavorInteraction.cs",
+      "line": 40,
+      "kind": "DiplomacyTextKind.WarPayment"
+    },
+    "diplomacy.war-payment-gold": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 106,
+      "kind": "DiplomacyTextKind.WarPaymentGold"
+    },
+    "diplomacy.war-payment-technology": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 106,
+      "kind": "DiplomacyTextKind.WarPaymentTechnology"
+    },
+    "diplomacy.withdraw": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 81,
+      "kind": "DiplomacyTextKind.Withdraw"
+    },
+    "diplomacy.withdraw-demand": {
+      "file": "src/OpenCiv2.Session/DiplomacyTurnOperation.cs",
+      "line": 79,
+      "kind": "DiplomacyTextKind.WithdrawDemand"
+    },
+    "ending.arrival": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "ending.competing-arrival": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "ending.conquest": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "ending.defeat": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.advance-known": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.advance-unknown": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.advances": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.aggressive": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 42,
+      "kind": "ForeignTextKind.Aggressive"
+    },
+    "foreign-report.attitude-option": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.attitude-prompt": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+      "line": 30,
+      "kind": "ForeignTextKind.AttitudePrompt"
+    },
+    "foreign-report.attitude-treaty": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 37,
+      "kind": "ForeignTextKind.AttitudeTreaty"
+    },
+    "foreign-report.back-advances": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+      "line": 78,
+      "kind": "ForeignTextKind.BackAdvances"
+    },
+    "foreign-report.back-foreign": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+      "line": 28,
+      "kind": "ForeignTextKind.BackForeign"
+    },
+    "foreign-report.back-intelligence": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+      "line": 63,
+      "kind": "ForeignTextKind.BackIntelligence"
+    },
+    "foreign-report.browse-advances": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 194,
+      "kind": "ForeignTextKind.BrowseAdvances"
+    },
+    "foreign-report.building-wonder": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 65,
+      "kind": "ForeignTextKind.BuildingWonder"
+    },
+    "foreign-report.capital-city": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.category-academic": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.category-applied": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.category-economic": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.category-military": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.category-social": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.cities": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.civilized": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 44,
+      "kind": "ForeignTextKind.Civilized"
+    },
+    "foreign-report.close": {
+      "file": "src/OpenCiv2.Session/ForeignContactOperation.cs",
+      "line": 103,
+      "kind": "ForeignTextKind.Close"
+    },
+    "foreign-report.contact-option": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.contact-row": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 221,
+      "kind": "ForeignTextKind.ContactRow"
+    },
+    "foreign-report.current": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.epoch-ancient": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.epoch-industrial": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.epoch-modern": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.epoch-renaissance": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.expansionist": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 46,
+      "kind": "ForeignTextKind.Expansionist"
+    },
+    "foreign-report.government-capital-gold": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 38,
+      "kind": "ForeignTextKind.GovernmentCapitalGold"
+    },
+    "foreign-report.heading": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 143,
+      "kind": "ForeignTextKind.Heading"
+    },
+    "foreign-report.intelligence-heading": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 35,
+      "kind": "ForeignTextKind.IntelligenceHeading"
+    },
+    "foreign-report.intelligence-option": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.known-advances": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.militaristic": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 44,
+      "kind": "ForeignTextKind.Militaristic"
+    },
+    "foreign-report.military": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 225,
+      "kind": "ForeignTextKind.Military"
+    },
+    "foreign-report.negotiation-denied": {
+      "file": "src/OpenCiv2.Session/ForeignContactOperation.cs",
+      "line": 102,
+      "kind": "ForeignTextKind.NegotiationDenied"
+    },
+    "foreign-report.no-contacts": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 165,
+      "kind": "ForeignTextKind.NoContacts"
+    },
+    "foreign-report.no-embassy": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 224,
+      "kind": "ForeignTextKind.NoEmbassy"
+    },
+    "foreign-report.no-intelligence": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 180,
+      "kind": "ForeignTextKind.NoIntelligence"
+    },
+    "foreign-report.none": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 32,
+      "kind": "ForeignTextKind.None"
+    },
+    "foreign-report.peaceful": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 42,
+      "kind": "ForeignTextKind.Peaceful"
+    },
+    "foreign-report.perfectionist": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 46,
+      "kind": "ForeignTextKind.Perfectionist"
+    },
+    "foreign-report.power": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.refresh-foreign": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 141,
+      "kind": "ForeignTextKind.RefreshForeign"
+    },
+    "foreign-report.refresh-intelligence": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 191,
+      "kind": "ForeignTextKind.RefreshIntelligence"
+    },
+    "foreign-report.relation": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 59,
+      "kind": "ForeignTextKind.Relation"
+    },
+    "foreign-report.reputation": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.research": {
+      "file": "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+      "line": 55,
+      "kind": "ForeignTextKind.Research"
+    },
+    "foreign-report.traits": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.treasury": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+      "line": 223,
+      "kind": "ForeignTextKind.Treasury"
+    },
+    "foreign-report.treaty-alliance": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.treaty-ceasefire": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.treaty-none": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.treaty-peace": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.treaty-war": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "foreign-report.unavailable": {
+      "file": "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+      "line": 52,
+      "kind": "ForeignTextKind.Unavailable"
+    },
+    "government.advance-revolution": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "government.revolution": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "government.selection": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "movement.allied-repair": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 53,
+      "kind": "MovementTextKind.AlliedRepair"
+    },
+    "movement.attack": {
+      "file": "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+      "line": 65,
+      "kind": "MovementTextKind.Attack"
+    },
+    "movement.cancel": {
+      "file": "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+      "line": 65,
+      "kind": "MovementTextKind.Cancel"
+    },
+    "movement.cannot-occupy": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 56,
+      "kind": "MovementTextKind.CannotOccupy"
+    },
+    "movement.capture-abandoned-wonder": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 15,
+      "kind": "MovementTextKind.CaptureAbandonedWonder"
+    },
+    "movement.capture-capture": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 20,
+      "kind": "MovementTextKind.CaptureCapture"
+    },
+    "movement.capture-captured-wonder": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 18,
+      "kind": "MovementTextKind.CaptureCapturedWonder"
+    },
+    "movement.capture-general": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 23,
+      "kind": "MovementTextKind.CaptureGeneral"
+    },
+    "movement.capture-incited": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 13,
+      "kind": "MovementTextKind.CaptureIncited"
+    },
+    "movement.capture-loser-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 22,
+      "kind": "MovementTextKind.CaptureLoserAlly"
+    },
+    "movement.capture-lost-wonder": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 19,
+      "kind": "MovementTextKind.CaptureLostWonder"
+    },
+    "movement.capture-palace-escape": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 14,
+      "kind": "MovementTextKind.CapturePalaceEscape"
+    },
+    "movement.capture-still-one-wonder": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 16,
+      "kind": "MovementTextKind.CaptureStillOneWonder"
+    },
+    "movement.capture-still-wonders": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 17,
+      "kind": "MovementTextKind.CaptureStillWonders"
+    },
+    "movement.capture-winner-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 21,
+      "kind": "MovementTextKind.CaptureWinnerAlly"
+    },
+    "movement.captured-technology": {
+      "file": "src/OpenCiv2.Session/CityCaptureOperation.cs",
+      "line": 96,
+      "kind": "MovementTextKind.CapturedTechnology"
+    },
+    "movement.caravan": {
+      "file": "src/OpenCiv2.Session/CaravanOperation.cs",
+      "line": 62,
+      "kind": "MovementTextKind.Caravan"
+    },
+    "movement.combat-ally-attacking": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 91,
+      "kind": "MovementTextKind.CombatAllyAttacking"
+    },
+    "movement.combat-ally-under-attack": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 90,
+      "kind": "MovementTextKind.CombatAllyUnderAttack"
+    },
+    "movement.combat-cancel-peace": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 89,
+      "kind": "MovementTextKind.CombatCancelPeace"
+    },
+    "movement.combat-multiple-loss": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 86,
+      "kind": "MovementTextKind.CombatMultipleLoss"
+    },
+    "movement.combat-multiple-win": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 87,
+      "kind": "MovementTextKind.CombatMultipleWin"
+    },
+    "movement.combat-ransom": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 88,
+      "kind": "MovementTextKind.CombatRansom"
+    },
+    "movement.continue": {
+      "file": "src/OpenCiv2.Session/LongMoveOperation.cs",
+      "line": 40,
+      "kind": "MovementTextKind.Continue"
+    },
+    "movement.decline": {
+      "file": "src/OpenCiv2.Session/CityCaptureOperation.cs",
+      "line": 88,
+      "kind": "MovementTextKind.Decline"
+    },
+    "movement.deliver": {
+      "file": "src/OpenCiv2.Session/CaravanOperation.cs",
+      "line": 60,
+      "kind": "MovementTextKind.Deliver"
+    },
+    "movement.demanded": {
+      "file": "src/OpenCiv2.Session/CaravanOperation.cs",
+      "line": 61,
+      "kind": "MovementTextKind.Demanded"
+    },
+    "movement.disembark": {
+      "file": "src/OpenCiv2.Session/LandfallOperation.cs",
+      "line": 47,
+      "kind": "MovementTextKind.Disembark"
+    },
+    "movement.donation": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 15,
+      "kind": "MovementTextKind.Donation"
+    },
+    "movement.expel": {
+      "file": "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+      "line": 65,
+      "kind": "MovementTextKind.Expel"
+    },
+    "movement.expel-prompt": {
+      "file": "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+      "line": 63,
+      "kind": "MovementTextKind.ExpelPrompt"
+    },
+    "movement.expulsion-allied-return": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 72,
+      "kind": "MovementTextKind.ExpulsionAlliedReturn"
+    },
+    "movement.expulsion-cannot-expel": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 70,
+      "kind": "MovementTextKind.ExpulsionCannotExpel"
+    },
+    "movement.expulsion-expelled": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 73,
+      "kind": "MovementTextKind.ExpulsionExpelled"
+    },
+    "movement.expulsion-victim-returned": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 71,
+      "kind": "MovementTextKind.ExpulsionVictimReturned"
+    },
+    "movement.fatigue": {
+      "file": "src/OpenCiv2.Session/ForeignUnitOperation.cs",
+      "line": 66,
+      "kind": "MovementTextKind.Fatigue"
+    },
+    "movement.food-delivery": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 11,
+      "kind": "MovementTextKind.FoodDelivery"
+    },
+    "movement.foreign-noncombat-unit": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 64,
+      "kind": "MovementTextKind.ForeignNoncombatUnit"
+    },
+    "movement.foreign-requires-amphibious": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 63,
+      "kind": "MovementTextKind.ForeignRequiresAmphibious"
+    },
+    "movement.foreign-requires-fighter": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 65,
+      "kind": "MovementTextKind.ForeignRequiresFighter"
+    },
+    "movement.fuel-loss": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 60,
+      "kind": "MovementTextKind.FuelLoss"
+    },
+    "movement.help-wonder": {
+      "file": "src/OpenCiv2.Session/CaravanOperation.cs",
+      "line": 60,
+      "kind": "MovementTextKind.HelpWonder"
+    },
+    "movement.hut-barbarians": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 24,
+      "kind": "MovementTextKind.HutBarbarians"
+    },
+    "movement.hut-mercenaries": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 21,
+      "kind": "MovementTextKind.HutMercenaries"
+    },
+    "movement.hut-metals": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "movement.hut-nomads": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 27,
+      "kind": "MovementTextKind.HutNomads"
+    },
+    "movement.hut-nothing": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 23,
+      "kind": "MovementTextKind.HutNothing"
+    },
+    "movement.hut-scrolls": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "movement.hut-tribe": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 20,
+      "kind": "MovementTextKind.HutTribe"
+    },
+    "movement.landfall": {
+      "file": "src/OpenCiv2.Session/LandfallOperation.cs",
+      "line": 46,
+      "kind": "MovementTextKind.Landfall"
+    },
+    "movement.landing": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 58,
+      "kind": "MovementTextKind.Landing"
+    },
+    "movement.move-palace": {
+      "file": "src/OpenCiv2.Session/CityCaptureOperation.cs",
+      "line": 88,
+      "kind": "MovementTextKind.MovePalace"
+    },
+    "movement.no-landfall": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 55,
+      "kind": "MovementTextKind.NoLandfall"
+    },
+    "movement.not-demanded": {
+      "file": "src/OpenCiv2.Session/CaravanOperation.cs",
+      "line": 61,
+      "kind": "MovementTextKind.NotDemanded"
+    },
+    "movement.not-on-map": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 48,
+      "kind": "MovementTextKind.NotOnMap"
+    },
+    "movement.nuclear-intercepted": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 74,
+      "kind": "MovementTextKind.NuclearIntercepted"
+    },
+    "movement.nuclear-use-weapons": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 73,
+      "kind": "MovementTextKind.NuclearUseWeapons"
+    },
+    "movement.opening-amphibious-attack": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 41,
+      "kind": "MovementTextKind.OpeningAmphibiousAttack"
+    },
+    "movement.opening-battery": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 38,
+      "kind": "MovementTextKind.OpeningBattery"
+    },
+    "movement.opening-battery-with-sdi": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 39,
+      "kind": "MovementTextKind.OpeningBatteryWithSdi"
+    },
+    "movement.opening-missile-attack": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 36,
+      "kind": "MovementTextKind.OpeningMissileAttack"
+    },
+    "movement.opening-pearl-harbor": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 37,
+      "kind": "MovementTextKind.OpeningPearlHarbor"
+    },
+    "movement.opening-scramble": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 40,
+      "kind": "MovementTextKind.OpeningScramble"
+    },
+    "movement.palace": {
+      "file": "src/OpenCiv2.Session/CityCaptureOperation.cs",
+      "line": 87,
+      "kind": "MovementTextKind.Palace"
+    },
+    "movement.paradrop-already-moved": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 60,
+      "kind": "MovementTextKind.ParadropAlreadyMoved"
+    },
+    "movement.paradrop-city": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 68,
+      "kind": "MovementTextKind.ParadropCity"
+    },
+    "movement.paradrop-destination": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 68,
+      "kind": "MovementTextKind.ParadropDestination"
+    },
+    "movement.paradrop-foreign-unit": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 63,
+      "kind": "MovementTextKind.ParadropForeignUnit"
+    },
+    "movement.paradrop-ocean": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 62,
+      "kind": "MovementTextKind.ParadropOcean"
+    },
+    "movement.paradrop-range": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 64,
+      "kind": "MovementTextKind.ParadropRange"
+    },
+    "movement.paradrop-requires-city-or-airbase": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 61,
+      "kind": "MovementTextKind.ParadropRequiresCityOrAirbase"
+    },
+    "movement.partisans": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 70,
+      "kind": "MovementTextKind.Partisans"
+    },
+    "movement.promotion": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 83,
+      "kind": "MovementTextKind.Promotion"
+    },
+    "movement.recapture-capture": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 20,
+      "kind": "MovementTextKind.RecaptureCapture"
+    },
+    "movement.recapture-general": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 23,
+      "kind": "MovementTextKind.RecaptureGeneral"
+    },
+    "movement.recapture-winner-ally": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.Notices.cs",
+      "line": 21,
+      "kind": "MovementTextKind.RecaptureWinnerAlly"
+    },
+    "movement.reciprocal": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 13,
+      "kind": "MovementTextKind.Reciprocal"
+    },
+    "movement.research-goal": {
+      "file": "src/OpenCiv2.Session/CityCaptureOperation.cs",
+      "line": 95,
+      "kind": "MovementTextKind.ResearchGoal"
+    },
+    "movement.sinking": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 60,
+      "kind": "MovementTextKind.Sinking"
+    },
+    "movement.stay-aboard": {
+      "file": "src/OpenCiv2.Session/LandfallOperation.cs",
+      "line": 47,
+      "kind": "MovementTextKind.StayAboard"
+    },
+    "movement.stop": {
+      "file": "src/OpenCiv2.Session/LongMoveOperation.cs",
+      "line": 40,
+      "kind": "MovementTextKind.Stop"
+    },
+    "movement.stop-movement": {
+      "file": "src/OpenCiv2.Session/LongMoveOperation.cs",
+      "line": 39,
+      "kind": "MovementTextKind.StopMovement"
+    },
+    "movement.too-many-cities": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+      "line": 49,
+      "kind": "MovementTextKind.TooManyCities"
+    },
+    "movement.trade-delivery": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 11,
+      "kind": "MovementTextKind.TradeDelivery"
+    },
+    "movement.treaty-break-ceasefire": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 80,
+      "kind": "MovementTextKind.TreatyBreakCeasefire"
+    },
+    "movement.treaty-sneak-attack": {
+      "file": "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+      "line": 79,
+      "kind": "MovementTextKind.TreatySneakAttack"
+    },
+    "movement.village": {
+      "file": "src/OpenCiv2.Session/SinglePlayerMovementPresentation.Rewards.cs",
+      "line": 30,
+      "kind": "MovementTextKind.Village"
+    },
+    "production.abandon": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.abandon-city": {
+      "file": "src/OpenCiv2.Session/CityProductionOperation.cs",
+      "line": 63,
+      "kind": "ProductionTextKind.AbandonCity"
+    },
+    "production.buy": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 178,
+      "kind": "ProductionTextKind.Buy"
+    },
+    "production.cancel": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 190,
+      "kind": "ProductionTextKind.Cancel"
+    },
+    "production.cargo-again": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 38,
+      "kind": "ProductionTextKind.CargoAgain"
+    },
+    "production.cargo-back": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 58,
+      "kind": "ProductionTextKind.CargoBack"
+    },
+    "production.cargo-confirm": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 37,
+      "kind": "ProductionTextKind.CargoConfirm"
+    },
+    "production.cargo-demand": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.cargo-empty": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 43,
+      "kind": "ProductionTextKind.CargoEmpty"
+    },
+    "production.cargo-food": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 42,
+      "kind": "ProductionTextKind.CargoFood"
+    },
+    "production.cargo-load": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.cargo-load-confirm": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 38,
+      "kind": "ProductionTextKind.CargoLoadConfirm"
+    },
+    "production.cargo-menu": {
+      "file": "src/OpenCiv2.Session/CargoInteraction.cs",
+      "line": 32,
+      "kind": "ProductionTextKind.CargoMenu"
+    },
+    "production.cargo-report-label": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.cargo-row": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.cargo-row-nationality": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.cargo-supply": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.change": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 163,
+      "kind": "ProductionTextKind.Change"
+    },
+    "production.change-production": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 164,
+      "kind": "ProductionTextKind.ChangeProduction"
+    },
+    "production.choose": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.close": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 190,
+      "kind": "ProductionTextKind.Close"
+    },
+    "production.keep-city": {
+      "file": "src/OpenCiv2.Session/CityProductionOperation.cs",
+      "line": 63,
+      "kind": "ProductionTextKind.KeepCity"
+    },
+    "production.option": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.option-expired": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.purchase": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 176,
+      "kind": "ProductionTextKind.Purchase"
+    },
+    "production.purchase-disorder": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 174,
+      "kind": "ProductionTextKind.PurchaseDisorder"
+    },
+    "production.purchase-insufficient": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 175,
+      "kind": "ProductionTextKind.PurchaseInsufficient"
+    },
+    "production.sell": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 185,
+      "kind": "ProductionTextKind.Sell"
+    },
+    "production.sell-improvement": {
+      "file": "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+      "line": 185,
+      "kind": "ProductionTextKind.SellImprovement"
+    },
+    "production.ship-component": {
+      "file": "src/OpenCiv2.Session/SpaceshipPartInteraction.cs",
+      "line": 21,
+      "kind": "ProductionTextKind.ShipComponent"
+    },
+    "production.ship-count": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-fuel": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-full": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-habitation": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-life-support": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-module": {
+      "file": "src/OpenCiv2.Session/SpaceshipPartInteraction.cs",
+      "line": 21,
+      "kind": "ProductionTextKind.ShipModule"
+    },
+    "production.ship-propulsion": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-solar-energy": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "production.ship-structural": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "ransom.demand": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "rates.adjustment": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "rates.hold": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "rates.overview": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "rates.percentage": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.acquired": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 104,
+      "kind": "ResearchInformationKind.Acquired"
+    },
+    "research-information.acquired-from": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 102,
+      "kind": "ResearchInformationKind.AcquiredFrom"
+    },
+    "research-information.advice": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.advice-following": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.advice-unlocks": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.airlift": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.allows": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 62,
+      "kind": "ResearchInformationKind.Allows"
+    },
+    "research-information.also-requires": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 41,
+      "kind": "ResearchInformationKind.AlsoRequires"
+    },
+    "research-information.barracks": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 121,
+      "kind": "ResearchInformationKind.Barracks"
+    },
+    "research-information.combat": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 69,
+      "kind": "ResearchInformationKind.Combat"
+    },
+    "research-information.completed": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 52,
+      "kind": "ResearchInformationKind.Completed"
+    },
+    "research-information.cost": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 49,
+      "kind": "ResearchInformationKind.Cost"
+    },
+    "research-information.emissary": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 116,
+      "kind": "ResearchInformationKind.Emissary"
+    },
+    "research-information.expires": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 96,
+      "kind": "ResearchInformationKind.Expires"
+    },
+    "research-information.farmland": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.fortress": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.golden-age": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 125,
+      "kind": "ResearchInformationKind.GoldenAge"
+    },
+    "research-information.maintenance": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 91,
+      "kind": "ResearchInformationKind.Maintenance"
+    },
+    "research-information.movement": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 72,
+      "kind": "ResearchInformationKind.Movement"
+    },
+    "research-information.no-cost": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 50,
+      "kind": "ResearchInformationKind.NoCost"
+    },
+    "research-information.no-entry": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 84,
+      "kind": "ResearchInformationKind.NoEntry"
+    },
+    "research-information.none": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 29,
+      "kind": "ResearchInformationKind.None"
+    },
+    "research-information.obsolete": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 76,
+      "kind": "ResearchInformationKind.Obsolete"
+    },
+    "research-information.paradrop": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.railroad": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.requires": {
+      "file": "src/OpenCiv2.Session/ResearchReference.cs",
+      "line": 46,
+      "kind": "ResearchInformationKind.Requires"
+    },
+    "research-information.revolution": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 138,
+      "kind": "ResearchInformationKind.Revolution"
+    },
+    "research-information.transform": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-information.unlocks": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 109,
+      "kind": "ResearchInformationKind.Unlocks"
+    },
+    "research-information.wonder-expired": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 131,
+      "kind": "ResearchInformationKind.WonderExpired"
+    },
+    "research-navigation.back": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 76,
+      "kind": "ResearchTextKind.Back"
+    },
+    "research-navigation.browse-advances": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 65,
+      "kind": "ResearchTextKind.BrowseAdvances"
+    },
+    "research-navigation.browse-improvements": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 67,
+      "kind": "ResearchTextKind.BrowseImprovements"
+    },
+    "research-navigation.browse-units": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 66,
+      "kind": "ResearchTextKind.BrowseUnits"
+    },
+    "research-navigation.choice": {
+      "file": "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+      "line": 94,
+      "kind": "ResearchTextKind.Choice"
+    },
+    "research-navigation.continue": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 85,
+      "kind": "ResearchTextKind.Continue"
+    },
+    "research-navigation.forced-choice": {
+      "file": "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+      "line": 92,
+      "kind": "ResearchTextKind.ForcedChoice"
+    },
+    "research-navigation.future-option": {
+      "file": "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+      "line": 47,
+      "kind": "ResearchTextKind.FutureOption"
+    },
+    "research-navigation.goal": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 69,
+      "kind": "ResearchTextKind.Goal"
+    },
+    "research-navigation.goal-action": {
+      "file": "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+      "line": 84,
+      "kind": "ResearchTextKind.GoalAction"
+    },
+    "research-navigation.help": {
+      "file": "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+      "line": 72,
+      "kind": "ResearchTextKind.Help"
+    },
+    "research-navigation.help-option": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-navigation.no-research-path": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-navigation.no-steal-path": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-navigation.none": {
+      "file": "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+      "line": 88,
+      "kind": "ResearchTextKind.None"
+    },
+    "research-navigation.prerequisite-option": {
+      "file": "src/OpenCiv2.Session/ResearchText.cs",
+      "line": 16,
+      "kind": "ResearchTextKind.PrerequisiteOption"
+    },
+    "research-navigation.research-path": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "research-navigation.steal-path": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.arrived": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 102,
+      "kind": "SpaceshipTextKind.Arrived"
+    },
+    "spaceship.cancel": {
+      "file": "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs",
+      "line": 103,
+      "kind": "SpaceshipTextKind.Cancel"
+    },
+    "spaceship.close": {
+      "file": "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs",
+      "line": 101,
+      "kind": "SpaceshipTextKind.Close"
+    },
+    "spaceship.close-report": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 44,
+      "kind": "SpaceshipTextKind.CloseReport"
+    },
+    "spaceship.confirm": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 70,
+      "kind": "SpaceshipTextKind.Confirm"
+    },
+    "spaceship.continue": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 62,
+      "kind": "SpaceshipTextKind.Continue"
+    },
+    "spaceship.energy": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.flight": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 98,
+      "kind": "SpaceshipTextKind.Flight"
+    },
+    "spaceship.fuel": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.fuel-parts": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.fusion-fuel": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.habitation": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.heading": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 86,
+      "kind": "SpaceshipTextKind.Heading"
+    },
+    "spaceship.in-flight": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.keep-building": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 72,
+      "kind": "SpaceshipTextKind.KeepBuilding"
+    },
+    "spaceship.launch": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 72,
+      "kind": "SpaceshipTextKind.Launch"
+    },
+    "spaceship.launch-spaceship": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 46,
+      "kind": "SpaceshipTextKind.LaunchSpaceship"
+    },
+    "spaceship.launching": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 59,
+      "kind": "SpaceshipTextKind.Launching"
+    },
+    "spaceship.life-support": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.mass": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.none": {
+      "file": "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs",
+      "line": 104,
+      "kind": "SpaceshipTextKind.None"
+    },
+    "spaceship.population": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.propulsion": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.ruler": {
+      "file": "src/OpenCiv2.Session/SpaceshipStatusOperation.cs",
+      "line": 87,
+      "kind": "SpaceshipTextKind.Ruler"
+    },
+    "spaceship.select": {
+      "file": "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs",
+      "line": 104,
+      "kind": "SpaceshipTextKind.Select"
+    },
+    "spaceship.solar-energy": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.structural": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.structural-over-capacity": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.success": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "spaceship.support": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "throne.introduction": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "throne.selection": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.border-admire-city": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.border-near-city": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.border-terms": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.border-violation": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.casualty-many": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.casualty-one": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.fanatic-uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.fear-warming": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.global-warming": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.gunpowder-uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.industrial-uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.large-uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.modern-uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.senate-scandal": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.uprising": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.war-ended": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.withdrawn-many": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "turn-notice.withdrawn-one": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.expansion": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.first-help": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.first-move": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.first-research": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.one-city": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.railroad": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.refrigeration": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.republic": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.schism": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.seafaring": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.second-help": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.trade": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.writing": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "tutorial.zone-of-control": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.airlift": {
+      "file": "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+      "line": 45,
+      "kind": "UnitActionTextKind.Airlift"
+    },
+    "unit-action.airlift-aircraft": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 59,
+      "kind": "UnitActionTextKind.AirliftAircraft"
+    },
+    "unit-action.airlift-already-used": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 61,
+      "kind": "UnitActionTextKind.AirliftAlreadyUsed"
+    },
+    "unit-action.airlift-arrived": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 64,
+      "kind": "UnitActionTextKind.AirliftArrived"
+    },
+    "unit-action.airlift-destination": {
+      "file": "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+      "line": 62,
+      "kind": "UnitActionTextKind.AirliftDestination"
+    },
+    "unit-action.airlift-no-airport": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 60,
+      "kind": "UnitActionTextKind.AirliftNoAirport"
+    },
+    "unit-action.airlift-no-destinations": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 62,
+      "kind": "UnitActionTextKind.AirliftNoDestinations"
+    },
+    "unit-action.airlift-ship": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 58,
+      "kind": "UnitActionTextKind.AirliftShip"
+    },
+    "unit-action.airlift-shot-down": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 63,
+      "kind": "UnitActionTextKind.AirliftShotDown"
+    },
+    "unit-action.airlift-warning": {
+      "file": "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+      "line": 43,
+      "kind": "UnitActionTextKind.AirliftWarning"
+    },
+    "unit-action.barbarian-landing": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 96,
+      "kind": "UnitActionTextKind.BarbarianLanding"
+    },
+    "unit-action.building-advance-unavailable": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 37,
+      "kind": "UnitActionTextKind.BuildingAdvanceUnavailable"
+    },
+    "unit-action.cancel": {
+      "file": "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+      "line": 45,
+      "kind": "UnitActionTextKind.Cancel"
+    },
+    "unit-action.cancel-alliance": {
+      "file": "src/OpenCiv2.Session/SpyEscapeOperation.cs",
+      "line": 61,
+      "kind": "UnitActionTextKind.CancelAlliance"
+    },
+    "unit-action.city-name": {
+      "file": "src/OpenCiv2.Session/CityFoundingOperation.cs",
+      "line": 71,
+      "kind": "UnitActionTextKind.CityName"
+    },
+    "unit-action.civil-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 94,
+      "kind": "UnitActionTextKind.CivilWar"
+    },
+    "unit-action.civilization-destroyed": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 89,
+      "kind": "UnitActionTextKind.CivilizationDestroyed"
+    },
+    "unit-action.configured-location": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 22,
+      "kind": "UnitActionTextKind.ConfiguredLocation"
+    },
+    "unit-action.continue": {
+      "file": "src/OpenCiv2.Session/LifecycleInteraction.cs",
+      "line": 24,
+      "kind": "UnitActionTextKind.Continue"
+    },
+    "unit-action.creation-aircraft": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 69,
+      "kind": "UnitActionTextKind.CreationAircraft"
+    },
+    "unit-action.creation-caravan": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 70,
+      "kind": "UnitActionTextKind.CreationCaravan"
+    },
+    "unit-action.creation-first-military": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 71,
+      "kind": "UnitActionTextKind.CreationFirstMilitary"
+    },
+    "unit-action.creation-second-military": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 72,
+      "kind": "UnitActionTextKind.CreationSecondMilitary"
+    },
+    "unit-action.creation-ships": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 68,
+      "kind": "UnitActionTextKind.CreationShips"
+    },
+    "unit-action.creation-too-many-units": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 67,
+      "kind": "UnitActionTextKind.CreationTooManyUnits"
+    },
+    "unit-action.declare-war": {
+      "file": "src/OpenCiv2.Session/SpyEscapeOperation.cs",
+      "line": 61,
+      "kind": "UnitActionTextKind.DeclareWar"
+    },
+    "unit-action.decline": {
+      "file": "src/OpenCiv2.Session/SpyEscapeOperation.cs",
+      "line": 64,
+      "kind": "UnitActionTextKind.Decline"
+    },
+    "unit-action.disband": {
+      "file": "src/OpenCiv2.Session/UnitDisbandOperation.cs",
+      "line": 61,
+      "kind": "UnitActionTextKind.Disband"
+    },
+    "unit-action.disband-prompt": {
+      "file": "src/OpenCiv2.Session/UnitDisbandOperation.cs",
+      "line": 60,
+      "kind": "UnitActionTextKind.DisbandPrompt"
+    },
+    "unit-action.first-production": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 94,
+      "kind": "UnitActionTextKind.FirstProduction"
+    },
+    "unit-action.found-city": {
+      "file": "src/OpenCiv2.Session/CityFoundingOperation.cs",
+      "line": 71,
+      "kind": "UnitActionTextKind.FoundCity"
+    },
+    "unit-action.founded": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 92,
+      "kind": "UnitActionTextKind.Founded"
+    },
+    "unit-action.founding-adjacent-city": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 88,
+      "kind": "UnitActionTextKind.FoundingAdjacentCity"
+    },
+    "unit-action.founding-ocean": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 87,
+      "kind": "UnitActionTextKind.FoundingOcean"
+    },
+    "unit-action.founding-population-limit": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 89,
+      "kind": "UnitActionTextKind.FoundingPopulationLimit"
+    },
+    "unit-action.founding-requires-settler": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 86,
+      "kind": "UnitActionTextKind.FoundingRequiresSettler"
+    },
+    "unit-action.incident-allied": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 102,
+      "kind": "UnitActionTextKind.IncidentAllied"
+    },
+    "unit-action.incident-leniency": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.incident-pretext": {
+      "file": "src/OpenCiv2.Session/SpyEscapeOperation.cs",
+      "line": 62,
+      "kind": "UnitActionTextKind.IncidentPretext"
+    },
+    "unit-action.incident-senate-scandal": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 106,
+      "kind": "UnitActionTextKind.IncidentSenateScandal"
+    },
+    "unit-action.incident-terror": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 100,
+      "kind": "UnitActionTextKind.IncidentTerror"
+    },
+    "unit-action.incident-war": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 101,
+      "kind": "UnitActionTextKind.IncidentWar"
+    },
+    "unit-action.keep": {
+      "file": "src/OpenCiv2.Session/UnitDisbandOperation.cs",
+      "line": 61,
+      "kind": "UnitActionTextKind.Keep"
+    },
+    "unit-action.name-city": {
+      "file": "src/OpenCiv2.Session/CityFoundingOperation.cs",
+      "line": 70,
+      "kind": "UnitActionTextKind.NameCity"
+    },
+    "unit-action.pay-ransom": {
+      "file": "src/OpenCiv2.Session/BarbarianRansomOperation.cs",
+      "line": 67,
+      "kind": "UnitActionTextKind.PayRansom"
+    },
+    "unit-action.ransom": {
+      "file": "src/OpenCiv2.Session/BarbarianRansomOperation.cs",
+      "line": 65,
+      "kind": "UnitActionTextKind.Ransom"
+    },
+    "unit-action.refuse": {
+      "file": "src/OpenCiv2.Session/BarbarianRansomOperation.cs",
+      "line": 67,
+      "kind": "UnitActionTextKind.Refuse"
+    },
+    "unit-action.rejection-already-airbase": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 51,
+      "kind": "UnitActionTextKind.RejectionAlreadyAirbase"
+    },
+    "unit-action.rejection-already-building": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 30,
+      "kind": "UnitActionTextKind.RejectionAlreadyBuilding"
+    },
+    "unit-action.rejection-already-farmland": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 56,
+      "kind": "UnitActionTextKind.RejectionAlreadyFarmland"
+    },
+    "unit-action.rejection-already-fortress": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 52,
+      "kind": "UnitActionTextKind.RejectionAlreadyFortress"
+    },
+    "unit-action.rejection-already-mining": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 54,
+      "kind": "UnitActionTextKind.RejectionAlreadyMining"
+    },
+    "unit-action.rejection-already-railroad": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 53,
+      "kind": "UnitActionTextKind.RejectionAlreadyRailroad"
+    },
+    "unit-action.rejection-cannot-improve": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 50,
+      "kind": "UnitActionTextKind.RejectionCannotImprove"
+    },
+    "unit-action.rejection-excludes-building": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 31,
+      "kind": "UnitActionTextKind.RejectionExcludesBuilding"
+    },
+    "unit-action.rejection-excludes-wonder": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 32,
+      "kind": "UnitActionTextKind.RejectionExcludesWonder"
+    },
+    "unit-action.rejection-excludes-wonder-exists": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 33,
+      "kind": "UnitActionTextKind.RejectionExcludesWonderExists"
+    },
+    "unit-action.rejection-no-pollution": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 57,
+      "kind": "UnitActionTextKind.RejectionNoPollution"
+    },
+    "unit-action.rejection-no-water": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 55,
+      "kind": "UnitActionTextKind.RejectionNoWater"
+    },
+    "unit-action.rejection-requires-advance": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 29,
+      "kind": "UnitActionTextKind.RejectionRequiresAdvance"
+    },
+    "unit-action.rejection-requires-building": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 34,
+      "kind": "UnitActionTextKind.RejectionRequiresBuilding"
+    },
+    "unit-action.rejection-requires-government": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 40,
+      "kind": "UnitActionTextKind.RejectionRequiresGovernment"
+    },
+    "unit-action.rejection-requires-location": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 41,
+      "kind": "UnitActionTextKind.RejectionRequiresLocation"
+    },
+    "unit-action.rejection-requires-unit-type": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 38,
+      "kind": "UnitActionTextKind.RejectionRequiresUnitType"
+    },
+    "unit-action.rejection-requires-wonder": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 42,
+      "kind": "UnitActionTextKind.RejectionRequiresWonder"
+    },
+    "unit-action.rejection-requires-wonder-exists": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 43,
+      "kind": "UnitActionTextKind.RejectionRequiresWonderExists"
+    },
+    "unit-action.rejection-rule-hook": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.requires-building-advance": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 36,
+      "kind": "UnitActionTextKind.RequiresBuildingAdvance"
+    },
+    "unit-action.requires-unit-role": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-air-superiority": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-attack": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-defend": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-diplomacy": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-naval-superiority": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-sea-transport": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-settle": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.role-trade": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.rule-unavailable": {
+      "file": "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+      "line": 44,
+      "kind": "UnitActionTextKind.RuleUnavailable"
+    },
+    "unit-action.spaceship-destroyed": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 92,
+      "kind": "UnitActionTextKind.SpaceshipDestroyed"
+    },
+    "unit-action.spaceship-returning": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 91,
+      "kind": "UnitActionTextKind.SpaceshipReturning"
+    },
+    "unit-action.spy-caught": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 83,
+      "kind": "UnitActionTextKind.SpyCaught"
+    },
+    "unit-action.spy-destination": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 86,
+      "kind": "UnitActionTextKind.SpyDestination"
+    },
+    "unit-action.spy-died": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 82,
+      "kind": "UnitActionTextKind.SpyDied"
+    },
+    "unit-action.spy-survived": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 80,
+      "kind": "UnitActionTextKind.SpySurvived"
+    },
+    "unit-action.spy-veteran-survived": {
+      "file": "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs",
+      "line": 81,
+      "kind": "UnitActionTextKind.SpyVeteranSurvived"
+    },
+    "unit-action.work-action-airbase": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 79,
+      "kind": "UnitActionTextKind.WorkActionAirbase"
+    },
+    "unit-action.work-action-clean": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 78,
+      "kind": "UnitActionTextKind.WorkActionClean"
+    },
+    "unit-action.work-action-fortress": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 73,
+      "kind": "UnitActionTextKind.WorkActionFortress"
+    },
+    "unit-action.work-action-irrigate": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 75,
+      "kind": "UnitActionTextKind.WorkActionIrrigate"
+    },
+    "unit-action.work-action-mine": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 76,
+      "kind": "UnitActionTextKind.WorkActionMine"
+    },
+    "unit-action.work-action-other": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 80,
+      "kind": "UnitActionTextKind.WorkActionOther"
+    },
+    "unit-action.work-action-road": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 74,
+      "kind": "UnitActionTextKind.WorkActionRoad"
+    },
+    "unit-action.work-action-transform": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 77,
+      "kind": "UnitActionTextKind.WorkActionTransform"
+    },
+    "unit-action.work-label-airbase": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-clean": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-fortress": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-irrigate": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-mine": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-road": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-label-transform": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "unit-action.work-rejected": {
+      "file": "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+      "line": 82,
+      "kind": "UnitActionTextKind.WorkRejected"
+    },
+    "advice.production.building.airport": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.aqueduct": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.bank": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.barracks": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.cathedral": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.city-walls": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.coastal-fortress": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.colosseum": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.courthouse": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.factory": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.granary": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.harbor": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.hydro-plant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.library": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.manufacturing-plant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.marketplace": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.mass-transit": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.nuclear-plant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.offshore-platform": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.palace": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.police-station": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.port-facility": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.power-plant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.recycling-center": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.research-lab": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.sam-missile-battery": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.sdi-defense": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.sewer-system": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.solar-plant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.stock-exchange": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.superhighways": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.supermarket": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.temple": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.building.university": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.project.capitalization": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.spaceship.component": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.spaceship.module": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.spaceship.structural": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.aegis-cruiser": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.alpine-troops": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.archers": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.armor": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.artillery": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.battleship": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.bomber": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.cannon": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.caravan": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.caravel": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.carrier": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.catapult": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.cavalry": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.chariot": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.cruise-missile": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.cruiser": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.crusaders": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.destroyer": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.diplomat": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.dragoons": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.elephant": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.engineers": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.explorer": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.extra-air": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.extra-land": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.extra-ship": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.fanatics": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.fighter": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.freight": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.frigate": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.galleon": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.helicopter": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.horsemen": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.howitzer": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.ironclad": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.knights": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.legion": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.marines": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.mechanized-infantry": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.musketeers": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.nuclear-missile": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.paratroopers": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.partisans": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.phalanx": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.pikemen": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.riflemen": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.settlers": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.spy": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.stealth-bomber": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.stealth-fighter": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.submarine": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-1": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-2": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-3": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-4": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-5": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-6": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-7": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.test-unit-8": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.transport": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.trireme": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    },
+    "advice.production.unit.warriors": {
+      "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
+    }
+  },
+  "catalogs": {
+    "encyclopedia.en.json": "Independently authored English reference prose; rule identities from approved stock rules. Mechanical effect facts follow C08, C04 and P08 contracts. No source-branch Civilopedia content.",
+    "council.en.json": "Independently authored advice and conditional responses for the P09 opinion identities; shared captions across eras; no original films or transcripts.",
+    "documents.en.json": "Project and component attribution, independently authored.",
+    "menus.en.json": "Owned desktop action labels. No classic MENU payload.",
+    "text.en.json": "Message entries traced below. Labels and P08 mechanical facts authored from the repository contracts. Anti-air and anti-mounted fact text follows U06 combat-strength modifiers."
+  }
+}

@@ -12974,3 +12974,76 @@ Validation/build logs use the `build/test-results/m5-classic-menu-` prefix; the
 final layout validation log records the receipt/source-preservation checks.
 Earlier preflight receipts retain their own scope. Unrelated working-tree changes
 were preserved and excluded from this commit.
+
+
+## Bundled standalone English desktop
+
+This closes the registered native-content/standalone-startup gate using the
+[shipped English pack](content/bundled-classic.md). Approved stock rules, names,
+preferences and identity mapping retain their original conversion provenance.
+Presentation is independently authored in this repository: 735 messages, 139
+labels, 101 P08 facts, rule topics plus 20 concepts, all 102 council era/opinion
+entries, desktop menus and four credits modes. No original prose catalog or
+Civilopedia payload from the approved source branch is imported. Graphics/fonts
+and optional media keep their existing independent pins and notices.
+
+Leaving the classic folder empty now starts the actual F05/W02 wizard with the
+embedded pack in both local modes. All registered native fragments and component
+references are admitted before play. An external staging helper composes the same
+bytes and notices. Menu labels follow U01 direction and U03 job identities; text
+schemas now admit the existing registered camelCase parameters without relaxing
+catalog/rule ID grammar.
+
+Plain native-package single-player games now use the exact OC2DNC01 manual-save
+envelope through the normal desktop Save/Load controls. It carries existing OC2OWN
+state, view and captured resources, follows retained command ownership, and neither
+reruns F06 nor substitutes a fresh random seed. Script-bearing states reject before
+output and retain their task-aware approval path. Hotseat keeps OC2DHT authentication.
+Unsupported pending operations remain rejected; no Core checkpoint branch was added.
+
+The actual UI regression starts fresh single-player and two-player hotseat games
+with no original directory (invalid nearby RULES/GAME files are deliberately
+present). It uses menus to found Rome, read the owned Settlers article, open all
+council categories and credits modes, set a hotseat password, then save inside
+**Tax rates → Adjust tax**. The producer finishes the choice uninterrupted to
+record its comparison state and exits. A fresh process loads the pending files,
+checks the exact prompt/interaction/submission cursor, and completes **30% → Apply
+rates**. Full world/process and both RNG states and private notices match. The
+single-player next full turn also matches; hotseat End turn conceals the outgoing
+player. Wrong-password restoration exposes neither the choice, Civilopedia nor
+Save. Pending founding is still visibly unsavable. This supplements the previously
+qualified movement/capture cold path and does not replace its evidence.
+
+Validation artifacts use `build/test-results/m5-bundled-*`. Root, App and
+Desktop.Automation Release builds passed with no warnings. Full native regression
+passed 3,452 tests with 11 existing environment/platform skips (3,463 total).
+The 36 Python content/schema tests and schema, coverage, project-boundary and
+conformance metadata checks passed: 446 families, all 3,309 shared groups and
+44 managed projects. Metadata checks do not execute gameplay.
+Required full root/App formatting and affected-file formatting verification both
+passed, including the final test-fixture correction.
+
+Actual desktop checks passed: bundled startup 69, separate-process cold resume 34,
+the single-player file suite, and all 1,248 advisor checks. The external generated
+package regression exposed missing first-turn tutorial fragments in its older
+authored fixture; those fragments now accompany its other text, and the UI fixture
+attaches restored command ownership through the production view hook. After this
+test-only correction, generated-package entry passed 20 checks and cold resume 17.
+Fresh builds and the four generated, four bundled and 17 launch-focused native
+groups passed, followed by fresh bundled startup/cold-resume runs. No production
+code changed after the full native/file/advisor runs.
+
+Final bundled evidence is in `build/test-results/m5-bundled-desktop-final/`:
+`entry.json`, `resume.json`, their compiled identity receipts, per-mode
+`pending.oc2save`/`expected.json` files, and pending/restored/completed screenshots.
+The restored choice and owned Civilopedia page were visually inspected. All 2,075
+source hashes in the final cold-resume identity match the checkout; all 2,064
+protected C# files and 14 unrelated baseline files retain their captured hashes.
+External-package receipts are in `m5-bundled-package-final`; file/advisor receipts
+retain their separate `m5-bundled-files-final`/`m5-bundled-advisors-final` scope.
+Unrelated changes are excluded from the commit.
+
+These are authored implementation regressions, not original-game observations.
+The remaining M5 scenario/editor/hook and interchange gates, wider classic menu
+coverage and other unimplemented consumers stay open. Browser and additional
+platform delivery remain deferred.

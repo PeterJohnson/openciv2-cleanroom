@@ -107,6 +107,8 @@ internal static class DesktopPackageStartupChecks
             var view = new SinglePlayerView(owner, presentation!, painter, false);
             window.Content = view; Dispatcher.UIThread.RunJobs(); view.Activate();
             if (resume && hotseat) Require(owner.Player is null, "cold hotseat load conceals the restored seat until consent");
+            bool attached = owner.Ready;
+            if (attached) view.AttachAutomation(null);
             bool marked = owner.Ready;
             if (marked) owner.MarkInstalled();
             for (int i = 0; i < 2000; ++i)
@@ -114,6 +116,7 @@ internal static class DesktopPackageStartupChecks
                 view.Tick(); Dispatcher.UIThread.RunJobs();
                 var gate = TryFind(view, "hotseat.continue");
                 if (gate is { IsEffectivelyVisible: true, IsEnabled: true }) Click(gate);
+                if (!attached && owner.Ready) { view.AttachAutomation(null); attached = true; }
                 if (!marked && owner.Ready) { owner.MarkInstalled(); marked = true; }
                 var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                 if (dialog.IsVisible)
@@ -148,8 +151,8 @@ internal static class DesktopPackageStartupChecks
             }
             else
             {
-                var decoded = ScenarioContinuationCodec.Decode(File.ReadAllBytes(owner.SavePath));
-                Require(decoded.Pack.Scenarios.Single().RuleSource == ScenarioRuleSource.Package, "single-player capsule retains package rule selection");
+                var decoded = DesktopNativeContentSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                Require(decoded.Engine.ReadContent().Load().Scenarios.Single().RuleSource == ScenarioRuleSource.Package, "single-player capsule retains package rule selection");
             }
             window.Close();
             void Complete()

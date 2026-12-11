@@ -114,11 +114,12 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     }
     internal bool IsDisposed => disposed;
     private IDesktopGameContinuation? continuation;
-    private Func<NativeSinglePlayerOwnerState, CoreSaveStatus>? nativeSave;
+    private Func<CoreSaveStatus>? nativeSave;
+    private Func<bool>? canNativeSave;
     private bool primaryNativeSave;
     public CommandId? FollowOnAttach { get; set; }
     public string? NativeSavePath { get; private set; }
-    public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? Game.CanCaptureNativeOwner);
+    public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? canNativeSave!());
     public bool CanSave => continuation?.CanSave ?? (primaryNativeSave ? CanSaveNative : Game.CanSaveContinuation);
     public IPlayerClient Player => Game.Player;
     public IWorldEditor Editor => Game.Editor;
@@ -175,11 +176,22 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public string SavePath => primaryNativeSave || continuation is not null && nativeSave is not null ? NativeSavePath! : savePath;
     public void ConfigureNativeSave(string path, Func<NativeSinglePlayerOwnerState, CoreSaveStatus> write, bool primary = false)
     {
+        ArgumentNullException.ThrowIfNull(write);
+        ConfigureNativeSave(path, () => write(Game.CaptureNativeOwner()), () => Game.CanCaptureNativeOwner, primary);
+    }
+    public void ConfigureNativeContentSave(string path, Func<NativeScenarioOwnerState, CoreSaveStatus> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        ConfigureNativeSave(path, () => write(Game.CaptureNativeScenarioOwner()), () => Game.CanCaptureUnscriptedNativeScenarioOwner, true);
+    }
+    private void ConfigureNativeSave(string path, Func<CoreSaveStatus> write, Func<bool> canSave, bool primary)
+    {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (nativeSave is not null)
         { throw new InvalidOperationException("Native save already configured"); }
         NativeSavePath = path;
         nativeSave = write ?? throw new ArgumentNullException(nameof(write));
+        canNativeSave = canSave;
         primaryNativeSave = primary;
     }
     public CoreSaveStatus SaveNative()
@@ -187,7 +199,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanSaveNative)
         { throw new InvalidOperationException("Wait for a supported native checkpoint before saving"); }
-        return continuation?.Save() ?? nativeSave!(Game.CaptureNativeOwner());
+        return continuation?.Save() ?? nativeSave!();
     }
     /// <summary>Attach before the first input, retaining view changes that callbacks can read.</summary>
     public SinglePlayerReplayRecorder BeginReplayRecording(string initializationSha256, string scriptSha256,

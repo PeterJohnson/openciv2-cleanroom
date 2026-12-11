@@ -154,6 +154,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             {
                 owner.ConfigureGraphics(() => captured.Resources.Graphics);
                 DesktopEncyclopedia.Attach(owner, () => captured.Resources);
+                DesktopNativeContentPersistence.Attach(owner, presentation, captured, path, storage.Files);
                 Persistence?.Prepare(owner, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, captured.Resources, Persistence.MaximumBytes));
                 NativeRecording?.Attach(owner, presentation);
             }

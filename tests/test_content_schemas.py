@@ -285,6 +285,16 @@ class ContentSchemaTests(unittest.TestCase):
         message["body"] = [{"text": "literal", "parameter": "name"}]
         self.invalid(document)
 
+    def test_registered_camel_case_parameters_are_not_catalog_ids(self):
+        document = example("text.en.json")
+        message = document["messages"][0]
+        message["parameters"] = {"launchDate": "text", "discoveryTurns": "integer"}
+        message["body"] = [{"parameter": "launchDate"}, {"parameter": "discoveryTurns"}]
+        message["inputs"] = [{"id": "date", "kind": "text", "label": [], "initial": {"parameter": "launchDate"}}]
+        self.valid(document)
+        message["id"] = "message.launchDate"
+        self.invalid(document)
+
     def test_help_subjects_and_parameter_types(self):
         document = example("text.en.json")
         document["helpTopics"][0]["subject"] = {"globalRule": "notRegistered"}

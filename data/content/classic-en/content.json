@@ -1,0 +1,84 @@
+{
+  "format": "openciv2-content-pack/1",
+  "id": "openciv2.classic.en",
+  "revision": 1,
+  "profile": "classic-mge-5.4.0f",
+  "defaultLocale": "en",
+  "base": null,
+  "files": {
+    "rules": {
+      "path": "rules.json",
+      "sha256": "163cae26da033a8418342bac81e33c9d586edcafedc4549d0935ed02d4e209be"
+    },
+    "cityNames": {
+      "path": "city-names.json",
+      "sha256": "f7020b5a2b10ce42144127630975cb752298f7758d7b5a23cd06f1ca410b7555"
+    },
+    "cityPreferences": {
+      "path": "city-preferences.json",
+      "sha256": "ea03a598801441f365157549ce81748640af52e0f5f422dcf099f3d84816f4a5"
+    },
+    "events": {
+      "path": "events.json",
+      "sha256": "b35f92f372c8ba1c5a63d60b19dfe6170a7b895e572dcb5840711021cdaf22dc"
+    },
+    "text": {
+      "en": {
+        "path": "text.en.json",
+        "sha256": "f32f900000c271fe95141d8e02e2d2ba83556c5bcddbae408e0402b1d3983954"
+      }
+    },
+    "encyclopedia": {
+      "en": {
+        "path": "encyclopedia.en.json",
+        "sha256": "4f0e1cdd41b831ab9ec99785e3f21d5f138d471d74b36474267f7389cde72171"
+      }
+    },
+    "menus": {
+      "en": {
+        "path": "menus.en.json",
+        "sha256": "12f82de0e197de9438822afa8f5d1550c0fa152b0d8d6ff5860603d7dd182fef"
+      }
+    },
+    "documents": {
+      "en": {
+        "path": "documents.en.json",
+        "sha256": "917ef63056e161147cd7c118ff85331241ef905550b356273482a534bdd50068"
+      }
+    },
+    "council": {
+      "en": {
+        "path": "council.en.json",
+        "sha256": "d915b0cef57fb38437fb4abb5ead4767f2a381bdef6505371da880c8e01aa990"
+      }
+    }
+  },
+  "resources": [],
+  "provenance": {
+    "authors": [
+      "OpenCiv2 contributors (presentation)",
+      "MicroProse Software (original stock rule and city-name data)"
+    ],
+    "license": "Mixed: MIT presentation; approved stock data retains its original license. See component provenance.",
+    "notes": [
+      "Presentation is independently authored in this cleanroom repository.",
+      "Stock rules and names use the user-approved redistributable branch data; its Civilopedia content is excluded.",
+      "Embedded composition mounts four approved stock components alongside these files."
+    ]
+  },
+  "compatibility": {
+    "path": "classic-compatibility.json",
+    "sha256": "eef0748ffebc575f3b2f566287205b9db6b5e224510a617b9b8add089e48e6c4"
+  },
+  "scenarios": [
+    {
+      "id": "generated.classic",
+      "world": null,
+      "ruleSource": "package"
+    }
+  ],
+  "gameplay": {
+    "builtin": "classic-mge-5.4.0f",
+    "revision": 1
+  }
+}

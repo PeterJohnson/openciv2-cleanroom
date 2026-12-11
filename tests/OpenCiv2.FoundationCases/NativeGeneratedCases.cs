@@ -24,7 +24,13 @@ public static partial class FoundationSuite
         if (!packageRules) pack.Manifest["scenarios"]![0]!["ruleSource"] = "host";
         pack.Manifest["files"]!["documents"]!["en"] = pack.Source("documents.en.json",
             """{"format":"openciv2-documents/1","locale":"en","briefings":[],"credits":[]}""");
-        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", NativeEspionageDocument().ToJsonString());
+        var text = NativeEspionageDocument();
+        // The desktop's default difficulty enables first-turn tutorials. Keep
+        // this authored package complete for that path as well as silent fixtures.
+        foreach (var message in NativeTutorialDocument()["messages"]!.AsArray()
+            .Where(message => message!["id"]!.GetValue<string>().StartsWith("tutorial.", StringComparison.Ordinal)))
+        { text["messages"]!.AsArray().Add(message!.DeepClone()); }
+        pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", text.ToJsonString());
         var load = NativeEventRow("""{"type":"scenarioLoaded"}""", """{"changeTreasury":{"receiver":{"civilizationSlot":1},"amount":1000}}""", true);
         var turn = NativeEventRow("""{"type":"turn","turn":"every"}""", """{"changeTreasury":{"receiver":{"civilizationSlot":1},"amount":7}}""", true);
         turn["id"] = "event.turn";

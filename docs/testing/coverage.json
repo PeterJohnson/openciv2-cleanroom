@@ -13739,6 +13739,40 @@
         "tests/OpenCiv2.FoundationCases/ClassicMenuCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicMenus.cs"
       ]
+    },
+    {
+      "id": "bundled-standalone-desktop",
+      "contract": "F03/F05 stock content and setup; native content sections 6\u20137; P05/P08/P09/P10 presentation; F06 exact owner persistence; N04 authentication",
+      "publicSurface": "ClassicContent.Builtin/Validate, bundled desktop startup, OC2DNC01 and existing hotseat save integration",
+      "review": "Approved stock components plus owned English catalogs, all registered fragment admission, source-free generated owners, founding/replay, actual wizard/menus/reference/council/credits, separate-process nested rate restoration and privacy. No new Core checkpoint domain; scripts require task-aware metadata and approval. Browser/additional platforms and wider M5 gates remain deferred/open.",
+      "sharedGroups": [
+        "F03.bundled-content-admission",
+        "F03.bundled-content-rejection",
+        "F05.bundled-content-generated",
+        "F05.bundled-content-hotseat"
+      ],
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeContentPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeContentSaveCodec.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeScenario.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySegment.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Formats/Content/ClassicContent.Validation.cs",
+        "src/OpenCiv2.Formats/Content/ClassicContent.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/BundledContentCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopBundledContentChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopSinglePlayerFileChecks.NativeContent.cs",
+        "tests/test_bundled_content.py",
+        "tests/test_content_schemas.py"
+      ]
     }
   ]
 }

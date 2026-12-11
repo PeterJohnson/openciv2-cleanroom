@@ -60,10 +60,16 @@ internal static class LoadedGame
     {
         cancellation.ThrowIfCancellationRequested();
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath)
-            ? replayStartup?.SelectedBytes ?? DesktopRuleSelection.ReadContinuation(selectedPath, Math.Max(DesktopSinglePlayerSaveCodec.MaximumBytes,
+            ? replayStartup?.SelectedBytes ?? DesktopRuleSelection.ReadContinuation(selectedPath, Math.Max(Math.Max(DesktopSinglePlayerSaveCodec.MaximumBytes, DesktopNativeContentSaveCodec.MaximumBytes),
                 DesktopScenarioResourcesCodec.MaximumBytes(persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes))) : null;
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
+        if (capsule is not null && DesktopNativeContentSaveCodec.Recognizes(capsule))
+        {
+            if (ordinaryReplay || suppliedStorage is not null)
+            { throw new NotSupportedException("Use native scenario recording for this checkpoint."); }
+            return DesktopNativeContentPersistence.Load(capsule, saveDirectory, presentation, selectedRules, ruleHooks, cancellation, persistence, recording);
+        }
         if (capsule is not null && DesktopScenarioResourcesCodec.Recognizes(capsule))
         {
             if (ordinaryReplay || suppliedStorage is not null)
@@ -235,7 +241,11 @@ internal static class LoadedGame
                 if (resume is not null)
                 { resume.Attach(owner, restored!, presentation, Archive); }
                 else if (candidate.NativeScenarioId is not null)
-                { persistence?.Prepare(owner, presentation, Archive); }
+                {
+                    if (captured is not null)
+                    { DesktopNativeContentPersistence.Attach(owner, presentation, captured, path, storage.Files); }
+                    persistence?.Prepare(owner, presentation, Archive);
+                }
                 if (captured is not null && captureOrdinary && replayStartup is null)
                 {
                     var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, true,

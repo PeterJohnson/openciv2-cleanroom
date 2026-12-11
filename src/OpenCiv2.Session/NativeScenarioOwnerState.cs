@@ -24,6 +24,8 @@ public sealed class NativeScenarioOwnerState
     internal readonly bool ScriptsEnabled;
     internal readonly OwnedList<string> ActivatedScripts;
     public OwnedList<ScenarioAuthorization> Authorizations { get; }
+    /// <summary>Task metadata and explicit authority approval are required outside this engine image.</summary>
+    public bool RequiresTaskState => ScriptsEnabled || ActivatedScripts.Count != 0 || Authorizations.Count != 0 || PlayerAuthorizations.Count != 0;
     public string ScenarioId => Scenario;
     /// <summary>Suspended local command to follow when installing the restored frontend.</summary>
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command
@@ -66,6 +68,7 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
+    public bool CanCaptureUnscriptedNativeScenarioOwner => !ScenarioScriptsEnabled && !runtime.ScenarioAuthorityUsed && CanCaptureNativeScenarioOwner;
     public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && runtime.CanCaptureScenarioArrivalBoundary && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
     public bool CanCaptureNativeScenarioOwnerWithPlayers(OwnedList<ClientIdentity> players)
     {

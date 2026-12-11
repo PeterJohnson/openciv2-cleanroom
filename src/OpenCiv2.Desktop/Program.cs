@@ -286,6 +286,11 @@ public static class DesktopHost
                         { throw new NotSupportedException("Hotseat requires its per-seat script host."); }
                         if (singlePlayerReplay is not null)
                         { return singlePlayerReplay.StartHotseat(request, saveDirectory, presentation, ask, cancellation, hotseatPersistence); }
+                        if (DesktopNativeScenario.UsesBundledContent(request))
+                        {
+                            return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
+                                DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask, hotseatPersistence, DesktopNativeScenario.Bundled());
+                        }
                         if (request.NativeScenarioPath is { } hotseatPackage)
                         {
                             var selected = DesktopNativeScenario.Select(hotseatPackage, ask, cancellation, hotseatPersistence?.SupportsScenarioTasks == true);
@@ -302,6 +307,11 @@ public static class DesktopHost
                     }
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation, scenarioAutomation is not null, scenarioPersistence); }
+                    if (DesktopNativeScenario.UsesBundledContent(request))
+                    {
+                        return LoadedGame.StartNativeScenario("", saveDirectory, request.Seed, presentation, ask, cancellation,
+                            DesktopNativeScenario.Bundled(), DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence, customize: request.Customize);
+                    }
                     if (request.NativeScenarioPath is { } package)
                     {
                         var selected = DesktopNativeScenario.Select(package, ask, cancellation, scenarioAutomation is not null);

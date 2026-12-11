@@ -4773,3 +4773,22 @@ content/context binding supplies it to `SpaceshipSelectionOperation` and
 ownership. The report is captured once; confirmation reads live shared success.
 The Session helper bounds the composed native report. Existing launch media
 identity, owner privacy and pending-save rejection remain unchanged.
+
+
+### Bundled standalone content and plain native-package saves
+
+`Formats/Content/ClassicContent` composes embedded English presentation with
+`ClassicRulesContent`'s four approved stock sources. Its complete-profile admission
+uses the registered native readers before startup. The authored files and provenance
+live under `data/content/classic-en`; `tools/stage_bundled_content.py` materializes
+an equivalent external pack with notices. The stock source branch's excluded
+Civilopedia content is never an input.
+
+`DesktopNativeScenario.Bundled` joins empty-folder new-game requests to the existing
+F05 single-player/hotseat hosts. `DesktopNativeContentSaveCodec` owns OC2DNC01 for
+plain native content; `DesktopNativeContentPersistence` restores the existing
+OC2OWN checkpoint directly and binds captured resources, private view and pending
+command. `SinglePlayerDesktopGame` selects its capture predicate/save delegate,
+with task-aware continuations retaining precedence. `RequiresTaskState` and the
+unscripted owner predicate prevent this path from bypassing script metadata and
+approval. This changes desktop composition only, not Core checkpoint coverage.

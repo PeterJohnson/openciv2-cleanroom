@@ -1104,8 +1104,8 @@ live name, with wonder/default fallback, after the real A02 command. Private
 Messages delivery, native save/replay and desktop button/repaint checks cover
 this consumer. Native city-name catalogs and production preferences now feed
 single-player/hotseat gameplay, including actual founding, A02 recommendations,
-autobuild and native restoration/replay. Full standalone text catalogs and
-original-file-free startup remain open. Native throne introduction/selection
+autobuild and native restoration/replay. The bundled English profile now supplies
+these catalogs through original-file-free desktop startup. Native throne introduction/selection
 fragments now bind at the actual F04 upgrade boundary and retain their private
 prompt through native restoration/replay; P09's scenario/hotseat admission remains
 unchanged.
@@ -1113,16 +1113,16 @@ Native city mission/revolt labels now reach actual diplomatic movement, embassy
 intelligence and ordinary/treaty offers, with private replies, settled native
 save/replay and desktop controls. Enclosing pending espionage movement remains
 explicitly unsavable. Paid revolt now reaches scenario-gated production repair
-and a one-shot event through actual desktop controls; broader catalogs and hotseat
-qualification remain open.
+and a one-shot event through actual desktop controls; broader hotseat
+qualification remains open.
 
 The post-replay desktop audit identified W06's `CITY/BARBARIANS` as a distinct
 native text consumer. Its native registry and binding now preserve coordinate
 selection and absent/empty outcomes through actual barbarian turns, private
 accept/decline and settled owner restoration/replay. Desktop Save and reply
 controls use the archived catalog. Pending barbarian turns remain unsavable;
-this integration adds no Core checkpoints. Broader standalone catalogs and
-hotseat graphical ransom qualification remain open. See the
+this integration adds no Core checkpoints. Hotseat graphical ransom qualification
+remains open. See the
 [ransom integration](m5-desktop.md#native-barbarian-ransom-text).
 
 Native dates now use the archived locale's annual/monthly labels in S01 desktop
@@ -1135,8 +1135,8 @@ Omitted/host selection retains hybrid behavior. Desktop package-rule entry and
 scenario-capsule reload now allow no classic-content folder; the host does not
 search for unselected classic resources. Package-rule profiles without a stored
 world also supply actual F05/W02 generation in single-player and hotseat, with
-native city names, runtime events and existing save formats. Complete
-redistributable catalogs and broader presentation/media acceptance remain open.
+native city names, runtime events and existing save formats. The bundled English
+profile now supplies the registered catalogs; broader presentation/media acceptance remains open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
@@ -1173,8 +1173,10 @@ Original MENU files now decode through F03 and retained desktop resource archive
 supported classic command IDs reach the same handlers, including nested-choice
 Save and production desktop restoration. Unsupported classic commands remain
 disabled. See the [classic menu integration](m5-desktop.md#classic-menu-resource-integration).
-Complete standalone presentation catalogs, wider menu availability/action coverage
-and the remaining M5 gates stay open.
+The bundled English desktop pack now joins approved stock data, independently
+authored catalogs, the actual new-game wizard and exact native manual saves.
+See the [standalone integration](m5-desktop.md#bundled-standalone-english-desktop).
+Wider classic menu availability/action coverage and the remaining M5 gates stay open.
 
 ### Scenario rule customization
 

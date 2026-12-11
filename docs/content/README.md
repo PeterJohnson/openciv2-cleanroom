@@ -89,8 +89,9 @@ rule admission are implemented in the [content runtime](../m1-content-runtime.md
 and application plus an incremental classic reader.
 The three M1 classic-to-native converters are enumerated by
 [M1-02](../m1-closeout.md#m1-02-content-and-conversion-matrix). Complete semantic
-pack validation, reverse/full-resource conversion and a distributable base pack
-remain M2–M5 work. The provenance inventory below does not expand M1's closed scope.
+pack validation and reverse/full-resource conversion remain separate work.
+The [bundled English desktop pack](bundled-classic.md) supplies the approved stock
+rules/names and independently authored presentation for registered native consumers. The provenance inventory below does not expand M1's closed scope.
 
 Standalone play must work without original text files. Users may select original
 or scenario text through compatibility adapters that retain the owning algorithm's

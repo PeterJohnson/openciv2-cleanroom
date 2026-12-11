@@ -1,8 +1,9 @@
 # Standalone JSON content and classic text compatibility
 
 Status: version 1 **format specification**, not yet a released format. Remaining
-semantic component loaders, classic converter and playable default content are
-implementation-plan work.
+semantic integration and classic conversion work remain tracked in the
+implementation plan. The [bundled English desktop profile](bundled-classic.md)
+now supplies stock data and authored text for registered native consumers.
 The [C# content loaders](../m1-content-runtime.md) implement the six built-in
 gameplay components, common JSON admission and pack inheritance/selection with
 hash-verified mounted inputs. The [native rule decoder](../m1-rule-content.md)
@@ -433,6 +434,9 @@ Labels are `{id,text}` objects; text is a literal string. Messages have
 
 - `parameters` maps names to `text`, `integer` or `boolean`. They are values
   supplied by a registered semantic interaction, never expressions to execute.
+  Parameter names are case-sensitive and permit registered camelCase names such
+  as `launchDate` and `discoveryTurns` (`[a-z][a-zA-Z0-9_.-]*`). Catalog and rule
+  IDs retain their separate lowercase identity grammar.
 - `body` and `title` are arrays of text runs. A run has exactly one member:
   `{"text":"literal"}` or `{"parameter":"declared-name"}`. Newlines are literal
   `\n`; integer parameters render in base ten with a minus sign when needed.

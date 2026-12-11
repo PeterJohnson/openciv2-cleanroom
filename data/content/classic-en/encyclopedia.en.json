@@ -1,0 +1,2953 @@
+{
+  "format": "openciv2-encyclopedia/1",
+  "locale": "en",
+  "scenarioPolicies": [],
+  "topics": [
+    {
+      "id": "topic.advance.advanced-flight",
+      "kind": "advance",
+      "subject": "advance.advanced-flight",
+      "title": "Advanced Flight",
+      "body": "More capable aircraft extend the reach and flexibility of air power.",
+      "links": [
+        "topic.advance.radio",
+        "topic.advance.machine-tools"
+      ]
+    },
+    {
+      "id": "topic.advance.alphabet",
+      "kind": "advance",
+      "subject": "advance.alphabet",
+      "title": "Alphabet",
+      "body": "A shared system of written symbols helps people record and exchange knowledge.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.amphibious-warfare",
+      "kind": "advance",
+      "subject": "advance.amphibious-warfare",
+      "title": "Amphibious Warfare",
+      "body": "Coordinated landings allow troops to attack directly from the sea.",
+      "links": [
+        "topic.advance.navigation",
+        "topic.advance.tactics"
+      ]
+    },
+    {
+      "id": "topic.advance.astronomy",
+      "kind": "advance",
+      "subject": "advance.astronomy",
+      "title": "Astronomy",
+      "body": "Systematic observations of the sky improve understanding of the world and its place in space.",
+      "links": [
+        "topic.advance.mysticism",
+        "topic.advance.mathematics"
+      ]
+    },
+    {
+      "id": "topic.advance.atomic-theory",
+      "kind": "advance",
+      "subject": "advance.atomic-theory",
+      "title": "Atomic Theory",
+      "body": "Matter can be understood in terms of atoms and their interactions.",
+      "links": [
+        "topic.advance.theory-of-gravity",
+        "topic.advance.physics"
+      ]
+    },
+    {
+      "id": "topic.advance.automobile",
+      "kind": "advance",
+      "subject": "advance.automobile",
+      "title": "Automobile",
+      "body": "Motor vehicles transform transport and support increasingly mobile industry and warfare.",
+      "links": [
+        "topic.advance.combustion",
+        "topic.advance.steel"
+      ]
+    },
+    {
+      "id": "topic.advance.banking",
+      "kind": "advance",
+      "subject": "advance.banking",
+      "title": "Banking",
+      "body": "Banks organize savings and credit, supporting larger networks of trade and investment.",
+      "links": [
+        "topic.advance.trade",
+        "topic.advance.republic"
+      ]
+    },
+    {
+      "id": "topic.advance.bridge-building",
+      "kind": "advance",
+      "subject": "advance.bridge-building",
+      "title": "Bridge Building",
+      "body": "Bridges connect routes across rivers and support a more continuous road network.",
+      "links": [
+        "topic.advance.iron-working",
+        "topic.advance.construction"
+      ]
+    },
+    {
+      "id": "topic.advance.bronze-working",
+      "kind": "advance",
+      "subject": "advance.bronze-working",
+      "title": "Bronze Working",
+      "body": "Alloying and casting bronze improves the tools and weapons available to early societies.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.ceremonial-burial",
+      "kind": "advance",
+      "subject": "advance.ceremonial-burial",
+      "title": "Ceremonial Burial",
+      "body": "Shared ceremonies create lasting religious and social institutions.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.chemistry",
+      "kind": "advance",
+      "subject": "advance.chemistry",
+      "title": "Chemistry",
+      "body": "Studying the composition and reactions of substances opens new industrial and scientific possibilities.",
+      "links": [
+        "topic.advance.university",
+        "topic.advance.medicine"
+      ]
+    },
+    {
+      "id": "topic.advance.chivalry",
+      "kind": "advance",
+      "subject": "advance.chivalry",
+      "title": "Chivalry",
+      "body": "Mounted military traditions develop alongside the equipment and organization needed to support them.",
+      "links": [
+        "topic.advance.feudalism",
+        "topic.advance.horseback-riding"
+      ]
+    },
+    {
+      "id": "topic.advance.code-of-laws",
+      "kind": "advance",
+      "subject": "advance.code-of-laws",
+      "title": "Code of Laws",
+      "body": "Written laws establish rules that can be applied beyond personal or local agreements.",
+      "links": [
+        "topic.advance.alphabet"
+      ]
+    },
+    {
+      "id": "topic.advance.combined-arms",
+      "kind": "advance",
+      "subject": "advance.combined-arms",
+      "title": "Combined Arms",
+      "body": "Different types of military units can support one another as part of a coordinated force.",
+      "links": [
+        "topic.advance.mobile-warfare",
+        "topic.advance.advanced-flight"
+      ]
+    },
+    {
+      "id": "topic.advance.combustion",
+      "kind": "advance",
+      "subject": "advance.combustion",
+      "title": "Combustion",
+      "body": "Engines powered by burning fuel provide new sources of mechanical power.",
+      "links": [
+        "topic.advance.refining",
+        "topic.advance.explosives"
+      ]
+    },
+    {
+      "id": "topic.advance.communism",
+      "kind": "advance",
+      "subject": "advance.communism",
+      "title": "Communism",
+      "body": "Collective political and economic organization offers an alternative form of government.",
+      "links": [
+        "topic.advance.philosophy",
+        "topic.advance.industrialization"
+      ]
+    },
+    {
+      "id": "topic.advance.computers",
+      "kind": "advance",
+      "subject": "advance.computers",
+      "title": "Computers",
+      "body": "Electronic computation makes complex calculation and information processing practical on a much larger scale.",
+      "links": [
+        "topic.advance.miniaturization",
+        "topic.advance.mass-production"
+      ]
+    },
+    {
+      "id": "topic.advance.conscription",
+      "kind": "advance",
+      "subject": "advance.conscription",
+      "title": "Conscription",
+      "body": "Organized recruitment broadens the population available for military service.",
+      "links": [
+        "topic.advance.democracy",
+        "topic.advance.metallurgy"
+      ]
+    },
+    {
+      "id": "topic.advance.construction",
+      "kind": "advance",
+      "subject": "advance.construction",
+      "title": "Construction",
+      "body": "Large public works depend on coordinated building techniques, materials and labor.",
+      "links": [
+        "topic.advance.masonry",
+        "topic.advance.currency"
+      ]
+    },
+    {
+      "id": "topic.advance.corporation",
+      "kind": "advance",
+      "subject": "advance.corporation",
+      "title": "The Corporation",
+      "body": "Corporate organization supports large enterprises and extensive commercial networks.",
+      "links": [
+        "topic.advance.industrialization",
+        "topic.advance.economics"
+      ]
+    },
+    {
+      "id": "topic.advance.currency",
+      "kind": "advance",
+      "subject": "advance.currency",
+      "title": "Currency",
+      "body": "A recognized medium of exchange simplifies trade and the collection of revenue.",
+      "links": [
+        "topic.advance.bronze-working"
+      ]
+    },
+    {
+      "id": "topic.advance.democracy",
+      "kind": "advance",
+      "subject": "advance.democracy",
+      "title": "Democracy",
+      "body": "Representative institutions place political authority in the hands of citizens and their chosen government.",
+      "links": [
+        "topic.advance.banking",
+        "topic.advance.invention"
+      ]
+    },
+    {
+      "id": "topic.advance.economics",
+      "kind": "advance",
+      "subject": "advance.economics",
+      "title": "Economics",
+      "body": "The study of production, exchange and consumption helps explain and organize commercial activity.",
+      "links": [
+        "topic.advance.university",
+        "topic.advance.banking"
+      ]
+    },
+    {
+      "id": "topic.advance.electricity",
+      "kind": "advance",
+      "subject": "advance.electricity",
+      "title": "Electricity",
+      "body": "Controlling electrical power creates new possibilities for industry, communication and research.",
+      "links": [
+        "topic.advance.metallurgy",
+        "topic.advance.magnetism"
+      ]
+    },
+    {
+      "id": "topic.advance.electronics",
+      "kind": "advance",
+      "subject": "advance.electronics",
+      "title": "Electronics",
+      "body": "Electronic devices control signals and power with increasing precision.",
+      "links": [
+        "topic.advance.electricity",
+        "topic.advance.corporation"
+      ]
+    },
+    {
+      "id": "topic.advance.engineering",
+      "kind": "advance",
+      "subject": "advance.engineering",
+      "title": "Engineering",
+      "body": "Practical design and construction methods make more ambitious infrastructure possible.",
+      "links": [
+        "topic.advance.wheel",
+        "topic.advance.construction"
+      ]
+    },
+    {
+      "id": "topic.advance.environmentalism",
+      "kind": "advance",
+      "subject": "advance.environmentalism",
+      "title": "Environmentalism",
+      "body": "Environmental protection addresses the long-term costs of industrial development and resource use.",
+      "links": [
+        "topic.advance.recycling",
+        "topic.advance.space-flight"
+      ]
+    },
+    {
+      "id": "topic.advance.espionage",
+      "kind": "advance",
+      "subject": "advance.espionage",
+      "title": "Espionage",
+      "body": "Specialized intelligence services gather information and conduct covert operations abroad.",
+      "links": [
+        "topic.advance.communism",
+        "topic.advance.democracy"
+      ]
+    },
+    {
+      "id": "topic.advance.explosives",
+      "kind": "advance",
+      "subject": "advance.explosives",
+      "title": "Explosives",
+      "body": "Controlled explosions make major excavation and engineering work more practical.",
+      "links": [
+        "topic.advance.gunpowder",
+        "topic.advance.chemistry"
+      ]
+    },
+    {
+      "id": "topic.advance.feudalism",
+      "kind": "advance",
+      "subject": "advance.feudalism",
+      "title": "Feudalism",
+      "body": "Landholding, military service and local obligations shape a decentralized social order.",
+      "links": [
+        "topic.advance.warrior-code",
+        "topic.advance.monarchy"
+      ]
+    },
+    {
+      "id": "topic.advance.flight",
+      "kind": "advance",
+      "subject": "advance.flight",
+      "title": "Flight",
+      "body": "Powered aircraft open the skies to transport, reconnaissance and warfare.",
+      "links": [
+        "topic.advance.combustion",
+        "topic.advance.theory-of-gravity"
+      ]
+    },
+    {
+      "id": "topic.advance.fundamentalism",
+      "kind": "advance",
+      "subject": "advance.fundamentalism",
+      "title": "Fundamentalism",
+      "body": "Religious authority can become the organizing principle of government and public life.",
+      "links": [
+        "topic.advance.monotheism",
+        "topic.advance.conscription"
+      ]
+    },
+    {
+      "id": "topic.advance.fusion-power",
+      "kind": "advance",
+      "subject": "advance.fusion-power",
+      "title": "Fusion Power",
+      "body": "Combining atomic nuclei offers a powerful new source of energy.",
+      "links": [
+        "topic.advance.nuclear-power",
+        "topic.advance.superconductor"
+      ]
+    },
+    {
+      "id": "topic.advance.genetic-engineering",
+      "kind": "advance",
+      "subject": "advance.genetic-engineering",
+      "title": "Genetic Engineering",
+      "body": "Direct study and modification of inherited traits opens new possibilities in medicine and biology.",
+      "links": [
+        "topic.advance.medicine",
+        "topic.advance.corporation"
+      ]
+    },
+    {
+      "id": "topic.advance.guerrilla-warfare",
+      "kind": "advance",
+      "subject": "advance.guerrilla-warfare",
+      "title": "Guerrilla Warfare",
+      "body": "Irregular forces use local conditions and dispersed operations to resist stronger opponents.",
+      "links": [
+        "topic.advance.communism",
+        "topic.advance.tactics"
+      ]
+    },
+    {
+      "id": "topic.advance.gunpowder",
+      "kind": "advance",
+      "subject": "advance.gunpowder",
+      "title": "Gunpowder",
+      "body": "Chemical propellants transform weapons and the balance between attack and defense.",
+      "links": [
+        "topic.advance.invention",
+        "topic.advance.iron-working"
+      ]
+    },
+    {
+      "id": "topic.advance.horseback-riding",
+      "kind": "advance",
+      "subject": "advance.horseback-riding",
+      "title": "Horseback Riding",
+      "body": "Riding horses improves overland mobility and creates new military possibilities.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.industrialization",
+      "kind": "advance",
+      "subject": "advance.industrialization",
+      "title": "Industrialization",
+      "body": "Factories and mechanized production reorganize work and greatly expand industrial capacity.",
+      "links": [
+        "topic.advance.railroad",
+        "topic.advance.banking"
+      ]
+    },
+    {
+      "id": "topic.advance.invention",
+      "kind": "advance",
+      "subject": "advance.invention",
+      "title": "Invention",
+      "body": "Practical experimentation produces new devices and techniques across many fields.",
+      "links": [
+        "topic.advance.engineering",
+        "topic.advance.literacy"
+      ]
+    },
+    {
+      "id": "topic.advance.iron-working",
+      "kind": "advance",
+      "subject": "advance.iron-working",
+      "title": "Iron Working",
+      "body": "Working iron expands the supply of durable tools and weapons.",
+      "links": [
+        "topic.advance.bronze-working",
+        "topic.advance.warrior-code"
+      ]
+    },
+    {
+      "id": "topic.advance.labor-union",
+      "kind": "advance",
+      "subject": "advance.labor-union",
+      "title": "Labor Union",
+      "body": "Organized workers bargain collectively over the conditions of industrial employment.",
+      "links": [
+        "topic.advance.mass-production",
+        "topic.advance.guerrilla-warfare"
+      ]
+    },
+    {
+      "id": "topic.advance.laser",
+      "kind": "advance",
+      "subject": "advance.laser",
+      "title": "The Laser",
+      "body": "Concentrated, controlled light has applications in measurement, industry and military systems.",
+      "links": [
+        "topic.advance.nuclear-power",
+        "topic.advance.mass-production"
+      ]
+    },
+    {
+      "id": "topic.advance.leadership",
+      "kind": "advance",
+      "subject": "advance.leadership",
+      "title": "Leadership",
+      "body": "Coordinating large forces requires command structures, training and reliable communication.",
+      "links": [
+        "topic.advance.chivalry",
+        "topic.advance.gunpowder"
+      ]
+    },
+    {
+      "id": "topic.advance.literacy",
+      "kind": "advance",
+      "subject": "advance.literacy",
+      "title": "Literacy",
+      "body": "Widespread reading and writing make the accumulation and exchange of knowledge easier.",
+      "links": [
+        "topic.advance.writing",
+        "topic.advance.code-of-laws"
+      ]
+    },
+    {
+      "id": "topic.advance.machine-tools",
+      "kind": "advance",
+      "subject": "advance.machine-tools",
+      "title": "Machine Tools",
+      "body": "Precision machinery allows increasingly complex and interchangeable industrial parts to be produced.",
+      "links": [
+        "topic.advance.steel",
+        "topic.advance.tactics"
+      ]
+    },
+    {
+      "id": "topic.advance.magnetism",
+      "kind": "advance",
+      "subject": "advance.magnetism",
+      "title": "Magnetism",
+      "body": "Understanding magnetic forces supports navigation and further study of electricity.",
+      "links": [
+        "topic.advance.physics",
+        "topic.advance.iron-working"
+      ]
+    },
+    {
+      "id": "topic.advance.map-making",
+      "kind": "advance",
+      "subject": "advance.map-making",
+      "title": "Map Making",
+      "body": "Maps preserve knowledge of routes, coastlines and the relative positions of distant places.",
+      "links": [
+        "topic.advance.alphabet"
+      ]
+    },
+    {
+      "id": "topic.advance.masonry",
+      "kind": "advance",
+      "subject": "advance.masonry",
+      "title": "Masonry",
+      "body": "Durable stone construction supports fortifications, monuments and larger settlements.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.mass-production",
+      "kind": "advance",
+      "subject": "advance.mass-production",
+      "title": "Mass Production",
+      "body": "Standardized parts and organized production lines make large quantities of goods possible.",
+      "links": [
+        "topic.advance.automobile",
+        "topic.advance.corporation"
+      ]
+    },
+    {
+      "id": "topic.advance.mathematics",
+      "kind": "advance",
+      "subject": "advance.mathematics",
+      "title": "Mathematics",
+      "body": "Formal methods of counting, measurement and reasoning support science, construction and commerce.",
+      "links": [
+        "topic.advance.alphabet",
+        "topic.advance.masonry"
+      ]
+    },
+    {
+      "id": "topic.advance.medicine",
+      "kind": "advance",
+      "subject": "advance.medicine",
+      "title": "Medicine",
+      "body": "Systematic treatment and prevention of illness improve public health.",
+      "links": [
+        "topic.advance.philosophy",
+        "topic.advance.trade"
+      ]
+    },
+    {
+      "id": "topic.advance.metallurgy",
+      "kind": "advance",
+      "subject": "advance.metallurgy",
+      "title": "Metallurgy",
+      "body": "Understanding and refining metals creates stronger materials for tools, machinery and weapons.",
+      "links": [
+        "topic.advance.gunpowder",
+        "topic.advance.university"
+      ]
+    },
+    {
+      "id": "topic.advance.miniaturization",
+      "kind": "advance",
+      "subject": "advance.miniaturization",
+      "title": "Miniaturization",
+      "body": "Smaller components allow compact machines and more complex electronic systems.",
+      "links": [
+        "topic.advance.machine-tools",
+        "topic.advance.electronics"
+      ]
+    },
+    {
+      "id": "topic.advance.mobile-warfare",
+      "kind": "advance",
+      "subject": "advance.mobile-warfare",
+      "title": "Mobile Warfare",
+      "body": "Mechanized forces combine mobility, protection and firepower to conduct rapid operations.",
+      "links": [
+        "topic.advance.automobile",
+        "topic.advance.tactics"
+      ]
+    },
+    {
+      "id": "topic.advance.monarchy",
+      "kind": "advance",
+      "subject": "advance.monarchy",
+      "title": "Monarchy",
+      "body": "A hereditary ruler provides a central focus for government and military authority.",
+      "links": [
+        "topic.advance.ceremonial-burial",
+        "topic.advance.code-of-laws"
+      ]
+    },
+    {
+      "id": "topic.advance.monotheism",
+      "kind": "advance",
+      "subject": "advance.monotheism",
+      "title": "Monotheism",
+      "body": "Religious belief centered on one deity supports new forms of religious organization.",
+      "links": [
+        "topic.advance.philosophy",
+        "topic.advance.polytheism"
+      ]
+    },
+    {
+      "id": "topic.advance.mysticism",
+      "kind": "advance",
+      "subject": "advance.mysticism",
+      "title": "Mysticism",
+      "body": "Spiritual traditions strengthen the role of religion in public life.",
+      "links": [
+        "topic.advance.ceremonial-burial"
+      ]
+    },
+    {
+      "id": "topic.advance.navigation",
+      "kind": "advance",
+      "subject": "advance.navigation",
+      "title": "Navigation",
+      "body": "Improved methods of determining position make long-distance sea travel more reliable.",
+      "links": [
+        "topic.advance.seafaring",
+        "topic.advance.astronomy"
+      ]
+    },
+    {
+      "id": "topic.advance.nuclear-fission",
+      "kind": "advance",
+      "subject": "advance.nuclear-fission",
+      "title": "Nuclear Fission",
+      "body": "Splitting atomic nuclei releases energy on a scale far beyond chemical reactions.",
+      "links": [
+        "topic.advance.atomic-theory",
+        "topic.advance.mass-production"
+      ]
+    },
+    {
+      "id": "topic.advance.nuclear-power",
+      "kind": "advance",
+      "subject": "advance.nuclear-power",
+      "title": "Nuclear Power",
+      "body": "Controlled nuclear reactions provide a new source of sustained power.",
+      "links": [
+        "topic.advance.nuclear-fission",
+        "topic.advance.electronics"
+      ]
+    },
+    {
+      "id": "topic.advance.philosophy",
+      "kind": "advance",
+      "subject": "advance.philosophy",
+      "title": "Philosophy",
+      "body": "Critical inquiry examines knowledge, reasoning and the principles of public and private life.",
+      "links": [
+        "topic.advance.mysticism",
+        "topic.advance.literacy"
+      ]
+    },
+    {
+      "id": "topic.advance.physics",
+      "kind": "advance",
+      "subject": "advance.physics",
+      "title": "Physics",
+      "body": "The systematic study of matter, motion and energy provides a foundation for modern science.",
+      "links": [
+        "topic.advance.navigation",
+        "topic.advance.literacy"
+      ]
+    },
+    {
+      "id": "topic.advance.plastics",
+      "kind": "advance",
+      "subject": "advance.plastics",
+      "title": "Plastics",
+      "body": "Synthetic materials expand the range of useful products and industrial processes.",
+      "links": [
+        "topic.advance.refining",
+        "topic.advance.space-flight"
+      ]
+    },
+    {
+      "id": "topic.advance.plumbing",
+      "kind": "advance",
+      "subject": "advance.plumbing",
+      "title": "Plumbing",
+      "body": "Water distribution and drainage are central to the health and organization of large settlements.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.polytheism",
+      "kind": "advance",
+      "subject": "advance.polytheism",
+      "title": "Polytheism",
+      "body": "Religious traditions involving multiple deities can organize ceremonies, institutions and shared identity.",
+      "links": [
+        "topic.advance.ceremonial-burial",
+        "topic.advance.horseback-riding"
+      ]
+    },
+    {
+      "id": "topic.advance.pottery",
+      "kind": "advance",
+      "subject": "advance.pottery",
+      "title": "Pottery",
+      "body": "Containers made from fired clay improve storage, transport and the management of food reserves.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.radio",
+      "kind": "advance",
+      "subject": "advance.radio",
+      "title": "Radio",
+      "body": "Wireless communication links distant communities and coordinates activity across large areas.",
+      "links": [
+        "topic.advance.flight",
+        "topic.advance.electricity"
+      ]
+    },
+    {
+      "id": "topic.advance.railroad",
+      "kind": "advance",
+      "subject": "advance.railroad",
+      "title": "Railroad",
+      "body": "Rail networks move people and goods efficiently across connected land routes.",
+      "links": [
+        "topic.advance.steam-engine",
+        "topic.advance.bridge-building"
+      ]
+    },
+    {
+      "id": "topic.advance.recycling",
+      "kind": "advance",
+      "subject": "advance.recycling",
+      "title": "Recycling",
+      "body": "Recovering materials from waste reduces some of the environmental costs of industrial production.",
+      "links": [
+        "topic.advance.mass-production",
+        "topic.advance.democracy"
+      ]
+    },
+    {
+      "id": "topic.advance.refining",
+      "kind": "advance",
+      "subject": "advance.refining",
+      "title": "Refining",
+      "body": "Processing raw materials produces fuels and other products suited to industrial use.",
+      "links": [
+        "topic.advance.chemistry",
+        "topic.advance.corporation"
+      ]
+    },
+    {
+      "id": "topic.advance.refrigeration",
+      "kind": "advance",
+      "subject": "advance.refrigeration",
+      "title": "Refrigeration",
+      "body": "Controlled cooling improves food storage and distribution.",
+      "links": [
+        "topic.advance.electricity",
+        "topic.advance.sanitation"
+      ]
+    },
+    {
+      "id": "topic.advance.republic",
+      "kind": "advance",
+      "subject": "advance.republic",
+      "title": "The Republic",
+      "body": "Government through civic institutions offers an alternative to hereditary rule.",
+      "links": [
+        "topic.advance.code-of-laws",
+        "topic.advance.literacy"
+      ]
+    },
+    {
+      "id": "topic.advance.robotics",
+      "kind": "advance",
+      "subject": "advance.robotics",
+      "title": "Robotics",
+      "body": "Programmable machines automate increasingly demanding industrial tasks.",
+      "links": [
+        "topic.advance.computers",
+        "topic.advance.mobile-warfare"
+      ]
+    },
+    {
+      "id": "topic.advance.rocketry",
+      "kind": "advance",
+      "subject": "advance.rocketry",
+      "title": "Rocketry",
+      "body": "Rocket propulsion carries vehicles and weapons beyond the reach of conventional engines.",
+      "links": [
+        "topic.advance.advanced-flight",
+        "topic.advance.electronics"
+      ]
+    },
+    {
+      "id": "topic.advance.sanitation",
+      "kind": "advance",
+      "subject": "advance.sanitation",
+      "title": "Sanitation",
+      "body": "Public systems for clean water and waste disposal support larger, healthier cities.",
+      "links": [
+        "topic.advance.medicine",
+        "topic.advance.engineering"
+      ]
+    },
+    {
+      "id": "topic.advance.seafaring",
+      "kind": "advance",
+      "subject": "advance.seafaring",
+      "title": "Seafaring",
+      "body": "Improved vessels and maritime knowledge extend the practical use of the oceans.",
+      "links": [
+        "topic.advance.map-making",
+        "topic.advance.pottery"
+      ]
+    },
+    {
+      "id": "topic.advance.space-flight",
+      "kind": "advance",
+      "subject": "advance.space-flight",
+      "title": "Space Flight",
+      "body": "Spacecraft can travel beyond Earth's atmosphere and begin an interplanetary program.",
+      "links": [
+        "topic.advance.computers",
+        "topic.advance.rocketry"
+      ]
+    },
+    {
+      "id": "topic.advance.stealth",
+      "kind": "advance",
+      "subject": "advance.stealth",
+      "title": "Stealth",
+      "body": "Reducing detection changes how aircraft can approach heavily defended targets.",
+      "links": [
+        "topic.advance.superconductor",
+        "topic.advance.robotics"
+      ]
+    },
+    {
+      "id": "topic.advance.steam-engine",
+      "kind": "advance",
+      "subject": "advance.steam-engine",
+      "title": "Steam Engine",
+      "body": "Steam power supplies mechanical energy for industry and transport.",
+      "links": [
+        "topic.advance.physics",
+        "topic.advance.invention"
+      ]
+    },
+    {
+      "id": "topic.advance.steel",
+      "kind": "advance",
+      "subject": "advance.steel",
+      "title": "Steel",
+      "body": "Reliable steel production supplies strong materials for machinery, infrastructure and weapons.",
+      "links": [
+        "topic.advance.electricity",
+        "topic.advance.industrialization"
+      ]
+    },
+    {
+      "id": "topic.advance.superconductor",
+      "kind": "advance",
+      "subject": "advance.superconductor",
+      "title": "Superconductor",
+      "body": "Materials that carry current without ordinary electrical resistance enable new engineering possibilities.",
+      "links": [
+        "topic.advance.plastics",
+        "topic.advance.laser"
+      ]
+    },
+    {
+      "id": "topic.advance.tactics",
+      "kind": "advance",
+      "subject": "advance.tactics",
+      "title": "Tactics",
+      "body": "Coordinated battlefield formations and maneuvers improve the use of available forces.",
+      "links": [
+        "topic.advance.conscription",
+        "topic.advance.leadership"
+      ]
+    },
+    {
+      "id": "topic.advance.theology",
+      "kind": "advance",
+      "subject": "advance.theology",
+      "title": "Theology",
+      "body": "Organized study of religion supports stronger religious institutions.",
+      "links": [
+        "topic.advance.monotheism",
+        "topic.advance.feudalism"
+      ]
+    },
+    {
+      "id": "topic.advance.theory-of-gravity",
+      "kind": "advance",
+      "subject": "advance.theory-of-gravity",
+      "title": "Theory of Gravity",
+      "body": "A general account of gravitational attraction explains motion on Earth and in the heavens.",
+      "links": [
+        "topic.advance.astronomy",
+        "topic.advance.university"
+      ]
+    },
+    {
+      "id": "topic.advance.trade",
+      "kind": "advance",
+      "subject": "advance.trade",
+      "title": "Trade",
+      "body": "Specialized commercial networks connect cities and exchange goods over long distances.",
+      "links": [
+        "topic.advance.currency",
+        "topic.advance.code-of-laws"
+      ]
+    },
+    {
+      "id": "topic.advance.university",
+      "kind": "advance",
+      "subject": "advance.university",
+      "title": "University",
+      "body": "Advanced teaching and organized scholarship expand the institutions available for research.",
+      "links": [
+        "topic.advance.mathematics",
+        "topic.advance.philosophy"
+      ]
+    },
+    {
+      "id": "topic.advance.warrior-code",
+      "kind": "advance",
+      "subject": "advance.warrior-code",
+      "title": "Warrior Code",
+      "body": "Military traditions and training support the organization of early armed forces.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.wheel",
+      "kind": "advance",
+      "subject": "advance.wheel",
+      "title": "The Wheel",
+      "body": "Wheeled transport improves the movement of people, goods and equipment over land.",
+      "links": [
+        "topic.advance.horseback-riding"
+      ]
+    },
+    {
+      "id": "topic.advance.writing",
+      "kind": "advance",
+      "subject": "advance.writing",
+      "title": "Writing",
+      "body": "Written records allow knowledge and agreements to persist beyond direct personal contact.",
+      "links": [
+        "topic.advance.alphabet"
+      ]
+    },
+    {
+      "id": "topic.advance.future-technology",
+      "kind": "advance",
+      "subject": "advance.future-technology",
+      "title": "Future Technology",
+      "body": "Further research continues beyond the ordinary technology tree.",
+      "links": [
+        "topic.advance.fusion-power",
+        "topic.advance.recycling"
+      ]
+    },
+    {
+      "id": "topic.advance.user-defined-tech-a",
+      "kind": "advance",
+      "subject": "advance.user-defined-tech-a",
+      "title": "User Def Tech A",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.user-defined-tech-b",
+      "kind": "advance",
+      "subject": "advance.user-defined-tech-b",
+      "title": "User Def Tech B",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.user-defined-tech-c",
+      "kind": "advance",
+      "subject": "advance.user-defined-tech-c",
+      "title": "User Def Tech C",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-1",
+      "kind": "advance",
+      "subject": "advance.extra-advance-1",
+      "title": "Extra Advance 1",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-2",
+      "kind": "advance",
+      "subject": "advance.extra-advance-2",
+      "title": "Extra Advance 2",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-3",
+      "kind": "advance",
+      "subject": "advance.extra-advance-3",
+      "title": "Extra Advance 3",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-4",
+      "kind": "advance",
+      "subject": "advance.extra-advance-4",
+      "title": "Extra Advance 4",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-5",
+      "kind": "advance",
+      "subject": "advance.extra-advance-5",
+      "title": "Extra Advance 5",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-6",
+      "kind": "advance",
+      "subject": "advance.extra-advance-6",
+      "title": "Extra Advance 6",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.advance.extra-advance-7",
+      "kind": "advance",
+      "subject": "advance.extra-advance-7",
+      "title": "Extra Advance 7",
+      "body": "An additional advance that a scenario may define.",
+      "links": []
+    },
+    {
+      "id": "topic.building.palace",
+      "kind": "improvement",
+      "subject": "building.palace",
+      "title": "Palace",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.barracks",
+      "kind": "improvement",
+      "subject": "building.barracks",
+      "title": "Barracks",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.granary",
+      "kind": "improvement",
+      "subject": "building.granary",
+      "title": "Granary",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.temple",
+      "kind": "improvement",
+      "subject": "building.temple",
+      "title": "Temple",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.marketplace",
+      "kind": "improvement",
+      "subject": "building.marketplace",
+      "title": "MarketPlace",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.library",
+      "kind": "improvement",
+      "subject": "building.library",
+      "title": "Library",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.courthouse",
+      "kind": "improvement",
+      "subject": "building.courthouse",
+      "title": "Courthouse",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.city-walls",
+      "kind": "improvement",
+      "subject": "building.city-walls",
+      "title": "City Walls",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.aqueduct",
+      "kind": "improvement",
+      "subject": "building.aqueduct",
+      "title": "Aqueduct",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.bank",
+      "kind": "improvement",
+      "subject": "building.bank",
+      "title": "Bank",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.cathedral",
+      "kind": "improvement",
+      "subject": "building.cathedral",
+      "title": "Cathedral",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.university",
+      "kind": "improvement",
+      "subject": "building.university",
+      "title": "University",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.mass-transit",
+      "kind": "improvement",
+      "subject": "building.mass-transit",
+      "title": "Mass Transit",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.colosseum",
+      "kind": "improvement",
+      "subject": "building.colosseum",
+      "title": "Colosseum",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.factory",
+      "kind": "improvement",
+      "subject": "building.factory",
+      "title": "Factory",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.manufacturing-plant",
+      "kind": "improvement",
+      "subject": "building.manufacturing-plant",
+      "title": "Manufacturing Plant",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.sdi-defense",
+      "kind": "improvement",
+      "subject": "building.sdi-defense",
+      "title": "SDI Defense",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.recycling-center",
+      "kind": "improvement",
+      "subject": "building.recycling-center",
+      "title": "Recycling Center",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.power-plant",
+      "kind": "improvement",
+      "subject": "building.power-plant",
+      "title": "Power Plant",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.hydro-plant",
+      "kind": "improvement",
+      "subject": "building.hydro-plant",
+      "title": "Hydro Plant",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.nuclear-plant",
+      "kind": "improvement",
+      "subject": "building.nuclear-plant",
+      "title": "Nuclear Plant",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.stock-exchange",
+      "kind": "improvement",
+      "subject": "building.stock-exchange",
+      "title": "Stock Exchange",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.sewer-system",
+      "kind": "improvement",
+      "subject": "building.sewer-system",
+      "title": "Sewer System",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.supermarket",
+      "kind": "improvement",
+      "subject": "building.supermarket",
+      "title": "Supermarket",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.superhighways",
+      "kind": "improvement",
+      "subject": "building.superhighways",
+      "title": "Superhighways",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.research-lab",
+      "kind": "improvement",
+      "subject": "building.research-lab",
+      "title": "Research Lab",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.sam-missile-battery",
+      "kind": "improvement",
+      "subject": "building.sam-missile-battery",
+      "title": "SAM Missile Battery",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.coastal-fortress",
+      "kind": "improvement",
+      "subject": "building.coastal-fortress",
+      "title": "Coastal Fortress",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.solar-plant",
+      "kind": "improvement",
+      "subject": "building.solar-plant",
+      "title": "Solar Plant",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.harbor",
+      "kind": "improvement",
+      "subject": "building.harbor",
+      "title": "Harbor",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.offshore-platform",
+      "kind": "improvement",
+      "subject": "building.offshore-platform",
+      "title": "Offshore Platform",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.airport",
+      "kind": "improvement",
+      "subject": "building.airport",
+      "title": "Airport",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.police-station",
+      "kind": "improvement",
+      "subject": "building.police-station",
+      "title": "Police Station",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.building.port-facility",
+      "kind": "improvement",
+      "subject": "building.port-facility",
+      "title": "Port Facility",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.spaceship.structural",
+      "kind": "improvement",
+      "subject": "spaceship.structural",
+      "title": "SS Structural",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.spaceship.component",
+      "kind": "improvement",
+      "subject": "spaceship.component",
+      "title": "SS Component",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.spaceship.module",
+      "kind": "improvement",
+      "subject": "spaceship.module",
+      "title": "SS Module",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.project.capitalization",
+      "kind": "improvement",
+      "subject": "project.capitalization",
+      "title": "(Capitalization)",
+      "body": null,
+      "links": [
+        "concept.production"
+      ]
+    },
+    {
+      "id": "topic.wonder.pyramids",
+      "kind": "wonder",
+      "subject": "wonder.pyramids",
+      "title": "Pyramids",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.hanging-gardens",
+      "kind": "wonder",
+      "subject": "wonder.hanging-gardens",
+      "title": "Hanging Gardens",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.colossus",
+      "kind": "wonder",
+      "subject": "wonder.colossus",
+      "title": "Colossus",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.lighthouse",
+      "kind": "wonder",
+      "subject": "wonder.lighthouse",
+      "title": "Lighthouse",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.great-library",
+      "kind": "wonder",
+      "subject": "wonder.great-library",
+      "title": "Great Library",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.oracle",
+      "kind": "wonder",
+      "subject": "wonder.oracle",
+      "title": "Oracle",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.great-wall",
+      "kind": "wonder",
+      "subject": "wonder.great-wall",
+      "title": "Great Wall",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.sun-tzus-war-academy",
+      "kind": "wonder",
+      "subject": "wonder.sun-tzus-war-academy",
+      "title": "Sun Tzu's War Academy",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.king-richards-crusade",
+      "kind": "wonder",
+      "subject": "wonder.king-richards-crusade",
+      "title": "King Richard's Crusade",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.marco-polos-embassy",
+      "kind": "wonder",
+      "subject": "wonder.marco-polos-embassy",
+      "title": "Marco Polo's Embassy",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.michelangelos-chapel",
+      "kind": "wonder",
+      "subject": "wonder.michelangelos-chapel",
+      "title": "Michelangelo's Chapel",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.copernicus-observatory",
+      "kind": "wonder",
+      "subject": "wonder.copernicus-observatory",
+      "title": "Copernicus' Observatory",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.magellans-expedition",
+      "kind": "wonder",
+      "subject": "wonder.magellans-expedition",
+      "title": "Magellan's Expedition",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.shakespeares-theatre",
+      "kind": "wonder",
+      "subject": "wonder.shakespeares-theatre",
+      "title": "Shakespeare's Theatre",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.leonardos-workshop",
+      "kind": "wonder",
+      "subject": "wonder.leonardos-workshop",
+      "title": "Leonardo's Workshop",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.j-s-bachs-cathedral",
+      "kind": "wonder",
+      "subject": "wonder.j-s-bachs-cathedral",
+      "title": "J. S. Bach's Cathedral",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.isaac-newtons-college",
+      "kind": "wonder",
+      "subject": "wonder.isaac-newtons-college",
+      "title": "Isaac Newton's College",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.adam-smiths-trading-company",
+      "kind": "wonder",
+      "subject": "wonder.adam-smiths-trading-company",
+      "title": "Adam Smith's Trading Co.",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.darwins-voyage",
+      "kind": "wonder",
+      "subject": "wonder.darwins-voyage",
+      "title": "Darwin's Voyage",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.statue-of-liberty",
+      "kind": "wonder",
+      "subject": "wonder.statue-of-liberty",
+      "title": "Statue of Liberty",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.eiffel-tower",
+      "kind": "wonder",
+      "subject": "wonder.eiffel-tower",
+      "title": "Eiffel Tower",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.womens-suffrage",
+      "kind": "wonder",
+      "subject": "wonder.womens-suffrage",
+      "title": "Women's Suffrage",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.hoover-dam",
+      "kind": "wonder",
+      "subject": "wonder.hoover-dam",
+      "title": "Hoover Dam",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.manhattan-project",
+      "kind": "wonder",
+      "subject": "wonder.manhattan-project",
+      "title": "Manhattan Project",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.united-nations",
+      "kind": "wonder",
+      "subject": "wonder.united-nations",
+      "title": "United Nations",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.apollo-program",
+      "kind": "wonder",
+      "subject": "wonder.apollo-program",
+      "title": "Apollo Program",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.seti-program",
+      "kind": "wonder",
+      "subject": "wonder.seti-program",
+      "title": "SETI Program",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.wonder.cure-for-cancer",
+      "kind": "wonder",
+      "subject": "wonder.cure-for-cancer",
+      "title": "Cure for Cancer",
+      "body": null,
+      "links": [
+        "concept.wonders"
+      ]
+    },
+    {
+      "id": "topic.unit.settlers",
+      "kind": "unit",
+      "subject": "unit.settlers",
+      "title": "Settlers",
+      "body": "Found new cities or improve the land around existing settlements. Their food support and eventual city site both matter when planning expansion.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.engineers",
+      "kind": "unit",
+      "subject": "unit.engineers",
+      "title": "Engineers",
+      "body": "Carry out advanced terrain work and found cities. Their mobility and work capability make them useful for major infrastructure projects.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.warriors",
+      "kind": "unit",
+      "subject": "unit.warriors",
+      "title": "Warriors",
+      "body": "An early ground force suited to exploration, garrison duty and limited fighting.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.phalanx",
+      "kind": "unit",
+      "subject": "unit.phalanx",
+      "title": "Phalanx",
+      "body": "A defensive infantry formation intended to hold important positions.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.archers",
+      "kind": "unit",
+      "subject": "unit.archers",
+      "title": "Archers",
+      "body": "An early ranged ground force that combines offensive strength with the ability to defend.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.legion",
+      "kind": "unit",
+      "subject": "unit.legion",
+      "title": "Legion",
+      "body": "Organized heavy infantry provides a stronger early offensive force.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.pikemen",
+      "kind": "unit",
+      "subject": "unit.pikemen",
+      "title": "Pikemen",
+      "body": "A defensive formation whose long weapons are especially effective against eligible mounted attackers.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.musketeers",
+      "kind": "unit",
+      "subject": "unit.musketeers",
+      "title": "Musketeers",
+      "body": "Gunpowder infantry offers improved defense for cities and field positions.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.fanatics",
+      "kind": "unit",
+      "subject": "unit.fanatics",
+      "title": "Fanatics",
+      "body": "Religious fighters are closely tied to the Fundamentalist form of government.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.partisans",
+      "kind": "unit",
+      "subject": "unit.partisans",
+      "title": "Partisans",
+      "body": "Irregular fighters can operate under movement rules suited to resistance and disrupted fronts.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.alpine-troops",
+      "kind": "unit",
+      "subject": "unit.alpine-troops",
+      "title": "Alpine Troops",
+      "body": "Specialized troops can move efficiently over difficult land terrain.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.riflemen",
+      "kind": "unit",
+      "subject": "unit.riflemen",
+      "title": "Riflemen",
+      "body": "Modern firearms strengthen the defensive capability of infantry.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.marines",
+      "kind": "unit",
+      "subject": "unit.marines",
+      "title": "Marines",
+      "body": "Amphibious troops can attack directly from a ship onto land.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.paratroopers",
+      "kind": "unit",
+      "subject": "unit.paratroopers",
+      "title": "Paratroopers",
+      "body": "Airborne troops can move rapidly to an eligible destination by paradrop.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.mechanized-infantry",
+      "kind": "unit",
+      "subject": "unit.mechanized-infantry",
+      "title": "Mech. Inf.",
+      "body": "Mechanized transport combines defensive infantry strength with greater mobility.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.horsemen",
+      "kind": "unit",
+      "subject": "unit.horsemen",
+      "title": "Horsemen",
+      "body": "Mounted troops provide useful early mobility for scouting and attack.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.chariot",
+      "kind": "unit",
+      "subject": "unit.chariot",
+      "title": "Chariot",
+      "body": "A mobile early force that can strike more quickly than ordinary infantry.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.elephant",
+      "kind": "unit",
+      "subject": "unit.elephant",
+      "title": "Elephant",
+      "body": "A powerful early mounted force suited to offensive operations.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.crusaders",
+      "kind": "unit",
+      "subject": "unit.crusaders",
+      "title": "Crusaders",
+      "body": "An offensive mounted force associated with organized religious warfare.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.knights",
+      "kind": "unit",
+      "subject": "unit.knights",
+      "title": "Knights",
+      "body": "Armored mounted troops provide a strong medieval attack.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.dragoons",
+      "kind": "unit",
+      "subject": "unit.dragoons",
+      "title": "Dragoons",
+      "body": "Mounted gunpowder troops combine mobility with improved offensive strength.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.cavalry",
+      "kind": "unit",
+      "subject": "unit.cavalry",
+      "title": "Cavalry",
+      "body": "A mobile mounted force that can exploit openings and threaten distant positions.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.armor",
+      "kind": "unit",
+      "subject": "unit.armor",
+      "title": "Armor",
+      "body": "Armored vehicles combine strong attack with rapid land movement.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.catapult",
+      "kind": "unit",
+      "subject": "unit.catapult",
+      "title": "Catapult",
+      "body": "Early siege equipment provides offensive power but needs protection while moving.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.cannon",
+      "kind": "unit",
+      "subject": "unit.cannon",
+      "title": "Cannon",
+      "body": "Gunpowder artillery strengthens attacks on defended positions.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.artillery",
+      "kind": "unit",
+      "subject": "unit.artillery",
+      "title": "Artillery",
+      "body": "Modern artillery supplies powerful fire support for ground operations.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.howitzer",
+      "kind": "unit",
+      "subject": "unit.howitzer",
+      "title": "Howitzer",
+      "body": "Advanced artillery can overcome the defensive benefit of City Walls.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.fighter",
+      "kind": "unit",
+      "subject": "unit.fighter",
+      "title": "Fighter",
+      "body": "A combat aircraft capable of attacking other aircraft. Fuel and refueling locations constrain its operations.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.bomber",
+      "kind": "unit",
+      "subject": "unit.bomber",
+      "title": "Bomber",
+      "body": "A long-range aircraft built for attacks against surface targets. Plan its return to a refueling location.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.helicopter",
+      "kind": "unit",
+      "subject": "unit.helicopter",
+      "title": "Helicopter",
+      "body": "A rotary-wing aircraft operates under different fuel and recovery rules from ordinary fixed-wing planes.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.stealth-fighter",
+      "kind": "unit",
+      "subject": "unit.stealth-fighter",
+      "title": "Stlth Ftr.",
+      "body": "An advanced combat aircraft combines improved performance with reduced detectability.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.stealth-bomber",
+      "kind": "unit",
+      "subject": "unit.stealth-bomber",
+      "title": "Stlth Bmbr.",
+      "body": "An advanced bomber extends offensive air capability against defended targets.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.trireme",
+      "kind": "unit",
+      "subject": "unit.trireme",
+      "title": "Trireme",
+      "body": "An early vessel that must take care when operating away from the coast.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.caravel",
+      "kind": "unit",
+      "subject": "unit.caravel",
+      "title": "Caravel",
+      "body": "A sailing vessel that extends exploration and transport beyond the earliest coastal craft.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.galleon",
+      "kind": "unit",
+      "subject": "unit.galleon",
+      "title": "Galleon",
+      "body": "A transport vessel suited to carrying land units across the sea.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.frigate",
+      "kind": "unit",
+      "subject": "unit.frigate",
+      "title": "Frigate",
+      "body": "An armed sailing ship can escort transports and contest sea routes.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.ironclad",
+      "kind": "unit",
+      "subject": "unit.ironclad",
+      "title": "Ironclad",
+      "body": "An armored steam warship introduces stronger naval combat capability.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.destroyer",
+      "kind": "unit",
+      "subject": "unit.destroyer",
+      "title": "Destroyer",
+      "body": "A fast warship can escort fleets, patrol sea routes and threaten enemy vessels.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.cruiser",
+      "kind": "unit",
+      "subject": "unit.cruiser",
+      "title": "Cruiser",
+      "body": "A substantial surface warship offers offensive and defensive naval strength.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.aegis-cruiser",
+      "kind": "unit",
+      "subject": "unit.aegis-cruiser",
+      "title": "AEGIS Cruiser",
+      "body": "A specialized cruiser has strong defenses against air attack and can help protect a fleet.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.battleship",
+      "kind": "unit",
+      "subject": "unit.battleship",
+      "title": "Battleship",
+      "body": "A heavily armed surface warship provides powerful naval firepower.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.submarine",
+      "kind": "unit",
+      "subject": "unit.submarine",
+      "title": "Submarine",
+      "body": "A concealed naval unit threatens ships while relying on its special detection and targeting rules.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.carrier",
+      "kind": "unit",
+      "subject": "unit.carrier",
+      "title": "Carrier",
+      "body": "A mobile base for aircraft allows air operations farther from friendly cities.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.transport",
+      "kind": "unit",
+      "subject": "unit.transport",
+      "title": "Transport",
+      "body": "A dedicated transport carries land forces across the sea and requires protection from enemy attack.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.cruise-missile",
+      "kind": "unit",
+      "subject": "unit.cruise-missile",
+      "title": "Cruise Msl.",
+      "body": "A guided missile delivers a single attack and is then expended.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.nuclear-missile",
+      "kind": "unit",
+      "subject": "unit.nuclear-missile",
+      "title": "Nuclear Msl.",
+      "body": "A nuclear weapon can devastate its target and surrounding area, with major diplomatic and environmental consequences.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.diplomat",
+      "kind": "unit",
+      "subject": "unit.diplomat",
+      "title": "Diplomat",
+      "body": "Establish embassies, investigate cities or conduct other diplomatic missions. Available actions depend on the target and current relationships.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.spy",
+      "kind": "unit",
+      "subject": "unit.spy",
+      "title": "Spy",
+      "body": "A trained covert operative carries out diplomatic and espionage missions and may survive to act again.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.caravan",
+      "kind": "unit",
+      "subject": "unit.caravan",
+      "title": "Caravan",
+      "body": "Carries a commodity or food shipment to another city, or contributes shields to a wonder under construction.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.freight",
+      "kind": "unit",
+      "subject": "unit.freight",
+      "title": "Freight",
+      "body": "A modern trade unit carries cargo between cities or contributes to wonder construction.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.explorer",
+      "kind": "unit",
+      "subject": "unit.explorer",
+      "title": "Explorer",
+      "body": "A unit suited to revealing distant land and finding useful routes.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.extra-land",
+      "kind": "unit",
+      "subject": "unit.extra-land",
+      "title": "Extra Land",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.extra-ship",
+      "kind": "unit",
+      "subject": "unit.extra-ship",
+      "title": "Extra Ship",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.extra-air",
+      "kind": "unit",
+      "subject": "unit.extra-air",
+      "title": "Extra Air",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-1",
+      "kind": "unit",
+      "subject": "unit.test-unit-1",
+      "title": "Test Unit 1",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-2",
+      "kind": "unit",
+      "subject": "unit.test-unit-2",
+      "title": "Test Unit 2",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-3",
+      "kind": "unit",
+      "subject": "unit.test-unit-3",
+      "title": "Test Unit 3",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-4",
+      "kind": "unit",
+      "subject": "unit.test-unit-4",
+      "title": "Test Unit 4",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-5",
+      "kind": "unit",
+      "subject": "unit.test-unit-5",
+      "title": "Test Unit 5",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-6",
+      "kind": "unit",
+      "subject": "unit.test-unit-6",
+      "title": "Test Unit 6",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-7",
+      "kind": "unit",
+      "subject": "unit.test-unit-7",
+      "title": "Test Unit 7",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.unit.test-unit-8",
+      "kind": "unit",
+      "subject": "unit.test-unit-8",
+      "title": "Test Unit 8",
+      "body": "An additional unit that a scenario may define.",
+      "links": [
+        "concept.movement",
+        "concept.unit-support"
+      ]
+    },
+    {
+      "id": "topic.terrain.desert",
+      "kind": "terrain",
+      "subject": "terrain.desert",
+      "title": "Desert",
+      "body": "Arid ground can be difficult to settle without a reliable food supply. Irrigation and nearby resources may change its value.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.plains",
+      "kind": "terrain",
+      "subject": "terrain.plains",
+      "title": "Plains",
+      "body": "Open land can balance food and production. Roads and irrigation often make it more useful to a growing city.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.grassland",
+      "kind": "terrain",
+      "subject": "terrain.grassland",
+      "title": "Grassland",
+      "body": "Fertile ground is a useful source of food. Compare local shield resources and trade access when choosing a city site.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.forest",
+      "kind": "terrain",
+      "subject": "terrain.forest",
+      "title": "Forest",
+      "body": "Wooded land offers production, but may restrict movement. Clearing or transforming it changes the balance of local yields.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.hills",
+      "kind": "terrain",
+      "subject": "terrain.hills",
+      "title": "Hills",
+      "body": "Rugged ground offers useful defensive positions and mining opportunities, at a cost to movement.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.mountains",
+      "kind": "terrain",
+      "subject": "terrain.mountains",
+      "title": "Mountains",
+      "body": "High, difficult ground is slow to cross but can provide valuable mineral resources and defensive positions.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.tundra",
+      "kind": "terrain",
+      "subject": "terrain.tundra",
+      "title": "Tundra",
+      "body": "Cold land usually offers limited food. Special resources can make selected areas more productive.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.glacier",
+      "kind": "terrain",
+      "subject": "terrain.glacier",
+      "title": "Glacier",
+      "body": "Ice-covered land is a difficult place to support a settlement, though special resources may improve its value.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.swamp",
+      "kind": "terrain",
+      "subject": "terrain.swamp",
+      "title": "Swamp",
+      "body": "Wet ground limits convenient travel and development. Terrain work can change its use around a city.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.jungle",
+      "kind": "terrain",
+      "subject": "terrain.jungle",
+      "title": "Jungle",
+      "body": "Dense vegetation makes movement and development difficult. Clearing it may improve the land available to a city.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.ocean",
+      "kind": "terrain",
+      "subject": "terrain.ocean",
+      "title": "Ocean",
+      "body": "Sea tiles connect distant regions through naval transport and trade. Coastal cities can improve their food and production from the sea.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.oasis",
+      "kind": "terrain",
+      "subject": "terrain.oasis",
+      "title": "Oasis",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.buffalo",
+      "kind": "terrain",
+      "subject": "terrain.buffalo",
+      "title": "Buffalo",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.grassland-resource-one",
+      "kind": "terrain",
+      "subject": "terrain.grassland-resource-one",
+      "title": "Grassland",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.pheasant",
+      "kind": "terrain",
+      "subject": "terrain.pheasant",
+      "title": "Pheasant",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.coal",
+      "kind": "terrain",
+      "subject": "terrain.coal",
+      "title": "Coal",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.gold",
+      "kind": "terrain",
+      "subject": "terrain.gold",
+      "title": "Gold",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.game",
+      "kind": "terrain",
+      "subject": "terrain.game",
+      "title": "Game",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.ivory",
+      "kind": "terrain",
+      "subject": "terrain.ivory",
+      "title": "Ivory",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.peat",
+      "kind": "terrain",
+      "subject": "terrain.peat",
+      "title": "Peat",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.gems",
+      "kind": "terrain",
+      "subject": "terrain.gems",
+      "title": "Gems",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.fish",
+      "kind": "terrain",
+      "subject": "terrain.fish",
+      "title": "Fish",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.desert-oil",
+      "kind": "terrain",
+      "subject": "terrain.desert-oil",
+      "title": "Desert Oil",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.wheat",
+      "kind": "terrain",
+      "subject": "terrain.wheat",
+      "title": "Wheat",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.silk",
+      "kind": "terrain",
+      "subject": "terrain.silk",
+      "title": "Silk",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.wine",
+      "kind": "terrain",
+      "subject": "terrain.wine",
+      "title": "Wine",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.iron",
+      "kind": "terrain",
+      "subject": "terrain.iron",
+      "title": "Iron",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.furs",
+      "kind": "terrain",
+      "subject": "terrain.furs",
+      "title": "Furs",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.glacier-oil",
+      "kind": "terrain",
+      "subject": "terrain.glacier-oil",
+      "title": "Glacier Oil",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.spice",
+      "kind": "terrain",
+      "subject": "terrain.spice",
+      "title": "Spice",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.fruit",
+      "kind": "terrain",
+      "subject": "terrain.fruit",
+      "title": "Fruit",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.terrain.whales",
+      "kind": "terrain",
+      "subject": "terrain.whales",
+      "title": "Whales",
+      "body": "A special resource improves the yields available from this terrain. Compare its food, shields and trade with the ordinary tile before assigning a worker.",
+      "links": [
+        "concept.terrain-work"
+      ]
+    },
+    {
+      "id": "topic.government.anarchy",
+      "kind": "government",
+      "subject": "government.anarchy",
+      "title": "Anarchy",
+      "body": "A transitional government during revolution. Production and public order are disrupted until a stable government is chosen.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.despotism",
+      "kind": "government",
+      "subject": "government.despotism",
+      "title": "Despotism",
+      "body": "Centralized rule permits early military control but constrains efficient city output and suffers corruption.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.monarchy",
+      "kind": "government",
+      "subject": "government.monarchy",
+      "title": "Monarchy",
+      "body": "A settled hereditary government supports a larger state with fewer economic restrictions than Despotism.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.communism",
+      "kind": "government",
+      "subject": "government.communism",
+      "title": "Communism",
+      "body": "Collective government changes corruption, military support and public-order rules across the civilization.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.fundamentalism",
+      "kind": "government",
+      "subject": "government.fundamentalism",
+      "title": "Fundamentalism",
+      "body": "Religious government limits civil unhappiness and supports military activity, while imposing restrictions on scientific research.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.republic",
+      "kind": "government",
+      "subject": "government.republic",
+      "title": "Republic",
+      "body": "Civic government increases the value of trade but must account for military support, away-unit unhappiness and the senate.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "topic.government.democracy",
+      "kind": "government",
+      "subject": "government.democracy",
+      "title": "Democracy",
+      "body": "Democratic government offers strong economic conditions but is sensitive to public disorder and military commitments.",
+      "links": [
+        "concept.government",
+        "concept.happiness",
+        "concept.trade-and-rates"
+      ]
+    },
+    {
+      "id": "concept.city-growth",
+      "kind": "concept",
+      "subject": null,
+      "title": "City Growth",
+      "body": "Food supports population and settler units. A surplus fills the food box; shortages can reduce population or threaten support. Growth facilities are needed when a city reaches its population limits.",
+      "links": []
+    },
+    {
+      "id": "concept.production",
+      "kind": "concept",
+      "subject": null,
+      "title": "Production",
+      "body": "Worked tiles and specialists determine city output. Shields pay for the selected unit, improvement, wonder or spaceship part. Changing production can lose shields when moving between categories.",
+      "links": []
+    },
+    {
+      "id": "concept.trade-and-rates",
+      "kind": "concept",
+      "subject": null,
+      "title": "Trade And Rates",
+      "body": "City trade is divided among tax, science and luxuries. Government limits how far any one rate can rise. Tax supports the treasury, science advances research and luxuries affect happiness.",
+      "links": []
+    },
+    {
+      "id": "concept.happiness",
+      "kind": "concept",
+      "subject": null,
+      "title": "Happiness",
+      "body": "Citizens can be happy, content or unhappy. Government, empire size, luxuries, improvements, wonders and military activity all contribute. Disorder disrupts the city until its public order is restored.",
+      "links": []
+    },
+    {
+      "id": "concept.research",
+      "kind": "concept",
+      "subject": null,
+      "title": "Research",
+      "body": "Select an available advance or set a longer-term research goal. Prerequisites determine the route through the technology tree. Research output, diplomatic exchanges and other events can add knowledge.",
+      "links": []
+    },
+    {
+      "id": "concept.unit-support",
+      "kind": "concept",
+      "subject": null,
+      "title": "Unit Support",
+      "body": "Units may require shields, food or treasury support depending on their type, home city and government. A city's support obligations can limit the production available for new projects.",
+      "links": []
+    },
+    {
+      "id": "concept.movement",
+      "kind": "concept",
+      "subject": null,
+      "title": "Movement",
+      "body": "Each unit has a movement allowance. Terrain, roads, railroads, transport, remaining movement and enemy zones of control affect which moves are legal and how much they cost.",
+      "links": []
+    },
+    {
+      "id": "concept.combat",
+      "kind": "concept",
+      "subject": null,
+      "title": "Combat",
+      "body": "Attack and defense values are modified by terrain, fortification, city defenses, veteran status and special abilities. Hit points and firepower determine how damage resolves during a battle.",
+      "links": []
+    },
+    {
+      "id": "concept.terrain-work",
+      "kind": "concept",
+      "subject": null,
+      "title": "Terrain Work",
+      "body": "Settlers and Engineers can improve or transform eligible tiles. Available work depends on technology, terrain, water access and existing improvements. Finishing a job changes the tile's useful yields or movement.",
+      "links": []
+    },
+    {
+      "id": "concept.trade-routes",
+      "kind": "concept",
+      "subject": null,
+      "title": "Trade Routes",
+      "body": "Deliver a demanded commodity to another city to obtain a payment and potentially establish a recurring route. Cargo, city output, distance and other conditions affect the return.",
+      "links": []
+    },
+    {
+      "id": "concept.diplomacy",
+      "kind": "concept",
+      "subject": null,
+      "title": "Diplomacy",
+      "body": "Contact foreign rulers to negotiate peace, alliances, exchanges, gifts and other agreements. Attitude, reputation, existing treaties and current circumstances affect their responses.",
+      "links": []
+    },
+    {
+      "id": "concept.espionage",
+      "kind": "concept",
+      "subject": null,
+      "title": "Espionage",
+      "body": "Diplomatic units can establish embassies and perform covert missions. Mission availability, cost, success, survival and possible incidents depend on the unit, target and current relationship.",
+      "links": []
+    },
+    {
+      "id": "concept.wonders",
+      "kind": "concept",
+      "subject": null,
+      "title": "Wonders",
+      "body": "Wonders are unique projects with local, civilization-wide or global effects. Some become obsolete when a specified advance is discovered. Capturing or losing a city can transfer or end their benefits.",
+      "links": []
+    },
+    {
+      "id": "concept.corruption",
+      "kind": "concept",
+      "subject": null,
+      "title": "Corruption",
+      "body": "Government and the location of cities affect the loss of trade to corruption and shields to waste. The capital and relevant improvements can change these losses.",
+      "links": []
+    },
+    {
+      "id": "concept.pollution",
+      "kind": "concept",
+      "subject": null,
+      "title": "Pollution",
+      "body": "Industrial output, population and power sources can create pollution. Clean polluted tiles and use appropriate improvements to reduce its causes. Accumulated pressure can lead to global warming.",
+      "links": []
+    },
+    {
+      "id": "concept.transport",
+      "kind": "concept",
+      "subject": null,
+      "title": "Transport",
+      "body": "Land units can travel aboard ships with suitable capacity. Loading, unloading and attacks from the sea depend on available movement, the location of the ship and the abilities of the cargo.",
+      "links": []
+    },
+    {
+      "id": "concept.airlift-and-paradrop",
+      "kind": "concept",
+      "subject": null,
+      "title": "Airlift And Paradrop",
+      "body": "Airports permit eligible units to airlift between owned cities. Paratroopers use a separate movement action with its own starting-location and range requirements.",
+      "links": []
+    },
+    {
+      "id": "concept.spaceship",
+      "kind": "concept",
+      "subject": null,
+      "title": "Spaceship",
+      "body": "Build structural sections, propulsion and fuel components, and habitation, life-support and solar-energy modules. Their balance determines capacity, flight time and the probability of a successful voyage.",
+      "links": []
+    },
+    {
+      "id": "concept.government",
+      "kind": "concept",
+      "subject": null,
+      "title": "Government",
+      "body": "Governments change output, corruption, support and public-order rules. A revolution usually passes through Anarchy before a new government is selected. Review the effects before changing systems.",
+      "links": []
+    },
+    {
+      "id": "concept.hotseat",
+      "kind": "concept",
+      "subject": null,
+      "title": "Hotseat",
+      "body": "Players share one world and take turns through separate private seats. End your turn when ready to hand over control; authentication and concealed views protect the incoming player's information.",
+      "links": []
+    }
+  ]
+}

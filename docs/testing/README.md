@@ -6,6 +6,19 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`BundledContentCases` admits the shipped English catalogs through every registered
+native reader, checks incomplete-content rejection, and generates/restores/replays
+real stock-rule owners without original text access. `test_bundled_content.py`
+checks staged schemas, hashes, provenance and direction/job labels.
+`DesktopBundledContentChecks` exercises the actual empty-folder new-game wizard,
+menus, founding, Civilopedia, council, credits and pending tax Save in single-player
+and hotseat. A separate process reopens those files, rejects an incorrect hotseat
+password, restores the exact choice/ownership, and compares completion and the
+next turn with uninterrupted execution. `DesktopSinglePlayerFileChecks.NativeContent`
+covers envelope corruption, output failures, no-op resaving, cancellation and
+rejection of script-bearing owners before output. See the
+[bundled profile](../content/bundled-classic.md) and [M5 evidence](../m5-desktop.md#bundled-standalone-english-desktop).
+
 `MenuContentCases` verifies selected-locale native action trees, literal labels,
 identity/action validation, bounded parsing and source-free owner restoration
 without world/RNG mutation. `DesktopAdvisorChecks.Menus` opens actual nested menu

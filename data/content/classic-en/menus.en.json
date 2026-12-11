@@ -1,0 +1,426 @@
+{
+  "format": "openciv2-menus/1",
+  "locale": "en",
+  "menus": [
+    {
+      "id": "game",
+      "label": "menu.game",
+      "items": [
+        {
+          "id": "save",
+          "kind": "action",
+          "action": "desktop.save",
+          "label": "menu.action.save"
+        },
+        {
+          "id": "save-native",
+          "kind": "action",
+          "action": "desktop.save-native",
+          "label": "menu.action.save-native"
+        },
+        {
+          "id": "new-game",
+          "kind": "action",
+          "action": "desktop.new-game",
+          "label": "menu.action.new-game"
+        },
+        {
+          "id": "password",
+          "kind": "action",
+          "action": "desktop.password",
+          "label": "menu.action.password"
+        },
+        {
+          "id": "end",
+          "kind": "action",
+          "action": "desktop.end",
+          "label": "menu.action.end"
+        },
+        {
+          "id": "game.retire",
+          "kind": "action",
+          "action": "desktop.game.retire",
+          "label": "menu.action.game.retire"
+        },
+        {
+          "id": "game.quit",
+          "kind": "action",
+          "action": "desktop.game.quit",
+          "label": "menu.action.game.quit"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "label": "menu.orders",
+      "items": [
+        {
+          "id": "city.found",
+          "kind": "action",
+          "action": "desktop.city.found",
+          "label": "menu.action.city.found"
+        },
+        {
+          "id": "unit.wait",
+          "kind": "action",
+          "action": "desktop.unit.wait",
+          "label": "menu.action.unit.wait"
+        },
+        {
+          "id": "unit.fortify",
+          "kind": "action",
+          "action": "desktop.unit.fortify",
+          "label": "menu.action.unit.fortify"
+        },
+        {
+          "id": "unit.sleep",
+          "kind": "action",
+          "action": "desktop.unit.sleep",
+          "label": "menu.action.unit.sleep"
+        },
+        {
+          "id": "unit.home",
+          "kind": "action",
+          "action": "desktop.unit.home",
+          "label": "menu.action.unit.home"
+        },
+        {
+          "id": "unit.automate",
+          "kind": "action",
+          "action": "desktop.unit.automate",
+          "label": "menu.action.unit.automate"
+        },
+        {
+          "id": "unit.pillage",
+          "kind": "action",
+          "action": "desktop.unit.pillage",
+          "label": "menu.action.unit.pillage"
+        },
+        {
+          "id": "unit.disband",
+          "kind": "action",
+          "action": "desktop.unit.disband",
+          "label": "menu.action.unit.disband"
+        },
+        {
+          "id": "unit.unload",
+          "kind": "action",
+          "action": "desktop.unit.unload",
+          "label": "menu.action.unit.unload"
+        },
+        {
+          "id": "unit.airlift",
+          "kind": "action",
+          "action": "desktop.unit.airlift",
+          "label": "menu.action.unit.airlift"
+        },
+        {
+          "id": "goto",
+          "kind": "action",
+          "action": "desktop.goto",
+          "label": "menu.action.goto"
+        },
+        {
+          "id": "paradrop",
+          "kind": "action",
+          "action": "desktop.paradrop",
+          "label": "menu.action.paradrop"
+        },
+        {
+          "id": "locate",
+          "kind": "action",
+          "action": "desktop.locate",
+          "label": "menu.action.locate"
+        }
+      ]
+    },
+    {
+      "id": "movement",
+      "label": "menu.movement",
+      "items": [
+        {
+          "id": "move.0",
+          "kind": "action",
+          "action": "desktop.move.0",
+          "label": "menu.action.move.0"
+        },
+        {
+          "id": "move.1",
+          "kind": "action",
+          "action": "desktop.move.1",
+          "label": "menu.action.move.1"
+        },
+        {
+          "id": "move.2",
+          "kind": "action",
+          "action": "desktop.move.2",
+          "label": "menu.action.move.2"
+        },
+        {
+          "id": "move.3",
+          "kind": "action",
+          "action": "desktop.move.3",
+          "label": "menu.action.move.3"
+        },
+        {
+          "id": "move.4",
+          "kind": "action",
+          "action": "desktop.move.4",
+          "label": "menu.action.move.4"
+        },
+        {
+          "id": "move.5",
+          "kind": "action",
+          "action": "desktop.move.5",
+          "label": "menu.action.move.5"
+        },
+        {
+          "id": "move.6",
+          "kind": "action",
+          "action": "desktop.move.6",
+          "label": "menu.action.move.6"
+        },
+        {
+          "id": "move.7",
+          "kind": "action",
+          "action": "desktop.move.7",
+          "label": "menu.action.move.7"
+        }
+      ]
+    },
+    {
+      "id": "terrain",
+      "label": "menu.terrain",
+      "items": [
+        {
+          "id": "work.5",
+          "kind": "action",
+          "action": "desktop.work.5",
+          "label": "menu.action.work.5"
+        },
+        {
+          "id": "work.6",
+          "kind": "action",
+          "action": "desktop.work.6",
+          "label": "menu.action.work.6"
+        },
+        {
+          "id": "work.7",
+          "kind": "action",
+          "action": "desktop.work.7",
+          "label": "menu.action.work.7"
+        },
+        {
+          "id": "work.4",
+          "kind": "action",
+          "action": "desktop.work.4",
+          "label": "menu.action.work.4"
+        },
+        {
+          "id": "work.10",
+          "kind": "action",
+          "action": "desktop.work.10",
+          "label": "menu.action.work.10"
+        },
+        {
+          "id": "work.8",
+          "kind": "action",
+          "action": "desktop.work.8",
+          "label": "menu.action.work.8"
+        },
+        {
+          "id": "work.9",
+          "kind": "action",
+          "action": "desktop.work.9",
+          "label": "menu.action.work.9"
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "label": "menu.city",
+      "items": [
+        {
+          "id": "city.manage",
+          "kind": "action",
+          "action": "desktop.city.manage",
+          "label": "menu.action.city.manage"
+        },
+        {
+          "id": "city.prepare",
+          "kind": "action",
+          "action": "desktop.city.prepare",
+          "label": "menu.action.city.prepare"
+        },
+        {
+          "id": "city.production.choose",
+          "kind": "action",
+          "action": "desktop.city.production.choose",
+          "label": "menu.action.city.production.choose"
+        },
+        {
+          "id": "city.buy",
+          "kind": "action",
+          "action": "desktop.city.buy",
+          "label": "menu.action.city.buy"
+        },
+        {
+          "id": "city.production.advice",
+          "kind": "action",
+          "action": "desktop.city.production.advice",
+          "label": "menu.action.city.production.advice"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "menu.reports",
+      "items": [
+        {
+          "id": "civilization.rates.edit",
+          "kind": "action",
+          "action": "desktop.civilization.rates.edit",
+          "label": "menu.action.civilization.rates.edit"
+        },
+        {
+          "id": "civilization.revolution",
+          "kind": "action",
+          "action": "desktop.civilization.revolution",
+          "label": "menu.action.civilization.revolution"
+        },
+        {
+          "id": "research.goal",
+          "kind": "action",
+          "action": "desktop.research.goal",
+          "label": "menu.action.research.goal"
+        },
+        {
+          "id": "civilization.score",
+          "kind": "action",
+          "action": "desktop.civilization.score",
+          "label": "menu.action.civilization.score"
+        },
+        {
+          "id": "civilization.history",
+          "kind": "action",
+          "action": "desktop.civilization.history",
+          "label": "menu.action.civilization.history"
+        },
+        {
+          "id": "civilization.hall",
+          "kind": "action",
+          "action": "desktop.civilization.hall",
+          "label": "menu.action.civilization.hall"
+        },
+        {
+          "id": "civilization.foreign",
+          "kind": "action",
+          "action": "desktop.civilization.foreign",
+          "label": "menu.action.civilization.foreign"
+        },
+        {
+          "id": "council.open",
+          "kind": "action",
+          "action": "desktop.council.open",
+          "label": "menu.action.council.open"
+        },
+        {
+          "id": "spaceship.view",
+          "kind": "action",
+          "action": "desktop.spaceship.view",
+          "label": "menu.action.spaceship.view"
+        },
+        {
+          "id": "trade.commodities",
+          "kind": "action",
+          "action": "desktop.trade.commodities",
+          "label": "menu.action.trade.commodities"
+        },
+        {
+          "id": "advisors",
+          "kind": "action",
+          "action": "desktop.advisors",
+          "label": "menu.action.advisors"
+        },
+        {
+          "id": "throne",
+          "kind": "action",
+          "action": "desktop.throne",
+          "label": "menu.action.throne"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "menu.tools",
+      "items": [
+        {
+          "id": "editor",
+          "kind": "action",
+          "action": "desktop.editor",
+          "label": "menu.action.editor"
+        },
+        {
+          "id": "cancel-control-pause",
+          "kind": "action",
+          "action": "desktop.cancel-control-pause",
+          "label": "menu.action.cancel-control-pause"
+        },
+        {
+          "id": "script.start",
+          "kind": "action",
+          "action": "desktop.script.start",
+          "label": "menu.action.script.start"
+        },
+        {
+          "id": "script.pause",
+          "kind": "action",
+          "action": "desktop.script.pause",
+          "label": "menu.action.script.pause"
+        },
+        {
+          "id": "script.cancel",
+          "kind": "action",
+          "action": "desktop.script.cancel",
+          "label": "menu.action.script.cancel"
+        },
+        {
+          "id": "scenario-script.pause",
+          "kind": "action",
+          "action": "desktop.scenario-script.pause",
+          "label": "menu.action.scenario-script.pause"
+        },
+        {
+          "id": "scenario-script.cancel",
+          "kind": "action",
+          "action": "desktop.scenario-script.cancel",
+          "label": "menu.action.scenario-script.cancel"
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "label": "menu.help",
+      "items": [
+        {
+          "id": "encyclopedia",
+          "kind": "action",
+          "action": "desktop.encyclopedia",
+          "label": "menu.action.encyclopedia"
+        },
+        {
+          "id": "media",
+          "kind": "action",
+          "action": "desktop.media",
+          "label": "menu.action.media"
+        },
+        {
+          "id": "credits",
+          "kind": "action",
+          "action": "desktop.credits",
+          "label": "menu.action.credits"
+        }
+      ]
+    }
+  ]
+}

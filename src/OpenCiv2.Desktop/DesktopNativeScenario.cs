@@ -7,6 +7,15 @@ using OpenCiv2.IO.Native;
 internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPack Pack, string Id, ScenarioBriefingContent? Briefing, bool EnableScripts)
 {
     public bool Generated => Pack.Scenarios.Single(s => s.Id == Id).World is null;
+    internal static bool UsesBundledContent(NewGameRequest request) => string.IsNullOrWhiteSpace(request.Directory)
+        && request.LoadPath is null && request.ScenarioPath is null && request.NativeScenarioPath is null && request.MapPath is null;
+
+    internal static DesktopNativeScenario Bundled()
+    {
+        var archive = ClassicContent.Builtin;
+        return new(archive, archive.Load(), ClassicContent.ScenarioId, null, false);
+    }
+
     public static DesktopNativeScenario? Select(string path, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, bool scriptsAvailable = false)
     {
         SetupReply Ask(SetupPrompt prompt) => ask(prompt).WaitAsync(cancellation).GetAwaiter().GetResult();

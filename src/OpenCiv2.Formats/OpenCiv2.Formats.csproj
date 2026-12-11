@@ -8,6 +8,7 @@
     <EmbeddedResource Include="../../data/gameplay/classic-mge-5.4.0f/*.json" LogicalName="OpenCiv2.Gameplay.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../data/content/classic-en/*.json" Exclude="../../data/content/classic-en/text-provenance.json" WithCulture="false" LogicalName="OpenCiv2.ClassicContent.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../docs/content/media.json" LogicalName="OpenCiv2.Media.media.json" />
     <EmbeddedResource Include="../../docs/content/assets.json" LogicalName="OpenCiv2.Graphics.assets.json" />
     <EmbeddedResource Include="../../docs/content/fonts.json" LogicalName="OpenCiv2.Graphics.fonts.json" />
