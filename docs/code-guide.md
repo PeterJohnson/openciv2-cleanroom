@@ -359,7 +359,10 @@ exports never use an unsubmitted preview or create a GIF/backup file.
 
 Replay v32 records the selection, archive, ordered file reads, write outcome and
 attempted output hash. Replay reruns composition against those inputs with isolated
-storage and never reopens recorded paths. `DesktopAssetExportStorage` bounds reads
+storage and never reopens recorded paths. Version37 permits the complete four-read
+trace (EDITORPT plus scenario BMP/GIF and home GIF); tapes with at most two export
+reads keep their legacy encoding. Older readers reject the extended version.
+`DesktopAssetExportStorage` bounds reads
 before allocation and uses native prepared replacement. The unit and generic asset
 ports expose `IRuleAssetExporter`; their shared `AssetSheetExportPanel` shows a
 separate destination confirmation and retains accepted images on cancellation or
@@ -369,7 +372,9 @@ interchange remains separate.
 
 `Session/PixelAssetEditorHost` supplies `IPixelAssetEditor` only to trusted desktop
 owners. It validates the exact staged selection/revision, whole source archive
-identity, fixed sprite extent, reserved palette entries and 64-row marker backing.
+identity, bounded owned pixels/extent, reserved palette entries and 64-row marker
+backing. A nested bulk import may replace the live sprite with a different size or
+key; acceptance preserves the original outer draft's extent/key, as S04 requires.
 It applies P03's logical9→7 conversion, publishes the selected sprite/palette and
 UNITS marker, then attempts the scoped classic BMP writer. Output failure retains
 accepted resources and reports `asset_output_failed`; parent Cancel cannot undo
@@ -389,10 +394,16 @@ and backdrops; unsubmitted drafts are intentionally not checkpoints.
 `PixelAssetPanel` offers pointer painting and a logical palette, numeric pixel/color
 controls, tools/brushes, undo, clear, replace/swap, unit markers, staged single-image
 import, Apply and Cancel. A per-content-owner color selection is shared across
-children. Close/detach invalidates asynchronous import completions. Competing bulk
-import/export controls are disabled while the pixel child is open. Bulk-under-pixel
-refresh, wider target-choice controls and original pixel-window layout fidelity
-remain separate work; the existing pure draft supports the underlying refresh.
+children. Close/detach invalidates asynchronous import completions. Competing
+parent-level import/export controls remain disabled while the child is open.
+Within its picker, explicit bulk confirmation uses the existing unit/generic
+host command, then refreshes the same draft/undo from the new accepted target.
+The original extent/key and both marker values survive this refresh; the selected
+source cell never replaces the target selection. Bulk publication writes no sheet
+and survives pixel or rule Cancel. `PixelAssetPreview.AcceptedSprite` supplies the
+owned raw target for this refresh, independently of its backdrop-composed preview.
+Cursor bulk import stays disabled. Wider target-choice controls and original
+pixel-window layout fidelity remain separate work.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

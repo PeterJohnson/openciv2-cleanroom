@@ -50,9 +50,10 @@ or a new cold-restart claim. Scenario toggle and classic Cheat routes remain ope
 palette admission, logical9→7 conversion, marker publication, callback exclusion,
 retained acceptance on output failure and tamper-rejecting replay v36.
 `DesktopPixelAssetChecks` in `--editor-checks` exercises actual ordinary/native
-unit pixel controls, marker placement, undo, single import, cancellation, late
+unit pixel controls, marker placement, undo, single/nested bulk import, cancellation, late
 chooser completion, stale acceptance and scoped non-unit ICONS output. It deletes
-source files, replays captured acceptance without disk output, restores fresh
+source files, retains original draft extents/keys across bulk publication, replays
+captured acceptance and complete v37 sheet fallback reads without disk output, restores fresh
 owners and resaves exact graphics. These are authored same-process regressions;
 they do not add independent original-game or cold-process evidence.
 

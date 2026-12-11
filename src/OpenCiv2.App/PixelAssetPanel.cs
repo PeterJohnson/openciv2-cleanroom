@@ -26,6 +26,9 @@ internal sealed class PixelAssetPanel : StackPanel
     private readonly NumericUpDown x = new() { Minimum = 0, Increment = 1, Value = 0 }, y = new() { Minimum = 0, Increment = 1, Value = 0 };
     private readonly AssetPreviewControl importPreview = new();
     private readonly StackPanel importPanel = new() { IsVisible = false, Spacing = 4 };
+    private readonly StackPanel bulkConfirmation = new() { IsVisible = false, Spacing = 4 };
+    private readonly TextBlock bulkQuestion = new() { TextWrapping = TextWrapping.Wrap };
+    private ClassicAssetSelection? importFile;
     private PixelAssetPreview? preview;
     private RuleAssetInspection? selection;
     private ClassicAssetImport? import;
@@ -56,6 +59,7 @@ internal sealed class PixelAssetPanel : StackPanel
         Register("y", y);
         Register("import-cell", cells);
         Register("import-preview", importPreview);
+        Register("bulk-confirmation", bulkConfirmation);
         tool.ItemsSource = Enum.GetValues<ClassicPixelTool>();
         tool.SelectedIndex = 0;
         brush.ItemsSource = Enum.GetValues<ClassicPixelBrush>();
@@ -71,14 +75,14 @@ internal sealed class PixelAssetPanel : StackPanel
         body.Children.Add(Row(Button("previous-left", "Previous left color", () => Edit(d => d.PreviousLeft(ClassicPaintButtons.Left))), Button("previous-right", "Previous right color", () => Edit(d => d.PreviousRight(ClassicPaintButtons.Right)))));
         body.Children.Add(Row(Label("Pixel X", x), Label("Pixel Y", y), Button("paint", "Paint pixel", () => Edit(d => { d.Press((int)(x.Value ?? 0), (int)(y.Value ?? 0), ClassicPaintButtons.Left); d.Release(); }))));
         body.Children.Add(Row(Button("undo", "Undo / redo", () => Edit(d => d.Undo())), Button("clear", "Clear", () => Edit(d => d.Clear())), Button("replace", "Replace right with left", () => Edit(d => d.ReplaceColor())), Button("swap", "Swap colors", () => Edit(d => d.SwapColors()))));
-        var choose = Button("import", "Import one image…", () => { });
+        var choose = Button("import", "Import images…", () => { });
         choose.Click += async (_, _) => await Choose();
         body.Children.Add(choose);
         importPanel.Children.Add(cells);
         importPanel.Children.Add(importPreview);
         importPanel.Children.Add(Button("import-use", "Use selected image in draft", () =>
         {
-            if (Draft is not { } d || import is not { } source || picking is not null)
+            if (Draft is not { } d || import is not { } source || picking is not null || bulkConfirmation.IsVisible)
             {
                 return;
             }
@@ -88,6 +92,22 @@ internal sealed class PixelAssetPanel : StackPanel
             ClearImport();
             Draw();
         }));
+        importPanel.Children.Add(Button("import-all", "Import all images…", () =>
+        {
+            if (import is not { CanImportAll: true } source || !CanBulk || bulkConfirmation.IsVisible)
+            {
+                return;
+            }
+
+            int count = ClassicAssetLayout.BulkCells(source.Kind).Count();
+            bulkQuestion.Text = $"Replace all {count} images in this group now? Cancel pixel changes or closing this editor will retain these accepted images. Save in native format to keep them.";
+            bulkConfirmation.IsVisible = true;
+            Draw();
+        }));
+        bulkConfirmation.Children.Add(bulkQuestion);
+        bulkConfirmation.Children.Add(Button("bulk-confirm", "Replace group now", ImportAll));
+        bulkConfirmation.Children.Add(Button("bulk-decline", "Keep current images", () => { bulkConfirmation.IsVisible = false; Draw(); }));
+        importPanel.Children.Add(bulkConfirmation);
         importPanel.Children.Add(Button("import-cancel", "Cancel image import", ClearImport));
         cells.SelectionChanged += (_, _) => { if (import is { IsOpen: true } source && cells.SelectedIndex >= 0) { source.Select(cells.SelectedIndex); importPreview.Show(source, "source image"); } };
         body.Children.Add(importPanel);
@@ -131,7 +151,7 @@ internal sealed class PixelAssetPanel : StackPanel
         x.Value = y.Value = 0;
         color.Value = opened.Draft.Colors.Left;
         body.IsVisible = true;
-        feedback.Text = "Unsubmitted pixel draft — " + value.Name;
+        feedback.Text = $"Unsubmitted pixel draft — {value.Name}. Apply writes {ClassicAssetLayout.SheetName(value.Target.Kind)}.BMP in {value.Files.Scenario}.";
         Draw();
         changed();
     }
@@ -156,8 +176,12 @@ internal sealed class PixelAssetPanel : StackPanel
     private void SelectColor(ClassicPaintButtons button) => Edit(d => d.SelectColor((byte)(color.Value ?? 0), button));
     private void Edit(Action<ClassicPixelEditor> edit)
     { if (Draft is { } d && picking is null && import is null) { edit(d); Draw(); } }
+    private bool CanBulk => capability is IRuleAssetImporter || capability is IUnitAssetImporter;
     private void Draw()
     {
+        cells.IsEnabled = !bulkConfirmation.IsVisible;
+        Controls["import-use"].IsEnabled = import is not null && !bulkConfirmation.IsVisible;
+        Controls["import-all"].IsEnabled = import is { CanImportAll: true } && CanBulk && !bulkConfirmation.IsVisible;
         canvas.Show(Draft, palette);
         swatches.Show(palette);
         canvas.IsEnabled = swatches.IsEnabled = picking is null && import is null;
@@ -172,7 +196,7 @@ internal sealed class PixelAssetPanel : StackPanel
             Controls[key].IsEnabled = picking is null && import is null;
         }
     }
-    private void ClearImport() { if (import is { IsOpen: true }) { import.Cancel(); } import = null; importPanel.IsVisible = false; cells.ItemsSource = null; importPreview.Show(null); Draw(); }
+    private void ClearImport() { if (import is { IsOpen: true }) { import.Cancel(); } import = null; importFile = null; bulkConfirmation.IsVisible = false; importPanel.IsVisible = false; cells.ItemsSource = null; importPreview.Show(null); Draw(); }
     private async Task Choose()
     {
         if (picking is not null || import is not null || Draft is not { } d || palette is null)
@@ -193,6 +217,7 @@ internal sealed class PixelAssetPanel : StackPanel
                 return;
             }
 
+            importFile = file;
             import = ClassicAssetImport.Open(d.Kind, file.Path, file.Bytes.ToArray(), palette.ToArray());
             cells.ItemsSource = Enumerable.Range(1, import.Count).Select(i => "Source image " + i).ToArray();
             cells.SelectedIndex = 0;
@@ -207,6 +232,65 @@ internal sealed class PixelAssetPanel : StackPanel
             }
         }
         finally { if (epoch == generation) { picking = null; Draw(); } }
+    }
+    private void ImportAll()
+    {
+        if (!bulkConfirmation.IsVisible || import is not { CanImportAll: true } || importFile is not { } file
+            || selection is not { } selected || Draft is not { } draft || picking is not null)
+        {
+            return;
+        }
+
+        InputReceipt receipt;
+        int count;
+        if (capability is IRuleAssetImporter generic)
+        {
+            var result = generic.Apply(new(selected.Request, file.Path, file.Bytes, true));
+            receipt = result.Receipt;
+            count = result.Imported;
+        }
+        else if (capability is IUnitAssetImporter units)
+        {
+            var r = selected.Request;
+            var result = units.Apply(new(r.Revision, r.Session, r.Row, file.Path, file.Bytes, true));
+            receipt = result.Receipt;
+            count = result.Imported;
+        }
+        else
+        {
+            return;
+        }
+
+        bulkConfirmation.IsVisible = false;
+        if (!receipt.Accepted)
+        { feedback.Text = "Group import was not accepted: " + receipt.Code; Draw(); return; }
+        accepted();
+        // Refresh the same outer draft, not the newly selected source cell. Preserve its
+        // extent/key and both marker values; only the live target becomes the new undo.
+        var next = current();
+        var refreshed = next is not null && capability is IPixelAssetPreviewSource source ? source.OpenPixels(next) : null;
+        if (!draft.IsOpen || next is null || next.Target != selected.Target || next.Request.Parent != selected.Request.Parent
+            || next.Request.Session != selected.Request.Session || next.Request.Row != selected.Request.Row
+            || refreshed is not { Receipt.Accepted: true, AcceptedSprite: not null, Palette: not null, SourceSha256: not null })
+        {
+            if (refreshed?.Draft is { IsOpen: true } abandoned)
+            {
+                abandoned.Cancel();
+            }
+
+            Clear();
+            changed();
+            feedback.Text = $"All {count} images imported and retained. Reopen the pixel editor to continue.";
+            return;
+        }
+        refreshed.Draft?.Cancel();
+        draft.RefreshAccepted(refreshed.AcceptedSprite);
+        preview = refreshed with { Draft = draft };
+        selection = next;
+        palette = refreshed.Palette;
+        ClearImport();
+        changed();
+        feedback.Text = $"All {count} images imported. The current pixel draft was refreshed; Cancel retains the accepted group. No sheet file was written.";
     }
     private void Apply()
     {

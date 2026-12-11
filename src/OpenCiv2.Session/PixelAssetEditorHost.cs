@@ -126,12 +126,9 @@ public sealed partial class SinglePlayerGame
                     return Reject("invalid_pixels");
                 }
 
-                var original = family.Sprite(kind, selected.Target.Cell);
-                if (edit.Width != original.Width || edit.Height != original.Height || edit.Key != original.Key && edit.Key != 7)
-                {
-                    return Reject("invalid_pixels");
-                }
-
+                // A separately accepted bulk import can replace the live sprite's dimensions/key.
+                // S04 keeps the outer pixel draft's old extent/key. This trusted capability
+                // therefore validates owned bounded draft data, not equality to the new sprite.
                 var accepted = ClassicPixelEditor.NormalizeAcceptance(new(edit.Width, edit.Height, edit.Key, edit.Pixels.ToArray()));
                 family.Replace(kind, selected.Target.Cell, accepted);
                 ClassicAssetArchive after;

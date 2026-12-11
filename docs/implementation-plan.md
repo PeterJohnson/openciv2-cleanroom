@@ -1205,9 +1205,12 @@ An [independent original pixel-editor observation](m5-desktop.md#original-pixel-
 now resolves the S04 OK color pair as logical palette9→7. This removes that
 contract blocker. The [accepted pixel integration](m5-desktop.md#desktop-pixel-acceptance)
 now joins host validation, actual desktop painting/single import, classic sheet
-output, native restoration and source-free replay. Bulk-under-pixel refresh and
-wider target selection remain open, alongside connected-terrain mapping gaps;
-this closes an integration slice, not M5.
+output, native restoration and source-free replay. The nested bulk-import workflow
+now preserves the outer draft's extent/key/markers while retaining accepted images
+through Cancel, Save and replay; extended sheet fallback traces use replay v37.
+See [pixel import completion](m5-desktop.md#nested-pixel-import-and-export-fallbacks).
+Wider target selection and connected-terrain mapping gaps remain open; these
+integrations do not complete M5.
 
 ### Scenario rule customization
 

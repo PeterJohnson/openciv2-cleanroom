@@ -31,7 +31,7 @@ internal sealed class DesktopPixelAssets : IPixelAssetEditor, IPixelAssetPreview
             var sprite = snapshot.OpenFamily().Sprite(current.Target.Kind, current.Target.Cell);
             var marker = archive.Family("UNITS")!.OpenFamily().UnitMarker(current.MarkerRow);
             return new(new(true, ""), archive.Identity,
-                new(current.Target.Kind, sprite, marker, colors, snapshot.UnitBackdrop, snapshot.TileBackdrop), snapshot.Palette);
+                new(current.Target.Kind, sprite, marker, colors, snapshot.UnitBackdrop, snapshot.TileBackdrop), snapshot.Palette, sprite);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         { return new(new(false, "asset_source_failed")); }

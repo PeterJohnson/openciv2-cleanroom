@@ -14,10 +14,10 @@ public static partial class SinglePlayerReplayCodec
         }
 
         var writer = new Writer(MaximumTapeBytes);
-        WriteRuleAssetExport(writer, export);
+        WriteRuleAssetExport(writer, export, 4);
         return writer.Bytes().LongLength * 2;
     }
-    private static void WriteRuleAssetExport(Writer w, SinglePlayerReplayInput.RuleAssetExport input)
+    private static void WriteRuleAssetExport(Writer w, SinglePlayerReplayInput.RuleAssetExport input, int maximumReads)
     {
         var request = input.Edit.Request;
         w.I32((int)request.Parent);
@@ -41,11 +41,11 @@ public static partial class SinglePlayerReplayCodec
             if (source.Archive is { } bytes)
             { w.Count(bytes.Count, ClassicAssetArchiveCodec.MaximumBytes); w.Raw(bytes.ToArray()); }
         }
-        WriteRuleFileOutput(w, input.Output);
+        WriteRuleFileOutput(w, input.Output, maximumReads);
         w.Hash(input.WorldSha256);
         w.Hash(input.DraftSha256);
     }
-    private static SinglePlayerReplayInput.RuleAssetExport ReadRuleAssetExport(ref Reader r)
+    private static SinglePlayerReplayInput.RuleAssetExport ReadRuleAssetExport(ref Reader r, int maximumReads)
     {
         var request = new RuleAssetRequest((RuleAssetParent)r.I32(), r.U64(), r.U64(), r.I32(), (RuleAssetAction)r.I32(), r.I32());
         bool confirmed = r.Bool();
@@ -59,6 +59,6 @@ public static partial class SinglePlayerReplayCodec
             source = new(succeeded, succeeded ? new(r.Raw(r.Count(ClassicAssetArchiveCodec.MaximumBytes)).ToArray()) : null);
         }
         ValidateRuleAssetSource(source, target);
-        return new(new(request, confirmed), target, result, source, ReadRuleFileOutput(ref r), r.Hash(), r.Hash());
+        return new(new(request, confirmed), target, result, source, ReadRuleFileOutput(ref r, maximumReads), r.Hash(), r.Hash());
     }
 }

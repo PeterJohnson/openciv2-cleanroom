@@ -29,7 +29,9 @@ internal static partial class DesktopEditorChecks
                 File.WriteAllBytes(Path.Combine(home, "EDITORPT.GIF"), FoundationSuite.AssetInputGif());
                 File.WriteAllBytes(Path.Combine(home, "UNITS.BMP"), AssetSheet(13).EncodeBmp());
                 File.WriteAllBytes(Path.Combine(home, "ICONS.BMP"), AssetSheet(13).EncodeBmp());
-                var initial = initialized ? new ClassicAssetArchive([new(ClassicAssetFamily.Load(ClassicAssetKind.Unit, AssetSheet(13)), ClassicAssetPalette.Create())]) : ClassicAssetArchive.Empty;
+                var initialUnits = ClassicAssetFamily.Load(ClassicAssetKind.Unit, AssetSheet(13));
+                if (initialized) initialUnits.Replace(ClassicAssetKind.Unit, 0, new(80, 50, 7, Enumerable.Repeat((byte)13, 80 * 50).ToArray()));
+                var initial = initialized ? new ClassicAssetArchive([new(initialUnits, ClassicAssetPalette.Create())]) : ClassicAssetArchive.Empty;
                 void Run(SinglePlayerGame game)
                 {
                     Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable editor");
@@ -65,17 +67,18 @@ internal static partial class DesktopEditorChecks
                     ((ComboBox)panel.Controls["images.pixel.tool"]).SelectedItem = ClassicPixelTool.Line;
                     Dispatcher.UIThread.RunJobs();
                     var canvas = panel.Controls["images.pixel.canvas"]; var swatches = panel.Controls["images.pixel.palette"];
+                    int pointerScale = initialized ? 2 : 4;
                     using (var pointer = new Pointer(311, PointerType.Mouse, true))
                     {
                         var down = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
                         var moving = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other);
                         swatches.RaiseEvent(new PointerPressedEventArgs(swatches, pointer, window, swatches.TranslatePoint(new(10 * 12 + 1, 2 * 12 + 1), window)!.Value, 0, down, KeyModifiers.None, 1));
                         Require(AutomationProperties.GetName(canvas)!.Contains("left color 42", StringComparison.Ordinal), "palette receives pointer coordinates in window space");
-                        canvas.RaiseEvent(new PointerPressedEventArgs(canvas, pointer, window, canvas.TranslatePoint(new(2 * 4 + 1, 3 * 4 + 1), window)!.Value, 1, down, KeyModifiers.None, 1));
+                        canvas.RaiseEvent(new PointerPressedEventArgs(canvas, pointer, window, canvas.TranslatePoint(new(2 * pointerScale + 1, 3 * pointerScale + 1), window)!.Value, 1, down, KeyModifiers.None, 1));
                         var overPalette = swatches.TranslatePoint(new(1, 1), window)!.Value;
                         canvas.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, canvas, pointer, window, overPalette, 2, moving, KeyModifiers.None));
-                        canvas.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, canvas, pointer, window, canvas.TranslatePoint(new(5 * 4 + 1, 3 * 4 + 1), window)!.Value, 3, moving, KeyModifiers.None));
-                        canvas.RaiseEvent(new PointerReleasedEventArgs(canvas, pointer, window, canvas.TranslatePoint(new(5 * 4 + 1, 3 * 4 + 1), window)!.Value, 4,
+                        canvas.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, canvas, pointer, window, canvas.TranslatePoint(new(5 * pointerScale + 1, 3 * pointerScale + 1), window)!.Value, 3, moving, KeyModifiers.None));
+                        canvas.RaiseEvent(new PointerReleasedEventArgs(canvas, pointer, window, canvas.TranslatePoint(new(5 * pointerScale + 1, 3 * pointerScale + 1), window)!.Value, 4,
                             new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
                     }
                     Require(AutomationProperties.GetName(panel.Controls["images.pixel.canvas"])!.Contains("marker 14,8", StringComparison.Ordinal), "canvas reports marker and owned pixel extent");
@@ -96,17 +99,57 @@ internal static partial class DesktopEditorChecks
                     picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(42).EncodeBmp()))); Click("images.pixel.import");
                     ((ComboBox)panel.Controls["images.pixel.import-cell"]).SelectedIndex = 2; Click("images.pixel.import-use");
                     Require(owner.Graphics.Identity == accepted.Identity, "single import changes only draft"); Click("images.pixel.cancel");
+                    Click("images.pixel.open");
+                    ((ComboBox)panel.Controls["images.pixel.tool"]).SelectedItem = ClassicPixelTool.Marker; Coordinates(31, 9); Click("images.pixel.paint");
+                    var bulkSheet = AssetSheet(61); bulkSheet.Paint(ClassicAssetKind.Unit, 2, new(64, 48, 7, Enumerable.Repeat((byte)74, 64 * 48).ToArray()));
+                    bulkSheet.PaintUnitMarker(0, 44, 14);
+                    var priorFile = File.ReadAllBytes(Path.Combine(home, "UNITS.BMP"));
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(bulkSheet.EncodeBmp()))); Click("images.pixel.import");
+                    ((ComboBox)panel.Controls["images.pixel.import-cell"]).SelectedIndex = 2; Click("images.pixel.import-all");
+                    Require(panel.Controls["images.pixel.bulk-confirmation"].IsVisible && !panel.Controls["images.pixel.import-use"].IsEnabled, "nested bulk confirmation excludes single acceptance");
+                    panel.Controls["images.pixel.bulk-confirm"].BringIntoView(); Dispatcher.UIThread.RunJobs();
+                    Require(panel.Controls["images.pixel.bulk-confirm"].TranslatePoint(new(0, 0), scroll) is { Y: >= 0 and < 700 }, "small window reaches nested bulk confirmation");
+                    scroll.Measure(new(720, 700)); scroll.Arrange(new(0, 0, 720, 700));
+                    using (var bitmap = new RenderTargetBitmap(new(720, 700), new(96, 96))) { bitmap.Render(scroll); bitmap.Save(Path.Combine(root, "bulk-confirmation.png"), PngBitmapEncoderOptions.Default); }
+                    Click("images.pixel.bulk-decline"); Require(owner.Graphics.Identity == accepted.Identity, "declined nested bulk retains live images and draft");
+                    Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");
+                    var acceptedRevision = owner.UnitAssetImporter!.Inspect(0)!.Request;
+                    ((Button)panel.Controls["images.pixel.bulk-confirm"]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Require(owner.UnitAssetImporter.Inspect(0)!.Request == acceptedRevision, "duplicate nested confirmation cannot republish");
+                    var bulkAccepted = owner.Graphics!; var bulkUnits = bulkAccepted.Family("UNITS")!.OpenFamily();
+                    Require(bulkUnits.Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0) == 61 && bulkUnits.Sprite(ClassicAssetKind.Unit, 2).Pixel(0, 0) == 74
+                        && bulkUnits.UnitMarker(0) == new ArtPoint(14, 8), "nested bulk uses each live target and never imports marker rows");
+                    Require(priorFile.SequenceEqual(File.ReadAllBytes(Path.Combine(home, "UNITS.BMP"))), "nested bulk publication writes no sheet file");
+                    Require(AutomationProperties.GetName(panel.Controls["images.pixel.canvas"])!.Contains(initialized ? "80 by 50" : "64 by 48", StringComparison.Ordinal)
+                        && AutomationProperties.GetName(panel.Controls["images.pixel.canvas"])!.Contains("marker 31,9", StringComparison.Ordinal), "nested bulk preserves original working extent and unsubmitted marker");
+                    Click("images.pixel.undo"); Click("images.pixel.undo");
+                    ((ComboBox)panel.Controls["images.pixel.tool"]).SelectedItem = ClassicPixelTool.Dots;
+                    Paint(55, initialized ? 70 : 10, initialized ? 49 : 10); Click("images.pixel.apply");
+                    var afterBulkPixel = owner.Graphics!.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0);
+                    Require(afterBulkPixel.Width == (initialized ? 80 : 64) && afterBulkPixel.Pixel(0, 0) == 61
+                        && afterBulkPixel.Pixel(initialized ? 70 : 10, initialized ? 49 : 10) == 55, "pixel acceptance retains old extent and refreshed target instead of selected source cell");
+                    Click("images.pixel.open");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(65).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");
+                    accepted = owner.Graphics!; Click("images.pixel.cancel");
+                    Require(owner.Graphics.Identity == accepted.Identity && owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0) == 65,
+                        "outer pixel Cancel retains accepted nested bulk images");
                     Click("images.pixel.open"); var pending = new TaskCompletionSource<ClassicAssetSelection?>(); picker.Next = pending.Task; Click("images.pixel.import");
                     Click("images.pixel.cancel"); Click("images.pixel.open"); pending.SetResult(new("UNITS.BMP", new(AssetSheet(55).EncodeBmp()))); Dispatcher.UIThread.RunJobs();
                     Require(picker.LastCancellation.IsCancellationRequested && !panel.Controls["images.pixel.import-use"].IsEffectivelyVisible, "late chooser cannot populate a reopened draft");
+                    picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(88).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-all");
                     var rules = owner.UnitRuleEditor!; var current = rules.Inspect()!;
                     Require(rules.Apply(new(UnitRuleEditKind.Rename, current.Revision, current.Session, Name: "Changed unit")).Receipt.Accepted, "advance parent revision while pixel draft is open");
+                    Click("images.pixel.bulk-confirm"); Require(owner.Graphics.Identity == accepted.Identity
+                        && ((TextBlock)panel.Controls["images.pixel.feedback"]).Text!.Contains("stale_target", StringComparison.Ordinal), "stale nested bulk confirmation cannot publish");
+                    Click("images.pixel.import-cancel");
                     Click("images.pixel.apply"); Require(((TextBlock)panel.Controls["images.pixel.feedback"]).Text!.Contains("selection changed", StringComparison.Ordinal) && owner.Graphics.Identity == accepted.Identity,
                         "stale pixel acceptance cannot overwrite accepted graphics");
                     Click("images.pixel.cancel"); Click("images.close"); Click("images"); Click("images.pixel.open");
                     picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(42).EncodeBmp()))); Click("images.pixel.import"); Click("images.pixel.import-use"); Click("images.pixel.apply");
                     Require(owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0) == 42, "accepted single import reaches live graphics");
-                    accepted = owner.Graphics; Click("cancel"); Require(owner.Graphics.Identity == accepted.Identity && owner.CanSave, "outer Cancel retains accepted pixels and releases Save");
+                    Click("images.pixel.open"); picker.Next = Task.FromResult<ClassicAssetSelection?>(new("UNITS.BMP", new(AssetSheet(88).EncodeBmp())));
+                    Click("images.pixel.import"); Click("images.pixel.import-all"); var abandonedBulk = (Button)panel.Controls["images.pixel.bulk-confirm"];
+                    accepted = owner.Graphics; Click("cancel"); abandonedBulk.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Require(owner.Graphics.Identity == accepted.Identity && owner.CanSave, "outer Cancel retains accepted pixels and releases Save");
                     window.Close(); Dispatcher.UIThread.RunJobs();
                     // Also initialize a non-unit sheet and retain the shared UNITS marker backing.
                     var (request, cancel) = OpenAssetRules(owner, RuleAssetParent.Advance);
@@ -124,6 +167,8 @@ internal static partial class DesktopEditorChecks
                     d = opened.Draft!; d.SelectColor(201, ClassicPaintButtons.Left); d.Press(1, 1, ClassicPaintButtons.Left); d.Release(); sp = d.Snapshot(); raw = new byte[sp.Width * sp.Height]; sp.CopyPixels(raw);
                     var failed = unitPixels.Apply(new(selection.Request, opened.SourceSha256!, sp.Width, sp.Height, sp.Key, new(raw), opened.Palette, new(d.Marker.X, d.Marker.Y), true));
                     Require(failed.Receipt.Accepted && failed.Exported == false, "failed sheet output retains accepted pixels"); d.Cancel();
+                    var failedExport = ((IRuleAssetExporter)owner.UnitAssetImporter!).Export(new(owner.UnitAssetImporter.Inspect(0)!.Request, true));
+                    Require(failedExport.Receipt.Accepted && failedExport.Exported == false, "separate sheet retry retains source-free fallback outcome");
                     current = owner.UnitRuleEditor!.Inspect()!; owner.UnitRuleEditor.Apply(new(UnitRuleEditKind.Cancel, current.Revision, current.Session));
                     var final = owner.Graphics!; byte[] image = Save(owner); owner.Dispose();
                     if (recording is not null)
@@ -146,7 +191,13 @@ internal static partial class DesktopEditorChecks
                     void Click(string id) { Dispatcher.UIThread.RunJobs(); var b = (Button)panel.Controls[id]; Require(b.IsEffectivelyEnabled, "enabled control " + id); b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
                     void PixelJournalTamper(ClassicAssetArchive start, SinglePlayerReplayTape tape, ClassicAssetArchive end)
                     {
-                        var hashes = tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.PixelAsset>().Where(p => p.Result.Receipt.Accepted).Select(p => p.PublishedSha256!).ToArray();
+                        var hashes = tape.Frames.Select(f => f.Input switch
+                        {
+                            SinglePlayerReplayInput.PixelAsset { Result.Receipt.Accepted: true } p => p.PublishedSha256,
+                            SinglePlayerReplayInput.UnitAssetImport { Result.Receipt.Accepted: true } u => u.PublishedSha256,
+                            SinglePlayerReplayInput.RuleAssetImport { Result.Receipt.Accepted: true } r => r.PublishedSha256,
+                            _ => null
+                        }).Where(h => h is not null).Select(h => h!).ToArray();
                         DesktopGraphicsJournal.Validate(start, hashes, end.Identity, tape);
                         var frames = tape.Frames.ToArray(); int i = Array.FindIndex(frames, f => f.Input is SinglePlayerReplayInput.PixelAsset { Source.Succeeded: true });
                         var first = (SinglePlayerReplayInput.PixelAsset)frames[i].Input; var source = ClassicAssetArchiveCodec.Decode(first.Source!.Archive!.ToArray());

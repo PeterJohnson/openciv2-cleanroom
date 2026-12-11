@@ -129,4 +129,27 @@ public static partial class FoundationSuite
             }
         });
     }
+    private static void RuleAssetExportFallbackReplay()
+    {
+        foreach (bool capturedBackdrop in new[] { false, true }) WithTerrainRuleOwner(false, (game, runtime, _) =>
+        {
+            game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)); using var recording = BeginFixtureNativeReplay(game);
+            var source = InitialRuleAssets().Family("UNITS")!;
+            var archive = new ClassicAssetArchive([new(source.OpenFamily(), source.Palette.ToArray(), capturedBackdrop ? SolidAsset(7, 64, 48) : null)]);
+            var storage = new RuleExportStorage(); var exporter = game.RuleAssetExporter(new(_ => archive, storage));
+            var (current, close) = AssetExportParent(game, RuleAssetParent.Unit); var selected = exporter.Inspect(current())!;
+            storage.Files[AssetExportPath(selected.Files.Home, "EDITORPT.GIF")] = AssetInputGif();
+            var failed = exporter.Export(new(current(), true)); Equal(true, failed.Receipt.Accepted); Equal(false, failed.Exported); close();
+            var document = NativeReplayRoundTrip(recording.Capture());
+            var frame = document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.RuleAssetExport>().Single();
+            Equal(capturedBackdrop ? 3 : 4, frame.Output.Reads.Count);
+            var bytes = SinglePlayerReplayCodec.Encode(document.Replay); Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(8)));
+            byte[] body = bytes[..^32]; BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(8), 36);
+            Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(NativeRecordSeal(body)));
+            var tooMany = frame with { Output = frame.Output with { Reads = new(frame.Output.Reads.Concat(Enumerable.Repeat(frame.Output.Reads[0], 5 - frame.Output.Reads.Count))) } };
+            Throws<ArgumentException>(() => SinglePlayerReplayCodec.RuleAssetExportInputCost(tooMany));
+            storage.Files.Clear(); WithReplayedNativeScenario(document, (_, target) => SameNativeReplayWorld(runtime, target));
+        });
+    }
+
 }

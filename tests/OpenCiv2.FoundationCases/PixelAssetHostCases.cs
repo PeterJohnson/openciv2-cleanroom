@@ -82,6 +82,30 @@ public static partial class FoundationSuite
         Equal((byte)7, archive.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0).Pixel(0, 0));
         Throws<InvalidOperationException>(() => recorder.Capture()); Equal(true, game.Editor.Status.Available);
     }
+    private static void PixelAssetBulkExtent()
+    {
+        WithTerrainRuleOwner(false, (game, runtime, _) =>
+        {
+            game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)); using var recording = BeginFixtureNativeReplay(game);
+            var archive = PixelAssets(); var initial = archive.Family("UNITS")!; var units = initial.OpenFamily();
+            units.Replace(ClassicAssetKind.Unit, 0, new(80, 50, 253, Enumerable.Repeat((byte)20, 80 * 50).ToArray())); units.ReplaceUnitMarker(0, new(12, 3));
+            archive = archive.With(new(units, initial.Palette.ToArray(), initial.UnitBackdrop, initial.TileBackdrop));
+            var (current, close) = OpenAssetParent(game, RuleAssetParent.Unit);
+            var draft = new ClassicPixelEditor(ClassicAssetKind.Unit, units.Sprite(ClassicAssetKind.Unit, 0), new(12, 3), new(55), initial.UnitBackdrop);
+            draft.SelectTool(ClassicPixelTool.Marker); draft.Press(31, 9, ClassicPaintButtons.Left);
+            var bulk = game.UnitAssetImporter(new(_ => archive, next => archive = next)); var request = current();
+            Equal(63, bulk.Apply(new(request.Revision, request.Session, 0, "UNITS.BMP", new(SolidAssetSheet(42).EncodeBmp()), true)).Imported);
+            draft.RefreshAccepted(archive.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 0));
+            draft.Press(70, 49, ClassicPaintButtons.Left); draft.Release();
+            var sprite = draft.Snapshot(); byte[] pixels = new byte[sprite.Width * sprite.Height]; sprite.CopyPixels(pixels);
+            var editor = game.PixelAssetEditor(new(_ => archive, next => archive = next, new RuleExportStorage()));
+            var result = editor.Apply(new(current(), archive.Identity, sprite.Width, sprite.Height, sprite.Key, new(pixels), initial.Palette, new(draft.Marker.X, draft.Marker.Y), true));
+            Equal(true, result.Receipt.Accepted); var saved = archive.Family("UNITS")!.OpenFamily(); var accepted = saved.Sprite(ClassicAssetKind.Unit, 0);
+            Equal((80, 50, (byte)253), (accepted.Width, accepted.Height, accepted.Key)); Equal((byte)55, accepted.Pixel(70, 49));
+            Equal(new ArtPoint(31, 9), saved.UnitMarker(0)); draft.Cancel(); close();
+            var document = NativeReplayRoundTrip(recording.Capture()); WithReplayedNativeScenario(document, (_, restored) => SameNativeReplayWorld(runtime, restored));
+        });
+    }
     private static void PixelAssetReplay()
     {
         WithTerrainRuleOwner(false, (game, runtime, _) =>

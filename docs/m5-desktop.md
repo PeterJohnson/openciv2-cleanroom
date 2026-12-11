@@ -13715,3 +13715,59 @@ qualification, the separate v32 sheet-export fallback-read audit, classic
 scenario/Cheat routes and the other M5 gates remain open.
 No Core checkpoint coverage, script authority, hotseat authentication or platform
 scope changes. Browser and additional-platform deferrals remain in place.
+
+## Nested pixel import and export fallbacks
+
+The desktop pixel picker's **Import all images → Replace group now** now uses
+the existing unit/generic bulk-import authority and refreshes the same outer
+pixel draft. It updates working pixels and undo from the current live target,
+not the selected source cell. The original working extent, transparency key and
+both marker values survive the refresh. Bulk publication does not write a sheet,
+and survives pixel Cancel and outer rule Cancel. A later pixel Apply can retain
+an 80×50 working extent even after the bulk import replaced its live source with
+a 64×48 cell. The trusted host accepts bounded owned draft extents/keys while
+retaining exact current parent/revision/source checks, palette admission and
+resource limits. It no longer incorrectly requires equality with the newly
+imported live sprite's dimensions/key.
+
+The picker requires separate bulk confirmation, disables competing single-cell
+acceptance, rejects stale confirmation, ignores duplicate/abandoned confirmation
+and retains late-chooser cancellation. Cursor bulk import stays disabled. Pixel
+Apply also displays its concrete sheet destination. `AcceptedSprite` is an owned
+raw target supplied by the preview adapter; it prevents a backdrop-composed
+preview from replacing the proper undo input. If a post-publication refresh is
+unavailable, accepted images remain and the child closes with a reopen notice.
+
+Standalone sheet export can read EDITORPT followed by scenario BMP, scenario GIF
+and home GIF. Its previous two-read replay bound invalidated recording when the
+later fallback paths were needed. Version37 now admits the complete bounded
+four-read trace; shorter traces retain their existing encoding. A fifth read and
+an extended trace relabeled as version36 are rejected. Missing-sheet replay
+reports the same output failure without reopening paths or losing accepted
+images. Pixel acceptance's separate three-read output contract is unchanged.
+
+The desktop evidence includes ordinary/native unit flows with empty/initialized
+archives, preserved large working extents, nested-import decline/accept/Cancel,
+source-cell/target distinction, marker preservation, no bulk file write and mixed
+bulk/pixel/export replay after source deletion. Generic controls cover technology,
+building, explosion, terrain/resource, miscellaneous terrain, connected overlay
+and coast groups. Native regressions cover an old key253 and 80×50 extent over a
+new key7/64×48 live target, and three/four-read export traces with legacy-version
+and excessive-read rejection. These are authored regression checks, not a new
+original-game observation or cold-process claim.
+
+Wider target-choice controls, unsupported marker rows, connected-terrain contract
+questions, independent original-game loading of cleanroom-exported sheets, visual
+qualification and the other M5 gates remain open. This slice does not expand Core
+checkpoint support, script grants, hotseat authentication or platform scope.
+
+Validation: the full native suite passes **3,460 tests**, with 11 environment-specific
+skips and no failures (`build/test-results/m5-pixel-workflow-native.log`). The final
+actual desktop run passes **2,347 checks**, including 370 pixel checks, and all
+2,139 source hashes in `build/test-results/m5-pixel-workflow/desktop-editor.identity.json`
+match the current source. Its report is `desktop-editor.json` in the same directory;
+`pixels-True-True/bulk-confirmation.png` records the reachable confirmation in the
+720×700 viewport. Root and desktop formatting and verification pass, as do Release
+builds with zero warnings/errors, the 44-project graph and coverage inventory
+(449 families, 3,317 shared groups). All 14 unrelated tracked files are unchanged
+from the work-start baseline. Browser and additional-platform work remain deferred.

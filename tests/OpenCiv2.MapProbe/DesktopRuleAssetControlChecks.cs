@@ -25,8 +25,8 @@ internal static partial class DesktopEditorChecks
                 {
                     Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable rule asset controls");
                     uint[] palette = ClassicAssetPalette.Create(); palette[202] = 0x123456;
-                    var initial = new ClassicAssetArchive(new[] { ClassicAssetKind.Technology, ClassicAssetKind.Terrain, ClassicAssetKind.TerrainOverlay }
-                        .Select(kind => new ClassicAssetSnapshot(ClassicAssetFamily.Load(kind, AssetSheet(13)), palette)));
+                    var initial = new ClassicAssetArchive(new[] { ClassicAssetKind.Technology, ClassicAssetKind.Terrain, ClassicAssetKind.TerrainOverlay, ClassicAssetKind.Unit }
+                        .Select(kind => new ClassicAssetSnapshot(ClassicAssetFamily.Load(kind, AssetSheet(13)), palette, new(64, 48, 7, new byte[64 * 48]), new(64, 32, 7, new byte[64 * 32]))));
                     using var content = new DesktopClassicGameplayContent(ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root).WithGraphics(initial));
                     var assets = DesktopRuleAssetImporter.Bind(game, content)!; var picker = new RuleImagePicker();
                     StackPanel panel; Dictionary<string, Control> controls; Action load, cancel, rename;
@@ -96,6 +96,14 @@ internal static partial class DesktopEditorChecks
                             "confirmation imports all target images independently of the previewed cell");
                         Require(!controls["images.draft"].IsVisible && !game.CanSaveContinuation, "successful import clears selection and retains the rule session hold");
                         Select(chosen); Click("images.discard"); Require(!controls["images.draft"].IsVisible, "discard clears an unused selection");
+                        Click("images.pixel.open");
+                        picker.Next = Task.FromResult<ClassicAssetSelection?>(chosen); Click("images.pixel.import");
+                        ((ComboBox)controls["images.pixel.import-cell"]).SelectedIndex = ClassicAssetLayout.Count(kind) - 1;
+                        Click("images.pixel.import-all"); Click("images.pixel.bulk-confirm");
+                        Require(controls["images.pixel.body"].IsVisible && !controls["images.pixel.bulk-confirmation"].IsVisible,
+                            "generic nested bulk refresh retains its pixel parent for " + kind);
+                        string bulk = content.Resources.Graphics.Identity; Click("images.pixel.undo"); Click("images.pixel.cancel");
+                        Require(content.Resources.Graphics.Identity == bulk, "generic pixel Cancel retains bulk images for " + kind);
                     }
                     modes.SelectedIndex = 0; Dispatcher.UIThread.RunJobs(); var image = RuleChosen(kinds[0]); Select(image);
                     string accepted = content.Resources.Graphics.Identity; rename(); Click("images.import-all"); Click("images.confirm");
