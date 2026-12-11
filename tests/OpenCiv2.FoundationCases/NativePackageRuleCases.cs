@@ -19,6 +19,10 @@ public static partial class FoundationSuite
             PackageRules(pack, rules);
             if (!packageRules) pack.Manifest["scenarios"]![0]!.AsObject().Remove("ruleSource");
             var text = NativeEspionageDocument();
+            // Desktop scenario setup can enter the first turn with tutorials enabled.
+            foreach (var message in NativeTutorialDocument()["messages"]!.AsArray()
+                .Where(message => message!["id"]!.GetValue<string>().StartsWith("tutorial.", StringComparison.Ordinal)))
+            { text["messages"]!.AsArray().Add(message!.DeepClone()); }
             text["messages"]!.AsArray().Add(JsonNode.Parse("""
                 {"id":"scenario.loaded","parameters":{"name":"text"},"body":[{"text":"Independent native campaign "},{"parameter":"name"}],
                  "choices":[{"id":"continue","label":[{"text":"Begin campaign"}]}]}

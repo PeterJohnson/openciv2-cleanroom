@@ -73,3 +73,36 @@ removing mounts, nested custom gameplay, native event/media/world resources,
 declared Lua bytes without execution, exact encode/decode stability and rejected
 malformed or inconsistent archives. These are independently authored format and
 integration inputs, not original-game interchange evidence.
+
+## Desktop authoring and startup
+
+The desktop **New / load game → Edit scenario package** view edits a source
+manifest draft, with explicitly selected base manifests and language. It can
+also read and revise the selected manifest in an existing `.oc2pack` archive.
+**Format draft** is an explicit JSON formatting action; it preserves integer
+lexemes and rejects duplicate keys. Every edit invalidates the prior candidate.
+**Validate draft** runs the existing resolver, captures the exact selected inputs
+and shows the behavior fingerprint, scenario rule source and declared task hashes,
+read scopes, operations and recipients. Validation does not authorize or execute
+tasks. An empty override retains an archive's selected language or a source
+manifest's default. A missing requested language uses the ordinary resolver's
+default; the summary displays the language actually selected.
+
+**Export captured package** writes the validated bytes using the existing
+`OC2PACK1` envelope and `.oc2pack` extension. Later source-file changes do not
+change that candidate. Output is staged in the destination directory, flushed,
+and replaced after the final cancellation check. Failed publication removes its
+staging file. An archive draft can select only resources already captured under
+that owner; use an explicit source manifest to add new resources. Base packages
+are immutable pinned inputs to the draft, not searched-for adjacent folders.
+
+**Start package** accepts either a manifest or `.oc2pack`. An archive can switch
+among its complete captured locales without reopening source identities. Starting
+its declared tasks still requires the launcher's explicit script-enabling choice;
+when scripting is unavailable, only a clearly labeled recovery start is offered.
+
+This editor authors a content package, not a live-world save or a replacement for
+classic `.SCN` export. It does not edit child resource documents inline or replace
+a running owner's rules. Package validation cannot promise successful execution
+of arbitrary scripts or complete runtime text coverage. Existing session admission,
+script capability checks and continuation formats remain separate boundaries.

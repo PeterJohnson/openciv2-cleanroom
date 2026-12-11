@@ -1196,6 +1196,11 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    Require explicit enabling; classic import does not execute adjacent scripts.
    Verify package/editor round trips, changed or missing resources and rejection
    before installation without damaging the current session.
+   The [desktop package editor](m5-desktop.md#desktop-package-authoring-and-archive-startup)
+   now validates behavior/script selections and exports exact source archives;
+   archive editing, inheritance, locale selection and fresh-process startup are
+   covered. This editor fixture still needs enabled-task continuation/replay
+   qualification; it does not export a live edited world.
 2. **M5-R02 — Scenario terrain and building checks.** Bind declared scenario
    facts/restrictions at their owning eligibility sites and exercise real
    scenario/editor callers. Preserve the existing classic scenario gates and

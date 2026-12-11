@@ -4809,3 +4809,30 @@ U06 ring. `CasualtyReport` owns captured row identities and positions;
 `NativeScenarioOwnerStateCodec.Casualties.cs` persists the report cache using
 advisor tag 10. `SinglePlayerView.Advisors.cs` admits location navigation against
 the current private report before centering the existing map view.
+
+### Desktop scenario package authoring
+
+`App/ScenarioPackageEditorView` owns an offline manifest draft, explicit parent
+paths and locale, with a revision/cancellation boundary for reads, validation,
+file pickers and export. `IScenarioPackageWorkspace` carries only source text and
+immutable archive/resolver results; it has no session or script authority.
+`NewGameView` opens/closes the editor without creating or installing a candidate
+game and rejects stale start requests while it is open.
+
+`DesktopPackageWorkspace` mounts only explicit contained filesystem sources or
+owned archive keys, captures selected resources with the normal content resolver,
+and stages exact `.oc2pack` output. Archive edits may use captured references;
+missing references reject rather than reopening historical source identities.
+`DesktopNativeScenario` shares these mounts, accepts archives and retains ordinary
+parent/language/profile/script consent. `Program` configures the port only for the
+desktop launcher. No Core checkpoint or Lua interpreter behavior changes.
+
+`DesktopPackageEditorChecks` exercises the actual setup/editor controls, selected
+custom behavior and task descriptors, invalid drafts/resources, late validation,
+exact captured export and safe failures. Its workspace checks cover pinned
+inheritance, locale changes, archive edits, source deletion and damage. A separate
+process uses actual setup controls to start the exported package in explicitly
+chosen script-disabled recovery, bind its selected behavior and reach player
+input. The [M5 record](m5-desktop.md#desktop-package-authoring-and-archive-startup)
+distinguishes that evidence from enabled-task continuation/replay and live-world
+export, which this fixture does not qualify.

@@ -13779,6 +13779,27 @@
         "tests/test_bundled_content.py",
         "tests/test_content_schemas.py"
       ]
+    },
+    {
+      "id": "desktop-scenario-package-editor",
+      "status": "partial",
+      "contract": "M5-R01 scenario package/editor selection; native content archive identity and explicit script authority",
+      "publicSurface": "IScenarioPackageWorkspace; ScenarioPackageEditorView; DesktopPackageWorkspace; DesktopNativeScenario captured-package startup",
+      "review": "Actual desktop draft controls select behavior documents and declared scripts, inspect grants and capture exact resources without executing them. Changed/missing resources, invalid drafts, stale validation, pinned parent omission, uncaptured archive references, damaged archives, cancelled output and failed replacement reject. Explicit inheritance and locale switching survive archive editing and source removal. A separate desktop process starts the exported package through explicit script-disabled recovery and binds its selected behavior identity. Enabled-script execution, native continuation/replay of this edited fixture, live world export and the wider M5 gate remain separate.",
+      "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/ScenarioPackageEditorView.cs",
+        "src/OpenCiv2.App/ScenarioPackageWorkspace.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeScenario.cs",
+        "src/OpenCiv2.Desktop/DesktopPackageWorkspace.cs",
+        "src/OpenCiv2.Desktop/Program.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopPackageEditorChecks.Workspace.cs",
+        "tests/OpenCiv2.MapProbe/DesktopPackageEditorChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

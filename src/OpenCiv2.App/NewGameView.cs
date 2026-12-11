@@ -41,6 +41,8 @@ internal sealed class NewGameView : UserControl
     private readonly StackPanel body = new() { Spacing = 12 };
     private readonly Dictionary<string, Control> controls = [];
     private readonly NewGameFactory factory;
+    private readonly IScenarioPackageWorkspace? packageWorkspace;
+    private ScenarioPackageEditorView? packageEditor;
     private readonly Action<IDesktopGame, SinglePlayerDesktopPresentation> install;
     private readonly Action? back;
     private CancellationTokenSource? cancellation;
@@ -50,9 +52,10 @@ internal sealed class NewGameView : UserControl
     private bool closed, loading;
 
     public NewGameView(NewGameFactory factory,
-        Action<IDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null)
+        Action<IDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null, IScenarioPackageWorkspace? packageWorkspace = null)
     {
         this.factory = factory;
+        this.packageWorkspace = packageWorkspace;
         this.install = install;
         this.back = back;
         Content = new ScrollViewer
@@ -121,8 +124,18 @@ internal sealed class NewGameView : UserControl
             fileActions.Children.Add(button);
         }
         body.Children.Add(fileActions);
+        if (packageWorkspace is not null)
+        { Button("package-editor", "Edit scenario package…", OpenPackageEditor); }
         if (back is not null)
         { Button("return", "Return to game", back); }
+    }
+    private void OpenPackageEditor()
+    {
+        if (closed || cancellation is not null || packageEditor is not null || packageWorkspace is null)
+        { return; }
+        var home = Content;
+        packageEditor = new(packageWorkspace, () => { packageEditor = null; Content = home; });
+        Content = packageEditor;
     }
     private async Task BrowseGameplay()
     {
@@ -159,7 +172,7 @@ internal sealed class NewGameView : UserControl
             {
                 Title = "Choose a saved game, scenario, classic map, or content package",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.hot", "*.HOT", "*.scn", "*.SCN", "*.mp", "*.MP", "*.json"] }]
+                FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.hot", "*.HOT", "*.scn", "*.SCN", "*.oc2pack", "*.OC2PACK", "*.mp", "*.MP", "*.json"] }]
             });
             if (!closed && files.Count > 0)
             { loadPath.Text = files[0].TryGetLocalPath(); }
@@ -184,7 +197,7 @@ internal sealed class NewGameView : UserControl
     }
     private async Task Start(bool load = false, bool premade = false, bool scenario = false, bool nativeScenario = false)
     {
-        if (cancellation is not null)
+        if (closed || cancellation is not null || packageEditor is not null)
         { return; }
         bool nativeSave = load
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
@@ -203,7 +216,7 @@ internal sealed class NewGameView : UserControl
     }
     internal async Task StartRequest(NewGameRequest request)
     {
-        if (closed || cancellation is not null)
+        if (closed || cancellation is not null || packageEditor is not null)
         { return; }
         directory.Text = request.Directory;
         seed.Text = request.Seed.ToString(CultureInfo.InvariantCulture);
@@ -336,7 +349,7 @@ internal sealed class NewGameView : UserControl
         foreach (var field in controls.Values.OfType<TextBox>())
         { if (field.PasswordChar != '\0') { field.Clear(); } }
     }
-    public void Close() { closed = true; ClearSecrets(); cancellation?.Cancel(); }
+    public void Close() { packageEditor?.Clear(); closed = true; ClearSecrets(); cancellation?.Cancel(); }
     public void ReturnFromCandidate(string text) { feedback = text; Home(); }
     public string Snapshot() => JsonSerializer.Serialize(new
     {

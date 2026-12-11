@@ -19,36 +19,9 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
     public static DesktopNativeScenario? Select(string path, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, bool scriptsAvailable = false)
     {
         SetupReply Ask(SetupPrompt prompt) => ask(prompt).WaitAsync(cancellation).GetAwaiter().GetResult();
-        MountedPack Mount(string filename)
-        {
-            cancellation.ThrowIfCancellationRequested();
-            string full = Path.GetFullPath(filename);
-            var directory = new ContentDirectory(Path.GetDirectoryName(full)!);
-            var manifest = directory.Read(Path.GetFileName(full));
-            return new(new(manifest.Identity, manifest.Bytes), (scope, relative) =>
-            {
-                var file = directory.Read(scope.Length == 0 ? relative : scope + "/" + relative,
-                    ContentArchive.MaximumSourceBytes, scope);
-                return new(file.Identity, file.Bytes);
-            });
-        }
-        var selected = Mount(path);
-        List<MountedPack> parents = [];
-        ContentArchive content;
-        for (; ; )
-        {
-            cancellation.ThrowIfCancellationRequested();
-            try
-            { content = ContentArchive.Capture(selected, parents); break; }
-            catch (ContentException error) when (error.Code == "missing-parent" && parents.Count < ContentArchive.MaximumPacks - 1)
-            {
-                var reply = Ask(new("native-parent", "Base content package", "Select the manifest for required package " + error.Location + ".",
-                    [], Fields: [new("parent-path", "Base package manifest", "")], CancelLabel: "Cancel scenario"));
-                if (reply.Choice < 0)
-                { return null; }
-                parents.Add(Mount(reply.Fields["parent-path"]));
-            }
-        }
+        var content = ReadContent(path, Ask, cancellation);
+        if (content is null)
+        { return null; }
         var pack = content.Load();
         var locales = pack.Localized["text"].Keys.Where(locale => ContentPacks.LocalizedComponents.All(c => pack.Localized[c].ContainsKey(locale))).ToArray();
         if (locales.Length > 1)
@@ -59,7 +32,7 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
             { return null; }
             if (reply.Choice >= locales.Length)
             { throw new InvalidDataException("Unknown package locale"); }
-            content = ContentArchive.Capture(selected, parents, locales[reply.Choice]);
+            content = content with { Locale = locales[reply.Choice] };
             pack = content.Load();
         }
         var choices = pack.Scenarios.Where(s => s.World is not null || s.RuleSource == ScenarioRuleSource.Package).ToArray();
@@ -94,4 +67,27 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
         }
         return new(content, pack, id, choices[response.Choice].World is null ? null : new(pack, id), enableScripts);
     }
+    private static ContentArchive? ReadContent(string path, Func<SetupPrompt, SetupReply> ask, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        if (DesktopPackageWorkspace.IsArchive(path))
+        { return DesktopPackageWorkspace.ReadArchive(path); }
+        var selected = DesktopPackageWorkspace.Mount(path);
+        List<MountedPack> parents = [];
+        for (; ; )
+        {
+            cancellation.ThrowIfCancellationRequested();
+            try
+            { return ContentArchive.Capture(selected, parents); }
+            catch (ContentException error) when (error.Code == "missing-parent" && parents.Count < ContentArchive.MaximumPacks - 1)
+            {
+                var reply = ask(new("native-parent", "Base content package", "Select the manifest for required package " + error.Location + ".",
+                    [], Fields: [new("parent-path", "Base package manifest", "")], CancelLabel: "Cancel scenario"));
+                if (reply.Choice < 0)
+                { return null; }
+                parents.Add(DesktopPackageWorkspace.Mount(reply.Fields["parent-path"]));
+            }
+        }
+    }
+
 }

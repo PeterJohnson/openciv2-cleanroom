@@ -5160,3 +5160,30 @@ pending/media delivery encoding stays rejected. `--launch-ui-checks` additionall
 uses actual native ship selector/report/confirmation/Continue and Save controls,
 then opens the launched report in a fresh desktop owner. This is same-process
 fresh-owner evidence; it makes no new cold-process checkpoint claim.
+
+## Desktop package editor
+
+After building `solutions/OpenCiv2.App.slnx`, run the actual editor and then the
+source-free startup in separate processes, reusing the output directory:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/package-editor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/package-editor --package-editor-checks
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/package-editor-open.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/package-editor --package-editor-open-checks
+```
+
+The first process edits the selected behavior and script declarations, validates
+and exports through actual controls, checks inherited/localized archive editing,
+and removes the source directory. The second starts the exported archive through
+the real wizard and explicit script-disabled recovery. It compares captured rule
+and task identities and verifies the actual owner's installed behavior identity
+and first player-input boundary. Per-process JSON and compiled source receipts
+accompany the archive and editor screenshots. These are authored regressions;
+they do not execute the declared test script or qualify original-game interchange.
