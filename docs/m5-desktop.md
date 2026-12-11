@@ -26,7 +26,7 @@ an isolated passing test do not close an integrated gate.
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; explicit per-seat task files now restore after script approval and private authentication; scenario authority now survives engine handoffs and OC2HOT05 restoration; desktop scenario step hosting and OC2DHT03 files are integrated; joint player/scenario cold restore, independent pause and two normal handoffs are graphically qualified; wider pending mechanics remain |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; ordinary and native-scenario rate commands retain queued/waiting/accepted decisions, shared holds and player-task ownership; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore and operation replay now have graphical evidence, including timed private handoffs and restored player leases; event cursors beyond supported boundaries and broader player-step startup replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; single-player editor access is explicitly host-issued and replayed; native-save desktop handoff replay now includes private authentication, exact captured resources and enabled timer services; initial player leases now join native scenario-save replay under fresh approval; ordinary-player/startup profiles, excluded mutations and other editor operations remain |
-| M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; offline editor behavior/script selection, exact archive round trips and fresh-process recovery startup are integrated; edited-package enabled-task continuation/replay and live-world export remain |
+| M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; offline editor behavior/script selection, exact archive round trips and fresh-process recovery startup are integrated; editor-produced single-player step packages now retain waiting/accepted choices through cold restore and producer-free replay; wider editor/profile exit review remains |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; real player production/work commands, stale permission resubmission and accepted queued fortress completion now have native-owner save/replay evidence; trusted terrain-editor bypass, A03 terrain recommendations and deleted/reused worker targets now have native restore/replay evidence; human capture now checks production repair against declared facts and new-owner knowledge through the P06 window and settled save/replay; native scenario capture at the required P06 window now has retained owner support with prior one-shot events and accepted replies; actual AI building choice after completion now has full-round, native restore and replay evidence under allowed/revoked permission; actual AI worker selection and farmland completion now have full-round native restore/replay evidence under allowed/revoked permission; other transfers and remaining editor callers still need qualification |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes and actual technology grants now join Temple content, Barracks city-turn charges and naval movement allowances through native checkpoints/replay; V03 decisions retain their existing continuation evidence; remaining modifier sites, arithmetic/failure prefixes and wider callers remain |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Scenario technology commands now retain actual V03 Library/government and emissary decisions through native task/engine checkpoints, hotseat and replay; extension event stages, nested subscription scheduling and remaining effect operations are open |
@@ -13200,3 +13200,94 @@ changed. These are owned implementation regressions, not original-game evidence.
 
 Final root/App formatting verification passes for all 11 intended C# files.
 The completed integration preserves the unrelated checkout changes.
+
+## Edited package task continuation and replay
+
+M5-R01 now joins the package editor's exact export to the optional desktop task
+host. The owned fixture uses the same actual editor controls to select the altered
+behavior document and a versioned step task, validate its resources and export
+`Authored.oc2pack`. The source directory is deleted before any game starts. Its
+script-disabled reference run establishes the initial treasury; the enabled run
+requires explicit consent and applies exactly one seven-gold prefix. It then asks
+**Edited package branch**, with **Go** and **Stay** options. This evidence chooses
+Go, whose remaining effect is one thirteen-gold credit.
+
+The Linux driver uses real X11 input against the production Avalonia desktop,
+including script approval, Pause, Save, New/load, cancel approval, Return and the
+private reply controls. Export preparation is the existing MapProbe actual-control
+fixture; the task host is a separate production process. Cancelling saved-script
+approval leaves the original owner, question, pause state and prior effects
+unchanged. A response can be accepted while the producer remains paused; that
+accepted boundary is separately saved before its remaining reward executes.
+
+The driver terminates the desktop, hides the exported archive and starts fresh
+processes from both the pending and accepted files. Each load requires fresh
+script approval. The pending question's full interaction identity/specification,
+selected behavior and prior credit survive; the accepted response is not asked
+again. Both complete with the same single reward as uninterrupted execution.
+Comparisons retain every world/process, gameplay RNG, presentation RNG, source
+archive, authority/command, owner metadata, task and desktop-view component. Only
+the documented sampled monotonic command clock is normalized; the fixture has no
+deadlines. Completed files match the uninterrupted retained state under that same
+comparison. Recordings from uninterrupted, pending and accepted owners each replay
+through the production replay command to the exact completed world/process image,
+with the source package and manifests absent and without running producer tasks.
+
+The test driver binds the invoked binaries, pinned graphics/fonts, reporting
+scripts and live compiled identities. A stale resource-envelope assertion was
+updated to recognize the already implemented OC2GRC07 launch-resource closure.
+The managed identity verifier now mirrors the build's entire gameplay JSON glob,
+including the approved stock rules/names and provenance. Formats additionally
+hashes its bundled English catalogs and provenance into its compiled identity.
+A regression verifies that changing a catalog changes the expected identity;
+none of these changes relaxes admission to stale or missing inputs.
+
+The required shared Lua maintenance run exposed reflection-based `JsonArray.Add`
+overloads in earlier owned fixtures. Explicit `JsonNode` insertions preserve their
+content while allowing the normal trimmed test host to publish. The correction
+is confined to shared test fixtures; it does not change gameplay or add browser
+product work. No Core checkpoint branch, command ownership rule, task interpreter,
+script grant or native save schema changes in this integration.
+
+This closes the missing editor-produced single-player step-task round trip.
+Hotseat package-editor qualification, live-world export and the remaining M5
+scenario/editor/presentation exit review retain their scope. Arbitrary coroutine
+stacks and unsupported pending operations remain explicitly unsavable. Browser
+and additional platforms remain deferred; shared Lua WebAssembly execution is
+maintenance evidence only.
+
+The owned scenario fixture uses sparse presentation catalogs; its restored dialog
+screenshot retains the existing missing-menu diagnostic. This run qualifies the
+named task/save/replay path, not complete native menu or catalog presentation.
+Those consumers retain their separately recorded bundled-content evidence.
+
+The final real-desktop run passes all 18 continuation/replay checks after the
+33 editor checks. Its evidence is in `build/test-results/m5-edited-task-final/`:
+`result.json`, pending/accepted/restored/completed `.oc2save` files, three checked
+`.replay` outputs and their world images, plus pending/restored screenshots.
+The restored private question was visually inspected. All four live desktop
+identities validate against 1,458 current compiled inputs; the receipt also binds
+400 invoked artifacts, 20 graphics/font inputs and 79 reporting sources. No
+original-game executable or reconstruction implementation was consulted.
+
+Final regression validation passes 3,454 native tests with 11 existing skips.
+All 82 shared Lua groups pass on native and WebAssembly, with identical production
+stack/effect outcomes; the current receipts bind 1,849/1,851 compiled inputs.
+The six Lua evidence-rejection tests and nine managed-identity tests pass. Normal
+trimmed WebAssembly publication succeeds after the typed-node fixture corrections.
+Native, browser and desktop logs use the `m5-edited-task-` prefix under
+`build/test-results/`. The initial orchestration inherited no Node module path;
+its browser launch failure is superseded by `m5-edited-task-lua-browser-corrected.log`
+and the validated native/browser JSON comparison.
+
+WebAssembly maintenance used the repository's Node 24.19.0 and Playwright 1.58.2
+pins with Chromium 145.0.7632.6. This Ubuntu 26.04 host required
+`PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` to select the pinned Linux
+browser payload. Tools and browsers are isolated under `build/browser-tools` and
+`build/browser`; `NODE_PATH` and `PLAYWRIGHT_BROWSERS_PATH` were supplied explicitly.
+This is a test environment record, not an added browser/platform product claim.
+
+Root, App and Desktop.Automation formatting and affected-file formatting
+verification pass. Release builds of the root, App, Desktop.Automation and
+Automation solutions pass without warnings or errors. All 2,074 protected C#
+files remain unchanged, preserving the unrelated checkout work.

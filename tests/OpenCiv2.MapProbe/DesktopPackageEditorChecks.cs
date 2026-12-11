@@ -21,7 +21,7 @@ using OpenCiv2.Session;
 
 internal static partial class DesktopPackageEditorChecks
 {
-    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool open)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool open, bool steps = false)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -43,10 +43,11 @@ internal static partial class DesktopPackageEditorChecks
             }
             string source = Path.Combine(sources, "content.json");
             var manifest = JsonNode.Parse(pack.Manifest.Bytes.ToArray())!;
-            var scriptBytes = Encoding.UTF8.GetBytes("error('package inspection must never execute this source')");
+            var scriptBytes = Encoding.UTF8.GetBytes(steps ? StepSource : "error('package inspection must never execute this source')");
             Directory.CreateDirectory(Path.Combine(sources, "tasks"));
             File.WriteAllBytes(Path.Combine(sources, "tasks", "main.lua"), scriptBytes);
             var tasks = JsonNode.Parse("""{"format":"openciv2-scenario-scripts/1","tasks":[{"id":"task.authored","api":1,"source":{},"read":["cities","variables"],"operations":["scenario.change-money","scenario.dialog"],"recipients":[4]}]}""")!;
+            if (steps) { tasks["tasks"]![0]!["execution"] = "steps"; tasks["tasks"]![0]!["stateVersion"] = 1; }
             tasks["tasks"]![0]!["source"] = Descriptor("tasks/main.lua", scriptBytes);
             byte[] taskBytes = Encoding.UTF8.GetBytes(tasks.ToJsonString());
             File.WriteAllBytes(Path.Combine(sources, "tasks.json"), taskBytes);

@@ -5187,3 +5187,24 @@ and task identities and verifies the actual owner's installed behavior identity
 and first player-input boundary. Per-process JSON and compiled source receipts
 accompany the archive and editor screenshots. These are authored regressions;
 they do not execute the declared test script or qualify original-game interchange.
+
+For the enabled-task editor round trip, build
+`solutions/OpenCiv2.Desktop.Automation.slnx`, then run:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1600x1100 \
+  --compositor-log build/test-results/edited-package-compositor.log \
+  python3 tools/dotnet/run_edited_package_desktop.py \
+  --probe tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --adapter src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll \
+  --assets build/desktop/content/assets --fonts build/desktop/content/fonts \
+  --output build/test-results/edited-package
+```
+
+Use a fresh output directory because replay publication refuses to overwrite an
+existing recording. The driver creates its archive using actual editor controls,
+then runs the production launcher with real input. It records script-disabled
+reference, enabled/pending, accepted-response and cold-restored behavior, cancelled
+approval isolation and exact save/replay comparisons. The output contains saved
+owners, recordings, screenshots and a source/artifact-bound `result.json`. The
+fixture selects Go; its alternate Stay reward is not a new coverage claim.

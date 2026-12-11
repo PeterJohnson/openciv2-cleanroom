@@ -49,7 +49,7 @@ def scenario_checkpoint(image):
         assert 0 < length <= len(image) - 48
         resources = image[16 + length:-32]
         size, = struct.unpack_from('<i', image, 12 + length)
-        assert len(resources) == size and resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06')
+        assert len(resources) == size and resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06', b'OC2GRC07')
         assert hashlib.sha256(resources[:-32]).digest() == resources[-32:]
         return image[12:12 + length]
     return image

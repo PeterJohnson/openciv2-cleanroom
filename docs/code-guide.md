@@ -4836,3 +4836,15 @@ chosen script-disabled recovery, bind its selected behavior and reach player
 input. The [M5 record](m5-desktop.md#desktop-package-authoring-and-archive-startup)
 distinguishes that evidence from enabled-task continuation/replay and live-world
 export, which this fixture does not qualify.
+
+`DesktopPackageEditorChecks.Steps` supplies the versioned step variant for
+`--package-editor-step-checks`. `tools/dotnet/run_edited_package_desktop.py` composes
+that real editor/export fixture with the production Lua desktop launcher, X11
+controls, cold pending/accepted saves and producer-free replay. It checks one
+prefix credit and one chosen reward, cancellation isolation, exact retained
+components except the sampled command clock, captured identities and absent source
+paths. No test-only command or game-state injection is added to the application.
+`write_identity.expected_inputs` follows the build's complete gameplay JSON glob;
+Formats also includes the bundled English catalog/provenance inputs in its
+compiled receipt. `test_identity.py` checks that catalog changes invalidate those
+expected inputs. See the [edited-package task evidence](m5-desktop.md#edited-package-task-continuation-and-replay).

@@ -1199,8 +1199,10 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    The [desktop package editor](m5-desktop.md#desktop-package-authoring-and-archive-startup)
    now validates behavior/script selections and exports exact source archives;
    archive editing, inheritance, locale selection and fresh-process startup are
-   covered. This editor fixture still needs enabled-task continuation/replay
-   qualification; it does not export a live edited world.
+   covered. Editor-produced single-player step tasks now have waiting/accepted
+   private-choice cold restoration, cancelled-approval isolation and producer-free
+   replay evidence. Current-world export and other editor/profile exit review
+   remain separate M5 work.
 2. **M5-R02 — Scenario terrain and building checks.** Bind declared scenario
    facts/restrictions at their owning eligibility sites and exercise real
    scenario/editor callers. Preserve the existing classic scenario gates and
