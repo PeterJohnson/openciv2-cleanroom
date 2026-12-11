@@ -965,6 +965,13 @@ numbers. The owner pumps commands, supports settled F06 saves, captures preferen
 for later games and tears down pending commands and the round pin. It does not
 replace the authored `LocalGame` profile.
 
+`Formats/Content/ClassicRulesContent` supplies the approved embedded stock rules,
+compatibility slots, city names and empty city preferences. It verifies the pinned
+component hashes and uses the ordinary native readers. `Builtin.Sources` carries
+immutable bytes for package/archive composition; installing rules copies mutable
+tables and applies raw movement scaling once. This is not a complete presentation
+pack. Source provenance and exclusions live in the gameplay data README.
+
 `Session/NativeGeneratedContent` supplies a package-rule, null-world profile to
 single-player and hotseat `StartNew`. It validates the selection before setup,
 loads native rules/names for F05 and acceleration, initializes declared variables

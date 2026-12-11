@@ -1,0 +1,1363 @@
+{
+  "encoding": "windows-1252",
+  "format": "openciv2-classic-compatibility/1",
+  "profile": "classic-mge-5.4.0f",
+  "retainedUnitFlags": [],
+  "ruleSlots": {
+    "advances": [
+      {
+        "id": "advance.advanced-flight",
+        "slot": 0
+      },
+      {
+        "id": "advance.alphabet",
+        "slot": 1
+      },
+      {
+        "id": "advance.amphibious-warfare",
+        "slot": 2
+      },
+      {
+        "id": "advance.astronomy",
+        "slot": 3
+      },
+      {
+        "id": "advance.atomic-theory",
+        "slot": 4
+      },
+      {
+        "id": "advance.automobile",
+        "slot": 5
+      },
+      {
+        "id": "advance.banking",
+        "slot": 6
+      },
+      {
+        "id": "advance.bridge-building",
+        "slot": 7
+      },
+      {
+        "id": "advance.bronze-working",
+        "slot": 8
+      },
+      {
+        "id": "advance.ceremonial-burial",
+        "slot": 9
+      },
+      {
+        "id": "advance.chemistry",
+        "slot": 10
+      },
+      {
+        "id": "advance.chivalry",
+        "slot": 11
+      },
+      {
+        "id": "advance.code-of-laws",
+        "slot": 12
+      },
+      {
+        "id": "advance.combined-arms",
+        "slot": 13
+      },
+      {
+        "id": "advance.combustion",
+        "slot": 14
+      },
+      {
+        "id": "advance.communism",
+        "slot": 15
+      },
+      {
+        "id": "advance.computers",
+        "slot": 16
+      },
+      {
+        "id": "advance.conscription",
+        "slot": 17
+      },
+      {
+        "id": "advance.construction",
+        "slot": 18
+      },
+      {
+        "id": "advance.corporation",
+        "slot": 19
+      },
+      {
+        "id": "advance.currency",
+        "slot": 20
+      },
+      {
+        "id": "advance.democracy",
+        "slot": 21
+      },
+      {
+        "id": "advance.economics",
+        "slot": 22
+      },
+      {
+        "id": "advance.electricity",
+        "slot": 23
+      },
+      {
+        "id": "advance.electronics",
+        "slot": 24
+      },
+      {
+        "id": "advance.engineering",
+        "slot": 25
+      },
+      {
+        "id": "advance.environmentalism",
+        "slot": 26
+      },
+      {
+        "id": "advance.espionage",
+        "slot": 27
+      },
+      {
+        "id": "advance.explosives",
+        "slot": 28
+      },
+      {
+        "id": "advance.feudalism",
+        "slot": 29
+      },
+      {
+        "id": "advance.flight",
+        "slot": 30
+      },
+      {
+        "id": "advance.fundamentalism",
+        "slot": 31
+      },
+      {
+        "id": "advance.fusion-power",
+        "slot": 32
+      },
+      {
+        "id": "advance.genetic-engineering",
+        "slot": 33
+      },
+      {
+        "id": "advance.guerrilla-warfare",
+        "slot": 34
+      },
+      {
+        "id": "advance.gunpowder",
+        "slot": 35
+      },
+      {
+        "id": "advance.horseback-riding",
+        "slot": 36
+      },
+      {
+        "id": "advance.industrialization",
+        "slot": 37
+      },
+      {
+        "id": "advance.invention",
+        "slot": 38
+      },
+      {
+        "id": "advance.iron-working",
+        "slot": 39
+      },
+      {
+        "id": "advance.labor-union",
+        "slot": 40
+      },
+      {
+        "id": "advance.laser",
+        "slot": 41
+      },
+      {
+        "id": "advance.leadership",
+        "slot": 42
+      },
+      {
+        "id": "advance.literacy",
+        "slot": 43
+      },
+      {
+        "id": "advance.machine-tools",
+        "slot": 44
+      },
+      {
+        "id": "advance.magnetism",
+        "slot": 45
+      },
+      {
+        "id": "advance.map-making",
+        "slot": 46
+      },
+      {
+        "id": "advance.masonry",
+        "slot": 47
+      },
+      {
+        "id": "advance.mass-production",
+        "slot": 48
+      },
+      {
+        "id": "advance.mathematics",
+        "slot": 49
+      },
+      {
+        "id": "advance.medicine",
+        "slot": 50
+      },
+      {
+        "id": "advance.metallurgy",
+        "slot": 51
+      },
+      {
+        "id": "advance.miniaturization",
+        "slot": 52
+      },
+      {
+        "id": "advance.mobile-warfare",
+        "slot": 53
+      },
+      {
+        "id": "advance.monarchy",
+        "slot": 54
+      },
+      {
+        "id": "advance.monotheism",
+        "slot": 55
+      },
+      {
+        "id": "advance.mysticism",
+        "slot": 56
+      },
+      {
+        "id": "advance.navigation",
+        "slot": 57
+      },
+      {
+        "id": "advance.nuclear-fission",
+        "slot": 58
+      },
+      {
+        "id": "advance.nuclear-power",
+        "slot": 59
+      },
+      {
+        "id": "advance.philosophy",
+        "slot": 60
+      },
+      {
+        "id": "advance.physics",
+        "slot": 61
+      },
+      {
+        "id": "advance.plastics",
+        "slot": 62
+      },
+      {
+        "id": "advance.plumbing",
+        "slot": 63
+      },
+      {
+        "id": "advance.polytheism",
+        "slot": 64
+      },
+      {
+        "id": "advance.pottery",
+        "slot": 65
+      },
+      {
+        "id": "advance.radio",
+        "slot": 66
+      },
+      {
+        "id": "advance.railroad",
+        "slot": 67
+      },
+      {
+        "id": "advance.recycling",
+        "slot": 68
+      },
+      {
+        "id": "advance.refining",
+        "slot": 69
+      },
+      {
+        "id": "advance.refrigeration",
+        "slot": 70
+      },
+      {
+        "id": "advance.republic",
+        "slot": 71
+      },
+      {
+        "id": "advance.robotics",
+        "slot": 72
+      },
+      {
+        "id": "advance.rocketry",
+        "slot": 73
+      },
+      {
+        "id": "advance.sanitation",
+        "slot": 74
+      },
+      {
+        "id": "advance.seafaring",
+        "slot": 75
+      },
+      {
+        "id": "advance.space-flight",
+        "slot": 76
+      },
+      {
+        "id": "advance.stealth",
+        "slot": 77
+      },
+      {
+        "id": "advance.steam-engine",
+        "slot": 78
+      },
+      {
+        "id": "advance.steel",
+        "slot": 79
+      },
+      {
+        "id": "advance.superconductor",
+        "slot": 80
+      },
+      {
+        "id": "advance.tactics",
+        "slot": 81
+      },
+      {
+        "id": "advance.theology",
+        "slot": 82
+      },
+      {
+        "id": "advance.theory-of-gravity",
+        "slot": 83
+      },
+      {
+        "id": "advance.trade",
+        "slot": 84
+      },
+      {
+        "id": "advance.university",
+        "slot": 85
+      },
+      {
+        "id": "advance.warrior-code",
+        "slot": 86
+      },
+      {
+        "id": "advance.wheel",
+        "slot": 87
+      },
+      {
+        "id": "advance.writing",
+        "slot": 88
+      },
+      {
+        "id": "advance.future-technology",
+        "slot": 89
+      },
+      {
+        "id": "advance.user-defined-tech-a",
+        "slot": 90
+      },
+      {
+        "id": "advance.user-defined-tech-b",
+        "slot": 91
+      },
+      {
+        "id": "advance.user-defined-tech-c",
+        "slot": 92
+      },
+      {
+        "id": "advance.extra-advance-1",
+        "slot": 93
+      },
+      {
+        "id": "advance.extra-advance-2",
+        "slot": 94
+      },
+      {
+        "id": "advance.extra-advance-3",
+        "slot": 95
+      },
+      {
+        "id": "advance.extra-advance-4",
+        "slot": 96
+      },
+      {
+        "id": "advance.extra-advance-5",
+        "slot": 97
+      },
+      {
+        "id": "advance.extra-advance-6",
+        "slot": 98
+      },
+      {
+        "id": "advance.extra-advance-7",
+        "slot": 99
+      }
+    ],
+    "commodities": [
+      {
+        "id": "commodity.hides",
+        "slot": 0
+      },
+      {
+        "id": "commodity.wool",
+        "slot": 1
+      },
+      {
+        "id": "commodity.beads",
+        "slot": 2
+      },
+      {
+        "id": "commodity.cloth",
+        "slot": 3
+      },
+      {
+        "id": "commodity.salt",
+        "slot": 4
+      },
+      {
+        "id": "commodity.coal",
+        "slot": 5
+      },
+      {
+        "id": "commodity.copper",
+        "slot": 6
+      },
+      {
+        "id": "commodity.dye",
+        "slot": 7
+      },
+      {
+        "id": "commodity.wine",
+        "slot": 8
+      },
+      {
+        "id": "commodity.silk",
+        "slot": 9
+      },
+      {
+        "id": "commodity.silver",
+        "slot": 10
+      },
+      {
+        "id": "commodity.spice",
+        "slot": 11
+      },
+      {
+        "id": "commodity.gems",
+        "slot": 12
+      },
+      {
+        "id": "commodity.gold",
+        "slot": 13
+      },
+      {
+        "id": "commodity.oil",
+        "slot": 14
+      },
+      {
+        "id": "commodity.uranium",
+        "slot": 15
+      }
+    ],
+    "difficulties": [
+      {
+        "id": "difficulty.chieftain",
+        "slot": 0
+      },
+      {
+        "id": "difficulty.warlord",
+        "slot": 1
+      },
+      {
+        "id": "difficulty.prince",
+        "slot": 2
+      },
+      {
+        "id": "difficulty.king",
+        "slot": 3
+      },
+      {
+        "id": "difficulty.emperor",
+        "slot": 4
+      },
+      {
+        "id": "difficulty.deity",
+        "slot": 5
+      }
+    ],
+    "diplomaticAttitudes": [
+      {
+        "id": "attitude.worshipful",
+        "slot": 0
+      },
+      {
+        "id": "attitude.enthusiastic",
+        "slot": 1
+      },
+      {
+        "id": "attitude.cordial",
+        "slot": 2
+      },
+      {
+        "id": "attitude.receptive",
+        "slot": 3
+      },
+      {
+        "id": "attitude.neutral",
+        "slot": 4
+      },
+      {
+        "id": "attitude.uncooperative",
+        "slot": 5
+      },
+      {
+        "id": "attitude.icy",
+        "slot": 6
+      },
+      {
+        "id": "attitude.hostile",
+        "slot": 7
+      },
+      {
+        "id": "attitude.enraged",
+        "slot": 8
+      }
+    ],
+    "governments": [
+      {
+        "id": "government.anarchy",
+        "slot": 0
+      },
+      {
+        "id": "government.despotism",
+        "slot": 1
+      },
+      {
+        "id": "government.monarchy",
+        "slot": 2
+      },
+      {
+        "id": "government.communism",
+        "slot": 3
+      },
+      {
+        "id": "government.fundamentalism",
+        "slot": 4
+      },
+      {
+        "id": "government.republic",
+        "slot": 5
+      },
+      {
+        "id": "government.democracy",
+        "slot": 6
+      }
+    ],
+    "improvements": [
+      {
+        "id": "improvement.none",
+        "slot": 0
+      },
+      {
+        "id": "building.palace",
+        "slot": 1
+      },
+      {
+        "id": "building.barracks",
+        "slot": 2
+      },
+      {
+        "id": "building.granary",
+        "slot": 3
+      },
+      {
+        "id": "building.temple",
+        "slot": 4
+      },
+      {
+        "id": "building.marketplace",
+        "slot": 5
+      },
+      {
+        "id": "building.library",
+        "slot": 6
+      },
+      {
+        "id": "building.courthouse",
+        "slot": 7
+      },
+      {
+        "id": "building.city-walls",
+        "slot": 8
+      },
+      {
+        "id": "building.aqueduct",
+        "slot": 9
+      },
+      {
+        "id": "building.bank",
+        "slot": 10
+      },
+      {
+        "id": "building.cathedral",
+        "slot": 11
+      },
+      {
+        "id": "building.university",
+        "slot": 12
+      },
+      {
+        "id": "building.mass-transit",
+        "slot": 13
+      },
+      {
+        "id": "building.colosseum",
+        "slot": 14
+      },
+      {
+        "id": "building.factory",
+        "slot": 15
+      },
+      {
+        "id": "building.manufacturing-plant",
+        "slot": 16
+      },
+      {
+        "id": "building.sdi-defense",
+        "slot": 17
+      },
+      {
+        "id": "building.recycling-center",
+        "slot": 18
+      },
+      {
+        "id": "building.power-plant",
+        "slot": 19
+      },
+      {
+        "id": "building.hydro-plant",
+        "slot": 20
+      },
+      {
+        "id": "building.nuclear-plant",
+        "slot": 21
+      },
+      {
+        "id": "building.stock-exchange",
+        "slot": 22
+      },
+      {
+        "id": "building.sewer-system",
+        "slot": 23
+      },
+      {
+        "id": "building.supermarket",
+        "slot": 24
+      },
+      {
+        "id": "building.superhighways",
+        "slot": 25
+      },
+      {
+        "id": "building.research-lab",
+        "slot": 26
+      },
+      {
+        "id": "building.sam-missile-battery",
+        "slot": 27
+      },
+      {
+        "id": "building.coastal-fortress",
+        "slot": 28
+      },
+      {
+        "id": "building.solar-plant",
+        "slot": 29
+      },
+      {
+        "id": "building.harbor",
+        "slot": 30
+      },
+      {
+        "id": "building.offshore-platform",
+        "slot": 31
+      },
+      {
+        "id": "building.airport",
+        "slot": 32
+      },
+      {
+        "id": "building.police-station",
+        "slot": 33
+      },
+      {
+        "id": "building.port-facility",
+        "slot": 34
+      },
+      {
+        "id": "spaceship.structural",
+        "slot": 35
+      },
+      {
+        "id": "spaceship.component",
+        "slot": 36
+      },
+      {
+        "id": "spaceship.module",
+        "slot": 37
+      },
+      {
+        "id": "project.capitalization",
+        "slot": 38
+      },
+      {
+        "id": "wonder.pyramids",
+        "slot": 39
+      },
+      {
+        "id": "wonder.hanging-gardens",
+        "slot": 40
+      },
+      {
+        "id": "wonder.colossus",
+        "slot": 41
+      },
+      {
+        "id": "wonder.lighthouse",
+        "slot": 42
+      },
+      {
+        "id": "wonder.great-library",
+        "slot": 43
+      },
+      {
+        "id": "wonder.oracle",
+        "slot": 44
+      },
+      {
+        "id": "wonder.great-wall",
+        "slot": 45
+      },
+      {
+        "id": "wonder.sun-tzus-war-academy",
+        "slot": 46
+      },
+      {
+        "id": "wonder.king-richards-crusade",
+        "slot": 47
+      },
+      {
+        "id": "wonder.marco-polos-embassy",
+        "slot": 48
+      },
+      {
+        "id": "wonder.michelangelos-chapel",
+        "slot": 49
+      },
+      {
+        "id": "wonder.copernicus-observatory",
+        "slot": 50
+      },
+      {
+        "id": "wonder.magellans-expedition",
+        "slot": 51
+      },
+      {
+        "id": "wonder.shakespeares-theatre",
+        "slot": 52
+      },
+      {
+        "id": "wonder.leonardos-workshop",
+        "slot": 53
+      },
+      {
+        "id": "wonder.j-s-bachs-cathedral",
+        "slot": 54
+      },
+      {
+        "id": "wonder.isaac-newtons-college",
+        "slot": 55
+      },
+      {
+        "id": "wonder.adam-smiths-trading-company",
+        "slot": 56
+      },
+      {
+        "id": "wonder.darwins-voyage",
+        "slot": 57
+      },
+      {
+        "id": "wonder.statue-of-liberty",
+        "slot": 58
+      },
+      {
+        "id": "wonder.eiffel-tower",
+        "slot": 59
+      },
+      {
+        "id": "wonder.womens-suffrage",
+        "slot": 60
+      },
+      {
+        "id": "wonder.hoover-dam",
+        "slot": 61
+      },
+      {
+        "id": "wonder.manhattan-project",
+        "slot": 62
+      },
+      {
+        "id": "wonder.united-nations",
+        "slot": 63
+      },
+      {
+        "id": "wonder.apollo-program",
+        "slot": 64
+      },
+      {
+        "id": "wonder.seti-program",
+        "slot": 65
+      },
+      {
+        "id": "wonder.cure-for-cancer",
+        "slot": 66
+      }
+    ],
+    "orders": [
+      {
+        "id": "order.fortify",
+        "slot": 1
+      },
+      {
+        "id": "order.fortified",
+        "slot": 2
+      },
+      {
+        "id": "order.sleep",
+        "slot": 3
+      },
+      {
+        "id": "order.build-fortress",
+        "slot": 4
+      },
+      {
+        "id": "order.build-road",
+        "slot": 5
+      },
+      {
+        "id": "order.build-irrigation",
+        "slot": 6
+      },
+      {
+        "id": "order.build-mine",
+        "slot": 7
+      },
+      {
+        "id": "order.transform",
+        "slot": 8
+      },
+      {
+        "id": "order.clean-pollution",
+        "slot": 9
+      },
+      {
+        "id": "order.build-airbase",
+        "slot": 10
+      },
+      {
+        "id": "order.go-to",
+        "slot": 11
+      },
+      {
+        "id": "order.unnamed",
+        "slot": 12
+      }
+    ],
+    "terrain": [
+      {
+        "id": "terrain.desert",
+        "slot": 0
+      },
+      {
+        "id": "terrain.plains",
+        "slot": 1
+      },
+      {
+        "id": "terrain.grassland",
+        "slot": 2
+      },
+      {
+        "id": "terrain.forest",
+        "slot": 3
+      },
+      {
+        "id": "terrain.hills",
+        "slot": 4
+      },
+      {
+        "id": "terrain.mountains",
+        "slot": 5
+      },
+      {
+        "id": "terrain.tundra",
+        "slot": 6
+      },
+      {
+        "id": "terrain.glacier",
+        "slot": 7
+      },
+      {
+        "id": "terrain.swamp",
+        "slot": 8
+      },
+      {
+        "id": "terrain.jungle",
+        "slot": 9
+      },
+      {
+        "id": "terrain.ocean",
+        "slot": 10
+      },
+      {
+        "id": "terrain.oasis",
+        "slot": 11
+      },
+      {
+        "id": "terrain.buffalo",
+        "slot": 12
+      },
+      {
+        "id": "terrain.grassland-resource-one",
+        "slot": 13
+      },
+      {
+        "id": "terrain.pheasant",
+        "slot": 14
+      },
+      {
+        "id": "terrain.coal",
+        "slot": 15
+      },
+      {
+        "id": "terrain.gold",
+        "slot": 16
+      },
+      {
+        "id": "terrain.game",
+        "slot": 17
+      },
+      {
+        "id": "terrain.ivory",
+        "slot": 18
+      },
+      {
+        "id": "terrain.peat",
+        "slot": 19
+      },
+      {
+        "id": "terrain.gems",
+        "slot": 20
+      },
+      {
+        "id": "terrain.fish",
+        "slot": 21
+      },
+      {
+        "id": "terrain.desert-oil",
+        "slot": 22
+      },
+      {
+        "id": "terrain.wheat",
+        "slot": 23
+      },
+      {
+        "id": "terrain.grassland-resource-two",
+        "slot": 24
+      },
+      {
+        "id": "terrain.silk",
+        "slot": 25
+      },
+      {
+        "id": "terrain.wine",
+        "slot": 26
+      },
+      {
+        "id": "terrain.iron",
+        "slot": 27
+      },
+      {
+        "id": "terrain.furs",
+        "slot": 28
+      },
+      {
+        "id": "terrain.glacier-oil",
+        "slot": 29
+      },
+      {
+        "id": "terrain.spice",
+        "slot": 30
+      },
+      {
+        "id": "terrain.fruit",
+        "slot": 31
+      },
+      {
+        "id": "terrain.whales",
+        "slot": 32
+      }
+    ],
+    "tribes": [
+      {
+        "id": "tribe.romans",
+        "slot": 0
+      },
+      {
+        "id": "tribe.babylonians",
+        "slot": 1
+      },
+      {
+        "id": "tribe.germans",
+        "slot": 2
+      },
+      {
+        "id": "tribe.egyptians",
+        "slot": 3
+      },
+      {
+        "id": "tribe.americans",
+        "slot": 4
+      },
+      {
+        "id": "tribe.greeks",
+        "slot": 5
+      },
+      {
+        "id": "tribe.indians",
+        "slot": 6
+      },
+      {
+        "id": "tribe.russians",
+        "slot": 7
+      },
+      {
+        "id": "tribe.zulus",
+        "slot": 8
+      },
+      {
+        "id": "tribe.french",
+        "slot": 9
+      },
+      {
+        "id": "tribe.aztecs",
+        "slot": 10
+      },
+      {
+        "id": "tribe.chinese",
+        "slot": 11
+      },
+      {
+        "id": "tribe.english",
+        "slot": 12
+      },
+      {
+        "id": "tribe.mongols",
+        "slot": 13
+      },
+      {
+        "id": "tribe.celts",
+        "slot": 14
+      },
+      {
+        "id": "tribe.japanese",
+        "slot": 15
+      },
+      {
+        "id": "tribe.vikings",
+        "slot": 16
+      },
+      {
+        "id": "tribe.spanish",
+        "slot": 17
+      },
+      {
+        "id": "tribe.persians",
+        "slot": 18
+      },
+      {
+        "id": "tribe.carthaginians",
+        "slot": 19
+      },
+      {
+        "id": "tribe.sioux",
+        "slot": 20
+      }
+    ],
+    "units": [
+      {
+        "id": "unit.settlers",
+        "slot": 0
+      },
+      {
+        "id": "unit.engineers",
+        "slot": 1
+      },
+      {
+        "id": "unit.warriors",
+        "slot": 2
+      },
+      {
+        "id": "unit.phalanx",
+        "slot": 3
+      },
+      {
+        "id": "unit.archers",
+        "slot": 4
+      },
+      {
+        "id": "unit.legion",
+        "slot": 5
+      },
+      {
+        "id": "unit.pikemen",
+        "slot": 6
+      },
+      {
+        "id": "unit.musketeers",
+        "slot": 7
+      },
+      {
+        "id": "unit.fanatics",
+        "slot": 8
+      },
+      {
+        "id": "unit.partisans",
+        "slot": 9
+      },
+      {
+        "id": "unit.alpine-troops",
+        "slot": 10
+      },
+      {
+        "id": "unit.riflemen",
+        "slot": 11
+      },
+      {
+        "id": "unit.marines",
+        "slot": 12
+      },
+      {
+        "id": "unit.paratroopers",
+        "slot": 13
+      },
+      {
+        "id": "unit.mechanized-infantry",
+        "slot": 14
+      },
+      {
+        "id": "unit.horsemen",
+        "slot": 15
+      },
+      {
+        "id": "unit.chariot",
+        "slot": 16
+      },
+      {
+        "id": "unit.elephant",
+        "slot": 17
+      },
+      {
+        "id": "unit.crusaders",
+        "slot": 18
+      },
+      {
+        "id": "unit.knights",
+        "slot": 19
+      },
+      {
+        "id": "unit.dragoons",
+        "slot": 20
+      },
+      {
+        "id": "unit.cavalry",
+        "slot": 21
+      },
+      {
+        "id": "unit.armor",
+        "slot": 22
+      },
+      {
+        "id": "unit.catapult",
+        "slot": 23
+      },
+      {
+        "id": "unit.cannon",
+        "slot": 24
+      },
+      {
+        "id": "unit.artillery",
+        "slot": 25
+      },
+      {
+        "id": "unit.howitzer",
+        "slot": 26
+      },
+      {
+        "id": "unit.fighter",
+        "slot": 27
+      },
+      {
+        "id": "unit.bomber",
+        "slot": 28
+      },
+      {
+        "id": "unit.helicopter",
+        "slot": 29
+      },
+      {
+        "id": "unit.stealth-fighter",
+        "slot": 30
+      },
+      {
+        "id": "unit.stealth-bomber",
+        "slot": 31
+      },
+      {
+        "id": "unit.trireme",
+        "slot": 32
+      },
+      {
+        "id": "unit.caravel",
+        "slot": 33
+      },
+      {
+        "id": "unit.galleon",
+        "slot": 34
+      },
+      {
+        "id": "unit.frigate",
+        "slot": 35
+      },
+      {
+        "id": "unit.ironclad",
+        "slot": 36
+      },
+      {
+        "id": "unit.destroyer",
+        "slot": 37
+      },
+      {
+        "id": "unit.cruiser",
+        "slot": 38
+      },
+      {
+        "id": "unit.aegis-cruiser",
+        "slot": 39
+      },
+      {
+        "id": "unit.battleship",
+        "slot": 40
+      },
+      {
+        "id": "unit.submarine",
+        "slot": 41
+      },
+      {
+        "id": "unit.carrier",
+        "slot": 42
+      },
+      {
+        "id": "unit.transport",
+        "slot": 43
+      },
+      {
+        "id": "unit.cruise-missile",
+        "slot": 44
+      },
+      {
+        "id": "unit.nuclear-missile",
+        "slot": 45
+      },
+      {
+        "id": "unit.diplomat",
+        "slot": 46
+      },
+      {
+        "id": "unit.spy",
+        "slot": 47
+      },
+      {
+        "id": "unit.caravan",
+        "slot": 48
+      },
+      {
+        "id": "unit.freight",
+        "slot": 49
+      },
+      {
+        "id": "unit.explorer",
+        "slot": 50
+      },
+      {
+        "id": "unit.extra-land",
+        "slot": 51
+      },
+      {
+        "id": "unit.extra-ship",
+        "slot": 52
+      },
+      {
+        "id": "unit.extra-air",
+        "slot": 53
+      },
+      {
+        "id": "unit.test-unit-1",
+        "slot": 54
+      },
+      {
+        "id": "unit.test-unit-2",
+        "slot": 55
+      },
+      {
+        "id": "unit.test-unit-3",
+        "slot": 56
+      },
+      {
+        "id": "unit.test-unit-4",
+        "slot": 57
+      },
+      {
+        "id": "unit.test-unit-5",
+        "slot": 58
+      },
+      {
+        "id": "unit.test-unit-6",
+        "slot": 59
+      },
+      {
+        "id": "unit.test-unit-7",
+        "slot": 60
+      },
+      {
+        "id": "unit.test-unit-8",
+        "slot": 61
+      }
+    ]
+  },
+  "scenarioFiles": [],
+  "scenarioResources": [],
+  "textLookups": {}
+}

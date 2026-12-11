@@ -1,0 +1,140 @@
+{
+  "format": "openciv2-classic-data-provenance/1",
+  "profile": "classic-mge-5.4.0f",
+  "revision": 2,
+  "language": "en",
+  "sourceKind": "classic-text",
+  "encoding": "windows-1252",
+  "provenance": {
+    "authors": [
+      "MicroProse Software (original RULES.TXT and CITY.TXT)",
+      "OpenCiv2 contributors (JSON conversion and missing-file preference definition)"
+    ],
+    "license": "Original game data retains its original copyright and license; conversion does not relicense it under the repository MIT license.",
+    "notes": [
+      "Converted from the user-selected English installation data. No executable, reconstruction source or original prose catalogs were used.",
+      "This metadata is an audit receipt, not a content-pack or gameplay-bundle manifest."
+    ]
+  },
+  "sources": {
+    "RULES.TXT": {
+      "sha256": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "bytes": 26906
+    },
+    "CITY.TXT": {
+      "sha256": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "bytes": 6785
+    }
+  },
+  "absentSources": [
+    "CITYPREF.TXT"
+  ],
+  "converter": {
+    "repositoryRevision": "91f89bc5184eac67786e834a7acafff9de27c96f",
+    "rulesAdapter": "classic-rules/1",
+    "cityNamesAdapter": "classic-city-names/1",
+    "formatsAssemblySha256": "570366991de71b595c212dd97997a9e2ecb469e4e8909efefe9bab0f6891dc96",
+    "validationGameplaySemanticSha256": "d3276f6cfe815b9b8412e2930a4d3acd49b831bb11277b21779b53448356a940",
+    "rawOutputSha256": {
+      "rules": "63daa9da71ea8c205ef2281d5c4cf2cce389604596fbeb3f68a4234f34920d7e",
+      "compatibility": "9f76c56ed3927be0fb445b1917a3667a58ec62b6bd7d8b529137af3051c3886e",
+      "cityNames": "a0e2bfe4c17583789d117a2acc00a6bae3041f929023fd2ff21db8a2d3201b1e"
+    }
+  },
+  "citySourceSelection": {
+    "operation": "Remove only the terminal ASCII @end\\r\\n from a temporary copy; preserve every preceding byte.",
+    "selectedSourceSha256": "81f55a9ec2e3ee5240adf4a8b598207ea72c7aee66ccfd8799afb08672de40ad",
+    "omittedSelector": "end",
+    "reason": "The original terminal section reaches EOF with no list terminator. The native city-name format cannot represent that exhausted-stream error for a civilization renamed end. It is not a starting tribe."
+  },
+  "unsupportedFields": [
+    "CITY.TXT terminal custom-plural selector end (exhausted-stream behavior); ordinary stock names and EXTRA are preserved."
+  ],
+  "lossyFields": [
+    "Original text comments, spacing and column suffix spelling are not retained; these are semantic definitions, not lossless TXT archives."
+  ],
+  "files": {
+    "rules": {
+      "path": "rules.json",
+      "sha256": "163cae26da033a8418342bac81e33c9d586edcafedc4549d0935ed02d4e209be",
+      "format": "openciv2-rules/1"
+    },
+    "compatibility": {
+      "path": "classic-compatibility.json",
+      "sha256": "eef0748ffebc575f3b2f566287205b9db6b5e224510a617b9b8add089e48e6c4",
+      "format": "openciv2-classic-compatibility/1"
+    },
+    "cityNames": {
+      "path": "city-names.json",
+      "sha256": "f7020b5a2b10ce42144127630975cb752298f7758d7b5a23cd06f1ca410b7555",
+      "format": "openciv2-city-names/1"
+    },
+    "cityPreferences": {
+      "path": "city-preferences.json",
+      "sha256": "ea03a598801441f365157549ce81748640af52e0f5f422dcf099f3d84816f4a5",
+      "format": "openciv2-city-preferences/1"
+    }
+  },
+  "validation": {
+    "rules": "Existing converter compares all twelve classic/native installed rule tables before returning output.",
+    "cityNames": "Converted selected source passes native admission; all 21 starting tribe lists are present.",
+    "cityPreferences": "F03 section 8, Human city-production preferences: missing CITYPREF leaves an empty list and retains NoDefend.",
+    "limits": [
+      "No original executable was run for this data port.",
+      "No fresh-game or complete playable-pack acceptance is claimed."
+    ],
+    "directDataAudit": "Independent column comparison passed for every advance, improvement, wonder expiry, unit field/ability, terrain scalar/work scalar, government/order/commodity/difficulty/attitude name and all 26 emitted CITY selectors. This is data transcription validation, not an original executable capture."
+  },
+  "normalizations": [
+    {
+      "field": "globalRules.fundamentalismFreeSupport",
+      "source": 10,
+      "native": 8,
+      "basis": "F03 section 4 clamps free support to 0..8."
+    },
+    {
+      "field": "globalRules.communismPalaceDistance",
+      "source": 0,
+      "native": 1,
+      "basis": "F03 section 4 clamps palace distance to 1..20."
+    },
+    {
+      "field": "units[].hitPoints",
+      "operation": "Multiply source HP groups by ten exactly once; movementPoints and costRows stay unscaled."
+    },
+    {
+      "field": "terrain[].defenseMultiplier",
+      "operation": "Represent the source doubled defense factor as an exact numerator/2 rational."
+    },
+    {
+      "field": "orders[11]",
+      "operation": "Materialize the twelfth fixed order from the source blank row as an empty name and shortcut."
+    }
+  ],
+  "identityNormalization": {
+    "policy": "Stable readable English IDs chosen for the stock data; independent of later display-name edits or localization.",
+    "mapping": "classic-compatibility.json ruleSlots retains every original slot and records its readable ID. Align slots to rename fresh converter outputs and all references.",
+    "namespaces": [
+      "advance",
+      "unit",
+      "building",
+      "wonder",
+      "improvement",
+      "spaceship",
+      "project",
+      "terrain",
+      "government",
+      "tribe",
+      "commodity",
+      "order",
+      "difficulty",
+      "attitude"
+    ],
+    "specialCases": {
+      "terrain.grassland-resource-one": "First resource variant of Grassland, classic terrain slot 13.",
+      "terrain.grassland-resource-two": "Second resource variant of Grassland, classic terrain slot 24.",
+      "order.unnamed": "Blank terminal order, classic order slot 12."
+    },
+    "validation": "Restoring converter IDs via the explicit slots reproduces both retained raw converter SHA-256 hashes exactly; all rule values, references and classic identities are preserved."
+  }
+}

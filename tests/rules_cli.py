@@ -578,6 +578,38 @@ class RulesCliTests(unittest.TestCase):
                          {"id": "units.authored.0", "movement": 6, "hitPoints": 30, "costRows": 10})
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.iterdir() if p.is_file()})
 
+    def test_stock_classic_components_load_without_original_installation(self):
+        # F03/data-format: real converted tables, mounted only in a temporary
+        # admission fixture. Example UI components do not constitute a playable pack.
+        data = ROOT / "data/gameplay/classic-mge-5.4.0f"
+        self.rules = json.loads((data / "rules.json").read_bytes())
+        self.compatibility = json.loads((data / "classic-compatibility.json").read_bytes())
+        # Readable identities bind through slots even when both input arrays move.
+        for collection in self.compatibility["ruleSlots"]:
+            self.rules[collection].reverse()
+            self.compatibility["ruleSlots"][collection].reverse()
+        for role, name in (("cityNames", "city-names.json"),
+                           ("cityPreferences", "city-preferences.json")):
+            self.manifest["files"][role] = write(self.root / name, json.loads((data / name).read_bytes()))
+        self.publish()
+        report = self.invoke(None, "--require-classic")
+        self.assertEqual(report["rules"]["enabledAdvances"], 89)
+        self.assertEqual(report["rules"]["foodBoxRows"], 10)
+        self.assertEqual(report["rules"]["shieldBoxRows"], 10)
+        self.assertEqual(report["rules"]["governmentAdvances"], [None, None, 54, 15, 31, 71, 21])
+        units = {row["id"]: row for row in report["rules"]["units"]}
+        self.assertEqual(units["unit.settlers"],
+                         {"id": "unit.settlers", "movement": 3, "hitPoints": 20, "costRows": 4})
+        self.assertEqual(units["unit.armor"],
+                         {"id": "unit.armor", "movement": 9, "hitPoints": 30, "costRows": 8})
+        names = self.invoke(None, "--require-classic", operation="validate-names")["cityNames"]
+        self.assertTrue(names["startingListsComplete"])
+        self.assertTrue(names["fallbackAvailable"])
+        self.assertEqual(names["fallbackCount"], 24)
+        preferences = self.invoke(None, "--require-classic", operation="validate-preferences")["cityPreferences"]
+        self.assertEqual(preferences["buildSlots"], [])
+        self.assertEqual(preferences["humanCityDefensePriority"], "unchanged")
+
     def test_format_example_is_rejected_as_incomplete_rules(self):
         report = self.invoke(code=1)
         self.assertEqual(report["status"], "rejected")

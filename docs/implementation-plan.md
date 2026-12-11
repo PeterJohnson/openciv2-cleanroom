@@ -1161,7 +1161,13 @@ Native spaceship selection/status and launch confirmation/presentation now use
 selected catalog text, including native arrival dates. Actual desktop cancel,
 launch and settled Save/restoration qualify this consumer; pending launch saves
 remain rejected. See the [work record](m5-desktop.md#native-spaceship-report-to-launch-flow).
-Complete standalone catalogs and the wider M5 gates remain open.
+Approved stock rule and city-name components now load through the current native
+readers and package-generated single-player/hotseat owners, with founding,
+restoration and replay checks. Their original conversion provenance is retained;
+the source branch's Civilopedia and presentation payloads were not imported.
+See the [stock-data integration](m5-desktop.md#approved-stock-rules-and-city-names).
+Complete standalone presentation catalogs, menu binding and the wider M5 gates
+remain open.
 
 ### Scenario rule customization
 

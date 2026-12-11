@@ -1,0 +1,5141 @@
+{
+  "advances": [
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.advanced-flight",
+      "name": "Advanced Flight",
+      "prerequisites": [
+        {
+          "advance": "advance.radio"
+        },
+        {
+          "advance": "advance.machine-tools"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "academic",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.alphabet",
+      "name": "Alphabet",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.amphibious-warfare",
+      "name": "Amphibious Warfare",
+      "prerequisites": [
+        {
+          "advance": "advance.navigation"
+        },
+        {
+          "advance": "advance.tactics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 1,
+      "epoch": "renaissance",
+      "id": "advance.astronomy",
+      "name": "Astronomy",
+      "prerequisites": [
+        {
+          "advance": "advance.mysticism"
+        },
+        {
+          "advance": "advance.mathematics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.atomic-theory",
+      "name": "Atomic Theory",
+      "prerequisites": [
+        {
+          "advance": "advance.theory-of-gravity"
+        },
+        {
+          "advance": "advance.physics"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.automobile",
+      "name": "Automobile",
+      "prerequisites": [
+        {
+          "advance": "advance.combustion"
+        },
+        {
+          "advance": "advance.steel"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "renaissance",
+      "id": "advance.banking",
+      "name": "Banking",
+      "prerequisites": [
+        {
+          "advance": "advance.trade"
+        },
+        {
+          "advance": "advance.republic"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.bridge-building",
+      "name": "Bridge Building",
+      "prerequisites": [
+        {
+          "advance": "advance.iron-working"
+        },
+        {
+          "advance": "advance.construction"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.bronze-working",
+      "name": "Bronze Working",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.ceremonial-burial",
+      "name": "Ceremonial Burial",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "renaissance",
+      "id": "advance.chemistry",
+      "name": "Chemistry",
+      "prerequisites": [
+        {
+          "advance": "advance.university"
+        },
+        {
+          "advance": "advance.medicine"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "renaissance",
+      "id": "advance.chivalry",
+      "name": "Chivalry",
+      "prerequisites": [
+        {
+          "advance": "advance.feudalism"
+        },
+        {
+          "advance": "advance.horseback-riding"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.code-of-laws",
+      "name": "Code of Laws",
+      "prerequisites": [
+        {
+          "advance": "advance.alphabet"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.combined-arms",
+      "name": "Combined Arms",
+      "prerequisites": [
+        {
+          "advance": "advance.mobile-warfare"
+        },
+        {
+          "advance": "advance.advanced-flight"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.combustion",
+      "name": "Combustion",
+      "prerequisites": [
+        {
+          "advance": "advance.refining"
+        },
+        {
+          "advance": "advance.explosives"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.communism",
+      "name": "Communism",
+      "prerequisites": [
+        {
+          "advance": "advance.philosophy"
+        },
+        {
+          "advance": "advance.industrialization"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.computers",
+      "name": "Computers",
+      "prerequisites": [
+        {
+          "advance": "advance.miniaturization"
+        },
+        {
+          "advance": "advance.mass-production"
+        }
+      ]
+    },
+    {
+      "aiValue": 7,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.conscription",
+      "name": "Conscription",
+      "prerequisites": [
+        {
+          "advance": "advance.democracy"
+        },
+        {
+          "advance": "advance.metallurgy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.construction",
+      "name": "Construction",
+      "prerequisites": [
+        {
+          "advance": "advance.masonry"
+        },
+        {
+          "advance": "advance.currency"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.corporation",
+      "name": "The Corporation",
+      "prerequisites": [
+        {
+          "advance": "advance.industrialization"
+        },
+        {
+          "advance": "advance.economics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.currency",
+      "name": "Currency",
+      "prerequisites": [
+        {
+          "advance": "advance.bronze-working"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "industrial",
+      "id": "advance.democracy",
+      "name": "Democracy",
+      "prerequisites": [
+        {
+          "advance": "advance.banking"
+        },
+        {
+          "advance": "advance.invention"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "industrial",
+      "id": "advance.economics",
+      "name": "Economics",
+      "prerequisites": [
+        {
+          "advance": "advance.university"
+        },
+        {
+          "advance": "advance.banking"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.electricity",
+      "name": "Electricity",
+      "prerequisites": [
+        {
+          "advance": "advance.metallurgy"
+        },
+        {
+          "advance": "advance.magnetism"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.electronics",
+      "name": "Electronics",
+      "prerequisites": [
+        {
+          "advance": "advance.electricity"
+        },
+        {
+          "advance": "advance.corporation"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.engineering",
+      "name": "Engineering",
+      "prerequisites": [
+        {
+          "advance": "advance.wheel"
+        },
+        {
+          "advance": "advance.construction"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.environmentalism",
+      "name": "Environmentalism",
+      "prerequisites": [
+        {
+          "advance": "advance.recycling"
+        },
+        {
+          "advance": "advance.space-flight"
+        }
+      ]
+    },
+    {
+      "aiValue": 2,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.espionage",
+      "name": "Espionage",
+      "prerequisites": [
+        {
+          "advance": "advance.communism"
+        },
+        {
+          "advance": "advance.democracy"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.explosives",
+      "name": "Explosives",
+      "prerequisites": [
+        {
+          "advance": "advance.gunpowder"
+        },
+        {
+          "advance": "advance.chemistry"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.feudalism",
+      "name": "Feudalism",
+      "prerequisites": [
+        {
+          "advance": "advance.warrior-code"
+        },
+        {
+          "advance": "advance.monarchy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.flight",
+      "name": "Flight",
+      "prerequisites": [
+        {
+          "advance": "advance.combustion"
+        },
+        {
+          "advance": "advance.theory-of-gravity"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "social",
+      "civilizedAiModifier": -2,
+      "epoch": "industrial",
+      "id": "advance.fundamentalism",
+      "name": "Fundamentalism",
+      "prerequisites": [
+        {
+          "advance": "advance.monotheism"
+        },
+        {
+          "advance": "advance.conscription"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "academic",
+      "civilizedAiModifier": 0,
+      "epoch": "modern",
+      "id": "advance.fusion-power",
+      "name": "Fusion Power",
+      "prerequisites": [
+        {
+          "advance": "advance.nuclear-power"
+        },
+        {
+          "advance": "advance.superconductor"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "academic",
+      "civilizedAiModifier": 2,
+      "epoch": "modern",
+      "id": "advance.genetic-engineering",
+      "name": "Genetic Engineering",
+      "prerequisites": [
+        {
+          "advance": "advance.medicine"
+        },
+        {
+          "advance": "advance.corporation"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "military",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.guerrilla-warfare",
+      "name": "Guerrilla Warfare",
+      "prerequisites": [
+        {
+          "advance": "advance.communism"
+        },
+        {
+          "advance": "advance.tactics"
+        }
+      ]
+    },
+    {
+      "aiValue": 8,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "renaissance",
+      "id": "advance.gunpowder",
+      "name": "Gunpowder",
+      "prerequisites": [
+        {
+          "advance": "advance.invention"
+        },
+        {
+          "advance": "advance.iron-working"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.horseback-riding",
+      "name": "Horseback Riding",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "economic",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.industrialization",
+      "name": "Industrialization",
+      "prerequisites": [
+        {
+          "advance": "advance.railroad"
+        },
+        {
+          "advance": "advance.banking"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "renaissance",
+      "id": "advance.invention",
+      "name": "Invention",
+      "prerequisites": [
+        {
+          "advance": "advance.engineering"
+        },
+        {
+          "advance": "advance.literacy"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.iron-working",
+      "name": "Iron Working",
+      "prerequisites": [
+        {
+          "advance": "advance.bronze-working"
+        },
+        {
+          "advance": "advance.warrior-code"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "social",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.labor-union",
+      "name": "Labor Union",
+      "prerequisites": [
+        {
+          "advance": "advance.mass-production"
+        },
+        {
+          "advance": "advance.guerrilla-warfare"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 0,
+      "epoch": "modern",
+      "id": "advance.laser",
+      "name": "The Laser",
+      "prerequisites": [
+        {
+          "advance": "advance.nuclear-power"
+        },
+        {
+          "advance": "advance.mass-production"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "renaissance",
+      "id": "advance.leadership",
+      "name": "Leadership",
+      "prerequisites": [
+        {
+          "advance": "advance.chivalry"
+        },
+        {
+          "advance": "advance.gunpowder"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "academic",
+      "civilizedAiModifier": 2,
+      "epoch": "ancient",
+      "id": "advance.literacy",
+      "name": "Literacy",
+      "prerequisites": [
+        {
+          "advance": "advance.writing"
+        },
+        {
+          "advance": "advance.code-of-laws"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": -2,
+      "epoch": "industrial",
+      "id": "advance.machine-tools",
+      "name": "Machine Tools",
+      "prerequisites": [
+        {
+          "advance": "advance.steel"
+        },
+        {
+          "advance": "advance.tactics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "renaissance",
+      "id": "advance.magnetism",
+      "name": "Magnetism",
+      "prerequisites": [
+        {
+          "advance": "advance.physics"
+        },
+        {
+          "advance": "advance.iron-working"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "economic",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.map-making",
+      "name": "Map Making",
+      "prerequisites": [
+        {
+          "advance": "advance.alphabet"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.masonry",
+      "name": "Masonry",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "modern",
+      "id": "advance.mass-production",
+      "name": "Mass Production",
+      "prerequisites": [
+        {
+          "advance": "advance.automobile"
+        },
+        {
+          "advance": "advance.corporation"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.mathematics",
+      "name": "Mathematics",
+      "prerequisites": [
+        {
+          "advance": "advance.alphabet"
+        },
+        {
+          "advance": "advance.masonry"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 0,
+      "epoch": "renaissance",
+      "id": "advance.medicine",
+      "name": "Medicine",
+      "prerequisites": [
+        {
+          "advance": "advance.philosophy"
+        },
+        {
+          "advance": "advance.trade"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "renaissance",
+      "id": "advance.metallurgy",
+      "name": "Metallurgy",
+      "prerequisites": [
+        {
+          "advance": "advance.gunpowder"
+        },
+        {
+          "advance": "advance.university"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.miniaturization",
+      "name": "Miniaturization",
+      "prerequisites": [
+        {
+          "advance": "advance.machine-tools"
+        },
+        {
+          "advance": "advance.electronics"
+        }
+      ]
+    },
+    {
+      "aiValue": 8,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.mobile-warfare",
+      "name": "Mobile Warfare",
+      "prerequisites": [
+        {
+          "advance": "advance.automobile"
+        },
+        {
+          "advance": "advance.tactics"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.monarchy",
+      "name": "Monarchy",
+      "prerequisites": [
+        {
+          "advance": "advance.ceremonial-burial"
+        },
+        {
+          "advance": "advance.code-of-laws"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "renaissance",
+      "id": "advance.monotheism",
+      "name": "Monotheism",
+      "prerequisites": [
+        {
+          "advance": "advance.philosophy"
+        },
+        {
+          "advance": "advance.polytheism"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "social",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.mysticism",
+      "name": "Mysticism",
+      "prerequisites": [
+        {
+          "advance": "advance.ceremonial-burial"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "economic",
+      "civilizedAiModifier": -1,
+      "epoch": "renaissance",
+      "id": "advance.navigation",
+      "name": "Navigation",
+      "prerequisites": [
+        {
+          "advance": "advance.seafaring"
+        },
+        {
+          "advance": "advance.astronomy"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "academic",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.nuclear-fission",
+      "name": "Nuclear Fission",
+      "prerequisites": [
+        {
+          "advance": "advance.atomic-theory"
+        },
+        {
+          "advance": "advance.mass-production"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "academic",
+      "civilizedAiModifier": 0,
+      "epoch": "modern",
+      "id": "advance.nuclear-power",
+      "name": "Nuclear Power",
+      "prerequisites": [
+        {
+          "advance": "advance.nuclear-fission"
+        },
+        {
+          "advance": "advance.electronics"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "renaissance",
+      "id": "advance.philosophy",
+      "name": "Philosophy",
+      "prerequisites": [
+        {
+          "advance": "advance.mysticism"
+        },
+        {
+          "advance": "advance.literacy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "renaissance",
+      "id": "advance.physics",
+      "name": "Physics",
+      "prerequisites": [
+        {
+          "advance": "advance.navigation"
+        },
+        {
+          "advance": "advance.literacy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.plastics",
+      "name": "Plastics",
+      "prerequisites": [
+        {
+          "advance": "advance.refining"
+        },
+        {
+          "advance": "advance.space-flight"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "renaissance",
+      "id": "advance.plumbing",
+      "name": "Plumbing",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "social",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.polytheism",
+      "name": "Polytheism",
+      "prerequisites": [
+        {
+          "advance": "advance.ceremonial-burial"
+        },
+        {
+          "advance": "advance.horseback-riding"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.pottery",
+      "name": "Pottery",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "modern",
+      "id": "advance.radio",
+      "name": "Radio",
+      "prerequisites": [
+        {
+          "advance": "advance.flight"
+        },
+        {
+          "advance": "advance.electricity"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "economic",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.railroad",
+      "name": "Railroad",
+      "prerequisites": [
+        {
+          "advance": "advance.steam-engine"
+        },
+        {
+          "advance": "advance.bridge-building"
+        }
+      ]
+    },
+    {
+      "aiValue": 2,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.recycling",
+      "name": "Recycling",
+      "prerequisites": [
+        {
+          "advance": "advance.mass-production"
+        },
+        {
+          "advance": "advance.democracy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": 0,
+      "epoch": "industrial",
+      "id": "advance.refining",
+      "name": "Refining",
+      "prerequisites": [
+        {
+          "advance": "advance.chemistry"
+        },
+        {
+          "advance": "advance.corporation"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.refrigeration",
+      "name": "Refrigeration",
+      "prerequisites": [
+        {
+          "advance": "advance.electricity"
+        },
+        {
+          "advance": "advance.sanitation"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "social",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.republic",
+      "name": "The Republic",
+      "prerequisites": [
+        {
+          "advance": "advance.code-of-laws"
+        },
+        {
+          "advance": "advance.literacy"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.robotics",
+      "name": "Robotics",
+      "prerequisites": [
+        {
+          "advance": "advance.computers"
+        },
+        {
+          "advance": "advance.mobile-warfare"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.rocketry",
+      "name": "Rocketry",
+      "prerequisites": [
+        {
+          "advance": "advance.advanced-flight"
+        },
+        {
+          "advance": "advance.electronics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 2,
+      "epoch": "industrial",
+      "id": "advance.sanitation",
+      "name": "Sanitation",
+      "prerequisites": [
+        {
+          "advance": "advance.medicine"
+        },
+        {
+          "advance": "advance.engineering"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 1,
+      "epoch": "ancient",
+      "id": "advance.seafaring",
+      "name": "Seafaring",
+      "prerequisites": [
+        {
+          "advance": "advance.map-making"
+        },
+        {
+          "advance": "advance.pottery"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.space-flight",
+      "name": "Space Flight",
+      "prerequisites": [
+        {
+          "advance": "advance.computers"
+        },
+        {
+          "advance": "advance.rocketry"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": -2,
+      "epoch": "modern",
+      "id": "advance.stealth",
+      "name": "Stealth",
+      "prerequisites": [
+        {
+          "advance": "advance.superconductor"
+        },
+        {
+          "advance": "advance.robotics"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.steam-engine",
+      "name": "Steam Engine",
+      "prerequisites": [
+        {
+          "advance": "advance.physics"
+        },
+        {
+          "advance": "advance.invention"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.steel",
+      "name": "Steel",
+      "prerequisites": [
+        {
+          "advance": "advance.electricity"
+        },
+        {
+          "advance": "advance.industrialization"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 1,
+      "epoch": "modern",
+      "id": "advance.superconductor",
+      "name": "Superconductor",
+      "prerequisites": [
+        {
+          "advance": "advance.plastics"
+        },
+        {
+          "advance": "advance.laser"
+        }
+      ]
+    },
+    {
+      "aiValue": 6,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "industrial",
+      "id": "advance.tactics",
+      "name": "Tactics",
+      "prerequisites": [
+        {
+          "advance": "advance.conscription"
+        },
+        {
+          "advance": "advance.leadership"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "social",
+      "civilizedAiModifier": 2,
+      "epoch": "renaissance",
+      "id": "advance.theology",
+      "name": "Theology",
+      "prerequisites": [
+        {
+          "advance": "advance.monotheism"
+        },
+        {
+          "advance": "advance.feudalism"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 0,
+      "epoch": "renaissance",
+      "id": "advance.theory-of-gravity",
+      "name": "Theory of Gravity",
+      "prerequisites": [
+        {
+          "advance": "advance.astronomy"
+        },
+        {
+          "advance": "advance.university"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "economic",
+      "civilizedAiModifier": 2,
+      "epoch": "ancient",
+      "id": "advance.trade",
+      "name": "Trade",
+      "prerequisites": [
+        {
+          "advance": "advance.currency"
+        },
+        {
+          "advance": "advance.code-of-laws"
+        }
+      ]
+    },
+    {
+      "aiValue": 5,
+      "category": "academic",
+      "civilizedAiModifier": 1,
+      "epoch": "renaissance",
+      "id": "advance.university",
+      "name": "University",
+      "prerequisites": [
+        {
+          "advance": "advance.mathematics"
+        },
+        {
+          "advance": "advance.philosophy"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "military",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.warrior-code",
+      "name": "Warrior Code",
+      "prerequisites": [
+        {
+          "special": "none"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "applied",
+      "civilizedAiModifier": -1,
+      "epoch": "ancient",
+      "id": "advance.wheel",
+      "name": "The Wheel",
+      "prerequisites": [
+        {
+          "advance": "advance.horseback-riding"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 4,
+      "category": "academic",
+      "civilizedAiModifier": 2,
+      "epoch": "ancient",
+      "id": "advance.writing",
+      "name": "Writing",
+      "prerequisites": [
+        {
+          "advance": "advance.alphabet"
+        },
+        {
+          "special": "none"
+        }
+      ]
+    },
+    {
+      "aiValue": 1,
+      "category": "academic",
+      "civilizedAiModifier": 0,
+      "epoch": "modern",
+      "id": "advance.future-technology",
+      "name": "Future Technology",
+      "prerequisites": [
+        {
+          "advance": "advance.fusion-power"
+        },
+        {
+          "advance": "advance.recycling"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.user-defined-tech-a",
+      "name": "User Def Tech A",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.user-defined-tech-b",
+      "name": "User Def Tech B",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.user-defined-tech-c",
+      "name": "User Def Tech C",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-1",
+      "name": "Extra Advance 1",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-2",
+      "name": "Extra Advance 2",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-3",
+      "name": "Extra Advance 3",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-4",
+      "name": "Extra Advance 4",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-5",
+      "name": "Extra Advance 5",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-6",
+      "name": "Extra Advance 6",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    },
+    {
+      "aiValue": 3,
+      "category": "military",
+      "civilizedAiModifier": 0,
+      "epoch": "ancient",
+      "id": "advance.extra-advance-7",
+      "name": "Extra Advance 7",
+      "prerequisites": [
+        {
+          "special": "never"
+        },
+        {
+          "special": "never"
+        }
+      ]
+    }
+  ],
+  "commodities": [
+    {
+      "id": "commodity.hides",
+      "name": "Hides"
+    },
+    {
+      "id": "commodity.wool",
+      "name": "Wool"
+    },
+    {
+      "id": "commodity.beads",
+      "name": "Beads"
+    },
+    {
+      "id": "commodity.cloth",
+      "name": "Cloth"
+    },
+    {
+      "id": "commodity.salt",
+      "name": "Salt"
+    },
+    {
+      "id": "commodity.coal",
+      "name": "Coal"
+    },
+    {
+      "id": "commodity.copper",
+      "name": "Copper"
+    },
+    {
+      "id": "commodity.dye",
+      "name": "Dye"
+    },
+    {
+      "id": "commodity.wine",
+      "name": "Wine"
+    },
+    {
+      "id": "commodity.silk",
+      "name": "Silk"
+    },
+    {
+      "id": "commodity.silver",
+      "name": "Silver"
+    },
+    {
+      "id": "commodity.spice",
+      "name": "Spice"
+    },
+    {
+      "id": "commodity.gems",
+      "name": "Gems"
+    },
+    {
+      "id": "commodity.gold",
+      "name": "Gold"
+    },
+    {
+      "id": "commodity.oil",
+      "name": "Oil"
+    },
+    {
+      "id": "commodity.uranium",
+      "name": "Uranium"
+    }
+  ],
+  "difficulties": [
+    {
+      "id": "difficulty.chieftain",
+      "name": "Chieftain"
+    },
+    {
+      "id": "difficulty.warlord",
+      "name": "Warlord"
+    },
+    {
+      "id": "difficulty.prince",
+      "name": "Prince"
+    },
+    {
+      "id": "difficulty.king",
+      "name": "King"
+    },
+    {
+      "id": "difficulty.emperor",
+      "name": "Emperor"
+    },
+    {
+      "id": "difficulty.deity",
+      "name": "Deity"
+    }
+  ],
+  "diplomaticAttitudes": [
+    {
+      "id": "attitude.worshipful",
+      "name": "Worshipful"
+    },
+    {
+      "id": "attitude.enthusiastic",
+      "name": "Enthusiastic"
+    },
+    {
+      "id": "attitude.cordial",
+      "name": "Cordial"
+    },
+    {
+      "id": "attitude.receptive",
+      "name": "Receptive"
+    },
+    {
+      "id": "attitude.neutral",
+      "name": "Neutral"
+    },
+    {
+      "id": "attitude.uncooperative",
+      "name": "Uncooperative"
+    },
+    {
+      "id": "attitude.icy",
+      "name": "Icy"
+    },
+    {
+      "id": "attitude.hostile",
+      "name": "Hostile"
+    },
+    {
+      "id": "attitude.enraged",
+      "name": "Enraged"
+    }
+  ],
+  "format": "openciv2-rules/1",
+  "globalRules": {
+    "aqueductSize": 8,
+    "communismFreeSupport": 3,
+    "communismPalaceDistance": 1,
+    "foodBoxRows": 10,
+    "foodPerCitizen": 2,
+    "fundamentalismFreeSupport": 8,
+    "fundamentalismScienceCapTenths": 5,
+    "fundamentalismScienceLossPercent": 50,
+    "monarchyFreeSupport": 3,
+    "paradropRange": 10,
+    "productionSwitchLossPercent": 50,
+    "roadMovementMultiplier": 3,
+    "settlerFoodHighGovernment": 2,
+    "settlerFoodLowGovernment": 1,
+    "sewerSize": 12,
+    "shieldBoxRows": 10,
+    "spaceshipMassThrustParadigm": 75,
+    "technologyCostParadigm": 10,
+    "transformationWork": 20,
+    "triremeLossDenominator": 2,
+    "unhappinessCitySize": 7,
+    "unhappinessEmpireSize": 14
+  },
+  "governments": [
+    {
+      "femaleTitle": "Ms.",
+      "id": "government.anarchy",
+      "maleTitle": "Mr.",
+      "name": "Anarchy"
+    },
+    {
+      "femaleTitle": "Empress",
+      "id": "government.despotism",
+      "maleTitle": "Emperor",
+      "name": "Despotism"
+    },
+    {
+      "femaleTitle": "Queen",
+      "id": "government.monarchy",
+      "maleTitle": "King",
+      "name": "Monarchy"
+    },
+    {
+      "femaleTitle": "Comrade",
+      "id": "government.communism",
+      "maleTitle": "Comrade",
+      "name": "Communism"
+    },
+    {
+      "femaleTitle": "High Priestess",
+      "id": "government.fundamentalism",
+      "maleTitle": "High Priest",
+      "name": "Fundamentalism"
+    },
+    {
+      "femaleTitle": "Consul",
+      "id": "government.republic",
+      "maleTitle": "Consul",
+      "name": "Republic"
+    },
+    {
+      "femaleTitle": "President",
+      "id": "government.democracy",
+      "maleTitle": "President",
+      "name": "Democracy"
+    }
+  ],
+  "improvements": [
+    {
+      "costRows": 1,
+      "id": "improvement.none",
+      "name": "Nothing",
+      "prerequisite": {
+        "special": "none"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 10,
+      "id": "building.palace",
+      "name": "Palace",
+      "prerequisite": {
+        "advance": "advance.masonry"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 4,
+      "id": "building.barracks",
+      "name": "Barracks",
+      "prerequisite": {
+        "special": "none"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 6,
+      "id": "building.granary",
+      "name": "Granary",
+      "prerequisite": {
+        "advance": "advance.pottery"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 4,
+      "id": "building.temple",
+      "name": "Temple",
+      "prerequisite": {
+        "advance": "advance.ceremonial-burial"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 8,
+      "id": "building.marketplace",
+      "name": "MarketPlace",
+      "prerequisite": {
+        "advance": "advance.currency"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 8,
+      "id": "building.library",
+      "name": "Library",
+      "prerequisite": {
+        "advance": "advance.writing"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 8,
+      "id": "building.courthouse",
+      "name": "Courthouse",
+      "prerequisite": {
+        "advance": "advance.code-of-laws"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 8,
+      "id": "building.city-walls",
+      "name": "City Walls",
+      "prerequisite": {
+        "advance": "advance.masonry"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 8,
+      "id": "building.aqueduct",
+      "name": "Aqueduct",
+      "prerequisite": {
+        "advance": "advance.construction"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 12,
+      "id": "building.bank",
+      "name": "Bank",
+      "prerequisite": {
+        "advance": "advance.banking"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 12,
+      "id": "building.cathedral",
+      "name": "Cathedral",
+      "prerequisite": {
+        "advance": "advance.monotheism"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 16,
+      "id": "building.university",
+      "name": "University",
+      "prerequisite": {
+        "advance": "advance.university"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 16,
+      "id": "building.mass-transit",
+      "name": "Mass Transit",
+      "prerequisite": {
+        "advance": "advance.mass-production"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 10,
+      "id": "building.colosseum",
+      "name": "Colosseum",
+      "prerequisite": {
+        "advance": "advance.construction"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 20,
+      "id": "building.factory",
+      "name": "Factory",
+      "prerequisite": {
+        "advance": "advance.industrialization"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 32,
+      "id": "building.manufacturing-plant",
+      "name": "Manufacturing Plant",
+      "prerequisite": {
+        "advance": "advance.robotics"
+      },
+      "upkeep": 6
+    },
+    {
+      "costRows": 20,
+      "id": "building.sdi-defense",
+      "name": "SDI Defense",
+      "prerequisite": {
+        "advance": "advance.laser"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 20,
+      "id": "building.recycling-center",
+      "name": "Recycling Center",
+      "prerequisite": {
+        "advance": "advance.recycling"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 16,
+      "id": "building.power-plant",
+      "name": "Power Plant",
+      "prerequisite": {
+        "advance": "advance.refining"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 24,
+      "id": "building.hydro-plant",
+      "name": "Hydro Plant",
+      "prerequisite": {
+        "advance": "advance.electronics"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 16,
+      "id": "building.nuclear-plant",
+      "name": "Nuclear Plant",
+      "prerequisite": {
+        "advance": "advance.nuclear-power"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 16,
+      "id": "building.stock-exchange",
+      "name": "Stock Exchange",
+      "prerequisite": {
+        "advance": "advance.economics"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 12,
+      "id": "building.sewer-system",
+      "name": "Sewer System",
+      "prerequisite": {
+        "advance": "advance.sanitation"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 8,
+      "id": "building.supermarket",
+      "name": "Supermarket",
+      "prerequisite": {
+        "advance": "advance.refrigeration"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 20,
+      "id": "building.superhighways",
+      "name": "Superhighways",
+      "prerequisite": {
+        "advance": "advance.automobile"
+      },
+      "upkeep": 5
+    },
+    {
+      "costRows": 16,
+      "id": "building.research-lab",
+      "name": "Research Lab",
+      "prerequisite": {
+        "advance": "advance.computers"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 10,
+      "id": "building.sam-missile-battery",
+      "name": "SAM Missile Battery",
+      "prerequisite": {
+        "advance": "advance.rocketry"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 8,
+      "id": "building.coastal-fortress",
+      "name": "Coastal Fortress",
+      "prerequisite": {
+        "advance": "advance.metallurgy"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 32,
+      "id": "building.solar-plant",
+      "name": "Solar Plant",
+      "prerequisite": {
+        "advance": "advance.environmentalism"
+      },
+      "upkeep": 4
+    },
+    {
+      "costRows": 6,
+      "id": "building.harbor",
+      "name": "Harbor",
+      "prerequisite": {
+        "advance": "advance.seafaring"
+      },
+      "upkeep": 1
+    },
+    {
+      "costRows": 16,
+      "id": "building.offshore-platform",
+      "name": "Offshore Platform",
+      "prerequisite": {
+        "advance": "advance.miniaturization"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 16,
+      "id": "building.airport",
+      "name": "Airport",
+      "prerequisite": {
+        "advance": "advance.radio"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 6,
+      "id": "building.police-station",
+      "name": "Police Station",
+      "prerequisite": {
+        "advance": "advance.communism"
+      },
+      "upkeep": 2
+    },
+    {
+      "costRows": 8,
+      "id": "building.port-facility",
+      "name": "Port Facility",
+      "prerequisite": {
+        "advance": "advance.amphibious-warfare"
+      },
+      "upkeep": 3
+    },
+    {
+      "costRows": 8,
+      "id": "spaceship.structural",
+      "name": "SS Structural",
+      "prerequisite": {
+        "advance": "advance.space-flight"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 16,
+      "id": "spaceship.component",
+      "name": "SS Component",
+      "prerequisite": {
+        "advance": "advance.plastics"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 32,
+      "id": "spaceship.module",
+      "name": "SS Module",
+      "prerequisite": {
+        "advance": "advance.superconductor"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "project.capitalization",
+      "name": "(Capitalization)",
+      "prerequisite": {
+        "advance": "advance.corporation"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 20,
+      "id": "wonder.pyramids",
+      "name": "Pyramids",
+      "prerequisite": {
+        "advance": "advance.masonry"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 20,
+      "id": "wonder.hanging-gardens",
+      "name": "Hanging Gardens",
+      "prerequisite": {
+        "advance": "advance.pottery"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 20,
+      "id": "wonder.colossus",
+      "name": "Colossus",
+      "prerequisite": {
+        "advance": "advance.bronze-working"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 20,
+      "id": "wonder.lighthouse",
+      "name": "Lighthouse",
+      "prerequisite": {
+        "advance": "advance.map-making"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.great-library",
+      "name": "Great Library",
+      "prerequisite": {
+        "advance": "advance.literacy"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.oracle",
+      "name": "Oracle",
+      "prerequisite": {
+        "advance": "advance.mysticism"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.great-wall",
+      "name": "Great Wall",
+      "prerequisite": {
+        "advance": "advance.masonry"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.sun-tzus-war-academy",
+      "name": "Sun Tzu's War Academy",
+      "prerequisite": {
+        "advance": "advance.feudalism"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.king-richards-crusade",
+      "name": "King Richard's Crusade",
+      "prerequisite": {
+        "advance": "advance.engineering"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 20,
+      "id": "wonder.marco-polos-embassy",
+      "name": "Marco Polo's Embassy",
+      "prerequisite": {
+        "advance": "advance.trade"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.michelangelos-chapel",
+      "name": "Michelangelo's Chapel",
+      "prerequisite": {
+        "advance": "advance.monotheism"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.copernicus-observatory",
+      "name": "Copernicus' Observatory",
+      "prerequisite": {
+        "advance": "advance.astronomy"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.magellans-expedition",
+      "name": "Magellan's Expedition",
+      "prerequisite": {
+        "advance": "advance.navigation"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.shakespeares-theatre",
+      "name": "Shakespeare's Theatre",
+      "prerequisite": {
+        "advance": "advance.medicine"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.leonardos-workshop",
+      "name": "Leonardo's Workshop",
+      "prerequisite": {
+        "advance": "advance.invention"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.j-s-bachs-cathedral",
+      "name": "J. S. Bach's Cathedral",
+      "prerequisite": {
+        "advance": "advance.theology"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.isaac-newtons-college",
+      "name": "Isaac Newton's College",
+      "prerequisite": {
+        "advance": "advance.theory-of-gravity"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.adam-smiths-trading-company",
+      "name": "Adam Smith's Trading Co.",
+      "prerequisite": {
+        "advance": "advance.economics"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.darwins-voyage",
+      "name": "Darwin's Voyage",
+      "prerequisite": {
+        "advance": "advance.railroad"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 40,
+      "id": "wonder.statue-of-liberty",
+      "name": "Statue of Liberty",
+      "prerequisite": {
+        "advance": "advance.democracy"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 30,
+      "id": "wonder.eiffel-tower",
+      "name": "Eiffel Tower",
+      "prerequisite": {
+        "advance": "advance.steam-engine"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.womens-suffrage",
+      "name": "Women's Suffrage",
+      "prerequisite": {
+        "advance": "advance.industrialization"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.hoover-dam",
+      "name": "Hoover Dam",
+      "prerequisite": {
+        "advance": "advance.electronics"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.manhattan-project",
+      "name": "Manhattan Project",
+      "prerequisite": {
+        "advance": "advance.nuclear-fission"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.united-nations",
+      "name": "United Nations",
+      "prerequisite": {
+        "advance": "advance.communism"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.apollo-program",
+      "name": "Apollo Program",
+      "prerequisite": {
+        "advance": "advance.space-flight"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.seti-program",
+      "name": "SETI Program",
+      "prerequisite": {
+        "advance": "advance.computers"
+      },
+      "upkeep": 0
+    },
+    {
+      "costRows": 60,
+      "id": "wonder.cure-for-cancer",
+      "name": "Cure for Cancer",
+      "prerequisite": {
+        "advance": "advance.genetic-engineering"
+      },
+      "upkeep": 0
+    }
+  ],
+  "orders": [
+    {
+      "id": "order.fortify",
+      "name": "Fortify",
+      "shortcutHint": "F"
+    },
+    {
+      "id": "order.fortified",
+      "name": "Fortified",
+      "shortcutHint": "F"
+    },
+    {
+      "id": "order.sleep",
+      "name": "Sleep",
+      "shortcutHint": "S"
+    },
+    {
+      "id": "order.build-fortress",
+      "name": "Build Fortress",
+      "shortcutHint": "F"
+    },
+    {
+      "id": "order.build-road",
+      "name": "Build Road",
+      "shortcutHint": "R"
+    },
+    {
+      "id": "order.build-irrigation",
+      "name": "Build Irrigation",
+      "shortcutHint": "I"
+    },
+    {
+      "id": "order.build-mine",
+      "name": "Build Mine",
+      "shortcutHint": "m"
+    },
+    {
+      "id": "order.transform",
+      "name": "Transform",
+      "shortcutHint": "O"
+    },
+    {
+      "id": "order.clean-pollution",
+      "name": "Clean Pollution",
+      "shortcutHint": "p"
+    },
+    {
+      "id": "order.build-airbase",
+      "name": "Build Airbase",
+      "shortcutHint": "E"
+    },
+    {
+      "id": "order.go-to",
+      "name": "Go to",
+      "shortcutHint": "G"
+    },
+    {
+      "id": "order.unnamed",
+      "name": "",
+      "shortcutHint": ""
+    }
+  ],
+  "terrain": [
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 0,
+      "id": "terrain.desert",
+      "irrigation": {
+        "aiGovernmentThreshold": 5,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 5,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 3,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 5,
+        "yieldBonus": 1
+      },
+      "movementCost": 1,
+      "name": "Desert",
+      "shields": 1,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.plains"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 1,
+      "id": "terrain.plains",
+      "irrigation": {
+        "aiGovernmentThreshold": 1,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 5,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "terrain": "terrain.forest"
+        },
+        "workTurns": 15,
+        "yieldBonus": 0
+      },
+      "movementCost": 1,
+      "name": "Plains",
+      "shields": 1,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.grassland"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 2,
+      "id": "terrain.grassland",
+      "irrigation": {
+        "aiGovernmentThreshold": 2,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 5,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "terrain": "terrain.forest"
+        },
+        "workTurns": 10,
+        "yieldBonus": 0
+      },
+      "movementCost": 1,
+      "name": "Grassland",
+      "shields": 1,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.hills"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.forest",
+      "irrigation": {
+        "aiGovernmentThreshold": 5,
+        "result": {
+          "terrain": "terrain.plains"
+        },
+        "workTurns": 5,
+        "yieldBonus": 0
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 5,
+        "yieldBonus": 0
+      },
+      "movementCost": 2,
+      "name": "Forest",
+      "shields": 2,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.grassland"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 4
+      },
+      "food": 1,
+      "id": "terrain.hills",
+      "irrigation": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 10,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 1,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 10,
+        "yieldBonus": 3
+      },
+      "movementCost": 2,
+      "name": "Hills",
+      "shields": 0,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.plains"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 6
+      },
+      "food": 0,
+      "id": "terrain.mountains",
+      "irrigation": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 10,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 6,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 10,
+        "yieldBonus": 1
+      },
+      "movementCost": 3,
+      "name": "Mountains",
+      "shields": 1,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.hills"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 1,
+      "id": "terrain.tundra",
+      "irrigation": {
+        "aiGovernmentThreshold": 1,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 10,
+        "yieldBonus": 1
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 0,
+        "yieldBonus": 0
+      },
+      "movementCost": 1,
+      "name": "Tundra",
+      "shields": 0,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.desert"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 0,
+      "id": "terrain.glacier",
+      "irrigation": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 0,
+        "yieldBonus": 0
+      },
+      "mining": {
+        "aiGovernmentThreshold": 3,
+        "result": {
+          "special": "improve-in-place"
+        },
+        "workTurns": 15,
+        "yieldBonus": 1
+      },
+      "movementCost": 2,
+      "name": "Glacier",
+      "shields": 0,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.tundra"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.swamp",
+      "irrigation": {
+        "aiGovernmentThreshold": 6,
+        "result": {
+          "terrain": "terrain.grassland"
+        },
+        "workTurns": 15,
+        "yieldBonus": 0
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "terrain": "terrain.forest"
+        },
+        "workTurns": 15,
+        "yieldBonus": 0
+      },
+      "movementCost": 2,
+      "name": "Swamp",
+      "shields": 0,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.plains"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.jungle",
+      "irrigation": {
+        "aiGovernmentThreshold": 6,
+        "result": {
+          "terrain": "terrain.grassland"
+        },
+        "workTurns": 15,
+        "yieldBonus": 0
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "terrain": "terrain.forest"
+        },
+        "workTurns": 15,
+        "yieldBonus": 0
+      },
+      "movementCost": 2,
+      "name": "Jungle",
+      "shields": 0,
+      "trade": 0,
+      "transformation": {
+        "terrain": "terrain.plains"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 1,
+      "id": "terrain.ocean",
+      "irrigation": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 0,
+        "yieldBonus": 0
+      },
+      "mining": {
+        "aiGovernmentThreshold": 0,
+        "result": {
+          "special": "no-result"
+        },
+        "workTurns": 0,
+        "yieldBonus": 0
+      },
+      "movementCost": 1,
+      "name": "Ocean",
+      "shields": 0,
+      "trade": 2,
+      "transformation": {
+        "special": "no-result"
+      }
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 3,
+      "id": "terrain.oasis",
+      "movementCost": 1,
+      "name": "Oasis",
+      "shields": 1,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 1,
+      "id": "terrain.buffalo",
+      "movementCost": 1,
+      "name": "Buffalo",
+      "shields": 3,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 2,
+      "id": "terrain.grassland-resource-one",
+      "movementCost": 1,
+      "name": "Grassland",
+      "shields": 1,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 3,
+      "id": "terrain.pheasant",
+      "movementCost": 2,
+      "name": "Pheasant",
+      "shields": 2,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 4
+      },
+      "food": 1,
+      "id": "terrain.coal",
+      "movementCost": 2,
+      "name": "Coal",
+      "shields": 2,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 6
+      },
+      "food": 0,
+      "id": "terrain.gold",
+      "movementCost": 3,
+      "name": "Gold",
+      "shields": 1,
+      "trade": 6
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 3,
+      "id": "terrain.game",
+      "movementCost": 1,
+      "name": "Game",
+      "shields": 1,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 1,
+      "id": "terrain.ivory",
+      "movementCost": 2,
+      "name": "Ivory",
+      "shields": 1,
+      "trade": 4
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.peat",
+      "movementCost": 2,
+      "name": "Peat",
+      "shields": 4,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.gems",
+      "movementCost": 2,
+      "name": "Gems",
+      "shields": 0,
+      "trade": 4
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 3,
+      "id": "terrain.fish",
+      "movementCost": 1,
+      "name": "Fish",
+      "shields": 0,
+      "trade": 2
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 0,
+      "id": "terrain.desert-oil",
+      "movementCost": 1,
+      "name": "Desert Oil",
+      "shields": 4,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 3,
+      "id": "terrain.wheat",
+      "movementCost": 1,
+      "name": "Wheat",
+      "shields": 1,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 2,
+      "id": "terrain.grassland-resource-two",
+      "movementCost": 1,
+      "name": "Grassland",
+      "shields": 1,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 1,
+      "id": "terrain.silk",
+      "movementCost": 2,
+      "name": "Silk",
+      "shields": 2,
+      "trade": 3
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 4
+      },
+      "food": 1,
+      "id": "terrain.wine",
+      "movementCost": 2,
+      "name": "Wine",
+      "shields": 0,
+      "trade": 4
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 6
+      },
+      "food": 0,
+      "id": "terrain.iron",
+      "movementCost": 3,
+      "name": "Iron",
+      "shields": 4,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 2,
+      "id": "terrain.furs",
+      "movementCost": 1,
+      "name": "Furs",
+      "shields": 0,
+      "trade": 3
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 0,
+      "id": "terrain.glacier-oil",
+      "movementCost": 2,
+      "name": "Glacier Oil",
+      "shields": 4,
+      "trade": 0
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 3,
+      "id": "terrain.spice",
+      "movementCost": 2,
+      "name": "Spice",
+      "shields": 0,
+      "trade": 4
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 3
+      },
+      "food": 4,
+      "id": "terrain.fruit",
+      "movementCost": 2,
+      "name": "Fruit",
+      "shields": 0,
+      "trade": 1
+    },
+    {
+      "defenseMultiplier": {
+        "denominator": 2,
+        "numerator": 2
+      },
+      "food": 2,
+      "id": "terrain.whales",
+      "movementCost": 1,
+      "name": "Whales",
+      "shields": 2,
+      "trade": 3
+    }
+  ],
+  "tribes": [
+    {
+      "adjective": "Roman",
+      "cityStyle": 1,
+      "governmentTitles": [
+        {
+          "female": "Dictator",
+          "government": "government.despotism",
+          "male": "Dictator"
+        },
+        {
+          "female": "Imperatrix",
+          "government": "government.monarchy",
+          "male": "Imperator"
+        }
+      ],
+      "id": "tribe.romans",
+      "leaderNames": {
+        "female": "Livia",
+        "male": "Caesar"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 1,
+        "expansion": 1
+      },
+      "pluralName": "Romans",
+      "preferredColor": 1,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Babylonian",
+      "cityStyle": 0,
+      "governmentTitles": [],
+      "id": "tribe.babylonians",
+      "leaderNames": {
+        "female": "Ishtari",
+        "male": "Hammurabi"
+      },
+      "personality": {
+        "aggression": -1,
+        "civilizationPreference": 1,
+        "expansion": -1
+      },
+      "pluralName": "Babylonians",
+      "preferredColor": 2,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "German",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Archbishop",
+          "government": "government.fundamentalism",
+          "male": "Archbishop"
+        },
+        {
+          "female": "Chancellor",
+          "government": "government.democracy",
+          "male": "Chancellor"
+        }
+      ],
+      "id": "tribe.germans",
+      "leaderNames": {
+        "female": "Maria Theresa",
+        "male": "Frederick"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": 1,
+        "expansion": -1
+      },
+      "pluralName": "Germans",
+      "preferredColor": 3,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Egyptian",
+      "cityStyle": 0,
+      "governmentTitles": [
+        {
+          "female": "Pharaoh",
+          "government": "government.despotism",
+          "male": "Pharaoh"
+        },
+        {
+          "female": "Great Pharaoh",
+          "government": "government.monarchy",
+          "male": "Great Pharaoh"
+        }
+      ],
+      "id": "tribe.egyptians",
+      "leaderNames": {
+        "female": "Cleopatra",
+        "male": "Ramesses"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 1,
+        "expansion": 0
+      },
+      "pluralName": "Egyptians",
+      "preferredColor": 4,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "American",
+      "cityStyle": 1,
+      "governmentTitles": [
+        {
+          "female": "Reverend",
+          "government": "government.fundamentalism",
+          "male": "Reverend"
+        },
+        {
+          "female": "Speaker",
+          "government": "government.republic",
+          "male": "Speaker"
+        }
+      ],
+      "id": "tribe.americans",
+      "leaderNames": {
+        "female": "E. Roosevelt",
+        "male": "Abe Lincoln"
+      },
+      "personality": {
+        "aggression": -1,
+        "civilizationPreference": 1,
+        "expansion": 0
+      },
+      "pluralName": "Americans",
+      "preferredColor": 5,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Greek",
+      "cityStyle": 1,
+      "governmentTitles": [
+        {
+          "female": "Prime Minister",
+          "government": "government.democracy",
+          "male": "Prime Minister"
+        }
+      ],
+      "id": "tribe.greeks",
+      "leaderNames": {
+        "female": "Hippolyta",
+        "male": "Alexander"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": -1,
+        "expansion": 1
+      },
+      "pluralName": "Greeks",
+      "preferredColor": 6,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Indian",
+      "cityStyle": 2,
+      "governmentTitles": [
+        {
+          "female": "Maharaja",
+          "government": "government.monarchy",
+          "male": "Maharaja"
+        }
+      ],
+      "id": "tribe.indians",
+      "leaderNames": {
+        "female": "Indira Gandhi",
+        "male": "Mohandas Gandhi"
+      },
+      "personality": {
+        "aggression": -1,
+        "civilizationPreference": 0,
+        "expansion": -1
+      },
+      "pluralName": "Indians",
+      "preferredColor": 7,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Russian",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Czarina",
+          "government": "government.monarchy",
+          "male": "Czar"
+        },
+        {
+          "female": "Matriarch",
+          "government": "government.fundamentalism",
+          "male": "Patriarch"
+        }
+      ],
+      "id": "tribe.russians",
+      "leaderNames": {
+        "female": "Catherine the Great",
+        "male": "Lenin"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": -1,
+        "expansion": 0
+      },
+      "pluralName": "Russians",
+      "preferredColor": 1,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Zulu",
+      "cityStyle": 0,
+      "governmentTitles": [],
+      "id": "tribe.zulus",
+      "leaderNames": {
+        "female": "Shakala",
+        "male": "Shaka"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": 0,
+        "expansion": 0
+      },
+      "pluralName": "Zulus",
+      "preferredColor": 2,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "French",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Archbishop",
+          "government": "government.fundamentalism",
+          "male": "Archbishop"
+        },
+        {
+          "female": "Premier",
+          "government": "government.democracy",
+          "male": "Premier"
+        }
+      ],
+      "id": "tribe.french",
+      "leaderNames": {
+        "female": "Joan of Arc",
+        "male": "Louis XIV"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": 1,
+        "expansion": 1
+      },
+      "pluralName": "French",
+      "preferredColor": 3,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Aztec",
+      "cityStyle": 0,
+      "governmentTitles": [],
+      "id": "tribe.aztecs",
+      "leaderNames": {
+        "female": "Nazca",
+        "male": "Montezuma"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 1,
+        "expansion": -1
+      },
+      "pluralName": "Aztecs",
+      "preferredColor": 4,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Chinese",
+      "cityStyle": 2,
+      "governmentTitles": [
+        {
+          "female": "Chairperson",
+          "government": "government.communism",
+          "male": "Chairman"
+        }
+      ],
+      "id": "tribe.chinese",
+      "leaderNames": {
+        "female": "Wu Zhao",
+        "male": "Mao Tse Tung"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 1,
+        "expansion": 0
+      },
+      "pluralName": "Chinese",
+      "preferredColor": 5,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "English",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Lady Protector",
+          "government": "government.fundamentalism",
+          "male": "Lord Protector"
+        },
+        {
+          "female": "Prime Minister",
+          "government": "government.democracy",
+          "male": "Prime Minister"
+        }
+      ],
+      "id": "tribe.english",
+      "leaderNames": {
+        "female": "Elizabeth I",
+        "male": "Henry VIII"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 0,
+        "expansion": 1
+      },
+      "pluralName": "English",
+      "preferredColor": 6,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Mongol",
+      "cityStyle": 0,
+      "governmentTitles": [],
+      "id": "tribe.mongols",
+      "leaderNames": {
+        "female": "Bortei",
+        "male": "Genghis Khan"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": -1,
+        "expansion": 1
+      },
+      "pluralName": "Mongols",
+      "preferredColor": 7,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Celtic",
+      "cityStyle": 0,
+      "governmentTitles": [
+        {
+          "female": "Druid",
+          "government": "government.fundamentalism",
+          "male": "Druid"
+        }
+      ],
+      "id": "tribe.celts",
+      "leaderNames": {
+        "female": "Boadicea",
+        "male": "Cunobelin"
+      },
+      "personality": {
+        "aggression": -1,
+        "civilizationPreference": 0,
+        "expansion": 1
+      },
+      "pluralName": "Celts",
+      "preferredColor": 1,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Japanese",
+      "cityStyle": 2,
+      "governmentTitles": [
+        {
+          "female": "Shogun",
+          "government": "government.monarchy",
+          "male": "Shogun"
+        },
+        {
+          "female": "Prime Minister",
+          "government": "government.democracy",
+          "male": "Prime Minister"
+        }
+      ],
+      "id": "tribe.japanese",
+      "leaderNames": {
+        "female": "Amaterasu",
+        "male": "Tokugawa"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": -1,
+        "expansion": -1
+      },
+      "pluralName": "Japanese",
+      "preferredColor": 2,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Viking",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Warlord",
+          "government": "government.despotism",
+          "male": "Warlord"
+        }
+      ],
+      "id": "tribe.vikings",
+      "leaderNames": {
+        "female": "Gunnhild",
+        "male": "Canute"
+      },
+      "personality": {
+        "aggression": 1,
+        "civilizationPreference": 0,
+        "expansion": 1
+      },
+      "pluralName": "Vikings",
+      "preferredColor": 3,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Spanish",
+      "cityStyle": 3,
+      "governmentTitles": [
+        {
+          "female": "Archbishop",
+          "government": "government.fundamentalism",
+          "male": "Archbishop"
+        }
+      ],
+      "id": "tribe.spanish",
+      "leaderNames": {
+        "female": "Isabella",
+        "male": "Philip II"
+      },
+      "personality": {
+        "aggression": -1,
+        "civilizationPreference": -1,
+        "expansion": 1
+      },
+      "pluralName": "Spanish",
+      "preferredColor": 4,
+      "preferredLeaderGender": "female"
+    },
+    {
+      "adjective": "Persian",
+      "cityStyle": 0,
+      "governmentTitles": [
+        {
+          "female": "Shah",
+          "government": "government.monarchy",
+          "male": "Shah"
+        },
+        {
+          "female": "Ayatollah",
+          "government": "government.fundamentalism",
+          "male": "Ayatollah"
+        }
+      ],
+      "id": "tribe.persians",
+      "leaderNames": {
+        "female": "Scheherezade",
+        "male": "Xerxes"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 0,
+        "expansion": -1
+      },
+      "pluralName": "Persians",
+      "preferredColor": 5,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Carthaginian",
+      "cityStyle": 1,
+      "governmentTitles": [],
+      "id": "tribe.carthaginians",
+      "leaderNames": {
+        "female": "Dido",
+        "male": "Hannibal"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": -1,
+        "expansion": 0
+      },
+      "pluralName": "Carthaginians",
+      "preferredColor": 6,
+      "preferredLeaderGender": "male"
+    },
+    {
+      "adjective": "Sioux",
+      "cityStyle": 0,
+      "governmentTitles": [
+        {
+          "female": "Chief",
+          "government": "government.despotism",
+          "male": "Chief"
+        },
+        {
+          "female": "Great Chief",
+          "government": "government.monarchy",
+          "male": "Great Chief"
+        }
+      ],
+      "id": "tribe.sioux",
+      "leaderNames": {
+        "female": "Sacajawea",
+        "male": "Sitting Bull"
+      },
+      "personality": {
+        "aggression": 0,
+        "civilizationPreference": 0,
+        "expansion": 0
+      },
+      "pluralName": "Sioux",
+      "preferredColor": 7,
+      "preferredLeaderGender": "male"
+    }
+  ],
+  "units": [
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.settlers",
+      "movementPoints": 1,
+      "name": "Settlers",
+      "obsoleteBy": {
+        "advance": "advance.explosives"
+      },
+      "prerequisite": {
+        "special": "none"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.engineers",
+      "movementPoints": 2,
+      "name": "Engineers",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.explosives"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 1,
+      "capacity": 0,
+      "costRows": 1,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.warriors",
+      "movementPoints": 1,
+      "name": "Warriors",
+      "obsoleteBy": {
+        "advance": "advance.feudalism"
+      },
+      "prerequisite": {
+        "special": "none"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 1,
+      "capacity": 0,
+      "costRows": 2,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.phalanx",
+      "movementPoints": 1,
+      "name": "Phalanx",
+      "obsoleteBy": {
+        "advance": "advance.feudalism"
+      },
+      "prerequisite": {
+        "advance": "advance.bronze-working"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 3,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.archers",
+      "movementPoints": 1,
+      "name": "Archers",
+      "obsoleteBy": {
+        "advance": "advance.gunpowder"
+      },
+      "prerequisite": {
+        "advance": "advance.warrior-code"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.legion",
+      "movementPoints": 1,
+      "name": "Legion",
+      "obsoleteBy": {
+        "advance": "advance.gunpowder"
+      },
+      "prerequisite": {
+        "advance": "advance.iron-working"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [
+        "anti-horse-defense"
+      ],
+      "attack": 1,
+      "capacity": 0,
+      "costRows": 2,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.pikemen",
+      "movementPoints": 1,
+      "name": "Pikemen",
+      "obsoleteBy": {
+        "advance": "advance.gunpowder"
+      },
+      "prerequisite": {
+        "advance": "advance.feudalism"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 3,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 3,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.musketeers",
+      "movementPoints": 1,
+      "name": "Musketeers",
+      "obsoleteBy": {
+        "advance": "advance.conscription"
+      },
+      "prerequisite": {
+        "advance": "advance.gunpowder"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [
+        "fundamentalism-free-support"
+      ],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 2,
+      "defense": 4,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.fanatics",
+      "movementPoints": 1,
+      "name": "Fanatics",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.fundamentalism"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [
+        "ignore-zoc",
+        "alpine"
+      ],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 4,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.partisans",
+      "movementPoints": 1,
+      "name": "Partisans",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.guerrilla-warfare"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [
+        "alpine"
+      ],
+      "attack": 5,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 5,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.alpine-troops",
+      "movementPoints": 1,
+      "name": "Alpine Troops",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.tactics"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 5,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 4,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.riflemen",
+      "movementPoints": 1,
+      "name": "Riflemen",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.conscription"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [
+        "amphibious"
+      ],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 5,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.marines",
+      "movementPoints": 1,
+      "name": "Marines",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.amphibious-warfare"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "paradrop"
+      ],
+      "attack": 6,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 4,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.paratroopers",
+      "movementPoints": 1,
+      "name": "Paratroopers",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.combined-arms"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 6,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 6,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 30,
+      "id": "unit.mechanized-infantry",
+      "movementPoints": 3,
+      "name": "Mech. Inf.",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.labor-union"
+      },
+      "range": 0,
+      "role": "defend"
+    },
+    {
+      "abilities": [],
+      "attack": 2,
+      "capacity": 0,
+      "costRows": 2,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.horsemen",
+      "movementPoints": 2,
+      "name": "Horsemen",
+      "obsoleteBy": {
+        "advance": "advance.chivalry"
+      },
+      "prerequisite": {
+        "advance": "advance.horseback-riding"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 3,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.chariot",
+      "movementPoints": 2,
+      "name": "Chariot",
+      "obsoleteBy": {
+        "advance": "advance.polytheism"
+      },
+      "prerequisite": {
+        "advance": "advance.wheel"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.elephant",
+      "movementPoints": 2,
+      "name": "Elephant",
+      "obsoleteBy": {
+        "advance": "advance.monotheism"
+      },
+      "prerequisite": {
+        "advance": "advance.polytheism"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 5,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.crusaders",
+      "movementPoints": 2,
+      "name": "Crusaders",
+      "obsoleteBy": {
+        "advance": "advance.leadership"
+      },
+      "prerequisite": {
+        "advance": "advance.monotheism"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.knights",
+      "movementPoints": 2,
+      "name": "Knights",
+      "obsoleteBy": {
+        "advance": "advance.leadership"
+      },
+      "prerequisite": {
+        "advance": "advance.chivalry"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 5,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.dragoons",
+      "movementPoints": 2,
+      "name": "Dragoons",
+      "obsoleteBy": {
+        "advance": "advance.tactics"
+      },
+      "prerequisite": {
+        "advance": "advance.leadership"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 3,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.cavalry",
+      "movementPoints": 2,
+      "name": "Cavalry",
+      "obsoleteBy": {
+        "advance": "advance.mobile-warfare"
+      },
+      "prerequisite": {
+        "advance": "advance.tactics"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 10,
+      "capacity": 0,
+      "costRows": 8,
+      "defense": 5,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 30,
+      "id": "unit.armor",
+      "movementPoints": 3,
+      "name": "Armor",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.mobile-warfare"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 6,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.catapult",
+      "movementPoints": 1,
+      "name": "Catapult",
+      "obsoleteBy": {
+        "advance": "advance.metallurgy"
+      },
+      "prerequisite": {
+        "advance": "advance.mathematics"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.cannon",
+      "movementPoints": 1,
+      "name": "Cannon",
+      "obsoleteBy": {
+        "advance": "advance.machine-tools"
+      },
+      "prerequisite": {
+        "advance": "advance.metallurgy"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 10,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.artillery",
+      "movementPoints": 1,
+      "name": "Artillery",
+      "obsoleteBy": {
+        "advance": "advance.robotics"
+      },
+      "prerequisite": {
+        "advance": "advance.machine-tools"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "ignore-walls"
+      ],
+      "attack": 12,
+      "capacity": 0,
+      "costRows": 7,
+      "defense": 2,
+      "domain": "land",
+      "firepower": 2,
+      "hitPoints": 30,
+      "id": "unit.howitzer",
+      "movementPoints": 2,
+      "name": "Howitzer",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.robotics"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "attack-air"
+      ],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 3,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.fighter",
+      "movementPoints": 10,
+      "name": "Fighter",
+      "obsoleteBy": {
+        "advance": "advance.stealth"
+      },
+      "prerequisite": {
+        "advance": "advance.flight"
+      },
+      "range": 1,
+      "role": "air-superiority"
+    },
+    {
+      "abilities": [
+        "see-two"
+      ],
+      "attack": 12,
+      "capacity": 0,
+      "costRows": 12,
+      "defense": 1,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.bomber",
+      "movementPoints": 8,
+      "name": "Bomber",
+      "obsoleteBy": {
+        "advance": "advance.stealth"
+      },
+      "prerequisite": {
+        "advance": "advance.advanced-flight"
+      },
+      "range": 2,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "detect-submarines"
+      ],
+      "attack": 10,
+      "capacity": 0,
+      "costRows": 10,
+      "defense": 3,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.helicopter",
+      "movementPoints": 6,
+      "name": "Helicopter",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.combined-arms"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "attack-air"
+      ],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 8,
+      "defense": 4,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.stealth-fighter",
+      "movementPoints": 14,
+      "name": "Stlth Ftr.",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.stealth"
+      },
+      "range": 1,
+      "role": "air-superiority"
+    },
+    {
+      "abilities": [
+        "see-two"
+      ],
+      "attack": 14,
+      "capacity": 0,
+      "costRows": 16,
+      "defense": 5,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.stealth-bomber",
+      "movementPoints": 12,
+      "name": "Stlth Bmbr.",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.stealth"
+      },
+      "range": 2,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "coast-bound"
+      ],
+      "attack": 1,
+      "capacity": 2,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.trireme",
+      "movementPoints": 3,
+      "name": "Trireme",
+      "obsoleteBy": {
+        "advance": "advance.navigation"
+      },
+      "prerequisite": {
+        "advance": "advance.map-making"
+      },
+      "range": 0,
+      "role": "sea-transport"
+    },
+    {
+      "abilities": [],
+      "attack": 2,
+      "capacity": 3,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.caravel",
+      "movementPoints": 3,
+      "name": "Caravel",
+      "obsoleteBy": {
+        "advance": "advance.magnetism"
+      },
+      "prerequisite": {
+        "advance": "advance.navigation"
+      },
+      "range": 0,
+      "role": "sea-transport"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 4,
+      "costRows": 4,
+      "defense": 2,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.galleon",
+      "movementPoints": 4,
+      "name": "Galleon",
+      "obsoleteBy": {
+        "advance": "advance.industrialization"
+      },
+      "prerequisite": {
+        "advance": "advance.magnetism"
+      },
+      "range": 0,
+      "role": "sea-transport"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 2,
+      "costRows": 5,
+      "defense": 2,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.frigate",
+      "movementPoints": 4,
+      "name": "Frigate",
+      "obsoleteBy": {
+        "advance": "advance.electricity"
+      },
+      "prerequisite": {
+        "advance": "advance.magnetism"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 4,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 30,
+      "id": "unit.ironclad",
+      "movementPoints": 4,
+      "name": "Ironclad",
+      "obsoleteBy": {
+        "advance": "advance.electricity"
+      },
+      "prerequisite": {
+        "advance": "advance.steam-engine"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "detect-submarines"
+      ],
+      "attack": 4,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 4,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 30,
+      "id": "unit.destroyer",
+      "movementPoints": 6,
+      "name": "Destroyer",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.electricity"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "detect-submarines"
+      ],
+      "attack": 6,
+      "capacity": 0,
+      "costRows": 8,
+      "defense": 6,
+      "domain": "sea",
+      "firepower": 2,
+      "hitPoints": 30,
+      "id": "unit.cruiser",
+      "movementPoints": 5,
+      "name": "Cruiser",
+      "obsoleteBy": {
+        "advance": "advance.rocketry"
+      },
+      "prerequisite": {
+        "advance": "advance.steel"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "anti-air-defense",
+        "detect-submarines"
+      ],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 10,
+      "defense": 8,
+      "domain": "sea",
+      "firepower": 2,
+      "hitPoints": 30,
+      "id": "unit.aegis-cruiser",
+      "movementPoints": 5,
+      "name": "AEGIS Cruiser",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.rocketry"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two"
+      ],
+      "attack": 12,
+      "capacity": 0,
+      "costRows": 16,
+      "defense": 12,
+      "domain": "sea",
+      "firepower": 2,
+      "hitPoints": 40,
+      "id": "unit.battleship",
+      "movementPoints": 4,
+      "name": "Battleship",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.automobile"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "submarine"
+      ],
+      "attack": 10,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 2,
+      "domain": "sea",
+      "firepower": 2,
+      "hitPoints": 30,
+      "id": "unit.submarine",
+      "movementPoints": 3,
+      "name": "Submarine",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.combustion"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "carry-aircraft"
+      ],
+      "attack": 1,
+      "capacity": 0,
+      "costRows": 16,
+      "defense": 9,
+      "domain": "sea",
+      "firepower": 2,
+      "hitPoints": 40,
+      "id": "unit.carrier",
+      "movementPoints": 5,
+      "name": "Carrier",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.advanced-flight"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 8,
+      "costRows": 5,
+      "defense": 3,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 30,
+      "id": "unit.transport",
+      "movementPoints": 5,
+      "name": "Transport",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.industrialization"
+      },
+      "range": 0,
+      "role": "sea-transport"
+    },
+    {
+      "abilities": [
+        "destroyed-after-attack"
+      ],
+      "attack": 18,
+      "capacity": 0,
+      "costRows": 6,
+      "defense": 0,
+      "domain": "air",
+      "firepower": 3,
+      "hitPoints": 10,
+      "id": "unit.cruise-missile",
+      "movementPoints": 12,
+      "name": "Cruise Msl.",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.rocketry"
+      },
+      "range": 1,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "destroyed-after-attack"
+      ],
+      "attack": 99,
+      "capacity": 0,
+      "costRows": 16,
+      "defense": 0,
+      "domain": "air",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.nuclear-missile",
+      "movementPoints": 16,
+      "name": "Nuclear Msl.",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.rocketry"
+      },
+      "range": 1,
+      "role": "attack"
+    },
+    {
+      "abilities": [
+        "ignore-zoc"
+      ],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 0,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.diplomat",
+      "movementPoints": 2,
+      "name": "Diplomat",
+      "obsoleteBy": {
+        "advance": "advance.espionage"
+      },
+      "prerequisite": {
+        "advance": "advance.writing"
+      },
+      "range": 0,
+      "role": "diplomacy"
+    },
+    {
+      "abilities": [
+        "see-two",
+        "ignore-zoc"
+      ],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 0,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.spy",
+      "movementPoints": 3,
+      "name": "Spy",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.espionage"
+      },
+      "range": 0,
+      "role": "diplomacy"
+    },
+    {
+      "abilities": [
+        "ignore-zoc"
+      ],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.caravan",
+      "movementPoints": 1,
+      "name": "Caravan",
+      "obsoleteBy": {
+        "advance": "advance.corporation"
+      },
+      "prerequisite": {
+        "advance": "advance.trade"
+      },
+      "range": 0,
+      "role": "trade"
+    },
+    {
+      "abilities": [
+        "ignore-zoc"
+      ],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.freight",
+      "movementPoints": 2,
+      "name": "Freight",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "advance": "advance.corporation"
+      },
+      "range": 0,
+      "role": "trade"
+    },
+    {
+      "abilities": [
+        "ignore-zoc",
+        "alpine"
+      ],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 3,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.explorer",
+      "movementPoints": 1,
+      "name": "Explorer",
+      "obsoleteBy": {
+        "advance": "advance.guerrilla-warfare"
+      },
+      "prerequisite": {
+        "advance": "advance.seafaring"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 1,
+      "capacity": 0,
+      "costRows": 5,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 10,
+      "id": "unit.extra-land",
+      "movementPoints": 1,
+      "name": "Extra Land",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 4,
+      "capacity": 1,
+      "costRows": 5,
+      "defense": 2,
+      "domain": "sea",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.extra-ship",
+      "movementPoints": 4,
+      "name": "Extra Ship",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "naval-superiority"
+    },
+    {
+      "abilities": [],
+      "attack": 8,
+      "capacity": 0,
+      "costRows": 10,
+      "defense": 8,
+      "domain": "air",
+      "firepower": 2,
+      "hitPoints": 20,
+      "id": "unit.extra-air",
+      "movementPoints": 8,
+      "name": "Extra Air",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 4,
+      "role": "attack"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-1",
+      "movementPoints": 1,
+      "name": "Test Unit 1",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-2",
+      "movementPoints": 1,
+      "name": "Test Unit 2",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-3",
+      "movementPoints": 1,
+      "name": "Test Unit 3",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-4",
+      "movementPoints": 1,
+      "name": "Test Unit 4",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-5",
+      "movementPoints": 1,
+      "name": "Test Unit 5",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-6",
+      "movementPoints": 1,
+      "name": "Test Unit 6",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-7",
+      "movementPoints": 1,
+      "name": "Test Unit 7",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    },
+    {
+      "abilities": [],
+      "attack": 0,
+      "capacity": 0,
+      "costRows": 4,
+      "defense": 1,
+      "domain": "land",
+      "firepower": 1,
+      "hitPoints": 20,
+      "id": "unit.test-unit-8",
+      "movementPoints": 1,
+      "name": "Test Unit 8",
+      "obsoleteBy": {
+        "special": "none"
+      },
+      "prerequisite": {
+        "special": "never"
+      },
+      "range": 0,
+      "role": "settle"
+    }
+  ],
+  "wonderObsolescence": [
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.pyramids"
+    },
+    {
+      "advance": {
+        "advance": "advance.railroad"
+      },
+      "wonder": "wonder.hanging-gardens"
+    },
+    {
+      "advance": {
+        "advance": "advance.flight"
+      },
+      "wonder": "wonder.colossus"
+    },
+    {
+      "advance": {
+        "advance": "advance.magnetism"
+      },
+      "wonder": "wonder.lighthouse"
+    },
+    {
+      "advance": {
+        "advance": "advance.electricity"
+      },
+      "wonder": "wonder.great-library"
+    },
+    {
+      "advance": {
+        "advance": "advance.theology"
+      },
+      "wonder": "wonder.oracle"
+    },
+    {
+      "advance": {
+        "advance": "advance.metallurgy"
+      },
+      "wonder": "wonder.great-wall"
+    },
+    {
+      "advance": {
+        "advance": "advance.mobile-warfare"
+      },
+      "wonder": "wonder.sun-tzus-war-academy"
+    },
+    {
+      "advance": {
+        "advance": "advance.industrialization"
+      },
+      "wonder": "wonder.king-richards-crusade"
+    },
+    {
+      "advance": {
+        "advance": "advance.communism"
+      },
+      "wonder": "wonder.marco-polos-embassy"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.michelangelos-chapel"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.copernicus-observatory"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.magellans-expedition"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.shakespeares-theatre"
+    },
+    {
+      "advance": {
+        "advance": "advance.automobile"
+      },
+      "wonder": "wonder.leonardos-workshop"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.j-s-bachs-cathedral"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.isaac-newtons-college"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.adam-smiths-trading-company"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.darwins-voyage"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.statue-of-liberty"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.eiffel-tower"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.womens-suffrage"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.hoover-dam"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.manhattan-project"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.united-nations"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.apollo-program"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.seti-program"
+    },
+    {
+      "advance": {
+        "special": "none"
+      },
+      "wonder": "wonder.cure-for-cancer"
+    }
+  ]
+}

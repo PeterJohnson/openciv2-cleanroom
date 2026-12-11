@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`StockNativeRulesCases` admits the approved stock rule/name components, verifies
+fresh installation isolation and raw movement scaling, then generates real F05
+single-player and hotseat games without original content access. Founding Rome,
+settled native restoration and producer-free replay compare complete world/RNG
+state and the naming cursor; hotseat restoration checks double movement is applied
+once. `DesktopAdvisorChecks.StockRules` exercises actual Found, suggested-name,
+city-report and Save controls, then restores a fresh owner in the same process.
+Pending founding remains unsavable. The stock data receipt retains its original
+provenance; test presentation is authored and no Civilopedia payload is included.
+
 `NativeCityNoticeCases` covers all 27 selected native city-notice IDs, literal
 parameters and annual/monthly dates, private recipients, autoplay suppression and
 the retained name of a removed producing city. Actual upkeep verifies that missing

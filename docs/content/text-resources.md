@@ -153,6 +153,12 @@ pending barbarian turns remain unsavable. See the [native registry](data-format.
 This does not complete the standalone text catalog or establish independent
 original-game interchange.
 
+The approved stock `RULES`/`CITY` data components now ship with their original
+conversion provenance and current native admission, generated-game, founding,
+restoration/replay and desktop Save checks. Their source branch's Civilopedia and
+other presentation payloads were excluded. See the [adoption record](../m5-desktop.md#approved-stock-rules-and-city-names).
+The naming list's `BARBARIANS` entry does not replace the ransom provider above.
+
 The `stock-content` gap in the [coverage ledger](../conformance/coverage.json)
 tracks this implementation and content work. Separate companion-tool support and
 legacy-consumer uncertainty remain explicit; they must not block classifying the

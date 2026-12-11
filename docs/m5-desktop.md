@@ -12748,3 +12748,83 @@ DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
   build/desktop/content/assets build/desktop/content/fonts \
   build/test-results/m5-spaceship-text-launches-final --launch-ui-checks
 ```
+
+## Approved stock rules and city names
+
+The user identified `codex/classic-menus-civilopedia` as an approved redistributable
+source for stock rules and city-name catalogs, explicitly excluding its Civilopedia
+content. This integration adopts the four rule/name/preference/compatibility JSON
+files and their unchanged conversion receipt from revision
+`03b586456fd42f3c55a4533deff65f190eb30753`. No branch Civilopedia, menu, other
+presentation payload or legacy game implementation was imported. The existing
+receipt preserves the original data provenance, conversion normalizations and
+historical scope; it is not a new original-game observation or an MIT relicensing.
+
+`ClassicRulesContent.Builtin` verifies the embedded component hashes and uses the
+current native rule and city-content readers. Its immutable source bytes compose
+into ordinary content archives. The branch's general data loader and stock-data
+checks were reused and adapted to current APIs; gameplay still comes from this
+repository's specification-derived runtime. Fresh installation copies mutable tables and
+scales raw movement once. The components include all twelve rule tables and
+classic slots, city lists for every starting tribe, and 24 fallback names. No
+CITYPREF source was supplied; empty preferences retain the F03 defense policy.
+The omitted terminal `@end` selector remains the documented source-conversion
+limitation. The `BARBARIANS` naming list does not supply W06 ransom text.
+
+The integrated desktop path is **stock package-generated Roman game → Found →
+accept suggested Rome → required city report → Close → Save → fresh desktop
+owner from that file**. It uses the actual command and dialog controls with an
+authored native presentation fixture, without installed classic rules or names.
+The test compares complete world and both random streams, the single naming-cursor
+increment, notices and once-scaled movement. Redraws must not consume names or
+random choices. Pending founding stays explicitly unsavable; this work adds no
+Core checkpoints or archive version. Desktop restoration creates a fresh owner
+in the same process; the separately qualified capture/hut cold-process gate keeps
+its original scope.
+
+Focused checks also compare uninterrupted generated founding with restored-before-
+founding execution, settled owner restoration and producer-free replay. Hotseat
+uses real package generation with double movement and verifies restoration does
+not double it again. Mounted CLI tests reorder both rule and mapping arrays and
+verify identity/slot admission, stock values, complete names and empty preferences.
+Data tests validate schema, receipts, all identity/reference shapes, recorded
+source samples and reversible ID normalization without accessing original files.
+
+This closes the stock rule/name source and current-runtime admission portion of
+the standalone-content gate. It does not supply a complete playable pack:
+redistributable presentation catalogs, menu binding, remaining editor and
+interchange gates still need work. Browser and additional platforms remain
+deferred. All current gameplay checks are cleanroom regression evidence.
+
+Validation: both Release solutions built without warnings/errors; all
+125 focused F03/F05 checks and 3,440 native tests passed (3,451 total, 11 existing
+skips). The five stock-data schema/receipt tests and all 24 mounted-file CLI tests
+passed. Gameplay components, 27 content schemas, conformance inventory, 44 project
+boundaries and 443 coverage families/3,299 shared groups passed their metadata
+checks. The desktop probe's initial failure was an expected-text mismatch copied
+from a different authored fixture; inspection confirmed the correct Rome prompt.
+Only its text expectations were corrected, leaving runtime and foundation code
+unchanged.
+
+
+After that correction, both full formatting passes, the desktop Release rebuild
+and affected-file root/App formatting verification passed. The complete desktop
+advisor suite passed 1,189 checks, including the 19 stock founding/save/restore
+checks. Its receipt contains 2,004 compiled source hashes, all matching the final
+workspace. All 2,061 protected C# files retain their starting hashes. The naming,
+required city report and restored Rome screens were visually inspected.
+
+Evidence is in `build/test-results/m5-stock-data-advisors-final/`:
+`stock-rules.oc2owner`, `stock-rules-name-prompt.png`, `stock-rules-founding.png`,
+`stock-rules-restored.png`, `stock-rules-founding.view.json`,
+`desktop-advisors.json` and `desktop-advisors.identity.json`. Validation logs use
+`build/test-results/m5-stock-data-`; `compositor-ui-fixed.log` records the completed
+desktop execution and supersedes the initial fixture assertion failure.
+
+```sh
+DOTNET_PROCESSOR_COUNT=4 python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/m5-stock-data-compositor-ui-fixed.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/m5-stock-data-advisors-final --advisor-ui-checks
+```
