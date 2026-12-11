@@ -13771,3 +13771,50 @@ match the current source. Its report is `desktop-editor.json` in the same direct
 builds with zero warnings/errors, the 44-project graph and coverage inventory
 (449 families, 3,317 shared groups). All 14 unrelated tracked files are unchanged
 from the work-start baseline. Browser and additional-platform work remain deferred.
+
+## Desktop asset target selection
+
+The image editor now separates **Image group**, **Image to edit** and **Preview
+source image**. S04 §9 choices reach the existing trusted host rather than always
+opening the group's first target. The desktop exposes all 48 city style/size/wall
+combinations, four city miscellaneous images, 16 normal/dark flags, eight explosion
+frames, the map cursor, 24 terrain details, 20 rivers/mouths and 32 coast quarters.
+The Forest base row offers its base texture and 16 connected variants; resource
+rows keep their own texture. Host admission still excludes the unresolved
+Hills/Mountains banks. Technology and improvement targets continue to follow
+their staged rule row. Marker rows outside the established backing stay rejected.
+
+Changing a target cancels abandoned draft/chooser work. Open pixel drafts, file
+choosers and output confirmations lock target/group selection; accepted edits keep
+the selected target. City selection also preserves its current row for subsequent
+miscellaneous-image operations. Cursor bulk controls are disabled and reject forced
+button events; single-image import and pixel Apply use the existing ICONS writer.
+No Core state, replay wire format, resource authority or checkpoint domain changes.
+
+`DesktopAssetTargetChecks` runs against ordinary and native scenario owners in actual
+Avalonia windows. It browses every offered target and paints twelve representative
+selections per owner: the final walled city, occupied airbase, final dark flag,
+final explosion frame, cursor, final Forest overlay, final railroad, final river
+mouth, final coast quarter, Hills/Mountains base textures and a Forest resource.
+Each accepted pixel must reach its exact live target and BMP rectangle while other
+live sprites in the group remain unchanged. Parent closure retains accepted images
+and releases saving. The native recorder must contain exactly twelve accepted
+pixel commands and successful sheet outputs. Source directories are then removed;
+replay, fresh-owner restoration and resave must retain the exact graphics archive
+without recreating output paths. These are authored same-process regression checks,
+not an independent original-game import or a new cold-process qualification.
+
+Original-game loading of cleanroom-exported sheets, the unresolved connected-terrain
+contract, visual/play qualification and the remaining M5 acceptance gates remain
+open. Browser and additional-platform work stay deferred.
+
+Validation: the final desktop run passes **3,725 checks**, including 1,378 target
+checks. `build/test-results/m5-asset-target/desktop-editor.json` records the result;
+all 2,141 source hashes in the adjacent `desktop-editor.identity.json` match the
+final source. `asset-targets-False/dark-flag-target.png` and `dark-flag.png` in that
+directory show the named target and reachable Apply controls at 720×700. Root and
+desktop formatting, affected-file formatting verification and the Release desktop
+build pass (zero warnings/errors). Graph and coverage checks pass for 44 projects,
+449 families and 3,317 shared groups. The 14 unrelated tracked files remain unchanged.
+This slice changes desktop controls only; it adds no new native gameplay-suite or
+browser qualification claim.

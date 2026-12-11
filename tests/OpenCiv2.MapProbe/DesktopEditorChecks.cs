@@ -41,6 +41,7 @@ internal static partial class DesktopEditorChecks
         CityAssetControls(output, checks);
         UnitAssetControls(output, checks);
         PixelAssetControls(output, checks);
+        AssetTargetControls(output, checks);
         UnitSoundPersistence(output, checks);
         UnitSoundControls(output, checks);
         ScenarioMediaDirectories(output, checks);

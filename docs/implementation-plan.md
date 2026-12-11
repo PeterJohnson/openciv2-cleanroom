@@ -1209,8 +1209,10 @@ output, native restoration and source-free replay. The nested bulk-import workfl
 now preserves the outer draft's extent/key/markers while retaining accepted images
 through Cancel, Save and replay; extended sheet fallback traces use replay v37.
 See [pixel import completion](m5-desktop.md#nested-pixel-import-and-export-fallbacks).
-Wider target selection and connected-terrain mapping gaps remain open; these
-integrations do not complete M5.
+The desktop target selector now reaches the supported city, flag, explosion,
+cursor, terrain/detail, Forest, river and coast choices through the existing host.
+Connected Hills/Mountains mapping gaps remain open; these integrations do not
+complete M5. See [target selection](m5-desktop.md#desktop-asset-target-selection).
 
 ### Scenario rule customization
 

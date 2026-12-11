@@ -13828,13 +13828,14 @@
     },
     {
       "id": "pixel-asset-acceptance",
-      "contract": "S04 \u00a710\u201311; P03 \u00a75 logical palette9\u21927 acceptance; X01 prepared output",
+      "contract": "S04 \u00a79\u201311; P03 \u00a75 logical palette9\u21927 acceptance; X01 prepared output",
       "publicSurface": "IPixelAssetEditor; trusted host pixel publication, replay v36 and desktop draft controls",
-      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow.",
+      "review": "Exact current parent/revision and source identity, bounded old draft extent/key, selected sprite and UNITS marker publication before sheet output; retained accepted resources on output failure; immutable source capture, reserved palette admission and source-free replay. Actual desktop unit painting/marker/single-import/Cancel/stale-chooser and ordinary/native save/restore; non-unit host and scoped ICONS path. Unsubmitted drafts are not checkpoints. Marker rows >=64 and unresolved connected terrain remain unsupported; no new original-game or cold-process claim. Nested confirmed bulk import refreshes the same outer draft and undo from the current live target, preserves extent/key/markers and survives Cancel. Actual generic and unit controls, mixed replay and native persistence exercise this workflow. Desktop host-filtered target selection reaches city variants, flags, cursor, explosion frames, Forest, river mouths, coast quarters and terrain details; accepted nonfirst targets survive native persistence and replay with exact sheet pixels and unselected sprites preserved.",
       "status": "implemented",
       "sources": [
         "src/OpenCiv2.App/PixelAssetPanel.cs",
         "src/OpenCiv2.App/PixelAssetPreview.cs",
+        "src/OpenCiv2.App/RuleAssetImportPanel.Targets.cs",
         "src/OpenCiv2.Contracts/PixelAssetEditing.cs",
         "src/OpenCiv2.Desktop/DesktopAssetArchiveSource.cs",
         "src/OpenCiv2.Desktop/DesktopGraphicsJournal.cs",
@@ -13852,6 +13853,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/PixelAssetHostCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAssetTargetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopPixelAssetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs"
       ]

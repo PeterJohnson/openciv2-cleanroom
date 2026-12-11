@@ -57,6 +57,15 @@ captured acceptance and complete v37 sheet fallback reads without disk output, r
 owners and resaves exact graphics. These are authored same-process regressions;
 they do not add independent original-game or cold-process evidence.
 
+`DesktopAssetTargetChecks` exercises the actual image-target selector, including
+nonfirst city variants, dark flags, explosion frames, Forest overlays, river mouths,
+coast quarters and terrain details. Cursor editing permits single import and rejects
+bulk; unresolved Hills/Mountains choices remain absent. Accepted pixels are checked
+against the selected live sprite and exported sheet while other sprites stay intact.
+Ordinary/native owner restoration and native replay retain the exact archive after
+source deletion. These are same-process authored checks, not original-game loading
+of exported sheets or a new cold-process claim.
+
 `StockNativeRulesCases` admits the approved stock rule/name components, verifies
 fresh installation isolation and raw movement scaling, then generates real F05
 single-player and hotseat games without original content access. Founding Rome,

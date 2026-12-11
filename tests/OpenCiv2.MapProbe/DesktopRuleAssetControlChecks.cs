@@ -69,7 +69,7 @@ internal static partial class DesktopEditorChecks
                         RuleAssetParent.Improvement => new[] { ClassicAssetKind.Building, ClassicAssetKind.Explosion },
                         _ => new[] { ClassicAssetKind.Terrain, ClassicAssetKind.TerrainMiscellaneous, ClassicAssetKind.TerrainOverlay, ClassicAssetKind.Coast }
                     };
-                    var modes = (ComboBox)controls["images.mode"]; Require(modes.ItemCount == kinds.Length, "only supported bulk groups are offered");
+                    var modes = (ComboBox)controls["images.mode"]; Require(modes.ItemCount == kinds.Length + (parent == RuleAssetParent.Improvement ? 1 : 0), "supported image groups include the single-image cursor");
                     var random = runtime.GameplayRandom.Capture();
                     for (int i = 0; i < kinds.Length; i++)
                     {
@@ -126,8 +126,8 @@ internal static partial class DesktopEditorChecks
                     if (parent == RuleAssetParent.Improvement)
                     {
                         ((ComboBox)controls[rowId]).SelectedIndex = 0; Dispatcher.UIThread.RunJobs(); Click("images");
-                        Require(((ComboBox)controls["images.mode"]).ItemCount == 1 && ((ComboBox)controls["images.mode"]).SelectedItem!.ToString() == "Explosions",
-                            "improvement row zero still offers explosions without a nonexistent building icon"); Click("images.close");
+                        Require(((ComboBox)controls["images.mode"]).ItemCount == 2 && ((ComboBox)controls["images.mode"]).SelectedItem!.ToString() == "Explosions",
+                            "improvement row zero offers explosions and cursor without a nonexistent building icon"); Click("images.close");
                     }
                     Click("images"); pending = new(); picker.Next = pending.Task; Click("images.choose"); window.Close(); Dispatcher.UIThread.RunJobs();
                     pending.SetResult(image); Dispatcher.UIThread.RunJobs(); Require(picker.LastCancellation.IsCancellationRequested && !controls["images.draft"].IsVisible, "detachment abandons pending rule image selection"); cancel();

@@ -402,8 +402,13 @@ The original extent/key and both marker values survive this refresh; the selecte
 source cell never replaces the target selection. Bulk publication writes no sheet
 and survives pixel or rule Cancel. `PixelAssetPreview.AcceptedSprite` supplies the
 owned raw target for this refresh, independently of its backdrop-composed preview.
-Cursor bulk import stays disabled. Wider target-choice controls and original
-pixel-window layout fidelity remain separate work.
+Cursor bulk import stays disabled. `RuleAssetImportPanel.Targets` exposes a separate
+host-filtered target selector for city styles/sizes/variants, flags and miscellaneous
+images, explosions/cursor, terrain details, Forest variants, rivers/mouths and coasts.
+The selected target remains independent of the imported source cell. Pixel drafts,
+file selection and output confirmation lock the selector; changing selection
+invalidates abandoned child work. Unresolved Hills/Mountains targets are filtered
+by host admission. Original pixel-window layout fidelity remains separate work.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

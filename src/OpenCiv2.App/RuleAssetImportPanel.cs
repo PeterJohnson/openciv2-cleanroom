@@ -10,7 +10,7 @@ namespace OpenCiv2.App;
 
 /// <summary>S04 §11: selecting and previewing are inert; only confirmation publishes.
 /// Bulk publication is independent of the surrounding rule draft.</summary>
-internal sealed class RuleAssetImportPanel : StackPanel
+internal sealed partial class RuleAssetImportPanel : StackPanel
 {
     private readonly IRuleAssetImporter port;
     private readonly IClassicAssetPicker picker;
@@ -19,6 +19,8 @@ internal sealed class RuleAssetImportPanel : StackPanel
     private readonly Action changed, closed;
     private readonly Func<RuleAssetRequest?> current;
     private readonly ComboBox modes = new();
+    private readonly ComboBox targets = new();
+    private int cityRow;
     private readonly TextBlock question = new() { TextWrapping = TextWrapping.Wrap };
     private RuleAssetRequest? request;
     private sealed record Mode(string Caption, RuleAssetAction Action = RuleAssetAction.Icon, int Choice = 0)
@@ -55,15 +57,19 @@ internal sealed class RuleAssetImportPanel : StackPanel
         Register("cell", cells);
         Register("preview", preview);
         Register("mode", modes);
+        Register("target", targets);
         AutomationProperties.SetName(modes, "Image group");
+        AutomationProperties.SetName(targets, "Image to edit");
         AutomationProperties.SetName(cells, "Preview source image");
         Children.Add(modes);
+        Children.Add(new TextBlock { Text = "Image to edit" });
+        Children.Add(targets);
         Children.Add(state);
         Children.Add(Button("choose", "Choose image…", Choose));
         draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
         draft.Children.Add(cells);
         draft.Children.Add(preview);
-        draft.Children.Add(Button("import-all", "Import all images…", () => { confirmation.IsVisible = true; Refresh(); return Task.CompletedTask; }));
+        draft.Children.Add(Button("import-all", "Import all images…", () => { if (import is { CanImportAll: true }) { confirmation.IsVisible = true; Refresh(); } return Task.CompletedTask; }));
         draft.Children.Add(Button("discard", "Discard selected image", () => { ClearSelection(); Refresh(); return Task.CompletedTask; }));
         confirmation.Children.Add(question);
         confirmation.Children.Add(Button("confirm", "Replace these images now", () => { Apply(); return Task.CompletedTask; }));
@@ -106,6 +112,16 @@ internal sealed class RuleAssetImportPanel : StackPanel
         modes.SelectionChanged += (_, _) =>
         {
             Reset();
+            LoadTargets();
+            inspection = Resolve();
+            feedback.Text = "";
+            Refresh();
+        };
+        targets.SelectionChanged += (_, _) =>
+        {
+            Reset();
+            if (targets.SelectedItem is TargetChoice { Row: { } row })
+            { cityRow = row; }
             inspection = Resolve();
             feedback.Text = "";
             Refresh();
@@ -125,24 +141,26 @@ internal sealed class RuleAssetImportPanel : StackPanel
     {
         Reset();
         request = current();
+        cityRow = request?.Row ?? 0;
         Mode[] choices = request?.Parent switch
         {
             RuleAssetParent.City => [new("City images"), new("Fortifications and airbases", RuleAssetAction.Miscellaneous), new("Civilization flags", RuleAssetAction.Miscellaneous, 2)],
             RuleAssetParent.Advance => [new("Technology icons")],
-            RuleAssetParent.Improvement => [new("Improvement and wonder icons"), new("Explosions", RuleAssetAction.Miscellaneous, 1)],
+            RuleAssetParent.Improvement => [new("Improvement and wonder icons"), new("Explosions", RuleAssetAction.Miscellaneous, 1), new("Map cursor", RuleAssetAction.Miscellaneous)],
             RuleAssetParent.Terrain => [new("Terrain and resource textures"), new("Terrain details", RuleAssetAction.Miscellaneous),
-                new("Rivers, forests, mountains and hills", RuleAssetAction.River), new("Coastline", RuleAssetAction.Coast)],
+                new("Rivers and river mouths", RuleAssetAction.River), new("Coastline", RuleAssetAction.Coast)],
             _ => []
         };
         modes.ItemsSource = request is null ? [] : choices.Where(m => port.Inspect(request with { Action = m.Action, Choice = m.Choice }) is not null).ToArray();
         modes.SelectedIndex = 0;
+        LoadTargets();
         inspection = Resolve();
         IsVisible = request is not null;
         feedback.Text = "";
         Refresh();
     }
-    private RuleAssetInspection? Resolve() => request is not null && modes.SelectedItem is Mode mode
-        ? port.Inspect(request with { Action = mode.Action, Choice = mode.Choice }) : null;
+    private RuleAssetInspection? Resolve() => request is not null && modes.SelectedItem is Mode mode && targets.SelectedItem is TargetChoice target
+        ? port.Inspect(TargetRequest(mode, target)) : null;
     internal void Clear() { Reset(); request = null; inspection = null; IsVisible = false; }
     internal void Close() { Clear(); closed(); }
     private void Reset() { pixels.Clear(); export.Clear(); ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
@@ -155,13 +173,16 @@ internal sealed class RuleAssetImportPanel : StackPanel
         Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;
         draft.IsVisible = selected is not null;
         draft.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;
+        Controls["import-all"].IsEnabled = import is { CanImportAll: true };
         modes.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;
+        targets.IsEnabled = modes.IsEnabled;
         string sheet = inspection is null ? "" : ClassicAssetLayout.SheetName(inspection.Target.Kind);
         ((Button)Controls["choose"]).Content = inspection is null ? "Choose image…" : $"Choose {sheet} image…";
         ((Button)Controls["import-all"]).Content = $"Import all {BulkCount} images…";
         question.Text = $"Replace all {BulkCount} images in {Caption.ToLowerInvariant()} now? {Retention} Save in native format to keep them.";
         state.Text = inspection is null ? "Image import is unavailable for this selection. Close and reopen after refreshing the editor selection."
-            : $"{Caption} — {inspection.Name}\nChoose a BMP or GIF for {sheet} to preview. Import all replaces the complete image group.";
+            : $"{Caption} — {inspection.Name}\n{targets.SelectedItem}. Choose a BMP or GIF for {sheet} to preview. "
+                + (inspection.Target.Kind == ClassicAssetKind.Cursor ? "Use Edit pixels to import or change the cursor." : "Import all replaces the complete image group.");
     }
     private async Task Choose()
     {
@@ -195,7 +216,7 @@ internal sealed class RuleAssetImportPanel : StackPanel
     }
     private void Apply()
     {
-        if (picking is not null || !confirmation.IsVisible || inspection is not { } view || selected is not { } file)
+        if (picking is not null || !confirmation.IsVisible || import is not { CanImportAll: true } || inspection is not { } view || selected is not { } file)
         { return; }
         var request = view.Request;
         var result = port.Apply(new(request, file.Path, file.Bytes, true));
