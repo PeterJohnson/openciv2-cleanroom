@@ -53,30 +53,68 @@ internal static partial class NativeMapMatrix
     {
         const int width = 320, height = 200, density = 2;
         var map = MapGallery.Open("Mixed").Map;
-        var units = map.Units.DistinctBy(unit => unit.Type).Take(4).ToArray();
-        units[0] = units[0] with { Position = new(4, 4) };
-        units[1] = units[1] with { Position = new(6, 4) };
-        units[2] = units[2] with { Position = new(64, 4) };
-        units[3] = units[3] with { Position = new(66, 4) };
-        var scene = new MapScene(map with { Units = new(units), Cities = new([]) });
-        var first = new MapCamera(20, 20, 1.1);
-        var second = first.Pan(-60 * MapCamera.HalfWidth * first.Zoom, 0, map, width, height);
+        foreach (int exposed in new[] { 1, 2 })
+        {
+            var units = map.Units.DistinctBy(unit => unit.Type).Take(2 + exposed).ToArray();
+            units[0] = units[0] with { Position = new(4, 4) };
+            units[1] = units[1] with { Position = new(6, 4) };
+            units[2] = units[2] with { Position = new(64, 4) };
+            if (exposed == 2) units[3] = units[3] with { Position = new(66, 4) };
+            var scene = new MapScene(map with { Units = new(units), Cities = new([]) });
+            var first = new MapCamera(20, 20, 1.1);
+            var second = first.Pan(-60 * MapCamera.HalfWidth * first.Zoom, 0, map, width, height);
+            using var painter = new MapPainter(atlas, fonts);
+            using var fresh = new MapPainter(atlas, fonts, parallelForeground: false, packGroundTextures: false);
+            using var target = SKSurface.Create(new SKImageInfo(width * density, height * density));
+            using var expected = SKSurface.Create(new SKImageInfo(width * density, height * density));
+            target.Canvas.Scale(density);
+            expected.Canvas.Scale(density);
+            long epoch = painter.SetScene(scene);
+            var initial = painter.Draw(target.Canvas, epoch, first, width, height, density, null);
+            var changed = painter.Draw(target.Canvas, epoch, second, width, height, density, null);
+            var reference = fresh.Draw(expected.Canvas, fresh.SetScene(scene), second, width, height, density, null);
+            int parallel = Environment.ProcessorCount > 1 ? 2 : 0;
+            Require(initial.Error is null && changed.Error is null && reference.Error is null &&
+                initial.PreparedBodyTextures == parallel && changed.PreparedBodyTextures == (parallel > 0 ? exposed : 0) && Pixels(target) == Pixels(expected),
+                "a pan in the same texture tier prepares the newly visible unit bodies and matches fresh pixels");
+            Require(changed.OverlappedBodyTextures == (Environment.ProcessorCount >= 8 ? exposed : 0),
+                "newly exposed bodies overlap terrain preparation after the initial frame");
+            Require(painter.Draw(target.Canvas, epoch, second, width, height, density, null).PreparedBodyTextures == 0,
+                "an unchanged viewport performs no body texture preparation");
+        }
+    }
+
+    private static void HighTierGroundBatchChecks(AssetAtlas atlas, PinnedFonts fonts)
+    {
+        // P02 MV25/MV29: a small HiDPI viewport at one zoom step above the
+        // default must not fall out of batching just because gutters cross 8 MiB.
+        const int width = 960, height = 540, density = 2;
+        var map = MapGallery.Open("Mixed").Map;
+        var scene = new MapScene(map);
+        var camera = new MapCamera(-2700, -2000, 1.5625);
         using var painter = new MapPainter(atlas, fonts);
-        using var fresh = new MapPainter(atlas, fonts, parallelForeground: false, packGroundTextures: false);
-        using var target = SKSurface.Create(new SKImageInfo(width * density, height * density));
+        using var reference = new MapPainter(atlas, fonts, parallelForeground: false, packGroundTextures: false);
+        using var actual = SKSurface.Create(new SKImageInfo(width * density, height * density));
         using var expected = SKSurface.Create(new SKImageInfo(width * density, height * density));
-        target.Canvas.Scale(density);
+        actual.Canvas.Scale(density);
         expected.Canvas.Scale(density);
-        long epoch = painter.SetScene(scene);
-        var initial = painter.Draw(target.Canvas, epoch, first, width, height, density, null);
-        var changed = painter.Draw(target.Canvas, epoch, second, width, height, density, null);
-        var reference = fresh.Draw(expected.Canvas, fresh.SetScene(scene), second, width, height, density, null);
-        int parallel = Environment.ProcessorCount > 1 ? 2 : 0;
-        Require(initial.Error is null && changed.Error is null && reference.Error is null &&
-            initial.PreparedBodyTextures == parallel && changed.PreparedBodyTextures == parallel && Pixels(target) == Pixels(expected),
-            "a pan in the same texture tier prepares the newly visible unit bodies and matches fresh pixels");
-        Require(painter.Draw(target.Canvas, epoch, second, width, height, density, null).PreparedBodyTextures == 0,
-            "an unchanged viewport performs no body texture preparation");
+        long epoch = painter.SetScene(scene), fresh = reference.SetScene(scene);
+        foreach (int step in new[] { 0, 1, 2, 1, 0 })
+        {
+            var position = camera.Pan(-240 * step, -80 * step, map, width, height);
+            var draw = painter.Draw(actual.Canvas, epoch, position, width, height, density, null);
+            reference.InvalidateFrame();
+            var serial = reference.Draw(expected.Canvas, fresh, position, width, height, density, null);
+            Require(draw.Error is null && serial.Error is null && draw.GroundTier == 4 && Pixels(actual) == Pixels(expected),
+                "zoomed HiDPI pans and reversals match fresh unpacked terrain and objects");
+            Require(draw.GroundCacheBytes <= draw.GroundCacheLimitBytes,
+                "larger ground batches retain the declared terrain cache limit");
+            Require(draw.ForegroundBands == 0,
+                "offscreen objects do not enable foreground bands for a sparse zoomed-in viewport");
+            if (step == 2 && Environment.ProcessorCount > 1 && !OperatingSystem.IsBrowser())
+                Require(draw.PreparedChunks > 0 && draw.ParallelGroundChunks > 0,
+                    "new 4x terrain chunks remain batched during a fast native pan");
+        }
     }
 
     private static void SettledTerrainChecks(AssetAtlas atlas, PinnedFonts fonts)

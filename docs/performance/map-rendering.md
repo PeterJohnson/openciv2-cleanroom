@@ -86,6 +86,19 @@ they do not establish physical display, GPU or compositor acceptance. State thei
 scope explicitly. If presentation latency cannot be observed, leave that metric
 unverified rather than replacing it with draw-call duration.
 
+Native CPU terrain preparation uses at most 24 chunks per batch, with an 8 MiB
+scratch limit at the smaller raster tiers and 16 MiB at tiers 4 and 8. The larger
+limit allows multiple guttered 4× chunks to stay on the parallel path during
+zoomed-in pans; a chunk too large for batching still uses the serial fallback.
+The temporary packing page for native large-tier batches is bounded at 16 MiB
+(2048×2048), plus at most one equal-sized staging page while extending it;
+ordinary and browser pages remain 4 MiB (1024×1024).
+Browser batches retain the 8 MiB limit. These scratch limits are separate from
+the bounded retained terrain cache. Foreground band selection counts visible
+cells rather than the whole world's objects. Newly visible city/unit textures can prepare
+alongside terrain, within the existing 16 MiB pending-body limit. None of these
+implementation choices establishes the performance targets above.
+
 ## Failure and handoff
 
 A repeated budget failure on a measured target is an open rendering issue. Fix it

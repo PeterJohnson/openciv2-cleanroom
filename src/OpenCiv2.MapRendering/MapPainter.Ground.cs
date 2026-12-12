@@ -11,6 +11,7 @@ public sealed partial class MapPainter
     private const int ChunkSize = 256, ChunkMargin = 2;
     private const int MinimumGroundBatch = 2, MinimumPackedGroundBatch = 4;
     private const int GroundBatchLimit = 24, GroundPlacementLimit = 96, GroundBatchBytes = 8 * 1024 * 1024;
+    private const int LargeGroundBatchBytes = 16 * 1024 * 1024;
     private static readonly ParallelOptions GroundWorkers = new()
     {
         MaxDegreeOfParallelism = Math.Min(12, Environment.ProcessorCount)
@@ -113,9 +114,12 @@ public sealed partial class MapPainter
         int used = 0, prepared = 0, batches = 0;
         long painted = 0;
         int backingSide = (int)((ChunkSize + 2 * ChunkMargin) * tier);
-        int batchLimit = Math.Min(GroundBatchLimit, GroundBatchBytes / (backingSide * backingSide * 4));
-        // Two double-size chunks already repay packing when the aligned compositor is available.
-        int minimumPacked = tier == 2 && AlignedGroundSupported ? MinimumGroundBatch : MinimumPackedGroundBatch;
+        // Two 4x chunks, including their gutters, just exceed the normal 8 MiB
+        // scratch budget. Keep native zoomed-in pans on the bounded batch path.
+        int batchBytes = !OperatingSystem.IsBrowser() && tier >= 4 ? LargeGroundBatchBytes : GroundBatchBytes;
+        int batchLimit = Math.Min(GroundBatchLimit, batchBytes / (backingSide * backingSide * 4));
+        // Two enlarged chunks already repay packing when the aligned compositor is available.
+        int minimumPacked = tier >= 2 && AlignedGroundSupported ? MinimumGroundBatch : MinimumPackedGroundBatch;
         bool parallel = !OperatingSystem.IsBrowser() && GroundWorkers.MaxDegreeOfParallelism > 1;
         // Packing also reduces Skia submissions on the single-thread WASM host.
         // It does not require worker threads; preserve the same bounded batches.
@@ -124,7 +128,11 @@ public sealed partial class MapPainter
         bool canPack = batchMisses && packGroundTextures;
         bool canPackHalf = canPack && tier == .5 && AlignedGroundSupported;
         bool retainPacked = reuseAtlas && canPack && ground.Count != 0;
-        using var packed = canPack && !retainPacked ? new GroundAtlas() : null;
+        // The larger source images at 4x otherwise overflow the 1k packing page
+        // and lose the aligned compositor. This temporary page stays bounded.
+        int atlasSide = !OperatingSystem.IsBrowser() && tier >= 4 ? 2 * GroundAtlasSide : GroundAtlasSide;
+        using var packed = canPack && !retainPacked
+            ? new GroundAtlas(immutableBacking: atlasSide > GroundAtlasSide, side: atlasSide) : null;
         using var halfPacked = canPackHalf && !retainPacked ? new GroundAtlas(halfSize: true) : null;
         List<GroundPlacement>? pending = null;
         List<GroundKey>? missing = null;

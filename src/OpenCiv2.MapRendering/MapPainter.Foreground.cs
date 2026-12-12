@@ -36,8 +36,23 @@ public sealed partial class MapPainter
         }
 
         var display = frame.Display;
-        return display.Grid || display.CityRadius || display.Ownership ||
-            scene.Map.Units.Count + scene.Map.Cities.Count >= MinimumForegroundObjects;
+        if (display.Grid || display.CityRadius || display.Ownership)
+        {
+            return true;
+        }
+
+        // Offscreen objects do not repay recording and replaying every band.
+        // Count only the indexed cells this viewport will actually paint.
+        int visible = 0;
+        var bounds = frame.Camera.VisibleBounds(scene.Map, frame.Width, frame.Height);
+        foreach (var _ in scene.VisibleForeground(bounds))
+        {
+            if (++visible >= MinimumForegroundObjects)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private bool TryPaintForegroundBands(

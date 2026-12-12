@@ -144,6 +144,7 @@ internal static partial class NativeMapMatrix
         ForegroundBandFallbackChecks(atlas, fonts);
         LargeForegroundBandSeamChecks(atlas, fonts);
         SameTierBodyPreparationChecks(atlas, fonts);
+        HighTierGroundBatchChecks(atlas, fonts);
         OverviewPixelsChecks(painter, output);
         var (native, replacement) = OverrideChecks(contentCases);
         StartupGroundPreparationChecks(atlas, fonts, native);

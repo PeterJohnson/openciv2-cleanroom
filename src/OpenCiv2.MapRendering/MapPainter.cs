@@ -192,7 +192,7 @@ public sealed partial class MapPainter : IDisposable
             }
 
             var frame = FrameFor(camera, width, height, scaling, display, visual);
-            if (!BeginColdBodyPreparation(active, frame))
+            if (!BeginFrameBodyPreparation(active, frame))
             {
                 return false;
             }
@@ -718,7 +718,7 @@ public sealed partial class MapPainter : IDisposable
                     using var restore = new SKAutoCanvasRestore(canvas, true);
                     if (damage is null)
                     {
-                        BeginColdBodyPreparation(scene, requested);
+                        BeginFrameBodyPreparation(scene, requested);
                     }
 
                     long start = Stopwatch.GetTimestamp();

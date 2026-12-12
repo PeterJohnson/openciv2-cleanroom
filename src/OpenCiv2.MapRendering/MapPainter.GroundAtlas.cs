@@ -51,7 +51,7 @@ public sealed partial class MapPainter
         retainedGroundAtlas = null;
     }
 
-    private sealed class GroundAtlas(bool halfSize = false, bool immutableBacking = false) : IDisposable
+    private sealed class GroundAtlas(bool halfSize = false, bool immutableBacking = false, int side = GroundAtlasSide) : IDisposable
     {
         private SKBitmap? pixels;
         private readonly Dictionary<string, PackedGroundSprite> sources = new(StringComparer.Ordinal);
@@ -71,8 +71,8 @@ public sealed partial class MapPainter
             if (pixels.GetPixels() == IntPtr.Zero)
             {
                 var info = new SKImageInfo(
-                    GroundAtlasSide,
-                    GroundAtlasSide,
+                    side,
+                    side,
                     SKImageInfo.PlatformColorType,
                     SKAlphaType.Premul);
                 var flags = Image is null ? SKBitmapAllocFlags.ZeroPixels : SKBitmapAllocFlags.None;
@@ -109,17 +109,17 @@ public sealed partial class MapPainter
 
                 var crop = GroundSpriteBounds(source);
                 int paddedWidth = crop.Width + 2, paddedHeight = crop.Height + 2;
-                if (paddedWidth > GroundAtlasSide)
+                if (paddedWidth > side)
                 {
                     return false;
                 }
 
-                if (left + paddedWidth > GroundAtlasSide)
+                if (left + paddedWidth > side)
                 {
                     top += shelf;
                     left = shelf = 0;
                 }
-                if (top + paddedHeight > GroundAtlasSide)
+                if (top + paddedHeight > side)
                 {
                     return false;
                 }

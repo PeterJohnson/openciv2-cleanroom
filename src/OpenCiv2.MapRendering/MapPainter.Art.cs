@@ -299,14 +299,16 @@ public sealed partial class MapPainter
         return objects;
     }
 
-    private bool BeginColdBodyPreparation(MapScene scene, FrameKey frame)
+    private bool BeginFrameBodyPreparation(MapScene scene, FrameKey frame)
     {
         double tier = (float)frame.Camera.Zoom * frame.Scaling;
-        if (ground.Count != 0 || frame.Display.Bare || Environment.ProcessorCount < 8 || !textures.CanPrepare)
+        if (frame.Display.Bare || Environment.ProcessorCount < 8 || !textures.CanPrepare)
         {
             return false;
         }
 
+        // A pan can expose uncached city/unit art even after the initial frame.
+        // Decode those admitted bodies while the terrain for this frame is built.
         var bounds = frame.Camera.VisibleBounds(scene.Map, frame.Width, frame.Height);
         var remaining = frame.Moving is { } moving ? scene.StacksWithout(moving) : null;
         return textures.BeginBodyPreparation(VisibleBodyBindings(scene, bounds, remaining), tier);

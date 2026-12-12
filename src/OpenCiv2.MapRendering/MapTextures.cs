@@ -373,7 +373,7 @@ internal sealed class MapTextures : IDisposable
         pendingBodies = BeginPreparation(
             bindings,
             scale,
-            PreparationWorkers.MaxDegreeOfParallelism,
+            1,
             OverlappingBodyBytes);
         return pendingBodies is not null;
     }
