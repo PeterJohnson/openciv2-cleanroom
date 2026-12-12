@@ -43,8 +43,8 @@ public static class MapProjection
             }
 
             var point = geometry.Coordinates(i);
-            // A remembered unit bit is never current detection. City sites come from memory,
-            // independent of live foreign city names, size, ownership or lifetime.
+            // A remembered unit bit is never current detection. Anonymous city sites come
+            // from tile memory; fuller city identity has its separate W03 knowledge gate.
             tiles[i] = new((byte)tile.Terrain, revealed || observer == 0 ? ObserveImprovements(tile.Features)
                     : i < memory.Length ? ObserveImprovements(memory[i]) : default,
                 tile.River, map.SpecialResource(point),
@@ -145,12 +145,18 @@ public static class MapProjection
         for (int i = 0; i < cityPool.Length; i++)
         {
             ref readonly var city = ref cityPool[i];
-            if (!city.Token.Occupied || !revealed && city.Owner != identity.Observer || !geometry.Canonical(city.Position))
+            if (!city.Token.Occupied || !geometry.Canonical(city.Position))
             {
                 continue;
             }
 
             int tileIndex = geometry.TileIndex(city.Position)!.Value;
+            bool remembered = !revealed && city.Owner != identity.Observer;
+            if (remembered && (!city.KnownTo.Contains(observer) || tiles[tileIndex].Terrain is null))
+            {
+                continue;
+            }
+
             if (tiles[tileIndex].Terrain is not null)
             {
                 tiles[tileIndex] = tiles[tileIndex] with
@@ -160,13 +166,21 @@ public static class MapProjection
                 };
             }
 
-            cities.Add(new(city.Position, new((ushort)i), city.Token,
-                city.Name, city.Size,
-                revealed ? CityDetails(world, rules, city, ownPositions.Contains(tileIndex)) with
+            // P02 MV15–16/W03: known foreign cities use their last published size,
+            // including zero, for both the body selector and population annotation.
+            sbyte size = remembered ? unchecked((sbyte)city.RememberedSize[observer]) : city.Size;
+            var details = CityDetails(world, rules, city, identity.Observer, size, ownPositions.Contains(tileIndex));
+            cities.Add(new(city.Position, new((ushort)i), city.Token, city.Name, size,
+                revealed ? details with
                 {
                     Knowledge = city.Owner == identity.Observer ? CityKnowledge.Own : CityKnowledge.AuthorizedReveal,
                     Garrison = Present(ownPositions.Contains(tileIndex))
-                } : CityDetails(world, rules, city, ownPositions.Contains(tileIndex))));
+                } : remembered ? details with
+                {
+                    Knowledge = CityKnowledge.Remembered,
+                    Garrison = MapFact<MapPresence>.Withheld,
+                    Disorder = MapFact<MapPresence>.Withheld
+                } : details));
         }
         var admittedOwners = CivilizationSet.Only(observer);
         foreach (var unit in units)
@@ -216,21 +230,23 @@ public static class MapProjection
             default, work, defined ? Present(stationary) : default);
     }
 
-    private static MapCityDetails CityDetails(GameState world, RuleState rules, City city, bool knownGarrison)
+    private static MapCityDetails CityDetails(GameState world, RuleState rules, City city, CivilizationSlot observer, sbyte disclosedSize, bool knownGarrison)
     {
         int owner = city.Owner.Value;
         int tribe = world.Civilizations[owner].Tribe;
         int style = tribe >= 0 && tribe < rules.Leaders.Length ? rules.Leaders[tribe].CityStyle : -1;
+        bool palaceBonus = Improvement(city, 1) && (city.Owner == observer
+            || !world.Globals.HumanPlayers.Contains(owner) && world.Globals.Difficulty < Difficulty.King);
         var appearance = style is >= 0 and <= 5
-            ? MapFact<MapCityAppearance>.Known(MapCityAppearance.Resolve(style, city.Size,
+            ? MapFact<MapCityAppearance>.Known(MapCityAppearance.Resolve(style, disclosedSize,
                 CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, 37),
                 CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, 5),
                 CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, 24),
-                Improvement(city, 1), Improvement(city, 8) || HasGreatWall(world, rules, city.Owner)))
+                palaceBonus, Improvement(city, 8) || HasGreatWall(world, rules, city.Owner)))
             : default;
         // Only own occupants are admitted here. No observed own garrison does not imply
         // the absence of other occupants.
-        return new(city.Owner, CityKnowledge.Own, appearance, MapFact<int>.Known(city.Size),
+        return new(city.Owner, CityKnowledge.Own, appearance, MapFact<int>.Known(disclosedSize),
             knownGarrison ? Present(true) : default, Present(city.Flags.Disorder));
     }
 

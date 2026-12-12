@@ -1,7 +1,9 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
+using OpenCiv2.Query;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
@@ -13,6 +15,7 @@ public static partial class FoundationSuite
     private static void MapObserverPrivacy()
     {
         MapDeltaSafety();
+        KnownForeignCityProjection();
         using var f = new LocalUnitCommandFixture();
         var world = f.Runtime.World;
         Equal(true, f.Client.ObserveMap()!.Tiles.All(t => t == default));
@@ -84,6 +87,91 @@ public static partial class FoundationSuite
         Throws<AccessException>(() => f.Client.ObserveMap());
         world.Map.Release();
         Equal(true, f.Other.ObserveMap() is null);
+    }
+
+    // P02 MV15–17 and W03 §1: exploration, city identity and remembered population
+    // are distinct channels. A known foreign city must reach the ordinary painter.
+    private static void KnownForeignCityProjection()
+    {
+        using var f = new LocalUnitCommandFixture();
+        var world = f.Runtime.World;
+        var rules = f.Runtime.Process.Rules;
+        var point = new MapPoint(4, 2);
+        int index = world.Map.Geometry.TileIndex(point)!.Value;
+        world.Map.TileAt(point).Terrain = Terrain.Grassland;
+        world.Map.Remembered(1, point) = MapFeatures.CitySite;
+        world.Entities.Cities.SetEnd(1);
+        ref var city = ref world.Entities.Cities.Storage[0];
+        city = new() { Token = new(9), Owner = new(2), Size = 5, Name = "Foreign city", Position = point };
+        city.Improvements = city.Improvements.With(8);
+        city.Flags.Disorder = true;
+        world.Civilizations[2].Tribe = 0;
+        world.Globals.WonderCity[6] = -1;
+        rules.IsLoaded = true;
+        rules.Leaders[0].CityStyle = 2;
+        rules.Leaders[0].Color = 6;
+        Equal(0, f.Client.ObserveMap()!.Cities.Count);
+        MapKnowledge.RevealCity(world, 1, new(0));
+        Equal(0, f.Client.ObserveMap()!.Cities.Count); // A known record does not explore its tile.
+        MapKnowledge.Explore(world, 1, point);
+        MapKnowledge.Explore(world, 2, point);
+        city.Size = 23; // Actual growth has not published a new size to observer 1.
+        var before = NativeWorldCodec.Encode(world, f.Runtime.Process);
+        var random = f.Runtime.GameplayRandom.Capture();
+        var observed = f.Client.ObserveMap()!;
+        var foreign = observed.Cities.Single();
+        Equal("Foreign city", foreign.Name);
+        Equal((sbyte)5, foreign.Size);
+        Equal(CityKnowledge.Remembered, foreign.Details!.Knowledge);
+        Equal(MapFact<int>.Known(5), foreign.Details.Population);
+        Equal(MapFact<MapCityAppearance>.Known(new(2, 1, true)), foreign.Details.Appearance);
+        Equal(MapFact<MapPresence>.Withheld, foreign.Details.Garrison);
+        Equal(MapFact<MapPresence>.Withheld, foreign.Details.Disorder);
+        Equal(MapFact<MapTileOwnership>.Known(new(new(2))), observed.Tiles[index].Ownership);
+        Equal((byte)6, observed.Annotations!.ColorRole(new(2)));
+        var own = f.Other.ObserveMap()!.Cities.Single();
+        Equal(CityKnowledge.Own, own.Details!.Knowledge);
+        Equal(MapFact<int>.Known(23), own.Details.Population);
+        Equal(MapFact<MapPresence>.Known(MapPresence.Present), own.Details.Disorder);
+        var revealed = MapProjection.ObserveRevealed(world, f.Client.Identity, observed.Revision, rules)!.Cities.Single();
+        Equal(CityKnowledge.AuthorizedReveal, revealed.Details!.Knowledge);
+        Equal((sbyte)23, revealed.Size);
+        BytesEqual(before, NativeWorldCodec.Encode(world, f.Runtime.Process));
+        Equal(random, f.Runtime.GameplayRandom.Capture());
+
+        city.Size = 30;
+        city.Flags.Disorder = false;
+        f.Runtime.Publish();
+        Equal(foreign, f.Client.ObserveMap()!.Cities.Single());
+        Equal(0, MapObservationDelta.Attach(observed, f.Client.ObserveMap()!).Delta!.ChangedIndices.Count);
+        // The stock Palace appearance bonus applies to own cities and easy AI cities.
+        city.Improvements = city.Improvements.With(1);
+        world.Globals.HumanPlayers = CivilizationSet.Only(2);
+        Equal(foreign.Details.Appearance, f.Client.ObserveMap()!.Cities.Single().Details!.Appearance);
+        city.Size = 5;
+        Equal(MapFact<MapCityAppearance>.Known(new(2, 2, true)), f.Other.ObserveMap()!.Cities.Single().Details!.Appearance);
+        world.Globals.HumanPlayers = default;
+        world.Globals.Difficulty = Difficulty.King;
+        Equal(foreign.Details.Appearance, f.Client.ObserveMap()!.Cities.Single().Details!.Appearance);
+        world.Globals.Difficulty = Difficulty.Prince;
+        Equal(MapFact<MapCityAppearance>.Known(new(2, 2, true)), f.Client.ObserveMap()!.Cities.Single().Details!.Appearance);
+        city.Improvements = city.Improvements.With(1, false);
+        foreach (byte rememberedSize in new byte[] { 0, 255 })
+        {
+            city.RememberedSize[1] = rememberedSize;
+            var remembered = f.Client.ObserveMap()!.Cities.Single();
+            Equal(unchecked((sbyte)rememberedSize), remembered.Size);
+            Equal(MapFact<int>.Known(unchecked((sbyte)rememberedSize)), remembered.Details!.Population);
+            Equal(MapFact<MapCityAppearance>.Known(new(2, 0, true)), remembered.Details.Appearance);
+        }
+        city.KnownTo = default;
+        var unknown = f.Client.ObserveMap()!;
+        Equal(0, unknown.Cities.Count);
+        Equal(MapFeatures.CitySite, unknown.Tiles[index].Improvements);
+        Equal(default(MapFact<MapTileOwnership>), unknown.Tiles[index].Ownership);
+        city.KnownTo = CivilizationSet.Only(1);
+        city.Token = default;
+        Equal(0, f.Client.ObserveMap()!.Cities.Count); // An anonymous stale site does not revive a deleted city.
     }
 
     private static void MapDeltaSafety()
