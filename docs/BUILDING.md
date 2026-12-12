@@ -1,6 +1,6 @@
 # Building and testing
 
-Run commands from the repository root. `global.json` pins **.NET SDK 11.0.100**
+Run commands from the repository root. `global.json` pins **.NET SDK 11.0.101**
 and Microsoft Testing Platform; projects pin runtime **11.0.0**. Install that
 SDK on Windows, macOS or Linux; SDK roll-forward is disabled. Python **3.12+**
 runs independent validators, CLI drivers and packaging. Use `python` instead of

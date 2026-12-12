@@ -17,7 +17,7 @@ original equivalence remains unqualified.
 
 ## Build and run
 
-Install the pinned **.NET SDK 11.0.100**. Run from the repository root:
+Install the pinned **.NET SDK 11.0.101**. Run from the repository root:
 
 ```sh
 dotnet restore --locked-mode

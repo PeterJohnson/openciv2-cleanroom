@@ -33,6 +33,7 @@ class PublicationTests(unittest.TestCase):
         self.lock = self.root / 'lock.json'
         self.lock.write_text(json.dumps({'dependencies': {'net11.0': {'Example': {'resolved': '1.0', 'contentHash': self.content_hash}}}}))
         self.sdk = self.root / 'sdk'
+        self.sdk_version = json.loads((notices.ROOT / 'global.json').read_text())['sdk']['version']
         self.sdk.mkdir()
         for name in ['LICENSE.txt', 'ThirdPartyNotices.txt']:
             (self.sdk / name).write_text('SDK notice fixture')
@@ -40,7 +41,7 @@ class PublicationTests(unittest.TestCase):
 
     def generate(self):
         notices.generate(self.project, self.assets, self.lock, self.output,
-                         self.sdk, '11.0.100', '11.0.0', '', False)
+                         self.sdk, self.sdk_version, '11.0.0', '', False)
         return notices.verify(self.output)
 
     def test_republish_and_tampered_notice_rejection(self):
@@ -184,7 +185,7 @@ class PublicationTests(unittest.TestCase):
         pins.write_text(json.dumps({'version': '11.0.0', 'sha512': {'linux-x64': notices.sha512(archive.read_bytes())}}))
         with patch.object(notices, 'ROOT', self.root):
             notices.generate(self.project, self.assets, self.lock, self.output,
-                             self.sdk, '11.0.100', '11.0.0', 'linux-x64', False, True, True)
+                             self.sdk, self.sdk_version, '11.0.0', 'linux-x64', False, True, True)
             report = notices.verify(self.output)
             self.assertEqual(report['runtime']['kind'], 'native-aot')
             self.assertTrue(report['runtime']['redistributed'])
@@ -192,7 +193,7 @@ class PublicationTests(unittest.TestCase):
             archive.write_bytes(archive.read_bytes() + b'tampered')
             with self.assertRaisesRegex(ValueError, 'Runtime archive differs from pin'):
                 notices.generate(self.project, self.assets, self.lock, self.output,
-                                 self.sdk, '11.0.100', '11.0.0', 'linux-x64', False, True, True)
+                                 self.sdk, self.sdk_version, '11.0.0', 'linux-x64', False, True, True)
 
     def test_browser_accepts_pinned_restored_runtime_archive(self):
         package = 'microsoft.netcore.app.runtime.mono.browser-wasm'
@@ -208,21 +209,21 @@ class PublicationTests(unittest.TestCase):
             'version': '11.0.0', 'sha512': {'browser-wasm': notices.sha512(archive.read_bytes())}}))
         with patch.object(notices, 'ROOT', self.root):
             notices.generate(self.project, self.assets, self.lock, self.output,
-                             self.sdk, '11.0.100', '11.0.0', 'browser-wasm', True, True)
+                             self.sdk, self.sdk_version, '11.0.0', 'browser-wasm', True, True)
             report = notices.verify(self.output)
             self.assertEqual(report['runtime']['kind'], 'mono')
             self.assertEqual((self.output / 'DEPENDENCY-NOTICES/dotnet/LICENSE.TXT').read_text(), 'Mono license fixture')
             archive.write_bytes(archive.read_bytes() + b'tampered')
             with self.assertRaisesRegex(ValueError, 'Runtime archive differs from pin'):
                 notices.generate(self.project, self.assets, self.lock, self.output,
-                                 self.sdk, '11.0.100', '11.0.0', 'browser-wasm', True, True)
+                                 self.sdk, self.sdk_version, '11.0.0', 'browser-wasm', True, True)
 
     def test_native_aot_rejects_browser_and_framework_dependent_metadata(self):
         for rid, browser, self_contained in [('', False, True), ('linux-x64', True, True), ('linux-x64', False, False)]:
             with self.subTest(rid=rid, browser=browser, self_contained=self_contained):
                 with self.assertRaisesRegex(ValueError, 'requires a self-contained desktop RID'):
                     notices.generate(self.project, self.assets, self.lock, self.output,
-                                     self.sdk, '11.0.100', '11.0.0', rid, browser, self_contained, True)
+                                     self.sdk, self.sdk_version, '11.0.0', rid, browser, self_contained, True)
 
     def test_compiler_packages_receive_the_matching_sdk_license(self):
         for name in ('Microsoft.DotNet.ILCompiler', 'runtime.linux-x64.Microsoft.DotNet.ILCompiler'):

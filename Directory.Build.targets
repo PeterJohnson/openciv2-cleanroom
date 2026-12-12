@@ -1,5 +1,12 @@
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)packaging/Notices.targets" />
+  <!-- Distro SDKs only ship their own patch's app host. Use the portable
+       NuGet host for the pinned runtime on framework-dependent Linux builds. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == '' and '$(SelfContained)' != 'true' and
+                            '$(DefaultAppHostRuntimeIdentifier)' == '$(NETCoreSdkRuntimeIdentifier)' and
+                            $(NETCoreSdkPortableRuntimeIdentifier.StartsWith('linux-'))">
+    <DefaultAppHostRuntimeIdentifier>$(NETCoreSdkPortableRuntimeIdentifier)</DefaultAppHostRuntimeIdentifier>
+  </PropertyGroup>
   <!-- Hash at build time and embed in each assembly. A report must never label an old
        assembly using source hashes collected only when the report is written. -->
   <PropertyGroup>
