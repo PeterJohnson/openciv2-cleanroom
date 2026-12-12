@@ -2,6 +2,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
@@ -28,7 +29,9 @@ internal static partial class DesktopAdvisorChecks
         string source = Path.Combine(Path.GetFullPath(output), "classic-menu-source");
         string saves = Path.Combine(Path.GetFullPath(output), "classic-menu-saves");
         Directory.CreateDirectory(source); Directory.CreateDirectory(saves);
-        File.WriteAllText(Path.Combine(source, "MENU.FRE"), FoundationSuite.ClassicMenuFixture(), Encoding.Latin1);
+        File.WriteAllText(Path.Combine(source, "MENU.FRE"), FoundationSuite.ClassicMenuFixture()
+            .Replace("_GAME café", "&GAME café")
+            .Replace("GAME row 1\t", "Game && &Options\t"), Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "DESCRIBE.FRE"), ClassicInformationDescribe, Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "PEDIA.FRE"), DesktopEncyclopediaFixture.Pedia, Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "HERALD.FRE"), "@HERALDWARNING\r\nAvis personnalisé\r\n\r\nSans animation\r\nAvec animation\r\n\r\n", Encoding.Latin1);
@@ -72,15 +75,30 @@ internal static partial class DesktopAdvisorChecks
                 Require(menu.Items.Count == 10 && ((TextBlock)((MenuItem)menu.Items[9]!).Header!).Text == "More"
                     && ((MenuItem)menu.Items[9]!).Bounds.Right <= menu.Bounds.Width,
                     "supplemental actions share one visible submenu after the nine classic groups");
-                Require(((TextBlock)((MenuItem)menu.Items[0]!).Header!).Text == "_GAME café", "classic group title survives captured language lookup");
+                Require(((MenuItem)menu.Items[0]!).Header is AccessText { AccessKey: "G", ShowAccessKey: true, Text: "_GAME café" }, "classic group title survives captured language lookup");
                 var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture();
                 ulong cursor = game.Player.SubmissionCursor;
                 Control Option(string id) => view.GetLogicalDescendants().OfType<Control>().Single(c => AutomationProperties.GetAutomationId(c) == "options." + id);
                 foreach (int command in new[] { 0x101, 0x102, 0x103 })
                 {
-                    var item = OpenClassicMenu(view, "GAME", command);
+                    if (command == 0x101)
+                    {
+                        view.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.LeftAlt, KeyModifiers = KeyModifiers.Alt });
+                        view.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.G, KeySymbol = "g", KeyModifiers = KeyModifiers.Alt });
+                        view.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.LeftAlt });
+                        Dispatcher.UIThread.RunJobs();
+                        Require(((MenuItem)menu.Items[0]!).IsSubMenuOpen, "Alt+G opens the classic Game menu");
+                    }
+                    var item = command == 0x101 ? (MenuItem)((MenuItem)menu.Items[0]!).Items[0]! : OpenClassicMenu(view, "GAME", command);
                     Require(item.IsEnabled, "local options are available");
-                    ClickMenuItem(item);
+                    if (command == 0x101)
+                    {
+                        Require(item.Header is AccessText { AccessKey: "O", ShowAccessKey: true, Text: "Game & _Options\tCtrl+Q" },
+                            "classic menu shows mnemonic and literal ampersand while retaining the shortcut hint");
+                        ((Control)window.FocusManager!.GetFocusedElement()!).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.O, KeySymbol = "o" });
+                        Dispatcher.UIThread.RunJobs();
+                    }
+                    else ClickMenuItem(item);
                     if (command == 0x102)
                     {
                         Require(Option("field.2") is CheckBox { Content: string caption } && caption.Contains("Avec animation", StringComparison.Ordinal)

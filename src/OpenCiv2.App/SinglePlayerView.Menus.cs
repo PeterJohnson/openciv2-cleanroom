@@ -1,5 +1,8 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Classic;
@@ -10,11 +13,10 @@ namespace OpenCiv2.App;
 internal sealed partial class SinglePlayerView
 {
     private sealed record MenuContext(ClientIdentity Client, UnitTarget? Unit, CityTarget? City, MapPoint Cursor);
-    private sealed class MenuLeaf(string control, MenuItem item, TextBlock caption, string? initial, Func<bool>? available)
+    private sealed class MenuLeaf(string control, MenuItem item, string? initial, Func<bool>? available)
     {
         public string Control { get; } = control;
         public MenuItem Item { get; } = item;
-        public TextBlock Caption { get; } = caption;
         public string? LastControlText { get; set; } = initial;
         public Func<bool>? Available { get; } = available;
     }
@@ -34,8 +36,41 @@ internal sealed partial class SinglePlayerView
         menuBar.Children.Add(gameMenu);
         menuBar.Children.Add(menuError);
         toolbar.Children.Insert(0, menuBar);
-        gameMenu.Opened += (_, _) => { Refresh(); menuContext = CurrentMenuContext(); };
+        void CaptureContext()
+        {
+            Refresh();
+            menuContext = CurrentMenuContext();
+        }
+
+        // Access keys can open a submenu without raising Menu.Opened.
+        gameMenu.AddHandler(MenuItem.SubmenuOpenedEvent, (_, _) =>
+        {
+            if (menuContext is null)
+            {
+                CaptureContext();
+            }
+        }, handledEventsToo: true);
+        gameMenu.AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel);
+        gameMenu.Opened += (_, _) => CaptureContext();
         gameMenu.Closed += (_, _) => menuContext = null;
+    }
+
+    private void OnMenuKey(object? sender, KeyEventArgs e)
+    {
+        if (!gameMenu.IsOpen || menuContext is null || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Alt)
+            || string.IsNullOrEmpty(e.KeySymbol))
+        { return; }
+
+        var group = gameMenu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsSubMenuOpen);
+        var match = group?.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsVisible && item.IsEffectivelyEnabled
+            && item.Header is AccessText caption && string.Equals(caption.AccessKey, e.KeySymbol, StringComparison.OrdinalIgnoreCase));
+        if (match is null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        match.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
     }
 
     private MenuContext? CurrentMenuContext() => boundPlayer is not null && ReferenceEquals(owner.Player, boundPlayer)
@@ -109,7 +144,7 @@ internal sealed partial class SinglePlayerView
                 { groups = new(DefaultMenuGroups(new HashSet<string>(StringComparer.Ordinal))); }
                 foreach (var group in groups)
                 {
-                    var item = new MenuItem { Header = new TextBlock { Text = group.Label } };
+                    var item = new MenuItem { Header = MenuCaption(classicCommands.Count > 0, group.Label) };
                     AutomationProperties.SetAutomationId(item, "single-player.menu/" + group.Id);
                     AddMenuItems(item, group.Items, group.Id, classicCommands);
                     gameMenu.Items.Add(item);
@@ -130,7 +165,7 @@ internal sealed partial class SinglePlayerView
             if (leaf.Available is null && exists && control is Button button && button.Content?.ToString() is { } current && current != leaf.LastControlText)
             {
                 // Authored text is initial text. Only a real control-label transition replaces it.
-                leaf.Caption.Text = current;
+                leaf.Item.Header = new TextBlock { Text = current };
                 leaf.LastControlText = current;
             }
         }
@@ -164,6 +199,51 @@ internal sealed partial class SinglePlayerView
             DesktopMenuActions.Identity(id), ((Button)controls[id]).Content?.ToString() ?? "", OwnedList<MenuEntry>.Empty)))))
         .Where(group => group.Items.Count != 0);
 
+    private static TextBlock MenuCaption(bool classic, string label)
+    {
+        // Classic MENU uses & for access keys. Native labels and tab-separated
+        // shortcut hints are literal, and never define command bindings.
+        if (!classic || !label.Contains('&'))
+        { return new TextBlock { Text = label }; }
+
+        int end = label.IndexOf('\t');
+        if (end < 0)
+        {
+            end = label.Length;
+        }
+
+        var text = new System.Text.StringBuilder();
+        int key = -1;
+        for (int i = 0; i < end; i++)
+        {
+            if (label[i] == '&' && i + 1 < end)
+            {
+                if (label[i + 1] == '&')
+                {
+                    ++i;
+                }
+                else if (key < 0 && !char.IsWhiteSpace(label[i + 1]))
+                {
+                    key = text.Length;
+                    continue;
+                }
+            }
+            text.Append(label[i]);
+        }
+        text.Append(label.AsSpan(end));
+        if (key < 0)
+        {
+            return new TextBlock { Text = text.ToString() };
+        }
+
+        var caption = new AccessText
+        {
+            Text = text.ToString(0, key).Replace("_", "__") + "_" + text.ToString(key, text.Length - key).Replace("_", "__")
+        };
+        caption.SetValue(AccessText.ShowAccessKeyProperty, true);
+        return caption;
+    }
+
     private void AddMenuItems(MenuItem parent, OwnedList<MenuEntry> entries, string group,
         IReadOnlyDictionary<(string Group, string Entry), int> classicCommands)
     {
@@ -171,8 +251,7 @@ internal sealed partial class SinglePlayerView
         {
             if (entry.Kind == MenuEntryKind.Separator)
             { parent.Items.Add(new Separator()); continue; }
-            var caption = new TextBlock { Text = entry.Label };
-            var item = new MenuItem { Header = caption };
+            var item = new MenuItem { Header = MenuCaption(classicCommands.ContainsKey((group, entry.Id)), entry.Label) };
             AutomationProperties.SetAutomationId(item, "single-player.menu/" + group + "/" + entry.Id);
             if (entry.Kind == MenuEntryKind.Submenu)
             {
@@ -206,7 +285,7 @@ internal sealed partial class SinglePlayerView
                         route = () => OpenEditor(null, action);
                     }
                 }
-                menuLeaves.Add(new(control, item, caption, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));
+                menuLeaves.Add(new(control, item, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));
                 item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available); };
             }
             parent.Items.Add(item);
