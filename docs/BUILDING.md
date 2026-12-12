@@ -548,7 +548,13 @@ command and use a separate output path. Append a workload name such as
 `dirty-world` to repeat one series. For shorter software diagnostics, use
 `--diagnostic-performance pan` and `--diagnostic-direct-performance pan` with
 separate output files to compare retained-viewport rendering and the supported
-direct fallback against independent fresh frames. Run Linux host timing separately to
+direct fallback against independent fresh frames. The additional `pan-small` and
+`pan-fast` workloads compare 3- and 96-pixel diagonal steps at zoom 1.5625 (one
+step above the desktop's initial zoom), including newly exposed terrain and art.
+These diagnostics also include a 1920×1080 backing at 2× display scaling.
+Use `--diagnostic-performance pan-fast` for a short cache-miss diagnostic; these
+offscreen runs do not establish input-to-display latency or performance acceptance.
+Run Linux host timing separately to
 observe actual pointer and world-update events through the desktop window:
 
 ```sh

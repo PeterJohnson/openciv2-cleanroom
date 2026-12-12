@@ -27,14 +27,17 @@ internal static class NativeMapPerformance
     public static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool quick, double atlasAdmissionMs, double fontAdmissionMs,
         string? modeFilter, bool direct)
     {
-        if (modeFilter is not null && !Modes.Contains(modeFilter, StringComparer.Ordinal))
-            throw new ArgumentException($"Unknown performance workload '{modeFilter}'. Expected one of {string.Join(", ", Modes)}.");
+        if (modeFilter is not null && !Modes.Contains(modeFilter, StringComparer.Ordinal)
+            && modeFilter is not ("pan-small" or "pan-fast"))
+            throw new ArgumentException($"Unknown performance workload '{modeFilter}'. Expected one of {string.Join(", ", Modes)}, pan-small, pan-fast.");
         string[] modes = modeFilter is null ? Modes : [modeFilter];
         using var fixture = new ScopedMapPerformanceWorld();
         using var process = Process.GetCurrentProcess();
         int runs = quick ? 1 : 3, continuous = quick ? 18 : 300, warmup = quick ? 3 : 30, replacements = quick ? 3 : 20;
         var results = new List<object>();
-        foreach (var size in new[] { new Workload(1920, 1080, 1), new Workload(3840, 2160, 1), new Workload(5120, 2880, 2) })
+        IEnumerable<Workload> sizes = [new(1920, 1080, 1), new(3840, 2160, 1), new(5120, 2880, 2)];
+        if (modeFilter is "pan-small" or "pan-fast") sizes = sizes.Prepend(new(1920, 1080, 2));
+        foreach (var size in sizes)
         {
             for (int run = 1; run <= runs; run++)
             {
@@ -107,7 +110,11 @@ internal static class NativeMapPerformance
         double half = Math.Sqrt(width * height / (252 * 32d * 252 * 16 * .5));
         half = Math.Max(.25, half);
         double X = width / 2 - 64 * 32 * half, Y = height / 2 - 110 * 16 * half;
-        var origin = new MapCamera(X, Y, half);
+        // Additional diagnostics compare short and long drags one zoom step
+        // above the desktop's initial view, where new terrain needs a higher tier.
+        var origin = mode is "pan-small" or "pan-fast"
+            ? new MapCamera(width / 2 - 64 * 32 * 1.5625, height / 2 - 110 * 16 * 1.5625, 1.5625)
+            : new MapCamera(X, Y, half);
         var observation = fixture.Capture();
         var scene = new MapScene(observation);
         long epoch = candidate.SetScene(scene), fresh = reference.SetScene(new(observation));
@@ -120,7 +127,14 @@ internal static class NativeMapPerformance
             long time = Stopwatch.GetTimestamp(), beforeAllocation = GC.GetAllocatedBytesForCurrentThread();
             var beforePause = GC.GetTotalPauseDuration();
             var camera = origin;
-            if (mode == "pan")
+            if (mode is "pan-small" or "pan-fast")
+            {
+                int step = frame + warm;
+                double distance = mode == "pan-fast" ? 96 : 3;
+                camera = origin.Pan(step * distance / size.Density, step * distance / 3 / size.Density,
+                    observation, width, height);
+            }
+            else if (mode == "pan")
             {
                 int step = frame + warm;
                 // Include one physical pixel, diagonal movement and discrete
@@ -135,7 +149,7 @@ internal static class NativeMapPerformance
                 double desired = distant + (near - distant) * (.5 + .5 * Math.Sin(frame * .047));
                 camera = origin.ZoomAt(width * .57, height * .43, Math.Log(desired / half, 1.25)).Pan(0, 0, observation, width, height);
             }
-            if (mode is "pan" or "continuous-zoom")
+            if (mode is "pan" or "pan-small" or "pan-fast" or "continuous-zoom")
                 NativeMapMatrix.Require(camera != lastCamera, $"{size.Width} {mode} frame {frame} must change its camera");
             lastCamera = camera;
             double project = 0, prepare = 0;
@@ -212,6 +226,7 @@ internal static class NativeMapPerformance
             run,
             mode,
             halfZoom = half,
+            initialZoom = origin.Zoom,
             minZoom,
             maxZoom,
             halfDistinctTiles = distinctHalf,
