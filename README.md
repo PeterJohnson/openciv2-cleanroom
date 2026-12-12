@@ -26,12 +26,38 @@ dotnet test --project tests/OpenCiv2.Base.Tests -c Release --no-build --no-resto
 dotnet run --project src/OpenCiv2.Cli -c Release --no-build -- --help
 ```
 
-For the desktop application:
+For the desktop application, restore the optional solution:
 
 ```sh
 dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
-dotnet run --project src/OpenCiv2.Desktop -c Release
 ```
+
+**Map graphics require explicit asset and font paths.** Obtain and verify the
+pinned graphics package and DejaVu fonts as described in the
+[graphics setup instructions](docs/BUILDING.md#avalonia-desktop).
+The asset root must contain `package.json` and `data/atlas-hd.pack`; the font root
+must contain `LICENSE` and `ttf/`. Supply both paths together:
+
+```sh
+dotnet run --project src/OpenCiv2.Desktop -c Release -- \
+  --assets /path/to/runtime-package \
+  --fonts /path/to/dejavu-fonts-ttf-2.37
+```
+
+For example, if you extracted the packages under `build/desktop/content/`:
+
+```sh
+dotnet run --project src/OpenCiv2.Desktop -c Release -- \
+  --assets build/desktop/content/assets \
+  --fonts build/desktop/content/fonts
+```
+
+These packages are not included in a source checkout, and the launcher does not
+discover them automatically. A bare `dotnet run --project src/OpenCiv2.Desktop -c Release`
+uses limited preview graphics: plain shapes/outlines in place of map sprites.
+Selecting a classic game/content folder supplies gameplay data and text; it does
+not load the graphics atlas. Add `--no-build` before `--` when reusing an existing
+Release build.
 
 The [build guide](docs/BUILDING.md) covers Windows, macOS, Linux, browser
 publication, optional Lua/SQLite, independent CLI tests and formatting.
