@@ -37,7 +37,26 @@ internal static partial class DesktopAdvisorChecks
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
             string path = Path.Combine(saves, "menu.oc2save");
-            var presentation = new SinglePlayerDesktopPresentation();
+            ulong now = 1000;
+            var presentation = new SinglePlayerDesktopPresentation { MovementClock = () => now };
+            // Drive the actual U02 completion binding independently of the optional
+            // relocation slide. It must never need an operation or a live unit lookup.
+            var completion = presentation.Create(runtime, () => throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException(), () => throw new InvalidOperationException()).Gameplay.Effects.Movement.Completion;
+            int viewer = game.Player.Identity.Observer.Value;
+            completion.PauseEnemyMovement(15);
+            Require(presentation.HoldEnemyMovement(viewer), "normal enemy pause starts");
+            now += 149;
+            Require(presentation.HoldEnemyMovement(viewer), "15-tick pause remains active before its deadline");
+            ++now;
+            Require(!presentation.HoldEnemyMovement(viewer), "15-tick pause expires without another command");
+            completion.PauseEnemyMovement(10);
+            Require(!presentation.HoldEnemyMovement(viewer + 1) && !presentation.HoldEnemyMovement(viewer),
+                "a different observer discards the pending pause");
+            completion.PauseEnemyMovement(10);
+            Require(presentation.HoldEnemyMovement(viewer), "unanimated pause starts");
+            presentation.ClearPrivateView();
+            Require(!presentation.HoldEnemyMovement(viewer), "concealment clears an active pause");
             using var content = new DesktopClassicGameplayContent(resources);
             using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
             DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, path, new ClassicStorage(saves), primary: true);
@@ -126,8 +145,16 @@ internal static partial class DesktopAdvisorChecks
                 cursor = game.Player.SubmissionCursor;
                 var rates = OpenClassicMenu(view, "KINGDOM", 0x201);
                 Require(((TextBlock)rates.Header!).Text == "KINGDOM row 1\tCtrl+Q", "classic rows bind by ID, not their arbitrary labels or shortcut suffixes");
-                ClickMenuItem(rates); ClickMenuItem(rates); view.Tick(false);
+                ClickMenuItem(rates); ClickMenuItem(rates);
                 var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                completion.PauseEnemyMovement(10);
+                view.Tick(false);
+                now += 99;
+                view.Tick(false);
+                Require(presentation.Slide is null && !dialog.IsVisible && owner.Busy,
+                    "visible unanimated enemy movement holds the next queued command for 10 ticks");
+                ++now;
+                view.Tick(false);
                 Require(dialog.IsVisible && game.Player.SubmissionCursor == cursor + 1, "classic tax command is accepted exactly once");
                 int adjust = dialog.Model!.Spec.Options!.Single(o => o.Label == "Adjust tax").Value;
                 Click(dialog.Choices[adjust]); view.Tick(false);

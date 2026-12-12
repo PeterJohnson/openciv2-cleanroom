@@ -41,9 +41,10 @@ original builds and scope.
   release and one accepted step. F03 bit `0x40` enables P05 unmodified Enter
   through the P06 close action. Bundled controls exercised both states, Shift,
   rename focus and autosave restoration in both modes.
-  The option review also connected Fast slide and the existing U02 enemy pause
-  callback to the map timeline. Desktop slide durations are 80 and 200 ms,
-  with the optional enemy pause extending presentation only. The restored
+  The initial option review connected Fast slide and the U02 enemy pause
+  callback to the map timeline. That build only extended an existing slide
+  and missed pauses for visible unanimated movement. The follow-up below
+  separates the pause from the 80 and 200 ms desktop slides. The restored
   movement test observes the fast frame. The view coalesces slides within a
   pump, checks the observer and both visible endpoints, and drops private
   presentation at handoff. Timing is a desktop choice. Other groups retain
@@ -72,6 +73,20 @@ original builds and scope.
 
 The [acceptance matrix](m5-acceptance.md) reconciles the remaining exit
 criteria and retains the original HOT controls and requalification procedure.
+
+## U02 enemy movement pause follow-up
+
+Core selects the 10- or 15-tick pause at [common finish](algorithms/U02-movement-and-zones-of-control.md#common-finish).
+The desktop now holds the next gameplay operation at the pump boundary for
+10 ms per requested tick, even when no slide was produced. Rendering and
+timer callbacks continue. The delay is observer-local and clears on handoff,
+control change or restoration. It is absent from saves and replay inputs.
+
+The `--advisor-ui-checks` regression drives the completion callback without
+a slide and checks a queued menu command at 99 and 100 ms. It also checks
+the 150 ms deadline, observer mismatch and concealment. The U02 foundation
+cases cover the separate Core decisions for animated, unanimated, hidden
+animation and skipped pauses. These checks supplement the indexed M5 runs.
 
 ## Acceptance inventory
 

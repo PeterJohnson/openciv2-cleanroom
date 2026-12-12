@@ -15,6 +15,41 @@ public sealed class SinglePlayerDesktopPresentation
     // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
     internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
     internal void ClearSlide() => Slide = null;
+    // U02 can request a pause without ever producing a slide. Start timing at
+    // the desktop pump boundary so work inside AdvanceOne cannot eat the delay.
+    internal Func<ulong> MovementClock { get; init; } = () => SeamApp.Clock.Milliseconds;
+    private (int Viewer, ulong Milliseconds)? pendingPause;
+    private (int Viewer, ulong Until)? activePause;
+
+    private void PauseEnemyMovement(int viewer, int ticks)
+    {
+        ulong prior = pendingPause is { } pending && pending.Viewer == viewer ? pending.Milliseconds : 0;
+        pendingPause = (viewer, prior + (ulong)ticks * 10);
+    }
+
+    internal bool HoldEnemyMovement(int? viewer)
+    {
+        if (pendingPause is null && activePause is null)
+        { return false; }
+        ulong now = MovementClock();
+        if (pendingPause is { } pending)
+        {
+            pendingPause = null;
+            ulong start = activePause is { } current && current.Viewer == pending.Viewer ? Math.Max(now, current.Until) : now;
+            activePause = (pending.Viewer, start + pending.Milliseconds);
+        }
+        if (activePause is { } pause && pause.Viewer == viewer && now < pause.Until)
+        { return true; }
+        activePause = null;
+        return false;
+    }
+
+    internal void ClearMovement()
+    {
+        ClearSlide();
+        pendingPause = activePause = null;
+    }
+
     public bool HasWonderMovie => wonderMovies.Count != 0;
     public WonderMovieNotice? TakeWonderMovie() => wonderMovies.TryDequeue(out var notice) ? notice : null;
     public void ClearWonderMovies() => wonderMovies.Clear();
@@ -34,7 +69,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void ClearPrivateView()
     {
         ClearWonderMovies();
-        ClearSlide();
+        ClearMovement();
         Cursor = default;
         SelectedCity = PendingCity = null;
         ParadropUnit = null;
@@ -49,6 +84,7 @@ public sealed class SinglePlayerDesktopPresentation
     {
         ArgumentNullException.ThrowIfNull(state);
         ClearWonderMovies();
+        ClearMovement();
         Cursor = state.Cursor;
         SelectedCity = state.SelectedCity;
         PendingCity = state.PendingCity;
@@ -78,13 +114,7 @@ public sealed class SinglePlayerDesktopPresentation
         var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
             unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot,
             slide: move => Slide = (Viewer(), move, world.Globals.GameOptions.FastSlide ? 80 : 200),
-            enemyPause: ticks =>
-            {
-                if (Slide is { } last && last.Viewer == Viewer() && world.Entities.Units.At(last.Move.Unit.Slot).Owner.Value != Viewer())
-                {
-                    Slide = (last.Viewer, last.Move, last.Duration + ticks * 10);
-                }
-            });
+            enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks));
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
             (city, zoom) => { if (zoom || SelectedCity == city) { PendingCity = city; } },

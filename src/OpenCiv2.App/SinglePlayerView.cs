@@ -923,8 +923,18 @@ internal sealed partial class SinglePlayerView : UserControl
 
         owner.NotifyExecutionBoundary();
         long start = Stopwatch.GetTimestamp();
-        for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && !HoldInformationPump() && owner.AdvanceOne(); ++i)
-        { }
+        // Yield between operations even if the visible enemy step had no
+        // animation. Keep rendering, private decisions and timer callbacks live.
+        bool paused = presentation.HoldEnemyMovement(panel.View.Identity?.Observer.Value);
+        for (int i = 0; !paused && i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && !HoldInformationPump(); ++i)
+        {
+            bool changed = owner.AdvanceOne();
+            paused = presentation.HoldEnemyMovement(panel.View.Identity?.Observer.Value);
+            if (!changed)
+            {
+                break;
+            }
+        }
         owner.NotifyExecutionBoundary();
         if (owner is HotseatDesktopGame { Decision: { } decision })
         { panel.Follow(decision.Correlation.Command); }
@@ -938,11 +948,11 @@ internal sealed partial class SinglePlayerView : UserControl
         CompleteAdvisor();
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.RetireCommand(completed.Correlation.Command); }
-        if (!pauseForControl && editor?.IsVisible != true)
+        if (!paused && !pauseForControl && editor?.IsVisible != true)
         { automation?.Tick(); }
         panel.Refresh();
         var play = panel.View.SinglePlayer;
-        bool resumeView = resume && !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp && !credits.IsVisible && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
+        bool resumeView = !paused && resume && !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp && !credits.IsVisible && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
         if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } failed
             && failed.Code.StartsWith("rule_hook_", StringComparison.Ordinal)
             && displayedHookFailure != failed.Correlation.Command)
@@ -971,7 +981,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         else if (resumeView && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
-        else if ((resumeView || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
+        else if (!paused && (resumeView || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
             && (!play.InputRequired || !play.PlayerPhase))
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
@@ -1209,6 +1219,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { return; }
         // S03 changes control within the retained turn. Clear controller-owned displays,
         // not the cursor or the session's input continuation as at a hotseat handoff.
+        presentation.ClearMovement();
         automation?.PlayerControlChanged();
         ConcealGameMenu();
         boundPlayer = current;
