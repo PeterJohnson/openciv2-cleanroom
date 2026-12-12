@@ -82,7 +82,8 @@ internal sealed partial class SinglePlayerView
                     var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
                         new(group.Items.Select((entry, index) =>
                         {
-                            string? control = DesktopMenuActions.ClassicControl(entry.Command);
+                            string? control = entry.Command == 0x701 && owner is HotseatDesktopGame
+                                ? "toggle-mode" : DesktopMenuActions.ClassicControl(entry.Command);
                             if (entry.Command != 0)
                             { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
                             // The general editor also owns mode preparation and world edits.
@@ -199,7 +200,7 @@ internal sealed partial class SinglePlayerView
                         available = () => editor?.CanOpenClassicSection(section) == true;
                         route = () => OpenEditor(section);
                     }
-                    else if (DesktopMenuActions.ClassicWorldEditor(command) is { } action)
+                    else if (control != "toggle-mode" && DesktopMenuActions.ClassicWorldEditor(command) is { } action)
                     {
                         available = () => owner is SinglePlayerDesktopGame && editor?.CanOpenClassicAction(action, presentation.Cursor) == true;
                         route = () => OpenEditor(null, action);

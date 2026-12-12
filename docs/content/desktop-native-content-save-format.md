@@ -28,7 +28,12 @@ a checksum never supplies authority. Disabled declared scripts remain disabled.
 The desktop captures and encodes everything before opening atomic replacement.
 Generated and loaded native-package games use this manual Save path unless their
 automation host supplies a task-aware continuation. Existing classic/continuation
-autosaves retain their own semantics. Loading requires no original folder, fresh
+autosaves retain their own semantics. In particular, a rotating OC2SCN02
+autosave uses the continuation loader and fresh seed. Both standalone paths
+can export a new scenario from the current world, accepted edits and captured
+media. Export restarts event definitions and requires new task consent.
+
+Loading an OC2DNC01 manual save requires no original folder, fresh
 seed or installation lookup. It restores OC2OWN directly, follows the pending
 command and preserves accepted responses; it does not run F06, setup or turn entry.
 Optional player-task selection after loading retains the automation host's normal

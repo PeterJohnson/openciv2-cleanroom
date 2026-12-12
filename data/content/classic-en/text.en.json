@@ -13563,9 +13563,712 @@
         }
       ],
       "choices": []
+    },
+    {
+      "id": "hotseat.join-name",
+      "parameters": {
+        "leader": "text"
+      },
+      "title": [
+        {
+          "text": "Join a civilization"
+        }
+      ],
+      "body": [
+        {
+          "text": "Choose a name for your leader."
+        },
+        {
+          "text": " Current name: "
+        },
+        {
+          "parameter": "leader"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "label": [
+            {
+              "text": "Use this name"
+            }
+          ]
+        },
+        {
+          "id": "cancel",
+          "label": [
+            {
+              "text": "Cancel"
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "id": "leader",
+          "kind": "text",
+          "label": [
+            {
+              "text": "Leader name"
+            }
+          ],
+          "initial": {
+            "parameter": "leader"
+          },
+          "maxLength": 23
+        }
+      ],
+      "defaults": {
+        "choice": "accept"
+      }
+    },
+    {
+      "id": "options.graphics",
+      "parameters": {
+        "throne": "boolean",
+        "diplomacy": "boolean",
+        "heralds": "boolean",
+        "advances": "boolean",
+        "council": "boolean",
+        "wonders": "boolean"
+      },
+      "title": [
+        {
+          "text": "Graphics options"
+        }
+      ],
+      "body": [
+        {
+          "text": "Choose which scenes appear during play."
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "label": [
+            {
+              "text": "Save graphics"
+            }
+          ]
+        },
+        {
+          "id": "cancel",
+          "label": [
+            {
+              "text": "Cancel"
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "id": "throne",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Show the throne room"
+            }
+          ],
+          "initial": {
+            "parameter": "throne"
+          }
+        },
+        {
+          "id": "diplomacy",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Show diplomatic meetings"
+            }
+          ],
+          "initial": {
+            "parameter": "diplomacy"
+          }
+        },
+        {
+          "id": "heralds",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Play herald animations"
+            }
+          ],
+          "initial": {
+            "parameter": "heralds"
+          }
+        },
+        {
+          "id": "advances",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Open the Civilopedia for new advances"
+            }
+          ],
+          "initial": {
+            "parameter": "advances"
+          }
+        },
+        {
+          "id": "council",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Animate the council"
+            }
+          ],
+          "initial": {
+            "parameter": "council"
+          }
+        },
+        {
+          "id": "wonders",
+          "kind": "checkbox",
+          "label": [
+            {
+              "text": "Play wonder movies"
+            }
+          ],
+          "initial": {
+            "parameter": "wonders"
+          }
+        }
+      ],
+      "defaults": {
+        "choice": "accept"
+      }
     }
   ],
-  "helpTopics": [],
+  "helpTopics": [
+    {
+      "id": "help.rules.road-movement-multiplier",
+      "subject": {
+        "globalRule": "roadMovementMultiplier"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Movement allowance multiplier on roads"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.trireme-loss-denominator",
+      "subject": {
+        "globalRule": "triremeLossDenominator"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Chance of losing a trireme at sea, expressed as one in this many"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.food-per-citizen",
+      "subject": {
+        "globalRule": "foodPerCitizen"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Food consumed per citizen each turn"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.food-box-rows",
+      "subject": {
+        "globalRule": "foodBoxRows"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Rows required to fill the food box"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.shield-box-rows",
+      "subject": {
+        "globalRule": "shieldBoxRows"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Rows required to fill the production box"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.settler-food-low-government",
+      "subject": {
+        "globalRule": "settlerFoodLowGovernment"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Food support per settler under early governments"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.settler-food-high-government",
+      "subject": {
+        "globalRule": "settlerFoodHighGovernment"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Food support per settler under advanced governments"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.unhappiness-city-size",
+      "subject": {
+        "globalRule": "unhappinessCitySize"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "City size used to calculate initial discontent"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.unhappiness-empire-size",
+      "subject": {
+        "globalRule": "unhappinessEmpireSize"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Empire size used to calculate additional discontent"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.aqueduct-size",
+      "subject": {
+        "globalRule": "aqueductSize"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Population threshold for requiring an aqueduct"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.sewer-size",
+      "subject": {
+        "globalRule": "sewerSize"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Population threshold for requiring a sewer system"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.technology-cost-paradigm",
+      "subject": {
+        "globalRule": "technologyCostParadigm"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Base research cost factor"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.transformation-work",
+      "subject": {
+        "globalRule": "transformationWork"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Work required to transform terrain"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.monarchy-free-support",
+      "subject": {
+        "globalRule": "monarchyFreeSupport"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Units supported without shield cost under Monarchy"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.communism-free-support",
+      "subject": {
+        "globalRule": "communismFreeSupport"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Units supported without shield cost under Communism"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.fundamentalism-free-support",
+      "subject": {
+        "globalRule": "fundamentalismFreeSupport"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Units supported without shield cost under Fundamentalism"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.communism-palace-distance",
+      "subject": {
+        "globalRule": "communismPalaceDistance"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Effective distance from the capital under Communism"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.fundamentalism-science-loss-percent",
+      "subject": {
+        "globalRule": "fundamentalismScienceLossPercent"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Percentage of science lost under Fundamentalism"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.production-switch-loss-percent",
+      "subject": {
+        "globalRule": "productionSwitchLossPercent"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Percentage of shields lost when switching production categories"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.paradrop-range",
+      "subject": {
+        "globalRule": "paradropRange"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Maximum paradrop distance"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.spaceship-mass-thrust-paradigm",
+      "subject": {
+        "globalRule": "spaceshipMassThrustParadigm"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Mass and thrust factor for spaceship travel"
+        }
+      ]
+    },
+    {
+      "id": "help.rules.fundamentalism-science-cap-tenths",
+      "subject": {
+        "globalRule": "fundamentalismScienceCapTenths"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Maximum science allocation under Fundamentalism in tenths"
+        }
+      ]
+    },
+    {
+      "id": "help.events.events",
+      "subject": {
+        "interaction": "events.events"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a trigger, then add actions to run when it matches. Apply each draft before finishing the event file."
+        }
+      ]
+    },
+    {
+      "id": "help.events.unitkilled",
+      "subject": {
+        "interaction": "events.unitkilled"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Match the destroyed unit type and the attacking and defending civilizations."
+        }
+      ]
+    },
+    {
+      "id": "help.events.citytaken",
+      "subject": {
+        "interaction": "events.citytaken"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Match the captured city and the two sides in its capture."
+        }
+      ]
+    },
+    {
+      "id": "help.events.turn",
+      "subject": {
+        "interaction": "events.turn"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a turn number, or use Every for a check each turn."
+        }
+      ]
+    },
+    {
+      "id": "help.events.turninterval",
+      "subject": {
+        "interaction": "events.turninterval"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the number of turns between checks. Use a positive interval."
+        }
+      ]
+    },
+    {
+      "id": "help.events.negotiation",
+      "subject": {
+        "interaction": "events.negotiation"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the speaker and listener and which human or computer participants match."
+        }
+      ]
+    },
+    {
+      "id": "help.events.scenarioloaded",
+      "subject": {
+        "interaction": "events.scenarioloaded"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose music, sound or wonder movie settings for scenario startup."
+        }
+      ]
+    },
+    {
+      "id": "help.events.randomturn",
+      "subject": {
+        "interaction": "events.randomturn"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Enter a positive denominator. Larger numbers make a match less likely."
+        }
+      ]
+    },
+    {
+      "id": "help.events.noschism",
+      "subject": {
+        "interaction": "events.noschism"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the defending civilization whose split should be prevented."
+        }
+      ]
+    },
+    {
+      "id": "help.events.receivedtechnology",
+      "subject": {
+        "interaction": "events.receivedtechnology"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the recipient and the advance that activates the event."
+        }
+      ]
+    },
+    {
+      "id": "help.events.text",
+      "subject": {
+        "interaction": "events.text"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Enter up to twenty lines of text for the event notice."
+        }
+      ]
+    },
+    {
+      "id": "help.events.moveunit",
+      "subject": {
+        "interaction": "events.moveunit"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the owner, unit type and source region, then set a destination and count."
+        }
+      ]
+    },
+    {
+      "id": "help.events.createunit",
+      "subject": {
+        "interaction": "events.createunit"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a unit, owner, veteran status and home city. List possible placement tiles."
+        }
+      ]
+    },
+    {
+      "id": "help.events.changemoney",
+      "subject": {
+        "interaction": "events.changemoney"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a recipient. Use a negative amount to subtract from its treasury."
+        }
+      ]
+    },
+    {
+      "id": "help.events.playwavefile",
+      "subject": {
+        "interaction": "events.playwavefile"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a sound from the package or specify a classic sound file."
+        }
+      ]
+    },
+    {
+      "id": "help.events.makeaggression",
+      "subject": {
+        "interaction": "events.makeaggression"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the aggressor and the target civilization."
+        }
+      ]
+    },
+    {
+      "id": "help.events.justonce",
+      "subject": {
+        "interaction": "events.justonce"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Prevent the event from repeating after its actions finish."
+        }
+      ]
+    },
+    {
+      "id": "help.events.playcdtrack",
+      "subject": {
+        "interaction": "events.playcdtrack"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a track number for the music player."
+        }
+      ]
+    },
+    {
+      "id": "help.events.dontplaywonders",
+      "subject": {
+        "interaction": "events.dontplaywonders"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Suppress wonder movies for this scenario."
+        }
+      ]
+    },
+    {
+      "id": "help.events.changeterrain",
+      "subject": {
+        "interaction": "events.changeterrain"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose a terrain type and the four corners of the affected area."
+        }
+      ]
+    },
+    {
+      "id": "help.events.destroyacivilization",
+      "subject": {
+        "interaction": "events.destroyacivilization"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose the civilization to remove from play."
+        }
+      ]
+    },
+    {
+      "id": "help.events.givetechnology",
+      "subject": {
+        "interaction": "events.givetechnology"
+      },
+      "parameters": {},
+      "body": [
+        {
+          "text": "Choose an advance and the civilization that receives it."
+        }
+      ]
+    }
+  ],
   "facts": [
     {
       "id": "advance.effect.advance.communism",

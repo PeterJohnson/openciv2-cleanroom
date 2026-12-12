@@ -8,6 +8,7 @@ namespace OpenCiv2.Session;
 
 public abstract partial class LocalGameplaySession
 {
+    public const string FocusPieces = "unit.focus", ViewPieces = "unit.view";
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
         Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", Found = "city.found",
         Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
@@ -17,6 +18,20 @@ public abstract partial class LocalGameplaySession
     {
         var world = runtime.World;
         var rules = runtime.Process.Rules.Definitions;
+        // VIEW 301 can activate a different unit and enter diplomatic contact.
+        // Neither command takes a target supplied by an old map selection.
+        runtime.RegisterCommand(new(new(1, FocusPieces, "Focus the active unit or activate the next selectable unit.",
+            AccessClass.Player, new([]), new([])), (actor, _, _) => new(PlayerAdmission(actor)),
+            _ => new Scoped(this, context => PlayerAdmission(context.Actor), context =>
+                new UnitFocusOperation(Gameplay.Focus.Begin(presentation.View().Cursor, 1,
+                    world.Multiplayer.LocalHuman, Call(context, "focus")), recipient, presentation.Intelligence), true)));
+        runtime.RegisterCommand(new(new(1, ViewPieces, "Inspect the map without moving the active unit.",
+            AccessClass.Player, new([]), new([])), (actor, _, _) => new(PlayerAdmission(actor)),
+            _ => new Scoped(this, context => PlayerAdmission(context.Actor), _ => Immediate(() =>
+            {
+                world.MovementMode = MovementMode.View;
+                return new();
+            }), true, consumesInput: false)));
         var orders = new UnitPlayerOrders(world, rules, Gameplay.Stacks, presentation.Units);
         var pillage = new PillageCommand(world, rules, Gameplay.Diplomacy.Attacks, Gameplay.Diplomacy.War, Units.Pillage);
         var life = Gameplay.Lifecycle;

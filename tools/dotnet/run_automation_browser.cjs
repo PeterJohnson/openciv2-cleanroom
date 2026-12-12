@@ -40,9 +40,9 @@ async function main() {
         console.log(`Lua page loaded in ${Date.now() - started} ms.`);
         // Full owner encode/restore cases grow the aggregate suite; individual
         // script instruction, heap and command budgets remain independently tested.
-        // The 82-group suite has measured near the old 180-second limit even
+        // The 82-group suite has measured above 300 seconds even
         // without competing builds. Keep headroom for aggregate runtime variance.
-        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 300000 });
+        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 600000 });
         const report = await page.evaluate(() => globalThis.automationResults);
         report.ElapsedMilliseconds = Date.now() - started;
         report.Browser = browser.version();

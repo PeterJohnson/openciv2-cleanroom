@@ -5,14 +5,15 @@ A C#/.NET implementation of Civilization II Multiplayer Gold Edition
 desktop and browser UI. The portable core and command-line tools also run without
 a display, graphics assets, Lua or SQLite.
 
-**This is not yet a playable game.** The M1 foundations implement classic file
-codecs, content tools, state, scoped session clients, setup/load/save workflows,
-bounded checkpoints and registered conformance operations. The application
-exercises a real session command through Avalonia and a console; optional Lua
-uses the same authority and command APIs. M2's rendering and platform development
-is [closed with tracked deferrals](docs/m2-closeout.md); full performance/platform
-acceptance remains open. M3 is the main workstream for the first playable slice;
-the next implementation pass validates local Linux and defers browser work.
+**Desktop M5 is complete with explicit deferrals, qualified on Linux.**
+[M4](docs/m4-acceptance.md) covers single-player mechanics, classic AI and
+player automation. [M4a](docs/m4a-acceptance.md) adds configurable rules and pure
+Lua hooks. The [M5 acceptance audit](docs/m5-acceptance.md) covers scenarios,
+editors, hotseat, content and UI. Password-protected classic HOT interchange
+with the original game remains deferred. Use native saves for protected hotseat play.
+Browser delivery and additional-platform qualification remain deferred.
+[M2’s tracked deferrals](docs/m2-closeout.md) still apply. Whole-game
+original equivalence remains unqualified.
 
 ## Build and run
 
@@ -61,15 +62,16 @@ Vorbis and animated WebP alongside original WAV/AVI inputs. See the
   registered operations, fixtures and explicit evidence gaps.
 - [Content](docs/content/README.md), [JSON formats](docs/content/data-format.md),
   [schemas](docs/content/schemas/README.md) and [gameplay data](docs/content/gameplay-format.md):
-  data contracts and the standalone-content work still required.
+  data contracts and the [bundled English profile](docs/content/bundled-classic.md).
 - [Performance](docs/performance/README.md): workload budgets, measured costs and
   reproducible collectors.
 
 Core/CLI, Lua/SQLite and self-contained packages have passed hosted CI on Linux
 x64, macOS ARM64 and Windows x64. Browser tests execute in Chromium WebAssembly.
-Actual Windows/macOS desktop interaction, shutdown and target-hardware performance
-remain pending. Full menus, DPI/IME/accessibility, browser storage, complete
-original-peer networking and playable gameplay retain their milestone gates.
+Bounded Windows/macOS desktop checks are recorded in the validation guide; full
+platform and target-hardware performance acceptance remain open. Desktop
+UI, content and hotseat are qualified on Linux within the M5 limits above.
+Original-peer networking remains planned for M6.
 
 Implement gameplay from this repository's specifications. Do not consult or
 translate OpenCiv2 or Civ2 reconstruction/decompilation source. External source

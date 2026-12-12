@@ -53,7 +53,7 @@ autosaves before directory changes or backup rotation. This prevents a capsule
 from omitting authority/task history while implying full continuation. The
 separate [native owner](native-owner-state-format.md) and
 [desktop checkpoint](desktop-scenario-checkpoint-format.md) profiles retain
-supported pending work and authority. Standalone native content remains M5 work.
+supported pending work and authority. See [standalone desktop content](bundled-classic.md).
 
 ## Binary envelope
 

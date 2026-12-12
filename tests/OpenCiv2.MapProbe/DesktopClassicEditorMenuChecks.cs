@@ -24,8 +24,10 @@ internal static partial class DesktopEditorChecks
         if (Directory.Exists(home)) Directory.Delete(home, true);
         Directory.CreateDirectory(Path.Combine(home, "SCENARIO"));
         File.WriteAllText(Path.Combine(home, "MENU.TXT"), FoundationSuite.ClassicMenuFixture(), Encoding.Latin1);
+        File.WriteAllText(Path.Combine(home, "HELP.TXT"), "@HELPEVENTS\r\nGeneral help\r\n\r\n\r\n@HELPTURN\r\nChoose a turn\r\n\r\n\r\n@HELPTEXT\r\nWrite a notice\r\n\r\n\r\n", Encoding.Latin1);
         var resources = ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", new(), home, home);
         File.Delete(Path.Combine(home, "MENU.TXT"));
+        File.Delete(Path.Combine(home, "HELP.TXT"));
         FoundationSuite.WithScenarioModeOwner(home, (game, runtime) =>
         {
             using var content = new DesktopClassicGameplayContent(resources);
@@ -35,18 +37,19 @@ internal static partial class DesktopEditorChecks
             { RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, content) };
             owner.ConfigureClassicMenus(() => resources.Menus.Read());
             var mode = DesktopScenarioFolders.Bind(game);
-            var events = DesktopEventEditor.Bind(game);
+            var events = DesktopEventEditor.Bind(game, content);
             var view = new SinglePlayerView(owner, presentation, painter, false, scenarioMode: mode,
                 eventEditor: events, ruleEditor: DesktopAdvanceRuleEditor.Bind(game),
                 improvementEditor: DesktopImprovementRuleEditor.Bind(game), unitRuleEditor: DesktopUnitRuleEditor.Bind(game),
                 terrainRuleEditor: DesktopTerrainRuleEditor.Bind(game), tribeRuleEditor: DesktopTribeRuleEditor.Bind(game),
-                cosmicRuleEditor: DesktopCosmicRuleEditor.Bind(game))
+                cosmicRuleEditor: DesktopCosmicRuleEditor.Bind(game), choosePackagePath: () => Task.FromResult<string?>(null), packageWorkspace: new DesktopPackageWorkspace())
             { Background = Brushes.White };
             var window = new Window { Width = 1100, Height = 950, Content = view };
             window.Show(); view.Activate(); Dispatcher.UIThread.RunJobs();
             try
             {
                 var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
+                Require(!editor.Controls.ContainsKey("export-package"), "classic owner without a standalone exporter hides package export");
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
                 var scope = (ComboBox)editor.Controls["scope"];
                 Require(!Open(0x809).IsEnabled, "classic editor requires scenario preparation");
@@ -92,8 +95,17 @@ internal static partial class DesktopEditorChecks
                     "routed event editor acquires the real content hold");
                 Require(!Open(0x804).IsEnabled, "active content session blocks a second editor"); menu.Close();
                 var eventPanel = view.GetLogicalDescendants().OfType<EventEditorPanel>().Single();
+                var help = (TextBlock)eventPanel.Controls["help"];
+                Press("events.context-help");
+                Require(help.Text == "General help", "captured general help before selection");
+                Press("events.action-help");
+                Require(help.Text == "Write a notice", "captured action help");
                 ((ComboBox)eventPanel.Controls["trigger-kind"]).SelectedIndex = 2; Press("events.add-trigger");
-                ((TextBox)eventPanel.Controls["turn"]).Text = "77"; Press("events.apply"); Press("events.finish");
+                ((TextBox)eventPanel.Controls["turn"]).Text = "77";
+                Press("events.trigger-help");
+                Require(help.Text == "Choose a turn" && ((TextBox)eventPanel.Controls["turn"]).Text == "77",
+                    "trigger help preserves the open draft");
+                Press("events.apply"); Press("events.finish");
                 string destination = Path.Combine(home, "SCENARIO", "MENUS", "EVENTS.TXT");
                 Require(File.Exists(destination) && File.ReadAllText(destination).Contains("turn=77", StringComparison.Ordinal)
                     && runtime.World.Events.Collection.Count == 1 && !editor.ContentSessionOpen,

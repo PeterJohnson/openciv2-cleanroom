@@ -7,8 +7,8 @@ namespace OpenCiv2.Session;
 
 public sealed partial class SinglePlayerGame
 {
-    /// <summary>Author a fresh scenario from a settled native world. This bounded profile keeps
-    /// authored definitions unchanged. It is not an exact resume or a transfer of script authority.</summary>
+    /// <summary>Author a fresh scenario from a settled native world. Accepted rule changes become
+    /// native defaults for fresh starts. It is not an exact resume or a transfer of script authority.</summary>
     public ContentArchive ExportScenarioPackage()
     {
         CheckAlive();
@@ -16,16 +16,19 @@ public sealed partial class SinglePlayerGame
         { throw new InvalidOperationException("Package export requires an idle world with editing enabled"); }
         if (nativeScenario is null || nativeScenario.Profile.Pack.Scenarios.Single(s => s.Id == nativeScenario.Profile.Id).RuleSource != ScenarioRuleSource.Package)
         { throw new NotSupportedException("Current-world package export requires package-owned content"); }
-        if (ScenarioScriptsEnabled || runtime.ScenarioAuthorityUsed || runtime.World.ScenarioVariables.Schema is not null)
-        { throw new NotSupportedException("Current-world package export does not yet support enabled scenario tasks or scenario variables"); }
+        var content = nativeScenario.Profile.Content;
+        if (runtime.World.ScenarioVariables.Capture() is { } variables
+            && variables.Schema.Definitions.Where((entry, i) => entry.Initial != variables.Values[i]).Any())
+        { content = ScenarioPackageDefaults.Apply(content, ScenarioPackageDefaults.Values(variables.Schema, variables.Values)); }
         var sourceFlags = RuleCompatibility.CaptureUnitFlags(NativeRules.Load(nativeScenario.Profile.Pack).Input);
         var liveFlags = RuleCompatibility.CaptureUnitFlags(runtime.Process.Rules.Definitions);
+        NativeRuleEdits? edits = null;
         if (GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions) != RuleIdentity
             || TribeRuleState.CaptureChanges(runtime.Process.Rules) is not null
             || sourceFlags.Where((value, i) => value != (liveFlags?[i] ?? 0u)).Any())
-        { throw new NotSupportedException("Live rule edits must be authored into the package before current-world export"); }
-        if (nativeScenario.Events.Capture(runtime.World).EditedSounds is not null)
-        { throw new NotSupportedException("Live event edits must be authored into the package before current-world export"); }
+        { edits = NativeRuleEdits.Capture(nativeScenario.Profile.Pack, runtime.Process.Rules); }
+        var snapshot = nativeScenario.Events.Capture(runtime.World);
+        var events = snapshot.EditedSounds is null ? null : NativeEventExport.Encode(snapshot, runtime.Process.Rules.Definitions.Snapshot());
         if (nativeScenario.Profile.Content.Packs.Count >= ContentArchive.MaximumPacks)
         { throw new NotSupportedException("The current package has no room for a starting-world overlay"); }
         _ = new ScenarioBriefingContent(nativeScenario.Profile.Pack, nativeScenario.Profile.Id);
@@ -34,7 +37,13 @@ public sealed partial class SinglePlayerGame
         // remains applied even if later archive construction or external publication fails.
         if (ExportScenario("current-world.SCN", storage) != CoreSaveStatus.Success || storage.Bytes is null)
         { throw new IOException("Could not prepare the starting scenario world"); }
-        return ScenarioPackageExport.Create(nativeScenario.Profile.Content, nativeScenario.Profile.Id, storage.Bytes);
+        var archive = ScenarioPackageExport.Create(content, nativeScenario.Profile.Id, storage.Bytes, edits, events);
+        if (events is not null)
+        {
+            var bindings = nativeScenario.Events.CaptureBindings(runtime.World);
+            _ = NativeEventContent.Load(archive.Load(), runtime.Process.Rules.Definitions.Snapshot(), bindings.CivilizationNames);
+        }
+        return archive;
     }
 
     private sealed class PackageWorldStorage : IFileStorage

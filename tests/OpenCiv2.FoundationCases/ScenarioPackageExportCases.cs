@@ -64,23 +64,28 @@ public static partial class FoundationSuite
         // Live edited definitions must never silently revert to the original package.
         var originalAdvance = runtime.Process.Rules.Definitions.Advances[0];
         runtime.Process.Rules.Definitions.Advances[0] = runtime.Process.Rules.Definitions.Advances[0] with { AiValue = 19 };
-        var before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
-        Throws<NotSupportedException>(() => game.ExportScenarioPackage());
-        BytesEqual(before, NativeWorldCodec.Encode(runtime.World, runtime.Process));
+        var edited = ContentArchiveCodec.Decode(ContentArchiveCodec.Encode(game.ExportScenarioPackage())).Load();
+        Equal(19, (int)NativeRules.Load(edited).Input.Definitions.Advances[0].AiValue);
+        Equal(originalAdvance.AiValue, NativeRules.Load(pack).Input.Definitions.Advances[0].AiValue);
         Equal(random, runtime.GameplayRandom.Capture());
         runtime.Process.Rules.Definitions.Advances[0] = originalAdvance;
         var leader = runtime.Process.Rules.Leaders[0]; var attack = leader.Attack;
         leader.Attack = 7;
-        Throws<NotSupportedException>(() => game.ExportScenarioPackage()); leader.Attack = attack;
+        var changedTribe = NativeRules.Load(game.ExportScenarioPackage().Load()).Input;
+        Equal(7, (int)changedTribe.Definitions.Tribes[0].Personality[0]);
+        leader.Attack = attack;
         RuleCompatibility.RestoreUnitFlags(runtime.Process.Rules.Definitions, new(Enumerable.Repeat(0x80000000u, 62)));
-        Throws<NotSupportedException>(() => game.ExportScenarioPackage());
+        Throws<ContentException>(() => game.ExportScenarioPackage());
         RuleCompatibility.RestoreUnitFlags(runtime.Process.Rules.Definitions, null);
         var eventPort = game.EventEditor(new(_ => false, new EventExportStorage()));
         Equal(true, EventHostApply(eventPort, EventWorldEditKind.Begin).Receipt.Accepted);
         Throws<InvalidOperationException>(() => game.ExportScenarioPackage());
-        EventHostAdd(eventPort, new EventTriggerEdit.Turn(7));
+        ulong added = EventHostAdd(eventPort, new EventTriggerEdit.Turn(7));
+        Equal(true, EventHostApply(eventPort, EventWorldEditKind.AddAction, added, action: new EventActionEdit.ChangeMoney(human.Value, 21)).Receipt.Accepted);
         Equal(true, EventHostApply(eventPort, EventWorldEditKind.Finish).Receipt.Accepted);
-        Throws<NotSupportedException>(() => game.ExportScenarioPackage());
+        var events = NativeEventContent.Load(game.ExportScenarioPackage().Load(), runtime.Process.Rules.Definitions.Snapshot(), new(Enumerable.Repeat("Player", 8))).Events.Last().Input.Values;
+        Equal(7, events.Turn);
+        Equal(21, events.MoneyAmount);
 
         // An inherited scenario's task descriptor and source are copied from their captured
         // owner, with exact bytes and requested grants but no executable authority.
@@ -119,8 +124,7 @@ public static partial class FoundationSuite
             using var scriptedGame = fixture.Start()!;
             Equal(CommandStatus.Completed, OwnedCommand(scriptedGame, SinglePlayerSession.Advance).Status);
             Equal(true, scriptedGame.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
-            if (enabled) { Throws<NotSupportedException>(() => scriptedGame.ExportScenarioPackage()); }
-            else { Equal(1, scriptedGame.ExportScenarioPackage().Load().Scenarios.Single(s => s.Id == ClassicContent.ScenarioId).Scripts.Count); }
+            Equal(1, scriptedGame.ExportScenarioPackage().Load().Scenarios.Single(s => s.Id == ClassicContent.ScenarioId).Scripts.Count);
             Equal(0, scriptedGame.ActivatedScenarioScripts.Count);
         }
         var scriptedOverlay = ScenarioPackageExport.Create(scripted, ClassicContent.ScenarioId, world);

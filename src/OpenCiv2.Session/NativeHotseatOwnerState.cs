@@ -151,7 +151,7 @@ public sealed partial class HotseatGame
         ArgumentNullException.ThrowIfNull(players);
         CheckAlive();
         return !closed && !advancing && Ready && (scenario ? ScenarioScriptsEnabled : !ScenarioScriptsEnabled)
-            && passwordChange is null && Player is { } player
+            && PendingTimer is null && passwordChange is null && Player is { } player
             && (round is not null || normalSeat is not null && (scenario || normalSeat == player.Identity.Participant && !temporaryAccess))
             && PendingAccess is null && PendingHandoff is null && runtime.World.Globals.Multiplayer == GameMode.Hotseat
             && (round is null || runtime.OwnsPendingHotseatRound(round.Value))

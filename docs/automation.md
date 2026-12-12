@@ -110,7 +110,8 @@ tasks. Explicit player steps use OC2DHT02 to save all seats, archived source,
 engine state, resources and supported private dialogs. The automation launcher's
 `--human` mode can load these files without the original source path, after
 script approval and saved-player authentication. Ready/terminal tasks do not
-start implicitly and paused tasks stay paused. Player-task replay remains open.
+start implicitly and paused tasks stay paused. For the separate joint-task replay profile see the
+[hotseat evidence](m5-desktop.md#joint-player-and-scenario-operation-replay).
 
 ## Bounded player observations
 
@@ -266,9 +267,8 @@ message, labelled choice, text field, and timeout default. The shared headless
 suite and desktop input driver execute this same script. Authored-game replay
 records normal submitted content/replies and explicit timeout decisions; format 3
 adds timeout entries while preserving format 1/2 decoding. Replay uses a fixed
-clock and recorded decisions, without human input or rerunning Lua. Full-session
-replay, saved task restoration and hotseat remain separate work in their owning
-milestones. The scenario profile below adds explicit private recipients.
+clock and recorded decisions, without human input or rerunning Lua. For full-session replay, saved steps and hotseat see
+the [desktop profiles](m5-acceptance.md). The scenario profile below adds explicit private recipients.
 
 ## Scenario profile, API 1
 
@@ -297,8 +297,9 @@ There is no scenario reply, arbitrary field-write, player impersonation or grant
 - `scenario.map_page` takes the same page arguments and returns width/height/flat
   plus `tiles`, whose page contains position, terrain, river and feature flags.
 - `scenario.commands`, `command`, `result`, `cancel`, `wait` and `log` have the
-  common task semantics under scenario grants. Commands currently include only
-  the S02 treasury action and private authored dialogs. Polling cannot access
+  common task semantics under scenario grants. The allowlist covers treasury,
+  aggression, technology grants, unit creation, unit orders, typed variable
+  changes and private dialogs. Each task sees only its granted operations. Polling cannot access
   another task's command IDs, even on the same scenario lease.
 - `ui.message(participantId, spec)` and `ui.choose(participantId, spec)` require an
   explicit decimal-string recipient from the grant. Their specs and typed results
@@ -313,8 +314,8 @@ retained accepted effects and failure after effects. Both profiles use bounded
 requests/replies, output, instructions and calls; isolated desktop tests exercise
 both profiles' heap caps. The optional desktop launcher also supports explicitly enabled
 [declared package tasks](content/scenario-scripts.md), explicit-step checkpoints
-and native owner replay with captured resources. Coroutine persistence and hotseat
-remain open. Legacy native continuation saves remain guarded after scenario
+and native owner replay with captured resources. Local hotseat step tasks retain authenticated player and scenario state.
+Coroutine stacks cannot be saved. Legacy native continuation saves remain guarded after scenario
 authority activation; step tasks use the separate desktop checkpoint format. See [scenario authority](scenario-client.md).
 
 ## Limits and lifetime
@@ -425,8 +426,7 @@ runs the same F05 setup using the transcript and selected raw map bytes. Ordinar
 loads selected from that screen use the loaded profile above.
 
 Each profile records one successful owner. New/load replacement controls are
-unavailable after installation while recording; scenario and replacement recording
-remain open. Close only after gameplay commands and dialogs settle;
+unavailable after installation while recording; the [native scenario and hotseat profiles](m5-acceptance.md) have separate recording paths. Close only after gameplay commands and dialogs settle;
 closing with pending work reports an export failure. Storage failures, unsupported
 paths or resource limits also invalidate export while ordinary game effects remain.
 No truncated successful recording is produced. Capsules include selected local data
@@ -437,9 +437,8 @@ or portable task checkpoints.
 Fresh bounded steps propose one command and preserve its retained result across
 metadata restore; script hashes, state/API versions and exclusive submission
 cursors prevent accidental restart of earlier work. Player observations use the
-existing scoped read adapters. This does not persist a Lua stack. Desktop owner
-save integration, durable hotseat task files and event subscription restoration
-remain M5 work. Browser resource isolation and
+existing scoped read adapters. This does not persist a Lua stack. The [desktop audit](m5-acceptance.md) records owner saves, authenticated
+hotseat step files and player subscription isolation. Browser resource isolation and
 Windows/macOS qualification of the desktop worker are deferred.
 
 ## Build and evidence
@@ -523,7 +522,8 @@ aliases. The shared `hotseat-scenario-tasks` case uses both task forms to commit
 treasury effect, wait for a different player's authenticated choice, remain paused
 through a normal handoff, then execute the later effect once. This is live engine
 and interpreter coverage. The desktop integration below adds declared-task
-scheduling and complete step files; hotseat replay remains separate work.
+scheduling and complete step files. Replay records operations independently
+of producer execution.
 
 
 Hotseat scenario step tasks also have engine-component continuation tests through
@@ -535,5 +535,9 @@ now joins these components in OC2DHT03, including
 optional per-seat player tasks. Its scheduler preserves one active step evaluation,
 conceals player controls at handoff and retains session-owned scenario tasks.
 Scenario sources remain explicitly enabled and approved; loading restores archived
-metadata after the saved player authenticates. Native autosaves and hotseat replay
-remain unavailable for enabled tasks.
+metadata after the saved player authenticates. For an authorized native hotseat save,
+the [desktop replay capsule](m5-desktop.md#desktop-native-hotseat-replay-capsule)
+records accepted operations and choices, including explicitly approved initial
+player leases and timed hotseat sessions. It does not restart a Lua interpreter.
+Keep the native task save for continued automation. This replay qualification
+does not cover all startup profiles or add task state to classic files.

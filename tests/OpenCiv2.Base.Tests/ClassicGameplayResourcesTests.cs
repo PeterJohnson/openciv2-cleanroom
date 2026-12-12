@@ -64,7 +64,12 @@ public sealed partial class ClassicGameplayResourcesTests : IDisposable
         var directories = Directories;
         var captured = ClassicGameplayResources.Capture(new(root), directories, "OPTIONS", new(), Scenario, Home);
         Assert.Equal((root, Scenario, Home, "FRE"), (directories.Working, directories.Search, directories.Home, directories.Extension));
-        Assert.Equal(28, captured.Text.Resources.Count); // Credits, advice and menus include each search/home layer.
+        Assert.Equal(32, captured.Text.Resources.Count);
+        foreach (string directory in new[] { Scenario, Home })
+        {
+            foreach (string file in new[] { "HELP.FRE", "HERALD.FRE" })
+            { Assert.Contains(captured.Text.Resources, r => r.Directory == directory && r.Name == file && r.Bytes is null); }
+        }
         Assert.Contains(captured.Text.Resources, r => r.Directory == Scenario && r.Name == "CITYPREF.TXT" && r.Bytes is null);
         byte[] bytes = ClassicGameplayResourcesCodec.Encode(captured);
         var saved = ClassicGameplayResourcesCodec.Decode(bytes);

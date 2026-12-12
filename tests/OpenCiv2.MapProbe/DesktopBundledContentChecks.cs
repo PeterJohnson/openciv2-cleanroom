@@ -2,6 +2,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
@@ -20,7 +21,7 @@ using OpenCiv2.Session;
 internal static class DesktopBundledContentChecks
 {
     private sealed record Evidence(string Prompt, string Interaction, string Before, string After, string Notices, ulong Cursor);
-    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume, bool autosave)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -30,12 +31,34 @@ internal static class DesktopBundledContentChecks
         void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
         var catalog = new NativeMenuContent(ClassicContent.Builtin.Load());
         catalog.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Registered);
-        foreach (bool hotseat in new[] { false, true })
+        string storage = Path.GetFullPath(Path.Combine(output, "storage"));
+        Directory.CreateDirectory(storage);
+        foreach (int run in Enumerable.Range(0, resume && !autosave ? 3 : 2))
         {
+            bool hotseat = run > 0, joined = run == 2;
             string mode = hotseat ? "hotseat" : "single";
-            string storage = Path.GetFullPath(Path.Combine(output, mode)); Directory.CreateDirectory(storage);
-            string savedPath = Path.Combine(storage, "pending.oc2save"), evidencePath = Path.Combine(storage, "expected.json");
-            var expected = resume ? JsonSerializer.Deserialize<Evidence>(File.ReadAllText(evidencePath))! : null;
+            string prefix = hotseat ? "Hotseat-" : "Single-";
+            string other = hotseat ? "Single-" : "Hotseat-";
+            string generated = Path.Combine(storage, prefix + "Generated.oc2save");
+            string automatic = Path.Combine(storage, prefix + "Ca_Auto.oc2save");
+            // The third-seat save replaces the initial hotseat choice. Retain that earlier
+            // choice separately, while the joined case reopens the production destination.
+            string pending = Path.Combine(storage, "Hotseat-Pending.oc2save");
+            string savedPath = autosave ? automatic : hotseat && !joined ? pending : generated;
+            string evidencePath = Path.Combine(output, mode + "-expected.json");
+            var protectedFiles = Directory.GetFiles(storage, other + "*.oc2save").ToDictionary(f => f, File.ReadAllBytes);
+            if (hotseat || resume)
+            {
+                Require(protectedFiles.ContainsKey(Path.Combine(storage, other + "Generated.oc2save"))
+                    && protectedFiles.ContainsKey(Path.Combine(storage, other + "Ca_Auto.oc2save")),
+                    "other mode has manual and automatic saves in the shared directory");
+            }
+            void CheckOtherMode()
+            {
+                foreach (var (file, bytes) in protectedFiles)
+                    Require(File.ReadAllBytes(file).SequenceEqual(bytes), "preserve " + Path.GetFileName(file));
+            }
+            var expected = resume && !autosave ? JsonSerializer.Deserialize<Evidence>(File.ReadAllText(evidencePath))! : null;
             // Empty directory selection must not accidentally consume nearby classic files.
             File.WriteAllText(Path.Combine(storage, "RULES.TXT"), "Unselected invalid classic rules");
             File.WriteAllText(Path.Combine(storage, "GAME.TXT"), "Unselected invalid classic prose");
@@ -65,6 +88,7 @@ internal static class DesktopBundledContentChecks
                 if (state.GetProperty("prompt").ValueKind == JsonValueKind.Object)
                 {
                     var prompt = state.GetProperty("prompt").Deserialize<SetupPrompt>()!; questions.Add(prompt.Id);
+                    if (prompt.Id == "hotseat-options") ((CheckBox)Find(setup, "setup.open")).IsChecked = true;
                     if (prompt.Options.Length > 0)
                     {
                         int index = prompt.Id == "hotseat-count" ? Array.FindIndex(prompt.Options, o => o.Label == "2") : 0;
@@ -84,7 +108,7 @@ internal static class DesktopBundledContentChecks
             if (attached) view.AttachAutomation(null);
             view.Activate();
             var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
-            if (resume && hotseat)
+            if (resume && hotseat && !autosave)
             {
                 Require(owner.Player is null && !dialog.IsVisible && owner.PrepareEncyclopediaPages() is null, "cold hotseat hides its private choice and pages");
                 Tick();
@@ -100,23 +124,153 @@ internal static class DesktopBundledContentChecks
                 if (!attached && owner.Ready) { view.AttachAutomation(null); attached = true; }
                 if (!marked && owner.Ready) { owner.MarkInstalled(); marked = true; }
                 var gate = TryFind(view, "hotseat.continue");
-                if (gate is { IsEffectivelyVisible: true, IsEnabled: true }) { Click(gate); continue; }
-                if (resume && dialog.IsVisible) break;
+                if (gate is { IsEffectivelyVisible: true, IsEnabled: true })
+                {
+                    if (autosave && TryFind(view, "hotseat.password") is TextBox password)
+                        password.Text = "BundledFixture";
+                    Click(gate); continue;
+                }
+                if (resume && !autosave && dialog.IsVisible) break;
                 if (dialog.IsVisible) { Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]); continue; }
                 if (owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave) break;
             }
             Require(owner.Player is not null, "bundled owner has an authenticated player");
+            CheckOtherMode();
+            Require(owner.SavePath == (resume ? Path.Combine(storage, prefix + "Loaded.oc2save") : generated), "mode-specific production save destination");
+            void EnterCity(Control target, KeyModifiers modifiers = KeyModifiers.None)
+            {
+                target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = modifiers });
+                Tick();
+            }
+            if (autosave)
+            {
+                Require(owner.CanSave && owner.Player!.OwnCities().Records.Any(city => city.Name == "Rome"),
+                    "actual autosave reopens the founded city at playable input");
+                Click(Find(view, "single-player.options.game")); Tick();
+                Require(((CheckBox)Find(view, "options.field.10")).IsChecked == false, "autosave restores disabled Enter closes city");
+                Click(Find(view, "options.cancel")); Tick();
+                var previousLoaded = File.ReadAllBytes(owner.SavePath);
+                MenuAction("save"); Tick();
+                Require(!previousLoaded.SequenceEqual(File.ReadAllBytes(owner.SavePath)), "resaving replaces the manual continuation with the autosave state");
+                var bytes = File.ReadAllBytes(owner.SavePath);
+                if (hotseat) _ = DesktopHotseatSaveCodec.Decode(bytes);
+                else _ = DesktopNativeContentSaveCodec.Decode(bytes);
+                CheckOtherMode();
+                window.Close();
+                continue;
+            }
+            if (joined)
+            {
+                Click(Find(view, "single-player.options.multiplayer")); Tick();
+                Require(((CheckBox)Find(view, "options.field.2")).IsChecked == true && ((CheckBox)Find(view, "options.field.3")).IsChecked == true,
+                    "cold load retains both multiplayer options");
+                Click(Find(view, "options.cancel")); Tick();
+                Click(Find(view, "single-player.profile")); Tick();
+                var summary = ((TextBlock)Find(view, "hotseat.profile")).Text!;
+                Require(summary.Contains("3 humans", StringComparison.Ordinal) && summary.Contains("Movement ×2", StringComparison.Ordinal),
+                    "profile shows the retained roster and options before the next handoff");
+                Click(Find(view, "single-player.join")); Tick();
+                var options = ((HotseatDesktopGame)owner).Game.PendingJoin!.Options!;
+                Require(options.Count(c => !c.Enabled) == 3 && options.Any(c => !c.Enabled && c.Leader == "New Leader"),
+                    "cold restore retains the third human and accepted leader name");
+                Click(Find(view, "hotseat.cancel")); Tick();
+                Require(owner.Player is null && !owner.CanSave, "cancelling the picker still requires private return");
+                ((TextBox)Find(view, "hotseat.password")).Text = "BundledFixture";
+                Click(Find(view, "hotseat.continue")); Tick();
+                Require(owner.Player!.OwnCities().Records.Single().Name == "Rome", "joining preserves the active player");
+                var local = (HotseatDesktopGame)owner;
+                local.MenuModeOverride = () => true;
+                Tick();
+                Click(Find(view, "single-player.toggle-mode")); Tick();
+                Require(local.Game.ModeStatus(owner.Player!) is { Passwords: 2, Enabled: false } && TryFind(view, "hotseat.confirm") is null,
+                    "host allowance never overrides protected roster denial");
+                Click(Find(view, "single-player.exit-hotseat")); Tick();
+                var staleQuit = Find(view, "hotseat.confirm");
+                Click(Find(view, "hotseat.decline")); Tick(); Click(staleQuit);
+                Require(window.IsVisible && owner.CanSave, "cancelled full-game quit rejects a queued confirmation");
+                Click(Find(view, "single-player.exit-hotseat")); Tick();
+                Click(Find(view, "hotseat.confirm"));
+                Require(!window.IsVisible, "full-game quit closes the window");
+                continue;
+            }
             if (!resume)
             {
                 Require(owner.CanSave, "bundled new world admits native Save");
+                Click(Find(view, "single-player.options.game")); Tick();
+                ((CheckBox)Find(view, "options.field.10")).IsChecked = true;
+                Click(Find(view, "options.apply")); Tick();
                 var units = (ComboBox)Find(view, "single-player.units");
                 units.SelectedIndex = owner.Player!.OwnUnits().Records.ToList().FindIndex(u => u.Type.Value == 0); Tick();
+                Require(Find(view, "single-player.move.0").IsEffectivelyEnabled
+                    && !Find(view, "single-player.city.prepare").IsEffectivelyEnabled, "before founding only the unit has a target");
                 MenuAction(SinglePlayerSession.Found); Tick();
                 Require(dialog.IsVisible && dialog.TextEditor.Text == "Rome", "bundled founding offers the stock Roman city name");
                 Require(!owner.CanSave && !Find(view, "single-player.save").IsEnabled, "unsupported pending founding still rejects Save");
                 Click(dialog.Choices[0]); Tick();
                 while (dialog.IsVisible) { Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]); Tick(); }
                 Require(owner.Player.OwnCities().Records.Single().Name == "Rome", "actual founding creates Rome once");
+                var beforeFind = owner.Player.SubmissionCursor;
+                Click(Find(view, "single-player.find")); Tick();
+                var locations = (ComboBox)Find(view, "single-player.find.locations");
+                Require(locations.IsEffectivelyVisible && locations.Items.Cast<string>().Any(label => label.StartsWith("Rome (", StringComparison.Ordinal)),
+                    "Find city lists the observer's newly founded city");
+                Click(Find(view, "single-player.find.cancel"));
+                Require(locations.ItemCount == 0 && owner.Player.SubmissionCursor == beforeFind, "cancelling Find clears its private list without a command");
+                Click(Find(view, "single-player.find"));
+                locations.SelectedIndex = locations.Items.Cast<string>().ToList().FindIndex(label => label.StartsWith("Rome (", StringComparison.Ordinal));
+                Click(Find(view, "single-player.find.center")); Tick();
+                Require(locations.ItemCount == 0 && owner.Player.SubmissionCursor == beforeFind
+                    && display!.Cursor == owner.Player.OwnCities().Records.Single().Position, "centering a known city does not open a city command");
+                ((ComboBox)Find(view, "single-player.cities")).SelectedIndex = 0; Tick();
+                Click(Find(view, "single-player.city.manage")); Tick();
+                Require(Find(view, "city-management.close").IsEffectivelyVisible, "newly founded city opens through the selected city control");
+                Snapshot("city");
+                var cityPanel = view.GetLogicalDescendants().OfType<CityManagementView>().Single();
+                var worked = cityPanel.Controls.Single(pair => pair.Key.StartsWith("tile.", StringComparison.Ordinal)
+                    && pair.Value is Button button && button.Content is string label && label.StartsWith('✓'));
+                Click(worked.Value); Tick(true);
+                Require(cityPanel.Controls.Values.OfType<Button>().Any(b => b.Content as string == "Entertainer"),
+                    "removing the worker refreshes the city with an entertainer");
+                ulong afterWorker = owner.Player.SubmissionCursor;
+                Click(worked.Value); Tick(true);
+                Require(owner.Player.SubmissionCursor == afterWorker, "detached worker callback cannot repeat a mutation");
+                Click(cityPanel.Controls[worked.Key]); Tick(true);
+                Require(!cityPanel.Controls.Values.OfType<Button>().Any(b => b.Content as string == "Entertainer")
+                    && ((Button)cityPanel.Controls[worked.Key]).Content is string restored && restored.StartsWith('✓'),
+                    "reassigning the tile restores the worker and its yields");
+                var staleRefresh = cityPanel.Controls["refresh"];
+                ((TabItem)Find(view, "city-management.production-tab")).IsSelected = true; Tick();
+                Snapshot("production");
+                EnterCity(cityPanel, KeyModifiers.Shift);
+                Require(cityPanel.IsVisible, "modified Enter leaves city open");
+                cityPanel.Controls["name"].Focus();
+                EnterCity(cityPanel.Controls["name"]);
+                Require(cityPanel.IsVisible, "rename editor owns Enter");
+                cityPanel.Focus();
+                EnterCity(cityPanel);
+                Require(!cityPanel.IsVisible, "enabled unmodified Enter closes city");
+                Click(Find(view, "single-player.options.game")); Tick();
+                ((CheckBox)Find(view, "options.field.10")).IsChecked = false;
+                Click(Find(view, "options.apply")); Tick();
+                Click(Find(view, "single-player.city.manage")); Tick();
+                EnterCity(cityPanel);
+                Require(cityPanel.IsVisible, "disabled Enter leaves city open");
+                Click(Find(view, "city-management.close")); Tick();
+                Require(!Find(view, "city-management.close").IsEffectivelyVisible, "closing city returns to map");
+                ulong afterClose = owner.Player.SubmissionCursor;
+                Click(staleRefresh); Tick();
+                Require(owner.Player.SubmissionCursor == afterClose, "closed city rejects delayed refresh");
+                bool hasUnit = units.SelectedIndex >= 0;
+                Require((hotseat || !hasUnit) && Find(view, "single-player.move.0").IsEffectivelyEnabled == hasUnit
+                    && Find(view, "single-player." + SinglePlayerSession.Found).IsEffectivelyEnabled == hasUnit
+                    && Find(view, "single-player.locate").IsEffectivelyEnabled == hasUnit
+                    && Find(view, "single-player.city.prepare").IsEffectivelyEnabled, "actions track the remaining unit and city selections after founding");
+                Snapshot("map");
+                Click(Find(view, "single-player.advisors")); Tick();
+                var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+                Require(advisors.Report is not null, "prepared advisor opens after city management");
+                Snapshot("advisor");
+                Click(advisors.Controls["close"]); Tick();
                 MenuAction("encyclopedia"); Tick();
                 var book = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
                 Require(book.IsVisible && book.HasBook && book.VisibleTopics.Count > 250, "bundled Civilopedia covers all eligible rules and concepts");
@@ -143,6 +297,18 @@ internal static class DesktopBundledContentChecks
                     Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
                     Require(owner.Player is not null && owner.CanSave, "password change returns to the private game");
                 }
+                var command = (TextBox)Find(view, "single-player.command");
+                command.Text = SinglePlayerSession.PrepareCity + " city=";
+                Click(Find(view, "single-player.console.complete"));
+                var rome = owner.Player!.OwnCities().Records.Single();
+                Require(command.Text == SinglePlayerSession.PrepareCity + $" city={rome.Slot.Value}:{rome.Token.Value}",
+                    "completion uses the current owner's city token");
+                ulong beforeSubmit = owner.Player.SubmissionCursor;
+                Click(Find(view, "single-player.submit"));
+                ulong submitted = owner.Player.SubmissionCursor;
+                Tick(true);
+                Require(submitted > beforeSubmit && owner.Player.SubmissionCursor == submitted && owner.Player.ObserveCity(new(rome.Slot, rome.Token)) is not null,
+                    "console prepares the live city exactly once");
                 MenuAction(SinglePlayerSession.EditRates); Tick();
                 int adjust = dialog.Model!.Spec.Options!.Single(o => o.Label == "Adjust tax").Value;
                 Click(dialog.Choices[adjust]); Tick();
@@ -157,7 +323,8 @@ internal static class DesktopBundledContentChecks
             }
             MenuAction("save"); Tick();
             Require(File.Exists(owner.SavePath) && dialog.IsVisible, "actual native Save retains the pending choice");
-            if (!resume) File.Copy(owner.SavePath, savedPath, true);
+            CheckOtherMode();
+            if (!resume && hotseat) File.Copy(owner.SavePath, pending, true);
             if (hotseat) Require(DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath)).Resources.Text.Resources.All(r => r.Bytes is null), "hotseat archive contains no original text");
             else
             {
@@ -174,6 +341,28 @@ internal static class DesktopBundledContentChecks
             else File.WriteAllText(evidencePath, JsonSerializer.Serialize(result));
             Snapshot(resume ? "restored-complete" : "complete");
             int turn = owner.Player.ObserveSinglePlayer()!.Turn;
+            var original = owner.Player;
+            var first = original.Identity;
+            var seats = owner as HotseatDesktopGame;
+            var outgoingTask = seats?.Game.Bind(ControllerKind.Automation);
+            void CheckDetached(IPlayerClient task)
+            {
+                bool detached = false, concealed = false;
+                try { task.TakeCityProductionEvents(); }
+                catch (AccessException) { detached = true; }
+                try { task.OwnCities(); }
+                catch (AccessException) { concealed = true; }
+                Require(detached && concealed, "outgoing automation loses production events and city observations");
+            }
+            var staleEnd = view.GetLogicalDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>()
+                .SelectMany(m => m.Items.OfType<MenuItem>()).Single(i => AutomationProperties.GetAutomationId(i)?.EndsWith("/end", StringComparison.Ordinal) == true);
+            var draft = (TextBox)Find(view, "single-player.command");
+            draft.Clear();
+            Click(Find(view, "single-player.console.previous"));
+            Require(resume ? string.IsNullOrEmpty(draft.Text) : draft.Text!.StartsWith(SinglePlayerSession.PrepareCity, StringComparison.Ordinal),
+                "console history stays local to the running binding");
+            draft.Text = "private draft";
+            if (hotseat) Click(Find(view, "single-player.find"));
             MenuAction("end");
             for (int i = 0; i < 2000; ++i)
             {
@@ -183,7 +372,135 @@ internal static class DesktopBundledContentChecks
                 if (!hotseat && owner.Player?.ObserveSinglePlayer() is { CanAct: true } next && next.Turn > turn && owner.CanSave) break;
             }
             if (hotseat)
+            {
                 Require(owner.Player is null && !dialog.IsVisible && owner.PrepareEncyclopediaPages() is null, "End turn conceals the outgoing hotseat player and reference view");
+                Require(string.IsNullOrEmpty(draft.Text) && ((ComboBox)Find(view, "single-player.find.locations")).ItemCount == 0 && ((ComboBox)Find(view, "single-player.cities")).ItemCount == 0
+                    && view.GetLogicalDescendants().OfType<AdvisorView>().Single().Report is null, "handoff clears private drafts, cities and reports");
+                try { _ = original.Identity; throw new InvalidOperationException("Outgoing binding is still valid"); }
+                catch (AccessException) { }
+                CheckDetached(outgoingTask!);
+                bool blocked = false;
+                try { seats!.Game.Bind(ControllerKind.Automation); }
+                catch (InvalidOperationException) { blocked = true; }
+                Require(blocked, "no automation binding before authentication");
+                Snapshot(resume ? "restored-handoff" : "handoff");
+                AdvanceSeat(false);
+                Require(owner.Player is not null && owner.Player.Identity.Participant != first.Participant
+                    && owner.Player.OwnCities().Records.All(c => c.Name != "Rome"), "second player receives a separate authenticated view");
+                var incoming = owner.Player!;
+                Click(Find(view, "single-player.console.previous"));
+                Require(string.IsNullOrEmpty(draft.Text), "next player cannot recall prior console command");
+                ulong beforeStale = incoming.SubmissionCursor;
+                staleEnd.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); Tick();
+                Require(incoming.SubmissionCursor == beforeStale && ReferenceEquals(incoming, owner.Player), "queued previous-seat menu action cannot end the incoming turn");
+                // N01 refreshes pending flags for other seats on a password change.
+                MenuAction("password"); Tick();
+                ((TextBox)Find(view, "hotseat.password")).Text = "SecondFixture";
+                Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
+                Require(owner.CanSave && ReferenceEquals(owner.Player, incoming), "second player sets a password at human input");
+                var secondTask = seats!.Game.Bind(ControllerKind.Automation);
+                Require(secondTask.Identity.Participant == incoming.Identity.Participant
+                    && secondTask.TakeCityProductionEvents() == CityProductionEvents.Empty
+                    && secondTask.OwnCities().Records.All(city => city.Name != "Rome"), "new task has a separate event queue and seat observation");
+                MenuAction("end");
+                AdvanceSeat(true);
+                CheckDetached(secondTask);
+                CheckDetached(outgoingTask!);
+                if (resume)
+                    Require(owner.Player is null && !owner.CanSave && !dialog.IsVisible, "cancelling the return password keeps private input concealed");
+                else
+                {
+                    Require(owner.Player?.Identity.Participant == first.Participant && owner.Player.OwnCities().Records.Single().Name == "Rome"
+                        && owner.Player.ObserveSinglePlayer()!.Turn > turn, "password-protected return restores the first player's city next turn");
+                    var returnedTask = seats.Game.Bind(ControllerKind.Automation);
+                    Require(returnedTask.Identity.Participant == first.Participant && returnedTask.OwnCities().Records.Single().Name == "Rome"
+                        && returnedTask.TakeCityProductionEvents() == CityProductionEvents.Empty, "return requires a fresh authorized subscription");
+                    Click(Find(view, "single-player.options.graphics")); Tick();
+                    Require(Find(view, "options.apply") is Button { Content: "Save graphics", IsDefault: true }
+                        && Find(view, "options.field.2") is CheckBox { Content: "Play herald animations" },
+                        "selected native graphics form binds actions and fields without submitting");
+                    Click(Find(view, "options.cancel")); Tick();
+                    Click(Find(view, "single-player.options.multiplayer")); Tick();
+                    ((CheckBox)Find(view, "options.field.2")).IsChecked = true;
+                    ((CheckBox)Find(view, "options.field.3")).IsChecked = true;
+                    Click(Find(view, "options.apply")); Tick();
+                    Require(seats.Game.Preferences.Multiplayer.DoubleMovement && seats.Game.Preferences.Multiplayer.DoubleProduction,
+                        "local options install double movement and production");
+                    Click(Find(view, "single-player.join")); Tick();
+                    Require(owner.Player is null && !owner.CanSave && !dialog.IsVisible, "join conceals the current seat");
+                    CheckDetached(returnedTask);
+                    var picker = (ComboBox)Find(view, "hotseat.join");
+                    Require(picker.SelectedIndex >= 0 && picker.Items.Cast<ComboBoxItem>().Count(i => !i.IsEnabled) == 2,
+                        "join offers only computer civilizations");
+                    var stalePick = Find(view, "hotseat.continue");
+                    Click(stalePick); Tick();
+                    Require(Find(view, "hotseat.continue") is Button { Content: "Use this name", IsDefault: true }
+                        && ((TextBox)Find(view, "hotseat.join")).Text == seats.Game.PendingJoin!.Name,
+                        "authored name form inherits the name without submitting");
+                    ((TextBox)Find(view, "hotseat.join")).Text = "New Leader";
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    Click(Find(view, "hotseat.cancel")); Tick();
+                    Click(stalePick); Tick();
+                    Require(seats.Game.PendingJoin!.Options!.Any(c => c.Enabled && c.Leader == "New Leader"),
+                        "gender cancellation releases the claim but keeps the name and ignores the stale picker");
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    ((ComboBox)Find(view, "hotseat.join")).SelectedIndex = 1;
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    ((TextBox)Find(view, "hotseat.password")).Text = "BundledFixture";
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    Require(owner.Player!.Identity.Participant == first.Participant && owner.CanSave,
+                        "successful join returns to the original actor");
+                    MenuAction("save"); Tick();
+                    CheckOtherMode();
+                    MenuAction("end");
+                    for (int i = 0; i < 300 && TryFind(view, "hotseat.continue") is not { IsEffectivelyVisible: true }; ++i)
+                    {
+                        Tick(true);
+                        if (dialog.IsVisible) Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]);
+                    }
+                    var late = Find(view, "hotseat.continue");
+                    Require(owner.Player is null && !owner.CanSave && late.IsEffectivelyVisible, "quit while waiting for the next player");
+                    window.Closed += (_, _) => owner.Dispose();
+                    window.Close();
+                    Click(late);
+                    Require(owner.Stopped && owner.Player is null && !owner.CanSave && owner.PrepareEncyclopediaPages() is null,
+                        "a delayed confirmation after shutdown cannot install another seat");
+                }
+
+                void AdvanceSeat(bool returning)
+                {
+                    bool cancelled = false, prompted = false;
+                    for (int i = 0; i < 300; ++i)
+                    {
+                        Tick(true);
+                        if (owner.Stopped) break;
+                        if (TryFind(view, "hotseat.continue") is { IsEffectivelyVisible: true } gate)
+                        {
+                            if (TryFind(view, "hotseat.password") is TextBox password)
+                            {
+                                prompted = true;
+                                if (returning && resume && TryFind(view, "hotseat.cancel") is { } cancel)
+                                {
+                                    password.Text = "discarded";
+                                    Click(cancel); cancelled = true;
+                                    Require(string.IsNullOrEmpty(password.Text), "password cancellation clears the detached input");
+                                    Click(gate);
+                                    continue;
+                                }
+                                password.Text = "BundledFixture";
+                            }
+                            Click(gate);
+                            continue;
+                        }
+                        if (dialog.IsVisible) { Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]); continue; }
+                        if (owner.Player?.ObserveSinglePlayer()?.CanAct == true) break;
+                    }
+                    if (returning) Require(prompted, "returning player must authenticate after password flags refresh");
+                    if (returning && resume) Require(cancelled && owner.Stopped, "cancelled handoff stops the owner");
+                }
+            }
             else
             {
                 Require(owner.Player!.ObserveSinglePlayer()!.Turn > turn && owner.CanSave, "bundled game processes AI and city turns to the next human input");
@@ -191,7 +508,11 @@ internal static class DesktopBundledContentChecks
                 if (resume) Require(File.ReadAllText(turnPath) == Audit(), "cold completion also matches the next full turn and both RNG streams");
                 else File.WriteAllText(turnPath, Audit());
             }
-            window.Close();
+            CheckOtherMode();
+            Require(DesktopRuleSelection.IsScenarioContinuation(File.ReadAllBytes(automatic)), "real scenario autosave in shared storage");
+            if (!resume) Require(DesktopRuleSelection.IsScenarioContinuation(File.ReadAllBytes(Path.Combine(storage, prefix + "Ca_Auto2.oc2save"))),
+                "automatic rotation retains the previous slot");
+            if (window.IsVisible) window.Close();
 
             void Tick(bool automatic = false) { for (int i = 0; i < 25; ++i) { view.Tick(automatic); Dispatcher.UIThread.RunJobs(); } }
             string Audit() => owner is SinglePlayerDesktopGame single ? FoundationSuite.BundledOwnerAudit(single.Game.CaptureNativeScenarioOwner())
@@ -199,7 +520,7 @@ internal static class DesktopBundledContentChecks
             void Snapshot(string name)
             {
                 view.Width = 1100; view.Height = 900; view.Measure(new(1100, 900)); view.Arrange(new(0, 0, 1100, 900)); view.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-                using var bitmap = new RenderTargetBitmap(new(1100, 900), new(96, 96)); bitmap.Render(view);
+                using var bitmap = new RenderTargetBitmap(new(1100, 900), new(96, 96)); bitmap.Render(window);
                 bitmap.Save(Path.Combine(output, mode + "-" + name + ".png"), PngBitmapEncoderOptions.Default);
             }
             void MenuAction(string control)
@@ -212,9 +533,9 @@ internal static class DesktopBundledContentChecks
                 item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); Dispatcher.UIThread.RunJobs(); menu.Close();
             }
         }
-        File.WriteAllText(Path.Combine(output, resume ? "resume.json" : "entry.json"), JsonSerializer.Serialize(new { checks, passed = true }));
-        File.WriteAllText(Path.Combine(output, resume ? "resume.identity.json" : "entry.identity.json"), ApplicationIdentity.Read(typeof(DesktopBundledContentChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
-        Console.WriteLine($"Bundled desktop {(resume ? "cold resume" : "entry")} passed: {checks}");
+        File.WriteAllText(Path.Combine(output, autosave ? "autosave.json" : resume ? "resume.json" : "entry.json"), JsonSerializer.Serialize(new { checks, passed = true }));
+        File.WriteAllText(Path.Combine(output, autosave ? "autosave.identity.json" : resume ? "resume.identity.json" : "entry.identity.json"), ApplicationIdentity.Read(typeof(DesktopBundledContentChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+        Console.WriteLine($"Bundled desktop {(autosave ? "autosave" : resume ? "cold resume" : "entry")} passed: {checks}");
     }
     private static Control? TryFind(Control root, string id) => root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
     private static Control Find(Control root, string id) => TryFind(root, id) ?? throw new InvalidOperationException("Missing control " + id);

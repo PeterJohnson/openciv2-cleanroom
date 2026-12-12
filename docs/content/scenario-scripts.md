@@ -1,9 +1,9 @@
 # Declared scenario scripts
 
-Status: initial M5 desktop package activation. This is a native extension; it does
+Desktop package activation is covered by the [M5 audit](../m5-acceptance.md). This is a native extension; it does
 not change classic S01/S02 files or authorize script discovery beside a game file.
-Desktop step task/engine continuation is implemented below; script event
-subscriptions remain open. Native owner replay is composed with desktop resource capture.
+Desktop step task/engine continuation is implemented below; step tasks can [wait for the next global turn](scenario-step-checkpoint-format.md#global-turn-delivery).
+Reactive script subscriptions remain open. Native owner replay is composed with desktop resource capture.
 
 ## Catalog and exact sources
 
@@ -88,6 +88,28 @@ replies remain owned by Session and settle once. Only a prompt visible to the
 current frontend is followed. Script logs and raw errors can contain hidden world
 data and are not copied into that player's console or status detail.
 
+## Effect and subscription stages
+
+For API 1 the extension points are task activation, command completion and
+[the next settled global turn](scenario-step-checkpoint-format.md#global-turn-delivery).
+The host admits one proposed command per step. It rechecks grants, target identity
+and the operation’s live conditions in the Session lane. A step cannot issue a
+second effect while the previous command or one of its children owns a decision.
+An accepted reply disappears from the frontend immediately. Session applies it
+once, even after task cancellation. A timeout uses the owning decision’s default.
+A surviving issuer receives the terminal result before evaluating the next step.
+
+In particular, a technology grant stores knowledge first. Turn zero takes V03’s
+early return. Otherwise the announcement or retained emissary precedes government
+entry and any government decision, then the remaining effects and recursive
+Great Library grant. A child reaches its terminal result before the parent
+returns. A denial or failure after storage preserves the committed prefix.
+Lua cannot run inside those phases. A received-technology trigger belongs to
+S02 at its prescribed dispatch stage. Nested classic actions run through their
+owning operations in fixed order, and a one-shot publishes consumption only
+after its effects. A task neither advances that cursor nor consumes the event.
+There is no generic acquisition callback or unbounded queue of missed turns.
+
 ## Current persistence boundary
 
 Enabling scripts disables ordinary/classic continuation saves and suppresses
@@ -108,9 +130,9 @@ inputs through OC2DNR01; its replay output is a world comparison image, not a ta
 written without enabling scripts reloads without execution. Explicit classic
 export remains a recovery operation, not a complete task continuation.
 
-The activation choice describes the selected catalog's persistence support. Full
-M5 still requires the remaining scenario event and task-persistence joins, complete
-native content, hotseat and editor integration.
+The activation choice describes the selected catalog's persistence support.
+See the [desktop audit](../m5-acceptance.md) for integrated single-player,
+hotseat, authoring and replay evidence and remaining gaps.
 
 The variable read/write operations use [declared native scenario values](scenario-variables.md).
 Their schemas belong to the selected gameplay behavior resource; tasks cannot add
@@ -180,8 +202,7 @@ reply; it does not remove an already created unit. Revoking a task also retains
 accepted effects. Failure of the producer Lua task cannot roll creation back.
 
 Queued and terminal commands are retained by native owner/task checkpoints and
-recorded commands/choices replay without executing producer Lua. Creation suspended
-inside revelation/contact still contains iterator children and cannot yet be
-checkpointed: the desktop save-availability predicate rejects that boundary before
-attempting a save. This remaining persistence work is an explicit M5 requirement,
-not an alternate serialization of the iterator or a silent restart of creation.
+recorded commands/choices replay without executing producer Lua. `ScenarioCreationContinuation` uses explicit creation state and the prepared
+interaction for supported nested contacts. Restore validates the target and
+resumes the accepted operation. See the [owner profile](native-owner-state-format.md)
+for admission limits.

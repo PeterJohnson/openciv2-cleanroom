@@ -219,7 +219,7 @@ end
                 click('script.start')
                 wait(lambda s: s.get('prompt') == 'Archived private choice')
                 click('script.pause'); task('Paused', 'Script One')
-                click(save_control); pending_save = storage / 'Generated.oc2save'
+                click(save_control); pending_save = storage / 'Hotseat-Generated.oc2save'
                 wait(lambda s: s.get('message') == 'Saved to ' + str(pending_save))
                 assert pending_save.read_bytes().startswith(b'OC2DHT02')
                 checks.append({'name': 'save-paused-script-with-private-pending-choice'})
@@ -239,7 +239,7 @@ end
                 state = wait(lambda s: s.get('prompt') == 'Archived private choice' and (s.get('automation') or {}).get('Status') == 'Paused')
                 assert state['controls'][save_control]['enabled']
                 checks.append({'name': 'cold-load-restores-private-choice-and-explicit-pause'})
-                click(save_control); saved_again = storage / 'Loaded.oc2save'
+                click(save_control); saved_again = storage / 'Hotseat-Loaded.oc2save'
                 wait(lambda s: s.get('message') == 'Saved to ' + str(saved_again))
                 click('0', 'choices'); task('Paused', 'Script One')
                 click('script.pause'); complete = task('Completed', 'Script One')
@@ -269,7 +269,7 @@ end
                     secret(secrets['Script One']); wait(lambda s: 'Password changed.' in (s.get('handoffText') or ''))
                     click('continue', 'handoffControls'); task('Paused', 'Script One')
                     wait(lambda s: (s.get('controls', {}).get(save_control) or {}).get('enabled'))
-                    click(save_control); suspended_save = storage / 'Generated.oc2save'
+                    click(save_control); suspended_save = storage / 'Hotseat-Generated.oc2save'
                     wait(lambda s: s.get('message') == 'Saved to ' + str(suspended_save))
                     assert suspended_save.read_bytes().startswith(b'OC2DHT02')
                     checks.append({'name': 'save-paused-current-and-suspended-seat-together'})
@@ -288,7 +288,7 @@ end
                     assert restored_pause['automation']['Detail'] == 'seat.lua'
                     assert restored_pause['play']['Rates']['Tax'] == 4 and restored_pause['controls']['save']['enabled']
                     checks.append({'name': 'cold-load-without-source-retains-current-pause-and-rates'})
-                    click(save_control); native_repeat = storage / 'Loaded.oc2save'
+                    click(save_control); native_repeat = storage / 'Hotseat-Loaded.oc2save'
                     wait(lambda s: s.get('message') == 'Saved to ' + str(native_repeat))
                     assert native_repeat.read_bytes().startswith(b'OC2DHT02')
                     click('end'); playable('Script Two'); task('Paused', 'Script Two', 'returned:Script Two')
@@ -302,7 +302,7 @@ end
                 click('end'); playable('Script Two'); task('Paused', 'Script Two')
                 click('script.cancel'); task('Cancelled', 'Script Two')
                 wait(lambda s: (s.get('controls', {}).get(save_control) or {}).get('enabled'))
-                click(save_control); native = storage / ('Loaded.oc2save' if args.steps else 'Generated.oc2save')
+                click(save_control); native = storage / ('Hotseat-Loaded.oc2save' if args.steps else 'Hotseat-Generated.oc2save')
                 wait(lambda s: s.get('message') == 'Saved to ' + str(native))
                 assert native.read_bytes().startswith(b'OC2DHT02' if args.steps else b'OC2DHT01')
                 checks.append({'name': 'native-save-after-all-tasks-stop'})

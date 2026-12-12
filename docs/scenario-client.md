@@ -1,6 +1,6 @@
 # Host-issued scenario client
 
-Status: initial desktop M5 host capability. This document describes the implemented
+This document describes the implemented
 profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
 uses this client; declared desktop package activation is implemented. Durable
 choices/grants and native replay are implemented for the checkpoint profiles
@@ -34,6 +34,9 @@ and world replacement invalidate clients. Seat changes do not transfer a recipie
 grant to the incoming civilization; they cancel unanswered prompts to that seat.
 
 ## Owned observations
+
+`GlobalTurn` requires the civilizations read grant. It supplies the signed turn
+number for the [step subscription](content/scenario-step-checkpoint-format.md#global-turn-delivery).
 
 `Units`, `Cities`, `Civilizations`, `Map` and `Variables` require their respective read flags.
 They include hidden world information, rather than a player's visibility-filtered
@@ -108,8 +111,8 @@ complete owner for desktop save/resume. The complete owner/task codecs perform t
 the component alone does not relax the older save guards.
 
 An explicit classic export is a recovery operation subject to classic data
-representability; it is not a resumed scenario task. Semantic event subscriptions,
-more owning mechanics and wider pending-mechanic continuation remain M5 work.
+representability; it is not a resumed scenario task. See the [desktop audit](m5-acceptance.md)
+for the API 1 Turn boundary, S02 dispatch and supported pending operations.
 
 ## Declared hotseat authority
 

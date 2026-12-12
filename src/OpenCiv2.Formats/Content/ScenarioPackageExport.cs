@@ -8,7 +8,7 @@ namespace OpenCiv2.Formats.Content;
 /// and script declarations are retained as data, never as consent or running task state.</summary>
 public static class ScenarioPackageExport
 {
-    public static ContentArchive Create(ContentArchive source, string scenarioId, ReadOnlySpan<byte> world)
+    public static ContentArchive Create(ContentArchive source, string scenarioId, ReadOnlySpan<byte> world, NativeRuleEdits? edits = null, OwnedList<byte>? events = null)
     {
         var pack = source.Load();
         var selected = pack.Scenarios.SingleOrDefault(s => s.Id == scenarioId)
@@ -52,13 +52,30 @@ public static class ScenarioPackageExport
                 ["notes"] = new JsonArray("New scenario start. Event consumption, task cursors, grants and random state are not continuation data.")
             }
         };
+        var additions = new Dictionary<string, ContentSource> { [path] = new("export:world/" + hash, bytes) };
+        JsonObject Add(string name, OwnedList<byte> data)
+        {
+            while (keys.Contains(name) || additions.ContainsKey(name))
+            { name = "export-" + name; }
+            string digest = ContentIdentity.Sha256(data.ToArray());
+            additions.Add(name, new("export:" + name + "/" + digest, data));
+            return new JsonObject { ["path"] = name, ["sha256"] = digest };
+        }
+        if (edits?.Rules is { } rules)
+        { manifest["files"]!["rules"] = Add("current-rules.json", rules); }
+        if (edits?.Compatibility is { } compatibility)
+        { manifest["compatibility"] = Add("current-compatibility.json", compatibility); }
+        if (events is not null)
+        { manifest["files"]!["events"] = Add("current-events.json", events); }
+        if (additions.Count > 1)
+        { manifest["id"] = "export.world." + ContentIdentity.Sha256(ContentJson.CanonicalBytes(manifest)); }
         MountedPack Mount(ArchivedContentPack archived) => new(archived.Manifest, (directory, file) =>
             archived.Files.SingleOrDefault(f => f.Directory == directory && f.Path == file)?.Source
                 ?? throw new ContentException("missing-source", file, "Required captured input is absent"));
         var scripts = Mount(owner);
         var overlay = new MountedPack(new("export:current-world/" + hash, new(ContentJson.CanonicalBytes(manifest))),
-            (directory, file) => directory.Length == 0 && file == path
-                ? new("export:world/" + hash, bytes) : scripts.Files(directory, file));
+            (directory, file) => directory.Length == 0 && additions.TryGetValue(file, out var addition)
+                ? addition : scripts.Files(directory, file));
         return ContentArchive.Capture(overlay, source.Packs.Select(Mount).ToArray(), source.Locale);
     }
 }

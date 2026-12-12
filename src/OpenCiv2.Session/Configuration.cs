@@ -33,6 +33,12 @@ public static class Configuration
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Preferences);
         ArgumentNullException.ThrowIfNull(services.Music);
+        _ = ApplyGame(runtime, choices, new ClassicPreferenceWriter(services.Preferences), services.Music);
+        return true;
+    }
+
+    internal static bool ApplyGame(SessionRuntime runtime, GameOptionChoices choices, IPreferenceWriter writer, IMusicControl music)
+    {
         using var pin = runtime.PinWorld();
         try
         {
@@ -52,15 +58,15 @@ public static class Configuration
                 if (!oldMusic)
                 {
                     Publish(runtime);
-                    services.Music.Reinitialize();
+                    music.Reinitialize();
                 }
                 Publish(runtime);
-                services.Music.Synchronize();
+                music.Synchronize();
             }
             else
             {
                 Publish(runtime);
-                services.Music.Stop();
+                music.Stop();
             }
             if (choices.Wait)
             {
@@ -109,8 +115,7 @@ public static class Configuration
 
             ClassicConfigurationMetadata.CopyOptionsToPreferences(runtime.Process, runtime.World);
             runtime.Process.OrdinaryPreferences.GameOptions = options;
-            _ = PreferenceFiles.Save(runtime, services.Preferences);
-            return true;
+            return writer.Write(PreferenceFiles.Capture(runtime.Process), () => Publish(runtime));
         }
         finally
         {
@@ -130,6 +135,12 @@ public static class Configuration
         ArgumentNullException.ThrowIfNull(services.Preferences);
         ArgumentNullException.ThrowIfNull(services.HeraldsAvailable);
         ArgumentNullException.ThrowIfNull(services.LowMemoryNotice);
+        _ = ApplyGraphics(runtime, choices, new ClassicPreferenceWriter(services.Preferences), services.HeraldsAvailable, services.LowMemoryNotice);
+        return true;
+    }
+
+    internal static bool ApplyGraphics(SessionRuntime runtime, GraphicsOptionChoices choices, IPreferenceWriter writer, Func<bool> heraldsAvailable, Action lowMemoryNotice)
+    {
         using var pin = runtime.PinWorld();
         try
         {
@@ -152,10 +163,10 @@ public static class Configuration
                 if (!oldHeralds)
                 {
                     Publish(runtime);
-                    if (!services.HeraldsAvailable())
+                    if (!heraldsAvailable())
                     {
                         Publish(runtime);
-                        services.LowMemoryNotice();
+                        lowMemoryNotice();
                     }
                 }
                 options.Heralds = true;
@@ -177,8 +188,7 @@ public static class Configuration
 
             ClassicConfigurationMetadata.CopyOptionsToPreferences(runtime.Process, runtime.World);
             runtime.Process.OrdinaryPreferences.GameOptions = options;
-            _ = PreferenceFiles.Save(runtime, services.Preferences);
-            return true;
+            return writer.Write(PreferenceFiles.Capture(runtime.Process), () => Publish(runtime));
         }
         finally
         {
@@ -195,6 +205,12 @@ public static class Configuration
 
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(preferences);
+        _ = ApplyMessages(runtime, choices, new ClassicPreferenceWriter(preferences));
+        return true;
+    }
+
+    internal static bool ApplyMessages(SessionRuntime runtime, MessageOptionChoices choices, IPreferenceWriter writer)
+    {
         using var pin = runtime.PinWorld();
         try
         {
@@ -216,8 +232,7 @@ public static class Configuration
             ClassicConfigurationMetadata.ResetMessages(runtime.Process, runtime.World);
             runtime.World.Globals.MessageOptions = messages;
             runtime.Process.OrdinaryPreferences.DisabledMessages = messages;
-            _ = PreferenceFiles.Save(runtime, preferences);
-            return true;
+            return writer.Write(PreferenceFiles.Capture(runtime.Process), () => Publish(runtime));
         }
         finally
         {

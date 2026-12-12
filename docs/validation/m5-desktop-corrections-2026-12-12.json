@@ -1,0 +1,249 @@
+{
+  "scope": "Linux x64 cleanroom corrective review. Paths relative to build/test-results. No original-game observations or additional-platform qualification.",
+  "base": "d0a77ca5 with working-tree changes including pre-existing map changes",
+  "sdk": "11.0.100",
+  "runtime": "11.0.0",
+  "configuration": "Release",
+  "identity": "SHA-256 over raw report and sibling .identity.json bytes where emitted. Disabled timer and timed replay are companion results of hotseat-owner and hotseat-replay respectively. buildSha256 hashes launcher identity.build or Lua Build as sorted compact JSON. Checked all recorded source hashes against the working tree.",
+  "correctedSources": {
+    "src/OpenCiv2.App/Map/MapControl.cs": "60ec1f819e90fda03f08cea64da1f8d560002bf7101eeabadfb684c467116244",
+    "src/OpenCiv2.App/SinglePlayerDesktopGame.cs": "95915cb115a0fd7e64a2105f10473dbaf99fda298da7e6cb3b58ebf41e43fabe",
+    "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs": "76ac5ec93f95f1e94c7b42983e104b616f43f921fb188ea3b2f271060d40405f",
+    "src/OpenCiv2.App/SinglePlayerView.cs": "87a54889ef0ed862eedb1a1aa6a2cbaae79c091fcc7c5766c6e3c9a3954184ad",
+    "src/OpenCiv2.App/WorldEditorView.cs": "1a811ea0209e75e770e781be6bc6a48d942e078719d8d2f63a5eda4117c7689c",
+    "src/OpenCiv2.Desktop/LoadedGame.cs": "692bc730f8f7715780aa316abf1cf731276f6dc953223cafd56f6bc1631675ff",
+    "src/OpenCiv2.Session/LocalOptions.cs": "e6d03f24f4ac3fc4ae994e407be309778e3ad4cc8b2416ea77f1d6f01cca946b",
+    "src/OpenCiv2.Session/SinglePlayerGameplayPresentation.cs": "d6e0e3b5264aaf4fd2971a1f4679af14b9631127707e274f0696fe32095d8838",
+    "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs": "7d19279e74b1976cb042866965986c5e2fae3aa7a8174ba4e12539c73cb1d0ae",
+    "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicMenus.cs": "42b1968cae4aeef3ae3bf48bb455d3d681cbd27d9a6657dc5eb83e4334f6dfdc",
+    "tests/OpenCiv2.MapProbe/DesktopBundledContentChecks.cs": "d02a776923e612ec3e684414ede29331494213e86fe0cc7d8469b9f3f91a3d62",
+    "tests/OpenCiv2.MapProbe/DesktopClassicEditorMenuChecks.cs": "73385c852f0512b2e90a7021a8299d52b5b0166a798481754324b33876559e48",
+    "tests/OpenCiv2.MapProbe/DesktopWorldPackageChecks.cs": "b79f9eba4823dc2ee6ada898c00ffc7f363e3b4407b80dec35889b162ff7dcfe",
+    "tests/OpenCiv2.MapProbe/Program.cs": "a8bcc48232b94bf03ca0173b6b889729783b13e056e767a66c6c0e158d106c6b"
+  },
+  "reports": [
+    {
+      "report": "m5-verified/advisor-ui/desktop-advisors.json",
+      "sha256": "2b4a160d6411646ef573530d60814e04eef4fef0819b071956a0251b051b5b63",
+      "checks": 1451,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/bundled/autosave.json",
+      "sha256": "8bfba9288c4932e8956bdc0821a719625d24b1e8b9995ebd72ed916e0d13bcd6",
+      "checks": 44,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/bundled/entry.json",
+      "sha256": "44a5b6d4c509c800e7e60a619ed15a03ab17f24953bfc9039958cff7b3c6c8b6",
+      "checks": 153,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/bundled/resume.json",
+      "sha256": "1c742bc464cb76e5c5dd41c6819f4ac1da603a0e055af72ef901ea444d5297dd",
+      "checks": 106,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/desktop-binding/desktop-bindings.json",
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11",
+      "identitySha256": "076cc6a7843838840efea5799b6686a5519d3031032091b3ebbdb81be7e4648d"
+    },
+    {
+      "report": "m5-verified/editor/desktop-editor.json",
+      "sha256": "3e9a7f011f81ed6959a56dce6c9d5c2071ae017907316efbe523ff7dc764dc00",
+      "checks": 4747,
+      "identitySha256": "78f6d7247d2a1ddb1bf98e83cd3c8cca7a9cbb7cd72da114c60bcd45c2e4ffa0"
+    },
+    {
+      "report": "m5-verified/editor-hotseat/hotseat/editor.json",
+      "sha256": "915a28cb251a215fb830eb9f226ee4c36a2b90605e8ab557b1c8429b97fc0da2",
+      "checks": 41,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/editor-hotseat/hotseat/open.json",
+      "sha256": "b3bc8e94c8670176097eb6a103ba78bb5ce53d10546eb8cf587ef7b2275c89c4",
+      "checks": 10,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/generated/entry.json",
+      "sha256": "e650ba4d7aaf3ee0222572d317b653322d067a9fb2cdf985de91803c87386c04",
+      "checks": 34,
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/generated/resume.json",
+      "sha256": "1dea6423b831efff940f36d53aad24533046bf823a653c451d52021a46eb1a73",
+      "checks": 40,
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/hotseat-file/desktop-hotseat-file.json",
+      "sha256": "1a3a1ada5d7e46e4c171f78d141f23fa0064f2c48f139d84aa63b623197978e5",
+      "identitySha256": "78f6d7247d2a1ddb1bf98e83cd3c8cca7a9cbb7cd72da114c60bcd45c2e4ffa0"
+    },
+    {
+      "report": "m5-verified/hotseat-owner/desktop-hotseat-owner.json",
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754",
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/hotseat-owner/throne-timer/desktop-hotseat-owner.json",
+      "sha256": "53cb4b2dff56b0440722766b0592b64b0d51c116f1ca3affa17ad0d6805a9e0d",
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/hotseat-owner/untimed/disabled-timer.json",
+      "sha256": "9ac13cb70b59897e31ad063c160cf5a4d5595678a7df7e28a2270492a9f49fe7"
+    },
+    {
+      "report": "m5-verified/hotseat-replay/hotseat-replay.json",
+      "sha256": "c0b47655820c439faff03a14e9474a50e4ebb5fbdb320f487d019a726a6d8979",
+      "identitySha256": "f87d2371f5e08b4f4c42c8aca746c842fac9a6fbe0335ab61df44a0316faccc4"
+    },
+    {
+      "report": "m5-verified/hotseat-replay/timed-hotseat-replay.json",
+      "sha256": "0b29c56a168bb53c0b5e4a471e09f7a09e55c30176ad2e4e4db6d0791573b2c5"
+    },
+    {
+      "report": "m5-verified/package-edits/editor.json",
+      "sha256": "915a28cb251a215fb830eb9f226ee4c36a2b90605e8ab557b1c8429b97fc0da2",
+      "checks": 41,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/package-edits/live.json",
+      "sha256": "7ac4c7604431a29bcf303c6d28fd8548044d1b7dd0250e284294112e0ee99bf8",
+      "checks": 11,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/package-edits/open.json",
+      "sha256": "9afd209523a603a3665744ad52e382440af5b839e652c19eaa233e4a746d8d3c",
+      "checks": 14,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/scenario/entry.json",
+      "sha256": "757f67fe8ca166da4c12ab2b1f8eaf220df38b95e81c2e0626394551fa697f9d",
+      "checks": 46,
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/scenario/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "checks": 52,
+      "identitySha256": "0fbeb0a2306660520de57d901871ce485850cccb6a7efc0759a57ab177a0a261"
+    },
+    {
+      "report": "m5-verified/single-player-file/desktop-single-player-file.json",
+      "sha256": "e725a848afaf20fadb00c4804a6887ba111ba15a8bd02f7318784afe465a0224",
+      "identitySha256": "78f6d7247d2a1ddb1bf98e83cd3c8cca7a9cbb7cd72da114c60bcd45c2e4ffa0"
+    },
+    {
+      "report": "m5-verified/turn-timer/desktop-timer.json",
+      "sha256": "9ab706f0ee789d30a59ddbee3f651a6d10e9db4cd647e0676b97d0d429f46500",
+      "identitySha256": "076cc6a7843838840efea5799b6686a5519d3031032091b3ebbdb81be7e4648d"
+    },
+    {
+      "report": "m5-verified/world/autosave-restore.json",
+      "sha256": "19721404bacf10e658e26072b55578d4e8f27a4a5bcda1f8367bfc37f3cce836",
+      "checks": 15,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/world/autosave-revised.json",
+      "sha256": "fe9d169870dde1f655f1cd7c691f3684708e578114e0bb94a9dbe09150a424b1",
+      "checks": 16,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/world/export.json",
+      "sha256": "abaeadf58eb372c793e0ba2fba217daee11eb445479f0d877ae78a5d4e89d8dc",
+      "checks": 19,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/world/open.json",
+      "sha256": "56740b53665da09bdf233189f74ba974358094004d0ee78d11e680c0fc73fb72",
+      "checks": 17,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/world/restore.json",
+      "sha256": "8ba971d44f5b7a05a5e8d9c092cbeb313478e6c7442dcce04db2c7a24227c627",
+      "checks": 14,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-verified/world/revised.json",
+      "sha256": "fe9d169870dde1f655f1cd7c691f3684708e578114e0bb94a9dbe09150a424b1",
+      "checks": 16,
+      "identitySha256": "70035e283b92ccaaf3d45b1e146ba098d16b0d56bfb61d2cd6252d0f1bd3ddae"
+    },
+    {
+      "report": "m5-revised-recheck/hookseat.json",
+      "sha256": "f47bf2253ff6103e5b5bf4bcd4656ce7fb04937c730fcfc236c5fd3b34862834",
+      "checks": 9,
+      "buildSha256": "e474f1c2cea61a843455145526b1b7205f405664758658f5cde884519742386d"
+    },
+    {
+      "report": "m5-revised-recheck/m4.json",
+      "sha256": "22166f65708569aa951ed17a3e5228f035a05983c9608b05b7a5874aa50a08df",
+      "checks": 11,
+      "buildSha256": "e474f1c2cea61a843455145526b1b7205f405664758658f5cde884519742386d"
+    },
+    {
+      "report": "m5-revised-recheck/m4a.json",
+      "sha256": "a264e5d9c777a670c20245e10efa9454082e876319ca00b42a00137c222c3dfa",
+      "checks": 12,
+      "buildSha256": "e474f1c2cea61a843455145526b1b7205f405664758658f5cde884519742386d"
+    },
+    {
+      "report": "m5-turn-lua-verified/lua-native.json",
+      "sha256": "85fddafb8bf0d402e56fd67f7e60a1c01a971dddae67db0d782728a07ef7d772",
+      "checks": 82,
+      "buildSha256": "f6c056ada9a6947e4df226a7675b71e5665d983d2d204212635a2e918a8524a0"
+    },
+    {
+      "report": "m5-turn-lua-verified/lua-browser.json",
+      "sha256": "d20a5f0a26ee62542aabfe3985f497a193d1f7c750596d364338812b30b24cc7",
+      "checks": 82,
+      "buildSha256": "96c28639f54495566357f580d3eac07ad09c3987db932ccbb71e0945b3ebbd3e"
+    }
+  ],
+  "checks": {
+    "solutions": [
+      "OpenCiv2.slnx",
+      "OpenCiv2.App.slnx",
+      "OpenCiv2.Automation.slnx",
+      "OpenCiv2.Desktop.Automation.slnx"
+    ],
+    "nativeVideoEnabled": {
+      "passed": 3475,
+      "skipped": [
+        "isolated audio required",
+        "Windows delete sharing required"
+      ],
+      "scope": "Correction code before documentation-only identity refresh"
+    },
+    "rebuiltArchiveAndStorage": {
+      "passed": 68,
+      "skipped": [
+        "Windows delete sharing required"
+      ]
+    },
+    "isolatedAudioPassed": 2,
+    "pythonPassed": 119,
+    "projectGraph": 44,
+    "coverageFamilies": 451,
+    "sharedGroups": 3323,
+    "contentSchemas": 27,
+    "completeExamples": 9,
+    "expectedRejections": 2
+  }
+}

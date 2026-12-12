@@ -22,6 +22,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
     private readonly Action? initialized;
     private readonly bool initializeOnly;
     public override bool Initialized => initialize is null;
+    internal bool TimerChangeActive { get; set; }
     internal bool PasswordChangeActive { get; set; }
     protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput && runtime.World.PlayerPhaseActive;
     public override bool Stopped => disposed || failed || rounds.Stopped;
@@ -117,6 +118,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
     }
 
     protected override string? OwnerAdmission(CommandActor actor) => base.OwnerAdmission(actor)
+        ?? (TimerChangeActive ? "timer_change_pending" : null)
         ?? (PasswordChangeActive ? "password_change_pending" : null)
         ?? (admittedCivilization != actor.Civilization.Value || PendingHandoff is not null ? "hotseat_handoff_required" : null);
     internal override bool CanAdvance(CommandActor actor) => CanAct(actor);

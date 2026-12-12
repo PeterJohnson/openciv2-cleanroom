@@ -28,7 +28,7 @@ public static partial class FoundationSuite
             source.Options.Options = (_, _) => new(0, new(DoubleMovement: doubled));
             var game = source.Start()!; PumpHotseatOwner(game, () => game.CanSave);
             Equal(true, game.RuleIdentity.CustomMode);
-            string path = source.Shared.Files.Keys.Single(); Equal("Le_Auto.oc2save", path);
+            string path = source.Shared.Files.Keys.Single(); Equal("Hotseat-Le_Auto.oc2save", path);
             byte[] first = source.Shared.Files[path]; var capsule = RuleContinuationCodec.Decode(first);
             Equal(bundle, capsule.Bundle); Equal(game.RuleIdentity, capsule.Identity);
             var saved = ClassicFiles.DecodeStoredSave(capsule.ClassicSave.ToArray());
@@ -36,7 +36,7 @@ public static partial class FoundationSuite
             Equal(CivilizationSet.Only(1).With(2), StateConversion.DecodeCivilizations(saved.Globals.HumanPlayers));
             _ = game.Player!.Submit(new(LocalGameplaySession.EndTurn, new([])));
             PumpHotseatOwner(game, () => game.CanSave && game.Player!.Identity.Observer.Value == 2);
-            BytesEqual(first, source.Shared.Files["Le_Auto2.oc2save"]);
+            BytesEqual(first, source.Shared.Files["Hotseat-Le_Auto2.oc2save"]);
             foreach (var bytes in source.Shared.Files.Values)
             { Equal(game.RuleIdentity, RuleContinuationCodec.Decode(bytes).Identity); }
 
@@ -65,7 +65,7 @@ public static partial class FoundationSuite
         using var source = new HotseatOwnerFixture();
         source.Services = source.Services with { Bundle = CustomFortressBundle() };
         var game = source.Start()!; PumpHotseatOwner(game, () => game.CanSave);
-        byte[] bytes = source.Shared.Files["Le_Auto.oc2save"];
+        byte[] bytes = source.Shared.Files["Hotseat-Le_Auto.oc2save"];
         using var mismatch = new LoadedOwnerFixture();
         var rules = mismatch.Source.Entry.Input; var improvements = rules.Definitions.Improvements.ToArray();
         improvements[1] = improvements[1] with { CostRows = (byte)(improvements[1].CostRows + 1) };

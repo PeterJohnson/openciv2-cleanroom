@@ -277,7 +277,10 @@ public sealed class ClassicGameplayResources
     {
         using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
         foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
-        { reader.OpenSource(directory, "MENU"); reader.Close(); }
+        {
+            foreach (string name in new[] { "MENU", "HELP", "HERALD" })
+            { reader.OpenSource(directory, name); reader.Close(); }
+        }
     }
     private static void VisitCreditsText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
     {

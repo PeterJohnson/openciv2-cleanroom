@@ -13,6 +13,7 @@ using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
+using OpenCiv2.IO.Native;
 using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -32,8 +33,21 @@ internal static class DesktopPackageStartupChecks
         foreach (bool hotseat in new[] { false, true })
         {
             string mode = hotseat ? "hotseat" : "single";
-            string storage = Path.GetFullPath(Path.Combine(output, mode));
-            string saved = Path.Combine(storage, generated ? "Generated.oc2save" : "Scenario.oc2save");
+            string storage = Path.GetFullPath(Path.Combine(output, "shared"));
+            string prefix = hotseat ? "Hotseat-" : "Single-";
+            string leaf = generated ? "Generated.oc2save" : "Scenario.oc2save";
+            string saved = Path.Combine(storage, prefix + leaf);
+            Directory.CreateDirectory(storage);
+            string destination = resume ? Path.Combine(storage, prefix + "Loaded.oc2save") : saved;
+            var others = Directory.GetFiles(storage, "*.oc2save").Where(file => file != destination)
+                .ToDictionary(file => file, File.ReadAllBytes);
+            if (resume)
+            {
+                string legacy = Path.Combine(storage, leaf);
+                File.Copy(saved, legacy, true);
+                saved = legacy;
+                others[legacy] = File.ReadAllBytes(legacy);
+            }
             if (!resume && !generated)
             {
                 var hostSelection = FoundationSuite.NativePackageStartup(hotseat, packageRules: false);
@@ -121,7 +135,7 @@ internal static class DesktopPackageStartupChecks
                 var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                 if (dialog.IsVisible)
                 {
-                    Require(!resume || !dialog.Prompt.Contains("Private 世界") && !dialog.Prompt.Contains("世界 %STRING0"),
+                    Require(!resume || !dialog.Prompt.Contains("Private 世界") && !dialog.Prompt.StartsWith("世界 %STRING0", StringComparison.Ordinal),
                         "consumed scenario-loaded text does not run again");
                     Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]);
                 }
@@ -143,7 +157,35 @@ internal static class DesktopPackageStartupChecks
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + (resume ? "-restored.png" : "-entry.png")), PngBitmapEncoderOptions.Default); }
             Click(report.Controls["close"]);
             Click(Find(view, "single-player.save"));
-            Require(File.Exists(owner.SavePath), "actual desktop Save writes the package continuation");
+            Require(owner.SavePath == destination && File.Exists(destination), "actual desktop Save writes " + destination + " got " + owner.SavePath);
+            foreach (var file in others)
+                Require(file.Value.SequenceEqual(File.ReadAllBytes(file.Key)), "preserved " + file.Key);
+            byte[] previous = File.ReadAllBytes(destination);
+            string backup = destination + ".backup.oc2save";
+            Require(DesktopGameStorage.Native(storage).Rename(destination, backup)
+                && File.ReadAllBytes(backup).SequenceEqual(previous) && File.ReadAllBytes(destination).SequenceEqual(previous),
+                "native rotation retains current image before replacement");
+            File.Delete(backup);
+            foreach (var stage in Enum.GetValues<ClassicStorage.SaveStage>())
+            {
+                var files = new ClassicStorage(storage)
+                {
+                    SaveProbe = current =>
+                {
+                    if (current == stage) throw new IOException("Injected " + stage);
+                }
+                };
+                using var failed = files.Replace(destination)!;
+                bool written = failed.Item([1, 2, 3]);
+                Require(written == (stage != ClassicStorage.SaveStage.Write) && !failed.Close()
+                    && File.ReadAllBytes(destination).SequenceEqual(previous), "prior image survives " + stage);
+            }
+            using (var abandoned = new ClassicStorage(storage).Replace(destination)!)
+            {
+                Require(abandoned.Item([4, 5]) && File.ReadAllBytes(destination).SequenceEqual(previous), "incomplete stages remain invisible");
+            }
+            Require(File.ReadAllBytes(destination).SequenceEqual(previous) && !Directory.EnumerateFiles(storage, ".oc2-*.tmp").Any(),
+                "abandoned replacement leaves old image and cleans its stage");
             if (hotseat)
             {
                 var decoded = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
@@ -153,6 +195,39 @@ internal static class DesktopPackageStartupChecks
             {
                 var decoded = DesktopNativeContentSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
                 Require(decoded.Engine.ReadContent().Load().Scenarios.Single().RuleSource == ScenarioRuleSource.Package, "single-player capsule retains package rule selection");
+            }
+            if (hotseat && !generated)
+            {
+                // F04 may present a repeating turn notice after a cold load. The S01
+                // one-shot load message must remain consumed on both subsequent turns.
+                var first = owner.Player!.Identity.Participant;
+                int turn = owner.Player.ObserveSinglePlayer()!.Turn;
+                int notices = 0;
+                var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                for (int handoff = 0; handoff < 2; ++handoff)
+                {
+                    var outgoing = owner.Player!.Identity.Participant;
+                    Click(Find(view, "single-player.end"));
+                    for (int i = 0; i < 2000; ++i)
+                    {
+                        view.Tick(); Dispatcher.UIThread.RunJobs();
+                        if (TryFind(view, "hotseat.continue") is { IsEffectivelyVisible: true, IsEnabled: true } gate)
+                        {
+                            Require(owner.Player is null && !dialog.IsVisible, "gate hides private event text");
+                            Click(gate);
+                        }
+                        else if (dialog.IsVisible)
+                        {
+                            Require(!dialog.Prompt.Contains("Private 世界", StringComparison.Ordinal), "scenario load did not repeat");
+                            if (dialog.Prompt.Contains("Turn 世界", StringComparison.Ordinal)) ++notices;
+                            Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]);
+                        }
+                        if (owner.CanSave && owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.Player.Identity.Participant != outgoing) break;
+                    }
+                    Require(owner.CanSave && owner.Player!.Identity.Participant != outgoing, "authored hotseat reaches next input: " + view.Snapshot());
+                }
+                Require(owner.Player!.Identity.Participant == first && owner.Player.ObserveSinglePlayer()!.Turn > turn && notices == 1,
+                    "one recurring event across two handoffs, got " + notices);
             }
             window.Close();
             void Complete()

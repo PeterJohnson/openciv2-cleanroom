@@ -132,8 +132,8 @@ selects multiplayer options, a turn timer, the human roster and each civilizatio
 Players use concealed handoff screens and the same gameplay controls as ordinary
 single-player games. **Center on selected unit** locates a unit explicitly; N04's
 cityless introduction retains the previous cursor rather than choosing a unit.
-This path currently supports generated/customized worlds and classic maps and
-saves to `Generated.HOT`. **Change password** sets, replaces or clears the current
+For generated/customized worlds and classic maps in the classic profile,
+**Save game** writes `Generated.HOT`. **Change password** sets, replaces or clears the current
 player's password while pausing the turn timer. Select **Hotseat**, choose a saved
 game and click **Load game** to resume classic HOT play. Load-time private messages
 require the recipient's password; cancellation or failure preserves the current
@@ -142,8 +142,30 @@ game. Loaded games save to `Loaded.HOT`. For a new classic scenario, select
 difficulty, scenario options, timer, player count and existing-civilization choices.
 Each player selects a leader name and gender; claimed civilizations are unavailable
 to later players. Successful starts save to `Scenario.HOT` and resume through
-**Load game**. **Save native game** additionally writes `Generated.oc2save`,
-`Loaded.oc2save` or `Scenario.oc2save` at settled human input. **Hotseat → Load game**
+**Load game**.
+
+Use **Map view** to zoom, center, or toggle the grid and bare terrain.
+**View pieces** lets you inspect the map without following the active unit.
+**Move pieces** focuses the active unit or selects the next available unit.
+**Arrange windows** returns to the primary map.
+**Activate** selects the unit and **Skip turn** spends its remaining movement.
+Classic menus expose the same actions through View and Orders.
+Use **Find city…** to center on a city in your map view. Cancelling keeps the
+current view. Classic Pick Music opens the media library when available.
+
+In **Command console**, use **Complete** with a command prefix, argument or
+owned unit/city reference. **Previous** and **Next** browse up to 32 parsed
+commands and return to the unfinished draft. History stays in the current
+controller's memory and clears on player changes or reload.
+
+Native saves and rotating native autosaves use separate `Single-` and `Hotseat-`
+prefixes in the same storage directory. Single-player manual saves use
+`Single-Generated.oc2save`, `Single-Scenario.oc2save` or `Single-Loaded.oc2save`.
+Open older unprefixed files with **Load game** in the original mode. Saving again
+writes the corresponding prefixed file and leaves the legacy input in place.
+
+In hotseat, **Save native game** additionally writes `Hotseat-Generated.oc2save`,
+`Hotseat-Loaded.oc2save` or `Hotseat-Scenario.oc2save` at settled human input. **Hotseat → Load game**
 restores these files without the original content directories, behind the saved
 player's password. Native loading retains exact world/RNG, private inputs and
 countdown instead of running classic load/setup events. Shared tax/science/luxury
@@ -151,21 +173,46 @@ holds also survive native reload and later player handoffs, including holds chos
 before cancelling a rate dialog. Native hotseat saves also retain an open rate
 dialog, including its current submenu, draft and already accepted reply; the saved
 player must authenticate before it resumes. In a native-loaded game,
-**Save game** writes `Loaded.oc2save`. Generated, loaded and Classic scenario
+**Save game** writes `Hotseat-Loaded.oc2save`. Generated, loaded and Classic scenario
 hotseat games also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still
 need the classic content folder and a fresh seed when loading. The captured rule
 sources supply the behavior selection even if its original directory is gone.
-Classic scenarios accept these selected rules and use `Scenario.oc2save` for
+Classic scenarios accept these selected rules and use `Hotseat-Scenario.oc2save` for
 manual saves.
 The automation launcher also preserves explicit per-player step tasks in native
 files. **Hotseat → Start package** accepts declared native scenarios, including
 localized briefings, native events and selected custom rules. Their manual saves
 retain the package and remaining Classic resources; their OC2SCN02 autosaves
-need Classic content and a new seed. Scenario tasks and hotseat replay remain
-unfinished; packages declaring tasks require explicit recovery without them.
-Original-game interoperability of emitted HOT files is a separate
-qualification gate.
+need Classic content and a new seed. Standalone package starts can use the
+[package editor](content/content-archive-format.md) to set initial variables and global rule values.
+Use the automation launcher to approve declared step tasks. Without script
+support, select explicit recovery to start without them. A native save resumes
+the saved owner. Exporting a standalone single-player world from **Edit world →
+Scenario parameters** creates a new scenario. Eligible standalone owners can
+also export after loading a manual native save or rotating scenario autosave.
+The package includes accepted rules, event definitions, current variable values
+as defaults and supported graphics and sounds. Events start fresh. Scripts need
+new consent. The control is hidden for owners without package export.
+
+In **Game options**, **Mouse go-to** enables directional clicks at the edges
+of the active unit in **Move pieces** mode. Click the center for selection.
+Dragging pans and Shift-dragging zooms. Escape cancels a pending click.
+**Enter closes city** applies to unmodified Enter in city management. Finish
+text editing or respond to an active prompt first.
+
+To add a player during a game, select **Allow joining** in setup. On a human
+turn choose **Join game…**, select a computer civilization, then complete the
+leader and password prompts. Return the computer to the previous player for
+authentication. Cancelling after naming keeps the accepted name. **Game profile**
+shows the roster. Where **Change timer…** is available, use a preset, 10–3600
+seconds or unlimited. Cancel resumes the previous clock. Changing options,
+participants, passwords or timer settings can invalidate an active recording.
+Save a new native game before continuing a replay workflow.
+
+Password-free HOT files passed a two-seat [original exchange](m5-desktop.md#original-hotseat-interchange). [Protected HOT interchange](m5-acceptance.md#protected-interchange-handoff)
+is deferred because the original rejected its own protected saves in the test
+environment. Use native saves to resume password-protected desktop games.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,
 world-parameter and player choices, including custom sizes, advanced rules,
@@ -254,8 +301,7 @@ Use `--human [desktop options]` for manual play without a player script, or the
 existing `--script` mode for player automation. Both modes pass the same explicit
 pure-hook provider through generated setup, loaded games and subsequent replacements.
 The ordinary desktop stays Lua-free and rejects hook bundles without a provider.
-The numeric profile is still a pilot; final resource/workload qualification is
-tracked in [the M4a work record](m4a-desktop.md).
+For the qualified numeric profile and its workload limits, see [the M4a work record](m4a-desktop.md).
 
 Create the hook fixture with `rule_inputs.py NEW_DIRECTORY --terrain --hooks`.
 Use `run_generated_desktop.py --terrain-work --rounds 4` for the Lua requirement
@@ -310,10 +356,10 @@ remain available. These options bypass the graphical wizard for a reproducible p
 
 The general view provides owned-unit/city selection, movement and common orders,
 retained decisions, city information/production, civilization reports and a
-descriptor-driven command console. **Save game** writes `Generated.SAV` in the
+descriptor-driven command console. In the classic profile **Save game** writes `Generated.SAV` in the
 selected storage directory. Ordinary saves can be loaded through **New / load
 game…**; loaded games save to `Loaded.SAV`. Owned-city management is connected;
-the full set of graphical advisor panels remains M5 work. The optional automation
+the [desktop audit](m5-acceptance.md) covers graphical advisors and private reports. The optional automation
 launcher also accepts generated and loaded full sessions, as described below.
 
 Reproduce the native generated-game checks with Xvfb, XTest and ImageMagick:
@@ -896,8 +942,9 @@ Live legacy coroutine tasks prevent native capture; use the explicit step profil
 to save task progress. Native saving becomes available after a legacy task releases
 its lease on completion or cancellation.
 Hotseat setup also accepts player steps: each seat explicitly starts its own task,
-and handoff preserves pause and accepted commands. Hotseat task files and
-player-step recording remain unavailable. Native scenario task
+and handoff preserves pause and accepted commands. Native hotseat saves retain
+approved step tasks. Replay from supported native hotseat saves uses recorded
+operations with renewed consent and authentication. Native scenario task
 images retain their [existing desktop format](content/desktop-scenario-checkpoint-format.md).
 
 Run the private worker protocol/resource checks without a display:
@@ -916,9 +963,9 @@ With `--script PATH --game new`, choose **Hotseat** to give each participant an
 independent instance of the selected script. Each player starts their own task;
 handoffs conceal its controls/output and suspend it until that player returns.
 An explicit pause remains paused after return. New/load replacement stops every
-old task. Classic saves do not contain task state, and full native saving is
-disabled until every running or paused task has finished or been cancelled.
-Hotseat replay recording and durable task continuation are still pending.
+old task. Classic saves do not contain task state. Finish or cancel live coroutine
+tasks before making a native save. Use the step profile above for durable
+continuation and the supported native hotseat replay workflows.
 
 Add `--record TRACE` immediately after the script path to record Alder Valley,
 a `--game generated` preset, or an ordinary `--game loaded --classic-content HOME

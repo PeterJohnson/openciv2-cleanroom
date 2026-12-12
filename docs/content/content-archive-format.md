@@ -88,6 +88,23 @@ tasks. An empty override retains an archive's selected language or a source
 manifest's default. A missing requested language uses the ordinary resolver's
 default; the summary displays the language actually selected.
 
+For package-selected rules, validation shows the 22 global settings, their
+current values, editor bounds and available descriptions in the selected
+language. Enter a JSON object in **Global rule changes**, for example
+`{"paradropRange":12,"foodPerCitizen":2}`. Validate again and review the
+clamped values before export. Unknown keys and noninteger values keep the
+draft open for correction. This writes a new native rules resource in the
+captured package. It leaves the source, any running game and the classic
+COSMIC file editor unchanged.
+
+After validation, **Starting variables** lists the declared defaults in the
+summary. To change some of them, enter a JSON object such as
+`{"phase":7,"gate":true,"title":"Second"}` using the IDs from that summary.
+Validate again. The editor replaces only those initial values in a captured
+gameplay bundle, preserving the schema and enforcing integer, Boolean and text
+types. The new content hashes identify the revision. Loading another manifest
+clears the overrides. Both single-player and hotseat can start the result.
+
 **Export captured package** writes the validated bytes using the existing
 `OC2PACK1` envelope and `.oc2pack` extension. Later source-file changes do not
 change that candidate. Output is staged in the destination directory, flushed,
@@ -118,11 +135,23 @@ resource provenance remain associated with their captured owners. Task bytes and
 requested grants are data; starting the exported package still requires the
 ordinary launcher consent.
 
-The admitted profile requires enabled editing at idle human input, package-owned
-rules, unchanged live definitions/retained rule metadata and unedited native event
-definitions. Enabled scenario tasks, used scenario authority, scenario variables,
-edited desktop graphics/sounds, installation-backed games and restored desktop
-owners are currently rejected. Hotseat and network owners have no export port.
+Enable editing at idle human input. This requires standalone package-owned
+rules and also works after loading a native save. The overlay carries accepted
+rule changes, including compatibility metadata, and edited native event
+definitions in collection order. Event sounds require a declared package
+binding. Remove gaps between text lines before export. Current declared variable
+values become starting defaults. Open drafts have to be resolved first.
+Installation-backed games, live hotseat and network owners have no current-world
+package export. Use the offline package editor to author a hotseat start.
+
+Standalone desktop packages reserve the image resource ID
+`openciv2.desktop.graphics.v1` for a lossless OC2GFX01 archive of accepted
+sprite families. An audio resource named `openciv2.desktop.sound.<leaf>`
+replaces the matching S04 effect, where the leaf is the fixed lowercase WAV
+filename including its extension. These are resource IDs. Only captured bytes
+are decoded, and no archive path selects a local installation file. Export
+includes accepted media even when a parent rule draft was cancelled. Review
+the redistribution rights for any imported material before sharing the package.
 Classic scenario export and exact native saves retain their existing roles.
 
 This is a **new scenario**, not a continuation: S01 setup and ScenarioLoaded run

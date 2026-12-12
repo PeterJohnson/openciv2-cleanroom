@@ -2152,9 +2152,8 @@ result fields remain stable; only explanations and work labels are authored.
 Ownership and live-token checks precede queries. Scoped notice delivery and
 existing failure-prefix ordering remain unchanged.
 
-Pending founding remains explicitly rejected by native owner save admission.
-This family adds no checkpoints. Complete redistributable catalogs, classic
-section/slot bindings and remaining M5 content gates are separate work.
+This content family adds no checkpoints. See the [owner profile](native-owner-state-format.md)
+for save admission and [bundled English](bundled-classic.md) for catalog coverage.
 
 ## Native production transactions and city-turn choices
 

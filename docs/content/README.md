@@ -1,6 +1,7 @@
 # Content inventory and acquisition
 
-This M0 inventory separates approved replacement data, cleanroom-authored tests,
+This inventory began in M0. See the [bundled English profile](bundled-classic.md)
+and [desktop audit](../m5-acceptance.md) for current coverage. It separates approved replacement data, cleanroom-authored tests,
 user-provided classic content and an external comparison installation. None is
 required to build or run headless shell tests.
 
@@ -105,8 +106,7 @@ The [first-wave formats](gameplay-format.md) and [shipped defaults](../../data/g
 cover calendar, spaceship, government, difficulty, combat and scoring values
 previously fixed in the executable. Schemas, source pins and an offline developer
 loader validate these complete component scopes. Portable C# loading now
-produces immutable typed values with classic/custom profile gates; owning
-gameplay consumers and session integration remain open. The [assessment](built-in-gameplay-data.md)
+produces immutable typed values with classic/custom profile gates; the [desktop audit](../m5-acceptance.md) records integrated gameplay cases. The [assessment](built-in-gameplay-data.md)
 tracks later candidates; further component extraction is deferred until
 implementation reaches the owning mechanics. Changed operands require explicit
 custom mode and do not inherit the classic-default original-file/peer compatibility
@@ -117,11 +117,11 @@ claim.
 | Input | Current inventory and distribution policy | Follow-up |
 | --- | --- | --- |
 | Default rules, leader/tribe and city names | Native/classic rule readers and city-name providers are implemented with fixed identity mappings and paired authored checks. User-approved stock rule/name/preference/compatibility components are now bundled with their original conversion receipt; see [the data README](../../data/gameplay/classic-mge-5.4.0f/README.md). Current package generation, founding and owner restoration use them without original file access. F03/C01 own `RULES`/`CITY` effects. | Complete presentation/default locale packs and comparison profiles remain open; the omitted terminal name selector and empty CITYPREF policy retain their recorded limits. |
-| UI messages, labels, help, tutorial and editor text | JSON messages/inputs/defaults, named help/facts and production advice are specified; indexed/source bindings live in the compatibility descriptor. The shell has its own short labels; no full game catalog is bundled. The per-file inventory includes GAME/LABELS/ADVICE/HELP/DEBUG/HERALD/TUTORIAL and PEDIA templates/facts. | M2–M5: register every reachable interaction/lookup and supply native catalogs; test classic scenario/language overrides and partial publication. |
-| Menus, council, briefings and credits | JSON action trees, named council opinions/dialogue and scenario-ID document associations cover the established runtime families. Original text/art are not bundled. MAPMENU companion actions and unconfirmed LEADERS/SC consumers are explicitly distinguished. | Main desktop native action trees now route existing controls, including pending Save and hotseat barriers. Original MENU rows now use captured F03 inputs and fixed command bindings; unsupported classic actions are disabled. Complete authored catalogs and wider action coverage remain open; preserve each media/document owner's recorded scope. |
-| Civilopedia and descriptive text | Native JSON topics are specified; no complete prose set is bundled. P08 owns classic DESCRIBE/PEDIA compatibility and semantic consumers. | M5: author replacements and implement both content paths with correct topic/rule identities. |
-| Scenarios, events, rules overrides, city preferences | Native preference validation/application and classic CITYPREF loading have paired authored checks; event bodies and EVENTS conversion remain open. No playable scenario corpus is bundled. | M1-02: CITYPREF conversion only, plus existing regressions. M5: scenario/event admission, conversion and owning effects. |
-| Sound, music and movies | [Pinned free baseline](free-media.md): 78 effects, 11 music tracks, Pyramids movie and Russian herald; independent of the graphics ZIP. | Preserve original/scenario compatibility, finish automatic gameplay callers and platform delivery, and fill remaining movie/herald/council content gaps. |
+| UI messages, labels, help, tutorial and editor text | JSON messages/inputs/defaults, named help/facts and production advice are specified; indexed/source bindings live in the compatibility descriptor. Bundled English covers registered desktop consumers. The per-file inventory includes GAME/LABELS/ADVICE/HELP/DEBUG/HERALD/TUTORIAL and PEDIA templates/facts. | Keep the consumer inventory and classic override checks aligned with new callers. |
+| Menus, council, briefings and credits | JSON action trees, named council opinions/dialogue and scenario-ID document associations cover the established runtime families. Original text/art are not bundled. MAPMENU companion actions and unconfirmed LEADERS/SC consumers are explicitly distinguished. | Main desktop native action trees now route existing controls, including pending Save and hotseat barriers. Original MENU rows now use captured F03 inputs and fixed command bindings; unsupported classic actions are disabled. The bundled profile covers registered desktop actions. Preserve the documented limits on unsupported commands. |
+| Civilopedia and descriptive text | Bundled English supplies original replacement prose and live rule facts. P08 owns classic DESCRIBE/PEDIA compatibility and semantic consumers. | Preserve topic identities and observer disclosure on both paths. |
+| Scenarios, events, rules overrides, city preferences | Native preference validation/application and classic CITYPREF loading have paired authored checks; see G13 and G14 for executed events and measured exchanges. No playable scenario corpus is bundled. | Preserve the documented conversion and interchange limits. |
+| Sound, music and movies | [Pinned free baseline](free-media.md): 78 effects, 11 music tracks, Pyramids movie and Russian herald; independent of the graphics ZIP. | Preserve original/scenario compatibility, retain automatic desktop callers and fill remaining movie/herald/council content gaps. |
 | Classic saves/maps/scenarios and imported graphics/text | User inputs, not a source of automatically redistributable stock content. Never scan unrelated directories or silently replace custom content. | M1-04: fixed file corpus and current-export checks; M2–M6: wider content, formats and mode interoperability. |
 | X02 foundation vectors | 57 authored F01/F02/W01 fixtures with hashes/provenance in the registry. No original execution claimed. | M1-03: fixed review/execution denominator; later operation families join their owning milestones. |
 | Shell and metadata test data | Authored shared cases and temporary synthetic metadata/pack containers in `tests/`. No original assets or full font payloads. | Extend as contracts arrive; synthetic container acceptance is not glyph/PNG decoding evidence. |

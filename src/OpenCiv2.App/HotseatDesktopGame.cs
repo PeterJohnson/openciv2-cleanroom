@@ -79,6 +79,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     // Static selected content is independent of timer/access state; the view owns concealment.
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
+    public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }
+    public OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => disposed ? null : HeraldWarning?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -185,6 +187,24 @@ public sealed class HotseatDesktopGame : IDesktopGame
     internal HotseatPrivateAccess? Access => stopped ? null : Game.PendingAccess;
     internal HotseatPasswordChange? PasswordChange => stopped ? null : Game.PendingPasswordChange;
     internal CommandUpdate? Decision => stopped ? null : Game.Decision;
+    // A composition host may supply P05’s explicit allowance. The standard
+    // desktop has no source for this override. Never infer it from a save.
+    public Func<bool>? MenuModeOverride { private get; set; }
+    internal string? Profile()
+    {
+        if (concealed || stopped || !Game.CanSave || Player?.ObserveSinglePlayer() is not { } play)
+        { return null; }
+        var world = runtime.World;
+        var map = world.Map.Geometry;
+        var saved = world.Multiplayer.Saved;
+        int alive = Enumerable.Range(1, EntityLimits.PlayerCivilizations).Count(c => world.Globals.CivsAlive.Contains(c));
+        string limit = saved.TurnTimeLimit == 0 ? "Unlimited" : $"{saved.TurnTimeLimit / 1000} seconds";
+        return $"{runtime.Process.MultiplayerPreferences.GameName} · {play.Ruler} of the {play.Civilization}\n" +
+            $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · Map {map.Width / 2} × {map.Height}\n" +
+            $"{alive} civilizations · {world.Multiplayer.HotseatParticipants.Count} humans\n" +
+            $"{(saved.OpenGame ? "Joining allowed" : "Closed game")} · {limit}\n" +
+            $"Production ×{(saved.DoubleProduction ? 2 : 1)} · Movement ×{(saved.DoubleMovement ? 2 : 1)}";
+    }
     internal string TimerText => Player is not null && timer.Shown ? $"Time remaining: {timer.Seconds} seconds" : "";
     internal string PlayerName(int civilization) => CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization)
         + " of the " + CivilizationText.Plural(runtime.World, runtime.Process.Rules, civilization);
@@ -293,7 +313,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
             };
         }
         HotseatGameEffects effects = new(() => owner!.Conceal(), result => owner!.Apply(result),
-            () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.ResumeHumanTimer());
+            () => { owner!.timer.Shown = runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0; owner.timer.Start(); }, () => owner!.timer.Stop(), () => { }, () => owner!.ResumeHumanTimer())
+        { MenuModeOverride = () => owner?.MenuModeOverride?.Invoke() == true };
         try
         {
             var game = create(effects, Present);
@@ -460,6 +481,12 @@ public sealed class HotseatDesktopGame : IDesktopGame
             Synchronize();
         }
         catch (Exception error) { Stop(error.Message); throw; }
+    }
+    internal void Answer(HotseatTimerChoice pending, bool accepted, int choice, string? value)
+    {
+        Game.AnswerTimer(pending, accepted, choice, value);
+        if (Game.PendingTimer is null)
+        { timer.Shown = runtime.World.Multiplayer.Saved.TurnTimeLimit != 0; }
     }
     internal void BeginPasswordChange() => Game.BeginPasswordChange();
     private bool CloseExpiredCouncil()

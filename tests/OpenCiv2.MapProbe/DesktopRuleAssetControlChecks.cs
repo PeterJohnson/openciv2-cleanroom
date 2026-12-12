@@ -55,6 +55,20 @@ internal static partial class DesktopEditorChecks
                     if (panel is ImprovementRuleEditorPanel improvementControls) { improvementControls.Refresh(true); }
                     if (panel is TerrainRuleEditorPanel terrainControls) { terrainControls.Refresh(true); }
                     Click("begin");
+                    if (parent == RuleAssetParent.Advance)
+                    {
+                        var row = (ComboBox)controls[rowId];
+                        foreach (int index in new[] { 63, 64, 99 })
+                        {
+                            row.SelectedIndex = index; Dispatcher.UIThread.RunJobs(); Click("images");
+                            Require(controls["images.pixel.open"].IsEnabled == (index < 64), $"shared marker backing boundary for advance {index}");
+                            if (index == 63) { Click("images.pixel.open"); Click("images.pixel.cancel"); }
+                            else { controls["images.pixel.open"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
+                            Click("images.close");
+                            Require(content.Resources.Graphics.Identity == initial.Identity, "cancelled or unavailable pixel children preserve all families");
+                        }
+                        row.SelectedIndex = 0; Dispatcher.UIThread.RunJobs();
+                    }
                     ((TextBox)controls["name"]).Text = "Staged art"; Dispatcher.UIThread.RunJobs();
                     Require(!controls["images"].IsEnabled, "unstaged rule changes prevent image entry"); Click("rename");
                     if (parent == RuleAssetParent.Advance)

@@ -2,6 +2,140 @@
   "format": "openciv2-owned-text-provenance/1",
   "baseline": "58e98c54",
   "notice": "Presentation prose is authored in this cleanroom repository. No original MENU, GAME, PEDIA or branch Civilopedia payload is included. Source paths/lines refer to the recorded baseline; they are not independent original-game observations.",
+  "helpTopics": {
+    "help.rules.road-movement-multiplier": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.trireme-loss-denominator": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.food-per-citizen": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.food-box-rows": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.shield-box-rows": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.settler-food-low-government": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.settler-food-high-government": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.unhappiness-city-size": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.unhappiness-empire-size": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.aqueduct-size": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.sewer-size": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.technology-cost-paradigm": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.transformation-work": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.monarchy-free-support": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.communism-free-support": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.fundamentalism-free-support": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.communism-palace-distance": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.fundamentalism-science-loss-percent": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.production-switch-loss-percent": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.paradrop-range": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.spaceship-mass-thrust-paradigm": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.rules.fundamentalism-science-cap-tenths": {
+      "authorship": "OpenCiv2 contributors, S04 section 7"
+    },
+    "help.events.events": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.unitkilled": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.citytaken": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.turn": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.turninterval": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.negotiation": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.scenarioloaded": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.randomturn": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.noschism": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.receivedtechnology": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.text": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.moveunit": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.createunit": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.changemoney": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.playwavefile": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.makeaggression": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.justonce": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.playcdtrack": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.dontplaywonders": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.changeterrain": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.destroyacivilization": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    },
+    "help.events.givetechnology": {
+      "authorship": "OpenCiv2 contributors, S02 and S03 event contracts"
+    }
+  },
   "messages": {
     "advice.default": {
       "authorship": "OpenCiv2 contributors; repository contracts and owned presentation prose"
@@ -3095,6 +3229,12 @@
     "scenario.loaded": {
       "authorship": "OpenCiv2 contributors; independently authored S01 fallback briefing using the native briefing parameter contract",
       "contract": "src/OpenCiv2.Formats/Content/ScenarioBriefingContent.cs"
+    },
+    "hotseat.join-name": {
+      "authorship": "OpenCiv2 contributors, N04 and F03 local controls"
+    },
+    "options.graphics": {
+      "authorship": "OpenCiv2 contributors, N04 and F03 local controls"
     }
   },
   "catalogs": {

@@ -23,6 +23,8 @@ internal sealed class DeclaredScenarioTasks : IDisposable
     private int next;
     private bool disposed;
     public bool Active => entries.Any(e => e.Status is ScriptStatus.Running or ScriptStatus.Paused);
+    public bool WaitingForTurn => entries.Any(e => e.Status == ScriptStatus.Running)
+        && entries.All(e => e.Status != ScriptStatus.Running || e.Step?.WaitingForTurn == true);
     public bool Paused => Active && entries.All(e => e.Status != ScriptStatus.Running);
     public bool Failed => entries.Any(e => e.Status == ScriptStatus.Failed);
     public bool Cancelled => entries.Any(e => e.Status == ScriptStatus.Cancelled);

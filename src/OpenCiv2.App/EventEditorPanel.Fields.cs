@@ -84,24 +84,25 @@ internal sealed partial class EventEditorPanel
             return new(result);
         };
     }
+    private static int TriggerIndex(EventTriggerEdit? value, int fallback) => value switch
+    {
+        EventTriggerEdit.UnitKilled => 0,
+        EventTriggerEdit.CityTaken => 1,
+        EventTriggerEdit.Turn => 2,
+        EventTriggerEdit.TurnInterval => 3,
+        EventTriggerEdit.Negotiation => 4,
+        EventTriggerEdit.ScenarioLoaded => 5,
+        EventTriggerEdit.RandomTurn => 6,
+        EventTriggerEdit.NoSchism => 7,
+        EventTriggerEdit.ReceivedTechnology => 8,
+        _ => fallback
+    };
     private void TriggerForm(EventWorldRow? row)
     {
         if (inspection is not { Open: true })
         { return; }
         var value = row?.Trigger;
-        int kind = value switch
-        {
-            EventTriggerEdit.UnitKilled => 0,
-            EventTriggerEdit.CityTaken => 1,
-            EventTriggerEdit.Turn => 2,
-            EventTriggerEdit.TurnInterval => 3,
-            EventTriggerEdit.Negotiation => 4,
-            EventTriggerEdit.ScenarioLoaded => 5,
-            EventTriggerEdit.RandomTurn => 6,
-            EventTriggerEdit.NoSchism => 7,
-            EventTriggerEdit.ReceivedTechnology => 8,
-            _ => triggers.SelectedIndex
-        };
+        int kind = TriggerIndex(value, triggers.SelectedIndex);
         StartDraft(row is null ? EventWorldEditKind.AddTrigger : EventWorldEditKind.EditTrigger, row?.Identity ?? 0,
             TriggerNames[kind] + ". Numbers and coordinates outside the supported range are limited when applied; Finish reports this.");
         switch (kind)

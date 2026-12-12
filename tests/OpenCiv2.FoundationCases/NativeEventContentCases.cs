@@ -41,6 +41,19 @@ public static partial class FoundationSuite
         ["actions"] = JsonNode.Parse(actions)
     };
 
+    private static void CheckEventExport(NativeEventCatalog catalog)
+    {
+        var snapshot = new NativeEventSnapshot(catalog.Source.Owner, catalog.Source.Receipt,
+            new(catalog.Events.Select(e => new NativeSavedEvent(e.Id, e.Input))))
+        { EditedSounds = new(catalog.Events.Select(e => e.Sound?.Id)) };
+        var document = NativeEventExport.Encode(snapshot, NativeEventRules());
+        var reopened = NativeEvents(JsonNode.Parse(document.ToArray())!["events"]!.AsArray());
+        // Canonical JSON changes the owning manifest hash. Compare the definitions and audio themselves.
+        Sequence(catalog.Inputs, reopened.Inputs);
+        Sequence(catalog.Events.Select(e => (e.Id, e.Sound?.Id, e.Sound?.File.Receipt.Sha256)),
+            reopened.Events.Select(e => (e.Id, e.Sound?.Id, e.Sound?.File.Receipt.Sha256)));
+    }
+
     private static void NativeEventTriggers()
     {
         string[] triggers = [
@@ -73,6 +86,7 @@ public static partial class FoundationSuite
             Sequence(text.Events.At(i).Strings.ToArray().Select(s => s.Present ? s.Value : null), native.Inputs[i].Strings);
             Equal(false, native.Inputs[i].Values.Actions.Consumed);
         }
+        CheckEventExport(native);
         Equal(0, NativeEvents(new()).Events.Count);
     }
 
@@ -156,6 +170,7 @@ public static partial class FoundationSuite
             }
             """, true);
         var catalog = NativeEvents(new(row.DeepClone())); var e = catalog.Inputs[0]; var v = e.Values;
+        CheckEventExport(catalog);
         Equal(true, v.Actions.JustOnce); Equal(false, v.Actions.Consumed);
         Equal(10, v.CreateUnitType); Equal(3, v.CreateOwnerCiv); Equal(true, v.CreateVeteran); Equal(2, v.CreateLocationCount);
         Equal(new MapPoint(4, 2), v.CreateLocations[0]); Equal(new MapPoint(6, 4), v.CreateLocations[1]); Equal(default(MapPoint), v.CreateLocations[2]);

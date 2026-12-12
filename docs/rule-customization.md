@@ -36,7 +36,7 @@ and effects belong to M5.
 Replacing classic AI scoring, map generation, combat algorithms, arbitrary engine
 fields or the entire research-grant pipeline is outside M4a. Existing classic
 scenario behavior continues to follow its specifications; new scenario extension
-bindings are M5 work. This design does not change classic file or wire layouts.
+bindings are covered by the [M5 audit](m5-acceptance.md). This design does not change classic file or wire layouts.
 
 ## Ownership and execution
 

@@ -105,7 +105,7 @@ def main():
                     click('accept')
                     wait(lambda s: s.get('ready') and s.get('mapDrawn'))
                 def save_as(destination):
-                    target = folder / 'Loaded.oc2save'
+                    target = folder / 'Single-Loaded.oc2save'
                     target.unlink(missing_ok=True)
                     click('save')
                     wait(lambda s: s.get('message', '').startswith('Saved to ') and target.exists())

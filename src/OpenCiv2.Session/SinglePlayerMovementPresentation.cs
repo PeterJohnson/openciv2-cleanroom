@@ -8,7 +8,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>U02/U04/U05/C07/W06 local movement information and selection focus.
 /// Core owns activation, relocation, visibility and every retained decision. Cosmetic
-/// animations/delays are omitted; native input flushing must not discard admitted commands.</summary>
+/// movement timing is optional; native input flushing must not discard admitted commands.</summary>
 public sealed partial class SinglePlayerMovementPresentation(Func<OperationContext> current, Func<int> viewer) :
     IMovementDispatcherEffects, ILandEntryEffects, ICaravanTradeEffects, IUnitExpulsionEffects,
     IForeignUnitEffects, ITransportMovementEffects, IForeignCityEffects, IMovementRelocationEffects,
@@ -36,13 +36,19 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public void EnsureOriginVisible(MapPoint point) => Focus(point);
     public void StopBlinking() => Publish();
     public void FlushInput() { }
-    public void PauseEnemyMovement(int ticks) { }
+    public Action<int>? EnemyPause { get; init; }
+    public Action<MovementSlide>? Movement { get; init; }
+    public void PauseEnemyMovement(int ticks) => EnemyPause?.Invoke(ticks);
     public void Sound(LandEntrySound sound) { }
     public void Sound(CaravanSound sound) { }
     public void Sound(MovementLossSound sound) { }
     public void PrepareEntry(LandEntryAnimation animation) => Publish();
     public void AnimateEntry(LandEntryAnimation animation) => Publish();
-    public void Slide(MovementSlide movement) => Publish();
+    public void Slide(MovementSlide movement)
+    {
+        Publish();
+        Movement?.Invoke(movement);
+    }
     public void Enter(ExpulsionEntry entry) => Publish();
 
     public void NotOnMap(int recipient, UnitTarget unit) => Tell(recipient, MovementText.Read(Current, MovementTextKind.NotOnMap, "This unit is not currently on the map."));

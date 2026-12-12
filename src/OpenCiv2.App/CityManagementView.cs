@@ -188,7 +188,7 @@ internal sealed class CityManagementView : Border
         AutomationProperties.SetAutomationId(button, "city-management." + id);
         Controls.Add(id, button);
         ulong rendered = generation;
-        button.Click += (_, _) => { if (id == "close" || rendered == generation) { action(); } };
+        button.Click += (_, _) => { if (IsVisible && IsEffectivelyEnabled && (id == "close" || rendered == generation && body.IsEnabled)) { action(); } };
         return button;
     }
     private static TextBlock Text(string value) => new() { Text = value, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };

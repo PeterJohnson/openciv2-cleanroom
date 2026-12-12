@@ -12,7 +12,10 @@ namespace OpenCiv2.Session;
 /// <summary>Required host presentation barriers. Conceal clears every outgoing private view/cache;
 /// Apply changes view state after the actual N04 handoff. The owner alone revokes and binds controllers.</summary>
 public sealed record HotseatGameEffects(Action Conceal, Action<HotseatHandoffResult> Apply,
-    Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt, Action ResumeHumanTimer);
+    Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt, Action ResumeHumanTimer)
+{
+    public Func<bool>? MenuModeOverride { get; init; }
+}
 
 public sealed record HotseatPasswordChange(CivilizationSlot Civilization, string Leader, LocalPasswordChangePhase Phase);
 
@@ -66,9 +69,9 @@ public sealed partial class HotseatGame : IDisposable
     public OwnedList<StartingNotice> StartingNotices { get; }
     public string Failure { get; private set; } = "";
     public bool Ready { get { CheckAlive(); return !closed && session.Initialized; } }
-    public bool Busy { get { CheckAlive(); return !closed && (passwordChange is not null || round is not null || runtime.HasPendingCommands || PendingHandoff is not null || PendingAccess is not null); } }
+    public bool Busy { get { CheckAlive(); return !closed && (PendingJoin is not null || PendingTimer is not null || passwordChange is not null || round is not null || runtime.HasPendingCommands || PendingHandoff is not null || PendingAccess is not null); } }
     public bool Stopped { get { CheckAlive(); return closed || session.Stopped; } }
-    public bool NeedsInput { get { CheckAlive(); return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
+    public bool NeedsInput { get { CheckAlive(); return !closed && PendingTimer is null && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
     public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
     /// <summary>N04 §§1,7: retained roster membership, independent of the narrowed
     /// active-human mask. Hosts use this to release tasks for departed/dead seats.</summary>
@@ -85,7 +88,7 @@ public sealed partial class HotseatGame : IDisposable
         get
         {
             CheckAlive();
-            return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null
+            return !closed && PendingTimer is null && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null
         && PendingHandoff is null && round is null && !runtime.HasPendingCommands && session.NeedsInput && !session.RoundRequested;
         }
     }
@@ -416,7 +419,7 @@ public sealed partial class HotseatGame : IDisposable
     private bool AdvanceOneCore()
     {
         CheckAlive();
-        if (closed || passwordChange is not null)
+        if (closed || PendingJoin is not null || PendingTimer is not null || passwordChange is not null)
         { return false; }
         RequireRunning();
         advancing = true;
@@ -610,6 +613,8 @@ public sealed partial class HotseatGame : IDisposable
         Player = null;
         PendingAccess = null;
         PendingPasswordChange = null;
+        PendingJoin = null;
+        PendingTimer = null;
         passwordChange = null;
         try
         { runtime.Dispose(); }

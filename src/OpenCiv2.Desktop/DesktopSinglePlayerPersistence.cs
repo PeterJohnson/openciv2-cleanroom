@@ -59,7 +59,7 @@ internal static class DesktopSinglePlayerPersistence
             var restored = SinglePlayerGame.RestoreNativeOwner(saved.Engine, services, new SystemPlatformClock(), tasks?.PlayerAuthorizations);
             game = restored.Game;
             presentation.Restore(saved.View);
-            string path = Path.Combine(storage.Working, "Loaded.oc2save");
+            string path = Path.Combine(storage.Working, "Single-Loaded.oc2save");
             owner = new(game, () => throw new InvalidOperationException("Native save binding is not installed"), path, presentation, content.Dispose)
             { Music = content.Music, CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, content), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, content), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, content), RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, content), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, content), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, content) };
             var save = Attach(owner, presentation, content, saved.PrepareScenarioText, path, storage.Files, primary: true);

@@ -1,0 +1,183 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class SinglePlayerView
+{
+    private readonly StackPanel optionPanel = new() { IsVisible = false };
+    private ILocalOptions? Settings => owner switch
+    {
+        SinglePlayerDesktopGame single => single.Game,
+        HotseatDesktopGame local => local.Game,
+        _ => null
+    };
+
+    private sealed class Playback(IDesktopMusic? music) : IMusicControl
+    {
+        public void Stop() => music?.SetEnabled(false);
+        public void Reinitialize() => music?.SetEnabled(true);
+        public void Synchronize() => music?.SetEnabled(true);
+    }
+
+    private void ConfirmHotseat(HotseatDesktopGame local, bool exit)
+    {
+        if (boundPlayer is not { } player || !local.Game.CanSave)
+        { return; }
+        CloseOptions();
+        var status = exit ? null : local.Game.ModeStatus(player);
+        if (!exit && status is null)
+        { return; }
+        if (status is { Passwords: > 0 })
+        {
+            feedback = status.Passwords == 1 ? "One password blocks cheat mode." : $"{status.Passwords} passwords block cheat mode.";
+            Refresh();
+            return;
+        }
+        void Accept()
+        {
+            if (!ReferenceEquals(boundPlayer, player) || !local.Game.CanSave)
+            { return; }
+            CloseOptions();
+            if (exit)
+            {
+                if (TopLevel.GetTopLevel(this) is Window window)
+                { window.Close(); }
+                return;
+            }
+            if (local.Game.ToggleMode(player, status!, true))
+            {
+                feedback = status!.Enabled ? "Cheat mode disabled."
+                    : status.Scenario && !status.EverCheated ? "Cheat mode enabled. Editing can disrupt this scenario."
+                    : "Cheat mode enabled.";
+            }
+            Refresh();
+        }
+        if (status is { Enabled: true } or { EverCheated: true })
+        { Accept(); return; }
+        var confirm = new Button { Content = exit ? "Quit game" : "Enable cheat mode" };
+        var cancel = new Button { Content = "Cancel" };
+        AutomationProperties.SetAutomationId(confirm, "hotseat.confirm");
+        AutomationProperties.SetAutomationId(cancel, "hotseat.decline");
+        var actions = new WrapPanel { Children = { confirm, cancel } };
+        optionPanel.Children.Add(new TextBlock { Text = exit ? "Quit for all players? Unsaved changes will be lost." : "Mark this game as cheated and enable cheat mode?", TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+        optionPanel.Children.Add(actions);
+        confirm.Click += (_, _) => { if (optionPanel.Children.Contains(actions)) { Accept(); } };
+        cancel.Click += (_, _) => { if (optionPanel.Children.Contains(actions)) { CloseOptions(); } };
+        optionPanel.IsVisible = true;
+        optionPanel.BringIntoView();
+    }
+
+    private void CloseOptions()
+    {
+        optionPanel.Children.Clear();
+        optionPanel.IsVisible = false;
+    }
+
+    private void ToggleGrid()
+    {
+        if (boundPlayer is { } player && Settings?.ReadOptions(player) is { } options)
+        { ApplyOptions(player, OptionGroup.Grid, options, options with { Grid = !options.Grid }); }
+    }
+
+    private void ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions before, LocalOptions after)
+    {
+        try
+        {
+            bool saved = Settings!.ApplyOptions(player, group, before, after, new Playback(owner.Music));
+            feedback = saved ? "Options saved." : "Options applied. Could not save preferences. Check the storage directory.";
+            CloseOptions();
+        }
+        catch (InvalidOperationException error) { feedback = error.Message; }
+        Refresh();
+    }
+
+    private void EditOptions(OptionGroup group)
+    {
+        if (boundPlayer is not { } player || Settings?.ReadOptions(player) is not { } options)
+        { return; }
+        CloseOptions();
+        var g = options.Game;
+        var a = options.Graphics;
+        var m = options.Messages;
+        (string Label, bool Value)[] fields = group switch
+        {
+            OptionGroup.Game => [
+                ("Sound", g.Sound), ("Music", g.Music), ("Always wait at turn end", g.Wait), ("Autosave", g.Autosave),
+                ("Show enemy moves", g.EnemyMoves), ("Skip enemy move pauses", g.SkipEnemyPauses), ("Fast slide", g.FastSlide),
+                ("Instant advice", g.Advice), ("Tutorial", g.Tutorial), ("Mouse go-to", g.MouseGoTo), ("Enter closes city", g.EnterClosesCity)],
+            OptionGroup.Graphics => [
+                ("Throne room", a.Throne), ("Diplomacy screens", a.Diplomacy), ("Animated heralds", a.Heralds),
+                ("Show advances in Civilopedia", a.AdvanceCivilopedia), ("Animated council", a.Council), ("Wonder movies", a.WonderMovies)],
+            OptionGroup.Multiplayer when options.Multiplayer is { } mp => [
+                ("Clear chat on new game", mp.ClearChatOnNewGame), ("Clear chat at startup", mp.ClearChatOnBoot),
+                ("Double production", mp.DoubleProduction), ("Double movement", mp.DoubleMovement)],
+            OptionGroup.Messages => [
+                ("Growth halted", m.GrowthHalted), ("Improvement built", m.ImprovementBuilt), ("Unit built", m.UnitBuilt),
+                ("Invalid build", m.InvalidBuild), ("Disorder", m.Disorder), ("Order restored", m.OrderRestored),
+                ("Celebration", m.Celebration), ("Food low", m.FoodLow), ("Pollution", m.Pollution),
+                ("Production penalty", m.ProductionPenalty), ("Zoom to city", m.ZoomToCity)],
+            _ => throw new ArgumentOutOfRangeException(nameof(group))
+        };
+        DesktopForm? form = null;
+        if (group == OptionGroup.Graphics)
+        {
+            try
+            {
+                form = owner switch
+                {
+                    SinglePlayerDesktopGame single => single.Game.GraphicsForm(a),
+                    HotseatDesktopGame local => local.Game.GraphicsForm(a),
+                    _ => null
+                };
+                if (form is not null)
+                {
+                    fields = form.Fields.Select(field => (field.Label, field.Checked)).ToArray();
+                    optionPanel.Children.Add(new TextBlock { Text = form.Title + "\n" + form.Body, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+                }
+                else if (owner.ReadHeraldWarning() is { } warning)
+                {
+                    string text = string.Join("\n", warning.Text);
+                    optionPanel.Children.Add(new TextBlock { Text = warning.Title + "\n" + text, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+                    if (warning.Options.Count == 2)
+                    { fields[2].Label += $" (off: {warning.Options[0].Text}, on: {warning.Options[1].Text})"; }
+                }
+            }
+            catch (Exception error) when (error is ContentException or OpenCiv2.Formats.Classic.TextException or InvalidDataException or IOException)
+            { feedback = "Cannot open graphics options. " + error.Message; Refresh(); return; }
+        }
+        var checks = fields.Select(f => new CheckBox { Content = f.Label, IsChecked = f.Value }).ToArray();
+        for (int i = 0; i < checks.Length; ++i)
+        {
+            AutomationProperties.SetAutomationId(checks[i], "options.field." + i);
+            optionPanel.Children.Add(checks[i]);
+        }
+        var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
+        var cancel = new Button { Content = form?.Cancel ?? "Cancel", IsDefault = form?.Default == "cancel" };
+        AutomationProperties.SetAutomationId(apply, "options.apply");
+        AutomationProperties.SetAutomationId(cancel, "options.cancel");
+        var actions = new WrapPanel { Children = { apply, cancel } };
+        optionPanel.Children.Add(actions);
+        optionPanel.IsVisible = true;
+        optionPanel.BringIntoView();
+        bool Current() => ReferenceEquals(boundPlayer, player) && optionPanel.Children.Contains(actions);
+        cancel.Click += (_, _) => { if (Current()) { CloseOptions(); } };
+        apply.Click += (_, _) =>
+        {
+            if (!Current())
+            { return; }
+            var v = checks.Select(c => c.IsChecked == true).ToArray();
+            var changed = group switch
+            {
+                OptionGroup.Game => options with { Game = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) },
+                OptionGroup.Graphics => options with { Graphics = new(v[0], v[1], v[2], v[3], v[4], v[5]) },
+                OptionGroup.Multiplayer => options with { Multiplayer = new(v[0], v[1], v[2], v[3]) },
+                _ => options with { Messages = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) }
+            };
+            ApplyOptions(player, group, options, changed);
+        };
+    }
+}

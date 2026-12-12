@@ -35,7 +35,7 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
         {
             bool active = tasks?.Active == true;
             bool paused = tasks?.Paused == true;
-            return new(status, canSave?.Invoke() == true ? "Scenario can be saved" : "Scenario save unavailable at this step",
+            return new(tasks?.WaitingForTurn == true ? "Waiting for next turn" : status, canSave?.Invoke() == true ? "Scenario can be saved" : "Scenario save unavailable at this step",
                 !started && game.Ready && !game.Busy, active, active, paused);
         }
     }

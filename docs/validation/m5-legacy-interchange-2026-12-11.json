@@ -1,0 +1,158 @@
+{
+  "scope": "F06 legacy v39 external TUTORIAL.SAV to desktop v44. Independent original observation only for played.sav through reply.sav. Wine 11.0. Vendor patch authenticity unverified.",
+  "workspace": "/tmp/oc2-m5-legacy-1211",
+  "base": "d0a77ca5 plus working tree. Earlier and later UI sessions used different builds.",
+  "legacy": {
+    "format": "classic-save",
+    "version": "39",
+    "sha256": "21b36d9a00aaf1941b124130ffd7225984d2d77a53e36d0a8e25c3c88557cc49",
+    "byteCount": "69749"
+  },
+  "comparison": "The CLI stored inspector only admits current saves. For field comparison the external helper used ClassicFiles.DecodeStoredSave on v39 then EncodeStoredSave with header version 44. This comparison projection did not supply either game input. Counts compare section, slot and field name, excluding opaque bytes.",
+  "environment": {
+    "application/civ2.exe": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+    "load.py": "d9d7c38993ac35a4b2398d0fc5a0ca04e40a8413668d3d59e8ac6e548d51b294",
+    "reload.py": "6b7c6e125d7b8e38611bef35be5a3d5c801351661e802045ba7203877d459355",
+    "drive.py": "d92a5ca89c761fb0607bd0f60a65f9e7455c2ab360843907838c6876f0c530e0",
+    "convert.cs": "ffc884410f9953cf3ec46bf157bdb15b38d32b534f8e4432497c467e66b17386",
+    "010.png": "4c1343072e299c287d80abbe020d02034ef2df27e4117469ddddd77f3a152f6b",
+    "progress.initial.png": "7cd41247e81076531d55d5164a0f84d7d5d637e22ae298cdff5ae8ec865459e0",
+    "back2.initial.png": "e3689f7ac68f14890257116c4f0f9aef7f5618ad068d24405998ed3defb40b23"
+  },
+  "commandsSha256": "506c7ee028b063f53c7ca2ba7f987505e1106e9faf71eb562dc7e2dffb2f5b27",
+  "steps": [
+    {
+      "file": "converted.sav",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "bf34b7e6eef03dff4510e55ecdbd6f74fd34ce5014f1b9cf2868b17d14445c8f",
+        "byteCount": "70059"
+      },
+      "inspectionSha256": "e941f36e74612ea0f3b9b3dcde47b1d9b7cf35133359672a971b76416df41ca7"
+    },
+    {
+      "file": "progress.initial.SAV",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "ccf7619f61c0733bbfe726f341fc80fca9d5a11c9dea8b7476ca449667e00db4",
+        "byteCount": "70059"
+      },
+      "inspectionSha256": "dc8c47e13dddfc348d14f7f63a951dc87e6ec82c948f29e01bfbff255ba1d132",
+      "changed": {
+        "cities": 4,
+        "globals": 3,
+        "layout": 3,
+        "leaders": 19,
+        "units": 4,
+        "views": 1
+      },
+      "removed": 0,
+      "added": 0,
+      "desktop": {
+        "Turn": 1,
+        "Year": -4000,
+        "Gold": 50,
+        "Ruler": "Abe Lincoln"
+      }
+    },
+    {
+      "file": "progress.played.SAV",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "e07cde5c3802a165c0a96e6d369cde145e772168b66b258861af04073f61938d",
+        "byteCount": "70059"
+      },
+      "inspectionSha256": "c13d295bc8e35294669917feae1372d744443b7ecf0d5e61c22268a0cd114657",
+      "changed": {
+        "globals": 1,
+        "views": 2
+      },
+      "removed": 0,
+      "added": 0,
+      "desktop": {
+        "Turn": 1,
+        "Year": -4000,
+        "Gold": 50,
+        "Ruler": "Abe Lincoln"
+      },
+      "effects": [
+        "unit.activation.completed"
+      ]
+    },
+    {
+      "file": "reply.sav",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "102cb58a8f52f1a07eed892f2ea2470c0938eba47df644e7385b7f195b776dcc",
+        "byteCount": "70115"
+      },
+      "inspectionSha256": "d40e8c1aad2334b2cd8136d7bc04f7e52253387b22dfa7bcb2f5a8bf74cfe6c0",
+      "changed": {
+        "cities": 39,
+        "civilizations": 512,
+        "globals": 22,
+        "layout": 15,
+        "leaders": 19,
+        "remembered": 7,
+        "tiles": 46,
+        "tribes": 1,
+        "units": 12,
+        "views": 2
+      },
+      "removed": 21,
+      "added": 50
+    },
+    {
+      "file": "back2.initial.SAV",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "58f43df20eaa148428864041281696f7229df9fe162612a47230235e3ff27ac6",
+        "byteCount": "70115"
+      },
+      "inspectionSha256": "063a9318a153e1c1864bce23ad2ed904425740456c270f50e9a728b294e61609",
+      "changed": {
+        "globals": 3,
+        "layout": 2,
+        "leaders": 19,
+        "views": 1
+      },
+      "removed": 0,
+      "added": 0,
+      "desktop": {
+        "Turn": 2,
+        "Year": -3980,
+        "Gold": 50,
+        "Ruler": "Abe Lincoln"
+      }
+    },
+    {
+      "file": "back2.played.SAV",
+      "source": {
+        "format": "classic-save",
+        "version": "44",
+        "sha256": "337bd604ce6672c75b8a347495c2296b88b3f830c906eeb9fb2de655918ce31b",
+        "byteCount": "70115"
+      },
+      "inspectionSha256": "7750d5c1053f8ff6128ad20b56b38e139298ec5af106c542317fb9b4f67c8334",
+      "changed": {
+        "globals": 1
+      },
+      "removed": 0,
+      "added": 0,
+      "desktop": {
+        "Turn": 2,
+        "Year": -3980,
+        "Gold": 50,
+        "Ruler": "Abe Lincoln"
+      },
+      "effects": [
+        "unit.activation.completed"
+      ]
+    }
+  ]
+}

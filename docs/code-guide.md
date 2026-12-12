@@ -1,5 +1,9 @@
 # Reading and extending the source
 
+For current desktop scope see the [M5 audit](m5-acceptance.md). Component
+notes below also describe earlier implementation stages. Their open caller
+lists record the limits of those individual changes.
+
 Open `OpenCiv2.slnx` at the repository root for the headless core, CLI and tests.
 Optional solutions in `solutions/` add the desktop application, Lua, SQLite and
 performance probes. SDK/runtime/package versions are pinned centrally.
@@ -1143,8 +1147,8 @@ messages, stack rows and foreign commodity-report rows now follow the same polic
 Cargo/search providers receive live rule state; undisclosed commodity rows are
 filtered before looking up an owner name. Remaining raw name-field accesses are
 storage/naming internals or explicit custom-marker resolution. Premade setup,
-ordinary load, city management and player automation are integrated. Full scenario
-setup/resources and graphical advisor panels remain M5 work.
+ordinary load, city management and player automation are integrated. See the [desktop audit](m5-acceptance.md) for scenario
+setup, captured resources and graphical advisor panels.
 
 `LocalGameplaySession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards
@@ -1384,7 +1388,7 @@ with a hash of the compiled document and separate `ClassicCouncilFrames` operand
 `DesktopClassicGameplayContent` lazily caches this catalog for both live and restored
 owners. Legacy uncaptured input or observed absence retains stock advice; present
 malformed/incomplete authored input reports failure. No live text reads, video bytes
-or placeholder media resources are introduced. Video binding/playback remain open.
+or placeholder media resources are introduced. The desktop binds video separately through `ClassicCouncilVideos`.
 
 `Session/CouncilOperation` owns the private `council.open` interaction and the F04
 invitation child. Native scenario composition supplies its archived catalog;
@@ -1404,7 +1408,7 @@ node identities; `LocalCouncilState` joins explicit-command checkpoints to ordin
 native scenario and hotseat owners. `NativeScenarioOwnerStateCodec.Council` stores
 the bounded inert component; restore validates its graph paths against archived
 content without draws or preparation. See the [format](content/native-council-state-format.md).
-Video playback and the broader M5 gates remain open.
+See the [video profile](content/video-profile.md) for playback and fallback.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch
@@ -3334,9 +3338,8 @@ binds the current F06 world, exact content archive and native snapshot;
 external replacement. `ClassicGameFiles.SaveWithoutEvents` omits only the encoded
 classic event block, preserving live records and native Unicode. Native autosaves
 retain F04 rotation with `.oc2save` names. Load checks installed rule identity and
-restores event bindings before F06 completion. Standalone native rules/text
-consumption, platform playback, pending-operation
-persistence and native replay remain M5 joins.
+restores event bindings before F06 completion. For standalone rules and text, playback, pending operations and replay see
+the [integrated desktop results](m5-acceptance.md).
 
 `Contracts/ScenarioClient` and `Session/ScenarioClient` define the initial host
 scenario capability. `SinglePlayerGame.BindScenario` ties it to the selected native
@@ -3529,9 +3532,11 @@ continue/reselect by identity. Classic setup keeps its existing resource decoder
 `LoadedGame` routes the latter to `LoadScenarioContinuation`. Native package owners
 save capsules even when their gameplay bundle uses classic mode. `ClassicGameMedia`
 accepts bound native wave bytes without filename search and uses skip for unavailable
-logical tracks. Desktop replay still rejects native scenarios. The profile still
-uses the explicit classic folder for installed rules/names and other gameplay text;
-standalone native-content startup remains M5 work.
+logical tracks. Hybrid starts use an explicit classic folder. Standalone package rules and the
+[bundled English profile](content/bundled-classic.md) support source-free play.
+`LoadedGame` reconnects eligible standalone scenario autosaves to
+`DesktopPackageWorkspace.AttachWorldExport`. See the [replay profiles](replay-format.md)
+for qualified roots.
 
 `Automation/ScenarioStepTask` runs source as explicit pure continuation steps,
 then admits one returned command on the existing scenario lease. It shares
@@ -3719,8 +3724,8 @@ and native process/world version 2 retain declarations and current values. The
 [contract](content/scenario-variables.md) defines bounds, identity, revision,
 checkpoint and replay semantics. The Foundation and shared Lua scenario-variable
 cases cover real mechanics, queued writes, private decisions, step restoration
-and producer-free replay. This is an M5 integration boundary, not completion of
-scenario editor, nested event or hotseat work.
+and producer-free replay. For integrated editor, event and hotseat coverage see
+the [M5 audit](m5-acceptance.md).
 
 ### Scenario unit orders
 
@@ -3957,7 +3962,16 @@ it never guesses a window type from rendered text or cancels unrelated choices.
 `MapControl.Activate` restores a retained view's binding after another candidate
 has used the shared renderer. New-game setup suspends/resumes an existing
 hotseat countdown. Per-seat automation, native hotseat persistence and saved-game
-entry are not supplied by this new-world wrapper.
+entry use the [separate hotseat profiles](content/desktop-hotseat-save-format.md).
+
+`SinglePlayerView.Options` edits local F03 preferences through `ILocalOptions`.
+The live movement mode belongs to the session. `MapControl` resolves the
+P01 directional zone and owns pointer capture. `SinglePlayerView` rechecks the
+active player and unit before submitting the ordinary movement command.
+The same view handles unconsumed Enter on `CityManagementView` through the
+close action. `SinglePlayerDesktopPresentation` passes disposable U02 slide
+timing to the map timeline. The [corrective review](m5-desktop.md#desktop-corrective-review)
+lists the desktop probes for these paths.
 
 `Core/LocalPasswordChange` owns N01 §9's old/new password and notice phases,
 accepted edits and final flag refresh. `HotseatGame.BeginPasswordChange` requires
@@ -4006,7 +4020,7 @@ N03 timer and N04 count choosers are shared with generated games. Empty availabl
 civilization lists disable acceptance while preserving cancellation and file retry.
 Retries release old media and private presentation caches; normal handoff effects
 belong to the final graph. Built-in scenarios save to `Scenario.HOT`; explicitly
-selected custom rules use `Scenario.oc2save` as the primary save. The selected
+selected custom rules use `Hotseat-Scenario.oc2save` as the primary save. The selected
 bundle binds before F06 effects and again on retries. Rule-bound autosaves retain
 the Classic event records and source archive; native saves retain exact world/RNG,
 private state and captured resources. Both profiles accept Classic scenario events
@@ -4916,10 +4930,13 @@ export, which this fixture does not qualify.
 current F06 scenario image and captured native archive. `SinglePlayerGame.ExportScenarioPackage`
 admits the bounded idle authoring profile and uses the existing journaled scenario
 writer. `DesktopPackageWorkspace.AttachWorldExport` supplies the standalone desktop
-resource guard; `SinglePlayerView` connects the actual scenario-panel control,
+resource capture through `DesktopPackageMedia`. `NativeRuleEdits` verifies edited
+rule tables after conversion. `NativeEventExport` encodes fresh native definitions.
+`ScenarioPackageDefaults` rebinds declared starting values for offline editing
+and world export. `SinglePlayerView` connects the actual scenario-panel control,
 revision-checked chooser and atomic archive publication. `DesktopWorldPackageChecks`
-exports a treasury-edited bundled world, checks cancelled/duplicate/stale requests,
-and starts its output in a separate process. See the
+checks cancellations, stale requests, a fresh start, restored editing and restart
+of the revised world. See the
 [current-world contract](content/content-archive-format.md#exporting-a-current-desktop-world)
 for fresh-start semantics and rejected profiles.
 

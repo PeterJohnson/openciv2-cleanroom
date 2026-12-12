@@ -11,9 +11,19 @@ public sealed class ClassicMenuResources
     internal ClassicMenuResources(ClassicGameplayResources resources)
     {
         this.resources = resources;
-        IsCaptured = new[] { resources.Context.Search, resources.Context.Home }.Distinct(StringComparer.Ordinal)
+        IsCaptured = Captured("MENU");
+    }
+    private bool Captured(string name) => new[] { resources.Context.Search, resources.Context.Home }.Distinct(StringComparer.Ordinal)
             .All(directory => resources.Text.Resources.Any(r => r.Working == resources.Working
-                && r.Directory == directory && r.Name == TextCase.Ascii.UppercasePath("MENU." + resources.Context.Extension)));
+                && r.Directory == directory && r.Name == TextCase.Ascii.UppercasePath(name + "." + resources.Context.Extension)));
+    public ClassicDialogContent? HeraldWarning() => Dialog("HERALD", "HERALDWARNING");
+    public ClassicDialogContent? EventHelp(string word) => Dialog("HELP", "HELP" + word);
+    private ClassicDialogContent? Dialog(string file, string topic)
+    {
+        if (!Captured(file))
+        { return null; }
+        using var reader = new Reader(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
+        return new ClassicDialogResource(reader).Read(file, topic, new());
     }
     public ClassicMenuDocument Read()
     {

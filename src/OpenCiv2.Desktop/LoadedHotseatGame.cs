@@ -89,8 +89,8 @@ internal static class LoadedHotseatGame
             selected.Text.Search = selected.ScenarioDirectory;
             gameplay?.Dispose();
             gameplay = null;
-            gameplay = new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
+            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
+                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
                 : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                 nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
             presentation.ClearPrivateView();
@@ -131,7 +131,7 @@ internal static class LoadedHotseatGame
         {
             owner.Music = gameplay!.Music;
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.Combine(storage.Working, scenario is null ? "Hotseat-Loaded.oc2save" : "Hotseat-Scenario.oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

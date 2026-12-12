@@ -13,6 +13,7 @@ public abstract class CoreFile : IDisposable
 {
     private bool closed;
     private bool finalized;
+    protected bool Disposing { get; private set; }
 
     public bool Close()
     {
@@ -38,6 +39,7 @@ public abstract class CoreFile : IDisposable
     {
         try
         {
+            Disposing = true;
             Close();
         }
         catch { /* Cleanup must preserve an earlier failure, including a failed explicit close. */ }

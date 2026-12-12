@@ -3,7 +3,11 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
@@ -13,6 +17,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
+using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
@@ -21,7 +26,7 @@ using OpenCiv2.Session;
 /// WAVs and assertions are authored here, not original-game behavior observations.</summary>
 internal static class DesktopOrdinaryReplayChecks
 {
-    internal static void Run(string content, string output)
+    internal static void Run(string content, string output, AssetAtlas atlas, PinnedFonts fonts, string? returnedMap)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -81,25 +86,67 @@ internal static class DesktopOrdinaryReplayChecks
                     });
                 }
                 string? mapPath = null;
+                bool flat = kind == "setup-premade" && custom;
+                short[] startX = Enumerable.Range(0, 21).Select(i => flat ? (short)(8 + 14 * (i % 7)) : (short)-1).ToArray();
+                short[] startY = Enumerable.Range(0, 21).Select(i => flat ? (short)(8 + 12 * (i / 7)) : (short)-1).ToArray();
+                var display = new SinglePlayerDesktopPresentation();
+                ushort topology = (ushort)(flat ? 0x8000 : 0);
                 if (kind == "setup-premade")
                 {
                     mapPath = Path.Combine(home, "authored.MP");
                     File.WriteAllBytes(mapPath, ClassicFiles.EncodeRawMap(new(
-                        new() { Width = 100, Height = 40, Area = 2000, Seed = 24, CoarseWidth = 25, CoarseHeight = 10 },
-                        new(Enumerable.Repeat((short)-1, 21)), new(Enumerable.Repeat((short)-1, 21)),
+                        new() { Width = 100, Height = 40, Area = 2000, Topology = topology, Seed = 24, CoarseWidth = 25, CoarseHeight = 10 },
+                        new(startX), new(startY),
                         new(Enumerable.Repeat(new StoredTile { Terrain = OpenCiv2.Core.Terrain.Grassland }, 2000)), new([]))));
+                }
+                // Premade setup installs glaciers along the two polar rows.
+                static bool FlatTerrain(RawMapFile map) => map.Tiles.Count == 2000 &&
+                    map.Tiles.Select((tile, index) => tile.Terrain == (index is < 50 or >= 1950
+                        ? OpenCiv2.Core.Terrain.Glacier : OpenCiv2.Core.Terrain.Grassland)).All(match => match);
+                if (flat && returnedMap is not null)
+                {
+                    byte[] bytes = File.ReadAllBytes(returnedMap);
+                    var map = ClassicFiles.DecodeRawMap(bytes);
+                    topology = map.Header.Topology;
+                    Require(topology != 0 && map.Header.Width == 100 && map.Header.Height == 40 && map.Header.Seed == 24
+                        && map.StartX.SequenceEqual(startX) && map.StartY.SequenceEqual(startY)
+                        && FlatTerrain(map), "returned map must match the authored flat fixture");
+                    provenance[Path.GetFullPath(returnedMap)] = Convert.ToHexStringLower(SHA256.HashData(bytes));
+                    File.WriteAllBytes(mapPath!, bytes);
                 }
                 using var recording = new DesktopReplaySegment(new string('b', 64));
                 using var owner = kind == "generated"
                     ? recording.Start(new GeneratedGameOptions(1234, Size: 0, Difficulty: 0, Opponents: 2) { SelectedRules = rules }, home, saves, new())
                     : kind.StartsWith("setup-", StringComparison.Ordinal)
                     ? recording.StartSetup(new(home, 1234, kind == "setup-custom", MapPath: mapPath, GameplayPath: rulesPath),
-                        saves, new(), Reply, CancellationToken.None)!
+                        saves, display, prompt => flat && prompt.Id is "map-pattern" or "map-starts"
+                            ? Task.FromResult(new SetupReply(1, [], [])) : Reply(prompt), CancellationToken.None)!
                     : recording.StartLoaded(home, selected, saves, 1234, new(), rules);
                 for (int i = 0; i < 10 && !owner.Game.NeedsInput && !owner.Game.Stopped; ++i)
                 { Command(owner.Game, new(SinglePlayerSession.Advance, new([]))); }
                 var enabled = owner.Editor.Apply(new(WorldEditKind.ToggleMode, 1));
                 Require(enabled.Accepted, "enable ordinary editor: " + enabled.Code);
+                if (flat)
+                {
+                    string path = Path.Combine(root, "flat.MP");
+                    using var painter = new MapPainter(atlas, fonts);
+                    var screen = new SinglePlayerView(owner, display, painter, false,
+                        chooseMapPath: () => Task.FromResult<string?>(path),
+                        exportMap: selectedPath => owner.Game.ExportMap(selectedPath, new ClassicStorage(saves)));
+                    var window = new Window { Width = 1100, Height = 950, Content = screen };
+                    window.Show(); Dispatcher.UIThread.RunJobs();
+                    var editor = screen.GetLogicalDescendants().OfType<WorldEditorView>().Single();
+                    editor.Open(display.Cursor);
+                    ((ComboBox)editor.Controls["scope"]).SelectedIndex = 3;
+                    editor.Controls["export-map"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Dispatcher.UIThread.RunJobs();
+                    var exported = ClassicFiles.DecodeRawMap(File.ReadAllBytes(path));
+                    Require(exported.Header.Topology == topology && exported.Header.Seed == 24
+                        && FlatTerrain(exported)
+                        && exported.StartX.SequenceEqual(startX) && exported.StartY.SequenceEqual(startY),
+                        "desktop map export preserves the flat world, pattern and all 21 authored starts");
+                    window.Close();
+                }
                 var events = owner.EventEditor!; var opening = events.Inspect()!;
                 Require(events.Apply(new(EventWorldEditKind.Begin, opening.Revision)).Receipt.Accepted, "open ordinary event capture");
                 var view = events.Inspect()!;

@@ -113,6 +113,16 @@ public sealed partial class SessionRuntime
         public ScenarioIdentity Identity => Checked().Lease.Identity;
         public ScenarioGrant Grant => Checked().Lease.Grant;
         public ulong SubmissionCursor => Checked().Lease.SubmissionCursor;
+        public short GlobalTurn
+        {
+            get
+            {
+                var (state, lease) = Checked();
+                if (!lease.Grant.Read.HasFlag(ScenarioReadScope.Civilizations))
+                { throw new UnauthorizedAccessException("scenario_read_not_granted"); }
+                return state.World.Globals.Turn;
+            }
+        }
         public OwnedList<CommandDescriptor> Commands()
         {
             var (_, lease) = Checked();

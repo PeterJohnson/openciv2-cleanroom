@@ -1,0 +1,577 @@
+{
+  "scope": "Linux cleanroom integration runs, before closeout. Not independent original observations. Report paths relative to build/test-results. Each build identity applies to its own run.",
+  "base": "d0a77ca5 with working tree changes including existing map work. Individual reports describe incremental runs.",
+  "reports": [
+    {
+      "report": "m5-audit/bundled/entry.json",
+      "sha256": "e9a00f638c1b943f6ff9d30534ff42ad0ed9a81710e7282480e3be471bd3038d",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 95
+    },
+    {
+      "report": "m5-audit/bundled/resume.json",
+      "sha256": "8bfba9288c4932e8956bdc0821a719625d24b1e8b9995ebd72ed916e0d13bcd6",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 44
+    },
+    {
+      "report": "m5-audit/desktop-binding/desktop-bindings.json",
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11",
+      "identitySha256": "5e0c2650303b9132097caebe566a8c59782c784de4d4324273a7f302066b6117"
+    },
+    {
+      "report": "m5-audit/edited-package/result.json",
+      "sha256": "1a12e0c073ded52098d290a4c166e3d908a604885800993ff57130f6bcc51456",
+      "checks": 18
+    },
+    {
+      "report": "m5-audit/generated/entry.json",
+      "sha256": "e650ba4d7aaf3ee0222572d317b653322d067a9fb2cdf985de91803c87386c04",
+      "identitySha256": "e44a63cf1b1a7bfa2241754bce2d268119041cfb6965f2f3c6be8fbe65553e3e",
+      "checks": 34
+    },
+    {
+      "report": "m5-audit/generated/resume.json",
+      "sha256": "1dea6423b831efff940f36d53aad24533046bf823a653c451d52021a46eb1a73",
+      "identitySha256": "e44a63cf1b1a7bfa2241754bce2d268119041cfb6965f2f3c6be8fbe65553e3e",
+      "checks": 40
+    },
+    {
+      "report": "m5-audit/hotseat-custom-file/desktop-hotseat-file.json",
+      "sha256": "9ec02f8352ed57bdfa31fa16246cd94a81e269a1d8cd7391575fa454207bd7a7",
+      "identitySha256": "12907c98c1ca61227cfff6a6ed017d637118ae91436362aa4ec4fa3ee5dc625a"
+    },
+    {
+      "report": "m5-audit/hotseat-file/desktop-hotseat-file.json",
+      "sha256": "1a3a1ada5d7e46e4c171f78d141f23fa0064f2c48f139d84aa63b623197978e5",
+      "identitySha256": "12907c98c1ca61227cfff6a6ed017d637118ae91436362aa4ec4fa3ee5dc625a"
+    },
+    {
+      "report": "m5-audit/hotseat-owner/desktop-hotseat-owner.json",
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754",
+      "identitySha256": "e44a63cf1b1a7bfa2241754bce2d268119041cfb6965f2f3c6be8fbe65553e3e"
+    },
+    {
+      "report": "m5-audit/hotseat-replay/hotseat-replay.json",
+      "sha256": "c0b47655820c439faff03a14e9474a50e4ebb5fbdb320f487d019a726a6d8979",
+      "identitySha256": "bd3b11b2f1ceec01b97f1468899b396c0d3c4d0dc5923eb91e40b9c7d63f4a22"
+    },
+    {
+      "report": "m5-audit/hotseat-replay/timed-hotseat-replay.json",
+      "sha256": "0b29c56a168bb53c0b5e4a471e09f7a09e55c30176ad2e4e4db6d0791573b2c5"
+    },
+    {
+      "report": "m5-audit/package-edits/editor.json",
+      "sha256": "c1938b2bdf0281ccc51097a7c66a4f6dfaf08f70295725fca32f617b4bcdf4b0",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 39
+    },
+    {
+      "report": "m5-audit/package-edits/open.json",
+      "sha256": "1d2fc0de1460ac37605715a259edee23f221ae59cd93f36db152e6ad9baef52a",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 9
+    },
+    {
+      "report": "m5-audit/scenario/entry.json",
+      "sha256": "274efa8ff283046ba40e0e1d1a6b4bc31fffbb54963dd09040732011c8cb3806",
+      "identitySha256": "e44a63cf1b1a7bfa2241754bce2d268119041cfb6965f2f3c6be8fbe65553e3e",
+      "checks": 36
+    },
+    {
+      "report": "m5-audit/scenario/resume.json",
+      "sha256": "3fe78e2a9f3ccdd367a3cc1218887960e7f1e0a287e45b5d90c97d8a90a4bc37",
+      "identitySha256": "e44a63cf1b1a7bfa2241754bce2d268119041cfb6965f2f3c6be8fbe65553e3e",
+      "checks": 41
+    },
+    {
+      "report": "m5-audit/single-player-file/desktop-single-player-file.json",
+      "sha256": "e725a848afaf20fadb00c4804a6887ba111ba15a8bd02f7318784afe465a0224",
+      "identitySha256": "12907c98c1ca61227cfff6a6ed017d637118ae91436362aa4ec4fa3ee5dc625a"
+    },
+    {
+      "report": "m5-audit/turn-timer/desktop-timer.json",
+      "sha256": "9ab706f0ee789d30a59ddbee3f651a6d10e9db4cd647e0676b97d0d429f46500",
+      "identitySha256": "50db3625de4a47d0938ce755deb7ae13e778ce88a7c8448ae4069622c0049d0e"
+    },
+    {
+      "report": "m5-audit/world/export.json",
+      "sha256": "f4ce757fa06918f4ea324246fa3d524a12808f39e9d3253bb94b2a6950b23ed4",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 17
+    },
+    {
+      "report": "m5-audit/world/open.json",
+      "sha256": "c3abe4c58101f3f544d5c9959bec3fb8316e7ee4d687e39280d1549c48fa13bc",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 13
+    },
+    {
+      "report": "m5-audit/world/restore.json",
+      "sha256": "df3a110ea89797399ddd26792f28f5e9ba4db2adb560202bbc8eb92616ca3eed",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 11
+    },
+    {
+      "report": "m5-audit/world/revised.json",
+      "sha256": "c3abe4c58101f3f544d5c9959bec3fb8316e7ee4d687e39280d1549c48fa13bc",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 13
+    },
+    {
+      "report": "m5-audit/editor-hotseat/hotseat/editor.json",
+      "sha256": "c1938b2bdf0281ccc51097a7c66a4f6dfaf08f70295725fca32f617b4bcdf4b0",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 39
+    },
+    {
+      "report": "m5-audit/editor-hotseat/hotseat/open.json",
+      "sha256": "1d2fc0de1460ac37605715a259edee23f221ae59cd93f36db152e6ad9baef52a",
+      "identitySha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95",
+      "checks": 9
+    },
+    {
+      "report": "m5-console2/bundled/entry.json",
+      "sha256": "dbe94c22514ec1adec74e410464f8285ceaba777982b5717252ec243c571164a",
+      "identitySha256": "6bae737d07cebfb86aa03528db4f197fa08448894aaebdab8b1207b043fd2648",
+      "checks": 102
+    },
+    {
+      "report": "m5-console2/bundled/resume.json",
+      "sha256": "d064ca98babc48249fbe80bb0963a7e55a89813d5a4b0eb470de74bc94592222",
+      "identitySha256": "6bae737d07cebfb86aa03528db4f197fa08448894aaebdab8b1207b043fd2648",
+      "checks": 47
+    },
+    {
+      "report": "m5-console2/desktop-binding/desktop-bindings.json",
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11",
+      "identitySha256": "ed273d9622865222152d485ef3df24c9452d84a039d73d165be29a2e5527ac03"
+    },
+    {
+      "report": "m5-live1/package-edits/editor.json",
+      "sha256": "c1938b2bdf0281ccc51097a7c66a4f6dfaf08f70295725fca32f617b4bcdf4b0",
+      "identitySha256": "24c0901335ff3518e0fb9a3df910cd619bc962e31f98bdfb514e9225fd03eae0",
+      "checks": 39
+    },
+    {
+      "report": "m5-live1/package-edits/live.json",
+      "sha256": "b3bc8e94c8670176097eb6a103ba78bb5ce53d10546eb8cf587ef7b2275c89c4",
+      "identitySha256": "24c0901335ff3518e0fb9a3df910cd619bc962e31f98bdfb514e9225fd03eae0",
+      "checks": 10
+    },
+    {
+      "report": "m5-live1/package-edits/open.json",
+      "sha256": "ff49dca8015cf6babb251df3bd771bf8c74fee0354392f2b4eb2b94544ac9f0d",
+      "identitySha256": "24c0901335ff3518e0fb9a3df910cd619bc962e31f98bdfb514e9225fd03eae0",
+      "checks": 13
+    },
+    {
+      "report": "m5-review-run/editor/desktop-editor.json",
+      "sha256": "a5c7ef238f102d0efe5b31989a02a478d66cc98a6ad2cd314744762a007ea8dd",
+      "identitySha256": "3a75a3d4bc32502eed5f7d5c1c6e40ee007d85cdb300b920a9bd6da5e89ace89",
+      "checks": 4725
+    },
+    {
+      "report": "m5-review-run/encyclopedia-ui/desktop-encyclopedia-ui.json",
+      "sha256": "ab68aea2b6ff81085b4d5d188ea157844a87fad8efda15d053ecd316a9516371",
+      "identitySha256": "600100ea6aa2e26c353eac20213c12e38a138e07aef4ee5da23714dafefffae0",
+      "checks": 238
+    },
+    {
+      "report": "m5-city2/advisor-ui/desktop-advisors.json",
+      "sha256": "4809ca5e47889949d8f1576ef77236aab81a46c5c6f589ccfd9f7f9a1f3fbe4d",
+      "identitySha256": "c55a711c61fb89788aa08872153fcac4c8bed913c415a5c5e605337501619964",
+      "checks": 1366
+    },
+    {
+      "report": "m5-quit/bundled/entry.json",
+      "sha256": "3f4e28aac672db340895570458e4a08eaf9d51f7af78c6bd01a43f659dfa4e44",
+      "identitySha256": "9a311e1d14522b72d02bab077b4530efe9ed6bbece2ff3428c6d6b9bd5c4d3c7",
+      "checks": 105
+    },
+    {
+      "report": "m5-quit/bundled/resume.json",
+      "sha256": "d064ca98babc48249fbe80bb0963a7e55a89813d5a4b0eb470de74bc94592222",
+      "identitySha256": "9a311e1d14522b72d02bab077b4530efe9ed6bbece2ff3428c6d6b9bd5c4d3c7",
+      "checks": 47
+    },
+    {
+      "report": "m5-mapmenu2/advisor-ui/desktop-advisors.json",
+      "sha256": "5f3fe656997b4b34468b87c197e77c7e09c0e1f30ea8c3fe9bee843af6b7306e",
+      "identitySha256": "c8b6610036e89f6c5f49adc1050fd375e6eaa7c62874418fb74ab1be2e128e96",
+      "checks": 1378
+    },
+    {
+      "report": "m5-worldchain/world/export.json",
+      "sha256": "f4ce757fa06918f4ea324246fa3d524a12808f39e9d3253bb94b2a6950b23ed4",
+      "identitySha256": "a1f885538480a4152e6a0199059e84954fbdd37a3789b70ee778dfb772034d5f",
+      "checks": 17
+    },
+    {
+      "report": "m5-worldchain/world/open.json",
+      "sha256": "a72b089d200a99a19ee6a60f0fb58f179c2ee7f7bbe8c0dadf599c795177b52c",
+      "identitySha256": "a1f885538480a4152e6a0199059e84954fbdd37a3789b70ee778dfb772034d5f",
+      "checks": 13
+    },
+    {
+      "report": "m5-worldchain/world/restore.json",
+      "sha256": "af73625f4436f18c6a5504cf4d71c6844dc8d2ed88ad0556518bc993dc5a9da9",
+      "identitySha256": "a1f885538480a4152e6a0199059e84954fbdd37a3789b70ee778dfb772034d5f",
+      "checks": 11
+    },
+    {
+      "report": "m5-worldchain/world/revised.json",
+      "sha256": "a72b089d200a99a19ee6a60f0fb58f179c2ee7f7bbe8c0dadf599c795177b52c",
+      "identitySha256": "a1f885538480a4152e6a0199059e84954fbdd37a3789b70ee778dfb772034d5f",
+      "checks": 13
+    },
+    {
+      "report": "m5-hotchain/scenario/entry.json",
+      "sha256": "757f67fe8ca166da4c12ab2b1f8eaf220df38b95e81c2e0626394551fa697f9d",
+      "identitySha256": "9f3db0e797d34af4ef6ca1263ee48e35903f151cf31560165cfcc97086b51123",
+      "checks": 46
+    },
+    {
+      "report": "m5-hotchain/scenario/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "identitySha256": "9f3db0e797d34af4ef6ca1263ee48e35903f151cf31560165cfcc97086b51123",
+      "checks": 52
+    },
+    {
+      "report": "m5-turn4/edited-package/result.json",
+      "sha256": "02628dfc28290feffe692efa549a81b3572e3640a504caf23980efc8d7fd3144",
+      "checks": 23
+    },
+    {
+      "report": "m5-orders/advisor-ui/desktop-advisors.json",
+      "sha256": "3a5d36c661e28c6e87ac5e264b07e8dbd3abd95fbc5761aad85206c36c14509e",
+      "identitySha256": "68bbd82519612b61e374b42358a41fb307c84988a2a75e65665657ecd71b9aef",
+      "checks": 1382
+    },
+    {
+      "report": "m5-flat-return/ordinary-replay.json",
+      "sha256": "31328be6d7fcb263f47549ec2025879040d28a99a87370c0bbe5a44f714aa9c2",
+      "identitySha256": "26de5b53517d92f5d33f322ade3d5cfa8b4a13c0e9db27c9ce87648fe74a6d8f",
+      "checks": 16
+    },
+    {
+      "report": "m5-tech2/world/export.json",
+      "sha256": "16f604f3e942f058c48ba430d76e5f81c54cc0362f91f93fb4f3be2ba747293d",
+      "identitySha256": "32b223935f6dc5e719270a6f85a7b36762b50a3df7f6146c66fc9c2d09d54f9a",
+      "checks": 18
+    },
+    {
+      "report": "m5-tech2/world/open.json",
+      "sha256": "0312bc62e736f68cc6db97aded4a7c3d2021673db828511fa442f2d2d350b552",
+      "identitySha256": "32b223935f6dc5e719270a6f85a7b36762b50a3df7f6146c66fc9c2d09d54f9a",
+      "checks": 15
+    },
+    {
+      "report": "m5-tech2/world/restore.json",
+      "sha256": "e3bc36f729e12cfd19e13dfd8d5498695f73d148f5b168d3cbca0e20b4320508",
+      "identitySha256": "32b223935f6dc5e719270a6f85a7b36762b50a3df7f6146c66fc9c2d09d54f9a",
+      "checks": 13
+    },
+    {
+      "report": "m5-tech2/world/revised.json",
+      "sha256": "0312bc62e736f68cc6db97aded4a7c3d2021673db828511fa442f2d2d350b552",
+      "identitySha256": "32b223935f6dc5e719270a6f85a7b36762b50a3df7f6146c66fc9c2d09d54f9a",
+      "checks": 15
+    },
+    {
+      "report": "m5-pick/advisor-ui/desktop-advisors.json",
+      "sha256": "777c0a80a3ba4e7d1a49a11dc3138e06c1eefc3d72243396767ca5a3f7280c03",
+      "identitySha256": "272cfd50e3301c697b143ff93a014fd71d783e4a2b1e07d536b7a58e4f893b09",
+      "checks": 1386
+    },
+    {
+      "report": "m5-guard3/editor/desktop-editor.json",
+      "sha256": "6b30b7a2ccbe669ee71583fc564911f7659ccb8482e1ddc9c6fb19187606d2b5",
+      "identitySha256": "72ebfbc3faac52df35bbff9cfe080c5a94d22c219383a88dbc373404342ffa43",
+      "checks": 4740
+    },
+    {
+      "report": "m5-video-review/advisor-ui/desktop-advisors.json",
+      "sha256": "f38ab3fffb84e1d1bcfcd90db79d1fa5b32af5d330edbd312fc6c2e487e44721",
+      "identitySha256": "32b223935f6dc5e719270a6f85a7b36762b50a3df7f6146c66fc9c2d09d54f9a",
+      "checks": 1421
+    },
+    {
+      "report": "m5-detach2/bundled/entry.json",
+      "sha256": "0dc2e6083b4c2891136e91ecbd651ba8189b2db0686a9bc0038ddce370b47fd3",
+      "identitySha256": "2eb3d52b496a16556c6d9d7d0dd7f2545e2c42251c1262e2f00daff1c00738b5",
+      "checks": 111
+    },
+    {
+      "report": "m5-detach2/bundled/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "identitySha256": "2eb3d52b496a16556c6d9d7d0dd7f2545e2c42251c1262e2f00daff1c00738b5",
+      "checks": 52
+    },
+    {
+      "report": "m5-copy/advisor-ui/desktop-advisors.json",
+      "sha256": "4189975388dc47b04613098bd94183e81669eadba305c946cacdac390e90e6ee",
+      "identitySha256": "183602c0a208e21f528ee99f7a0cef1db69de1a9ef2f4db0866532a582f010cf",
+      "checks": 1393
+    },
+    {
+      "report": "m5-globals/package-edits/editor.json",
+      "sha256": "915a28cb251a215fb830eb9f226ee4c36a2b90605e8ab557b1c8429b97fc0da2",
+      "identitySha256": "b346c89710bf19326c5b67c2b76c655e9e10a244e209b835c306daecf46dc539",
+      "checks": 41
+    },
+    {
+      "report": "m5-globals/package-edits/live.json",
+      "sha256": "7ac4c7604431a29bcf303c6d28fd8548044d1b7dd0250e284294112e0ee99bf8",
+      "identitySha256": "b346c89710bf19326c5b67c2b76c655e9e10a244e209b835c306daecf46dc539",
+      "checks": 11
+    },
+    {
+      "report": "m5-globals/package-edits/open.json",
+      "sha256": "9afd209523a603a3665744ad52e382440af5b839e652c19eaa233e4a746d8d3c",
+      "identitySha256": "b346c89710bf19326c5b67c2b76c655e9e10a244e209b835c306daecf46dc539",
+      "checks": 14
+    },
+    {
+      "report": "m5-globals/editor-hotseat/hotseat/editor.json",
+      "sha256": "915a28cb251a215fb830eb9f226ee4c36a2b90605e8ab557b1c8429b97fc0da2",
+      "identitySha256": "b346c89710bf19326c5b67c2b76c655e9e10a244e209b835c306daecf46dc539",
+      "checks": 41
+    },
+    {
+      "report": "m5-globals/editor-hotseat/hotseat/open.json",
+      "sha256": "b3bc8e94c8670176097eb6a103ba78bb5ce53d10546eb8cf587ef7b2275c89c4",
+      "identitySha256": "b346c89710bf19326c5b67c2b76c655e9e10a244e209b835c306daecf46dc539",
+      "checks": 10
+    },
+    {
+      "report": "m5-find/bundled/entry.json",
+      "sha256": "f8f3f1eebcc88371a4f9db186121d5b7cf7a0389b76065247c1f58dd8ebd8945",
+      "identitySha256": "a2c2b135b285a1fbfa1fbd27a4d5da5836cff6cdaab3942ac862081b785f969d",
+      "checks": 117
+    },
+    {
+      "report": "m5-find/bundled/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "identitySha256": "a2c2b135b285a1fbfa1fbd27a4d5da5836cff6cdaab3942ac862081b785f969d",
+      "checks": 52
+    },
+    {
+      "report": "m5-profile/bundled/entry.json",
+      "sha256": "620963d3b407c94953d68d1549a8d407487fa867446bdc1fa2c8a876f377f0ea",
+      "identitySha256": "f2c9820e6e1e6d2567c507a95cfe49e9eca6e3bb440953773e6be15e12ad39a5",
+      "checks": 124
+    },
+    {
+      "report": "m5-profile/bundled/resume.json",
+      "sha256": "8d1f26c9e74a68fa45442d8e48048142815a873afafb3b0ab59d6a54afd77b38",
+      "identitySha256": "f2c9820e6e1e6d2567c507a95cfe49e9eca6e3bb440953773e6be15e12ad39a5",
+      "checks": 64
+    },
+    {
+      "report": "m5-opt1/advisor-ui/desktop-advisors.json",
+      "sha256": "259221e5cd20e3bd62a8079b10e2d0777902a41851ad73dce1a5502bb417ee21",
+      "identitySha256": "1ab2878e495b44d7a1e4e9ca3d45db1eb0946037d239b29fc12d338366a31725",
+      "checks": 1435
+    },
+    {
+      "report": "m5-clock/exchange.json",
+      "sha256": "0606602f1172532c01e764c41046a018cbba9ea908ccd27650ea930eb6514b8b",
+      "identitySha256": "9f98a79c60bb4b8071f6a7933449a722bda02aa2b66dc72e857c17b7d19b4f90"
+    },
+    {
+      "report": "m5-final-saves/bundled/entry.json",
+      "sha256": "620963d3b407c94953d68d1549a8d407487fa867446bdc1fa2c8a876f377f0ea",
+      "identitySha256": "50a7a7d10357011379d7e1730cf17cf64d1085d71548988be615f541f026ca7c",
+      "checks": 124
+    },
+    {
+      "report": "m5-final-saves/bundled/resume.json",
+      "sha256": "8d1f26c9e74a68fa45442d8e48048142815a873afafb3b0ab59d6a54afd77b38",
+      "identitySha256": "50a7a7d10357011379d7e1730cf17cf64d1085d71548988be615f541f026ca7c",
+      "checks": 64
+    },
+    {
+      "report": "m5-final-saves/generated/entry.json",
+      "sha256": "e650ba4d7aaf3ee0222572d317b653322d067a9fb2cdf985de91803c87386c04",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033",
+      "checks": 34
+    },
+    {
+      "report": "m5-final-saves/generated/resume.json",
+      "sha256": "1dea6423b831efff940f36d53aad24533046bf823a653c451d52021a46eb1a73",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033",
+      "checks": 40
+    },
+    {
+      "report": "m5-final-saves/scenario/entry.json",
+      "sha256": "757f67fe8ca166da4c12ab2b1f8eaf220df38b95e81c2e0626394551fa697f9d",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033",
+      "checks": 46
+    },
+    {
+      "report": "m5-final-saves/scenario/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033",
+      "checks": 52
+    },
+    {
+      "report": "m5-final-hot/hotseat-custom-file/desktop-hotseat-file.json",
+      "sha256": "9ec02f8352ed57bdfa31fa16246cd94a81e269a1d8cd7391575fa454207bd7a7",
+      "identitySha256": "3f7437bad8fe9bba2ae439776d8a139a4ed9d67c9134507743f0e66ceee36acf"
+    },
+    {
+      "report": "m5-final-hot/hotseat-file/desktop-hotseat-file.json",
+      "sha256": "1a3a1ada5d7e46e4c171f78d141f23fa0064f2c48f139d84aa63b623197978e5",
+      "identitySha256": "3f7437bad8fe9bba2ae439776d8a139a4ed9d67c9134507743f0e66ceee36acf"
+    },
+    {
+      "report": "m5-final-hot/hotseat-owner/desktop-hotseat-owner.json",
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033"
+    },
+    {
+      "report": "m5-final-hot/hotseat-owner/throne-timer/desktop-hotseat-owner.json",
+      "sha256": "53cb4b2dff56b0440722766b0592b64b0d51c116f1ca3affa17ad0d6805a9e0d",
+      "identitySha256": "841a140ccae10aaa043f7a9ae97f99eedb35ec5f686d1c4d89a0b173a72cc033"
+    },
+    {
+      "report": "m5-final-hot/single-player-file/desktop-single-player-file.json",
+      "sha256": "e725a848afaf20fadb00c4804a6887ba111ba15a8bd02f7318784afe465a0224",
+      "identitySha256": "3f7437bad8fe9bba2ae439776d8a139a4ed9d67c9134507743f0e66ceee36acf"
+    },
+    {
+      "report": "m5-final-hot/turn-timer/desktop-timer.json",
+      "sha256": "9ab706f0ee789d30a59ddbee3f651a6d10e9db4cd647e0676b97d0d429f46500",
+      "identitySha256": "1c6e24b3a626d8e75548c5ddc80aaa1fe4e945bc1bc852492fe0004b89da26e0"
+    },
+    {
+      "report": "m5-final-hot/hotseat-owner/untimed/disabled-timer.json",
+      "sha256": "9ac13cb70b59897e31ad063c160cf5a4d5595678a7df7e28a2270492a9f49fe7"
+    },
+    {
+      "report": "m5-final-hot/hotseat-replay/hotseat-replay.json",
+      "sha256": "c0b47655820c439faff03a14e9474a50e4ebb5fbdb320f487d019a726a6d8979",
+      "identitySha256": "1774121591ed0afd94c0b1a89e0631569d074acf57e77fc32a067cdc572fd42d"
+    },
+    {
+      "report": "m5-final-hot/hotseat-replay/timed-hotseat-replay.json",
+      "sha256": "0b29c56a168bb53c0b5e4a471e09f7a09e55c30176ad2e4e4db6d0791573b2c5"
+    },
+    {
+      "report": "m5-final-edit/edited-package/result.json",
+      "sha256": "d5a4cc97178c7980bef271abeaaf5ad408a2a4adb5200100027b65b11b40ca45",
+      "checks": 23
+    },
+    {
+      "report": "m5-mode/bundled/entry.json",
+      "sha256": "620963d3b407c94953d68d1549a8d407487fa867446bdc1fa2c8a876f377f0ea",
+      "identitySha256": "4eef9ed66183b61b120ebc33f2b5c50eb86fa76556be1815b7df651fbabec4de",
+      "checks": 124
+    },
+    {
+      "report": "m5-mode/bundled/resume.json",
+      "sha256": "d8c1f7820039b748851d725fe53dc828ecbc95e2abb5ea98506aacc2f748ec3d",
+      "identitySha256": "4eef9ed66183b61b120ebc33f2b5c50eb86fa76556be1815b7df651fbabec4de",
+      "checks": 67
+    },
+    {
+      "report": "m5-clock2/exchange.json",
+      "sha256": "0606602f1172532c01e764c41046a018cbba9ea908ccd27650ea930eb6514b8b",
+      "identitySha256": "4eef9ed66183b61b120ebc33f2b5c50eb86fa76556be1815b7df651fbabec4de"
+    },
+    {
+      "report": "m5-forms-edit/editor/desktop-editor.json",
+      "sha256": "9d51d95f1494833745e502a8813e17d15c0e67d46af90afabdfed84ab0abe84a",
+      "identitySha256": "872e3cf331ac3ff6ef7c9149532a3e20771b11c319567308b95c99ef17b2b97a",
+      "checks": 4746
+    },
+    {
+      "report": "m5-forms-video/advisor-ui/desktop-advisors.json",
+      "sha256": "a3033ab5a06c47517307129cf02d696388568c0ce87421d48e1bb721855c862d",
+      "identitySha256": "e941bb1342ae6810b15b394609e7da9300943ef44055290a69a2962464da2c40",
+      "checks": 1437
+    },
+    {
+      "report": "m5-forms2/bundled/entry.json",
+      "sha256": "5c2fdb8317d0fed4857cf4917e33272946d80b8cdb74a31de62a26763564b849",
+      "identitySha256": "e50d009f1565ff9d55bd4843ba63c39e1dd839d6ac9551efcd43e2868fada9f9",
+      "checks": 126
+    },
+    {
+      "report": "m5-forms2/bundled/resume.json",
+      "sha256": "d8c1f7820039b748851d725fe53dc828ecbc95e2abb5ea98506aacc2f748ec3d",
+      "identitySha256": "e50d009f1565ff9d55bd4843ba63c39e1dd839d6ac9551efcd43e2868fada9f9",
+      "checks": 67
+    },
+    {
+      "report": "m5-views/advisor-ui/desktop-advisors.json",
+      "sha256": "d00314bade1c8a4b89f7bdbe1e0b207ba61b74205d8910b50fbe59964c17c1ad",
+      "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+      "checks": 1441
+    },
+    {
+      "report": "m5-recheck/m4.json",
+      "checks": 11,
+      "sha256": "c00571f375ce12b694d3fc7b29be7a5ffd95d669ea246e307ac2f2534712740e"
+    },
+    {
+      "report": "m5-recheck/m4a.json",
+      "checks": 12,
+      "sha256": "d2ff46842b4b1b103f1e0434ad35ab609254fd80a7116ae9c0c31e59b4d5b00e"
+    },
+    {
+      "report": "m5-recheck/hookseat.json",
+      "sha256": "0ff5c3948ad682071e70583e6aafc66026b2aba52cfa6f03efc5b25add9f98b9",
+      "checks": 9
+    },
+    {
+      "report": "m5-post-forms/bundled/entry.json",
+      "sha256": "5c2fdb8317d0fed4857cf4917e33272946d80b8cdb74a31de62a26763564b849",
+      "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+      "checks": 126
+    },
+    {
+      "report": "m5-post-forms/generated/entry.json",
+      "sha256": "e650ba4d7aaf3ee0222572d317b653322d067a9fb2cdf985de91803c87386c04",
+      "identitySha256": "f9f4c5d5b75cdf5a70ebedb4fab9f64cd4dea06f2d3b91cb2ff7e5d11abfea71",
+      "checks": 34
+    },
+    {
+      "report": "m5-post-forms/scenario/entry.json",
+      "sha256": "757f67fe8ca166da4c12ab2b1f8eaf220df38b95e81c2e0626394551fa697f9d",
+      "identitySha256": "f9f4c5d5b75cdf5a70ebedb4fab9f64cd4dea06f2d3b91cb2ff7e5d11abfea71",
+      "checks": 46
+    },
+    {
+      "report": "m5-post-forms/bundled/resume.json",
+      "sha256": "d8c1f7820039b748851d725fe53dc828ecbc95e2abb5ea98506aacc2f748ec3d",
+      "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+      "checks": 67
+    },
+    {
+      "report": "m5-post-forms/generated/resume.json",
+      "sha256": "1dea6423b831efff940f36d53aad24533046bf823a653c451d52021a46eb1a73",
+      "identitySha256": "f9f4c5d5b75cdf5a70ebedb4fab9f64cd4dea06f2d3b91cb2ff7e5d11abfea71",
+      "checks": 40
+    },
+    {
+      "report": "m5-post-forms/scenario/resume.json",
+      "sha256": "87c4d4f12c8adf8df4bd5f00ca4af5ed8c32707ede162963b56008c1b5f28a0e",
+      "identitySha256": "f9f4c5d5b75cdf5a70ebedb4fab9f64cd4dea06f2d3b91cb2ff7e5d11abfea71",
+      "checks": 52
+    }
+  ],
+  "automation": {
+    "native": {
+      "report": "m5-turn-lua7/lua-native.json",
+      "cases": 82,
+      "sha256": "20ba594302e24ccf47d0f26ceab9758c77dc97d90088e7429f700646718e5b59"
+    },
+    "browser": {
+      "report": "m5-turn-lua7/lua-browser.json",
+      "cases": 82,
+      "sha256": "0a7af0797a301b248504ec7769b824ef1c07eb413f3887caa332d4e06a9b0b88"
+    }
+  }
+}

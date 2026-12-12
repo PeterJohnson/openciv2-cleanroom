@@ -123,7 +123,7 @@ internal static class DesktopHotseatFileChecks
             Require(World(state.Engine).AsSpan().SequenceEqual(World(owner.CaptureNative().Engine)), "file restores exact world/process state");
             Require(owner.Player.ObserveSinglePlayer() == fixture.SourcePlayer.ObserveSinglePlayer(), "actual gameplay observations match");
             owner.MarkInstalled();
-            Require(owner.Save() == CoreSaveStatus.Success && owner.SavePath.EndsWith("Loaded.oc2save", StringComparison.Ordinal), "restored primary save remains native");
+            Require(owner.Save() == CoreSaveStatus.Success && owner.SavePath.EndsWith("Hotseat-Loaded.oc2save", StringComparison.Ordinal), "restored primary save remains native");
             var resaved = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
             Require(resaved.Resources.Graphics.Identity == graphics.Identity, "hotseat resave retains presented accepted graphics");
             Require(resaved.State.View == view, "native resave retains private inputs");

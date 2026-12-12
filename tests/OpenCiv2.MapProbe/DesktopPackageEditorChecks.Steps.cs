@@ -14,8 +14,13 @@ internal static partial class DesktopPackageEditorChecks
             return {next='branch',data={},command='scenario.dialog recipient='..r.participant..' spec="'..spec..'"'}
           elseif s.phase=='branch' then
             assert(s.previous.result.outcome=='Accepted')
-            local amount=s.previous.result.choice=='go' and 13 or 3
+            if s.previous.result.choice=='stay' then
+              return {next='newturn',data={},waitTurn=true}
+            end
+            local amount=13
             return {next='done',data={},command='scenario.change-money civilization=4 amount='..amount}
+          elseif s.phase=='newturn' then
+            return {next='done',data={},command='scenario.change-money civilization=4 amount=3'}
           else
             assert(s.previous.status=='Completed')
             return {done=true,data={}}

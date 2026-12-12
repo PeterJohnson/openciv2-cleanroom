@@ -12,6 +12,12 @@ public static partial class ClassicContent
     public static void Validate(ResolvedPack pack)
     {
         var rules = NativeRules.Load(pack).Input.Definitions;
+        _ = EventEditorHelp.Read(pack, complete: true);
+        if (DesktopForm.Leader(pack, "Leader") is null || DesktopForm.Graphics(pack, new(false, true, false, true, false, true)) is null)
+        { throw new ContentException("missing-form", "messages", "The bundled profile requires leader and graphics forms"); }
+        var globals = ScenarioGlobalRules.Read(pack);
+        if (globals.Count != CosmicConversion.Count || globals.Any(row => string.IsNullOrWhiteSpace(row.Help)))
+        { throw new ContentException("missing-help", "helpTopics", "The bundled profile requires help for each global rule"); }
         _ = NativeCityContent.LoadNames(pack, rules, OpenCiv2.Base.TextComparison.AsciiNameEqual);
         _ = NativeCityContent.LoadPreferences(pack, rules, OpenCiv2.Base.TextComparison.AsciiNameEqual);
         if (NativeEventContent.Load(pack, rules, new(Enumerable.Range(0, 8).Select(i => "civilization " + i))).Events.Count != 0)

@@ -8,13 +8,20 @@ using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 /// <summary>Explicit desktop CITY lookup and scenario-directory EVENTS output; never changes process cwd.</summary>
-internal sealed class DesktopEventEditor : IEventWorldEditor, IBackupFileStorage
+internal sealed class DesktopEventEditor : IEventWorldEditor, IBackupFileStorage, OpenCiv2.App.IEventEditorHelp
 {
+    private readonly SinglePlayerGame game;
+    public string? Help(string word)
+    {
+        if (content?.Resources.Menus.EventHelp(word) is { } dialog)
+        { return string.Join("\n", dialog.Text.Prepend(dialog.Title).Where(t => !string.IsNullOrWhiteSpace(t))); }
+        return game.ReadEventHelp(word);
+    }
     private readonly IEventWorldEditor port;
     private EventFileContext? files;
     private readonly DesktopClassicGameplayContent? content;
     private DesktopEventEditor(SinglePlayerGame game, DesktopClassicGameplayContent? content)
-    { this.content = content; port = game.EventEditor(new(KnownCityName, this)); }
+    { this.game = game; this.content = content; port = game.EventEditor(new(KnownCityName, this)); }
     internal static IEventWorldEditor Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content = null) => new DesktopEventEditor(game, content);
     public EventWorldInspection? Inspect() => port.Inspect();
     public EventWorldResult Apply(EventWorldEdit edit)

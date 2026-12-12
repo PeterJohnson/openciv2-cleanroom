@@ -12,9 +12,14 @@ namespace OpenCiv2.Session;
 internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdentity identity, GameplayBundle bundle,
     bool autosave = false, Func<RuleState>? rules = null) : IFileStorage
 {
-    internal static string AutosavePath(string path) => path.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase)
-        || path.EndsWith(".HOT", StringComparison.OrdinalIgnoreCase)
-        ? path[..^4] + ".oc2save" : throw new InvalidOperationException("Custom autosave requires a local classic save name");
+    internal static string AutosavePath(string path)
+    {
+        string prefix = path.EndsWith(".HOT", StringComparison.OrdinalIgnoreCase) ? "Hotseat-"
+            : path.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase) ? "Single-"
+            : throw new InvalidOperationException("Custom autosave requires a local classic save name");
+        int leaf = path.LastIndexOfAny(['/', '\\']) + 1;
+        return path[..leaf] + prefix + path[leaf..^4] + ".oc2save";
+    }
     private bool Capsule => !autosave || bundle.CustomMode || SinglePlayerRules.Capture(bundle, identity, rules?.Invoke()).Definitions is not null;
     private string Path(string path) => autosave && Capsule ? AutosavePath(path) : path;
     public CoreInput? Read(string path) => inner.Read(Path(path));

@@ -102,7 +102,7 @@ internal static partial class DesktopAdvisorChecks
             Require(owner is SinglePlayerDesktopGame single ? single.SaveNative() == CoreSaveStatus.Success : ((HotseatDesktopGame)owner).SaveNative() == CoreSaveStatus.Success,
                 "pending classic council saves through the real desktop transaction");
             var resumedPresentation = new SinglePlayerDesktopPresentation();
-            using var resumed = Load(File.ReadAllBytes(Path.Combine(saves, "Loaded.oc2save")), hotseat, resumedPresentation);
+            using var resumed = Load(File.ReadAllBytes(Path.Combine(saves, hotseat ? "Hotseat-Loaded.oc2save" : "Single-Loaded.oc2save")), hotseat, resumedPresentation);
             var resumedView = new SinglePlayerView(resumed, resumedPresentation, painter, false, videoPlayer: movie is null ? null : new TrackedVideo());
             var resumedWindow = new Window { Width = 1100, Height = 850, Content = resumedView }; resumedWindow.Show();
             Dispatcher.UIThread.RunJobs(); Authenticate(resumed); if (!hotseat) resumedView.AttachAutomation(null); resumedView.Activate();

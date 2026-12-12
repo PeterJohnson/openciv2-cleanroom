@@ -1,0 +1,77 @@
+{
+  "scope": "F06 desktop-generated flat MP, original editor under Wine, then independent original reopen and cleanroom desktop reimport. Unverified vendor patch identity.",
+  "desktopExportSha256": "41ad1b082307a104b4b6a014c7f14f1f4e8027ed7b0dfc41171f67472bf45f80",
+  "originalReturnSha256": "f0b07625ac4026e7b38608fdd674f0453a16df7f80919962ca3a5db013b773ea",
+  "desktopReexportSha256": "e76235ff24e6e2566d4471b06a08671a1bce765ef308ea68bb646011757bbb47",
+  "topologyWords": [
+    32768,
+    1,
+    1
+  ],
+  "unchanged": "100 x 40, pattern 24, coarse dimensions, 21 authored starts, all terrain bytes",
+  "changedBytesByTileOffsetToOriginal": [
+    0,
+    21,
+    441,
+    0,
+    21,
+    945
+  ],
+  "changedBytesByTileOffsetBackToDesktop": [
+    0,
+    21,
+    441,
+    0,
+    21,
+    945
+  ],
+  "originalExactComparison": {
+    "report": "/tmp/oc2-legacy-flat-1211/report.json",
+    "sha256": "50c5f2b10355a15650e2d8c0e8be449175985c65a81e395384a0cca47964a26d",
+    "editorSha256": "32b0b137177515e6fd7cb3a3281c52de8acd6097d73641088f4c9b26db43d31b",
+    "passed": false,
+    "error": "Original map-editor output differs from the cleanroom export",
+    "utc": "2026-12-12T05:57:38.113390+00:00",
+    "driverSha256": "e65879d078b1a3e92ced2e95f3f651ff9eaee52c6cf975177f032e4d6ba4a9fc",
+    "x11HelperSha256": "85c1bff1ccf2b3714c5a2f062453474d91102a4a4ad045c9d65d9b7c720b0f6a",
+    "wineVersion": "wine-11.0",
+    "wineSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+    "screenshots": {
+      "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+      "initial-size.png": "59e82ae97c9a4ee98f1e597977e098f6850fa0c8ed484e3c4c93b7a90b5ec56a",
+      "export-load.png": "a317afc403bc5fab11298cea6ee5854d1c8c22775b0fe1f6052adfbc1d02dbc2",
+      "export-displayed.png": "fbc1acfe2cf744475f3fe643dbfdb75f7394b94c36f6d30fea5ceed73205c780",
+      "export-save.png": "49a593bada15af94fbd46adea49c722c8862e9d3194e3e5f0ab5a16314ad52f1",
+      "export-confirmation.png": "31abbfde9c3b4adcd8ffc4a53ddded62a53791f4e54dee7770f5879411e03ecd",
+      "export-saved.png": "3216773823e1dbcf9f40283099a8d418a634ee4efd6aa33f8d57b662cd0d18fb"
+    }
+  },
+  "originalReturnedFileExactComparison": {
+    "report": "/tmp/oc2-legacy-flat-reopen4-1211/report.json",
+    "sha256": "379b0cf109165b456b67858103ca8a923301f4d65905743502d0ddd97bb77cd2",
+    "editorSha256": "32b0b137177515e6fd7cb3a3281c52de8acd6097d73641088f4c9b26db43d31b",
+    "passed": true,
+    "error": null,
+    "utc": "2026-12-12T06:03:47.685348+00:00",
+    "driverSha256": "e78fe97ee775a30a08aacee05fe1b7b18dedbfe3ece63ac597283c00c1ce844d",
+    "x11HelperSha256": "85c1bff1ccf2b3714c5a2f062453474d91102a4a4ad045c9d65d9b7c720b0f6a",
+    "wineVersion": "wine-11.0",
+    "wineSha256": "0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b",
+    "screenshots": {
+      "first-run-heralds.png": "e2e06ef71ac1016575300528b2f053318fa41d7fa81c8a7e48f2f40e7df49b98",
+      "initial-size.png": "59e82ae97c9a4ee98f1e597977e098f6850fa0c8ed484e3c4c93b7a90b5ec56a",
+      "export-load.png": "eab808ac5864d3ff6cd046f392468c3d34af0449f89aa639564601a02b29ab16",
+      "export-displayed.png": "013b6a1a9c15a9b3da8c02c48fce887c9fb48aa095ae62dd984d9e340f0aaa65",
+      "export-save.png": "1e8214caafa5028250d76392ad745d530081d543aed232b48b58bf08863c440d",
+      "export-confirmation.png": "f531db4050c7439cf7c00ae3b5c57fef4ab1c8bf4636ed47091524536ea63bf8",
+      "export-saved.png": "5ec5bd2e33ad95c600b1d04ad7c260abe2fb3e15ccc1dd19904443ae7262b3d9",
+      "reload-load.png": "eab808ac5864d3ff6cd046f392468c3d34af0449f89aa639564601a02b29ab16",
+      "reload-displayed.png": "5ec5bd2e33ad95c600b1d04ad7c260abe2fb3e15ccc1dd19904443ae7262b3d9",
+      "reload-save.png": "1e8214caafa5028250d76392ad745d530081d543aed232b48b58bf08863c440d",
+      "reload-confirmation.png": "b9da0aa9085bbdc62b1aab30c21d19d4c45906a3b2d7449dbe37217e8a04d8d0",
+      "reload-saved.png": "27e6ac0e3d90ce91403310de878da17fc432e1dd0bfb0652f47d1d74e68e1bb0"
+    }
+  },
+  "reopenDriver": "Copy of the original map driver with 500 ms before each screenshot and repository exclusion rooted at the working directory. Earlier attempts failed on temporary space or capturing still-opening dialogs.",
+  "desktopReport": "m5-flat-return/ordinary-replay.json"
+}

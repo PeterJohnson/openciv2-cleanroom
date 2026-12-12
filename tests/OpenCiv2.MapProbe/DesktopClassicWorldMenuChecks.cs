@@ -68,7 +68,7 @@ internal static partial class DesktopEditorChecks
                 runtime.World.Multiplayer.Passwords.Present[0] = true;
                 Click(Open(0x701));
                 Require(editor.IsVisible && !editor.Controls["mode"].IsEnabled && !editor.Controls["confirm"].IsEffectivelyVisible
-                    && !game.Editor.Status.EverCheated && editor.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("1 civilization passwords", StringComparison.Ordinal) == true),
+                    && !game.Editor.Status.EverCheated && editor.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("1 civilization password is set", StringComparison.Ordinal) == true),
                     "password-blocked toggle opens the notice without confirmation or effects");
                 Press("close"); runtime.World.Multiplayer.Passwords.Present[0] = false;
                 Click(Open(0x701)); Press("confirm"); Press("close");

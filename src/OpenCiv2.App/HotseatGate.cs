@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
@@ -24,8 +25,8 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
     { password?.Clear(); base.OnDetachedFromVisualTree(e); }
     public void Refresh()
     {
-        object? current = (object?)owner.PasswordChange ?? owner.Access ?? (object?)(owner.Handoff is { ReadyForReply: true } handoff ? handoff : null);
-        IsVisible = owner.Player is null || owner.PasswordChange is not null;
+        object? current = (object?)owner.PasswordChange ?? (owner.Stopped ? null : (object?)owner.Game.PendingTimer) ?? (owner.Stopped ? null : owner.Game.PendingJoin) ?? (object?)owner.Access ?? (object?)(owner.Handoff is { ReadyForReply: true } handoff ? handoff : null);
+        IsVisible = owner.Player is null || owner.PasswordChange is not null || current is HotseatTimerChoice;
         if (!IsVisible)
         {
             password?.Clear();
@@ -57,7 +58,75 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         string detail = owner.Stopped ? owner.Failure : "Private views are concealed.";
         Action<bool, string?>? respond = null;
         bool secret = false, cancel = false;
-        if (current is HotseatPasswordChange change)
+        ComboBox? selection = null;
+        TextBox? leader = null;
+        DesktopForm? form = null;
+        bool invalidForm = false;
+        if (current is HotseatTimerChoice timer)
+        {
+            title = "Turn timer";
+            cancel = true;
+            detail = timer.Error ?? (timer.Custom is null ? "Choose a time limit." : "Enter a duration in seconds (10–3600).");
+            if (timer.Custom is null)
+            {
+                selection = new ComboBox
+                {
+                    ItemsSource = new[] { "No limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes", "Custom" },
+                    SelectedIndex = timer.Choice is >= 0 and <= 6 ? timer.Choice : 0
+                };
+            }
+            else
+            { leader = new TextBox { Text = timer.Custom, MaxLength = 31 }; }
+            respond = (accepted, _) => owner.Answer(timer, accepted, selection?.SelectedIndex ?? -1, leader?.Text);
+        }
+        else if (current is HotseatJoin join)
+        {
+            title = "Join hotseat game";
+            detail = join.Message;
+            cancel = join.Phase != HotseatJoinPhase.Notice;
+            secret = join.Phase == HotseatJoinPhase.Password;
+            if (join.Options is { } choices)
+            {
+                selection = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+                foreach (var civ in choices)
+                {
+                    selection.Items.Add(new ComboBoxItem
+                    {
+                        Content = $"{civ.Plural} — {civ.Leader} ({civ.Cities} cities, {civ.Military} units)",
+                        IsEnabled = civ.Enabled
+                    });
+                    if (civ.Enabled && selection.SelectedIndex < 0)
+                    { selection.SelectedIndex = selection.ItemCount - 1; }
+                }
+            }
+            else if (join.Phase == HotseatJoinPhase.Gender)
+            { selection = new ComboBox { ItemsSource = new[] { "Male", "Female" }, SelectedIndex = join.Female ? 1 : 0 }; }
+            else if (join.Phase == HotseatJoinPhase.Name)
+            {
+                try
+                {
+                    form = owner.Game.JoinNameForm(join);
+                    if (form is not null)
+                    {
+                        title = form.Title;
+                        detail = form.Body + "\n" + form.Fields[0].Label;
+                    }
+                    leader = new TextBox { Text = form?.Fields[0].Text ?? join.Name };
+                }
+                catch (ContentException error)
+                { invalidForm = true; detail = "Cancel joining and correct the leader form. " + error.Message; }
+            }
+            respond = (accepted, text) =>
+            {
+                int choice = selection?.SelectedIndex ?? -1;
+                if (accepted && join.Options is { } options && choice >= 0)
+                { choice = options[choice].Civilization; }
+                if (accepted && form?.Fields[0].Maximum is int maximum && leader?.Text?.EnumerateRunes().Count() > maximum)
+                { throw new ArgumentException($"Enter up to {maximum} characters."); }
+                owner.Game.AnswerJoin(join, accepted, choice, leader?.Text ?? text);
+            };
+        }
+        else if (current is HotseatPasswordChange change)
         {
             title = "Change password for " + change.Leader;
             detail = change.Phase switch
@@ -92,6 +161,13 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         Detail = detail;
         var message = new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap };
         body.Children.Add(message);
+        if (((Control?)selection ?? leader) is Control editor)
+        {
+            string key = current is HotseatTimerChoice ? "timer" : "join";
+            AutomationProperties.SetAutomationId(editor, "hotseat." + key);
+            Controls.Add(key, editor);
+            body.Children.Add(editor);
+        }
         if (secret)
         {
             password = new() { PasswordChar = '●', MaxLength = 31, IsUndoEnabled = false, PlaceholderText = "Password" };
@@ -111,7 +187,7 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
                 { respond(accepted, text); Refresh(); }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException) { message.Text = error.Message; }
             }
-            var accept = new Button { Content = "Continue" };
+            var accept = new Button { Content = form?.Accept ?? "Continue", IsDefault = form?.Default == "accept", IsEnabled = !invalidForm };
             AutomationProperties.SetAutomationId(accept, "hotseat.continue");
             Controls.Add("continue", accept);
             body.Children.Add(accept);
@@ -120,13 +196,13 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             { password.KeyUp += (_, args) => { if (args.Key == Key.Enter) { Reply(true); args.Handled = true; } }; }
             if (cancel)
             {
-                var decline = new Button { Content = current is HotseatPasswordChange ? "Cancel password change" : "Cancel password check" };
+                var decline = new Button { IsDefault = form?.Default == "cancel", Content = form?.Cancel ?? (current is HotseatJoin or HotseatTimerChoice ? "Cancel" : current is HotseatPasswordChange ? "Cancel password change" : "Cancel password check") };
                 AutomationProperties.SetAutomationId(decline, "hotseat.cancel");
                 Controls.Add("cancel", decline);
                 body.Children.Add(decline);
                 decline.Click += (_, _) => Reply(false);
             }
-            Control focus = password ?? (Control)accept;
+            Control focus = (Control?)password ?? (Control?)selection ?? (Control?)leader ?? accept;
             Dispatcher.UIThread.Post(() => { if (ReferenceEquals(shown, current) && IsVisible) { focus.Focus(); } });
         }
     }

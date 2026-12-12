@@ -9,17 +9,7 @@ using OpenCiv2.IO.Native;
 internal sealed class DesktopPackageWorkspace : IScenarioPackageWorkspace
 {
     internal static void AttachWorldExport(SinglePlayerDesktopGame owner, DesktopClassicGameplayContent content)
-    {
-        bool editedMedia = false;
-        content.SoundPublished += _ => editedMedia = true;
-        content.GraphicsPublished += _ => editedMedia = true;
-        owner.ConfigureScenarioPackageExport(() =>
-        {
-            if (editedMedia || content.Resources.Graphics.Families.Count != 0)
-            { throw new NotSupportedException("Current-world package export does not yet carry edited desktop sounds or graphics"); }
-            return owner.Game.ExportScenarioPackage();
-        });
-    }
+        => owner.ConfigureScenarioPackageExport(() => DesktopPackageMedia.Capture(owner.Game.ExportScenarioPackage(), content.Resources));
 
     private static readonly UTF8Encoding Utf8 = new(false, true);
     internal static bool IsArchive(string path) => Path.GetExtension(path).Equals(".oc2pack", StringComparison.OrdinalIgnoreCase);
@@ -77,6 +67,18 @@ internal sealed class DesktopPackageWorkspace : IScenarioPackageWorkspace
             content = ContentArchive.Capture(Mount(draft.Path, text), parents, draft.Locale);
         }
         cancellation.ThrowIfCancellationRequested();
+        if (!string.IsNullOrWhiteSpace(draft.Variables))
+        {
+            if (ContentJson.Parse(Utf8.GetBytes(draft.Variables), "Starting variables") is not System.Text.Json.Nodes.JsonObject values)
+            { throw new InvalidDataException("Enter starting variables as a JSON object keyed by variable ID."); }
+            content = ScenarioPackageDefaults.Apply(content, values);
+        }
+        if (!string.IsNullOrWhiteSpace(draft.GlobalRules))
+        {
+            if (ContentJson.Parse(Utf8.GetBytes(draft.GlobalRules), "Global rules") is not System.Text.Json.Nodes.JsonObject changes)
+            { throw new InvalidDataException("Enter global rules as a JSON object keyed by rule name."); }
+            content = ScenarioGlobalRules.Apply(content, changes);
+        }
         var pack = content.Load();
         if (!pack.Scenarios.Any(s => s.World is not null || s.RuleSource == ScenarioRuleSource.Package))
         { throw new InvalidDataException("This package has no stored scenario or package-rule generated-world profile."); }

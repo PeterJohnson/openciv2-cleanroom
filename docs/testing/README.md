@@ -26,7 +26,17 @@ controls to found Rome and save/restore an owner; it also saves during a nested
 rate choice and compares restored completion with uninterrupted execution. Checks
 cover stale targets, duplicate clicks, live labels, disabled Save, invalid selected
 content, detached controls and hotseat authentication/deadline/handoff barriers.
-This is the current desktop action surface, not a complete standalone catalog.
+Use the [desktop M5 matrix](../m5-acceptance.md) for scope. To check native
+forms and handoffs, run MapProbe with the same assets and output directory
+for `--bundled-startup-checks`, `--bundled-resume-checks` and
+`--bundled-autosave-checks` in separate processes, in order. Both modes use
+the same storage directory. The last stage reloads each rotating autosave
+and replaces its own loaded save while preserving the other mode's files.
+Check the initial and restored roster, cancellation, stale callbacks, private
+return and option persistence. The advisor probe exercises classic graphics
+and map commands. The editor probe checks captured HELP topics inside a draft.
+Use `python3 tools/inventory_classic_text.py DIRECTORY` to classify candidate
+resource filenames separately from execution.
 `ClassicMenuCases` separately covers P05's fixed MENU section/row/separator/ID
 contract, F03 language and stream reuse, partial section failure and truncated
 rows. `ClassicMenuResourceTests` verifies source deletion, absence and legacy
@@ -34,7 +44,9 @@ uncaptured-input behavior. `DesktopAdvisorChecks.ClassicMenus` exercises disable
 unsupported IDs, exact classic Tax/Save routing, the production desktop save codec
 and loader, source-free menu restoration/resaving and identical nested rate
 completion. This is a fresh owner in the same process, not a new cold-process claim.
-Complete classic action/availability coverage remains open.
+The [local menu evidence](../m5-desktop.md#local-game-menus-and-joining-a-running-game)
+and [map focus review](../m5-desktop.md#desktop-forms-contextual-help-and-map-focus)
+cover the additional GAME and VIEW handlers. Chat remains disabled in local modes.
 
 `DesktopClassicEditorMenuChecks` in `--editor-checks` connects captured classic
 EDITOR IDs 802–809 to the actual technology, city graphics, cosmic, improvement,
@@ -60,8 +72,26 @@ bundled game through actual desktop setup, edit its treasury, reject cancelled,
 duplicate and stale export requests, and publish `CurrentWorld.oc2pack` through
 the scenario-panel control. A separate invocation with `--world-package-open-checks`
 uses the same output directory and starts that archive without an original
-installation. `Pack.current-world-export` covers exact captured resources/script
-declarations, archive nesting, unsupported rule/event/task/pending profiles and
+installation. Follow with `--world-package-restore-checks` and
+`--world-package-revised-checks` in that directory. These reload the native save,
+publish the second revision and start it, checking accepted graphics, audio,
+technology, treasury and once-only event effects. Repeat the restore and start
+pair with `--world-package-autosave-checks` and
+`--world-package-autosave-revised-checks` for the F04 autosave from the open
+stage. Keep the same output root. The offline sequence is
+`--package-editor-checks`, `--package-editor-open-checks`, then
+`--package-editor-live-open-checks` in a fresh shared directory. The middle
+process uses a restricted scenario client to update the integer and publishes
+the result. For hotseat run `--package-editor-hotseat-checks` and
+`--package-editor-hotseat-open-checks`. Use a new output directory for each
+sequence. The optional `--hotseat-interchange-checks PATH` uses a classic
+installation directory to generate a game or a HOT within that directory to
+load one. Keep both the installation and output outside the repository. Supply
+only fixture passwords via `OC2_HOTSEAT_TEST_PASSWORD` and optionally
+`OC2_HOTSEAT_NEW_PASSWORD`. See the [protected HOT deferral and requalification steps](../m5-acceptance.md#protected-interchange-handoff).
+
+`Pack.current-world-export` covers exact captured resources/script
+declarations, archive nesting, accepted rule/event edits, rejected pending input and
 unchanged RNG during export. `Pack.current-world-export-replay` compares world,
 both RNG streams and the exported SCN bytes after producer-free replay through
 isolated storage. This is new-scenario authoring/startup evidence, not an extension
@@ -778,7 +808,11 @@ checks cover frozen startup ownership, path aliases and malformed publications.
 It reads only five allowlisted text filenames from the supplied classic content
 folder and records their hashes; WAVs and maps are authored fixtures. Run with the
 virtual compositor and `OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT
---ordinary-replay-checks CLASSIC_CONTENT`. `tests/desktop_replay.py` checks these
+--ordinary-replay-checks CLASSIC_CONTENT [RETURNED_FLAT_MAP]`. For the optional
+input, first run without it, open `setup-premade-True/flat.MP` in the external
+original map editor and save to a new file. Pass that file on a second run with
+fresh output. The check compares both polar rows, interior, pattern, flat topology
+and all 21 starts after export from the desktop world editor. `tests/desktop_replay.py` checks these
 capsules through the launcher, including missing/malformed media and startup paths.
 These are implementation regressions, not independent original-game observations.
 
@@ -5300,7 +5334,9 @@ then runs the production launcher with real input. It records script-disabled
 reference, enabled/pending, accepted-response and cold-restored behavior, cancelled
 approval isolation and exact save/replay comparisons. The output contains saved
 owners, recordings, screenshots and a source/artifact-bound `result.json`. The
-fixture selects Go; its alternate Stay reward is not a new coverage claim.
+fixture selects Go for immediate completion. Stay saves a pending next-turn
+subscription, cold-loads it under new consent and compares End turn, the resulting
+decision, completion and both producer-free replays against uninterrupted play.
 
 ### Desktop gameplay music
 

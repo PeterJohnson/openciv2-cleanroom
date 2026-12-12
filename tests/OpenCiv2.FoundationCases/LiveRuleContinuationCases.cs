@@ -107,9 +107,9 @@ public static partial class FoundationSuite
             var definitions = rules.Snapshot();
             game.Player!.Submit(new(LocalGameplaySession.EndTurn, new([])));
             PumpHotseatOwner(game, () => game.CanSave && game.Player!.Identity.Observer.Value == 2);
-            var capsule = RuleContinuationCodec.Decode(source.Shared.Files["Le_Auto.oc2save"]);
+            var capsule = RuleContinuationCodec.Decode(source.Shared.Files["Hotseat-Le_Auto.oc2save"]);
             Equal(definitions, capsule.Definitions);
-            using var target = new LoadedOwnerFixture(); using var restored = LoadHotseatRuleCandidate(target, source.Shared.Files["Le_Auto.oc2save"]);
+            using var target = new LoadedOwnerFixture(); using var restored = LoadHotseatRuleCandidate(target, source.Shared.Files["Hotseat-Le_Auto.oc2save"]);
             Equal(definitions, target.Candidate!.Process.Rules.Definitions.Snapshot());
             PumpHotseatOwner(restored, () => restored.CanSave);
             Equal(definitions, target.Candidate.Process.Rules.Definitions.Snapshot());

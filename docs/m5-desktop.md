@@ -1,18 +1,86 @@
 # M5 desktop work record
 
-Status: in progress. The scope is the complete desktop portion of
+**Desktop M5 complete with explicit deferrals, reviewed 2026-12-12.** The
+[acceptance audit](m5-acceptance.md) records the Linux results. The user
+deferred [protected classic HOT interchange](m5-acceptance.md#protected-interchange-handoff)
+with the original game. The failed original controls remain part of this record.
+The audit supersedes earlier progress notes for desktop
 [M5](implementation-plan.md#m5--complete-scenarios-editors-ui-and-hotseat),
 including its four scenario rule integrations. Browser product delivery is
 deferred by the user. Shared native/WASM Lua tests remain required maintenance
 evidence when interpreter machinery changes; they do not qualify the browser
 product. Existing M2/M3/M4 platform deferrals remain explicit.
 
+## Desktop corrective review
+
+The [12 December index](validation/m5-desktop-corrections-2026-12-12.json)
+identifies Linux Release builds and reports for the four review findings.
+These are cleanroom runs through production controls on virtual displays.
+The test harness supplies file choices. Earlier entries below retain their
+original builds and scope.
+
+* **Standalone authoring (G13, G14, R01).** The scenario continuation loader
+  already recovered the package and media. It now attaches the current-world
+  exporter for a standalone autosave too. Availability follows the owner's
+  exporter and desktop workspace. The classic editor probe confirms that an
+  unsupported owner has no package button.
+  `DesktopWorldPackageChecks` ran six processes. Export and open passed 19 and
+  17 checks. End turn produced `Single-Ca_Auto.oc2save` before manual Save.
+  Manual restore and revised startup passed 14 and 16 checks. Autosave restore
+  and revised startup passed 15 and 16. Each path retained the scenario identity,
+  unit count, edited technology and AI value, sampled graphic, sound and Radio.
+  Continued play did not repeat consumed events. The accepted treasury edit
+  reached 888 in each new package and its four notices fired in order.
+  F04 scenario continuation still uses a fresh seed. Exact manual owner
+  restoration and new scenario startup retain their different semantics.
+* **Options (G19, G20).** F03 bit `0x80` selects the P01 movement pointer.
+  The desktop uses the nominal eight edge zones around the active unit in
+  Move pieces mode. It rechecks the active binding and submits through the
+  same U02 movement command as the directional buttons. The restored classic
+  menu test covers ordinary picking while disabled, drag, Escape, duplicate
+  release and one accepted step. F03 bit `0x40` enables P05 unmodified Enter
+  through the P06 close action. Bundled controls exercised both states, Shift,
+  rename focus and autosave restoration in both modes.
+  The option review also connected Fast slide and the existing U02 enemy pause
+  callback to the map timeline. Desktop slide durations are 80 and 200 ms,
+  with the optional enemy pause extending presentation only. The restored
+  movement test observes the fast frame. The view coalesces slides within a
+  pump, checks the observer and both visible endpoints, and drops private
+  presentation at handoff. Timing is a desktop choice. Other groups retain
+  their existing game, report, media and session consumers. The review
+  traced waiting and autosave to turn processing, advice and tutorial flags
+  to gameplay prompts, sound and music to presentation, graphics to the
+  corresponding reports and movies, and message flags to city processing.
+  F03 persists the two clear-chat preferences before applying multiplayer
+  changes. P05 reserves Chat for network modes. This review makes no claim
+  of complete classic sprite or input timing replication.
+* **Guidance.** The editor and [build guide](BUILDING.md) describe eligible
+  owners, accepted rule/event changes, variable defaults, supported media,
+  fresh events and renewed script consent. Live variable editing retains its
+  [separate evidence](#scenario-values-and-console-privacy).
+* **Shared storage (G14, G15).** The earlier `m5-post-forms` bundled run used
+  separate mode directories. The replacement `DesktopBundledContentChecks`
+  uses one storage root, including preferences, both Generated and Loaded
+  destinations, F04 autosaves and their backups. Entry, cold resume and
+  autosave load passed 153, 106 and 44 checks. An extra copy preserves the
+  pending hotseat choice before joining replaces the generated file.
+  The three processes check byte preservation of opposite-mode saves, resume
+  play, and replace and decode each Loaded file after reopening the autosave.
+  Generated and stored scenario probes also repeated the legacy-name and
+  replacement-failure checks below. Package editor recovery passed 41/14/11
+  single-player and 41/10 hotseat checks across authoring and fresh starts.
+
+The [acceptance matrix](m5-acceptance.md) reconciles the remaining exit
+criteria and retains the original HOT controls and requalification procedure.
+
 ## Acceptance inventory
+
+See the [desktop acceptance matrix](m5-acceptance.md) for current exit decisions.
 
 The following gates retain the original plan's scope. Existing foundations or
 an isolated passing test do not close an integrated gate.
 
-| Gate | Required desktop result | Current evidence / remaining work |
+| Gate | Required desktop result | Incremental evidence and gaps at the time of each entry |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury, aggression, retained technology and unit-creation effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology/creation owner checkpoints bind definitions, runtime state and exact media sources; Library government choices and creation contact/intelligence/audience branches have desktop save/load/replay evidence; other nested mechanics, hotseat event persistence, platform playback and reactive caller qualification remain |
@@ -14184,13 +14252,13 @@ independently authored `scenario.loaded` text now closes that dependency. Bundle
 content admission checks its native parameter contract. No original or branch
 Civilopedia text was imported.
 
-The current profile rejects pending/content work, live rule edits (including
+The initial profile rejected pending/content work, live rule edits (including
 retained tribe parameters and unit flags), live event edits, scenario variables,
 enabled/previously used scenario authority and edited desktop sounds/graphics.
 The desktop attaches the export port only for standalone native package starts;
 restored desktop owners and installation-backed games reject, and hotseat/network
 owners have no port. These limits prevent silently exporting old packaged
-resources in place of accepted edits. They remain M5 authoring gaps.
+resources in place of accepted edits. The [later authoring runs](#reauthoring-standalone-packages-and-restored-games) supersede this initial scope.
 
 Chooser cancellation, duplicate invocation and stale revision completion preserve
 the live owner and write nothing. Once admitted, export uses the existing F06
@@ -14220,8 +14288,7 @@ This completes the basic current-world package/startup connection. The remaining
 M5 review still needs broader authoring profiles, including accepted rule/event/media
 edits and scenario variables, restored-owner export, hotseat package-editor
 qualification and the remaining G13–G15/G19–G22 presentation/editor exit gates.
-The next authoring work should close those integrated gaps, without expanding Core
-checkpoint branches merely for coverage counts. M5 remains active.
+See the [current matrix](m5-acceptance.md) for subsequent work and remaining gaps.
 
 The existing desktop editor suite also passes all 4,725 checks. The release build
 has zero warnings/errors, root/App formatting and final verification pass for all
@@ -14231,3 +14298,571 @@ for 451 families / 3,323 shared groups. Content validation passes 27 schemas and
 match 2,117 compiled source hashes each; the wider editor fixture matches 2,150.
 The 14 unrelated worktree files retain their original hashes. These checks do not
 claim a clean-HEAD build excluding those separately owned changes.
+
+## Desktop save and package recovery
+
+The Linux Xwayland MapProbe runs in `build/test-results/m5-save-review-2/`
+used the production Avalonia controls, a shared directory per generated/stored
+profile and separate processes. DesktopPackageStartupChecks exercised both
+modes with absent classic content, actual Save, legacy unprefixed Load, private
+hotseat admission and Save again. Generated entry/resume passed 34/40 checks.
+Stored scenario entry and repeated resume passed 36/41 checks on the final
+reports. Each save compared the other files byte for byte. Prefixed destinations
+also separate native autosaves and their rotations. Existing input magic, schemas
+and classic F06 in-place writes are unchanged.
+
+Native ClassicStorage continuations publish a closed, flushed private sibling
+by overwrite rename. The probes injected write, flush and pre-publication errors,
+inspected the prior file during staging, abandoned an open replacement, checked
+cleanup and decoded the surviving image. Native desktop rotation copies the
+old slot before replacement. The automation scenario writer already stages
+and flushes. This checks process-level replacement on Linux, without claiming
+power-loss durability or qualifying other filesystems.
+
+DesktopPackageEditorChecks passed 37 authoring and 6 fresh-start checks,
+including malformed reads/validation, an archive with extra parents and export
+over an invalid existing path followed by repair. DesktopWorldPackageChecks
+passed 13 export and 8 startup checks, including a rejected extension and injected
+invalid-data chooser failure. Choosers were supplied asynchronously. These
+are cleanroom regressions, independent of OS picker qualification and original
+interchange. See the [exit matrix](m5-acceptance.md) for remaining work.
+
+## Reauthoring standalone packages and restored games
+
+These cleanroom integration runs supersede the authoring restrictions recorded
+in the earlier current-world slice. Linux Xwayland MapProbe used production
+Avalonia controls with injected asynchronous file selection. See the
+[package workflow and resource IDs](content/content-archive-format.md#exporting-a-current-desktop-world).
+The four consecutive processes in `build/test-results/m5-review-run/world/`
+reported 17, 13, 11 and 13 checks. Their roles were as follows.
+
+1. Export from a bundled world after accepting a unit sheet, sound replacement,
+   technology name and AI value, once-only turn notice, treasury 777 and the
+   scenario name Native Workshop. Reject duplicate/stale chooser results and
+   invalid destinations before successful publication.
+2. Start the exported package with the original sheet and WAV removed. Check the
+   accepted pixel, decoded samples and technology fields. End the turn, see
+   the notice once and save.
+3. Load that native save, check the same content, advance without repeating the
+   notice, set treasury 888 and publish Revised.oc2pack.
+4. Start Revised.oc2pack, check 888 and the accepted content, observe the fresh
+   one-shot, continue and save. A new start resets event consumption.
+
+The offline editor runs in `editor/` and `editor-hotseat/` each passed 39
+checks followed by nine checks in a new process. A wrong-type edit retained
+the draft. Revised integer, Boolean and text defaults survived removal of the
+source directory. Both starts checked behavior and script identities, selected
+explicit script-free recovery and saved at human input. The separate step
+fixture in `m5-play-final/editor/` passed 37 and eight checks without a variable
+declaration. This does not test a running script changing a variable and then
+re-exporting its value. No original-game execution or physical playback was
+involved.
+
+## Bundled desktop play review
+
+Reviewed the 1100 × 900 Linux window captures and control outcomes in
+`build/test-results/m5-play-final/bundled/` (79 entry and 34 cold checks).
+No installation directory was selected. The opening map centers the revealed
+terrain, with the selected city outlined and named. The large dark area is
+unexplored. The city view shows workable tiles with food, shield and trade
+values. Production shows Phalanx, 0/20 shields and ten turns. City Status
+shows the same order alongside Rome's four food, two shields and two trade.
+The fixed sidebar needs scrolling for the later reports at this size. The
+Reports menu provides another way to reach them.
+
+A usability issue was visible after the last settler founded Rome. Unit orders
+still appeared actionable. Movement, location and orders now require a selected
+unit. Production and refresh similarly require a city. Checked both profiles,
+including a second unit remaining in hotseat. The native menu also led to
+Civilopedia, credits, council and tax choices. Saving inside Adjust tax and
+choosing 30% after reload completed the same command. Single-player reached
+the next turn with matching world and both random streams. Hotseat concealed
+the outgoing view. This is a control-driven qualitative review of bundled play.
+The probe uses no physical output device or original installation.
+
+## Private handoffs and city invalidation
+
+The bundled Xwayland run in `build/test-results/m5-city2/bundled/` extends
+the play review to 95 entry and 44 cold checks. In each mode removing a worked
+tile produced an entertainer. Reassigning the tile removed the specialist and
+restored its worked indication. A detached worker button and a delayed refresh
+on a closed city did not submit. City actions now check the visible, enabled
+report before using the captured city target.
+
+Both hotseat processes revoked the outgoing client, cleared a private console
+draft, city list and report, and passed to a different participant. Delivering
+the outgoing End turn menu click again left the new submission cursor unchanged.
+The second player set a password to refresh N01 pending flags. On return the
+first player authenticated and recovered Rome on the next turn. In the cold
+branch cancelling that check, then delivering the stale Continue click, cleared
+the password, stopped the owner and kept private input concealed. A successful
+password check by itself clears pending. The test does not assume a prompt at
+every handoff.
+
+The 1,366 advisor checks in `m5-city2/advisor-ui/` include classic and native
+owners opening a specific city from its report, C01 transfer to a rival and
+back, then C01 deletion after reopening. These tests publish the real mechanics
+directly on the fixture runtime. In both cases the city closed, the selection
+cleared and stale refresh submitted nothing. These checks cover the desktop
+observer of the change. Combat and espionage initiation have separate cases.
+
+## Original hotseat interchange
+
+The [exchange record](validation/m5-hotseat-interchange-2026-12-11.json)
+covers a two-human, password-free version 44 game. The cleanroom side used
+`--hotseat-interchange-checks` with generated setup answers, production desktop
+owners and actual Save and End turn controls. The external side used an isolated
+Wine 11 installation and Xwayland with keyboard and mouse input. The observation
+driver is adapted from the earlier external scenario run. Its transcript and
+screenshots remain in `/tmp/openciv2-m5-hot-observation/`. The executable hash
+matches the earlier scenario observation. Patch authenticity remains unverified.
+
+The original loaded the generated file as Caesar, founded Rome and passed to
+Hammurabi. The cleanroom desktop loaded the original's save as Hammurabi, saved
+again and advanced to the next handoff. A second original process reopened
+the resave, founded Babylon, reached Caesar, selected research and saved. A
+fresh desktop process loaded Caesar at turn 2 with 51 gold, saved and advanced.
+The two cleanroom resaves changed 56 and 48 common decoded fields respectively,
+including leader storage, unit fields, options, layout and view state. The first
+also changed saved seat centering. Neither changed a city field. No claim of
+byte identity, full stored validation or matched independent RNG outcomes follows.
+
+**Protected HOT interchange was subsequently deferred.** An earlier graphical fixture and a copy resaved
+after changing its password through desktop controls both loaded with their
+fixture passwords in cleanroom. The original identified Seat Two but rejected
+both. F06 §9 specifies
+the transform and N01 §9 the prompt. The observation alone does not identify
+which boundary differs. Preserve these findings separately from native
+authentication and the successful password-free exchange.
+
+An independent control narrows the failure. From the fresh game the original
+set a four-character synthetic password for Caesar using Set Password and
+saved `test.hot`. The cleanroom owner authenticated, saved `back.hot` and
+advanced. All encoded password fields agree between the two files. Separate
+original processes under the same Wine and keyboard/pointer conditions
+rejected both the resave **and the untouched original save**. This blocks a
+positive protected comparison on that setup. There is no evidence here for
+changing the F06 transform. A qualifying control needs an original installation
+and input method that accepts its own protected HOT after restart. Repeat the
+same original load against the unchanged desktop resave and record the result.
+
+## Scenario values and console privacy
+
+In `build/test-results/m5-live1/package-edits/` separate processes passed 39
+editor, 13 open/export and 10 revised-start checks. The first game starts with
+phase 7, gate true and title Second. A restricted test-host client issues a
+real scenario integer command setting phase 12. The editor publishes Live.oc2pack.
+The new behavior fingerprint, retained script hash, unchanged other two values
+and live phase 12 are checked after fresh startup with explicit recovery.
+This tests the host port, with no automatic permission to run archived code.
+
+In `build/test-results/m5-console2/` the bundled game passed 102 entry and 47
+cold checks. City completion inserted the disclosed slot and token and submitted
+one city preparation. Previous recovered it in the same binding. A new binding
+and a cold reload had no recall. The two-handoff desktop binding check also
+exercised command completion, Previous, Next, unfinished input, detached replies,
+concealed rendering and task detachment. Console history is bounded to 32
+parsed lines of up to 4,096 characters, with consecutive duplicates collapsed.
+
+## Desktop regression audit
+
+The [acceptance matrix](m5-acceptance.md) distinguishes the desktop criteria
+from the [original HOT exchange](#original-hotseat-interchange). The
+[2026-12-11 Linux index](validation/m5-desktop-review-2026-12-11.json)
+records SHA-256 values for local reports under `build/test-results` and
+their corresponding identity files where available. These were successive
+working-tree runs. In particular the review includes the existing map changes.
+The hashes identify the tested builds and do not certify a subsequent checkout.
+See [the test guide](testing/README.md) for invocation details.
+
+- **G13.** The four `m5-worldchain` processes (17/13/11/13 checks) authored
+  three JustOnce messages in reverse trigger-stage order. End turn presented
+  Turn, Interval and RandomTurn in that order. Native resume presented none.
+  Export from that restored world produced all three again at the next fresh
+  start. Denominator one here forces delivery. S02 `random-trigger-scans`
+  independently checks exact hit/miss draws, invalid denominators and consumed
+  entries. `native-event-gameplay-actions` and `action-reentry-failures` test
+  chaining, late consumption and committed effects. The shared-storage
+  `m5-hotchain` startup and cold load passed 46 and 52 checks. Each continued
+  through two actual hotseat handoffs and delivered one recurring Turn notice
+  without repeating ScenarioLoaded or exposing its text behind a gate.
+- **G15.** The bundled startup/resume pair in `m5-quit` passed 105/47 checks.
+  After the two authenticated handoffs the window closes while awaiting
+  confirmation on another turn. Disposal followed by a queued Continue leaves
+  the owner stopped, without save access, a player or reference pages.
+  The cold branch instead cancels password entry. The owner and file probes
+  exercise observer changes, protected entry and expiry. The N04 groups
+  `outcome-roster`, `round-scan-actors`, `handoff-views` and `round-resume`
+  distinguish active humans, retained participants, current actor and resumed
+  view, including a change during an outstanding outcome.
+- **G19.** The 1,378 advisor checks in `m5-mapmenu2` include archived French
+  MENU rows for VIEW 310/311, 320/321/322/324, 327, 330 and 340 (hexadecimal).
+  The sidebar's Map view tools use the same camera, grid and bare-terrain
+  actions. Changing display layers, zoom and center submits no order and
+  preserves world/process and gameplay randomness. A collapsed expander could
+  lose inherited disabling. The explicit map gate now prevents a queued zoom
+  during the tax decision while the classic Save row still saves that decision.
+- **G20.** The same run exercises report layouts, filters, equal-name city
+  identities, tax apply after nested restore, admission, mission and audience
+  decisions, ship launch and herald controls. The P07 groups
+  `advisor-attitude-preparation`, `advisor-trade`, `demographics-ranking-disclosure`
+  and `historian-ranking-privacy` check prepared results independently of
+  rendering. `foreign-minister-human-admission` covers full signed ShowHumanStarts,
+  difficulty, membership and directed contact. P07 §10 sends a human actor to
+  local diplomacy below network mode even for a human target. The hotseat
+  foreign-owner cases exercise permission veto, audience and cancellation.
+  N02 chat and V05 peer request delivery require the network mode in M6.
+- **G21.** The 238 encyclopedia checks cover knowledge, custom art/text,
+  duplicate titles, category and technology navigation. The advisor run
+  exercises all five authored council categories, restored prompts, stale
+  dismissal, repeat painting without either random stream advancing, and
+  throne choices. P08 technology-graph and P09 military/science/foreign/
+  economic/domestic priority and refresh tests cover the underlying queries.
+  P09 `native-council-responses-limit`, `classic-council-accepted-continuation`
+  and `classic-council-seen-constraints` check the three-chapter limit,
+  continuation and category gates. The throne threshold, score-progress,
+  piece-cancel and checkpoint cases check earned progress and persistence.
+  The advisor run had council video disabled. Playback has separate evidence.
+
+The native regression run with Linux video enabled passed 3,475 cases, with
+two platform/environment skips (isolated audio device and Windows file sharing).
+The shared Lua resource runs passed 82 cases per runtime with comparison and
+desktop worker checks. This is shared interpreter maintenance only. The Release
+builds covered the root, App, Automation and Desktop.Automation solutions.
+The graph check covered 44 projects, coverage metadata 451 families and 3,323
+groups, and the Python suite passed 118 tests. The content check accepted
+27 schemas and nine complete examples and rejected two expected fragments.
+Conformance, asset and gameplay data checks are metadata or data checks.
+The P03 and S04 registry digests reflect the existing indexed color and
+connected terrain clarifications. None of these totals implies new original
+observations or completion of all scenario integrations.
+
+### Private choice and next-turn continuation
+
+The 23 checks in `m5-turn4/edited-package/result.json` use the actual launcher
+and package editor. Go finishes immediately. Stay commits a private response
+and waits for a global turn change. The host releases the interpreter and shows
+the wait. A manual save at this point survives a fresh process and new approval.
+End turn and the subsequent reply yield the same world, process and random
+streams as uninterrupted execution. Both recordings replay without the producer.
+
+The [step contract](content/scenario-step-checkpoint-format.md) binds the signed
+turn cursor to a declared task with civilization read access. The next settled
+input on the same turn, including another human seat, cannot consume the wait.
+An unexpected jump fails explicitly. This is a single global-turn subscription.
+It cannot deliver a nested acquisition callback at the V03 grant site.
+
+The later `m5-orders` advisor run passed 1,382 checks. Classic Orders 468 and
+480 (hexadecimal) use the sidebar Activate and Skip turn controls. Revolution
+and Skip follow current eligibility. The map and unit gates are reevaluated
+across pending input.
+
+### Legacy save and flat map exchanges
+
+The [legacy comparison](validation/m5-legacy-interchange-2026-12-11.json)
+used a copy of the external version 39 tutorial save with stale adjacent replay,
+native save and Lua inputs. Desktop Load used the classic game and did not
+start a script. Save, Wait and Save produced version 44 files. The original
+game under Wine opened the played file, advanced the American turn and saved.
+A new desktop process opened turn 2 at 3980 BC, saved and played on. The
+comparison-only conversion to current records never supplied a game input.
+On the return leg 25 common fields changed during desktop load and resave,
+with no city, unit or tile field changes. This checks one legacy input and
+specific transformations, without claiming exact byte equality or patch identity.
+
+The [flat map comparison](validation/m5-flat-map-2026-12-11.json) extends the
+earlier original map observation. The desktop world editor exported a 100 × 40
+flat map with pattern 24, two glacier rows and 21 nonempty starts. The original
+map editor read it and wrote topology 1 in place of 32768. Both indicate flat
+geometry. All terrain bytes, starts, dimensions and pattern matched. Other tile
+bytes changed, so the first exact comparison failed. A new original process
+loaded that returned file and saved, reloaded and saved it again byte-for-byte.
+The desktop setup and world editor in `m5-flat-return` then retained topology 1,
+all starts, terrain and pattern through reexport. All 16 ordinary replay checks
+passed. Rebuilding the live world again changed tile metadata. The receipt
+records both sets of differences. Only the external program runs are independent
+observations. No original runtime or authored asset accompanies the receipts.
+
+### Trigger and map dispatch review
+
+**G13.** The four `m5-tech2/world` processes passed 18, 15, 13 and 15
+checks. In the desktop editor the player added a ReceivedTechnology notice
+before the other three rows and a GiveTechnology action on Turn. The generated
+world lacked Radio. On entry to the exported scenario the first playable input
+already had Radio and the four notices in F04 order. The next End turn did
+not repeat them. A fresh process restoring the native save kept Radio with
+zero notices. Exporting that restored world as a new scenario retained Radio
+and reset all four one-shot rows. ReceivedTechnology tests knowledge at the
+F04 poll even on the revised start with preexisting knowledge. This does not
+replace V03 acquisition effects. The earlier three-notice probe counted all
+notices through End turn, including those presented at entry.
+
+G13 coverage also includes the following actual callers in the native suite.
+
+- The hotseat package has an empty briefing list, which exercises generic
+  scenario entry. S01 `setup-briefing` checks missing text, prepared dates,
+  sprite suppression and reselection. `native-briefing-selection` checks custom
+  and generic messages. S02 `classic-event-reader` tests a missing section
+  without losing the prior list. The original scenario exchanges cover custom
+  classic sections and ordinary-save continuation.
+- U06 `composed-private-casualty-event` interrupts UnitKilled with a private
+  decision, rejects a foreign reply, then publishes consumption before final
+  cleanup. C09 `composed-capture-event` orders the retained government decision,
+  CityTaken, ownership and city window. The desktop paid revolt path also
+  exercises CityTaken under changed ownership.
+- The hotseat advisor probe uses Negotiation at the actual two-human contact
+  gate. V01 `civil-war-veto` and S02 `schism-retained-events` exercise
+  NoSchism at the real permission boundary. These denial paths have no action
+  editor. The desktop event controls submit all nine trigger forms, reject
+  forbidden additions and support whole-session cancellation.
+
+This is integrated evidence across the desktop and its actual mechanics.
+The original program was not used to observe every trigger. Scenario-script
+extensions and supported interruption points have separate assessment.
+
+**G19.** All 1,386 `m5-pick` checks passed. After saving and restoring a
+nested tax choice with captured French menus, the new view inspected a
+revealed adjacent land tile and cleared the selection. This left both the
+submission cursor and the unit unchanged. The direction button then moved
+the same slot and token to that tile with one submission. This exercises
+the controller after a resolved pick. Physical picking, wrapped edges and
+camera projection retain the separate M2 map matrix scope.
+
+### Editor cancellation, seat subscriptions and media
+
+**G14.** The `m5-guard3` editor probe passed 4,740 checks. The initial
+confirmation now expires on cancellation, loss of input, enabling elsewhere
+or appearance of any password. Late acceptance cannot set either editing flag.
+The single-password notice uses the singular and both endpoint slots contribute
+to the count. Real technology image controls open and cancel at row 63.
+Rows 64 and 99 reject even a queued pixel-open callback and leave the archive
+unchanged. The safe policy rejects the unavailable backing read before opening
+a draft, without inventing a marker or writing outside the 64 offsets. Within
+bounds, Apply still publishes the sprite and marker and parent Cancel retains
+accepted bulk changes. S04 `unit-rule-event-names`, `unit-host-event-outputs`,
+`advance-host-cycle-repair` and `terrain-rule-consumers` check safe renames,
+live references and consumers alongside the graphical edit and reload checks.
+
+The [later host-input test](#local-game-menus-and-joining-a-running-game) supersedes this earlier gap.
+S03 §2 admits a multiplayer mode toggle only under the multiplayer cheat-menu
+allowance, with no passwords. P05 refers to a menu-mode override but neither
+section supplies its source or how a local host sets it. Current desktop
+hotseat does not issue that authority. Package authoring before startup and
+hotseat play of its output are qualified separately. The unresolved question
+is which host action or stored input, if any, asserts this allowance in N04.
+An affirmative answer requires the timer stop, saved limit, zero limit and
+restoration sequence and a protected-roster denial check. No permission is
+inferred from the lack of a password alone.
+
+**Private subscriptions.** `m5-detach2` passed 111 entry and 52 cold-resume
+checks. A bound automation client could neither drain city-production events
+nor inspect cities at the gate, after the next handoff or when the same
+participant returned. Binding during authentication failed. Fresh bindings
+received their own empty queues and the appropriate city visibility.
+The cold branch cancelled password entry. This checks detachment and does not
+claim production completed in this run. The native player owner delivery case
+separately restores a 32-entry queue with three overflow reports, preserves the
+second binding's drain cursor and delivers the next command once.
+
+**G22.** `m5-video-review` passed 1,421 advisor checks with the synthetic
+silent four-frame AVI enabled. The private council rendered, skipped, restarted
+and completed. Captured classic bytes played after cold load. Category changes,
+a reply and real timer expiry detached the old view. Directly delivered late
+frames could not cross the privacy gate. The ending and launch paths also
+tested failed playback, Skip, stale callbacks and retained decision identity.
+The wonder caller had already published the C06 building before playback,
+opened improvement help on Continue and resumed once. Credits, greeting/idle
+heralds, explicit scenario music and the stock playlist use their separately
+recorded checks. The [free baseline](content/free-media.md) supplies only two
+movies. Explicit AVI playback remains available in the library. No missing
+stock movie was fabricated. P10 makes stock cosmetic playback optional.
+These checks qualify semantic Linux behavior with silent audio. Physical
+speakers and synchronization are unverified. N02/N03 remote traffic requires M6.
+
+### Scenario requirement and modifier review
+
+**R02.** The 1,393 checks in `m5-copy` include a paid revolt with a Bank
+restriction. The new owner saw the campaign condition, and production had
+already changed to Warriors. The trusted editor selected the captured city and
+a surviving foreign source. Closing the draft copied nothing. Apply copied
+the Bank directly without moving the Palace or changing production. The
+restored native owner retained the Bank and did not offer a duplicate.
+S03 editing uses the direct mutation contract. It does not satisfy or change
+the scenario condition. S03 terrain editing and W04 worker admission have the
+same distinction in `M5.scenario-rule-editor-terrain`. The existing capture,
+incitement, AI full-turn, replaced-worker and queued player groups qualify
+actual production and terrain consumers. No new mid-espionage save is implied.
+
+**R03.** In addition to the five government comparisons, the expanded
+`M5.scenario-rule-mood-stages` case passed with a Radio grant enabling
+temple operands whose addition and multiplication wrap to zero. Both C03
+content and C04 facility-stage unhappiness retained the base colosseum
+contribution through preparation, native restoration and operation replay.
+A separate case injected an invalid Oracle reference after the real grant.
+At failure, the technology remained known and the base three-point reduction
+had already occurred. This diagnostic uses an intentionally invalid reference
+inside the test, never as a playable save. The existing phase withdrawal keeps
+Radio known while reverting its conditional effect. The test is an integration
+check against the specified arithmetic and order, not an original measurement.
+
+## Global rules and city navigation
+
+The offline package editor reads the selected locale’s named global-rule
+help and applies the same S04 bounds as the classic COSMIC editor. The new
+leaf selects a digest-bound rules resource and preserves inherited files.
+Classic RULES publication continues to leave live parameters alone. Bundled
+English supplies all 22 descriptions with a rejection test for missing help.
+In `m5-globals`, the editor retained an invalid draft, displayed the authored
+range description and bounded 101 to 100. After removing the source tree,
+both modes loaded the revised value and variables. Single-player world export
+and new startup retained the parameter and changed live value. The five
+[indexed reports](validation/m5-desktop-review-2026-12-11.json) cover
+41/14/11 and 41/10 checks.
+
+Find City sorts the bound map’s city identities by name and slot, then
+rechecks the chosen slot, token and location before centering. Bundled desktop
+controls exercised cancellation, centering on Rome without command submission
+and removal of the private list on handoff (`m5-find/bundled`, 117 entry and
+52 resume checks). Classic KINGDOM 210 routes to this picker and GAME 106 to
+the available media library. This qualifies ordinary map navigation.
+
+## Local game menus and joining a running game
+
+The Linux bundled startup and cold resume probes in
+[the report index](validation/m5-desktop-review-2026-12-11.json) exercise N04 §6.
+Enable **Allow joining** in setup, then choose **Join game…** at settled human
+input. The gate stops the clock and conceals the outgoing view before offering
+computer seats with their city and military counts. Existing participants are
+disabled. The probe accepts a name, cancels gender, retries with the retained
+name, rejects a delayed picker callback, adds a third human and authenticates
+the return to the original actor. Saving and reopening in a separate process
+retains the larger roster, leader and double movement/production. Cancelling
+the picker there preserves the actor and city. Declining Quit also invalidates
+the old confirmation. The separate protected game cases cover private handoffs,
+suspension, revocation, loading and failed password checks.
+
+GAME 101–104 edit drafts for game, graphics, messages and multiplayer options.
+Apply checks the binding and snapshot. Grid changes update the map and saved
+preference. Game profile (105) displays the roster and settings. Find City
+checks the current player's knowledge, explicit whole-map or unrestricted
+inspection, shows the owner and objective value and rechecks the target before
+navigation. DesktopAdvisorChecks covers the first three option groups, stale
+controls, grid and city navigation. The bundled handoff exercises multiplayer
+options. Join (130), timer (132), password and configuration changes invalidate
+an active recording if it cannot represent the operation. Replay evidence is
+limited to the documented recording profiles.
+
+The returned HOT game in the timer probe admits **Change timer…**. A custom
+9-second request stays open, 113 seconds starts a new clock, cancellation
+resumes the remaining time, and unlimited stops scheduling. The probe finishes
+with classic save and end turn. This test does not claim an original reload
+of its modified timer. Ordinary play denies the multiplayer cheat toggle. With
+an explicit test host allowance, cancellation preserves the clock, confirmation
+marks the game cheated and suspends the limit, and disabling restores the
+113-second limit. Two protected participants still block it. The allowance is
+a host input rechecked on confirmation, never inferred from an empty password,
+a script grant or an editor session.
+
+### Original menu observation
+
+In the same Wine 11.0 installation as the [HOT exchange](#original-hotseat-interchange),
+the first start stalled after the herald advisory. A new run (driver commands
+018–043) loaded password-free fresh.hot as Rome at 4000 BC. CHEAT entries
+including Toggle Cheat Mode were disabled, also after Ctrl+K. GAME allowed
+Change Timer and disabled Join and Load. This supports the default on this
+fixture. It neither proves the override unreachable nor identifies a positive
+original trigger. S03's conditional input is qualified synthetically only.
+No additional end-user bypass is supplied. The installation has no pristine
+attestation. SHA-256 provenance for the external observation follows.
+
+| Item | SHA-256 |
+| --- | --- |
+| Program | `edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c` |
+| fresh.hot | `4ccf47ebc497750a8e1de0f02c1ad8b59996ea67c6e495f1bbdee10cd96c7af2` |
+| Driver | `84ea09e4df7c3a9dd4d0088c469e07c0cae608f47235e40f5c01993f146b224e` |
+| Concatenated ordered commands including first start | `1623acec22355657579d0e897e48fc7ef1ccb555701ff3f187855eb228f978e3` |
+| CHEAT 029 | `38a8ac200d14c1f1dd8a85a5d8b6adf832b6583533984645b7c5b27e4f27795a` |
+| GAME 033 | `a7e9dad89216a8b023f398a0b187ef4958a4f2558da0528b63ca10a633fc0237` |
+
+## Desktop scheduling and content audit
+
+The [effect stages](content/scenario-scripts.md) define invocation, terminal
+command and settled global Turn for API 1. S02 retains nested dispatch and late
+one-shot publication. V03 owns grant, government and Library continuation
+without entering Lua recursively. See [graphical technology continuation](#scenario-task-resources-and-graphical-technology-continuation),
+[combined cold loads](#combined-hotseat-rules-through-desktop-cold-loads) and
+[turn subscription](#private-choice-and-next-turn-continuation).
+ScenarioCases, ScenarioStepCases, ScenarioClientEffectsAndPrivacy,
+RevocationAndRecipients and AdmissionAndBudget cover forged identities, stale
+cursors, hidden reads, recipient checks, overflow and committed prefixes.
+PlayerStepHandoffCases and [joint replay](#joint-player-and-scenario-operation-replay)
+cover revoked bindings, pending commands and producer-free delivery.
+[Declared package tasks](#declared-package-tasks-on-desktop) require new
+approval on recovery. Missing or changed scripts cannot inherit authorization.
+Classic saves without matching metadata do not resume tasks. Legacy coroutines
+are never serialized. Editor-only descriptors confer no play authority.
+
+For loose files, run `python3 tools/inventory_classic_text.py DIRECTORY`
+with optional `--world FINAL.scn` and `--events EXPLICIT`. This name-only
+preflight uses the compatibility inventory, reports unclassified and provisional
+inputs, and does not select, read or redistribute their contents. ConversionCases,
+CityContentCases, ClassicGameplayContentCases and PackLocaleAdmission exercise
+conditional conversion, overflow, name cursors, duplicate preferences,
+NoDefend and five-component precedence. NativeBriefingLocale, NativeCouncilLocale
+and NativeEncyclopediaLocale exercise actual selected documents.
+
+## Desktop forms, contextual help and map focus
+
+The [bundled registry](content/bundled-classic.md#local-form-and-help-bindings)
+supplies typed local forms with owner-constrained inputs, choices and defaults.
+The `m5-forms2` run passed 126 entry and 67 cold checks. The graphics draft
+showed the selected label and default without applying it. Join inherited the
+leader and retained the accepted change through a later cancellation and cold
+load. The bundled reader also rejects unknown default choices, wrong input
+kinds and a length beyond the owning name limit. The first launch against an
+outdated embedded catalog failed admission and was excluded. Rebuilding the
+embedded resources produced the indexed runs.
+
+The `m5-forms-edit` probe passed 4,746 checks. Selection help opened the
+overview before selection. Action and trigger help used the captured sections
+after deleting HELP.TXT. Reading help with a turn of 77 still in the draft
+preserved it through Apply, Finish and the EVENTS file. The localized
+HERALD.FRE warning and option text also survived source removal. The capture
+test now checks all four new search/home records individually. Uncaptured
+old archives and recorded absences do not read later files.
+
+The `m5-views` advisor run passed 1,441 checks with the synthetic council video.
+VIEW 302 enters inspection through the bound session. VIEW 301 uses U04
+focusActive(1), including the existing contact continuation if needed.
+Together they advanced the submission cursor twice. A pending tax choice
+disabled focus. VIEW 328 closes the city and returns to the primary map without
+submitting gameplay. The desktop has no secondary map windows. Local modes
+exclude network chat (507). Its network delivery remains M6. These controls
+and the [earlier navigation checks](#trigger-and-map-dispatch-review) cover
+the game-facing effects independently of original key codes and geometry.
+
+## Protected HOT restart controls
+
+A follow-up isolated the origin of the world and the visible dialog input.
+The [HOT record](validation/m5-hotseat-interchange-2026-12-11.json) pins the
+two runs, separate driver, ordered actions, dialog captures, file hashes and
+desktop receipts under `restartControls`. The installation and Wine 11.0
+qualification limits are unchanged. Driver startup and unsuccessful captures
+before command 136 do not count. The executable, game data, captures and test
+inputs remain external.
+
+| World | Original save and restart | Desktop file probe |
+| --- | --- | --- |
+| Desktop fresh.hot opened in the original | Set Password for Caesar, save pilot.hot, restart and load. Password Rejected. | Loaded, authenticated, saved and reached handoff 2. |
+| New Hot Seat Game in the original, two humans | Set Password for Caesar, save local.hot, restart and load. Password Rejected. | Loaded, authenticated, saved and reached handoff 2. Another process did the same with this desktop resave. |
+
+Both original saves were confirmed at 4000 BC. The SHA-256 of each file
+before and after the original load matched. For each game the two original
+dialogs identified Caesar. The driver sent the same four synthetic characters
+and the rendered input regions matched pixel for pixel. The second world had
+no desktop file in its creation or original restart path. The three desktop
+processes each showed Caesar at turn 1 with 50 gold, saved before End Turn
+and concealed the current view at the next handoff. Their output file hashes
+are distinct. This establishes desktop continuation on these inputs and
+reproduces an original-only failure. It does not identify a cause or qualify
+protected round trips. No F06 or N01 change follows from this observation.

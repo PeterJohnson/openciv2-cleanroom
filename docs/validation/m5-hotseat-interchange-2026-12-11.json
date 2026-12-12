@@ -1,0 +1,262 @@
+{
+  "scope": "F06 v44 password-free two-seat desktop HOT exchange. Independent original behavior only for the two original transitions. Protected exchange failed separately.",
+  "sourceBase": "d0a77ca5 with working tree changes",
+  "externalWorkspace": "/tmp/openciv2-m5-hot-observation",
+  "executableSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "wine": "Wine 11.0, isolated prefix and Xwayland display, keyboard and mouse via run_application_native.X11. No vendor patch authentication.",
+  "driverSha256": "eede08487b542eb1e8457da26d0da05194ad1e67e90f13e9dd3e94c563d89dd8",
+  "commandTranscriptSha256": "eeab94861ea6621fb7c3a2835df10974b7b7b0decdcc89e9eb2ff85cdbc22ff4",
+  "comparison": "Common decoded stored field values by section, slot and field name. Added/removed fields counted separately. No equality claim for RNG, opaque fields or next-turn outcomes.",
+  "files": [
+    {
+      "file": "fresh.hot",
+      "writer": "cleanroom",
+      "bytes": 44671,
+      "sha256": "4ccf47ebc497750a8e1de0f02c1ad8b59996ea67c6e495f1bbdee10cd96c7af2",
+      "inspectionSha256": "18aad511044fb9ba78c7662f1395c00166a4bca52dc938f15398d1c0e84d7ea4",
+      "probe": {
+        "passed": true,
+        "Turn": 1,
+        "Ruler": "Caesar",
+        "Gold": 50,
+        "handoff": 2
+      },
+      "buildReceiptSha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95"
+    },
+    {
+      "file": "reply.hot",
+      "writer": "original",
+      "bytes": 44759,
+      "sha256": "b362c84dd4925d464ca34162be9f74b058c129c68e18f6a636d371de08693eeb",
+      "inspectionSha256": "7f8ab81a892419feffb67ebe4ecf948cf2b2a4d8069ce0c78663c3d1c34668c3",
+      "changes": {
+        "commonChanged": 207,
+        "bySection": {
+          "globals": 7,
+          "civilizations": 72,
+          "remembered": 7,
+          "tiles": 53,
+          "units": 4,
+          "tribes": 1,
+          "cursor": 2,
+          "leaders": 39,
+          "layout": 15,
+          "views": 3,
+          "multiplayer": 4
+        },
+        "added": 50,
+        "removed": 0
+      },
+      "observed": "Caesar founded Rome, passed to Hammurabi and saved"
+    },
+    {
+      "file": "again.hot",
+      "writer": "cleanroom",
+      "bytes": 44759,
+      "sha256": "99c6033ee9ea78fdd58295135077ecd974134dbf08800ac70528eb0f573befce",
+      "inspectionSha256": "57c0d755909a781f47c1e189b6a71dc8e846cc0df78da058b506c3749e2db471",
+      "changes": {
+        "commonChanged": 56,
+        "bySection": {
+          "globals": 3,
+          "units": 10,
+          "leaders": 38,
+          "layout": 2,
+          "views": 1,
+          "multiplayer": 2
+        },
+        "added": 0,
+        "removed": 0
+      },
+      "probe": {
+        "passed": true,
+        "Turn": 1,
+        "Ruler": "Hammurabi",
+        "Gold": 50,
+        "handoff": 3
+      },
+      "buildReceiptSha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95"
+    },
+    {
+      "file": "last.hot",
+      "writer": "original",
+      "bytes": 45079,
+      "sha256": "def1cf628cc4093045a61942fefb6c8fa63af22ada91d36ec4f05f546dc61191",
+      "inspectionSha256": "f15a22753b0509bd8b7d33031521bd056c3a34ef19193696e3667a8c1ab81408",
+      "changes": {
+        "commonChanged": 846,
+        "bySection": {
+          "globals": 24,
+          "civilizations": 555,
+          "remembered": 7,
+          "tiles": 148,
+          "units": 58,
+          "cities": 3,
+          "tribes": 4,
+          "cursor": 2,
+          "leaders": 39,
+          "layout": 2,
+          "views": 3,
+          "multiplayer": 1
+        },
+        "added": 200,
+        "removed": 21
+      },
+      "observed": "Hammurabi founded Babylon, passed to Caesar and saved after selecting research"
+    },
+    {
+      "file": "finish.hot",
+      "writer": "cleanroom",
+      "bytes": 45079,
+      "sha256": "552b8ee7193722456b669bdc7939a285b4202deb57fe445209fa63f50ef047a8",
+      "inspectionSha256": "6ae8c11797053dff138561557ce9457e02df576aa6401ecd13f327c3a1d13184",
+      "changes": {
+        "commonChanged": 48,
+        "bySection": {
+          "globals": 1,
+          "units": 6,
+          "leaders": 38,
+          "layout": 2,
+          "views": 1
+        },
+        "added": 0,
+        "removed": 0
+      },
+      "probe": {
+        "passed": true,
+        "Turn": 2,
+        "Ruler": "Caesar",
+        "Gold": 51,
+        "handoff": 2
+      },
+      "buildReceiptSha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95"
+    }
+  ],
+  "failedProtectedLoads": [
+    {
+      "file": "input.hot",
+      "sha256": "fe0c6c3bee4d7d7214f04a22b662b384180169bbd06ad33ffce53eab0f070a2a",
+      "observation": "Seat Two identified. Original rejected fixture password. Cleanroom loaded using that password."
+    },
+    {
+      "file": "short.hot",
+      "sha256": "84c70b3eb6d173ff7503e07a90b78b5dbba87e2d00fe1a156d2781216217df53",
+      "observation": "Seat Two identified. Original rejected fixture password. Cleanroom loaded using that password."
+    }
+  ],
+  "protectedControl": {
+    "observation": "Original set a four-character synthetic password on the fresh game. Cleanroom authenticated and resaved it. Original rejected both the unchanged original and the resave under the same Wine and input conditions. All encoded password fields agree between the two files.",
+    "original": {
+      "format": "classic-save",
+      "version": "44",
+      "sha256": "f23f79f7f663b169426a5e24724927300aacc858254561ac3d791e658a9ec555",
+      "byteCount": "44671"
+    },
+    "resave": {
+      "format": "classic-save",
+      "version": "44",
+      "sha256": "c5ac508316e940f6bfd0c041e6d560daa977a5d37a83be90c8e3fe1f2071e5de",
+      "byteCount": "44671"
+    },
+    "probe": {
+      "passed": true,
+      "Turn": 1,
+      "Ruler": "Caesar",
+      "Gold": 50,
+      "handoff": 2
+    },
+    "buildReceiptSha256": "6a354f96a1cfd9977da51576653006fab19e27493839b4b1f747326d2880cc95"
+  },
+  "restartControls": {
+    "scope": "Same executable and Wine version as above. Separate Wine prefix, isolated Xwayland, synthetic local test games. Commands 129\u2013135 include driver setup and unsuccessful capture startup and are outside the measured actions.",
+    "externalWorkspace": "/tmp/oc2-m5-resume-control",
+    "driverSha256": "d49ff523754b52a099b624c09fd1832af05d07b6444a6bad1923c1c9a8f6ef7d",
+    "procedure": "Set Password for Caesar at 4000 BC, confirm the warning, save in the original, stop the process, start a new process and load the unchanged file. The four synthetic input characters and rendered input region (190 by 28 at 112,40 in each edit dialog) matched within each pair. The title and button captions were checked separately. The selected dialog hash order is new input, save confirmation, restart input, rejection.",
+    "originalControls": [
+      {
+        "file": "application/pilot.hot",
+        "world": "Desktop fresh.hot opened by the original",
+        "bytes": 44671,
+        "sha256BeforeAndAfterOriginalRestart": "e2afd4da87ca9e4d47e9ef98aab93106f158f8f2b7cd2ea281ff9547781a303d",
+        "commandsInclusive": [
+          136,
+          179
+        ],
+        "orderedCommandBytesSha256": "265694a9c22539d7b92981a83b052f770f30e26c1af1e66882e8f5d62c3d181d",
+        "externalDialogSha256": {
+          "151.png": "9123343f3d2642119e346c983819fa1ecabc79409ffc78edabd5558195bd54e6",
+          "159.png": "552488e5d853ef871546609249557e0e9d720760a27323308c992badb4e711b8",
+          "176.png": "bf6b3795d70baa3444673a528bbd34a5903b67b0ed6d081cb7fe453867650a0f",
+          "178.png": "897eeabc85ecdf8f8418288b71c78f9cdaffb6c29f2e7aff51358909c4aa3986"
+        },
+        "originalResult": "Password Rejected"
+      },
+      {
+        "file": "application/local.hot",
+        "world": "Generated in the original via New Hot Seat Game with two humans, no desktop world input",
+        "bytes": 44575,
+        "sha256BeforeAndAfterOriginalRestart": "2607e81e33bd27f08297c92f6b1cc227725ffcd3318c9083e8e3d3b2e6560600",
+        "commandsInclusive": [
+          180,
+          237
+        ],
+        "orderedCommandBytesSha256": "8733894a19590306b3504dbdfeed3d1257cdf68c74c6b5abd969a3d9e28409ba",
+        "externalDialogSha256": {
+          "217.png": "9123343f3d2642119e346c983819fa1ecabc79409ffc78edabd5558195bd54e6",
+          "223.png": "552488e5d853ef871546609249557e0e9d720760a27323308c992badb4e711b8",
+          "234.png": "bf6b3795d70baa3444673a528bbd34a5903b67b0ed6d081cb7fe453867650a0f",
+          "236.png": "897eeabc85ecdf8f8418288b71c78f9cdaffb6c29f2e7aff51358909c4aa3986"
+        },
+        "originalResult": "Password Rejected"
+      }
+    ],
+    "desktopScope": "Fresh desktop processes authenticated each original save and the desktop resave of local.hot, saved at human input and reached the next handoff. No claim of original acceptance of a resave or whole-file equality.",
+    "desktopProbes": [
+      {
+        "input": "pilot.hot",
+        "inputSha256": "e2afd4da87ca9e4d47e9ef98aab93106f158f8f2b7cd2ea281ff9547781a303d",
+        "outputSha256": "9a14410ee3e7d6f2b688fb9738986aaebe836357f925c432d93c11df68ee61e6",
+        "reportSha256": "ef0c1ded69d5020db37bc05ecc43704f94c55e3aabe7000614a9d7762ff71c2d",
+        "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+        "result": {
+          "passed": true,
+          "timer": false,
+          "Turn": 1,
+          "Ruler": "Caesar",
+          "Gold": 50,
+          "handoff": 2
+        }
+      },
+      {
+        "input": "local.hot",
+        "inputSha256": "2607e81e33bd27f08297c92f6b1cc227725ffcd3318c9083e8e3d3b2e6560600",
+        "outputSha256": "9d64cc817968f754a9ee1bc5287f1965bc7a7d77732f047a3064943ee7453832",
+        "reportSha256": "ef0c1ded69d5020db37bc05ecc43704f94c55e3aabe7000614a9d7762ff71c2d",
+        "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+        "result": {
+          "passed": true,
+          "timer": false,
+          "Turn": 1,
+          "Ruler": "Caesar",
+          "Gold": 50,
+          "handoff": 2
+        }
+      },
+      {
+        "input": "roundtrip.hot",
+        "inputSha256": "9d64cc817968f754a9ee1bc5287f1965bc7a7d77732f047a3064943ee7453832",
+        "outputSha256": "a464a85cac0f549c3ce5f55fbb0a3461cd6a9bc1ac450486d47ce4a23e7890ea",
+        "reportSha256": "ef0c1ded69d5020db37bc05ecc43704f94c55e3aabe7000614a9d7762ff71c2d",
+        "identitySha256": "f9675f1e1f7b71d8d9e567d16057ec2d759645119ec477b35e40792bc3158a1a",
+        "result": {
+          "passed": true,
+          "timer": false,
+          "Turn": 1,
+          "Ruler": "Caesar",
+          "Gold": 50,
+          "handoff": 2
+        }
+      }
+    ]
+  }
+}

@@ -5,7 +5,13 @@ using Avalonia.Media;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 
+using OpenCiv2.Formats.Content;
 namespace OpenCiv2.App;
+
+public interface IEventEditorHelp
+{
+    string? Help(string word);
+}
 
 /// <summary>S03 accepted desktop drafts over an exclusive trusted event session.</summary>
 internal sealed partial class EventEditorPanel : StackPanel
@@ -67,6 +73,14 @@ internal sealed partial class EventEditorPanel : StackPanel
         editing.Children.Add(kinds);
         editing.Children.Add(new WrapPanel { Children = { addAction, editAction, deleteAction } });
         editing.Children.Add(form);
+        editing.Children.Add(new WrapPanel
+        {
+            Children = {
+            Button("context-help", "Selection help", () => ShowHelp(ActionRow is not null, ActionRow is { } action ? (int)action.Kind : TriggerIndex(Row?.Trigger, -1))),
+            Button("trigger-help", "Trigger help", () => ShowHelp(false, triggers.SelectedIndex)),
+            Button("action-help", "Action help", () => ShowHelp(true, (int)SelectedActionKind))
+        }
+        });
         editing.Children.Add(help);
         editing.Children.Add(new WrapPanel { Children = { apply, Button("discard", "Cancel draft", Load) } });
         editing.Children.Add(new WrapPanel { Children = { finish, cancel, Button("reload", "Reload events", Load) } });
@@ -81,6 +95,20 @@ internal sealed partial class EventEditorPanel : StackPanel
         editing.IsVisible = false;
     }
     private void Add(string id, Control control) { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.events." + id); }
+    private void ShowHelp(bool action, int index)
+    {
+        if (inspection is not { Open: true })
+        { return; }
+        try
+        {
+            var word = EventEditorHelp.Topic(action, index);
+            help.Text = word is null ? "No help for this status." : (port as IEventEditorHelp)?.Help(word)
+                ?? $"No help topic supplied for {word}.";
+        }
+        catch (Exception error) when (error is ContentException or OpenCiv2.Formats.Classic.TextException or IOException or InvalidDataException)
+        { help.Text = "Cannot read event help. " + error.Message; }
+        help.BringIntoView();
+    }
     private Button Button(string id, string label, Action action)
     {
         var button = new Button { Content = label, Margin = new(0, 0, 8, 0) };

@@ -238,6 +238,8 @@ internal sealed class ReplayGameStorage : IFileStorage
         {
             try
             {
+                if (Disposing && DesktopRuleSelection.IsContinuation(name))
+                { owner.Valid = false; return false; }
                 bool result = native is null ? true : owner.Call(native.Close);
                 if (!result)
                 {

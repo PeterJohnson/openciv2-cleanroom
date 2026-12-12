@@ -76,7 +76,7 @@ internal static partial class DesktopAdvisorChecks
             if (accepted) Click(dialog.Choices[cancel ? -1 : chosen]);
             Require(owner.CanSaveNative && owner.SaveNative() == CoreSaveStatus.Success, "pending upgrade saves with unanswered or queued choice");
             var resumedPresentation = new SinglePlayerDesktopPresentation();
-            using (var resumed = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(Path.Combine(saves, "Loaded.oc2save")), saves,
+            using (var resumed = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(Path.Combine(saves, "Single-Loaded.oc2save")), saves,
                 resumedPresentation, null, null, default, null, null)!)
             {
                 using var resumedPainter = new MapPainter(atlas, fonts);
@@ -114,7 +114,7 @@ internal static partial class DesktopAdvisorChecks
             Require(after.Progress == progress.Progress && after.Pieces[chosen] == before.Pieces[chosen] + (cancel ? 0 : 1),
                 "accepted selection commits once and cancellation retains only earned progress");
             Require(owner.CanSaveNative && owner.SaveNative() == CoreSaveStatus.Success, "completed upgrade round saves through the real desktop transaction");
-            using var restored = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(Path.Combine(saves, "Loaded.oc2save")), saves,
+            using var restored = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(Path.Combine(saves, "Single-Loaded.oc2save")), saves,
                 new SinglePlayerDesktopPresentation(), null, null, default, null, null)!;
             var retained = restored.ReadThrone()!.Room;
             Require(retained.Progress == after.Progress && retained.Pieces.SequenceEqual(after.Pieces) && retained.Overlays.SequenceEqual(after.Overlays),

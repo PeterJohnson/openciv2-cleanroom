@@ -7,8 +7,15 @@ and whole-game compatibility. Build and test commands are in the
 
 **M2 development is closed with tracked deferrals.** The
 [closeout review](../m2-closeout.md) reconciles the Linux, Mac, Windows and browser
-records and assigns M2-F01–F08 to follow-up work. The current implementation
-workstream is [M4 desktop](../m4-desktop.md), following the bounded Linux M3 game.
+records and assigns M2-F01–F08 to follow-up work. [Desktop M5](../m5-acceptance.md) closed on Linux with protected classic HOT interchange explicitly deferred.
+The [Linux review index](m5-desktop-review-2026-12-11.json) identifies the initial cleanroom runs.
+The [corrective review](m5-desktop-corrections-2026-12-12.json) pins the
+subsequent build and fresh-process checks. Only the latter bundled probe used
+shared storage for both modes.
+The [legacy save exchange](m5-legacy-interchange-2026-12-11.json) and
+[flat map comparison](m5-flat-map-2026-12-11.json) separate original UI
+observations from the desktop reimport checks.
+The [original HOT observation](m5-hotseat-interchange-2026-12-11.json) records the separate exchange and control limitation.
 Original full performance/platform acceptance remains open; the
 dated failures and skips below are preserved, and CPU remains the default.
 The combined Linux checkout passes native tests and CPU/GPU matrices. Its shared

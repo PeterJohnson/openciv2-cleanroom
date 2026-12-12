@@ -543,7 +543,7 @@ end
                     pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt','').startswith('Intelligence:')
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
                     checks.append({'name':'creation-task-prepared-intelligence','state':pending})
-                image = save('Scenario.oc2save')
+                image = save('Single-Scenario.oc2save')
                 retained = grant_checkpoint_state(image,owner_magic,command_magic)
                 pending_path = root/f'{task_kind}-pending.oc2save'; pending_path.write_bytes(image)
                 Path(str(args.output)+'.pending.oc2save').write_bytes(image)
@@ -574,14 +574,14 @@ end
                 click('new-game'); load(pending_path); question('resume-scenario-scripts'); click('cancel-setup')
                 wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy')); click('return')
                 unchanged = wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id'])
-                assert grant_checkpoint_state(save('Scenario.oc2save'),owner_magic,command_magic)==retained
+                assert grant_checkpoint_state(save('Single-Scenario.oc2save'),owner_magic,command_magic)==retained
                 checks.append({'name':f'{task_kind}-task-rejected-load-preserves-choice','state':unchanged})
 
                 legacy_path=root/f'{task_kind}-legacy.oc2save'; legacy_path.write_bytes(scenario_checkpoint(image))
                 click('new-game'); load(legacy_path); question('resume-scenario-scripts'); click('accept')
                 legacy=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id']
                     and held(s) and s['controls']['save']['enabled'])
-                upgraded=save('Loaded.oc2save')
+                upgraded=save('Single-Loaded.oc2save')
                 Path(str(args.output)+'.legacy-upgraded.oc2save').write_bytes(upgraded)
                 upgraded_retained=grant_checkpoint_state(upgraded,owner_magic,command_magic)
                 # The old envelope has no resources: upgrading recaptures those inputs.
@@ -607,7 +607,7 @@ end
                     and (s.get('choices',{}).get(str(reply_choice)) or {}).get('enabled') and held(s))
                 assert cold['command']['Interaction']==prompt and cold['play']['Gold']==gold
                 assert cold['cursor']==pending['cursor']
-                assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==retained
+                assert grant_checkpoint_state(save('Single-Loaded.oc2save'),owner_magic,command_magic)==retained
                 assert not any(path.exists() for path in removed)
                 wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
                 subprocess.run(['import','-window',str(window),str(args.output)+f'.{task_kind}-restored.png'],check=True,timeout=10)
@@ -622,7 +622,7 @@ end
                         interaction=(decision.get('command') or {}).get('Interaction')
                         if interaction is None or args.creation_event and interaction['Spec']['Prompt']=='Creation event tail 世界': break
                         previous_id=interaction['Id']; title=interaction['Spec']['Prompt']
-                        nested_image=save('Loaded.oc2save')
+                        nested_image=save('Single-Loaded.oc2save')
                         nested_path=root/f'creation-contact-{decision_index}.oc2save'; nested_path.write_bytes(nested_image)
                         Path(str(args.output)+f'.contact-{decision_index}.oc2save').write_bytes(nested_image)
                         nested_retained=grant_checkpoint_state(nested_image,owner_magic,command_magic)
@@ -634,7 +634,7 @@ end
                             and s['controls']['save']['enabled'] and held(s)
                             and all((s.get('choices',{}).get(str(value)) or {}).get('enabled') for value in interaction['Spec']['Choices']))
                         assert decision['command']['Interaction']==interaction
-                        assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==nested_retained
+                        assert grant_checkpoint_state(save('Single-Loaded.oc2save'),owner_magic,command_magic)==nested_retained
                         assert decision['play']['Gold']==gold and len(decision['play']['Units'])==2
                         assert not any(path.exists() for path in removed)
                         wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
@@ -659,7 +659,7 @@ end
                     event_text=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Creation event tail 世界'
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
                     assert event_text['play']['Gold']==gold+31
-                    text_image=save('Loaded.oc2save'); text_path=root/'creation-event-text.oc2save'; text_path.write_bytes(text_image)
+                    text_image=save('Single-Loaded.oc2save'); text_path=root/'creation-event-text.oc2save'; text_path.write_bytes(text_image)
                     Path(str(args.output)+'.event-text.oc2save').write_bytes(text_image)
                     text_retained=grant_checkpoint_state(text_image,b'OC2OWN02',command_magic)
                     text_summary=event_summary(text_image,b'OC2OWN02')
@@ -669,12 +669,12 @@ end
                     restored_text=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==text_prompt['Id']
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
                     assert restored_text['command']['Interaction']==text_prompt and restored_text['play']['Gold']==gold+31
-                    assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN02',command_magic)==text_retained
+                    assert grant_checkpoint_state(save('Single-Loaded.oc2save'),b'OC2OWN02',command_magic)==text_retained
                     wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
                     subprocess.run(['import','-window',str(window),str(args.output)+'.event-text.png'],check=True,timeout=10)
                     checks.append({'name':'creation-event-late-tail-and-text-restoration','state':restored_text,'summary':text_summary,'ownerVersion':'OC2OWN02'})
                     driver.click(window,restored_text['choices']['0']); completed=playable()
-                    done=save('Loaded.oc2save'); done_path=root/'creation-event-completed.oc2save'; done_path.write_bytes(done)
+                    done=save('Single-Loaded.oc2save'); done_path=root/'creation-event-completed.oc2save'; done_path.write_bytes(done)
                     Path(str(args.output)+'.completed.oc2save').write_bytes(done)
                     done_summary=event_summary(done,b'OC2OWN01')
                     assert done_summary['Consumed']==[True,True] and done_summary['Units']==initial_event['Units']
@@ -682,14 +682,14 @@ end
                     click('new-game'); load(done_path,content_directory=''); question('resume-scenario-scripts'); click('accept')
                     final=playable()
                     assert semantic(final)==semantic(completed)
-                    assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==done_retained
+                    assert grant_checkpoint_state(save('Single-Loaded.oc2save'),b'OC2OWN01',command_magic)==done_retained
                     assert not any(path.exists() for path in removed)
                     checks.append({'name':'creation-event-consumed-after-text-once','state':final,'summary':done_summary,'ownerVersion':'OC2OWN01'})
                 else:
                     accepted = wait(lambda s:not (s.get('command') or {}).get('Interaction') and held(s)
                         and s['controls']['save']['enabled'] and s['play']['Government']['Id']==expected_government)
                     assert accepted['play']['Gold']==gold
-                    accepted_image=save('Loaded.oc2save'); accepted_path=root/f'{task_kind}-accepted.oc2save'; accepted_path.write_bytes(accepted_image)
+                    accepted_image=save('Single-Loaded.oc2save'); accepted_path=root/f'{task_kind}-accepted.oc2save'; accepted_path.write_bytes(accepted_image)
                     Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted_image)
                     accepted_retained=grant_checkpoint_state(accepted_image,owner_magic,command_magic)
                     click('new-game')
@@ -699,21 +699,21 @@ end
                     resumed = wait(lambda s:s.get('ready') and held(s) and s['controls']['save']['enabled'])
                     assert not (resumed.get('command') or {}).get('Interaction') and resumed['play']['Government']['Id']==expected_government
                     assert resumed['play']['Gold']==gold
-                    assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==accepted_retained
+                    assert grant_checkpoint_state(save('Single-Loaded.oc2save'),owner_magic,command_magic)==accepted_retained
                     checks.append({'name':f'{task_kind}-task-accepted-result-restoration','state':resumed})
                     click('script.pause')
                     completed=wait(lambda s:(s.get('automation') or {}).get('Status') in ('Completed','Scenario task failed') and s['controls']['save']['enabled'])
                     if completed['automation']['Status'] != 'Completed':
-                        Path(str(args.output)+'.failed-task.oc2save').write_bytes(save('Loaded.oc2save'))
+                        Path(str(args.output)+'.failed-task.oc2save').write_bytes(save('Single-Loaded.oc2save'))
                         raise AssertionError('Scenario task failed; retained its checkpoint for diagnosis')
                     assert completed['play']['Gold']==gold+13 and completed['play']['Government']['Id']==expected_government
-                    done=save('Loaded.oc2save'); done_path=root/f'{task_kind}-completed.oc2save'; done_path.write_bytes(done)
+                    done=save('Single-Loaded.oc2save'); done_path=root/f'{task_kind}-completed.oc2save'; done_path.write_bytes(done)
                     Path(str(args.output)+'.completed.oc2save').write_bytes(done)
                     final_retained=grant_checkpoint_state(done,owner_magic,command_magic)
                     click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
                     final=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed' and s['controls']['save']['enabled'])
                     assert semantic(final)==semantic(completed)
-                    assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==final_retained
+                    assert grant_checkpoint_state(save('Single-Loaded.oc2save'),owner_magic,command_magic)==final_retained
                     assert not any(path.exists() for path in removed)
                     checks.append({'name':f'{task_kind}-task-later-effect-and-terminal-reload-once','state':final,
                         'worldSha256':hashlib.sha256(final_retained[2]).hexdigest()})
@@ -750,7 +750,7 @@ end
                 click('new-game'); load(package, scenario_setup=True); package_briefing(); click('accept')
                 choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
                 question('scenario-leader'); enter('leader', 'Native Pilot'); click('accept'); loaded = playable()
-                completed = save('Scenario.oc2save'); assert completed.startswith(b'OC2SCN01')
+                completed = save('Single-Scenario.oc2save'); assert completed.startswith(b'OC2SCN01')
                 capsule = root / 'continued.oc2save'; capsule.write_bytes(completed)
                 Path(str(args.output) + '.oc2save').write_bytes(completed)
                 checks.append({'name':'native-package-play-and-save','state':loaded})
@@ -761,12 +761,12 @@ end
                 wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
                 click('return'); returned = playable()
                 assert returned['play']['Observation']['Runtime'] == loaded['play']['Observation']['Runtime']
-                assert save('Scenario.oc2save') == completed
+                assert save('Single-Scenario.oc2save') == completed
                 checks.append({'name':'invalid-native-capsule-preserves-game','state':returned})
                 parent.rename(root / 'removed-parent'); leaf.rename(root / 'removed-leaf')
                 click('new-game'); load(capsule); resumed = playable()
                 assert semantic(resumed) == semantic(loaded)
-                assert save('Loaded.oc2save').startswith(b'OC2SCN01')
+                assert save('Single-Loaded.oc2save').startswith(b'OC2SCN01')
                 assert not parent.exists() and not leaf.exists()
                 checks.append({'name':'native-save-resume-without-mounts','state':resumed})
                 click('end'); continued = playable(after=resumed['play']['Turn'])
@@ -843,7 +843,7 @@ money(7)""")
                     click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(False)
                     recovery=playable(); assert recovery['automation'] is None and recovery['controls']['save']['enabled']
                     assert recovery['scenarioScripts']=={'declared':2,'enabled':False}
-                    assert save('Scenario.oc2save').startswith(b'OC2SCN01')
+                    assert save('Single-Scenario.oc2save').startswith(b'OC2SCN01')
                     checks.append({'name':'explicit-script-recovery','state':recovery})
 
                     autos_before={p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}
@@ -913,7 +913,7 @@ money(7)""")
                     pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
                                  and bool(s.get('choices')) and s['controls']['save']['enabled'])
                     click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
-                    checkpoint=save('Scenario.oc2save'); assert scenario_checkpoint(checkpoint).startswith(b'OC2DSK01')
+                    checkpoint=save('Single-Scenario.oc2save'); assert scenario_checkpoint(checkpoint).startswith(b'OC2DSK01')
                     saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
                     gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
                     if args.scenario_values:
@@ -944,7 +944,7 @@ money(7)""")
                     subprocess.run(['import','-window',str(window),str(args.output)+'.restored-choice.png'],check=True,timeout=10)
                     driver.click(window,resumed['choices']['0'])
                     wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
-                    accepted=save('Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
+                    accepted=save('Single-Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
                     if args.scenario_values:
                         assert scenario_values(accepted)==pending_values
                         Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted)
@@ -955,7 +955,7 @@ money(7)""")
                     click('script.pause'); finished=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
                     assert finished['play']['Gold']==gold+13 and finished['controls']['save']['enabled']
                     checks.append({'name':'desktop-step-accepted-branch-runs-once','state':finished})
-                    done=save('Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
+                    done=save('Single-Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
                     if args.scenario_values:
                         values=scenario_values(done)
                         assert values['revision']==2 and values['values']=={'campaign.open':True,'campaign.phase':2}
@@ -974,7 +974,7 @@ money(7)""")
                         if args.scenario_grants and interaction['Spec']['Prompt'].startswith('Begin a revolution'):
                             grant_id=interaction['Id']; grant_spec=interaction['Spec']; grant_gold=event['play']['Gold']
                             assert grant_spec['Choices']==[0,1] and event['controls']['save']['enabled']
-                            grant_image=save('Loaded.oc2save'); assert owner_version(grant_image)=='OC2OWN03'
+                            grant_image=save('Single-Loaded.oc2save'); assert owner_version(grant_image)=='OC2OWN03'
                             grant_path=root/'grant-pending.oc2save'; grant_path.write_bytes(grant_image)
                             Path(str(args.output)+'.grant-pending.oc2save').write_bytes(grant_image)
                             if args.scenario_values: assert scenario_values(grant_image)==values
@@ -984,7 +984,7 @@ money(7)""")
                                 and (s.get('choices',{}).get('1') or {}).get('enabled'))
                             assert grant_restored['command']['Interaction']['Spec']==grant_spec
                             assert grant_restored['play']['Gold']==grant_gold and grant_restored['cursor']==event['cursor']
-                            assert grant_checkpoint_state(save('Loaded.oc2save'))==grant_checkpoint_state(grant_image)
+                            assert grant_checkpoint_state(save('Single-Loaded.oc2save'))==grant_checkpoint_state(grant_image)
                             wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id)
                             time.sleep(.3)
                             subprocess.run(['import','-window',str(window),str(args.output)+'.restored-grant.png'],check=True,timeout=10)
@@ -998,7 +998,7 @@ money(7)""")
                     else: raise RuntimeError('Turn event did not reach its checkpoint')
                     assert event['controls']['save']['enabled']
                     event_id=interaction['Id']; event_gold=event['play']['Gold']
-                    event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
+                    event_image=save('Single-Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
                     if args.scenario_grants:
                         Path(str(args.output)+'.turn-event.oc2save').write_bytes(event_image)
                         assert 'grant_path' in locals(), 'Turn event skipped the required Great Library government choice'
@@ -1047,7 +1047,7 @@ money(7)""")
                         assert cold_event['play']['Gold']==event_gold and cold_event['play']['Government']['Id']==0
                         driver.click(window,cold_event['choices']['0']); cold_done=playable()
                         assert semantic(cold_done)==semantic(restored_done)
-                        assert owner_version(save('Loaded.oc2save'))=='OC2OWN01'
+                        assert owner_version(save('Single-Loaded.oc2save'))=='OC2OWN01'
                         checks.append({'name':'desktop-nested-grant-fresh-process-resume-once','state':cold_done,'command':startup})
                     else:
                         cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
@@ -1102,7 +1102,7 @@ end
                     load(source,ordinary_content); ordinary=playable()
                     assert ordinary['automation']['Status']=='Ready' and 'Game and scripts can be saved' in ordinary['automation']['Detail']
                     assert ordinary['scenarioAutomation'] is None
-                    ordinary_ready=root/'ordinary-ready.oc2save'; ordinary_ready.write_bytes(save('Loaded.oc2save'))
+                    ordinary_ready=root/'ordinary-ready.oc2save'; ordinary_ready.write_bytes(save('Single-Loaded.oc2save'))
                     assert ordinary_ready.read_bytes().startswith(b'OC2DSP01')
                     click('new-game'); load(ordinary_ready); question('resume-player-scripts'); click('accept')
                     ready=playable(); assert ready['automation']['Status']=='Ready' and ready['controls']['script.start']['enabled']
@@ -1111,7 +1111,7 @@ end
                         and s['controls']['save']['enabled'] and (s.get('choices',{}).get('0') or {}).get('enabled'))
                     click('script.pause'); wait(lambda s:(s.get('automation') or {}).get('Paused'))
                     ordinary_id=ordinary_pending['command']['Interaction']['Id']
-                    ordinary_path=root/'ordinary-player.oc2save'; ordinary_image=save('Loaded.oc2save'); ordinary_path.write_bytes(ordinary_image)
+                    ordinary_path=root/'ordinary-player.oc2save'; ordinary_image=save('Single-Loaded.oc2save'); ordinary_path.write_bytes(ordinary_image)
                     damaged=bytearray(ordinary_image); damaged[-1]^=1
                     corrupt=root/'ordinary-corrupt.oc2save'; corrupt.write_bytes(damaged)
                     click('new-game'); load(corrupt)
@@ -1135,12 +1135,12 @@ end
                     subprocess.run(['import','-window',str(window),str(args.output)+'.ordinary-choice.png'],check=True,timeout=10)
                     driver.click(window,cold['choices']['0'])
                     wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['controls']['save']['enabled'])
-                    accepted=root/'ordinary-accepted.oc2save'; accepted.write_bytes(save('Loaded.oc2save'))
+                    accepted=root/'ordinary-accepted.oc2save'; accepted.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(accepted,root/'nonexistent-content'); question('resume-player-scripts'); click('accept')
                     wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and not (s.get('command') or {}).get('Interaction'))
                     click('script.pause'); done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
                     assert semantic(done)==semantic(ordinary_pending)
-                    completed=root/'ordinary-completed.oc2save'; completed.write_bytes(save('Loaded.oc2save'))
+                    completed=root/'ordinary-completed.oc2save'; completed.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(completed,root/'nonexistent-content'); question('resume-player-scripts'); click('accept')
                     done=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
                     checks.append({'name':'ordinary-cold-source-free-accepted-and-completed-restore','state':done,'command':ordinary_start})
@@ -1148,7 +1148,7 @@ end
                     wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch')
                     click('script.cancel')
                     wait(lambda s:(s.get('automation') or {}).get('Status')=='Cancelled' and s['controls']['save']['enabled'])
-                    cancelled=root/'ordinary-cancelled.oc2save'; cancelled.write_bytes(save('Loaded.oc2save'))
+                    cancelled=root/'ordinary-cancelled.oc2save'; cancelled.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(cancelled,root/'nonexistent-content'); question('resume-player-scripts'); click('accept')
                     cancelled_state=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Cancelled')
                     assert cancelled_state['controls']['script.start']['enabled']
@@ -1158,7 +1158,7 @@ end
                     recovery=playable()
                     assert recovery['automation']['Status']=='Ready' and recovery['scenarioAutomation']['Status']=='Disabled'
                     assert recovery['controls']['script.start']['enabled'] and not recovery['controls']['scenario-script.pause']['enabled']
-                    assert scenario_checkpoint(save('Scenario.oc2save')).startswith(b'OC2DSK02')
+                    assert scenario_checkpoint(save('Single-Scenario.oc2save')).startswith(b'OC2DSK02')
                     checks.append({'name':'joint-player-ready-with-scenario-recovery','state':recovery})
                     click('new-game')
                     load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
@@ -1166,7 +1166,7 @@ end
                         and ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
                         and s['controls']['save']['enabled'] and (s.get('choices',{}).get('0') or {}).get('enabled'))
                     click('scenario-script.pause'); wait(lambda s:(s.get('scenarioAutomation') or {}).get('Paused'))
-                    ready_image=save('Scenario.oc2save'); assert scenario_checkpoint(ready_image).startswith(b'OC2DSK02')
+                    ready_image=save('Single-Scenario.oc2save'); assert scenario_checkpoint(ready_image).startswith(b'OC2DSK02')
                     ready_path=root/'joint-ready.oc2save'; ready_path.write_bytes(ready_image)
                     ready_gold=joint_ready['play']['Gold']
                     checks.append({'name':'joint-ready-explicit-start-independent-controls','state':read(),'command':joint_command})
@@ -1181,7 +1181,7 @@ end
                     pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch'
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
                     click('script.pause'); wait(lambda s:(s.get('automation') or {}).get('Paused'))
-                    player_image=save('Loaded.oc2save'); player_path=root/'joint-player.oc2save'; player_path.write_bytes(player_image)
+                    player_image=save('Single-Loaded.oc2save'); player_path=root/'joint-player.oc2save'; player_path.write_bytes(player_image)
                     pending_id=pending['command']['Interaction']['Id']
                     assert pending['play']['Gold']==ready_gold and pending['scenarioAutomation']['Paused']
                     assert not list((root/'storage').glob('.oc2-*.tmp'))
@@ -1211,7 +1211,7 @@ end
                     checks.append({'name':'joint-cold-restore-archived-source-and-prompt','state':resumed,'command':startup})
                     driver.click(window,resumed['choices']['0'])
                     wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['controls']['save']['enabled'])
-                    accepted_path=root/'joint-accepted.oc2save'; accepted_path.write_bytes(save('Loaded.oc2save'))
+                    accepted_path=root/'joint-accepted.oc2save'; accepted_path.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(accepted_path); question('resume-player-scenario-scripts'); click('accept')
                     wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['script.pause']['enabled'])
                     click('script.pause'); done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
@@ -1219,7 +1219,7 @@ end
                     click('scenario-script.pause'); done=wait(lambda s:(s.get('scenarioAutomation') or {}).get('Status')=='Completed')
                     assert done['play']['Gold']==ready_gold+13 and done['automation']['Status']=='Completed'
                     assert 'HIDDEN' not in json.dumps(done) and 'PRIVATE BACKGROUND' not in json.dumps(done)
-                    complete_path=root/'joint-done.oc2save'; complete_path.write_bytes(save('Loaded.oc2save'))
+                    complete_path=root/'joint-done.oc2save'; complete_path.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(complete_path); question('resume-player-scenario-scripts'); click('accept')
                     done=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
                     assert done['scenarioAutomation']['Status']=='Completed' and done['play']['Gold']==ready_gold+13
@@ -1230,7 +1230,7 @@ end
                     click('script.cancel')
                     cancelled=wait(lambda s:(s.get('automation') or {}).get('Status')=='Cancelled' and not (s.get('command') or {}).get('Interaction')
                         and s['controls']['save']['enabled'])
-                    cancel_path=root/'joint-cancelled.oc2save'; cancel_path.write_bytes(save('Loaded.oc2save'))
+                    cancel_path=root/'joint-cancelled.oc2save'; cancel_path.write_bytes(save('Single-Loaded.oc2save'))
                     click('new-game'); load(cancel_path); question('resume-player-scenario-scripts'); click('accept')
                     cancelled=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Cancelled')
                     assert cancelled['scenarioAutomation']['Status']=='Completed' and cancelled['play']['Gold']==ready_gold+13

@@ -121,7 +121,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 {
                     captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
                         () => mediaOwner?.ClassicScenarioDirectory ?? home)
-                        ?? new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home))
+                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home)), NativePackage?.Pack)
                             : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home));
                     NativeRecording?.Bind(runtime, home);
                     NativeRecording?.UseResources(captured.Resources);
@@ -147,7 +147,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             { media.Dispose(); captured?.Dispose(); return null; }
             mediaOwner = game;
             bool continuation = NativePackage is not null || bundle.CustomMode;
-            string path = Path.Combine(storage.Working, continuation ? "Generated.oc2save" : "Generated.SAV");
+            string path = Path.Combine(storage.Working, continuation ? "Single-Generated.oc2save" : "Generated.SAV");
             owner = new SinglePlayerDesktopGame(game, () => continuation ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
                 path, presentation, () => { media.Dispose(); captured?.Dispose(); })
             { Music = captured?.Music ?? media.Music, CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, captured), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, captured), RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
@@ -164,7 +164,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             else if (captured is not null && suppliedStorage is null)
             {
                 var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,
-                    Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode);
+                    Path.Combine(storage.Working, "Single-Generated.oc2save"), storage.Files, primary: bundle.CustomMode);
                 Persistence?.PreparePlayer(owner, save);
             }
             else if (captured is not null)

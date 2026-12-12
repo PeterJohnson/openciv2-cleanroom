@@ -10,7 +10,10 @@ namespace OpenCiv2.Automation;
 /// matching Session lease and its retained records, not to commands to submit again.</summary>
 public sealed record ScenarioStepCheckpoint(ScenarioIdentity Identity, uint StateVersion, ScriptLimits Limits,
     ScriptStatus Status, string Phase, string Data, CommandId? Pending, CommandId? Previous,
-    OwnedList<CommandId> Commands, ulong SubmissionCursor, uint Resumes, int Attempts, string Error);
+    OwnedList<CommandId> Commands, ulong SubmissionCursor, uint Resumes, int Attempts, string Error)
+{
+    public short? AfterTurn { get; init; }
+}
 
 /// <summary>One pure Lua step proposes one transition and at most one command. A fresh interpreter
 /// runs each next step; only explicit data/results cross the boundary, never a VM stack.</summary>
@@ -26,6 +29,8 @@ public sealed class ScenarioStepTask : IDisposable
     private JsonNode? reply;
     private string phase = "start", data = "{}";
     private CommandId? pending, previous;
+    private short? afterTurn;
+    public bool WaitingForTurn => afterTurn.HasValue;
     private ulong cursor;
     private uint resumes;
     private int attempts;
@@ -64,7 +69,8 @@ public sealed class ScenarioStepTask : IDisposable
     {
         Validate(checkpoint);
         if (checkpoint.Identity != client.Identity || checkpoint.StateVersion != stateVersion
-            || checkpoint.SubmissionCursor != client.SubmissionCursor)
+            || checkpoint.SubmissionCursor != client.SubmissionCursor
+            || checkpoint.AfterTurn.HasValue && !client.Grant.Read.HasFlag(ScenarioReadScope.Civilizations))
         { throw new ArgumentException("scenario_step_checkpoint_mismatch"); }
         // Reconcile retained outcomes through the same private lease. A completed command is
         // consumed by the next step; it is never reconstructed from text and submitted again.
@@ -73,6 +79,7 @@ public sealed class ScenarioStepTask : IDisposable
         {
             Status = checkpoint.Status,
             phase = checkpoint.Phase,
+            afterTurn = checkpoint.AfterTurn,
             data = checkpoint.Data,
             pending = checkpoint.Pending,
             previous = checkpoint.Previous,
@@ -101,7 +108,8 @@ public sealed class ScenarioStepTask : IDisposable
         { throw new InvalidOperationException("scenario_step_not_at_checkpoint"); }
         CheckCursor();
         var checkpoint = new ScenarioStepCheckpoint(client.Identity, stateVersion, limits, Status, phase, data, pending, previous,
-            new(commands), cursor, resumes, attempts, Error);
+            new(commands), cursor, resumes, attempts, Error)
+        { AfterTurn = afterTurn };
         Validate(checkpoint);
         Reconcile(client, checkpoint);
         return checkpoint;
@@ -131,6 +139,17 @@ public sealed class ScenarioStepTask : IDisposable
         try
         {
             CheckCursor();
+            if (afterTurn is { } observed)
+            {
+                // Desktop pumps tasks at settled human input. A second seat in
+                // the same global turn must not cause a second delivery.
+                short current = client.GlobalTurn;
+                if (current == observed)
+                { return; }
+                if (current != unchecked((short)(observed + 1)))
+                { throw new InvalidOperationException("scenario_turn_cursor_gap"); }
+                afterTurn = null;
+            }
             if (pending is { } id)
             {
                 var result = client.Result(id) ?? throw new InvalidOperationException("scenario_step_command_missing");
@@ -189,7 +208,7 @@ public sealed class ScenarioStepTask : IDisposable
         { throw new ArgumentException("scenario_step_transition_budget"); }
         using var json = JsonDocument.Parse(text, new() { MaxDepth = 4 });
         var root = json.RootElement;
-        Fields(root, ["next", "data", "command", "done"]);
+        Fields(root, ["next", "data", "command", "done", "waitTurn"]);
         if (!root.TryGetProperty("data", out var state))
         { throw new ArgumentException("scenario_step_data_required"); }
         string nextData = Data(state.GetRawText());
@@ -198,6 +217,10 @@ public sealed class ScenarioStepTask : IDisposable
         string? command = root.TryGetProperty("command", out var request) ? request.GetString() : null;
         if (done ? next is not null || command is not null : !Name(next))
         { throw new ArgumentException("scenario_step_transition_invalid"); }
+        bool subscribe = root.TryGetProperty("waitTurn", out var wait) && wait.GetBoolean();
+        if (subscribe && (done || command is not null))
+        { throw new ArgumentException("scenario_turn_transition_invalid"); }
+        short? subscription = subscribe ? client.GlobalTurn : null;
         CommandRequest? parsed = command is null ? null : CommandText.Parse(command, client.Commands());
         if (parsed is not null && attempts >= limits.Commands)
         { throw new InvalidOperationException("command_budget"); }
@@ -213,6 +236,7 @@ public sealed class ScenarioStepTask : IDisposable
             { throw new InvalidOperationException("scenario_step_command_rejected:" + admitted.Code); }
             commands.Add(admitted.Correlation.Command);
         }
+        afterTurn = subscription;
         data = nextData;
         phase = next ?? phase;
         previous = null;
@@ -240,6 +264,8 @@ public sealed class ScenarioStepTask : IDisposable
             || value.Pending is { } pending && !value.Commands.Contains(pending)
             || value.Previous is { } previous && (!value.Commands.Contains(previous) || value.Pending is not null)
             || value.Status == ScriptStatus.Completed && value.Pending is not null
+            || value.AfterTurn.HasValue && (value.Pending.HasValue || value.Previous.HasValue || value.Resumes == 0
+                || value.Status is not (ScriptStatus.Running or ScriptStatus.Paused))
             || value.Error.Length > 4096 || value.Identity.ApiVersion != 1
             || value.Identity.Runtime.Value == 0 || value.Identity.Session.Value == 0 || value.Identity.Controller.Value == 0
             || string.IsNullOrEmpty(value.Identity.ScenarioId) || value.Identity.ScenarioId.Length > 256
@@ -252,6 +278,7 @@ public sealed class ScenarioStepTask : IDisposable
         machine?.Dispose();
         machine = null;
         reply = null;
+        afterTurn = null;
         Status = status;
         Error = string.Concat(error.EnumerateRunes().Take(1024).Select(r => r.ToString()));
         if (pending is { } id)

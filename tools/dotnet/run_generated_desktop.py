@@ -202,7 +202,7 @@ def main():
                     state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
             custom = state['rules']['custom'] or bool(args.resume and args.resume.suffix.lower() == '.oc2save')
             extension = '.oc2save' if custom else '.SAV'
-            save_path = root / 'storage' / (('Loaded' if args.resume else 'Generated') + extension)
+            save_path = root / 'storage' / (('Single-' if custom else '') + ('Loaded' if args.resume else 'Generated') + extension)
             if selected_rules:
                 expected = json.loads(selected_rules.read_bytes())
                 if state['rules']['id'] != expected['id'] or state['rules']['custom'] != (expected['mode'] == 'custom'):

@@ -60,7 +60,7 @@ internal static class DesktopHotseatPersistence
             new ClassicPreferenceWriter(storage.Files), new(storage.Files),
             new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };
-        string destination = Path.Combine(storage.Working, "Loaded.oc2save");
+        string destination = Path.Combine(storage.Working, "Hotseat-Loaded.oc2save");
         // The desktop factory owns release once invoked, including construction failure.
         var owner = HotseatDesktopGame.RestoreNative(saved.State, services, presentation, destination,
             _ => throw new InvalidOperationException("Native save binding is not installed"), content.Dispose, tasks?.PlayerAuthorizations,

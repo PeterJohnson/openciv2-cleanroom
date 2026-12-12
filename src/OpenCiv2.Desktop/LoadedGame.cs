@@ -155,8 +155,8 @@ internal static class LoadedGame
                     captured = null;
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
-                        ?? new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
+                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
+                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
                             : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                             runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
                     if (resume is null)
@@ -231,8 +231,8 @@ internal static class LoadedGame
             cancellation.ThrowIfCancellationRequested();
             bool continuation = native is not null || bundle.CustomMode || capsule is not null;
             string path = Path.Combine(storage.Working, scenario is not null || native is not null
-                ? continuation ? "Scenario.oc2save" : "Scenario.SAV"
-                : continuation ? "Loaded.oc2save" : "Loaded.SAV");
+                ? continuation ? "Single-Scenario.oc2save" : "Scenario.SAV"
+                : continuation ? "Single-Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
@@ -250,10 +250,10 @@ internal static class LoadedGame
                 if (captured is not null && captureOrdinary && replayStartup is null)
                 {
                     var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, true,
-                        Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);
+                        continuation ? path : Path.Combine(storage.Working, scenario is null ? "Single-Loaded.oc2save" : "Single-Scenario.oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);
                     persistence?.PreparePlayer(owner, save);
                 }
-                if (standalone && native is not null && captured is not null && resume is null)
+                if (standalone && captured is not null && resume is null)
                 { DesktopPackageWorkspace.AttachWorldExport(owner, captured); }
                 recording?.Attach(owner, presentation);
                 if (captured is not null && (!captureOrdinary || replayStartup is not null))

@@ -77,20 +77,20 @@ bool rendererOptions = args.Length == 4 && args[3] == "--renderer-options";
 bool desktopBindings = args.Length == 4 && args[3] == "--desktop-binding-checks";
 bool desktopMusic = args.Length == 4 && args[3] == "--music-ui-checks";
 bool desktopEditor = args.Length == 4 && args[3] == "--editor-checks";
-bool worldPackage = args.Length == 4 && args[3] is "--world-package-export-checks" or "--world-package-open-checks";
+bool worldPackage = args.Length == 4 && args[3] is "--world-package-export-checks" or "--world-package-open-checks" or "--world-package-restore-checks" or "--world-package-revised-checks" or "--world-package-autosave-checks" or "--world-package-autosave-revised-checks";
 bool ruleInterchange = args.Length == 5 && args[3] == "--rule-interchange-checks";
 bool desktopEncyclopedia = args.Length == 4 && args[3] == "--encyclopedia-ui-checks";
-bool bundledStartup = args.Length == 4 && args[3] is "--bundled-startup-checks" or "--bundled-resume-checks";
-bool packageEditor = args.Length == 4 && args[3] is "--package-editor-checks" or "--package-editor-open-checks" or "--package-editor-step-checks";
+bool bundledStartup = args.Length == 4 && args[3] is "--bundled-startup-checks" or "--bundled-resume-checks" or "--bundled-autosave-checks";
+bool packageEditor = args.Length == 4 && args[3] is "--package-editor-checks" or "--package-editor-open-checks" or "--package-editor-step-checks" or "--package-editor-hotseat-checks" or "--package-editor-hotseat-open-checks" or "--package-editor-live-open-checks";
 bool packageStartup = args.Length == 4 && args[3] is "--package-startup-checks" or "--package-resume-checks" or "--generated-package-startup-checks" or "--generated-package-resume-checks";
 bool desktopAdvisors = args.Length == 4 && args[3] is "--advisor-ui-checks" or "--herald-ui-checks" or "--ending-ui-checks" or "--launch-ui-checks";
 bool hotseatReplay = args.Length == 4 && args[3] == "--hotseat-replay-checks";
-bool ordinaryReplay = args.Length == 5 && args[3] == "--ordinary-replay-checks";
+bool ordinaryReplay = args.Length is 5 or 6 && args[3] == "--ordinary-replay-checks";
 bool desktopTimer = args.Length == 4 && args[3] == "--turn-timer-checks";
 bool desktopHotseatOwner = args.Length == 4 && args[3] == "--hotseat-owner-checks";
 bool desktopSingleFile = args.Length == 4 && args[3] == "--single-player-file-checks";
 bool desktopHotseatFile = args.Length == 4 && args[3] is "--hotseat-file-checks" or "--hotseat-custom-file-checks";
-bool desktopHotseatContinuation = args.Length == 5 && args[3] == "--hotseat-continuation-checks";
+bool desktopHotseatContinuation = args.Length == 5 && args[3] is "--hotseat-continuation-checks" or "--hotseat-interchange-checks";
 bool optimizationChecks = args.Length == 5 && args[3] == "--gpu-optimization-checks";
 bool samplingChecks = args.Length == 5 && args[3] == "--gpu-sampling-checks";
 bool matrix = args.Length == 5 && args[3] == "--matrix";
@@ -102,7 +102,7 @@ bool replay = args.Length == 5 && args[3] is "--replay-native-map" or "--replay-
 bool panOverlap = args.Length == 5 && args[3] == "--diagnostic-pan-overlap";
 bool pixels = args.Length == 4 && args[3] == "--atlas-pixels";
 if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !desktopMusic && !desktopEditor && !ruleInterchange && !worldPackage && !desktopEncyclopedia && !desktopAdvisors && !packageStartup && !packageEditor && !bundledStartup && !ordinaryReplay && !hotseatReplay && !desktopHotseatOwner && !desktopHotseatFile && !desktopSingleFile && !desktopHotseatContinuation && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
-    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--music-ui-checks | --package-editor-checks | --package-editor-open-checks | --package-editor-step-checks | --bundled-startup-checks | --bundled-resume-checks | --package-startup-checks | --package-resume-checks | --generated-package-startup-checks | --generated-package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --ending-ui-checks | --launch-ui-checks | --encyclopedia-ui-checks | --editor-checks | --rule-interchange-checks CLASSIC_CONTENT | --world-package-export-checks | --world-package-open-checks | --ordinary-replay-checks CLASSIC_CONTENT | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
+    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--music-ui-checks | --package-editor-checks | --package-editor-open-checks | --package-editor-step-checks | --package-editor-hotseat-checks | --package-editor-hotseat-open-checks | --bundled-startup-checks | --bundled-resume-checks | --bundled-autosave-checks | --package-startup-checks | --package-resume-checks | --generated-package-startup-checks | --generated-package-resume-checks | --advisor-ui-checks | --herald-ui-checks | --ending-ui-checks | --launch-ui-checks | --encyclopedia-ui-checks | --editor-checks | --rule-interchange-checks CLASSIC_CONTENT | --world-package-export-checks | --world-package-open-checks | --world-package-restore-checks | --world-package-revised-checks | --world-package-autosave-checks | --world-package-autosave-revised-checks | --ordinary-replay-checks CLASSIC_CONTENT [RETURNED_FLAT_MAP] | --hotseat-replay-checks | --hotseat-continuation-checks FILE | --hotseat-interchange-checks CLASSIC_CONTENT_OR_HOT | --hotseat-file-checks | --hotseat-custom-file-checks | --hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
 
 Func<string, Stream> Root(string directory) => name => File.OpenRead(Path.Combine(directory, name));
 var start = Stopwatch.GetTimestamp();
@@ -118,12 +118,12 @@ if (desktopMusic)
 }
 if (bundledStartup)
 {
-    DesktopBundledContentChecks.Run(atlas, fonts, args[2], args[3] == "--bundled-resume-checks");
+    DesktopBundledContentChecks.Run(atlas, fonts, args[2], args[3] != "--bundled-startup-checks", args[3] == "--bundled-autosave-checks");
     return;
 }
 if (packageEditor)
 {
-    DesktopPackageEditorChecks.Run(atlas, fonts, args[2], args[3] == "--package-editor-open-checks", args[3] == "--package-editor-step-checks");
+    DesktopPackageEditorChecks.Run(atlas, fonts, args[2], args[3] is "--package-editor-open-checks" or "--package-editor-hotseat-open-checks" or "--package-editor-live-open-checks", args[3] == "--package-editor-step-checks", args[3].Contains("hotseat", StringComparison.Ordinal), args[3] == "--package-editor-live-open-checks");
     return;
 }
 if (packageStartup)
@@ -151,7 +151,9 @@ if (desktopEditor)
 }
 if (worldPackage)
 {
-    DesktopWorldPackageChecks.Run(atlas, fonts, args[2], args[3] == "--world-package-open-checks");
+    DesktopWorldPackageChecks.Run(atlas, fonts, args[2], args[3] != "--world-package-export-checks", args[3] is "--world-package-restore-checks" or "--world-package-autosave-checks",
+        args[3] is "--world-package-revised-checks" or "--world-package-autosave-revised-checks",
+        args[3] is "--world-package-autosave-checks" or "--world-package-autosave-revised-checks");
     return;
 }
 if (ruleInterchange)
@@ -161,7 +163,7 @@ if (ruleInterchange)
 }
 if (ordinaryReplay)
 {
-    DesktopOrdinaryReplayChecks.Run(args[4], args[2]);
+    DesktopOrdinaryReplayChecks.Run(args[4], args[2], atlas, fonts, args.Length == 6 ? args[5] : null);
     return;
 }
 if (desktopTimer)
@@ -191,7 +193,10 @@ if (desktopHotseatFile)
 }
 if (desktopHotseatContinuation)
 {
-    DesktopHotseatContinuationChecks.Run(atlas, fonts, args[2], args[4]);
+    if (args[3] == "--hotseat-interchange-checks")
+        DesktopHotseatContinuationChecks.Exchange(atlas, fonts, args[2], args[4]);
+    else
+        DesktopHotseatContinuationChecks.Run(atlas, fonts, args[2], args[4]);
     return;
 }
 if (desktopBindings)

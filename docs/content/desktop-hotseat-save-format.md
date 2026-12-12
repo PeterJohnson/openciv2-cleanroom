@@ -116,7 +116,7 @@ and validation, because the package supplies their exact resources. Native event
 text is literal and does not use Classic substitutions. The enclosing layout
 is unchanged; its bound follows the expanded inner owner maximum.
 
-Package starts use `Scenario.oc2save` as the primary save. Native restoration
+Package starts use `Hotseat-Scenario.oc2save` as the primary save. Native restoration
 still requires the saved player's authentication and runs neither setup nor F06
 load events. OC2SCN02 autosaves are a separate profile requiring Classic content
 and new RNG seeds, with the selected package retained inside the capsule.

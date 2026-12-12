@@ -79,7 +79,7 @@ def main():
             state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled')
                          and s['controls'][name]['height'] > 0)
             box = state['controls'][name]; stable = time.monotonic()
-            while time.monotonic() - stable < .2:
+            while time.monotonic() - stable < (.9 if name == 'save' else .25):
                 time.sleep(.03)
                 next_box = (read().get('controls', {}).get(name) or {})
                 if next_box != box:
@@ -133,6 +133,10 @@ def main():
             return data
         def answer(choice=0):
             state = branch(); prompt_id = interaction(state)['Id']
+            # The first restored observation can precede final dialog layout.
+            time.sleep(.8)
+            state = branch()
+            assert interaction(state)['Id'] == prompt_id
             driver.click(window, state['choices'][str(choice)])
             wait(lambda s: (interaction(s) or {}).get('Id') != prompt_id)
         def completed():
@@ -169,7 +173,7 @@ def main():
             pending = branch()
             checked('explicit-script-enabling-and-selected-behavior', pending['rules']['behavior'] == expected['behavior'] and pending['play']['Gold'] == base_gold + 7)
             click('script.pause'); wait(lambda s: task(s).get('Paused'))
-            image = save('Scenario.oc2save', 'pending.oc2save')
+            image = save('Single-Scenario.oc2save', 'pending.oc2save')
             components = owner_components(image)
             checked('captured-package-and-script', expected['script'].encode() in components[3],
                     packageSha256=identity.sha(package), pendingSha256=identity.sha(root / 'pending.oc2save'))
@@ -181,16 +185,16 @@ def main():
             click('return'); kept = branch()
             checked('cancelled-approval-retains-live-owner', interaction(kept) == prompt and kept['play']['Gold'] == gold
                     and task(kept).get('Paused'))
-            kept_image = save('Scenario.oc2save', 'cancelled-approval.oc2save')
+            kept_image = save('Single-Scenario.oc2save', 'cancelled-approval.oc2save')
             checked('cancelled-approval-retains-exact-state', grant_checkpoint_state(image, b'OC2OWN01') ==
                     grant_checkpoint_state(kept_image, b'OC2OWN01'))
             answer()
             wait(lambda s: interaction(s) is None and task(s).get('Paused'))
-            accepted_image = save('Scenario.oc2save', 'accepted.oc2save')
+            accepted_image = save('Single-Scenario.oc2save', 'accepted.oc2save')
             checked('accepted-response-saved-before-reward', read()['play']['Gold'] == gold)
             click('script.pause'); done = completed()
             checked('uninterrupted-one-reward', done['play']['Gold'] == gold + 13)
-            final = save('Scenario.oc2save', 'uninterrupted.oc2save')
+            final = save('Single-Scenario.oc2save', 'uninterrupted.oc2save')
             close()
             # The archived package and every source manifest are unavailable to cold restore and replay.
             hidden = package.with_suffix('.removed'); package.rename(hidden)
@@ -200,13 +204,13 @@ def main():
             click('accept'); restored = branch()
             checked('cold-choice-and-prefix', interaction(restored) == prompt and restored['play']['Gold'] == gold
                     and restored['rules']['behavior'] == expected['behavior'] and task(restored).get('Paused'))
-            restored_image = save('Loaded.oc2save', 'restored-pending.oc2save')
+            restored_image = save('Single-Loaded.oc2save', 'restored-pending.oc2save')
             checked('cold-exact-state-except-sampled-clock', grant_checkpoint_state(image, b'OC2OWN01') ==
                     grant_checkpoint_state(restored_image, b'OC2OWN01'))
             subprocess.run(['import', '-window', str(window), str(root / 'restored.png')], check=True, timeout=10)
             answer(); click('script.pause'); resumed = completed()
             checked('cold-one-reward', resumed['play']['Gold'] == gold + 13)
-            resumed_image = save('Loaded.oc2save', 'cold-complete.oc2save')
+            resumed_image = save('Single-Loaded.oc2save', 'cold-complete.oc2save')
             checked('completion-matches-uninterrupted', grant_checkpoint_state(final, b'OC2OWN01') ==
                     grant_checkpoint_state(resumed_image, b'OC2OWN01'))
             close()
@@ -217,15 +221,56 @@ def main():
             click('accept')
             accepted = wait(lambda s: s.get('ready') and task(s).get('Paused') and s['controls']['save']['enabled'])
             checked('cold-accepted-response-not-reasked', interaction(accepted) is None and accepted['play']['Gold'] == gold)
-            accepted_reload = save('Loaded.oc2save', 'restored-accepted.oc2save')
+            accepted_reload = save('Single-Loaded.oc2save', 'restored-accepted.oc2save')
             checked('cold-accepted-exact-state', grant_checkpoint_state(accepted_image, b'OC2OWN01') ==
                     grant_checkpoint_state(accepted_reload, b'OC2OWN01'))
             click('script.pause'); accepted_done = completed()
             checked('cold-accepted-one-reward', accepted_done['play']['Gold'] == gold + 13)
-            accepted_final = save('Loaded.oc2save', 'accepted-complete.oc2save')
+            accepted_final = save('Single-Loaded.oc2save', 'accepted-complete.oc2save')
             checked('accepted-completion-matches-uninterrupted', grant_checkpoint_state(final, b'OC2OWN01') ==
                     grant_checkpoint_state(accepted_final, b'OC2OWN01'))
             close(); replay(accepted_trace, owner_components(accepted_final)[0])
+            # Stay subscribes at a settled command boundary. Compare a complete
+            # uninterrupted turn against a second process with only the saved lease.
+            def advance_subscription():
+                current = wait(lambda s: task(s).get('Status') == 'Waiting for next turn')
+                turn = current['play']['Turn']
+                click('end')
+                for _ in range(40):
+                    state = wait(lambda s: interaction(s) or task(s).get('Status') == 'Completed')
+                    if not interaction(state):
+                        assert state['play']['Turn'] == turn + 1
+                        return completed()
+                    spec = interaction(state)['Spec']
+                    choice = spec.get('DefaultChoice')
+                    if choice is None: choice = spec['Choices'][0]
+                    before = interaction(state)['Id']
+                    time.sleep(.5)
+                    state = wait(lambda s: (interaction(s) or {}).get('Id') == before and
+                                 (s.get('choices', {}).get(str(choice)) or {}).get('height', 0) > 0)
+                    driver.click(window, state['choices'][str(choice)])
+                    wait(lambda s: (interaction(s) or {}).get('Id') != before)
+                raise RuntimeError('Turn subscription did not settle')
+
+            wait_trace = launch('turn-wait', root / 'pending.oc2save')
+            wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'] == 'resume-scenario-scripts')
+            click('accept'); branch(); answer(1); click('script.pause')
+            waiting = wait(lambda s: task(s).get('Status') == 'Waiting for next turn' and s['controls']['save']['enabled'])
+            checked('stay-waits-without-reward', waiting['play']['Gold'] == gold)
+            save('Single-Loaded.oc2save', 'turn-wait.oc2save')
+            result = advance_subscription()
+            first_turn = save('Single-Loaded.oc2save', 'turn-complete.oc2save')
+            close(); replay(wait_trace, owner_components(first_turn)[0])
+            next_trace = launch('turn-resume', root / 'turn-wait.oc2save')
+            wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'] == 'resume-scenario-scripts')
+            click('accept')
+            cold_wait = wait(lambda s: task(s).get('Status') == 'Waiting for next turn')
+            checked('cold-wait-preserves-cursor', cold_wait['play']['Gold'] == gold and cold_wait['play']['Turn'] == waiting['play']['Turn'])
+            after = advance_subscription()
+            cold_turn = save('Single-Loaded.oc2save', 'turn-restored-complete.oc2save')
+            checked('cold-turn-matches-uninterrupted', after['play']['Gold'] == result['play']['Gold'] and
+                    grant_checkpoint_state(first_turn, b'OC2OWN01') == grant_checkpoint_state(cold_turn, b'OC2OWN01'))
+            close(); replay(next_trace, owner_components(cold_turn)[0])
             for path, digest in {**artifacts, **content_inputs}.items(): assert identity.sha(Path(path)) == digest, path
             for path, digest in reporting.items(): assert identity.sha(identity.ROOT / path) == digest, path
             (root / 'result.json').write_text(json.dumps({'format': 'openciv2-edited-package-desktop/1', 'checks': checks,

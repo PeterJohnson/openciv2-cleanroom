@@ -1,11 +1,14 @@
 using System.Text;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using OpenCiv2.App;
+using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
@@ -28,6 +31,7 @@ internal static partial class DesktopAdvisorChecks
         File.WriteAllText(Path.Combine(source, "MENU.FRE"), FoundationSuite.ClassicMenuFixture(), Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "DESCRIBE.FRE"), ClassicInformationDescribe, Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "PEDIA.FRE"), DesktopEncyclopediaFixture.Pedia, Encoding.Latin1);
+        File.WriteAllText(Path.Combine(source, "HERALD.FRE"), "@HERALDWARNING\r\nAvis personnalisé\r\n\r\nSans animation\r\nAvec animation\r\n\r\n", Encoding.Latin1);
         var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source, "FRE"), "GAME", new(), source, source);
         Directory.Delete(source, true);
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
@@ -51,12 +55,75 @@ internal static partial class DesktopAdvisorChecks
                     "supplemental actions share one visible submenu after the nine classic groups");
                 Require(((TextBlock)((MenuItem)menu.Items[0]!).Header!).Text == "_GAME café", "classic group title survives captured language lookup");
                 var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture();
-                var unsupported = OpenClassicMenu(view, "GAME", 0x101);
-                Require(unsupported.IsVisible && !unsupported.IsEnabled, "unsupported options remain visibly disabled");
                 ulong cursor = game.Player.SubmissionCursor;
-                ClickMenuItem(unsupported); menu.Close();
+                Control Option(string id) => view.GetLogicalDescendants().OfType<Control>().Single(c => AutomationProperties.GetAutomationId(c) == "options." + id);
+                foreach (int command in new[] { 0x101, 0x102, 0x103 })
+                {
+                    var item = OpenClassicMenu(view, "GAME", command);
+                    Require(item.IsEnabled, "local options are available");
+                    ClickMenuItem(item);
+                    if (command == 0x102)
+                    {
+                        Require(Option("field.2") is CheckBox { Content: string caption } && caption.Contains("Avec animation", StringComparison.Ordinal)
+                            && view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
+                            "captured localized herald notice and choices survive source removal");
+                    }
+                    var box = (CheckBox)Option("field.0");
+                    box.IsChecked = !box.IsChecked;
+                    var stale = (Button)Option("apply");
+                    Click((Button)Option("cancel"));
+                    Click(stale);
+                    Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
+                        "cancel and queued apply leave configuration untouched");
+                }
+                var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+                foreach (var (command, zoom) in new[] { (0x321, 1d), (0x310, 1.25), (0x311, 1d), (0x320, 3d), (0x322, 0.625), (0x324, 0.25), (0x321, 1d) })
+                {
+                    ClickMenuItem(OpenClassicMenu(view, "VIEW", command));
+                    Require(Math.Abs(map.Camera.Zoom - zoom) < 0.0001, "classic VIEW uses the live camera");
+                }
+                foreach (bool shown in new[] { true, false })
+                {
+                    ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x327));
+                    ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x330));
+                    Require(map.Display.Grid == shown && map.Display.Bare == shown, "classic VIEW toggles display layers");
+                }
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x340));
                 Require(game.Player.SubmissionCursor == cursor && before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
-                    && random == runtime.GameplayRandom.Capture(), "unsupported classic command has no handler or effects");
+                    && random == runtime.GameplayRandom.Capture(), "map controls preserve gameplay and submit no orders");
+                foreach (int command in new[] { 0x101, 0x102, 0x103 })
+                {
+                    ClickMenuItem(OpenClassicMenu(view, "GAME", command));
+                    if (command == 0x102)
+                    {
+                        Require(Option("field.2") is CheckBox { Content: string caption } && caption.Contains("Avec animation", StringComparison.Ordinal)
+                            && view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
+                            "captured localized herald notice and choices survive source removal");
+                    }
+                    var box = (CheckBox)Option("field.0");
+                    box.IsChecked = !box.IsChecked;
+                    if (command == 0x101)
+                    {
+                        ((CheckBox)Option("field.6")).IsChecked = true;
+                        ((CheckBox)Option("field.9")).IsChecked = true;
+                        ((CheckBox)Option("field.10")).IsChecked = false;
+                    }
+                    Click((Button)Option("apply"));
+                    var live = runtime.World.Globals;
+                    bool enabled = command == 0x101 ? live.GameOptions.Sound : command == 0x102 ? live.GameOptions.Throne : !live.MessageOptions.GrowthHalted;
+                    Require(enabled == box.IsChecked && live.GameOptions == runtime.Process.OrdinaryPreferences.GameOptions
+                        && (command != 0x103 || live.MessageOptions == runtime.Process.OrdinaryPreferences.DisabledMessages),
+                        "F03 applies and remembers accepted controls");
+                }
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x328));
+                Require(cursor == game.Player.SubmissionCursor, "arranging the primary map issues no gameplay command");
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x302)); view.Tick(false);
+                Require(!map.Display.FollowActive && runtime.World.MovementMode == MovementMode.View,
+                    "view pieces enters inspection through the player session");
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x301)); view.Tick(false);
+                Require(map.Display.FollowActive && runtime.World.MovementMode == MovementMode.MoveUnits &&
+                    game.Player.SubmissionCursor == cursor + 2, "move pieces uses U04 focus once");
+                cursor = game.Player.SubmissionCursor;
                 var rates = OpenClassicMenu(view, "KINGDOM", 0x201);
                 Require(((TextBlock)rates.Header!).Text == "KINGDOM row 1\tCtrl+Q", "classic rows bind by ID, not their arbitrary labels or shortcut suffixes");
                 ClickMenuItem(rates); ClickMenuItem(rates); view.Tick(false);
@@ -65,6 +132,11 @@ internal static partial class DesktopAdvisorChecks
                 int adjust = dialog.Model!.Spec.Options!.Single(o => o.Label == "Adjust tax").Value;
                 Click(dialog.Choices[adjust]); view.Tick(false);
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
+                Require(!OpenClassicMenu(view, "VIEW", 0x301).IsEnabled, "pending tax blocks unit focus");
+                var busyZoom = OpenClassicMenu(view, "VIEW", 0x310);
+                Require(!busyZoom.IsEnabled, "map commands respect the pending tax interaction");
+                ClickMenuItem(busyZoom); menu.Close();
+                Require(Math.Abs(map.Camera.Zoom - 1) < 0.0001, "busy map command is ignored");
                 var save = OpenClassicMenu(view, "GAME", 0x110);
                 Require(save.IsEnabled && ((TextBlock)save.Header!).Text == "GAME row 7\tCtrl+Q", "separator rows do not shift Save's identity or label");
                 var popup = TopLevel.GetTopLevel(save)!;
@@ -101,6 +173,97 @@ internal static partial class DesktopAdvisorChecks
                         Require(NativeWorldCodec.Encode(runtime.World, runtime.Process).SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process))
                             && runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture() && runtime.PresentationRandom.Capture() == target.PresentationRandom.Capture(),
                             "classic menu completion preserves full world and both random streams"));
+                    foreach (int command in new[] { 0x468, 0x480 })
+                    {
+                        ulong beforeOrder = game.Player.SubmissionCursor;
+                        var order = OpenClassicMenu(view, "ORDERS", command);
+                        Require(order.IsEnabled, "classic unit order available " + command);
+                        ClickMenuItem(order); ClickMenuItem(order);
+                        for (int i = 0; i < 200; ++i)
+                        {
+                            view.Tick(false);
+                            if (panel.View.Command?.Status == CommandStatus.Completed) break;
+                        }
+                        Require(game.Player.SubmissionCursor == beforeOrder + 1 && panel.View.Command?.Status == CommandStatus.Completed,
+                            "classic order accepted exactly once " + command + ": " + panel.View.Command?.Code);
+                    }
+                    // Inspect a revealed adjacent tile, cancel that selection, then issue a
+                    // movement order through the restored view. Only the order can move the unit.
+                    var nextMap = nextView.GetLogicalDescendants().OfType<MapControl>().Single();
+                    var scene = nextMap.Scene!;
+                    var mover = restored.Game.Player.OwnUnits().Records.First();
+                    MapPoint[] steps = [new(1, -1), new(2, 0), new(1, 1), new(0, 2), new(-1, 1), new(-2, 0), new(-1, -1), new(0, -2)];
+                    var destination = steps.Select((offset, index) => (index, point: new MapPoint(
+                        mover.Position.X + offset.X, mover.Position.Y + offset.Y)))
+                        .First(d => d.point.X >= 0 && d.point.X < scene.Map.Width && d.point.Y >= 0 && d.point.Y < scene.Map.Height
+                            && scene.Tile(d.point).Terrain is < 10 && scene.Objects(d.point) is { Unit: null, City: null });
+                    ulong priorMove = restored.Game.Player.SubmissionCursor;
+                    nextMap.Select(new(destination.point, MapPickKind.Tile), notify: true);
+                    Require(nextPresentation.Cursor == destination.point, "tile inspection updates the restored cursor");
+                    nextMap.Select(null, notify: true);
+                    Require(restored.Game.Player.SubmissionCursor == priorMove && restored.Game.Player.OwnUnits().Records.First() == mover,
+                        "inspection and cancellation neither activate nor move");
+                    var move = nextView.GetLogicalDescendants().OfType<Button>().Single(b =>
+                        AutomationProperties.GetAutomationId(b) == "single-player.move." + destination.index);
+                    Require(move.IsEffectivelyEnabled, "direction enabled for restored unit");
+                    Require(((ILocalOptions)restored.Game).ReadOptions(restored.Game.Player) is
+                    { Game.MouseGoTo: true, Game.EnterClosesCity: false, MovementMode: MovementMode.MoveUnits },
+                        "native restore retains both input flags and Move pieces mode");
+                    void MouseOption(bool enabled)
+                    {
+                        ClickMenuItem(OpenClassicMenu(nextView, "GAME", 0x101));
+                        Control Field(string id) => nextView.GetLogicalDescendants().OfType<Control>()
+                            .Single(c => AutomationProperties.GetAutomationId(c) == "options." + id);
+                        ((CheckBox)Field("field.9")).IsChecked = enabled;
+                        Click((Button)Field("apply"));
+                        nextView.Tick(false);
+                    }
+                    using var pointer = new Pointer(313, PointerType.Mouse, true);
+                    void Gesture(bool enabled, bool drag = false, bool cancel = false)
+                    {
+                        nextMap.Recenter(mover.Position);
+                        var camera = nextMap.Camera;
+                        var offset = steps[destination.index];
+                        var at = nextMap.TranslatePoint(new(camera.ScreenX(mover.Position.X) + Math.Sign(offset.X) * 25 * camera.Zoom,
+                            camera.ScreenY(mover.Position.Y) + Math.Sign(offset.Y) * 12 * camera.Zoom), nextWindow)!.Value;
+                        nextMap.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, nextMap, pointer, nextWindow, at, 1,
+                            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other), KeyModifiers.None));
+                        Require((nextMap.Cursor is not null) == enabled, "movement pointer follows accepted option " + enabled);
+                        nextMap.RaiseEvent(new PointerPressedEventArgs(nextMap, pointer, nextWindow, at, 2,
+                            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None, 1));
+                        if (drag)
+                        {
+                            nextMap.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, nextMap, pointer, nextWindow, at + new Vector(20, 0), 3,
+                                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other), KeyModifiers.None));
+                            Require(camera != nextMap.Camera, "drag pans the map");
+                        }
+                        if (cancel) nextMap.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+                        for (int i = 0; i < 2; ++i)
+                            nextMap.RaiseEvent(new PointerReleasedEventArgs(nextMap, pointer, nextWindow, at, 4,
+                                new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
+                    }
+                    Gesture(true, cancel: true);
+                    MouseOption(false);
+                    Gesture(false);
+                    nextView.Tick(false);
+                    Require(restored.Game.Player.OwnUnits().Records.First().Position == mover.Position && nextMap.Selection?.Position == nextPresentation.Cursor,
+                        "disabled pointer retains ordinary picking");
+                    MouseOption(true);
+                    priorMove = restored.Game.Player.SubmissionCursor;
+                    Gesture(true, drag: true);
+                    Gesture(true, cancel: true);
+                    Require(restored.Game.Player.SubmissionCursor == priorMove, "drag and Escape cancel directional movement");
+                    Gesture(true);
+                    for (int i = 0; i < 200; ++i)
+                    {
+                        nextView.Tick(false);
+                        if (nextPanel.View.Command?.Status == CommandStatus.Completed) break;
+                    }
+                    Require(restored.Game.Player.SubmissionCursor == priorMove + 1 && restored.Game.Player.OwnUnits().Records.Any(u =>
+                        u.Token == mover.Token && u.Slot == mover.Slot && u.Position == destination.point),
+                        "one accepted movement reaches the inspected tile: " + nextPanel.View.Command?.Code);
+                    Require(nextMap.CurrentFrame.Effects.Any(f => f.Effect.Kind == MapEffectKind.Move
+                        && f.Effect.Milliseconds == 80 && f.Effect.To == destination.point), "fast slide uses the accepted move and restored speed");
                     ClickMenuItem(OpenClassicMenu(nextView, "PEDIA", 0x90b)); nextView.Tick(false);
                     var restoredBook = nextView.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
                     Require(restoredBook.HasBook && restoredBook.SelectedCategory == OpenCiv2.Formats.Content.EncyclopediaKind.Terrain,

@@ -216,7 +216,7 @@
     {
       "id": "P03",
       "path": "docs/algorithms/P03-graphics-and-asset-processing.md",
-      "sha256": "e7497b86f4902e1aa19e17963af2d266f78655bfe26c99cf7d9794d93c170bd7",
+      "sha256": "f3ab9dbfbc0a528776cde9062a36573917820554cdd4ea5b35137092dbd23dc8",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
@@ -293,7 +293,7 @@
     {
       "id": "S04",
       "path": "docs/algorithms/S04-rules-and-asset-editors.md",
-      "sha256": "f788749993b98c5494640568e62a3ed471811efc10fbda65829754d75bce8b25",
+      "sha256": "53c4daeb1a017f0122ea9279964a633a1a6ed7b8e9824920602c7909422cce4e",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },

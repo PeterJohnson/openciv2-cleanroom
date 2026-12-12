@@ -16,6 +16,8 @@ internal sealed class ScenarioPackageEditorView : UserControl
     private readonly IScenarioPackageWorkspace workspace;
     private readonly Func<Task<string?>> chooseExport;
     private readonly TextBox path = new(), parents = new() { AcceptsReturn = true, MinHeight = 60 }, locale = new();
+    private readonly TextBox globalRules = new() { AcceptsReturn = true, MaxHeight = 140, MaxLength = 8192 };
+    private readonly TextBox variables = new() { AcceptsReturn = true, MaxHeight = 160, MaxLength = 256 * 1024 };
     private readonly TextBox manifest = new() { AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, MinHeight = 280, MaxHeight = 480, MaxLength = 16 * 1024 * 1024 };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap }, summary = new() { TextWrapping = TextWrapping.Wrap };
     private CancellationTokenSource? pending;
@@ -36,6 +38,8 @@ internal sealed class ScenarioPackageEditorView : UserControl
         body.Children.Add(new WrapPanel { Children = { Button("browse", "Browse…", Browse), Button("read", "Read manifest", Read) } });
         Field("parents", "Base package manifests (one path per line)", parents);
         Field("locale", "Language override (optional)", locale);
+        Field("global-rules", "Global rule changes (optional JSON object). Validate to see keys and limits. Values are clamped to the displayed ranges.", globalRules);
+        Field("variables", "Starting variables (optional JSON object). Validate first to see declared IDs and values.", variables);
         Field("manifest", "Content manifest draft", manifest);
         body.Children.Add(new WrapPanel
         {
@@ -49,7 +53,7 @@ internal sealed class ScenarioPackageEditorView : UserControl
         body.Children.Add(status);
         body.Children.Add(summary);
         Content = new ScrollViewer { Content = body };
-        foreach (var input in new[] { path, parents, locale, manifest })
+        foreach (var input in new[] { path, parents, locale, globalRules, variables, manifest })
         {
             input.PropertyChanged += (_, change) => { if (change.Property == TextBox.TextProperty) { Changed(); } };
         }
@@ -90,6 +94,8 @@ internal sealed class ScenarioPackageEditorView : UserControl
         candidate = null;
         summary.Text = "";
         manifest.Clear();
+        globalRules.Clear();
+        variables.Clear();
     }
     private void Refresh()
     {
@@ -168,7 +174,7 @@ internal sealed class ScenarioPackageEditorView : UserControl
         {
             string text = await workspace.ReadManifestAsync(selected, cancel.Token);
             if (!closed && !cancel.IsCancellationRequested && epoch == revision)
-            { manifest.Text = text; status.Text = "Manifest loaded. Edit the draft, then validate its selected resources."; }
+            { manifest.Text = text; globalRules.Clear(); variables.Clear(); status.Text = "Manifest loaded. Edit the draft, then validate its selected resources."; }
         }
         catch (OperationCanceledException) { }
         catch (Exception error) when (Expected(error))
@@ -185,7 +191,7 @@ internal sealed class ScenarioPackageEditorView : UserControl
         if (closed || pending is not null)
         { return; }
         var draft = new ScenarioPackageDraft(path.Text ?? "", manifest.Text ?? "",
-            new((parents.Text ?? "").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)), locale.Text?.Trim() ?? "");
+            new((parents.Text ?? "").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)), locale.Text?.Trim() ?? "", variables.Text ?? "", globalRules.Text ?? "");
         using var cancel = new CancellationTokenSource();
         pending = cancel;
         long epoch = revision;
@@ -197,7 +203,7 @@ internal sealed class ScenarioPackageEditorView : UserControl
         {
             var result = await workspace.ValidateAsync(draft, cancel.Token);
             if (!closed && !cancel.IsCancellationRequested && epoch == revision)
-            { candidate = result; summary.Text = Describe(result.Pack); status.Text = "Valid package. Export uses these captured bytes, even if the source files later change."; }
+            { summary.Text = Describe(result); candidate = result; status.Text = "Valid package. Export uses these captured bytes, even if the source files later change."; }
         }
         catch (OperationCanceledException) { }
         catch (Exception error) when (Expected(error))
@@ -277,12 +283,17 @@ internal sealed class ScenarioPackageEditorView : UserControl
         }
         finally { pending = null; Refresh(); }
     }
-    private static bool Expected(Exception error) => error is IOException or UnauthorizedAccessException or ArgumentException or ContentException;
-    private static string Describe(ResolvedPack pack)
+    internal static bool Expected(Exception error) => error is InvalidDataException or IOException or UnauthorizedAccessException
+        or ArgumentException or ContentException or JsonException or FormatException or OverflowException or NotSupportedException
+        or InvalidOperationException or OpenCiv2.IO.DecodeException;
+    private static string Describe(ScenarioPackageCandidate resultCandidate)
     {
+        var pack = resultCandidate.Pack;
         var result = new StringBuilder();
         result.AppendLine($"{pack.Manifests[^1].Pack.Id} · Language: {pack.SelectedLocale}");
         result.AppendLine($"Behavior fingerprint: {pack.Gameplay.Bundle.BehaviorSha256}");
+        if (pack.Gameplay.Bundle.Behaviors.Scenario is { } schema)
+        { result.AppendLine("Starting variables: " + ScenarioPackageDefaults.Values(schema).ToJsonString()); }
         foreach (var scenario in pack.Scenarios)
         {
             result.AppendLine($"{scenario.Id}: {(scenario.World is null ? "generated world" : "stored world")}, {scenario.RuleSource} rules");
@@ -291,6 +302,10 @@ internal sealed class ScenarioPackageEditorView : UserControl
                 result.AppendLine($"  Task {script.Id} · {script.Execution} · API {script.ApiVersion} · SHA-256 {script.File.Receipt.Sha256}");
                 result.AppendLine($"  Reads: {script.Read}; operations: {string.Join(", ", script.Operations)}; recipients: {string.Join(", ", script.RecipientCivilizations.Select(c => c.Value))}");
             }
+        }
+        foreach (var row in resultCandidate.GlobalRules)
+        {
+            result.AppendLine($"{row.Name} = {row.Value} ({row.Minimum}–{row.Maximum}) {row.Help}");
         }
         return result.ToString();
     }

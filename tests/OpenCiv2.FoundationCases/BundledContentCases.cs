@@ -69,6 +69,19 @@ public static partial class FoundationSuite
 
     private static void BundledContentRejectsIncomplete()
     {
+        foreach (string field in new[] { "default", "length", "kind" })
+        {
+            var invalidForm = EditedBundledText(text =>
+            {
+                var message = text["messages"]!.AsArray().Single(m => (string?)m!["id"] == "hotseat.join-name")!;
+                if (field == "default") { message["defaults"]!["choice"] = "unknown"; }
+                else if (field == "length") { message["inputs"]![0]!["maxLength"] = 24; }
+                else { message["inputs"]![0]!["kind"] = "checkbox"; }
+            });
+            Throws<ContentException>(() => ClassicContent.Validate(invalidForm));
+        }
+        var missingHelp = EditedBundledText(text => text["helpTopics"]!.AsArray().RemoveAt(0));
+        Throws<ContentException>(() => ClassicContent.Validate(missingHelp));
         var missing = EditedBundledText(text =>
         {
             var messages = text["messages"]!.AsArray();

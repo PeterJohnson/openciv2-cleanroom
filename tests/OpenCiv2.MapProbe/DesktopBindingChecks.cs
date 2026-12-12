@@ -138,7 +138,9 @@ internal static class DesktopBindingChecks
                 bitmap.Save(Path.Combine(output, "seat-" + outgoing + ".png"), PngBitmapEncoderOptions.Default);
             }
             Require(map.LastDraw is not null, "outgoing map was rendered before concealment");
-            console.Text = "private.prompt";
+            console.Text = "private.prom";
+            Click(Find<Button>(view, "single-player.console.complete"));
+            Require(console.Text == "private.prompt", "descriptor completion is scoped to the bound controller");
             Click(Find<Button>(view, "single-player.submit"));
             view.Tick(resume: false);
             Require(dialog.Model?.Spec.Prompt == "Private prompt for seat " + outgoing, "private decision visible");
@@ -150,6 +152,10 @@ internal static class DesktopBindingChecks
             view.Tick(resume: false);
             Require(dialog.Model is null && dialog.ReplyInput.Text == "", "withdrawn reply console cleared");
             console.Text = secret + " console draft";
+            Click(Find<Button>(view, "single-player.console.previous"));
+            Require(console.Text == "private.prompt", "previous retrieves the submitted command");
+            Click(Find<Button>(view, "single-player.console.next"));
+            Require(console.Text == secret + " console draft", "next restores the current private draft");
             var target = new CityTarget(new((ushort)(outgoing - 1)), new((uint)(100 + outgoing)));
             presentation.SelectedCity = target;
             presentation.PendingCity = target;
@@ -196,7 +202,9 @@ internal static class DesktopBindingChecks
             Require(!host.Runtime.HasPendingCommands, "detached controls cannot act as the incoming player");
             Require(!view.Snapshot().Contains(secret + " city", StringComparison.Ordinal), "incoming view cannot see outgoing city");
             Require(view.Snapshot().Contains("Seat " + incoming + " secret city", StringComparison.Ordinal), "incoming observer receives its own city");
-            Require(console.Text == "", "incoming console starts empty");
+            Click(Find<Button>(view, "single-player.console.previous"));
+            Click(Find<Button>(view, "single-player.console.next"));
+            Require(console.Text == "", "incoming console cannot retrieve the outgoing history or draft");
             rows.Add(new { outgoing, incoming, concealed = true, staleInteraction = staleDialog.Interaction.Value });
         }
         Directory.CreateDirectory(output);

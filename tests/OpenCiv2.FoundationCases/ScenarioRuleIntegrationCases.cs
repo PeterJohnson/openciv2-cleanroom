@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false, bool allModifiers = false, Government? moodGovernment = null)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false, bool allModifiers = false, Government? moodGovernment = null, Action<JsonNode>? customizeModifiers = null)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -100,6 +100,7 @@ public static partial class FoundationSuite
             SetModifier(document, RuleModifierSite.CathedralTheologyContent, 5, 0, Gate());
             SetModifier(document, RuleModifierSite.BarracksMobileWarfareUpkeep, 2, 0, Gate());
         }
+        customizeModifiers?.Invoke(document);
         var input = BehaviorBundle(document); input.Custom();
         using var game = StartNativeOwner(f, NativeOwnerSelection(f, [], configure: configureContent, selectedBundle: input.Load()));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);

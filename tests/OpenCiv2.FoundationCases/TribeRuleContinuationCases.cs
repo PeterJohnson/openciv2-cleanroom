@@ -113,7 +113,7 @@ public static partial class FoundationSuite
         var expected = EditContinuationTribes(source.Runtime);
         game.Player!.Submit(new(LocalGameplaySession.EndTurn, new([])));
         PumpHotseatOwner(game, () => game.CanSave && game.Player!.Identity.Observer.Value == 2);
-        byte[] bytes = source.Shared.Files["Le_Auto.oc2save"]; Equal(expected, RuleContinuationCodec.Decode(bytes).Tribes);
+        byte[] bytes = source.Shared.Files["Hotseat-Le_Auto.oc2save"]; Equal(expected, RuleContinuationCodec.Decode(bytes).Tribes);
         using var target = new LoadedOwnerFixture(); using var restored = LoadHotseatRuleCandidate(target, bytes);
         Equal(expected, TribeRuleState.Capture(target.Candidate!.Process.Rules));
         PumpHotseatOwner(restored, () => restored.CanSave); Equal(expected, TribeRuleState.Capture(target.Candidate.Process.Rules));

@@ -11,7 +11,9 @@ using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
@@ -23,6 +25,17 @@ using OpenCiv2.Session;
 /// Authored regression fixtures, not original-game observations.</summary>
 internal static partial class DesktopAdvisorChecks
 {
+    // The fixture deletes a city without deleting a unit or performing network work.
+    private sealed class NoUnitDeletion : IUnitDeletionEffects, IUnitLossEffects
+    {
+        public void UnitRemoved(MapPoint position) => throw new InvalidOperationException();
+        public void RefreshHomeCity(int city) => throw new InvalidOperationException();
+        public void CheckCivilization(int owner, int killer) => throw new InvalidOperationException();
+        public void SynchronizeDeletion(MapPoint position, CitySlot? home) => throw new InvalidOperationException();
+        public void UnitsChangedAt(MapPoint position) => throw new InvalidOperationException();
+        public void RedrawTile(MapPoint position) => throw new InvalidOperationException();
+        public void SynchronizeLoss(MapPoint? redraw) => throw new InvalidOperationException();
+    }
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
@@ -375,6 +388,39 @@ internal static partial class DesktopAdvisorChecks
                 && runtime.World.Civilizations[counterpart].Gold == recipientGold + amount, "desktop gift commits the actual treasury transfer");
             Click(foreign.Choices[0]); view.Tick(false);
             Require(!foreign.IsVisible && !runtime.World.Diplomacy.AiMeetingActive, "ending Contact releases the private conversation");
+            // Publish real C01 mutations while the report is open, as another controller can do.
+            for (int pass = 0; pass < 2; ++pass)
+            {
+                Click(open); Complete();
+                Click(Find(report, $"advisors.city.city.{city.Slot.Value}.{city.Token.Value}"));
+                view.Tick(false);
+                var delayed = Find(view, "city-management.refresh");
+                Require(presentation.CityOpen && delayed.IsEffectivelyVisible, mode + " opens owned city before mutation");
+                cursor = game.Player.SubmissionCursor;
+                var world = runtime.World;
+                if (pass == 0)
+                    CityTransfer.Transfer(world, city.Slot, actor, counterpart);
+                else
+                {
+                    var rules = runtime.Process.Rules.Definitions;
+                    var budget = new StackBudget(1_000_000, 64);
+                    var stacks = new StackOperations(world, budget);
+                    var effects = new NoUnitDeletion();
+                    var loss = new UnitLoss(world, rules, stacks, new(world, rules, stacks), new(world, rules, budget, effects), effects);
+                    new CityRemoval(world, rules, stacks, loss, removed => Require(removed == new CityTarget(city.Slot, city.Token), "deleted displayed city")).Delete(city.Slot.Value);
+                }
+                runtime.Publish(); view.Tick();
+                Require(!presentation.CityOpen && presentation.SelectedCity is null && !delayed.IsEffectivelyVisible,
+                    mode + " clears city after " + (pass == 0 ? "transfer" : "deletion"));
+                Click(delayed); view.Tick();
+                Require(game.Player.SubmissionCursor == cursor && game.Player.OwnCities().Records.All(c => c.Slot != city.Slot),
+                    "stale city refresh cannot act on lost slot");
+                if (pass == 0)
+                {
+                    CityTransfer.Transfer(world, city.Slot, counterpart, actor);
+                    runtime.Publish(); view.Tick();
+                }
+            }
             Click(open); Complete(); window.Close();
             Require(report.Report is null && report.VisibleRows.Count == 0 && !report.IsVisible, "detaching discards private rows");
 

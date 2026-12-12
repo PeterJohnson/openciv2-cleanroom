@@ -532,13 +532,13 @@ def main():
                         wait(lambda s: (s.get('automation') or {}).get('Status') == 'Running'
                             and (s.get('play') or {}).get('Gold') == second['play']['Gold'] + 5)
                         click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Status') == 'Paused')
-                    initial = checkpoint(save_event('Scenario.oc2save', 'before'), settled_version)
+                    initial = checkpoint(save_event('Hotseat-Scenario.oc2save', 'before'), settled_version)
                     assert initial[3]['Consumed'] == [True, False]
                     click('end'); wait(lambda s: not (s.get('play') or {}).get('CanAct'))
                 pending = pending_event(advance=args.turn_event == 'next-round')
                 assert pending['controls']['save']['enabled'] and not pending['play']['CanAct']
                 if args.scenario_scripts: assert pending['automation']['Status'] == task_status
-                image = save_event('Scenario.oc2save', 'pending'); captured = checkpoint(image, b'OC2HOT06')
+                image = save_event('Hotseat-Scenario.oc2save', 'pending'); captured = checkpoint(image, b'OC2HOT06')
                 assert captured[3]['Consumed'] == [True, False]
                 if args.turn_event == 'next-round':
                     assert captured[3]['Turn'] == initial[3]['Turn'] + 1
@@ -559,7 +559,7 @@ def main():
                     wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy']); click('return')
                     preserved = pending_event()
                     assert preserved['command'] == pending['command'] and preserved['automation']['Status'] == task_status
-                    same_checkpoint(save_event('Scenario.oc2save', 'approval-cancelled'))
+                    same_checkpoint(save_event('Hotseat-Scenario.oc2save', 'approval-cancelled'))
                     checks.append({'name': 'turn-event-cancelled-task-approval-preserves-owner'})
                     load(pending_path); approve_tasks()
                 gate = wait(lambda s: s.get('kind') == 'hotseat' and s.get('handoff'))
@@ -567,7 +567,7 @@ def main():
                 click('cancel-load'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy']); click('return')
                 preserved = pending_event()
                 assert preserved['command'] == pending['command'] and preserved['play'] == pending['play']
-                same_checkpoint(save_event('Scenario.oc2save', 'preserved'))
+                same_checkpoint(save_event('Hotseat-Scenario.oc2save', 'preserved'))
                 checks.append({'name': 'turn-event-failed-cancelled-load-preserves-owner'})
                 shutil.rmtree(package.parent); shutil.rmtree(rules.parent); shutil.rmtree(data); shutil.rmtree(entry_dir); shutil.rmtree(scenario_dir)
                 driver.close_window(window); assert process.wait(timeout=10) == 0
@@ -591,7 +591,7 @@ def main():
                 restored = pending_event()
                 assert restored['command'] == pending['command'] and restored['play'] == pending['play']
                 if args.scenario_scripts: assert restored['automation']['Status'] == task_status
-                same_checkpoint(save_event('Loaded.oc2save', 'restored'))
+                same_checkpoint(save_event('Hotseat-Loaded.oc2save', 'restored'))
                 checks.append({'name': 'turn-event-cold-private-exact-resume', 'state': restored})
                 spec = restored['command']['Interaction']['Spec']
                 choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
@@ -604,13 +604,13 @@ def main():
                 if args.scenario_scripts:
                     if args.turn_event == 'next-round':
                         assert completed['automation']['Status'] == 'Paused'
-                        held = checkpoint(save_event('Loaded.oc2save', 'event-completed-task-paused'), settled_version)
+                        held = checkpoint(save_event('Hotseat-Loaded.oc2save', 'event-completed-task-paused'), settled_version)
                         assert held[3]['Consumed'] == [True, True] and held[3]['Gold'][2] == expected_gold and held[4] == captured[4]
                         click('script.pause')
                     expected_gold += 18 if args.turn_event == 'initial' else 13
                     completed = wait(lambda s: (s.get('automation') or {}).get('Status') == 'Completed' and (s.get('play') or {}).get('CanAct'))
                     checks.append({'name': 'turn-event-task-prefix-and-tail-once', 'state': completed})
-                done = save_event('Loaded.oc2save', 'completed'); settled = checkpoint(done, settled_version)
+                done = save_event('Hotseat-Loaded.oc2save', 'completed'); settled = checkpoint(done, settled_version)
                 assert settled[3]['Consumed'] == [True, True] and settled[3]['Gold'][2] == expected_gold
                 assert settled[3]['Units'] == captured[3]['Units'] and settled[1] == captured[1]
                 done_path = root / 'completed.oc2save'; done_path.write_bytes(done)
@@ -621,7 +621,7 @@ def main():
                 assert next_seat['play']['Ruler'] != current_seat
                 click('end'); returned = playable(current_seat, forbidden_prompt=turn_message)
                 assert returned['play']['Turn'] == completed['play']['Turn'] + 1
-                after_round = checkpoint(save_event('Loaded.oc2save', 'next-round'), settled_version)
+                after_round = checkpoint(save_event('Hotseat-Loaded.oc2save', 'next-round'), settled_version)
                 assert after_round[3]['Consumed'] == [True, True] and after_round[3]['Gold'][2] == expected_gold
                 if args.scenario_scripts: assert returned['automation']['Status'] == 'Completed' and after_round[4] == settled[4]
                 checks.append({'name': 'turn-event-consumed-once-and-normal-handoffs', 'state': returned, 'summary': settled[3]})
@@ -712,7 +712,7 @@ def main():
                     checks.append({'name': 'joint-player-suspended-for-private-scenario-choice', 'state': state})
                 click(pause_scenario); wait(lambda s: (s.get(scenario_key) or {}).get('Status') == 'Paused')
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                task_save = root / 'paused.oc2save'; task_save.write_bytes((storage / 'Scenario.oc2save').read_bytes())
+                task_save = root / 'paused.oc2save'; task_save.write_bytes((storage / 'Hotseat-Scenario.oc2save').read_bytes())
                 assert task_save.read_bytes().startswith(b'OC2DHT03') and task_save.read_bytes()[12:20] == b'OC2HOT05'
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-task.png'], check=True, timeout=10)
                 checks.append({'name': 'scenario-private-paused-save', 'state': read(), 'sha256': identity.sha(task_save)})
@@ -741,7 +741,7 @@ def main():
                     assert reference['play']['Gold'] == prefix_gold + 13
                     final_allowance = enabled_allowance - (6 if args.scenario_rules == 'revoke' else 0)
                     actor_rules(args.scenario_rules == 'keep', final_allowance)
-                    reference_parts = checkpoint_parts(save_rules('Scenario.oc2save', 'uninterrupted'))
+                    reference_parts = checkpoint_parts(save_rules('Hotseat-Scenario.oc2save', 'uninterrupted'))
                     checks.append({'name': 'combined-rules-uninterrupted-branch', 'branch': args.scenario_rules,
                                    'state': reference, 'enabledAllowance': enabled_allowance, 'finalAllowance': final_allowance})
                 driver.close_window(window); assert process.wait(timeout=10) == 0
@@ -775,7 +775,7 @@ def main():
                 assert restored['controls']['save']['enabled']
                 if args.scenario_rules:
                     assert process.pid != original_pid
-                    assert checkpoint_parts(save_rules('Loaded.oc2save', 'restored-pending')) == pending_rules
+                    assert checkpoint_parts(save_rules('Hotseat-Loaded.oc2save', 'restored-pending')) == pending_rules
                     assert restored['prompt'] == state['prompt']
                     checks.append({'name': 'combined-rules-cold-pending-world-rng', 'oldPid': original_pid, 'newPid': process.pid})
                 if args.joint_tasks: assert restored['automation']['Status'] == 'Ready' and not restored['automation']['CanStart']
@@ -791,7 +791,7 @@ def main():
                     click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Status') == 'Paused')
                     checks.append({'name': 'joint-player-return-and-independent-pause', 'state': read()})
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                accepted_save = root / 'accepted.oc2save'; accepted_save.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                accepted_save = root / 'accepted.oc2save'; accepted_save.write_bytes((storage / 'Hotseat-Loaded.oc2save').read_bytes())
                 load(accepted_save); choose('resume-hotseat-scenario-scripts', 0); playable('Scenario Two')
                 click(pause_scenario)
                 completed = wait(lambda s: (s.get(scenario_key) or {}).get('Status') == 'Completed' and (s.get('play') or {}).get('CanAct'))
@@ -802,9 +802,9 @@ def main():
                     assert (completed['play']['Rates']['Tax'], completed['play']['Rates']['Science']) == (4, 6)
                 checks.append({'name': 'scenario-task-accepted-once', 'state': completed})
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                finished = root / 'completed.oc2save'; finished.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                finished = root / 'completed.oc2save'; finished.write_bytes((storage / 'Hotseat-Loaded.oc2save').read_bytes())
                 if args.scenario_rules:
-                    finished.write_bytes(save_rules('Loaded.oc2save', 'resumed-completed'))
+                    finished.write_bytes(save_rules('Hotseat-Loaded.oc2save', 'resumed-completed'))
                     assert checkpoint_parts(finished.read_bytes()) == reference_parts
                     checks.append({'name': 'combined-rules-uninterrupted-resumed-world-rng'})
                 load(finished); choose('resume-hotseat-scenario-scripts', 0)
@@ -816,7 +816,7 @@ def main():
                     assert player_done[scenario_key]['Status'] == 'Completed'
                     assert (player_done['play']['Rates']['Tax'], player_done['play']['Rates']['Science']) == (3, 5)
                     click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                    joint_finished = root / 'joint-completed.oc2save'; joint_finished.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                    joint_finished = root / 'joint-completed.oc2save'; joint_finished.write_bytes((storage / 'Hotseat-Loaded.oc2save').read_bytes())
                     load(joint_finished); choose('resume-hotseat-scenario-scripts', 0)
                     joint = playable('Scenario Two')
                     assert joint['automation']['Status'] == joint[scenario_key]['Status'] == 'Completed'
@@ -874,7 +874,7 @@ def main():
                     assert incoming[scenario_key]['Status'] == 'Completed'
                     checks.append({'name': 'timed-rule-replay-private-report-expiry', 'state': deadline, 'incoming': incoming})
                 if args.replay_resume:
-                    replay_expected = checkpoint_parts(save_rules('Loaded.oc2save', 'replay-final'))[0]
+                    replay_expected = checkpoint_parts(save_rules('Hotseat-Loaded.oc2save', 'replay-final'))[0]
                 checks.append({'name': 'scenario-task-terminal-and-normal-handoff', 'state': next_seat})
                 build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
                 assert all(secret not in json.dumps(checks) for secret in secrets.values())
@@ -932,7 +932,7 @@ def main():
                 checks.append({'name': 'scenario-custom-terrain-eligibility', 'state': started})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-play.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-            scenario_save = storage / ('Scenario.oc2save' if rules else 'Scenario.HOT'); assert scenario_save.is_file()
+            scenario_save = storage / ('Hotseat-Scenario.oc2save' if rules else 'Scenario.HOT'); assert scenario_save.is_file()
             Path(str(args.output) + '.scenario' + scenario_save.suffix).write_bytes(scenario_save.read_bytes())
             checks.append({'name': 'hot-scenario-selected-seat-and-save', 'state': started, 'sha256': identity.sha(scenario_save)})
             if rules:
@@ -940,7 +940,7 @@ def main():
                 shutil.rmtree(rules.parent)
             if package:
                 image = scenario_save.read_bytes(); assert image[12:20] == b'OC2HOT04'
-                auto = root / 'native-auto.oc2save'; auto.write_bytes((storage / 'Sc_Auto.oc2save').read_bytes())
+                auto = root / 'native-auto.oc2save'; auto.write_bytes((storage / 'Hotseat-Sc_Auto.oc2save').read_bytes())
                 assert auto.read_bytes().startswith(b'OC2SCN02')
                 shutil.rmtree(package.parent)
                 load(auto, with_content=True); auto_restored = playable('Scenario Two', forbidden_prompt=entry_message)
@@ -953,7 +953,7 @@ def main():
             if args.native_save:
                 before_native = read()
                 click('save' if rules else 'save-native')
-                native = storage / 'Loaded.oc2save'
+                native = storage / 'Hotseat-Loaded.oc2save'
                 wait(lambda s: s.get('message', '') == 'Saved to ' + str(native))
                 assert native.read_bytes().startswith(b'OC2DHT01')
                 Path(str(args.output) + '.native.oc2save').write_bytes(native.read_bytes())

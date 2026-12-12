@@ -57,6 +57,37 @@ public static partial class AutomationSuite
     }
     private static void ScenarioStepFlow() => FoundationSuite.WithNativeScenarioOwner((game, runtime) =>
     {
+        const string wait = """
+            return function(s)
+              if s.phase=='start' then return {next='wake', data={x=7}, waitTurn=true} end
+              assert(s.phase=='wake' and s.data.x==7)
+              return {done=true,data={}}
+            end
+            """;
+        foreach (int delta in new[] { 1, 2, -1, 0 })
+        {
+            var lease = BindScenario(game, wait, new(ScenarioReadScope.Civilizations, new([]), new([])));
+            using var waiting = new ScenarioStepTask(lease, wait, 1);
+            waiting.Tick(); waiting.Tick();
+            Check(waiting.WaitingForTurn && waiting.AtCheckpoint, waiting.Error);
+            var saved = ScenarioStepCheckpointCodec.Decode(ScenarioStepCheckpointCodec.Encode(waiting.Detach()));
+            using var next = ScenarioStepTask.Restore(lease, wait, 1, saved);
+            for (int i = 0; i < 100; i++) next.Tick();
+            Check(next.Capture().Resumes == saved.Resumes && next.WaitingForTurn);
+            short turn = runtime.World.Globals.Turn;
+            runtime.World.Globals.Turn = (short)(turn + delta);
+            next.Tick(); next.Tick();
+            if (delta == 0) next.Cancel();
+            Check(next.Status == (delta == 1 ? ScriptStatus.Completed : delta == 0 ? ScriptStatus.Cancelled : ScriptStatus.Failed), next.Error);
+            Check(!next.WaitingForTurn && next.Capture().AfterTurn is null);
+            runtime.World.Globals.Turn = turn;
+            game.Revoke(lease.Identity);
+        }
+        var denied = BindScenario(game, wait, new(ScenarioReadScope.None, new([]), new([])));
+        using var unauthorized = new ScenarioStepTask(denied, wait, 1);
+        unauthorized.Tick(); unauthorized.Tick();
+        Check(unauthorized.Status == ScriptStatus.Failed && !unauthorized.WaitingForTurn);
+        game.Revoke(denied.Identity);
         var recipient = runtime.AddParticipant(new(2)); var frontend = runtime.Bind(recipient, ControllerKind.Frontend);
         string source = BranchSteps(recipient); var client = BindScenario(game, source, ScenarioGrantFor(recipient));
         int before = runtime.World.Civilizations[4].Gold;

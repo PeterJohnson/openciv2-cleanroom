@@ -128,10 +128,10 @@ def main():
                 question('names'); enter('leader', name); click('accept'); choose('style', 0)
             first = playable('Custom One'); expected_rules = first['rules']
             assert expected_rules['custom'] and expected_rules['id'] == ('m4a-hook-desktop-pilot' if args.hooks else 'm4a-terrain-pilot')
-            auto = root / 'auto.oc2save'; auto.write_bytes((storage / 'Cu_Auto.oc2save').read_bytes())
+            auto = root / 'auto.oc2save'; auto.write_bytes((storage / 'Hotseat-Cu_Auto.oc2save').read_bytes())
             assert auto.read_bytes().startswith(b'OC2RULE1')
             checks.append({'name': 'generated-custom-hotseat-and-autosave', 'rules': expected_rules})
-            click('save'); native = storage / 'Generated.oc2save'
+            click('save'); native = storage / 'Hotseat-Generated.oc2save'
             wait(lambda s: s.get('message') == 'Saved to ' + str(native)); assert native.read_bytes().startswith(b'OC2DHT01')
             checks.append({'name': 'custom-primary-save-is-native'})
 
@@ -144,10 +144,10 @@ def main():
             load(auto, str(data)); resumed = playable('Custom One')
             assert resumed['rules'] == expected_rules and resumed['play']['Turn'] == first['play']['Turn']
             checks.append({'name': 'rule-autosave-resumes-from-captured-rules'})
-            click('save'); native = storage / 'Loaded.oc2save'
+            click('save'); native = storage / 'Hotseat-Loaded.oc2save'
             wait(lambda s: s.get('message') == 'Saved to ' + str(native)); assert native.read_bytes().startswith(b'OC2DHT01')
             click('end'); second = playable('Custom Two'); assert second['rules'] == expected_rules
-            assert (storage / 'Cu_Auto.oc2save').read_bytes().startswith(b'OC2RULE1')
+            assert (storage / 'Hotseat-Cu_Auto.oc2save').read_bytes().startswith(b'OC2RULE1')
             checks.append({'name': 'rule-autosave-next-seat-and-autosave'})
             click('save'); wait(lambda s: s.get('message') == 'Saved to ' + str(native))
             Path(str(args.output) + '.native.oc2save').write_bytes(native.read_bytes())

@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
@@ -21,6 +22,9 @@ internal static partial class DesktopAdvisorChecks
         foreach (bool open in new[] { false, true })
             FoundationSuite.WithNativeScenarioRevoltOwner((game, runtime, unit, city) =>
             {
+                // Seed the surviving rival city with a Bank before the first scenario action.
+                var reserve = new OpenCiv2.Contracts.CitySlot(2);
+                if (!open) BuildingQueries.SetBuilding(runtime.World, reserve, BuildingIds.Bank, true);
                 FoundationSuite.PrepareNativeScenarioRevolt(game, open, known: true);
                 var presentation = new SinglePlayerDesktopPresentation();
                 using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
@@ -71,6 +75,38 @@ internal static partial class DesktopAdvisorChecks
                 Require(sawEvent && sawReport && !game.Busy && game.CanCaptureNativeScenarioOwner, "paid revolt finishes at a settled native save boundary");
                 Require(runtime.World.Civilizations[actor].Gold == gold - 142 + 42 + 17
                     && runtime.World.Civilizations[victim].Gold == victimGold - 42, "closing the event and city windows does not repeat charges or awards");
+                if (!open)
+                {
+                    var player = game.Player;
+                    Require(player.ObserveProductionChoices(city)!.Unavailable.Single(b => b.Id == -BuildingIds.Bank)
+                        .Rejection.RuleIdentity == "campaign.open", "revoked Bank eligibility is explained to the new owner");
+                    var world = runtime.World;
+                    bool palace = BuildingQueries.HasBuilding(world, city.Slot, BuildingIds.Palace);
+                    Require(!BuildingQueries.HasBuilding(world, city.Slot, BuildingIds.Bank), "target initially lacks the restricted building");
+                    var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
+                    void SelectCopy()
+                    {
+                        editor.Open(world.Entities.Cities.At(city.Slot).Position, action: DesktopWorldEditorAction.City);
+                        var operation = (ComboBox)editor.Controls["operation"];
+                        operation.SelectedIndex = operation.Items.Cast<string>().ToList().IndexOf("Copy improvements");
+                        var source = (ComboBox)editor.Controls["source"];
+                        source.SelectedIndex = source.Items.Cast<string>().ToList().FindIndex(name => name.StartsWith("Reserve ·", StringComparison.Ordinal));
+                        Require(operation.SelectedIndex >= 0 && source.SelectedIndex >= 0, "captured city and foreign source selectable in trusted editor");
+                    }
+                    SelectCopy();
+                    Click((Button)editor.Controls["close"]);
+                    Require(!BuildingQueries.HasBuilding(world, city.Slot, BuildingIds.Bank), "closing an unsubmitted copy keeps the production restriction");
+                    SelectCopy();
+                    Click((Button)editor.Controls["apply"]); Click((Button)editor.Controls["close"]);
+                    Require(BuildingQueries.HasBuilding(world, city.Slot, BuildingIds.Bank)
+                        && BuildingQueries.HasBuilding(world, city.Slot, BuildingIds.Palace) == palace
+                        && world.Entities.Cities.At(city.Slot).Production == UnitTypeIds.Warriors,
+                        "S03 copies the facility directly without moving the Palace or undoing C06 repair");
+                    FoundationSuite.WithRestoredNativeOwnerState(game.CaptureNativeScenarioOwner(), (restored, state) =>
+                        Require(BuildingQueries.HasBuilding(state.World, city.Slot, BuildingIds.Bank)
+                            && restored.Game.Player.ObserveProductionChoices(city)!.Options.All(b => b.Id != -BuildingIds.Bank),
+                            "restored city retains the editor copy without offering another Bank"));
+                }
                 window.Close();
 
                 void Capture()

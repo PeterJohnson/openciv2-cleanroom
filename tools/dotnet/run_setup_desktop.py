@@ -224,7 +224,7 @@ def main():
             checks.append({'name': 'custom-generated-entry', 'state': first})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-            save = root / 'storage' / ('Generated' + extension); initial = save.read_bytes()
+            save = root / 'storage' / ('Single-Generated.oc2save' if first['rules']['custom'] else 'Generated.SAV'); initial = save.read_bytes()
             if first['rules']['custom']:
                 rule_identity = continuation_identity(initial)
                 assert rule_identity['BehaviorSha256'] == first['rules']['behavior']
@@ -269,7 +269,7 @@ def main():
                         for field in ('Turn', 'Year', 'Gold', 'Civilization', 'Ruler', 'Research', 'Rates', 'Government'):
                             assert restored['play'][field] == second['play'][field]
                         click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                        assert (root / 'storage' / 'Loaded.oc2save').read_bytes() == native_image
+                        assert (root / 'storage' / 'Single-Loaded.oc2save').read_bytes() == native_image
                         checks.append({'name': 'custom-native-archive-only-load-and-exact-resave', 'state': restored})
                     finally:
                         hidden_rules.rename(selected_rules.parent)

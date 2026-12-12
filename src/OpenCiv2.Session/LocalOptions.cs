@@ -1,0 +1,124 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
+
+namespace OpenCiv2.Session;
+
+public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
+public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name);
+public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
+{
+    public MovementMode MovementMode { get; init; }
+}
+
+/// <summary>Trusted local presentation actions. Recheck the actual frontend
+/// binding and draft at acceptance. No configuration API is added to Lua.</summary>
+public interface ILocalOptions
+{
+    LocalOptions? ReadOptions(IPlayerClient player);
+    bool ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music);
+    OwnedList<CityLocation> FindCities(IPlayerClient player);
+}
+
+public sealed partial class SinglePlayerGame : ILocalOptions
+{
+    private bool MayConfigure(IPlayerClient player) => ReferenceEquals(player, Player) && Ready && !Busy && NeedsInput && !runtime.ContentEditing;
+    LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
+    bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
+        MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
+        MayConfigure(player) ? session.FindCities(player.Identity.Observer) : new([]);
+}
+
+public sealed partial class HotseatGame : ILocalOptions
+{
+    private bool MayConfigure(IPlayerClient player) => Player is not null && ReferenceEquals(player, Player) && CanSave;
+    LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
+    bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
+        MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
+        MayConfigure(player) ? session.FindCities(player.Identity.Observer) : new([]);
+}
+
+public abstract partial class LocalGameplaySession
+{
+    internal OwnedList<CityLocation> FindCities(CivilizationSlot observer)
+    {
+        var world = runtime.World;
+        bool all = presentation.UnrestrictedReports() || world.Globals.Status.HasScenario && world.Scenario.Flags.WholeMapReveal;
+        var result = new List<CityLocation>();
+        var cities = world.Entities.Cities.Scanned;
+        for (int i = 0; i < cities.Length; i++)
+        {
+            ref readonly var city = ref cities[i];
+            if (!city.Token.Occupied || !(all || city.Owner == observer || city.KnownTo.Contains(observer.Value)))
+            { continue; }
+            var slot = new CitySlot((ushort)i);
+            string name = city.Name;
+            if (city.Owner != observer)
+            { name += $" ({CivilizationText.Adjective(world, runtime.Process.Rules, city.Owner.Value)})"; }
+            if (world.Globals.Status.HasScenario && world.Scenario.Flags.ObjectiveVictory && CityObjectives.Value(world, slot) is > 0 and var count)
+            { name += count == 1 ? " (Objective)" : $" (Objective ×{count})"; }
+            result.Add(new(city.Position, slot, city.Token, name));
+        }
+        return new(result);
+    }
+
+    internal LocalOptions ReadOptions()
+    {
+        var o = runtime.World.Globals.GameOptions;
+        var m = runtime.World.Globals.MessageOptions;
+        var p = runtime.Process.MultiplayerPreferences;
+        var live = runtime.World.Multiplayer.Saved;
+        return new(new(o.Sound, o.Music, o.Wait, o.Autosave, o.EnemyMoves, o.SkipEnemyPauses, o.FastSlide, o.Advice, o.Tutorial, o.MouseGoTo, o.EnterClosesCity),
+            new(o.Throne, o.Diplomacy, o.Heralds, o.AdvanceCivilopedia, o.Council, o.WonderMovies),
+            new(!m.GrowthHalted, !m.ImprovementBuilt, !m.UnitBuilt, !m.InvalidBuild, !m.Disorder, !m.OrderRestored, !m.Celebration,
+                !m.FoodLow, !m.Pollution, !m.ProductionPenalty, !m.ZoomToCity), o.Grid,
+            runtime.World.Globals.Multiplayer == GameMode.Hotseat ? new(p.ClearChatNewGame, p.ClearChatBoot, live.DoubleProduction, live.DoubleMovement) : null)
+        { MovementMode = runtime.World.MovementMode };
+    }
+
+    internal bool ApplyOptions(OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music)
+    {
+        if (ReadOptions() != expected)
+        { throw new InvalidOperationException("Options changed. Reopen the settings and try again."); }
+        if (!Enum.IsDefined(group))
+        { throw new ArgumentOutOfRangeException(nameof(group)); }
+        runtime.SinglePlayerRecorder?.Invalidate();
+        if (group == OptionGroup.Game)
+        { return Configuration.ApplyGame(runtime, changed.Game, editorPreferences, music); }
+        if (group == OptionGroup.Graphics)
+        { return Configuration.ApplyGraphics(runtime, changed.Graphics, editorPreferences, () => true, () => { }); }
+        if (group == OptionGroup.Messages)
+        { return Configuration.ApplyMessages(runtime, changed.Messages, editorPreferences); }
+        if (group == OptionGroup.Multiplayer)
+        {
+            if (expected.Multiplayer is null || changed.Multiplayer is not { } proposed)
+            { throw new InvalidOperationException("Multiplayer options require hotseat."); }
+            // The local caller publishes the chat preferences before installing
+            // either gameplay setting. N03 network proposals use MultiplayerOptions.
+            ref var p = ref runtime.Process.MultiplayerPreferences;
+            ref var live = ref runtime.World.Multiplayer.Saved;
+            p.ClearChatNewGame = proposed.ClearChatOnNewGame;
+            p.ClearChatBoot = proposed.ClearChatOnBoot;
+            bool saved = editorPreferences.Write(PreferenceFiles.Capture(runtime.Process), () => runtime.Publish());
+            p.DoubleMovement = proposed.DoubleMovement;
+            p.DoubleProduction = proposed.DoubleProduction;
+            if (live.DoubleMovement != p.DoubleMovement || live.DoubleProduction != p.DoubleProduction)
+            {
+                live.DoubleMovement = p.DoubleMovement;
+                live.DoubleProduction = p.DoubleProduction;
+                DoubleMovement.Apply(GameMode.Hotseat, live.DoubleMovement, runtime.Process.Rules, _ => runtime.Publish());
+            }
+            runtime.Publish();
+            return saved;
+        }
+        runtime.World.Globals.GameOptions.Grid = changed.Grid;
+        runtime.Publish();
+        ClassicConfigurationMetadata.CopyOptionsToPreferences(runtime.Process, runtime.World);
+        runtime.Process.OrdinaryPreferences.GameOptions = runtime.World.Globals.GameOptions;
+        return editorPreferences.Write(PreferenceFiles.Capture(runtime.Process), () => runtime.Publish());
+    }
+}

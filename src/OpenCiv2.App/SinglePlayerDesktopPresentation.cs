@@ -12,6 +12,9 @@ namespace OpenCiv2.App;
 public sealed class SinglePlayerDesktopPresentation
 {
     private readonly Queue<WonderMovieNotice> wonderMovies = new();
+    // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
+    internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
+    internal void ClearSlide() => Slide = null;
     public bool HasWonderMovie => wonderMovies.Count != 0;
     public WonderMovieNotice? TakeWonderMovie() => wonderMovies.TryDequeue(out var notice) ? notice : null;
     public void ClearWonderMovies() => wonderMovies.Clear();
@@ -31,6 +34,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void ClearPrivateView()
     {
         ClearWonderMovies();
+        ClearSlide();
         Cursor = default;
         SelectedCity = PendingCity = null;
         ParadropUnit = null;
@@ -72,7 +76,15 @@ public sealed class SinglePlayerDesktopPresentation
         var world = runtime.World;
         int Viewer() => world.Multiplayer.LocalHuman;
         var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
-            unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot);
+            unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot,
+            slide: move => Slide = (Viewer(), move, world.Globals.GameOptions.FastSlide ? 80 : 200),
+            enemyPause: ticks =>
+            {
+                if (Slide is { } last && last.Viewer == Viewer() && world.Entities.Units.At(last.Move.Unit.Slot).Owner.Value != Viewer())
+                {
+                    Slide = (last.Viewer, last.Move, last.Duration + ticks * 10);
+                }
+            });
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
             (city, zoom) => { if (zoom || SelectedCity == city) { PendingCity = city; } },

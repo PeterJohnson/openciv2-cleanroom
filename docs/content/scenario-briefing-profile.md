@@ -9,7 +9,7 @@ before starting the candidate. A filename never selects another native briefing.
 
 This consumer validates the selected message against the S01 signature below.
 It does not establish completeness of unrelated messages, credits, labels, help,
-facts, menus or the other native runtime services. Those retain their M5 gates.
+facts, menus or the other native runtime services. See the [desktop audit](../m5-acceptance.md) for their coverage.
 
 Available parameters are `name` (text), `technologyParadigm` (integer), `start`
 (text) and `end` (text). A message declares the subset it uses. Unknown parameters,
@@ -60,8 +60,8 @@ bytes; no classic filename search is used. The desktop stock music provider maps
 logical tracks to the selected free-media library; unavailable tracks retain the
 media contract's skip policy.
 
-Starting native scenarios writes `Scenario.oc2save`; loading a native capsule
-writes `Loaded.oc2save`. Load distinguishes the capsule magic and routes through
+Single-player scenario starts write `Single-Scenario.oc2save`. Loading a native capsule
+writes `Single-Loaded.oc2save`. Load distinguishes the capsule magic and routes through
 `LoadScenarioContinuation`, including classic-mode packages. Exact sources and
 selected locale survive removal of the original mounts. Failed/cancelled package
 selection or a damaged save preserves the active game. Desktop native owner/task

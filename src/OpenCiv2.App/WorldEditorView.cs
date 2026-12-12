@@ -199,12 +199,14 @@ internal sealed partial class WorldEditorView : Border
         header.Children.Add(close);
         header.Children.Add(title);
         toggle = Make("mode", "Enable editing…", Toggle);
+        Add("state", state);
+        Add("warning", confirmationText);
         confirmation.Children.Add(confirmationText);
         confirmation.Children.Add(new WrapPanel
         {
             Children =
         {
-            Make("confirm", "Enable editing", () => Commit(new(WorldEditKind.ToggleMode, 1))),
+            Make("confirm", "Enable editing", ConfirmMode),
             Make("decline", "Cancel", () =>
             {
                 confirmation.IsVisible = false;
@@ -267,7 +269,7 @@ internal sealed partial class WorldEditorView : Border
         if (exportPackage is not null)
         {
             this.exportPackage = Make("export-package", "Export current-world package…", exportPackage);
-            scenario.Children.Add(new TextBlock { Text = "Start a new scenario from this world and its captured package. Events restart from their definitions; scripts require fresh consent. This is not a continuation save. Live rule/event edits, scenario variables and edited desktop media are not yet supported.", TextWrapping = TextWrapping.Wrap });
+            scenario.Children.Add(new TextBlock { Text = "Start a new scenario from this world with accepted rule and event edits, current scenario variables as defaults, and supported graphics and sounds. Events start fresh and scripts require new consent. Use Save to resume play.", TextWrapping = TextWrapping.Wrap });
             scenario.Children.Add(this.exportPackage);
         }
         if (exportMap is not null)
@@ -387,6 +389,8 @@ internal sealed partial class WorldEditorView : Border
         creation.Refresh(command);
         destruction.Refresh(command);
         var status = editor.Status;
+        if (!status.ControlAvailable || status.Enabled || status.EverCheated || status.PasswordCount != 0)
+        { confirmation.IsVisible = false; }
         events?.Refresh(status.Available && status.Enabled);
         if (events is not null)
         { events.IsVisible = status.Enabled && scope.SelectedIndex == 8; }
@@ -420,7 +424,8 @@ internal sealed partial class WorldEditorView : Border
         }
 
         bool modeDraft = scenarioMode?.HasDraft == true;
-        state.Text = status.PasswordCount != 0 ? $"The editing-mode toggle is blocked while {status.PasswordCount} civilization passwords are set."
+        state.Text = status.PasswordCount == 1 ? "The editing-mode toggle is blocked while 1 civilization password is set."
+            : status.PasswordCount > 1 ? $"The editing-mode toggle is blocked while {status.PasswordCount} civilization passwords are set."
             : status.Enabled ? "Editing is enabled. Use the action buttons to apply changes."
             : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available && status.ControlAvailable)
@@ -462,9 +467,18 @@ internal sealed partial class WorldEditorView : Border
         { exportMap.IsEnabled = status.Available && status.Enabled; }
     }
     internal void ShowExportResult(string text) => feedback.Text = text;
+    private void ConfirmMode()
+    {
+        if (!IsVisible || !confirmation.IsVisible || editor.Status is not
+            { ControlAvailable: true, Enabled: false, EverCheated: false, PasswordCount: 0 })
+        { Refresh(); return; }
+        Commit(new(WorldEditKind.ToggleMode, 1));
+    }
     private void Toggle()
     {
         var status = editor.Status;
+        if (!IsVisible || !toggle.IsEnabled)
+        { return; }
         if (!status.Enabled && !status.EverCheated)
         {
             confirmationText.Text = "Enable editing? This game will be marked as cheated."

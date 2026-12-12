@@ -62,7 +62,7 @@ internal static class GeneratedHotseatGame
         DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
-            gameplay = new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working))
+            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working)), native?.Pack)
                 : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false, nativeEvents: native is not null);
         },
@@ -91,7 +91,7 @@ internal static class GeneratedHotseatGame
         {
             owner.Music = gameplay!.Music;
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Hotseat-Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

@@ -138,7 +138,7 @@ public static partial class FoundationSuite
         RuleCompatibility.ApplyUnitFlags(rules, ZeroUnitFlags()); var definitions = rules.Snapshot();
         game.Player!.Submit(new(LocalGameplaySession.EndTurn, new([])));
         PumpHotseatOwner(game, () => game.CanSave && game.Player!.Identity.Observer.Value == 2);
-        byte[] bytes = source.Shared.Files["Le_Auto.oc2save"]; Equal(ZeroUnitFlags(), RuleContinuationCodec.Decode(bytes).UnitFlags);
+        byte[] bytes = source.Shared.Files["Hotseat-Le_Auto.oc2save"]; Equal(ZeroUnitFlags(), RuleContinuationCodec.Decode(bytes).UnitFlags);
         using var target = new LoadedOwnerFixture(); target.Source.Entry.Input = InputWithUnitFlags(target.Source.Entry.Input);
         using var restored = LoadHotseatRuleCandidate(target, bytes);
         Equal(ZeroUnitFlags(), RuleCompatibility.CaptureUnitFlags(target.Candidate!.Process.Rules.Definitions));

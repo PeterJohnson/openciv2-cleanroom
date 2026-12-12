@@ -138,7 +138,7 @@ if profile == 'ScenarioSteps' or profile == 'PlayerSteps' then
         _oc2_step = nil
         assert(type(entry)=='function', 'step source must return a function')
         local transition = entry(call(prefix .. 'context', ''))
-        keys(transition, {next=true, data=true, command=true, done=true})
+        keys(transition, {next=true, data=true, command=true, done=true, waitTurn=profile=='ScenarioSteps'})
         assert(type(transition.data)=='table', 'step data required')
         local fields = {}
         for k,v in pairs(transition.data) do
@@ -156,6 +156,10 @@ if profile == 'ScenarioSteps' or profile == 'PlayerSteps' then
         local json='{"data":{'..table.concat(fields,',')..'}'
         if transition.next~=nil then json=json..',"next":'..quote(transition.next) end
         if transition.command~=nil then json=json..',"command":'..quote(transition.command) end
+        if transition.waitTurn~=nil then
+            assert(profile=='ScenarioSteps' and type(transition.waitTurn)=='boolean', 'invalid turn subscription')
+            json=json..',"waitTurn":'..tostring(transition.waitTurn)
+        end
         if transition.done~=nil then
             assert(type(transition.done)=='boolean', 'invalid completion')
             json=json..',"done":'..tostring(transition.done)

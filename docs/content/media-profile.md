@@ -8,8 +8,8 @@ below does not describe the complete current media service.
 M2 supplies playback services and a real caller through **File → Files and
 preferences → Play selected WAV**. The file library preserves imported bytes;
 preview never changes a session, awards an effect, or answers a pending command.
-Full scenario media resolution and video decoding remain M5, as distinguished in
-[P10](../algorithms/P10-audio-video-and-animation.md). A `MediaKind.Video` request
+Desktop scenario media and the [video decoder](video-profile.md) use separate
+services. In the M2 audio interface a `MediaKind.Video` request
 returns `Unavailable`; the silent backend can explicitly skip any presentation.
 The caller retains meaningful captions and semantic completion in either case.
 

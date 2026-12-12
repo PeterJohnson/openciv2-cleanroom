@@ -3,7 +3,7 @@ using OpenCiv2.Base;
 namespace OpenCiv2.IO.Native;
 
 /// <summary>Native F03/F06 byte storage with an explicit working directory and ASCII case aliases.
-/// Replacement truncates an existing file; it neither publishes atomically nor changes process cwd.</summary>
+/// Classic writes truncate in place. Native .oc2save images publish only on explicit close.</summary>
 public sealed partial class ClassicStorage : IFileStorage
 {
     public string Working { get; private set; }
@@ -203,6 +203,8 @@ public sealed partial class ClassicStorage : IFileStorage
 
         try
         {
+            if (selected.EndsWith(".oc2save", StringComparison.OrdinalIgnoreCase))
+            { return new SaveOutput(selected, SaveProbe); }
             return new Output(new FileStream(selected, FileMode.Create, FileAccess.Write, FileShare.Read));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

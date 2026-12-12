@@ -30,6 +30,67 @@ internal sealed class MapControl : Control
     private MapCamera camera = MapCamera.Initial;
     private long epoch;
     private IPointer? pointer;
+    private (UnitTarget Unit, MapPoint Position)? movement;
+    private int? pressedDirection;
+    public event Action<UnitTarget, int>? DirectionRequested;
+
+    internal void SetMovementPointer((UnitTarget Unit, MapPoint Position)? value)
+    {
+        if (movement == value)
+        {
+            return;
+        }
+
+        if (pressedDirection is not null)
+        {
+            ReleasePointer();
+        }
+
+        movement = value;
+        Cursor = null;
+    }
+
+    // P01 nominal 64 × 32 directional zones in desktop camera coordinates.
+    // The middle stays available for normal object selection.
+    private int? Direction(Point point)
+    {
+        if (movement is not { } active || scene is null || !IsEffectivelyEnabled || display.Bare)
+        {
+            return null;
+        }
+
+        double dx = (point.X - camera.ScreenX(active.Position.X)) / camera.Zoom;
+        if (!scene.Map.Flat)
+        {
+            dx = Math.IEEERemainder(dx, scene.Map.Width * MapCamera.HalfWidth);
+        }
+
+        int x = (int)Math.Floor(dx + MapCamera.HalfWidth);
+        int y = (int)Math.Floor((point.Y - camera.ScreenY(active.Position.Y)) / camera.Zoom + MapCamera.HalfHeight);
+        if (x is < 0 or >= 64 || y is < 0 or >= 32)
+        {
+            return null;
+        }
+
+        int row = Math.Min(y, 31 - y);
+        int edge = row < 7 ? 18 : row == 7 ? 16 : 14;
+        if (x >= edge && x < 64 - edge)
+        {
+            return row >= 7 ? null : y < 16 ? 7 : 3;
+        }
+
+        if (row >= 9)
+        {
+            return x < edge ? 5 : 1;
+        }
+
+        return y < 16 ? (x < edge ? 6 : 0) : (x < edge ? 4 : 2);
+    }
+
+    private static readonly Cursor[] Directions = Array.ConvertAll<StandardCursorType, Cursor>([
+        StandardCursorType.TopRightCorner, StandardCursorType.RightSide, StandardCursorType.BottomRightCorner,
+        StandardCursorType.BottomSide, StandardCursorType.BottomLeftCorner, StandardCursorType.LeftSide,
+        StandardCursorType.TopLeftCorner, StandardCursorType.TopSide], type => new Cursor(type));
     private Point origin, last;
     private bool dragged, orderKeyDown, zoomGesture;
     private DrawReceipt? receipt, changedReceipt, firstReceipt;
@@ -102,6 +163,7 @@ internal sealed class MapControl : Control
     private MapDisplay display;
     private readonly MapVisualTimeline timeline = new();
     private VisualFrame visual = VisualFrame.Empty;
+    internal VisualFrame CurrentFrame => visual;
 
     internal void AdvancePresentation(long now)
     {
@@ -144,6 +206,14 @@ internal sealed class MapControl : Control
                 return;
             }
 
+            if (display.Bare != value.Bare)
+            {
+                Cursor = null;
+                if (pressedDirection is not null)
+                {
+                    ReleasePointer();
+                }
+            }
             display = value;
             AdvancePresentation(presentationClock());
             TrackIfNeeded();
@@ -165,7 +235,14 @@ internal sealed class MapControl : Control
         this.traceFirstDraw = traceFirstDraw;
         Focusable = true;
         ClipToBounds = true;
-        LostFocus += (_, _) => orderKeyDown = false;
+        LostFocus += (_, _) =>
+        {
+            orderKeyDown = false;
+            if (pressedDirection is not null)
+            {
+                ReleasePointer();
+            }
+        };
         SizeChanged += (_, _) =>
         {
             ClampToViewport();
@@ -223,6 +300,7 @@ internal sealed class MapControl : Control
 
     internal void Conceal()
     {
+        SetMovementPointer(null);
         Show(null);
         ReleasePointer();
         Select(null);
@@ -334,6 +412,7 @@ internal sealed class MapControl : Control
         origin = last = e.GetPosition(this);
         dragged = false;
         zoomGesture = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+        pressedDirection = e.KeyModifiers == KeyModifiers.None ? Direction(origin) : null;
         pointer = e.Pointer;
         pointer.Capture(this);
         e.Handled = true;
@@ -345,6 +424,8 @@ internal sealed class MapControl : Control
         var point = e.GetPosition(this);
         if (pointer != e.Pointer)
         {
+            Cursor = e.KeyModifiers == KeyModifiers.None && Direction(point) is int direction
+                ? Directions[direction] : null;
             Hover(scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare));
             return;
         }
@@ -354,6 +435,7 @@ internal sealed class MapControl : Control
         }
 
         dragged = true;
+        Cursor = null;
         if (TraceLatency)
         {
             inputCode = (int)Math.Round((zoomGesture ? point.Y : point.X) * (host?.RenderScaling ?? 1)) & 0xffff;
@@ -381,9 +463,18 @@ internal sealed class MapControl : Control
         }
 
         var point = e.GetPosition(this);
-        bool pick = !dragged && new Rect(Bounds.Size).Contains(point);
+        bool pick = !dragged && new Rect(Bounds.Size).Contains(point)
+            && Math.Max(Math.Abs(point.X - origin.X), Math.Abs(point.Y - origin.Y)) < 5;
+        var direction = pressedDirection;
         ReleasePointer();
-        if (pick)
+        if (pick && direction is int requested)
+        {
+            if (e.KeyModifiers == KeyModifiers.None && movement is { } active && Direction(point) == requested)
+            {
+                DirectionRequested?.Invoke(active.Unit, requested);
+            }
+        }
+        else if (pick)
         {
             var chosen = scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare);
             Select(chosen, notify: true);
@@ -397,11 +488,13 @@ internal sealed class MapControl : Control
         if (pointer == e.Pointer)
         {
             pointer = null;
+            pressedDirection = null;
         }
     }
 
     private void ReleasePointer()
     {
+        pressedDirection = null;
         var captured = pointer;
         pointer = null;
         captured?.Capture(null);
@@ -480,6 +573,7 @@ internal sealed class MapControl : Control
                 Preset(0.35);
                 break;
             case Key.Escape:
+                ReleasePointer();
                 Select(null, notify: true);
                 Hover(null);
                 break;
@@ -539,7 +633,7 @@ internal sealed class MapControl : Control
         ChangeCamera(camera.ZoomAt(anchor.X, anchor.Y, delta).Pan(0, 0, scene.Map, Bounds.Width, Bounds.Height));
     }
 
-    private void Preset(double zoom) =>
+    internal void Preset(double zoom) =>
         Zoom(new(Bounds.Width / 2, Bounds.Height / 2), Math.Log(zoom / camera.Zoom, 1.25));
 
     public void Recenter(MapPoint tile) => Recenter(tile, camera.Zoom);
@@ -586,6 +680,12 @@ internal sealed class MapControl : Control
             return;
         }
 
+        if (!dragged && pressedDirection is not null)
+        {
+            ReleasePointer();
+        }
+
+        Cursor = null;
         camera = value;
         InvalidateVisual();
         CameraChanged?.Invoke(this, EventArgs.Empty);

@@ -30,6 +30,14 @@ class BundledContentTests(unittest.TestCase):
             text = read_json(output / "text.en.json")
             provenance = read_json(output / "text-provenance.json")
             self.assertEqual({m["id"] for m in text["messages"]}, set(provenance["messages"]))
+            self.assertEqual({m["id"] for m in text["helpTopics"]}, set(provenance["helpTopics"]))
+            self.assertEqual(set(read_json(output / "rules.json")["globalRules"]),
+                             {m["subject"]["globalRule"] for m in text["helpTopics"]
+                              if "globalRule" in m["subject"]})
+            interactions = {m["subject"]["interaction"] for m in text["helpTopics"]
+                            if "interaction" in m["subject"]}
+            self.assertEqual(22, len(interactions))
+            self.assertTrue({"events.events", "events.turn", "events.text"} <= interactions)
             self.assertIn("original copyright/license", (output / "README.md").read_text())
 
     def test_direction_and_terrain_menu_semantics(self):

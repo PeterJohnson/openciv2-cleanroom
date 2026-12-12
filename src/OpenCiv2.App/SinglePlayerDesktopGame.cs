@@ -12,6 +12,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
 {
     private bool disposed;
     private Func<OpenCiv2.Formats.Content.ContentArchive>? packageExport;
+    public bool CanExportScenarioPackage => !disposed && packageExport is not null;
     public void ConfigureScenarioPackageExport(Func<OpenCiv2.Formats.Content.ContentArchive> capture)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -22,12 +23,14 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public OpenCiv2.Formats.Content.ContentArchive ExportScenarioPackage()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        return (packageExport ?? throw new NotSupportedException("Current-world package export requires a standalone native package start; restored owners and installation-backed games are not yet supported"))();
+        return (packageExport ?? throw new NotSupportedException("Start or restore a standalone native game to export its world as a package."))();
     }
 
     public IDesktopMusic? Music { get; set; }
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
+    public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }
+    public OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => disposed ? null : HeraldWarning?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

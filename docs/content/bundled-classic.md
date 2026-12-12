@@ -10,10 +10,11 @@ still need their selected content; full native saves carry their own sources.
 The pack supplies the approved stock rules, city names, preferences and classic
 identity mapping, plus independently authored English presentation:
 
-- 735 message fragments, including stock-name production recommendations;
+- 738 messages, including two local forms and stock-name production recommendations;
 - 139 labels and all 101 P08 effect/resource facts;
 - rule-associated Civilopedia topics and 20 general gameplay concepts;
 - all 102 council era/opinion entries with conditional cross-advisor responses;
+- named help for 22 global rules and 22 event editor topics, keyed by subject;
 - the registered desktop menu surface and all four credits modes;
 - an explicit empty event catalog and the existing classic gameplay bundle.
 
@@ -55,9 +56,9 @@ are shared across eras and do not claim original dialogue or original films.
 
 Graphics, fonts and optional sound/video use the desktop's separately pinned
 asset packages and notices. Missing optional movies retain their existing UI
-behavior. This completes content coverage for the registered native consumers,
-not every unimplemented classic menu command, editor/scenario feature, media
-caller or M5 acceptance gate. Browser and additional-platform delivery stay deferred.
+behavior. This inventory covers registered desktop consumers. See the
+[M5 audit](../m5-acceptance.md) for integrated editor, menu and media results.
+Browser and additional-platform delivery stay deferred.
 
 ## Saving and evidence
 
@@ -65,8 +66,35 @@ Plain single-player native content uses [OC2DNC01](desktop-native-content-save-f
 for exact manual saves without the automation launcher. Hotseat uses OC2DHT and
 requires authentication again after restart. Script-bearing saves retain their
 separate approval and task-metadata requirements. The supported checkpoint domain
-has not expanded; pending founding is still rejected.
+excludes pending founding. After standalone single-player manual or scenario
+autosave loading, **Edit world → Scenario parameters** can export accepted edits
+as a new package. See [save and export semantics](desktop-native-content-save-format.md).
 
 The [M5 work record](../m5-desktop.md#bundled-standalone-english-desktop) records
 production-reader tests and actual desktop entry/cold-restart evidence. These
 are cleanroom integration regressions, not independent original-game observations.
+
+## Local form and help bindings
+
+The selected text locale supplies two desktop forms. Both declare choices
+`accept` and `cancel`. A missing default inherits Accept, while a null default
+requests neither button. An input can use its matching parameter, omit the
+initial to inherit it, or supply a typed literal for the draft. Focus never
+submits the form. Apply validates against the live seat and current operation.
+
+- `hotseat.join-name` takes the `leader` text parameter and input. The optional
+  length limit is 1–23 Unicode scalar values. The form cannot change the limit
+  on password input. N04 retains the accepted name if a later step is cancelled.
+- `options.graphics` uses matching Boolean parameters and checkbox inputs for
+  `throne`, `diplomacy`, `heralds`, `advances`, `council` and `wonders`.
+  These are F03 preferences. Cancel discards the unsubmitted draft.
+- Event help uses interaction subjects `events.events` for the overview and
+  `events.<word>` for each S03 trigger and editable action, with its output word
+  in lowercase. These topics take no parameters. Consumed is a status.
+  In the event editor use **Selection help** for the selected action, trigger
+  or overview, and **Trigger help** or **Action help** for a proposed kind.
+
+The complete bundled profile requires both forms and all topics. Earlier
+archives and partial packages without the forms use local controls. Captured
+classic HELP sections and the HERALDWARNING advisory are read from saved
+resources. A legacy snapshot cannot acquire them from newly installed files.

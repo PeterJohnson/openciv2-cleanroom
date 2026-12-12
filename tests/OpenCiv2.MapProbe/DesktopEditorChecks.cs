@@ -79,7 +79,22 @@ internal static partial class DesktopEditorChecks
             Require(editor.IsVisible && editor.Inspection is null && !game.Editor.Status.Enabled, "explicit editor opens without enabling or revealing objects");
             ClickEditor("mode"); Snapshot("confirm.png");
             ClickEditor("decline");
-            Require(!game.Editor.Status.Enabled && !game.Editor.Status.EverCheated, "cancelled confirmation preserves both mode flags");
+            void LateConfirm() => editor.Controls["confirm"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            LateConfirm();
+            Require(!game.Editor.Status.Enabled && !game.Editor.Status.EverCheated, "cancelled confirmation rejects a queued click and preserves both mode flags");
+            ClickEditor("mode");
+            ref var passwords = ref runtime.World.Multiplayer.Passwords;
+            passwords.Present[0] = true;
+            editor.Refresh();
+            Require(!editor.Controls["mode"].IsEnabled && !editor.Controls["confirm"].IsEffectivelyVisible
+                && ((TextBlock)editor.Controls["state"]).Text!.Contains("1 civilization password is set", StringComparison.Ordinal), "one password blocks an outstanding confirmation");
+            passwords.Present[7] = true;
+            editor.Refresh();
+            Require(((TextBlock)editor.Controls["state"]).Text!.Contains("2 civilization passwords", StringComparison.Ordinal), "password notice counts both end slots");
+            passwords.Present[0] = passwords.Present[7] = false;
+            editor.Refresh();
+            LateConfirm();
+            Require(!game.Editor.Status.Enabled && !game.Editor.Status.EverCheated, "clearing passwords cannot revive a withdrawn confirmation");
             ClickEditor("mode"); ClickEditor("confirm");
             Require(game.Editor.Status.Enabled && game.Editor.Status.EverCheated, "accepted enable publishes mode and cheated history");
             var objects = (ComboBox)editor.Controls["object"];

@@ -19,7 +19,7 @@ transport bridge are outside the delivery plan.
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). Scenario integration follows in M5; browser/cross-platform delivery remains deferred. |
-| M5 | Scenarios, editors, complete UI and hotseat | In progress for desktop; browser delivery deferred. See the [work record](m5-desktop.md) for the full acceptance inventory. |
+| M5 | Scenarios, editors, complete UI and hotseat | Complete for desktop (corrective review 2026-12-12), qualified on Linux. Protected classic HOT interchange, browser delivery and additional-platform qualification are deferred. See the [acceptance matrix](m5-acceptance.md) and [work record](m5-desktop.md). |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -54,7 +54,7 @@ M4a's ordinary-game terrain requirements, building dependencies, technology
 modifiers and pure Lua hook pilot are complete for desktop. Its
 [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md)
 record actual callers, save/replay identity, measured budgets and platform scope.
-The four M5 scenario integrations remain separate. M4's closeout and retained
+The [M5 audit](m5-acceptance.md) covers the four scenario integrations separately. M4's closeout and retained
 platform/evidence limits remain unchanged.
 
 ## M0 — Build and evidence infrastructure
@@ -742,6 +742,23 @@ the existing rule bindings.
 
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
+**Desktop complete with explicit deferrals, reviewed 2026-12-12.** The
+[acceptance audit](m5-acceptance.md) records Linux qualification and supersedes
+the incremental status notes below. The user deferred [password-protected HOT
+interchange with the original game](m5-acceptance.md#protected-interchange-handoff)
+after the original rejected its own unchanged saves under Wine. This deferral
+applies only to that X02 interoperability variant. Native password protection,
+private handoffs, save/resume and [two-way password-free HOT interchange](m5-desktop.md#original-hotseat-interchange)
+passed their desktop checks.
+
+[Local desktop controls](m5-desktop.md#local-game-menus-and-joining-a-running-game)
+now include running join, timer changes, options and authenticated return.
+[Scheduling and content evidence](m5-desktop.md#desktop-scheduling-and-content-audit)
+covers the desktop scenario rule exit gate. Browser product and other platform
+qualification stay deferred.
+
+### Implementation history
+
 Native packages now provide the 27 existing city-turn notice branches through
 selected `city-notice.*` fragments, including native spaceship arrival dates.
 Owner restoration/replay and desktop production qualify this consumer; complete
@@ -1151,7 +1168,7 @@ scenario-capsule reload now allow no classic-content folder; the host does not
 search for unselected classic resources. Package-rule profiles without a stored
 world also supply actual F05/W02 generation in single-player and hotseat, with
 native city names, runtime events and existing save formats. The bundled English
-profile now supplies the registered catalogs; broader presentation/media acceptance remains open.
+profile now supplies the registered catalogs, [including semantic forms and help](content/bundled-classic.md#local-form-and-help-bindings).
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
@@ -1191,7 +1208,7 @@ disabled. See the [classic menu integration](m5-desktop.md#classic-menu-resource
 The bundled English desktop pack now joins approved stock data, independently
 authored catalogs, the actual new-game wizard and exact native manual saves.
 See the [standalone integration](m5-desktop.md#bundled-standalone-english-desktop).
-Wider classic menu availability/action coverage and the remaining M5 gates stay open.
+The [desktop audit](m5-acceptance.md) records the later command and availability checks.
 Classic MENU now also routes all nine prepared-report commands and all seven
 Civilopedia category commands to their specific semantic destinations, retaining
 current-target admission and private hotseat cleanup. See the
@@ -1204,7 +1221,9 @@ Classic CHEAT IDs 701–770 and the Scenario toggle (801) now route to the
 corresponding existing single-player world editor actions, including explicit
 turn/treasury and unit/city selection, mode confirmation and scenario export.
 See the [world-menu integration](m5-desktop.md#classic-world-editor-menu-routes).
-Other unmapped classic commands and the wider editor acceptance gates remain open.
+The [local GAME controls](m5-desktop.md#local-game-menus-and-joining-a-running-game)
+and [VIEW operations](m5-desktop.md#desktop-forms-contextual-help-and-map-focus)
+cover options, joining, inspection, focus and layout. Chat requires a network mode.
 An [independent original pixel-editor observation](m5-desktop.md#original-pixel-editor-color-contract)
 now resolves the S04 OK color pair as logical palette9→7. This removes that
 contract blocker. The [accepted pixel integration](m5-desktop.md#desktop-pixel-acceptance)
@@ -1258,9 +1277,10 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    covered. Editor-produced single-player step tasks now have waiting/accepted
    private-choice cold restoration, cancelled-approval isolation and producer-free
    replay evidence. Current-world export now connects standalone native single-player
-   world authoring to a new package and fresh-process scenario startup; live
-   rule/event/media edits, enabled tasks, scenario variables and restored-owner
-   export remain rejected. See [the supported path](m5-desktop.md#current-world-scenario-package-export).
+   world authoring and restored owners to fresh-process startup with accepted
+   rule, event and media changes. The offline package editor also sets typed
+   variable defaults for single-player and hotseat. Fresh starts require new
+   task approval. See [the supported path](content/content-archive-format.md#exporting-a-current-desktop-world).
    Other editor/profile exit review remains separate M5 work.
 2. **M5-R02 — Scenario terrain and building checks.** Bind declared scenario
    facts/restrictions at their owning eligibility sites and exercise real
@@ -1270,8 +1290,7 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    Native owner/replay cases now cover stale/reused worker slots, foreign replacement
    units, direct terrain-editor bypass and live A03 terrain recommendations. Actual
    AI worker selection and farmland completion now have full-round native restore/
-   replay evidence for allowed/revoked scenario permission; other editor callers
-   remain. A full F04 round now qualifies actual AI A02 building selection after
+   replay evidence for allowed/revoked scenario permission. A full F04 round now qualifies actual AI A02 building selection after
    completion against allowed and
    revoked scenario permission, with native restore/replay and private observation
    checks. Human conquest now checks production
@@ -1280,16 +1299,19 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    at its required report, including prior one-shot event effects and accepted
    replies. Paid V06 revolt also qualifies production repair through ordinary,
    treaty-incident and double-payment paths, one-shot CityTaken effects, settled
-   save/replay and desktop double-payment reports. Pending incitement, earlier
-   capture choices and other transfer modes remain.
+   save/replay and desktop double-payment reports. [Editor copying after revolt](m5-desktop.md#scenario-requirement-and-modifier-review)
+   also qualifies the direct S03 bypass, Palace retention and native restoration.
+   The enclosing pending espionage command remains outside save admission.
 3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
    scenario inputs to the existing modifier sites, keeping pure functions
    stateless. Run actual scenario operations that change those inputs or grant
    advances, then verify city/unit effects and supported save/load/replay.
    Native scenario integration now exercises all nine registered modifier operands
    through real variable/technology commands, C03 content/tax, turn upkeep and
-   naval allowance, including revocation, queued restoration and replay. This
-   does not qualify all C04 mood or failure paths. Preserve arithmetic,
+   naval allowance, including revocation, queued restoration and replay. The
+   [C04 integration](m5-desktop.md#scenario-requirement-and-modifier-review)
+   checks five governments, wrapping arithmetic and a failed operand after a grant.
+   Preserve arithmetic,
    event/mechanic ordering and already committed prefixes; no script writes
    directly to calculation scratch or world fields.
 4. **M5-R04 — Scenario effects and continuations.** Bind effect hooks through
@@ -1305,8 +1327,8 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
 
 The implemented [declared-value boundary](content/scenario-variables.md) joins native
 package schemas, scenario writes, existing terrain/building/modifier conditions,
-pure hook inputs and native owner/step checkpoint/replay. It does not close the
-remaining editor, event-stage or hotseat integrations in M5-R01–R04.
+pure hook inputs and native owner/step checkpoint/replay. The separate desktop editor, event-stage and hotseat evidence is indexed in the
+[acceptance matrix](m5-acceptance.md).
 A combined native hotseat fixture now joins fortress/Bank requirements and a
 Radio-dependent naval modifier to declared scenario effects, a second seat's private
 choice, waiting/accepted native restoration and two handoffs. Desktop consent and
@@ -1335,7 +1357,11 @@ The joint player/scenario route also records four accepted native-save owners,
 including a paused player's restored binding, and replays them after source/storage
 removal. Missing player authority approval rejects without output; see the
 [joint replay evidence](m5-desktop.md#joint-player-and-scenario-operation-replay).
-Broader startup profiles and the full scenario rule exit gate remain open.
+The [turn subscription](m5-desktop.md#private-choice-and-next-turn-continuation)
+also survives a cold load and producer-free replay. It observes settled global
+turns and does not supply nested acquisition effects. V03 retains the grant and Library stages within its owning operation.
+The four scenario rule integrations pass together on the documented desktop
+profiles. No general replay claim is made for other startup profiles.
 See [desktop replay evidence](m5-desktop.md#desktop-native-hotseat-replay-capsule).
 Operation replay is distinct from task restoration.
 
@@ -1455,8 +1481,8 @@ and does not replace, X02's operation-level coverage ledger.
 
 ## Immediate implementation backlog
 
-1. Continue the scenario-specific M5-R01–R04 portions of the
-   [rule customization design](rule-customization.md) when M5 work is authorized.
+1. Preserve [desktop M5 acceptance](m5-acceptance.md), including M5-R01–R04,
+   the [corrective review](m5-desktop.md#desktop-corrective-review) and explicit deferrals.
    M4a-01–04 are complete for ordinary desktop games; preserve their
    [acceptance evidence](m4a-acceptance.md), selected resource limits and the
    completed M4 desktop behavior with its separate qualification limits.

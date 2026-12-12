@@ -530,8 +530,8 @@ Every recorded receipt, audit and intermediate advance-run result must match.
 Failure disposes the isolated candidate. Success detaches the audit recorder and
 returns the replayed owner, including any pending engine interaction.
 
-This is the engine replay profile. The desktop envelope below supplies recording and replay resources. Task-status
-presentation, hotseat and browser product activation remain M5 integration work.
+This is the engine replay profile. The desktop envelope below supplies recording and replay resources. See the [hotseat replay evidence](m5-desktop.md#desktop-native-hotseat-replay-capsule)
+for the separate local profile. Browser delivery remains deferred.
 
 ## Captured native classic text (`OC2TXT01`)
 
@@ -1397,7 +1397,7 @@ This profile admits untimed native scenario owners with scenario scripts enabled
 including explicitly approved initial player automation leases. Enabled timers use
 the extension below. New/classic hotseat setup recording,
 password changes, classic saves, explicit stop and expired-council closure retain
-the underlying journal exclusions. The full scenario/editor M5 acceptance gate remains open.
+the underlying journal exclusions. See [desktop M5 acceptance](m5-acceptance.md) for scope.
 
 
 ## Version 34: hotseat timer inputs
