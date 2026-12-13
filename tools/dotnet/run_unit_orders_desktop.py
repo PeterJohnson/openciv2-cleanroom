@@ -217,6 +217,32 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_village(driver,window,wait,read,capture,checks,variant):
+    before=wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')["command"]
+    capture('start')
+    driver.key('Right')
+    expected={'tribe':'offers to join','mercenaries':'Mercenaries','metals':'treasure worth','deserted':'deserted',
+              'hostile':'hostile village','scrolls':'Ancient scrolls','nomads':'nomads'}[variant]
+    if variant in ('scrolls','tribe'):
+        title='Begin a revolution' if variant=='scrolls' else 'City:'
+        ask=wait(lambda s:title in (s.get('prompt') or '') and (s.get('choices',{}).get('0') or {}).get('height',0)>0)
+        if variant=="tribe":
+            assert ask["command"]["Interaction"]["Spec"]["CityReport"]["Position"]=={"X":20,"Y":12}
+        capture('revolution' if variant=='scrolls' else 'town')
+        driver.click(window,read()['choices']['0'])
+    result=wait(lambda s:(s.get("play") or {}).get("CanAct") and not s.get("prompt") and s.get("command")!=before)
+    capture('result')
+    driver.click(window,read()['controls']['tools'])
+    log=wait(lambda s:s.get('locateSite'))['log']
+    assert expected in log and '20, 12' in log,log
+    capture('log')
+    driver.click(window,read()['locateSite'])
+    visit=wait(lambda s:s.get('cursor')=={'X':20,'Y':12} and s.get('log') is None)
+    assert visit['play']['ActiveUnit']==result['play']['ActiveUnit']
+    capture('site')
+    checks.append(dict(name=variant,message=log,location=visit['cursor']))
+
+
 def check_stop(driver,window,wait,read,capture,checks,variant):
     before=wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
     active=before['play']['ActiveUnit']
@@ -1236,6 +1262,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--village',choices=['tribe', 'mercenaries', 'metals', 'deserted', 'hostile', 'scrolls', 'nomads'])
     variants.add_argument('--stop',choices=['fighter','amphibious','zone','ford','partial','pacifist','fuel','wreck','tired','keepgoing','halt'])
     variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
@@ -1247,12 +1274,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -1335,7 +1362,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.stop:
+            if args.village:
+                check_village(driver,window,wait,read,capture,checks,args.village)
+            elif args.stop:
                 check_stop(driver,window,wait,read,capture,checks,args.stop)
             elif args.encounter:
                 check_encounter(driver, window, wait, read, capture, checks, args.encounter, root, args.probe)

@@ -1,5 +1,6 @@
 using OpenCiv2.App;
 using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
@@ -813,6 +814,52 @@ internal static class DesktopHutMoveFiles
                         civ.ThroneRoom[8] = 0b1111100;
                     }
                     Write(game, runtime, null);
+                });
+                return;
+            }
+            if (order is "tribe" or "mercenaries" or "metals" or "deserted" or "hostile" or "scrolls" or "nomads")
+            {
+                FoundationSuite.WithDesktopHutMove((game, runtime, unit) =>
+                {
+                    var world = runtime.World;
+                    MapPoint point = new(20, 12);
+                    var observer = game.Player.Identity.Observer;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.GameOptions.Tutorial = false;
+                    world.Globals.Turn = order == "deserted" ? (short)12 : (short)80;
+                    if (order is "deserted" or "nomads")
+                    {
+                        world.Globals.BarbarianActivity = 1;
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                            () => throw new InvalidOperationException("City fixture full"));
+                        MapPoint other = new(30, 12);
+                        world.Map.TileAt(other).Terrain = Terrain.Grassland;
+                        world.Map.TileAt(other).Region = world.Map.TileAt(point).Region;
+                        var city = towns.Create(observer, other) ?? throw new InvalidOperationException("No home city");
+                        world.Entities.Cities.At(city).Name = "Pine";
+                        world.Civilizations[observer.Value].ContinentCities[world.Map.TileAt(point).Region] = 1;
+                        world.Entities.Units.At(unit.Slot).Home = city;
+                    }
+                    world.Map.TileAt(point).Claimant = 0;
+                    world.Map.TileAt(point).Fertility = order == "tribe" ? (byte)14 : (byte)0;
+                    int outcome = order switch
+                    {
+                        "tribe" or "nomads" => 0,
+                        "mercenaries" => 1,
+                        "metals" => 2,
+                        "deserted" or "hostile" => 3,
+                        _ => 4
+                    };
+                    for (ulong seed = 0; ; ++seed)
+                    {
+                        var random = new GameplayRandom(seed, runtime.GameplayRandom.Context);
+                        if (random.PrimaryModulo(new ChoiceKey("fixture", "hut"), 5) != outcome ||
+                            random.PrimaryModulo(new ChoiceKey("fixture", "override"), 3) == 0) continue;
+                        runtime.GameplayRandom.Restore(new GameplayRandom(seed, runtime.GameplayRandom.Context).Capture(), 0);
+                        break;
+                    }
+                    Write(game, runtime, unit);
                 });
                 return;
             }

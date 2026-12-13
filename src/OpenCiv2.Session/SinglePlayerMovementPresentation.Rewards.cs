@@ -27,6 +27,6 @@ public sealed partial class SinglePlayerMovementPresentation
             HutNoticeKind.Nomads => MovementText.Read(Current, MovementTextKind.HutNomads, "A band of nomads offers to join your civilization."),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        Tell(notice.Actor, MovementText.Read(Current, MovementTextKind.Village, $"Village at ({notice.Position.X}, {notice.Position.Y}): {text}", new(X: MovementText.Number(notice.Position.X), Y: MovementText.Number(notice.Position.Y), Text: text)));
+        SiteNoticeLink.Publish(Current, notice.Actor, notice.Position, MovementText.Read(Current, MovementTextKind.Village, $"Village at ({notice.Position.X}, {notice.Position.Y}): {text}", new(X: MovementText.Number(notice.Position.X), Y: MovementText.Number(notice.Position.Y), Text: text)));
     }
 }

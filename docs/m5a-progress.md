@@ -1797,6 +1797,31 @@ hotseat, advisors and bundled saves. The U02, U04–06 and W03 selection
 passed 349 cases. Both generated gesture runs passed 14 checks apiece.
 All 3,324 native cases passed.
 
+## Village alerts
+
+[Fourteen X11 starts](validation/m5a-villages.json) at both sizes use
+authored native saves with W06 random starts selected before launching
+the desktop. Press Right into the village at 20, 12. Check the joining
+city, mercenaries, treasure, deserted site, hostile village, scrolls
+and nomads. Close the new city report or keep the current government
+as applicable. The unnamed town in the test catalog uses its tile in
+the report header. Open Log & tools, read the result, then Locate.
+Each click returns to 20, 12 with the same active unit or none.
+
+Village, landing and uprising notices link only to a known site in the
+recipient's current map. Recheck the live notice, controller and action
+state on click. Restored text history has no synthetic links. The X11
+site exercises cover village outcomes. Landing and uprising trigger
+coverage comes from W06, without a separate desktop capture of either.
+
+The [desktop controls](validation/m5a-village-controls.json) include
+the advisor probe's native ransom tests. Pay 500 gold at Ransom Harbor
+and retain the city, or refuse and lose it. Repeat from each pre-encounter
+save and compare the world and both random streams. The rendered literal
+placeholder in the authored test message is intentional. Binding, hotseat
+and bundled saves also ran. W06, U02, F04 and P06 passed 323 focused cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1846,7 +1871,7 @@ All 3,324 native cases passed.
 | MP14 | Border encounter · U02/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP15 | Hostile action · U06/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP16 | Battle, special attack and result · U06/U07 | desktop checked | [Battle feedback](#battle-feedback). |
-| MP17 | Village, landing or uprising · W06/U02 | open | — |
+| MP17 | Village, landing or uprising · W06/U02 | desktop checked | [Village alerts](#village-alerts). |
 | MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |
 | CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |
 | CI02 | City View · P06 §9 | open | [City input](#city-input) |

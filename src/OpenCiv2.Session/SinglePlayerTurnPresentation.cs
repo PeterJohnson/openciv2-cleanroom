@@ -14,12 +14,18 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
     IRelationReviewEffects, IBarbarianSpawningEffects
 {
     private OperationContext Current => current();
-    private void Tell(int recipient, string text, TurnNoticeTextKind kind, TurnNoticeTextValues? values = null)
+    private void Tell(int recipient, string text, TurnNoticeTextKind kind, TurnNoticeTextValues? values = null, MapPoint? site = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
+        string message = Current.TurnNoticeText is { } authored ? authored(kind, values ?? new()) : text;
+        if (site is { } point)
+        {
+            SiteNoticeLink.Publish(Current, recipient, point, message);
+            return;
+        }
         (Current.Notify ?? throw new InvalidOperationException("Turn presentation requires a scoped notice publisher"))(
-            new((byte)recipient), Current.TurnNoticeText is { } authored ? authored(kind, values ?? new()) : text);
+            new((byte)recipient), message);
     }
 
     public SinglePlayerCivilizationTurnEffects Civilization(
@@ -76,7 +82,7 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
             BarbarianUprisingKind.Modern => TurnNoticeTextKind.Modern,
             BarbarianUprisingKind.Fanatic => TurnNoticeTextKind.Fanatic,
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        }, new(City: notice.CityName, X: notice.Position.X.ToString(CultureInfo.InvariantCulture), Y: notice.Position.Y.ToString(CultureInfo.InvariantCulture)));
+        }, new(City: notice.CityName, X: notice.Position.X.ToString(CultureInfo.InvariantCulture), Y: notice.Position.Y.ToString(CultureInfo.InvariantCulture)), notice.Position);
     }
 
     public void Notice(BorderNotice notice) => Tell(notice.Recipient, notice.Kind switch

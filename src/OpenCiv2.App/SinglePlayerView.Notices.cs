@@ -197,6 +197,30 @@ internal sealed partial class SinglePlayerView
                 continue;
             }
             var line = new DockPanel();
+            if (SiteNoticeLink.Read(item) is { } site && KnownSite(site))
+            {
+                var locate = new Button { Content = $"Locate {site.X}, {site.Y}", VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 0) };
+                DockPanel.SetDock(locate, Dock.Right);
+                AutomationProperties.SetAutomationId(locate, "notice.site." + item.Sequence);
+                line.Children.Add(locate);
+                locate.Click += (_, _) =>
+                {
+                    if (!tools.IsEffectivelyVisible || !locate.IsEffectivelyEnabled || owner.Busy ||
+                        !ReferenceEquals(owner.Player, player) || !ReferenceEquals(boundPlayer, player) ||
+                        !noticeRows.Children.Contains(line) || player.ObserveSinglePlayer()?.CanAct != true ||
+                        player.ObserveNotices()?.Items.Any(n => ReferenceEquals(n, item)) != true || !KnownSite(site))
+                    { return; }
+
+                    CloseDesk();
+                    presentation.Cursor = site;
+                    map.Recenter(site);
+                    map.Select(new(site, MapPickKind.Tile));
+                    map.Focus();
+                };
+            }
+            bool KnownSite(MapPoint point) => map.Scene is { } scene && scene.Map.Identity == player.Identity &&
+                scene.Contains(point) && scene.InRegion(point) && scene.Tile(point).Terrain is not null;
+
             if (CityNoticeLink.Read(item) is { } target &&
                panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == target.Slot && c.Token == target.Token) is { } city)
             {

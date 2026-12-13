@@ -92,6 +92,6 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
     public void Founded(FoundedCity city) => Tell(city.Owner, UnitActionText.Read(Current, UnitActionTextKind.Founded, $"Founded {city.Name} in year {city.Year}.", new(City: city.Name, Year: UnitActionText.Number(city.Year))));
     public void FirstProduction(int owner, CitySlot city) => Tell(owner,
         UnitActionText.Read(Current, UnitActionTextKind.FirstProduction, $"Choose what to produce in {Current.World.Entities.Cities.At(city).Name} using the city window.", new(City: Current.World.Entities.Cities.At(city).Name)));
-    public void Landing(BarbarianLandingNotice notice) => Tell(notice.Observer,
+    public void Landing(BarbarianLandingNotice notice) => SiteNoticeLink.Publish(Current, notice.Observer, notice.Position,
         UnitActionText.Read(Current, UnitActionTextKind.BarbarianLanding, $"Barbarians are landing near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).", new(City: notice.CityName, X: UnitActionText.Number(notice.Position.X), Y: UnitActionText.Number(notice.Position.Y))));
 }

@@ -1884,6 +1884,8 @@ internal sealed partial class SinglePlayerView : UserControl
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
+        locateSite = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
+            .FirstOrDefault(b => AutomationProperties.GetAutomationId(b)?.StartsWith("notice.site.", StringComparison.Ordinal) == true) is { } site ? Box(site) : null,
         locateBattle = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
             .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "notice.battle.0") is { } locate ? Box(locate) : null,
         lastSound = boundPlayer is null ? null : lastSound,

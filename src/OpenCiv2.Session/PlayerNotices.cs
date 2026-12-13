@@ -12,10 +12,41 @@ public sealed record CityNoticeLink(CityTarget Target)
     public static CityTarget? Read(PlayerNotice notice) => links.TryGetValue(notice, out var link) ? link.Target : null;
 }
 
+/// <summary>Only the recipient of the original notification receives a link.
+/// Never derive positions from localized or scenario-authored text.</summary>
+public sealed record SiteNoticeLink(MapPoint Point)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PlayerNotice, SiteNoticeLink> links = new();
+    internal static void Attach(PlayerNotice notice, MapPoint point) => links.Add(notice, new(point));
+    public static MapPoint? Read(PlayerNotice notice) => links.TryGetValue(notice, out var link) ? link.Point : null;
+
+    internal static void Publish(OperationContext context, int recipient, MapPoint point, string message)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(recipient);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
+        var notify = context.Notify ?? throw new InvalidOperationException("Site notice requires a scoped publisher");
+        CivilizationSlot viewer = new((byte)recipient);
+        if (context.NoticeSource is { } source)
+        { source.PublishSite(notify, viewer, message, point); }
+        else
+        { notify(viewer, message); }
+    }
+}
+
 /// <summary>Shared by copies of an operation context for one Resume call. Keep
 /// the existing notification callback (including host wrappers) authoritative.</summary>
 internal sealed class CityNoticeScope
 {
+    internal MapPoint? Site { get; private set; }
+    internal void PublishSite(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, MapPoint point)
+    {
+        var previous = Site;
+        Site = point;
+        try
+        { notify(recipient, message); }
+        finally { Site = previous; }
+    }
+
     internal AdvanceDisplay? Advance { get; private set; }
     internal void PublishAdvance(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, AdvanceDisplay advance)
     {
@@ -45,11 +76,13 @@ internal sealed class PlayerNoticeHistory
     internal const int Capacity = 64;
     private readonly Queue<PlayerNotice> items = new();
     private ulong next = 1, omitted;
-    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null)
+    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null, MapPoint? site = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var notice = new PlayerNotice(next, turn, text);
         advance?.Attach(notice);
+        if (site is { } point)
+        { SiteNoticeLink.Attach(notice, point); }
         if (target is { } city)
         {
             CityNoticeLink.Attach(notice, city);

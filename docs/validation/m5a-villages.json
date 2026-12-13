@@ -1,0 +1,554 @@
+[
+  {
+    "path": "build/m5a/villagetribe800-4/receipt.json",
+    "sha256": "274fcd91b6022c0632347b08d1b22b416ae9dc5cfdb7899453f4cc8ca288d45e",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "252c85e1e20721e23cc72f85eae52f2968d31139fde900641c55a28d67ae82cb",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "d7592d7a58aa06875e442c3bcf5fe99ac5ad61ab62ecf799f25510af05e3553d",
+        "size": "800x600"
+      },
+      {
+        "name": "town",
+        "sha256": "c33073dbffab64967cd30e93475a6c109be123f1331debd19742af7b85e9cdfc",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "07247dfbf4a21b1fadb1d8854bd54f88f58a0b2860ed59ce6ae74266970ad564",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "e55e452de1a8dc9dbf20f27f6279bb51c89f082ecdcaadc05f8cf1cf8d48bd3b",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "5c1b4145ce8b78746ff4b9a952b2b7cfe0742c37f241b8a7e5216086fffa31f2",
+        "size": "800x600"
+      },
+      {
+        "name": "tribe",
+        "message": "Village at (20, 12): This village offers to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagetribe1200-4/receipt.json",
+    "sha256": "4c4d25b8851a87eff583c78a0902025508c6fff8153a975c74e0d41101f702bc",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "9d16203ad865006c6834f0ce7a33a9ede55fc19993eb26ac3ed738e8f037a196",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "487173b921874923943052acf67d1959434ec5905af3d8964b1ca0dca0433bf9",
+        "size": "1200x850"
+      },
+      {
+        "name": "town",
+        "sha256": "acbf764d7f64dab611b41043dd4e9e140651478e93c9e99e1963a5d34f67cd71",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "3ec6f9c041d8dc9fe1b01c63f6e1f135c2cba5aaf348171a9e1a7611f0c6a709",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "57b48561c1c4090fe12f0faee490f01797a5dcd0eac0be0cc63efbcba0c21472",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "61ebfe0827478a7a55fefbe3aadf69322ae8c4d925db1373367a30197d98f6f7",
+        "size": "1200x850"
+      },
+      {
+        "name": "tribe",
+        "message": "Village at (20, 12): This village offers to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagemercenaries800-4/receipt.json",
+    "sha256": "b58cc417de30a361abc9ba4d8daae3afcad13c03ded61b669bef178a03b2b3a6",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "302f4ff69e2964564ba7ffbfa023597691c62e8a8513aa30316ceadbbfe20e62",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "cdccb33ac247f1ee8ce2b356c1b0894500fd66186f031ac39ebc0a187e2257f2",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "2e08d5888ce91279ad64082c930be1186dcebdf0d1ff8eb1c569f0e506927eb3",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "4e195133542d3786f4565e994a973dfe3d313497d671a4d22f2ca65383f3952f",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "f9673f51b63c3ef720f827049abc7a51be17078dbf6e4e27f577bdaf491abdf0",
+        "size": "800x600"
+      },
+      {
+        "name": "mercenaries",
+        "message": "Village at (20, 12): Mercenaries offer to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagemercenaries1200-4/receipt.json",
+    "sha256": "271877a0b334faaabd86c151136c602593009baf83aac552708be9b6cbafb9af",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "cc36251ec9771bfb1ca1b430f4bea029d6a28e4451f22a737e3764ead652f175",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "10700dcfd13111f42b2f68d3047391e25059f9f43464d0357ae696bd1c0c2b6e",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "f913bb355997cc06898ecb11afe93d62d39eaabc3a0dee7f9a4e3654bbce571a",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "1658023c3108b876d1c956fa86911826df1309b011b949c71920e0754b6f1d7c",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "87addc5a163c4d264dc09c024178dbada9c8fc8a7f281f2dc3245fec0c8e65eb",
+        "size": "1200x850"
+      },
+      {
+        "name": "mercenaries",
+        "message": "Village at (20, 12): Mercenaries offer to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagemetals800-4/receipt.json",
+    "sha256": "bf5731205adf7adaa34c9831d223538bab04a412f51dee41b862550885673e14",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "880ea9bafee5d812dcadfad8c1d4c1bd35e174cdd281ef2152247022b06a7386",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "d7592d7a58aa06875e442c3bcf5fe99ac5ad61ab62ecf799f25510af05e3553d",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "c896e4057231765c34ba011565ddfc93a10707264380efd9fdd47c3a28c003bd",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "a2526bc154deb205bbb830e6b9d6d989cdcc18ea95a69713ea63202c9cf9ec6d",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "b828680fd5ef0408ec7c4c9b97321488ad0508a04a97a1fbf82a75c177544286",
+        "size": "800x600"
+      },
+      {
+        "name": "metals",
+        "message": "Village at (20, 12): You found treasure worth 50 gold.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagemetals1200-4/receipt.json",
+    "sha256": "a6c5b07c56c5e6f2afea0cefa917aa1643e82be5fc76bfcf73627131e017377f",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "3e3f4e0f099ce353f2bdbd34420db58b5d501e3d3179eed122e2c673c87f670a",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "10700dcfd13111f42b2f68d3047391e25059f9f43464d0357ae696bd1c0c2b6e",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "90ef6f78dc11a619973962baa333acb99c7d06fd7b04fac6eda4fb040dcef4ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "41f8ebd887b344244dfb146291a72bc648c667ceb8b94c2f34540c1bdebeaf11",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "2fd7d7aeb9c085dc823538ddf79893a76700b51fed4db190455b8e941fe980df",
+        "size": "1200x850"
+      },
+      {
+        "name": "metals",
+        "message": "Village at (20, 12): You found treasure worth 50 gold.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagedeserted800-4/receipt.json",
+    "sha256": "e135702a23fb127a6f1f89ef470389106e460b29ddaa3171b6be5d2854abbcbd",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "46d1b3b44e4b974dcdda74350bc16b70a90a4b7ce3219faf345a0cc377363bfc",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "e250cefee6b8db6db6b626ae59f8d17cbc9a2fa2145bb76e76c293738198ebc1",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "e43d66712d43642c84831377af3d79d075c03dc2547a5c092b29f91857157168",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "83a6445f236c855bb92790e17c2485c364bc13d41af0e64a2660f23482ca450b",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "62477ff51e38cdae13ea31dfd8296f51b7156387a85d1de3d9b3eb45951ac350",
+        "size": "800x600"
+      },
+      {
+        "name": "deserted",
+        "message": "Village at (20, 12): The village is deserted.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagedeserted1200-4/receipt.json",
+    "sha256": "cf769929e6adf718dca44b66c9a03fea89cfe1dda57031f43f831f3bb7c7a9df",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "abd323f329850e9dd4de5c03a8b8b47d9883bf7170236fe5b26a68a13a118250",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "52667114b2ec838b9aed8220b1cf22c54d842f47c64a06fcc0d190f9aef17331",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "a9f1e1b312d263f553067a1e7e4aa74732603d9dbebcf7054715c8d383b61008",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "33035e6f8663203746acbdc8381ab768ff52bea193906ff0c93f6fca9402b55b",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "f07d82595d2d044b1b4e095cc5e60f535cf0f48c0008491a88e63c87fcfd8c2a",
+        "size": "1200x850"
+      },
+      {
+        "name": "deserted",
+        "message": "Village at (20, 12): The village is deserted.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagehostile800-4/receipt.json",
+    "sha256": "f8ad827bc40c47951e0ed10ac0e2efbc0110d1e28af3ed30e3c706bd96ff3158",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "d8a63efaa67e5fcc217c6e5d431cafc0ea898528f1572de5097b29cdd05fa453",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "cdccb33ac247f1ee8ce2b356c1b0894500fd66186f031ac39ebc0a187e2257f2",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "403888b7e1b27d831953befe25f7b90ffbe7cdf202255f6d64055695df4298b2",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "09e799995250540eb6b8e66e8ca1d507662eab0d3b28bd33cb3e4bb3c377a3ec",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "b42002006dbf0f459b66931a662e3cdebe45feaf2d322e996326de9dff800b9e",
+        "size": "800x600"
+      },
+      {
+        "name": "hostile",
+        "message": "Village at (20, 12): You disturbed a hostile village.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagehostile1200-4/receipt.json",
+    "sha256": "3e1a608d55eb3d0c183d2a84e851f27af8ebbae380f59dcc33d9b15aae8e494b",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "b31562779a313a8dbc97ef10a1b1661d12884fad0408fe7381b059da77f1e5cf",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "487173b921874923943052acf67d1959434ec5905af3d8964b1ca0dca0433bf9",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "10c14ffb8e03df300d854a55d04712c5f4bdc6ad59cf6546909f205a958bdd38",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "25442de6820dd7e9a592433811664c711dca7f6d79092ac2ca803b6b582e9a8a",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "17d8e3f091f243ed70902e9db79367c884d95a54331535ed8bd2386ae93cdff0",
+        "size": "1200x850"
+      },
+      {
+        "name": "hostile",
+        "message": "Village at (20, 12): You disturbed a hostile village.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagescrolls800-4/receipt.json",
+    "sha256": "5fca0dd7ee9c6ad25e236c8632614c1b29b90945255e2846206017180078e01f",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "4e5971f95052f951fcefb9518c3e53a4e867b62ac3c40cfec682bf829618e8c5",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "cdccb33ac247f1ee8ce2b356c1b0894500fd66186f031ac39ebc0a187e2257f2",
+        "size": "800x600"
+      },
+      {
+        "name": "revolution",
+        "sha256": "7942fa85b2517459b88dc2c61408ebb9abce7ecb68b77a27aecacc5d72703f7c",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "f6f27b6b8c6d0725a3195267131852340635000a6455986d7d999b6fc71d0b54",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "434beecac6275f2baaf6906ec45a6ce3a644102076a724fa3cc752d83a0d3424",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "4d949c017a271e3b7d86047685b9dbe0652ea1a1cb0bf145fe1b8cc5ad3a8896",
+        "size": "800x600"
+      },
+      {
+        "name": "scrolls",
+        "message": "Advance 54\nRequires: None.\nVillage at (20, 12): Ancient scrolls describe Advance 54.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagescrolls1200-4/receipt.json",
+    "sha256": "f4f0fb174ff8a6d0c76b2cc62ce5af2a822ab158253f45e0ac3cf8e00f3e03e1",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "298b2216ead5fb1485100ebe21cb75035e98b3c078b5cd6732b0bc8f058c531e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "487173b921874923943052acf67d1959434ec5905af3d8964b1ca0dca0433bf9",
+        "size": "1200x850"
+      },
+      {
+        "name": "revolution",
+        "sha256": "686f0fa88090c576924a77e4475d967f61fd7681c79000ab0e716fbbdb8102fc",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "6efcc0b971bb0d52afd2708b301268bfbcc89939eb554dd26026f9be94951e75",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "15037a2292119e86545a1c917bb44e7f287bcc1bbc0f359ec66cbe880743ef94",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "609bf3fa339d2a78e5f11829be4f83ff7cd79a7c10bf7b4d7e048524349ec44f",
+        "size": "1200x850"
+      },
+      {
+        "name": "scrolls",
+        "message": "Advance 54\nRequires: None.\nVillage at (20, 12): Ancient scrolls describe Advance 54.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagenomads800-4/receipt.json",
+    "sha256": "97b71725e581c2bcfe29f801c0c68d317a408acfba03668d5c2931a79704f81d",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "4314f9b744d8990491e07cab9757ff68478cb915d73d882248d600d7f796c176",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "76570f5931cfbe12f2a4ba4a3922228b823aa934eec4998213afa71a88d73a37",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "27bcdf6adfff0c3938278d8ae7304eb172d9cf96600507c44977d4bf11d2f1d9",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "6c05e95c0f6284a3f0a79af06bcc39c9f81de379030513161e817af32959b498",
+        "size": "800x600"
+      },
+      {
+        "name": "site",
+        "sha256": "afc4f11bb7e3a9a38422ab82b73909f5e6f165586413cb739fc381135fbf30b2",
+        "size": "800x600"
+      },
+      {
+        "name": "nomads",
+        "message": "Village at (20, 12): A band of nomads offers to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  },
+  {
+    "path": "build/m5a/villagenomads1200-4/receipt.json",
+    "sha256": "122fde2c5584689411a52f2e9ff020dd983991551028d3e9bbc645b9b368b0c8",
+    "driver": "8a6ed23f134577ac43121605b84a883ec2f9b8ea357ef4ff4ab400371ce22c47",
+    "fixture": "deef4765ad9dda20da6fa66fe9d5e0b1b2a661cfcbde4a32ab91c59a5a8a0d3b",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "afc6388ca21523aa47ecf0f8ad368a09f6aa01a3c2de96d0377748137ca667d6",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "d70e5faa98c6aadbe43188f34d43f73dd1657726eb6d197e9ac2df87f96d6a40",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "8977f4db102806dcab50f8720bcb560b664c963d011e9951586af21544efe634",
+        "size": "1200x850"
+      },
+      {
+        "name": "site",
+        "sha256": "1d432d52e9512194afc009d84e04b65221b1dc033b3091a63b5e93442428deef",
+        "size": "1200x850"
+      },
+      {
+        "name": "nomads",
+        "message": "Village at (20, 12): A band of nomads offers to join your civilization.",
+        "location": {
+          "X": 20,
+          "Y": 12
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "11f7ef5637ea59c666b284de0252c88ec9b3b33e9b2ed884da46d821ccbfe53e"
+  }
+]

@@ -366,7 +366,8 @@ internal sealed partial class InteractionDialogView : UserControl
             if (view.Spec.CityReport is { } visit)
             {
                 card.MinWidth = card.MaxWidth = 640;
-                title.Text = $"{visit.Name}  ·  Size {visit.Size}  ·  City report";
+                string cityLabel = string.IsNullOrWhiteSpace(visit.Name) ? $"Tile {visit.Position.X}, {visit.Position.Y}" : visit.Name;
+                title.Text = $"{cityLabel}  ·  Size {visit.Size}  ·  City report";
                 body.Children.Remove(choices);
                 if (choices.Parent is null)
                 {
