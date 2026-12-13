@@ -93,21 +93,88 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
     capture('landed')
 
 
+def check_turn(driver, window, wait, read, capture, checks, variant):
+    start = read()
+    play = start['play']
+    assert start['turnOptions']['Wait'] == (variant in ('wait', 'pair'))
+    capture('start')
+    if variant == 'city':
+        box = start['worldMap']
+        x, y = box['x']+box['width']/2, box['y']+box['height']/2
+        driver.move(window, x + 2*64*start['camera']['Zoom'], y)
+        driver.button(1, 1)
+        driver.button(1, 0)
+        opened = wait(lambda s: s.get('cityOpen') and (s.get('cityControls', {}).get('close') or {}).get('enabled'))
+        capture('city-before-skip')
+        driver.click(window, read()['cityControls']['close'])
+        wait(lambda s: not s.get('cityOpen') and s.get('mode') == 'MoveUnits')
+    elif variant == 'pair':
+        driver.key('w')
+        second = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') and s['play']['ActiveUnit'] != play['ActiveUnit'])
+        assert all(u['Unit']['MovesUsed'] == 0 for u in second['play']['Units'])
+        assert second['cursor'] == {'X':24, 'Y':20}
+        capture('wait-switch')
+        driver.key('space')
+        first = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') == play['ActiveUnit'] and s['cursor'] == {'X':22, 'Y':20})
+        assert sorted(u['MovesLeft'] for u in first['play']['Units']) == [0, 3]
+        capture('skip-return')
+    driver.key('space')
+    if variant == 'auto':
+        advanced = wait(lambda s: (s.get('play') or {}).get('Turn',0) > play['Turn'] and s['play']['CanAct'])
+        assert advanced['play']['Turn'] == play['Turn'] + 1 and advanced['play']['ActiveUnit'] == play['ActiveUnit']
+        assert advanced['play']['Units'][0]['MovesLeft'] == play['Units'][0]['MovesLeft']
+        checks.append(dict(name='automatic', turn=advanced['play']['Turn'], unit=advanced['play']['ActiveUnit']))
+        capture('advanced')
+        # Start the following phase in View. No active-unit wait has occurred in it.
+        driver.play_command(window, wait, 'unit.view')
+        inspecting = wait(lambda s: s.get('mode') == 'View')
+        driver.click(window, inspecting['controls']['end'])
+        idle = wait(lambda s: (s.get('turnOptions') or {}).get('EndOfTurn') and s['play']['Turn'] > advanced['play']['Turn'])
+        time.sleep(.65)
+        assert read()['play']['Turn'] == advanced['play']['Turn'] + 1
+        assert idle['play']['ActiveUnit'] is None and not idle['turnOptions']['Wait']
+        checks.append(dict(name='idle-without-active-input',turn=idle['play']['Turn'],options=idle['turnOptions']))
+        capture('no-prior-wait')
+        return
+    idle = wait(lambda s: (s.get('turnOptions') or {}).get('EndOfTurn') and 'End of turn' in s.get('strip',''))
+    time.sleep(.45)
+    assert read()['play']['Turn'] == play['Turn'] and idle['play']['ActiveUnit'] is None
+    assert not idle['commandState']['goto']['enabled'] and not idle['commandState']['unit.wait']['enabled']
+    checks.append(dict(name='manual-'+variant, options=idle['turnOptions'], strip=idle['strip']))
+    capture('waiting')
+    driver.play_command(window, wait, 'unit.view')
+    wait(lambda s: s.get('mode')=='View' and (s.get('turnOptions') or {}).get('EndOfTurn'))
+    driver.key('Return')
+    accepted = wait(lambda s: s.get('mode')=='View' and s.get('turnOptions') and not s['turnOptions']['EndOfTurn'])
+    assert accepted['play']['Turn'] == play['Turn'] and not accepted['cityOpen']
+    checks.append(dict(name='accept-wait-without-ending-phase'))
+    driver.click(window, accepted['controls']['end'])
+    manual = wait(lambda s: (s.get('play') or {}).get('Turn',0)>play['Turn'] and (s['play']['CanAct'] or s.get('prompt')))
+    assert manual['play']['Turn'] == play['Turn'] + 1
+    checks.append(dict(name='manual-advance',turn=manual['play']['Turn'],prompt=manual.get('prompt')))
+    capture('manual-advance')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('assets', 'fonts', 'probe', 'output'):
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
-    parser.add_argument('--drop', choices=('base', 'field', 'moved'))
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--turn', choices=('wait','auto','city','pair'))
+    variants.add_argument('--drop', choices=('base', 'field', 'moved'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    source = root / ('drop.oc2save' if args.drop else 'stack.oc2save')
+    kind = 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    subprocess.run(['dotnet', str(args.probe), '--desktop-drop-fixture' if args.drop else '--desktop-stack-fixture', str(source), *([args.drop] if args.drop else [])], check=True)
+    variant = args.turn or args.drop
+    subprocess.run(['dotnet', str(args.probe), f'--desktop-{kind}-fixture', str(source),
+                    *([variant] if variant else [])], check=True)
     cmd = [*args.adapter, '--assets', str(args.assets.resolve()), '--fonts', str(args.fonts.resolve()),
            '--game', 'loaded', '--load-save', str(source), '--observe', str(snapshot),
            '--storage-directory', str(root), '--renderer-settings', str(root / 'renderer.json')]
@@ -147,7 +214,9 @@ def main():
                 assert size == f'{args.width}x{height}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
 
-            if args.drop:
+            if args.turn:
+                check_turn(driver, window, wait, read, capture, checks, args.turn)
+            elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)
             else:
                 def stack(previous=None):

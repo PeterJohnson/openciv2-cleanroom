@@ -15,6 +15,11 @@ if (args is ["--verify-stack-order", string orderFile])
     DesktopHutMoveFiles.CheckStackOrder(orderFile);
     return;
 }
+if (args is ["--desktop-turn-fixture", string turnFile, string flow] && flow is "wait" or "auto" or "city" or "pair")
+{
+    DesktopHutMoveFiles.Create(turnFile, turn: flow);
+    return;
+}
 if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && variant is "base" or "field" or "moved")
 {
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);

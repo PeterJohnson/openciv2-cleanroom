@@ -132,6 +132,7 @@ public sealed class SinglePlayerDesktopPresentation
             effects.Turns.Civilization((_, _) => null),
             effects.Turns.Rounds(() => { }, _ => { },
                 _ => { }, () => { }, _ => { }, () => { }),
-            () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut);
+            () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut)
+        { CityWindowOpen = () => CityOpen };
     }
 }

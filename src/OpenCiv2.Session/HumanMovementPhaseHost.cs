@@ -23,6 +23,7 @@ public sealed class HumanMovementPhaseHost : IDisposable
     private readonly Func<HutCityVisit, InteractionSpec> hut;
     private SessionActivity? pin;
     private bool segmentActive, disposed;
+    internal bool WaitingForUnit => operation.Pending is HumanMovementDecision.Active { Value: ActiveUnitDecision.PlayerInput };
     public bool NeedsInput => operation.Pending is HumanMovementDecision.IdleInput
         or HumanMovementDecision.Active { Value: ActiveUnitDecision.PlayerInput };
     public bool Completed => operation.Completed;

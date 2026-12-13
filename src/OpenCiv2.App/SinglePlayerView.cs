@@ -68,6 +68,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private DialogIdentity? encyclopediaInteraction;
     private EncyclopediaSubject? encyclopediaSubject;
     private CommandId? focusCommand;
+    private CommandUpdate? lastMovement;
     private bool cityOpen { get => presentation.CityOpen; set => presentation.CityOpen = value; }
     private bool cityDirty { get => presentation.CityDirty; set => presentation.CityDirty = value; }
     private CommandId? displayedHookFailure;
@@ -549,6 +550,7 @@ internal sealed partial class SinglePlayerView : UserControl
         music?.Refresh(false);
         CloseOptions();
         boundPlayer = null;
+        lastMovement = null;
         ConcealGameMenu();
         panel.Bind(null);
         focusCommand = null;
@@ -1172,6 +1174,14 @@ internal sealed partial class SinglePlayerView : UserControl
             editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
         }
         CompleteAdvisor();
+        // An automatic turn segment replaces the current receipt. Keep the
+        // settled order observable for this binding across that transition.
+        if (panel.View.Command is { Status: CommandStatus.Completed } action &&
+            action.Committed.Any(e => e.Name is "unit-orders.completed" or "movement.completed" or "unit.move.completed"))
+        {
+            lastMovement = action;
+        }
+
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.RetireCommand(completed.Correlation.Command); }
         if (!paused && !pauseForControl && editor?.IsVisible != true)
@@ -1208,7 +1218,10 @@ internal sealed partial class SinglePlayerView : UserControl
         else if (resumeView && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
         else if (!paused && (resumeView || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
-            && (!play.InputRequired || !play.PlayerPhase))
+            && (!play.InputRequired || !play.PlayerPhase ||
+                !cityOpen && !desk.IsVisible && !gameMenu.IsOpen && !encyclopedia.IsVisible && !finder.IsVisible &&
+                presentation.Slide is null && map.CurrentFrame.Effects.Count == 0 &&
+                boundPlayer is not null && Settings?.ReadOptions(boundPlayer)?.ResumeMovement == true))
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
         map.AdvancePresentation(checked((long)SeamApp.Clock.Milliseconds));
@@ -1416,7 +1429,12 @@ internal sealed partial class SinglePlayerView : UserControl
             map.StartDrop(options.ParadropRange);
         }
 
-        turnMessage.Text = map.Dropping ? map.TargetHint : map.Targeting ? "Go to — click a destination or press Esc to cancel" : !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
+        var waiting = options is { EndOfTurn: true, ResumeMovement: false } && play is { CanAct: true, ActiveUnit: null };
+        turnMessage.Text = map.Dropping ? map.TargetHint
+            : map.Targeting ? "Go to — click a destination or press Esc to cancel"
+            : !string.IsNullOrEmpty(message.Text) ? message.Text
+            : waiting ? "End of turn  ·  Review your cities or finish the turn"
+            : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
         ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
@@ -1454,6 +1472,7 @@ internal sealed partial class SinglePlayerView : UserControl
         automation?.PlayerControlChanged();
         ConcealGameMenu();
         boundPlayer = current;
+        lastMovement = null;
         panel.Bind(current);
         editorMap = null;
         revision = null;
@@ -1505,9 +1524,12 @@ internal sealed partial class SinglePlayerView : UserControl
         selectedCity = presentation.SelectedCity,
         cursor = boundPlayer is null ? (MapPoint?)null : presentation.Cursor,
         command = panel.View.Command,
+        lastMovement = boundPlayer is null ? null : lastMovement,
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
+        turnOptions = boundPlayer is not null && Settings?.ReadOptions(boundPlayer) is { } liveOptions ?
+            new { liveOptions.Game.Wait, liveOptions.EndOfTurn, liveOptions.ResumeMovement } : null,
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,

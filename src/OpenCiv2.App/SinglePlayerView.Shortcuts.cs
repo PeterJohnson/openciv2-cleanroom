@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using OpenCiv2.Contracts;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -139,6 +140,10 @@ internal sealed partial class SinglePlayerView
                 Inspect(point);
                 Refresh();
             }
+        }
+        else if (!moving && e.Key == Key.Enter && options.EndOfTurn)
+        {
+            Submit(LocalGameplaySession.AcceptWait);
         }
         else if (scene.PermitsPick(new(presentation.Cursor, MapPickKind.City)))
         {

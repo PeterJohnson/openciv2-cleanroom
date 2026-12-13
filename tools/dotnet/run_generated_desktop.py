@@ -144,12 +144,20 @@ def check_targeting(driver, window, wait, read, width, output, checks):
     wait(lambda s: s.get('targeting'))
     press()
     driver.button(1, 0)
-    result = wait(lambda s: not s.get('targeting') and (s.get('command') or {}).get('Status') == 3)
-    assert [e['Name'] for e in result['command']['Committed']].count('unit-orders.completed') == 1
+    result = wait(lambda s: not s.get('targeting') and (s.get('lastMovement') or {}).get('Status') == 3)
+    order = result['lastMovement']
+    assert [e['Name'] for e in order['Committed']].count('unit-orders.completed') == 1
     assert result['play']['Units'][0]['Unit']['Position'] == {'X': 67, 'Y': 15}
+    assert not start['turnOptions']['Wait']
+    advanced = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['play']['CompletedRounds'] == 1)
     time.sleep(.45)
-    assert read()['command']['Correlation'] == result['command']['Correlation']
-    checks.append({'name': 'shift-goto', 'state': result})
+    settled = read()
+    assert settled['lastMovement']['Correlation'] == order['Correlation']
+    assert settled['command']['Correlation'] == advanced['command']['Correlation']
+    assert settled['play']['Turn'] == start['play']['Turn'] + 1
+    assert settled['play']['Units'][0]['Unit']['Position'] == {'X': 67, 'Y': 15}
+    checks.append({'name': 'shift-goto', 'state': result, 'order': order})
+    checks.append({'name': 'automatic-last-move', 'state': settled})
 
 
 def main():
@@ -402,7 +410,11 @@ def main():
                 if read().get('controls', {}).get('desk.close'): click('desk.close')
             for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
-                if args.until_end:
+                if args.gesture_width and turn == 0:
+                    # F04 has already finished the first round after the accepted final move.
+                    assert before == 1
+                    before = 0
+                elif args.until_end:
                     previous = command_id(read()); click('end')
                     wait(lambda s: command_id(s) != previous)
                 else: send('turn.end')

@@ -143,7 +143,8 @@ internal static partial class DesktopAdvisorChecks
             using (var bitmap = new RenderTargetBitmap(new(1100, 1000), new(96, 96)))
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, "launch-" + profile + ".png"), PngBitmapEncoderOptions.Default); }
             Click(dialog.Choices[0]);
-            for (int i = 0; i < 2000 && owner.Game.Busy; ++i) view.Tick();
+            // The fixture spent its last settler before launch. Stop at V07 before F04 continues.
+            for (int i = 0; i < 2000 && owner.Game.Busy; ++i) view.Tick(false);
             Require(!owner.Game.Busy && !video.IsVisible && !video.HasImage, "Continue revokes media and completes V07");
             Require(!owner.Player.Reply(identity.Interaction, 0).Accepted, "completed launch rejects a repeated stale reply");
             if (runtime is not null) Require(runtime.World.Civilizations[actor].SpaceshipFlags.Launched, "ship enters launched state");

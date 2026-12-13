@@ -47,7 +47,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -62,7 +62,7 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
-            if (stack || drop is not null)
+            if (stack || drop is not null || turn is not null)
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
@@ -92,6 +92,25 @@ internal static class DesktopHutMoveFiles
                         world.MovementMode = MovementMode.MoveUnits;
                         Write(game, runtime, new(settler.Slot, settler.Token));
                         return;
+                    }
+                    if (turn is not null)
+                    {
+                        world.Globals.GameOptions.Wait = turn is "wait" or "pair";
+                        world.Globals.ActiveUnit = settler.Slot;
+                        world.MovementMode = MovementMode.MoveUnits;
+                        if (turn == "pair")
+                        {
+                            var neighbor = new MapPoint(settler.Position.X + 2, settler.Position.Y);
+                            world.Map.TileAt(neighbor).Terrain = Terrain.Grassland;
+                            if (create.Create(settler.Type, game.Player.Identity.Observer, neighbor) is null)
+                                throw new InvalidOperationException("Missing second actor");
+                            MapKnowledge.Explore(world, game.Player.Identity.Observer.Value, neighbor);
+                        }
+                        if (turn != "city")
+                        {
+                            Write(game, runtime, new(settler.Slot, settler.Token));
+                            return;
+                        }
                     }
                     var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
                         ?? throw new InvalidOperationException("A second settler is required");

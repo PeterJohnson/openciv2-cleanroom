@@ -195,9 +195,11 @@ internal sealed partial class SinglePlayerView
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
                 CommandGroup.Orders when id == "paradrop" => acting && canDrop && play!.ActiveUnit == unit && options?.MovementMode == MovementMode.MoveUnits,
                 CommandGroup.Orders when id == SinglePlayerSession.Select => acting && StackActor(false) is not null,
+                CommandGroup.Movement or CommandGroup.Orders when play?.ActiveUnit is null =>
+                    acting && id == SinglePlayerSession.Disband && unit is not null,
                 CommandGroup.Movement or CommandGroup.Orders => acting && unit is { } target &&
                     (id != PlayerMovementCommands.Skip || play!.Units.Any(u => u.Unit.Slot == target.Slot && u.Unit.Token == target.Token && u.MovesLeft > 0)),
-                CommandGroup.Terrain => acting && terrainWork?.Ready == true && command.Allowed,
+                CommandGroup.Terrain => acting && play?.ActiveUnit is not null && terrainWork?.Ready == true && command.Allowed,
                 CommandGroup.Map => worldAvailable && map.Scene is not null && id switch
                 {
                     LocalGameplaySession.FocusPieces or LocalGameplaySession.ViewPieces => acting,

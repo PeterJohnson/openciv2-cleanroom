@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). Effects and progression remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -339,6 +339,27 @@ key or menu mnemonic. The map run covers cylindrical scrolling and one
 authorized terrain double-click. Flat bounds and other caller variants
 remain open.
 
+## Turn flow
+
+Space on the last actor originally left a misleading Ready for orders strip.
+The desktop now returns exhausted or unavailable actors to F04 after playback.
+F04 owns the prior input wait, city latch and phase end. The bundled test
+exposed another issue when a console action restarted an existing wait.
+A first flag-only guard also stalled Skip at both sizes. The corrected guard checks the F04 input kind and leaves idle waits alone. The advisor stale-control
+and launch checks isolate their own submissions before automatic advancement.
+
+[Desktop runs](validation/m5a-turn-flow.json) use real X11 input at 800×600
+and 1200×850. Wait switched settlers, Skip returned to the first and a second
+Skip reached the prompt. Always Wait and an opened Juniper city each prevented
+automatic advancement. View Enter cleared the cue without ending the phase.
+End Turn advanced. With Wait off, Skip automatically advanced exactly once,
+restoring movement. A subsequent start in View without prior active input
+waited. The generated route settled once, then advanced and yielded identical
+SAV bytes across sizes. [Regressions](validation/m5a-turn-flow-regression.json)
+include founding with the last bundled settler, managing the city, returning
+to the end-of-turn prompt, preparing it once from the console and saving
+a pending tax choice. These are local integration checks.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -373,7 +394,7 @@ remain open.
 | OP08 | Find City · P05/W03 | open | — |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). Minimap, flat bounds and layers open. |
-| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). Activation and turn progression open. |
+| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
 | MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP05 | Home City · U04/C05 | open | — |
@@ -565,9 +586,9 @@ the specification does not remove the menu test.
 | 451 | MP02 | s | open | — |
 | 460 | MP06 | D | open | — |
 | 468 | MP03 | a | open | [Stack and city orders](#stack-and-city-orders). |
-| 470 | MP02 | w | open | — |
-| 480 | MP02 | Space in Move | open | — |
-| 490 | MP02 | Ctrl+N | open | — |
+| 470 | MP02 | w | open | [Turn flow](#turn-flow) key. Menu parity open. |
+| 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
+| 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
 | 500 | AD09 | Ctrl+Shift+T | open | — |
 | 501 | AD01 | F1 | open | — |

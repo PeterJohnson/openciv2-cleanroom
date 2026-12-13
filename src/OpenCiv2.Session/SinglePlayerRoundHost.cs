@@ -74,6 +74,7 @@ public sealed partial class SinglePlayerRoundHost : IDisposable
     private string failure = "";
     private string RoundCall => call + "/" + round;
     private string CivilizationCall => RoundCall + "/civilization/" + civilization;
+    internal bool WaitingForUnit => human?.WaitingForUnit == true;
     public bool NeedsInput => human?.NeedsInput == true;
     internal bool AtRoundBoundary => !disposed && !advancing && !Stopped && !segmentActive && entered
         && CompletedRounds > 0 && stage == Stage.Entry && child is null && human is null && !humanSegment;

@@ -14,6 +14,8 @@ public abstract partial class LocalGameplaySession
         Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
         Airlift = "unit.airlift", Paradrop = "unit.paradrop", BeginParadrop = "unit.begin-paradrop";
 
+    public const string AcceptWait = "turn.accept-wait";
+
     private void RegisterUnitCommands(MovementDispatchInputs inputs, Func<int, ParticipantId> recipient, HallOfFame hall)
     {
         var world = runtime.World;
@@ -30,6 +32,14 @@ public abstract partial class LocalGameplaySession
             _ => new Scoped(this, context => PlayerAdmission(context.Actor), _ => Immediate(() =>
             {
                 world.MovementMode = MovementMode.View;
+                return new();
+            }), true, consumesInput: false)));
+        string? CanAcceptWait(CommandActor actor) => PlayerAdmission(actor) ??
+            (world.MovementMode == MovementMode.View && world.Globals.TransientFlags.EndOfTurn ? null : "not_waiting");
+        runtime.RegisterCommand(new(new(1, AcceptWait, "Clear the end-of-turn wait in View mode.", AccessClass.Player, new([]), new([])),
+            (actor, _, _) => new(CanAcceptWait(actor)), _ => new Scoped(this, context => CanAcceptWait(context.Actor), _ => Immediate(() =>
+            {
+                world.Globals.TransientFlags.EndOfTurn = false;
                 return new();
             }), true, consumesInput: false)));
         var orders = new UnitPlayerOrders(world, rules, Gameplay.Stacks, presentation.Units);

@@ -409,16 +409,17 @@ internal static partial class DesktopAdvisorChecks
                     var loss = new UnitLoss(world, rules, stacks, new(world, rules, stacks), new(world, rules, budget, effects), effects);
                     new CityRemoval(world, rules, stacks, loss, removed => Require(removed == new CityTarget(city.Slot, city.Token), "deleted displayed city")).Delete(city.Slot.Value);
                 }
-                runtime.Publish(); view.Tick();
+                // Keep automatic F04 advancement separate from the delayed control submission.
+                runtime.Publish(); view.Tick(false);
                 Require(!presentation.CityOpen && presentation.SelectedCity is null && !delayed.IsEffectivelyVisible,
                     mode + " clears city after " + (pass == 0 ? "transfer" : "deletion"));
-                Click(delayed); view.Tick();
+                Click(delayed); view.Tick(false);
                 Require(game.Player.SubmissionCursor == cursor && game.Player.OwnCities().Records.All(c => c.Slot != city.Slot),
                     "stale city refresh cannot act on lost slot");
                 if (pass == 0)
                 {
                     CityTransfer.Transfer(world, city.Slot, counterpart, actor);
-                    runtime.Publish(); view.Tick();
+                    runtime.Publish(); view.Tick(false);
                 }
             }
             OpenAdvisors(); Complete(); window.Close();

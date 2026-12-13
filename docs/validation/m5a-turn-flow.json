@@ -1,0 +1,744 @@
+{
+  "orders": [
+    {
+      "path": "build/m5a/flow800-auto7/receipt.json",
+      "sha256": "5a29634a4bed474ddcbcfafef39de11f4a7f7f94dcea5ce744df2adfce104998",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "8c17a928bade327674b0c808d4e72fab23bb279ca501042f17aff19dadba40de",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "7cc9a56ea42f6b39ccb2536180e3ebe7d7c8b39d2a57490f0ccf1c1b77087881",
+          "size": "800x600"
+        },
+        {
+          "name": "automatic",
+          "turn": 2,
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        },
+        {
+          "name": "advanced",
+          "sha256": "5b8633473c6a8c113d03e37f926b16d9eb93a768af0d555dd09b185d6782666d",
+          "size": "800x600"
+        },
+        {
+          "name": "idle-without-active-input",
+          "turn": 3,
+          "options": {
+            "Wait": false,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          }
+        },
+        {
+          "name": "no-prior-wait",
+          "sha256": "9794e164e35fe50f0683832d1ba4ab780b932ccd3c5e3ccfcbebddcfaf96c513",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow800-wait7/receipt.json",
+      "sha256": "7e34440a662a8df83f6bc913d6f93a07bd7e18bf1e3f4c7bde8198fc7252622e",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "94520cde2aec1569dd5b80093f2d46ee8e446e1649470b914f154a2652e82b93",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "f180213d837d432f15cb5e1268bcf67818f03ed11ed3e25fd0730feaa297acdd",
+          "size": "800x600"
+        },
+        {
+          "name": "manual-wait",
+          "options": {
+            "Wait": true,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "14d202a1acd126dbe7a1c4c5a11aa872937ae8f804678a609fc6877168f586b4",
+          "size": "800x600"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": null
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "0ce56fe95cb5dfab6e96192d94dcd844cccae0a82d572c3ecded7c49929df547",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow800-pair7/receipt.json",
+      "sha256": "45808bd245ea8dfde3ef2409e8250856512c5f2ed47ad1361c721ce3666feea8",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "1159bf0f1a6104f388d10277cab95d2cc2e8b79e974ce34c9da3238e1f52cda6",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "a775caae60af231fb1829318e78490b48ff8b40e09f73bfcca540b9ad57e774b",
+          "size": "800x600"
+        },
+        {
+          "name": "wait-switch",
+          "sha256": "2e3379e74b9c957c9dfd327a454fa2cde9d35d3c72d5f3cb70b5a53a7a378bea",
+          "size": "800x600"
+        },
+        {
+          "name": "skip-return",
+          "sha256": "d215a0c4382c8cd9ce5d309f87a2fbdfac65c629f45e7b87b1fb6b36cebd2a68",
+          "size": "800x600"
+        },
+        {
+          "name": "manual-pair",
+          "options": {
+            "Wait": true,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "1516b1481cbe5adcafeac8071bc7cf4e6ff69410c7eeb6b92cdfbda53949eee8",
+          "size": "800x600"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": null
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "29652ee161ecf8e779b1907f9ebb89bf265b2a315472c58fd9db0b9b821a1dc0",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow800-city7/receipt.json",
+      "sha256": "5cc32fe135770439d65df4372cc78c044f37dcac9b7ceefef392173ef0ece524",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "76eb1ce9700457e6a7fe0b21eeadec0655afebebe4a848167a76fd5cb4e59124",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "4df65c53402cc9f3b170587976e9cf112bf8a68214eba75d4d7cd313ed522135",
+          "size": "800x600"
+        },
+        {
+          "name": "city-before-skip",
+          "sha256": "9dd5ea3c08a43fae13b729a8a0470673d7961646e768b9e815956b0e71c2810b",
+          "size": "800x600"
+        },
+        {
+          "name": "manual-city",
+          "options": {
+            "Wait": false,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "ceb1fd317ce1c9498250da1295bf7695922c3eb63d4e4ed0e94c8f90eb05f5c0",
+          "size": "800x600"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": "Choose the next advance."
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "b23c72b280948e2f56d5257c0132e95533911a7bd84519ad7c7ebe3062692d91",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow1200-auto7/receipt.json",
+      "sha256": "7caac6e64605bcdf8302aab88ab3e1ff24b417ba3c3b38c3fd5f678d453cb8c8",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "b9aa91b13489be86a030746de04a8da8da6856cdf51dbede5cc71d0d995ddcde",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "cffbea01dc62223d68d63e921482fdb720820770d33e4871c59fe71e517d8377",
+          "size": "1200x850"
+        },
+        {
+          "name": "automatic",
+          "turn": 2,
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        },
+        {
+          "name": "advanced",
+          "sha256": "7dc983b4b44982d1f03ea1b64bfe44d2632e1c53288c2ea801d8986ef8b73389",
+          "size": "1200x850"
+        },
+        {
+          "name": "idle-without-active-input",
+          "turn": 3,
+          "options": {
+            "Wait": false,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          }
+        },
+        {
+          "name": "no-prior-wait",
+          "sha256": "8a52b5902c2398355fd3ba3d30c8b1b56f32dd29dd0582aa573856ec8641ed43",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow1200-wait7/receipt.json",
+      "sha256": "ad7f2185f01acc8e45dc1ebb75f1bb8877dce18d7717bab1cdb66b088fe34e5c",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "4d9d78d249b16d2f908141b4f8b38504d8e7044447b117cdb4f7980a6d5a7262",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "cffbea01dc62223d68d63e921482fdb720820770d33e4871c59fe71e517d8377",
+          "size": "1200x850"
+        },
+        {
+          "name": "manual-wait",
+          "options": {
+            "Wait": true,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "4b64da28174c6045d91e0b7769acd0fe0b0405f01f81bd440243a4e350971902",
+          "size": "1200x850"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": null
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "eeb76fe3cca6ba6072361e3122f4af05f0806be687e14c231d068f400dd474d5",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow1200-pair7/receipt.json",
+      "sha256": "1e03e466aa15e36eebccc8d6a408918d3b32622e6bfc62570243ad587a6c5704",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "e93b1535a85bbcab5cc1c7453c9177acc49841dd0d592b5de99e748979596a1d",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "ba1b584697fabf474d77e126963d24febd23bc3aa38f14ccdaf9f5f5359a07e0",
+          "size": "1200x850"
+        },
+        {
+          "name": "wait-switch",
+          "sha256": "45c57249710c49c4ab274abcba765a3fab5d93d5ab1874dcb9bc8f4d8c8b165b",
+          "size": "1200x850"
+        },
+        {
+          "name": "skip-return",
+          "sha256": "b7223739199f1d90eec22086a7fe4b9aa48e7c9e49c686b19c6239cccf178774",
+          "size": "1200x850"
+        },
+        {
+          "name": "manual-pair",
+          "options": {
+            "Wait": true,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "12e6850a0ee1d0d5ea2744220694c14155daa7d716013d723c6e207558d3dcc1",
+          "size": "1200x850"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": null
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "2922ce3076a4e31c532a0e413f0806a096fa7575324b38ca64460df76a82ab3f",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    },
+    {
+      "path": "build/m5a/flow1200-city7/receipt.json",
+      "sha256": "b62b765017d92cdb265da6b4c5197ae02d1bd78b0b79b3e7d5bc112d49efb722",
+      "driver": "883284faa341c195a118ead213044bc985c6a4794865d0460929722f76ce133d",
+      "fixture": "9e2433ffdf03a6af37e0ebdee32c6bb3fa3599164b88aecaa447543e004afed5",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "900e6b1d27372ddd9c5b5a265e94d8e06931ec9d50c89ac28216af9e9883b5a5",
+          "size": "1200x850"
+        },
+        {
+          "name": "city-before-skip",
+          "sha256": "f4abee04642955e8934c11b87bd64b2d18bffcbac9ee6eb5ebc1aed24458213c",
+          "size": "1200x850"
+        },
+        {
+          "name": "manual-city",
+          "options": {
+            "Wait": false,
+            "EndOfTurn": true,
+            "ResumeMovement": false
+          },
+          "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+        },
+        {
+          "name": "waiting",
+          "sha256": "69d87ffbeff9021cf6eecba2c2498e6413f7fd3303e8f4a1a3bac8bf53bc4b75",
+          "size": "1200x850"
+        },
+        {
+          "name": "accept-wait-without-ending-phase"
+        },
+        {
+          "name": "manual-advance",
+          "turn": 2,
+          "prompt": "Choose the next advance."
+        },
+        {
+          "name": "manual-advance",
+          "sha256": "b24a3644cc3b74a4dcef993e38169bfca933a047a07b3fd5fffacca2941a3761",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6"
+    }
+  ],
+  "generated": [
+    {
+      "scope": "new-game",
+      "topology": "cylindrical",
+      "maximumRounds": 1,
+      "ended": false,
+      "beforeTurn": 1,
+      "turn": 2,
+      "order": {
+        "Correlation": {
+          "Runtime": {
+            "Value": 1
+          },
+          "Session": {
+            "Value": 1
+          },
+          "Command": {
+            "Value": 2
+          }
+        },
+        "Status": 3,
+        "Code": "",
+        "Result": [
+          {
+            "Name": "result",
+            "Value": {
+              "Kind": 0
+            }
+          }
+        ],
+        "Interaction": null,
+        "Committed": [
+          {
+            "Index": 1,
+            "Name": "unit-orders.completed",
+            "Values": [
+              {
+                "Name": "result",
+                "Value": {
+                  "Kind": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 1,
+      "receipt": "build/m5a/gesture800-flow7.json",
+      "sha256": "abf9bc48613abdf4ed0b62af8289dabff4744e6a0e885a49f70941122ffacba9",
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6",
+      "driver": "da2660f937b6ed2aaf4e3aa5f824dc7d5541f51628b8033285242334e9e91c2b",
+      "checks": [
+        "edge-scroll-modal-stop",
+        "terrain-double-click",
+        "tree-explore-back",
+        "early-release",
+        "drag-cancels-hold",
+        "hold-preview-cancel",
+        "modal-cancels-shift-target",
+        "shift-goto",
+        "automatic-last-move",
+        "selected-rule-identity",
+        "human-ai-round-1",
+        "settled-classic-save",
+        "native-close"
+      ],
+      "save": {
+        "name": "settled-classic-save",
+        "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+        "bytes": 43339
+      },
+      "width": 800,
+      "route": {
+        "name": "hold-preview-cancel",
+        "target": {
+          "destination": {
+            "X": 67,
+            "Y": 15
+          },
+          "preview": [
+            {
+              "X": 69,
+              "Y": 15
+            },
+            {
+              "X": 67,
+              "Y": 15
+            }
+          ],
+          "dropRange": null,
+          "hint": null
+        },
+        "sha256": "12a65f614b7857524c037955b2d0fdb361d640f1c96f30b00c467d8876d00351"
+      },
+      "command": {
+        "Correlation": {
+          "Runtime": {
+            "Value": 1
+          },
+          "Session": {
+            "Value": 1
+          },
+          "Command": {
+            "Value": 2
+          }
+        },
+        "Status": 3,
+        "Code": "",
+        "Result": [
+          {
+            "Name": "result",
+            "Value": {
+              "Kind": 0
+            }
+          }
+        ],
+        "Interaction": null,
+        "Committed": [
+          {
+            "Index": 1,
+            "Name": "unit-orders.completed",
+            "Values": [
+              {
+                "Name": "result",
+                "Value": {
+                  "Kind": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "unit": {
+        "Slot": {
+          "Value": 0
+        },
+        "Token": {
+          "Value": 1,
+          "Occupied": true
+        },
+        "Position": {
+          "X": 67,
+          "Y": 15
+        },
+        "Type": {
+          "Value": 0
+        },
+        "MovesUsed": 3,
+        "Damage": 0,
+        "Orders": -1,
+        "Home": null
+      },
+      "terrain": {
+        "name": "terrain-double-click",
+        "topic": "classic:4:13",
+        "target": {
+          "X": 67,
+          "Y": 15
+        },
+        "sha256": "253fc34304349b55b528667fd5959c91b5edf3405d4e2500766887ff613f12c1"
+      },
+      "tree": {
+        "name": "tree-explore-back",
+        "root": "classic:0:0",
+        "branch": "classic:0:66",
+        "sha256": "2daf11e2cbd08aac61746de4d4d4a4056a75c1b0d1b581288af052b995741a64"
+      },
+      "scroll": {
+        "name": "edge-scroll-modal-stop",
+        "before": {
+          "X": -2467.5,
+          "Y": -33,
+          "Zoom": 1.25
+        },
+        "after": {
+          "X": -2503.5,
+          "Y": -33,
+          "Zoom": 1.25
+        }
+      }
+    },
+    {
+      "scope": "new-game",
+      "topology": "cylindrical",
+      "maximumRounds": 1,
+      "ended": false,
+      "beforeTurn": 1,
+      "turn": 2,
+      "order": {
+        "Correlation": {
+          "Runtime": {
+            "Value": 1
+          },
+          "Session": {
+            "Value": 1
+          },
+          "Command": {
+            "Value": 2
+          }
+        },
+        "Status": 3,
+        "Code": "",
+        "Result": [
+          {
+            "Name": "result",
+            "Value": {
+              "Kind": 0
+            }
+          }
+        ],
+        "Interaction": null,
+        "Committed": [
+          {
+            "Index": 1,
+            "Name": "unit-orders.completed",
+            "Values": [
+              {
+                "Name": "result",
+                "Value": {
+                  "Kind": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rounds": 1,
+      "receipt": "build/m5a/gesture1200-flow7.json",
+      "sha256": "d56b1f8f05df19fade32f25a83e11627f2be1fbc4a55d0004270d0c6c59e89b4",
+      "sdk": "11.0.101",
+      "build": "d1f0b691ab3d3f74a95d1633ccea8f816d22b5c0bd2b6831c03a887e58915db6",
+      "driver": "da2660f937b6ed2aaf4e3aa5f824dc7d5541f51628b8033285242334e9e91c2b",
+      "checks": [
+        "edge-scroll-modal-stop",
+        "terrain-double-click",
+        "tree-explore-back",
+        "early-release",
+        "drag-cancels-hold",
+        "hold-preview-cancel",
+        "modal-cancels-shift-target",
+        "shift-goto",
+        "automatic-last-move",
+        "selected-rule-identity",
+        "human-ai-round-1",
+        "settled-classic-save",
+        "native-close"
+      ],
+      "save": {
+        "name": "settled-classic-save",
+        "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+        "bytes": 43339
+      },
+      "width": 1200,
+      "route": {
+        "name": "hold-preview-cancel",
+        "target": {
+          "destination": {
+            "X": 67,
+            "Y": 15
+          },
+          "preview": [
+            {
+              "X": 69,
+              "Y": 15
+            },
+            {
+              "X": 67,
+              "Y": 15
+            }
+          ],
+          "dropRange": null,
+          "hint": null
+        },
+        "sha256": "5b84afb207e3ac9466b7761aadc285d26691af0e3746d23cf25122b35baa922a"
+      },
+      "command": {
+        "Correlation": {
+          "Runtime": {
+            "Value": 1
+          },
+          "Session": {
+            "Value": 1
+          },
+          "Command": {
+            "Value": 2
+          }
+        },
+        "Status": 3,
+        "Code": "",
+        "Result": [
+          {
+            "Name": "result",
+            "Value": {
+              "Kind": 0
+            }
+          }
+        ],
+        "Interaction": null,
+        "Committed": [
+          {
+            "Index": 1,
+            "Name": "unit-orders.completed",
+            "Values": [
+              {
+                "Name": "result",
+                "Value": {
+                  "Kind": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "unit": {
+        "Slot": {
+          "Value": 0
+        },
+        "Token": {
+          "Value": 1,
+          "Occupied": true
+        },
+        "Position": {
+          "X": 67,
+          "Y": 15
+        },
+        "Type": {
+          "Value": 0
+        },
+        "MovesUsed": 3,
+        "Damage": 0,
+        "Orders": -1,
+        "Home": null
+      },
+      "terrain": {
+        "name": "terrain-double-click",
+        "topic": "classic:4:13",
+        "target": {
+          "X": 67,
+          "Y": 15
+        },
+        "sha256": "2299a057bc80998d45c30de78c2ceadcd6c033a8feab0ae7f62147e8d4ed5b9d"
+      },
+      "tree": {
+        "name": "tree-explore-back",
+        "root": "classic:0:0",
+        "branch": "classic:0:66",
+        "sha256": "48aae594c0d2e69924db1d878c91dcbe080bbedef0e33ffcc0d14862483ebe0d"
+      },
+      "scroll": {
+        "name": "edge-scroll-modal-stop",
+        "before": {
+          "X": -2304,
+          "Y": 92,
+          "Zoom": 1.25
+        },
+        "after": {
+          "X": -2328,
+          "Y": 92,
+          "Zoom": 1.25
+        }
+      }
+    }
+  ]
+}

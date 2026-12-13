@@ -21,6 +21,7 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
     /// <summary>P05/P07 trusted host reveal mode, independent of saved Scored status.
     /// Ordinary player commands cannot grant themselves this report access.</summary>
     public Func<bool> UnrestrictedReports { get; init; } = () => false;
+    public Func<bool> CityWindowOpen { get; init; } = () => false;
 }
 
 /// <summary>Shared gameplay graph, scoped player commands and presentation context for local games.

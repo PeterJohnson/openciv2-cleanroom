@@ -281,6 +281,11 @@ internal static class DesktopBundledContentChecks
                     && Find(view, "single-player." + SinglePlayerSession.Found).IsEffectivelyEnabled == hasUnit
                     && Find(view, "single-player.locate").IsEffectivelyEnabled == hasUnit
                     && Find(view, "single-player.city.prepare").IsEffectivelyEnabled, "actions track the remaining unit and city selections after founding");
+                if (!hotseat)
+                {
+                    Tick(true);
+                    Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.StartsWith("End of turn", StringComparison.Ordinal) == true), "last settler returns to the end-of-turn wait after city management");
+                }
                 Snapshot("map");
                 Click(Find(view, "single-player.advisors")); Tick();
                 var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();

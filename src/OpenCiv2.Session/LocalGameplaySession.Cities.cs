@@ -43,6 +43,11 @@ public abstract partial class LocalGameplaySession
             var target = CityArgument(request);
             var report = CityInformation.Prepare(context.World, context.Process.Rules.Definitions, Gameplay, target.Slot);
             var result = CityResult(context, target, "city.prepared");
+            if (presentation.CityWindowOpen() && context.World.PlayerPhaseActive && presentation.View().SelectedCity == target.Slot)
+            {
+                context.World.Globals.TransientFlags.CityWindowOpened = true;
+            }
+
             runtime.PublishCityReport(report);
             return result;
         }, outcome: false, consumesInput: false);

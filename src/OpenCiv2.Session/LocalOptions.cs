@@ -3,6 +3,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Session;
 
@@ -10,6 +11,8 @@ public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
 public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name);
 public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
 {
+    public bool EndOfTurn { get; init; }
+    public bool ResumeMovement { get; init; }
     public int ParadropRange { get; init; }
     public MovementMode MovementMode { get; init; }
 }
@@ -88,6 +91,26 @@ public abstract partial class LocalGameplaySession
         return new(result);
     }
 
+    // A completed command can leave F04 suspended at the old input
+    // boundary. Only the round owner can decide whether to end the phase.
+    // Hotseat already consumes this boundary through its private scheduler.
+    private bool ResumeMovement()
+    {
+        var world = runtime.World;
+        if (this is not SinglePlayerSession { WaitingForUnit: true } || !inputHandled || !world.PlayerPhaseActive || world.MovementMode != MovementMode.MoveUnits)
+        {
+            return false;
+        }
+
+        if (world.Globals.ActiveUnit is not { } slot || !UnitActivation.Selectable(world, runtime.Process.Rules.Definitions, slot.Value))
+        {
+            return true;
+        }
+
+        ref readonly var actor = ref world.Entities.Units.At(slot);
+        return actor.Flags.Automated || actor.Orders == UnitOrder.Fortifying;
+    }
+
     internal LocalOptions ReadOptions()
     {
         var o = runtime.World.Globals.GameOptions;
@@ -99,7 +122,7 @@ public abstract partial class LocalGameplaySession
             new(!m.GrowthHalted, !m.ImprovementBuilt, !m.UnitBuilt, !m.InvalidBuild, !m.Disorder, !m.OrderRestored, !m.Celebration,
                 !m.FoodLow, !m.Pollution, !m.ProductionPenalty, !m.ZoomToCity), o.Grid,
             runtime.World.Globals.Multiplayer == GameMode.Hotseat ? new(p.ClearChatNewGame, p.ClearChatBoot, live.DoubleProduction, live.DoubleMovement) : null)
-        { MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
+        { EndOfTurn = runtime.World.Globals.TransientFlags.EndOfTurn, ResumeMovement = ResumeMovement(), MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
     }
 
     internal bool ApplyOptions(OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music)

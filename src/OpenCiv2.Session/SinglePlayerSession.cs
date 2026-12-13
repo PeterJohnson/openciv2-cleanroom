@@ -17,6 +17,7 @@ public sealed partial class SinglePlayerSession : LocalGameplaySession
     private Func<SinglePlayerGameplay, IContinuation>? initialize;
     private bool initializationStarted;
     public override bool Initialized => initialize is null;
+    internal bool WaitingForUnit => rounds.WaitingForUnit;
     protected override bool HasInputBoundary => rounds.NeedsInput;
     internal bool AtRoundBoundary => rounds.AtRoundBoundary;
     public override bool Stopped => failed || rounds.Stopped;
