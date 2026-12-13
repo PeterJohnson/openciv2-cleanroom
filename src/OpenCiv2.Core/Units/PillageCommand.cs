@@ -11,7 +11,7 @@ public enum PillageOutcome { Applied, Cancelled, Unavailable }
 public sealed record PillageChoice(PillageFeature Feature, MapFeatures Removal);
 public abstract record PillageDecision
 {
-    public sealed record Menu(int Owner, OwnedList<PillageChoice> Choices) : PillageDecision;
+    public sealed record Menu(int Owner, OwnedList<PillageChoice> Choices, MapPoint Position) : PillageDecision;
     public sealed record Attack(AttackWarning Warning) : PillageDecision;
 }
 
@@ -97,7 +97,7 @@ public sealed class PillageCommand(GameState world, RuleTables rules, AttackConf
         var selection = MapFeatures.None;
         if (choices.Count > 1)
         {
-            yield return new PillageDecision.Menu(owner, new(choices));
+            yield return new PillageDecision.Menu(owner, new(choices), point);
             int choice = operation.TakeReply()!.Value;
             if (choice < 0)
             { operation.Result = PillageOutcome.Cancelled; yield break; }

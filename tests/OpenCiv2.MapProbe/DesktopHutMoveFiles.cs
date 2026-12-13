@@ -878,6 +878,41 @@ internal static class DesktopHutMoveFiles
                         var definitions = runtime.Process.Rules.Definitions;
                         definitions.Cosmic = definitions.Cosmic with { ShieldBoxRows = 10 };
                         definitions.Units[0] = definitions.Units[0] with { CostRows = 4, Role = RuleRole.Settle };
+                        if (order is "worker" or "engineer" or "pillage" or "blocked")
+                        {
+                            var terrain = (int)Terrain.Plains;
+                            ref var land = ref world.Map.TileAt(from);
+                            land.Terrain = Terrain.Plains;
+                            land.Features = MapFeatures.Unit | (order switch
+                            {
+                                "pillage" => MapFeatures.Road | MapFeatures.Irrigation,
+                                "blocked" => MapFeatures.Road | MapFeatures.Railroad,
+                                _ => MapFeatures.Pollution
+                            });
+                            definitions.Cosmic = definitions.Cosmic with { TransformationWork = 6 };
+                            definitions.Terrain[terrain] = definitions.Terrain[terrain] with
+                            {
+                                MovementCost = 2,
+                                Work = new(new((TerrainResult)Terrain.Grassland, WorkTurns: 6),
+                                    new((TerrainResult)Terrain.Hills, WorkTurns: 6), (TerrainResult)Terrain.Forest)
+                            };
+                            ref var workforce = ref world.Civilizations[observer.Value];
+                            workforce.Advances = default(AdvanceSet).With(AdvanceIds.Radio).With(AdvanceIds.Construction);
+                            workforce.NumAdvances = 2;
+                            int type = order switch { "engineer" => UnitTypeIds.Engineers, "pillage" => UnitTypeIds.Warriors, _ => UnitTypeIds.Settlers };
+                            definitions.Units[type] = definitions.Units[0] with
+                            {
+                                Identity = definitions.Units[type].Identity,
+                                Role = order == "pillage" ? RuleRole.Attack : RuleRole.Settle,
+                                Attack = (byte)(order == "pillage" ? 2 : 0),
+                                Prerequisite = AdvanceReference.None,
+                                ObsoleteBy = AdvanceReference.Never
+                            };
+                            workforce.UnitsActive[0]--;
+                            workforce.UnitsActive[type]++;
+                            world.Entities.Units.At(settler.Slot).Type = new((byte)type);
+                            MapKnowledge.Explore(world, observer.Value, from);
+                        }
                         if (order == "tradehome")
                         {
                             const int caravan = 48;
@@ -954,6 +989,38 @@ internal static class DesktopHutMoveFiles
         }
         if (!Escorts(before, false).SequenceEqual(Escorts(after, true))) throw new InvalidDataException("Escort order changed");
     }
+    internal static void CheckJob(string path, int actor, string task)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+        {
+            var world = runtime.World;
+            var original = owner.Game.Player.OwnUnits().Records.Single(u => u.Slot.Value == actor);
+            ref var unit = ref world.Entities.Units.At(original.Slot);
+            if (task == "automate")
+            {
+                if (!unit.Flags.Automated)
+                    throw new InvalidDataException("Worker did not keep its automation flag.");
+                return;
+            }
+            if (world.Globals.ActiveUnit == original.Slot)
+                throw new InvalidDataException("Order did not advance activation.");
+            if (task == "pillage")
+            {
+                var features = world.Map.TileAt(unit.Position).Features;
+                if (features.HasFlag(MapFeatures.Road) || !features.HasFlag(MapFeatures.Irrigation) || unit.MovesUsed == 0)
+                    throw new InvalidDataException("Pillage should remove only the road and spend movement.");
+            }
+            else
+            {
+                var order = (UnitOrder)int.Parse(task, System.Globalization.CultureInfo.InvariantCulture);
+                if (unit.Orders != order || TerrainWorkOrders.IsWork(order) &&
+                    (unit.Counter != (unit.Type.Value == UnitTypeIds.Engineers ? 2 : 1) || unit.MovesUsed == 0))
+                    throw new InvalidDataException("Restored order or work counter mismatch.");
+            }
+        });
+    }
+
     internal static void CheckStackOrder(string path)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

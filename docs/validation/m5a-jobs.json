@@ -1,0 +1,3665 @@
+{
+  "driver": "528473b25b406bd1584d9994e3d23bb9d67be4da3f7294c1bbf17a0d9f48c6b0",
+  "sdk": "11.0.101",
+  "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de",
+  "runs": [
+    {
+      "path": "build/m5a/jobroad-key800-4/receipt.json",
+      "sha256": "f07234de5ba29046afa019936b80a47d1d9190e7df891670e24d1d67d7968f2d",
+      "fixture": "f84a843d2225385a51481db8c84893f2c627287d5b78c4e66be8a39677a5f0cd",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "72a8c51770801768e67295028c99824666fa44340e6517762b50e6f9d82e6b27"
+        },
+        {
+          "name": "road",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-key800-4/receipt.json",
+      "sha256": "0768f7b73cf2b83ce20764ab5d58668a70cee16c6b3c5051d62bf65c694d0ea5",
+      "fixture": "16c56016e7bc5233e3c9a91421dc24883c4674abb08a4af6046bef6f0bd22cd0",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "a71893466be4a03979d89150827036b0b0de817dfdcdaab4f338d2c17a249f0a"
+        },
+        {
+          "name": "irrigate",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-key800-4/receipt.json",
+      "sha256": "fc1d1186a7068db0c8bdafc56dead1e2c10db480586c5158a502a6f2d2acee38",
+      "fixture": "f699acbb095e63a34a0859673282879c18205af95593a495f44f104315050760",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "8367efb0df5fedd8476519d3e1c244228d45938f23a427e784b9621510ef8c7c"
+        },
+        {
+          "name": "mine",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-key800-4/receipt.json",
+      "sha256": "ca9e2291e75ee485efb82497a1fd0dcf08fa713185deec5a29beb37c19566011",
+      "fixture": "377cd441b3e9d4b65a084ecebb8060ba01b53a251dcc33272a0c099fa257fb28",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "74f8f22b3e15ca6b314ac63746e11078cdc27c772e6758dd8eef0e9862ef22b3",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "2edaabc4be1ccb82ab87edc34f09ed6d6c6477503d5e5b65c8b564003b7bbe81"
+        },
+        {
+          "name": "transform",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-key800-4/receipt.json",
+      "sha256": "f7466730f5412f0793b0cd369add3160e7f5a47c51a560b106556822ba76770d",
+      "fixture": "4814857a28662572875686185eb47670e56469b9c29cbc8e78bb21b3cd290106",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "8e029f2da97413a8ecda837e70b24d73772d0dd90a64b05758294bf9a447af38"
+        },
+        {
+          "name": "fortress",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-key800-4/receipt.json",
+      "sha256": "f014d3b7a42e022bac7bfee6127d1a3033808b274d2945a229d2bd4cf5a8ecd4",
+      "fixture": "eed6e5de30b8be4ef985fbcc9de877820857355e0a71ce1fdc6e473870e0a3e7",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0243ed1a684d8a00e77dcd1631bb6aa6900521d8135cf89d16581fb8c498eb53"
+        },
+        {
+          "name": "airbase",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-key800-4/receipt.json",
+      "sha256": "4d63ef1c04d881acf0befc31294a8e1fce15e5f1d3ed42f8442617ea1dedb4b0",
+      "fixture": "d7eef380a4dfdb105cc4692910e4f750ee19b7db505ddf088a3f8ad56696cf4a",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "f03ee486b3c22a1163c9b8d51e92ca25f13b392134e393dc564bce6834362977"
+        },
+        {
+          "name": "clean",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-key800-4/receipt.json",
+      "sha256": "f02c4d203c526cac67cf5c7589b1c6d61998209d03221a9209542896ef25665c",
+      "fixture": "bfed4fc1f358f2fca2acedb9124e5ef59e7a681419c69db10113d4db3c61ce44",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "automated",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "74b1c149f3b2a07f4e8b97b0dd442e06cefa3ea343e2ff6c6f6b6d52547b4058"
+        },
+        {
+          "name": "automate",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-key800-4/receipt.json",
+      "sha256": "ec625b845145432ac436468ad46e4f3b613e3c82ce11ad2f5f12500ee66f71c6",
+      "fixture": "233d465dd7d8970228cf854754dd9947e0fe20b1da683d74c84d0b41d5f88353",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ebdd7d11ad78539d4dd5d0259d647eab567794c759ab15db5818f43cba158e2e",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "5bdbad3be0218725a41c81bf272f4ba0399b970144c454d14e6e0a3d5b9f9a1b",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "5731bea8e8b215893755164d9ffbfd11bb5f45a6a368a0849dd9e437d1aa9161"
+        },
+        {
+          "name": "fortify",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-key800-4/receipt.json",
+      "sha256": "5c07ff64447f88cd90e551f4cf1649644454dcf78eaf255685a03c99a0a0a1b2",
+      "fixture": "fe7a41a820a765ddaa29c667bc76bd4f38e09bbb9ca7c4261696d9f5ac628633",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ebdd7d11ad78539d4dd5d0259d647eab567794c759ab15db5818f43cba158e2e",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "e30108cc8eacaf4586394f0d7e900e75a92f71c8066a3259431cff839d1176ac",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "f91d3d3911efe2182bb20f3cd97fc86da3b845ff74c325986fa3d3c8d2de2584"
+        },
+        {
+          "name": "sleep",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobpillage-key800-4/receipt.json",
+      "sha256": "695348670ea041656c92f7b7526ca89527bcd0ddc06c031d7353fc257383154c",
+      "fixture": "cd32c1b7e9ce950998938bb9f12ca481741682a40b80bf11138136d3be75c502",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ebdd7d11ad78539d4dd5d0259d647eab567794c759ab15db5818f43cba158e2e",
+          "size": "800x600"
+        },
+        {
+          "name": "pillage-key",
+          "sha256": "6b7614563ddc47e5167cf37c485ae9527df6dc293bc84a996a6422bc41da47ab",
+          "size": "800x600"
+        },
+        {
+          "name": "pillage-mnemonic",
+          "sha256": "6b7614563ddc47e5167cf37c485ae9527df6dc293bc84a996a6422bc41da47ab",
+          "size": "800x600"
+        },
+        {
+          "name": "pillage-menu",
+          "sha256": "6b7614563ddc47e5167cf37c485ae9527df6dc293bc84a996a6422bc41da47ab",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "0702f545300eee478df0b9640a03206c2ce24886d7af2df1bab2d9832515b4b2",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "a09e594bfc81a2bf51a781e603a8d261d93a17a5ebdc85149daebac34fb07746"
+        },
+        {
+          "name": "pillage",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobblocked-key800-4/receipt.json",
+      "sha256": "6701fa71dd80aa3c6bc80e12875931dc2e4f271d0d62960ee9c29bed98776f19",
+      "fixture": "e91df6bebfcef5494ebacf3dac1f4b7dd43f630d5804050c9fc0dacb5f9c33b7",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "blocked-r",
+          "sha256": "2e3b6e55ec246c67cf29c99e837b8e389bbb6e30b4b0af50af89698348833af0",
+          "size": "800x600"
+        },
+        {
+          "name": "blocked-p",
+          "sha256": "983e3f0eea56d6c67d41e34be454c070f8d5effad3ab6b019dce5c1e4242f2b4",
+          "size": "800x600"
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobroad-menu800-4/receipt.json",
+      "sha256": "26fc3ce2dc5684589f77e179c5fb4a59469dcb987197526e4a46d8045e03ba15",
+      "fixture": "8ad55d446d3ef1bf5841ca74959c2af6bff0fd659d37ccd54b122ea1e6206012",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "efca50292469c121520882ab36f442edfcdd5388c54712f66fb7d9ceb8fd0b1a"
+        },
+        {
+          "name": "road",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-menu800-4/receipt.json",
+      "sha256": "8a5cc264ee461b739b8b6ca00404e3e3d27b009996ecad18e188e4f115029557",
+      "fixture": "0720aedd5cf3fd6140c2e6fb16969312ead2e85b13bdec279706533c4df7c184",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0c0aec1f081ce65f619ede169fcbd0be19f5dae37b089269b6830c208e082943"
+        },
+        {
+          "name": "irrigate",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-menu800-4/receipt.json",
+      "sha256": "661b10d7ff5a704c88cedb74ebc0061508d0da2fcb39ae0c22da4fb463317103",
+      "fixture": "72c6757406a8e7601ab81943d8491637c1e6d5f2214b0f367b8557c0cfb5f817",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "baab12fb6dcbbc194deed62007fe510f2d968f78ef3cd7fec0c831ac3f6b8264"
+        },
+        {
+          "name": "mine",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-menu800-4/receipt.json",
+      "sha256": "7107e694b877b269750602a47c38d17217435fc508e5fadc3bd2dcb3cf8d7a45",
+      "fixture": "f642c6b3a61fdf2cf0a4bbe9d0889fffb15cf1cfc3d7163bf6790e2082c0cfe5",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "e350bd569d19692a99609653d8006cfa44a6afe85da113533589566369e95003",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "941db33e5267c85cb5a646caf36c7c3260561f1a4655f0c8cd81250f93077972"
+        },
+        {
+          "name": "transform",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-menu800-4/receipt.json",
+      "sha256": "ab06f7cc2d85363db4e7fa3ef3987a12e9eb9848a27150f97d7441611a5b602c",
+      "fixture": "a24255f0b4449f333cc3876c632e7f8530d920e0e436c2cc77b6a7e402411d9a",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "e435dcc61f039ca6c7b4e1b2ae5421f5780ce2022776e74589ff0d30ba9f1f61"
+        },
+        {
+          "name": "fortress",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-menu800-4/receipt.json",
+      "sha256": "2d65465663faea382038ceb8ed394c2a5d70a503ea1b93383919d1bc6a5d50d6",
+      "fixture": "6413762ba220b95bafa77b22a1a40c4e6da5b38d893d5e2afcdf12e7f53dfa4d",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "bed97de0ab2365d72b338a8b42d62513f06e664f6587bd97685ca6714ca67571"
+        },
+        {
+          "name": "airbase",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-menu800-4/receipt.json",
+      "sha256": "a1749da6a6461800fffbfa9920fe010c4849a3ebb58e5aefa21bd1f406526cf1",
+      "fixture": "472323ffb30a7fcc850af1b3b84fd6e8b8a22f079741d574077ead72187a9049",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "ba6d8ab3033a3f0a50982dd1319b99af928add05fdaafa1876d060a52fa41fdd"
+        },
+        {
+          "name": "clean",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-menu800-4/receipt.json",
+      "sha256": "f53c28119398e58d603d474889faef7cc6edbd43cba61cfe8c9f85f6fdd7c95d",
+      "fixture": "c8df98a696a02c36381e96b77011fdc5269732307934ff2318ebf4aa159040a1",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "automated",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "73ded28b7ca4b88a35e8c88650bc42c233d0369b269d5ab1bf6c3ca90fbdf665"
+        },
+        {
+          "name": "automate",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-menu800-4/receipt.json",
+      "sha256": "3bb8f995cc81fe9c4e774265fb3f988ecf6290bbd3c363937455db7a7fa89e8a",
+      "fixture": "4eeefdc1b47fe7a951eba7183a564e4f312463ef074c3799228a541b118c4af4",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ebdd7d11ad78539d4dd5d0259d647eab567794c759ab15db5818f43cba158e2e",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "e30108cc8eacaf4586394f0d7e900e75a92f71c8066a3259431cff839d1176ac",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "18bfdc1f96f01b3925ad61bae9c72ce889495a0afce485a59ee10eb9d5d5f1a4"
+        },
+        {
+          "name": "fortify",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-menu800-4/receipt.json",
+      "sha256": "90a8e88d4b6184585cfe4f756744f8f4421d539802d109b4568c0cfbb73dc304",
+      "fixture": "a9bc4afe9f5a6d354f3b0cfcd504e4c1ef0320cfb3bff483a8947ccb940e3d58",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "76f7106365f8096702026cc99b00e1a1c8697563d18f3367ddff40984d84a505",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "e30108cc8eacaf4586394f0d7e900e75a92f71c8066a3259431cff839d1176ac",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "c04313486ddf546fe69c96b93b092b466c60811ea162b2dcd9a9b8ab33f165f8"
+        },
+        {
+          "name": "sleep",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobroad-mnemonic800-4/receipt.json",
+      "sha256": "064a4bf0872eb0bdf67c2f1a48ee203b65fd88f75869a85a0da61f3159828c29",
+      "fixture": "592baa8ac3c69fafae9fe32a7540c9109c1742e6a2f43063777225d56462d19d",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "afdfec9ad25b8b5121f7b8885c57b8eb5227a1fd0736fe3218be85c445bd5897"
+        },
+        {
+          "name": "road",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-mnemonic800-4/receipt.json",
+      "sha256": "9690403254847c3bb40b6a7e6be0d77ab371fddf90f56958200652ccec5b0bbc",
+      "fixture": "8b70d6b28337a15bea7afa7f64255f8ec5eeb289157dba373fae651ac9511ee5",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0a257181ba25ba00f72fbba1b670488a215fb0e77e1378e9ba132aa618621346"
+        },
+        {
+          "name": "irrigate",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-mnemonic800-4/receipt.json",
+      "sha256": "9af14be9725f65b3376cc10defb8a41ddd6ea7b1acb99da9f629d520287876ac",
+      "fixture": "a2c87b3a2c2197dafb29a04679b8259ce538428792a47b849f28253bb5ffa0a3",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "3133891a05ba3a7bb44060ac9bf9f2d37b7364cdfe28e7f274f4220b5779877e"
+        },
+        {
+          "name": "mine",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-mnemonic800-4/receipt.json",
+      "sha256": "d49682eec125529fe9e90f2acb70495f2251aacf9783cd76029208b06f35efee",
+      "fixture": "fbdaec0c749cc654661dcee79bee706c427fc97e157387d1a057a82ed195c855",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "74f8f22b3e15ca6b314ac63746e11078cdc27c772e6758dd8eef0e9862ef22b3",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "52271434ff393a324d6b2b0122fbf56ca1cd46e42fa852c8db6e4d5fdc42e465"
+        },
+        {
+          "name": "transform",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-mnemonic800-4/receipt.json",
+      "sha256": "2418fad63763ad1588fd42084b13f0f5ebb49e2469d48269f4ab1dd4546fa277",
+      "fixture": "70c1dc650648f6a8d48f4b3c6ded1b32ad1d834d4042925c98f1678515cea3e5",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ceb3e32770d23b99fe862af080d91afcf0bcf0b5436e73cc7706e833a1108305",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "b2f46c3aede1cc3b8851906c13d42d933021495cb338a0d0199c29820fa8f60c"
+        },
+        {
+          "name": "fortress",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-mnemonic800-4/receipt.json",
+      "sha256": "99acf8fc724e688118538ac304971608b03353717f6cef468592c1d9f34f4479",
+      "fixture": "7cf2afd4c9e50a605c988f1e76579eac8c45590c91f50ef4479ca5f814ae2639",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "33035827702b1377815abf8409fe6c1de8e1d98e492ee85b8fa793b80f795d25"
+        },
+        {
+          "name": "airbase",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-mnemonic800-4/receipt.json",
+      "sha256": "4a58235fee2a2cbf85858b05eee670836bc7a8862f44784b46807ad4154b1ee4",
+      "fixture": "8aadb5d825d6ff677c61845d5031697be8efbfad1f0124808952fc00eaefe91b",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "4294cc0b5dbe7f54b22cb0b6b0b12eea471014d926df05645cfcf5d86cfea13a"
+        },
+        {
+          "name": "clean",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-mnemonic800-4/receipt.json",
+      "sha256": "8ff1b5e3aebe18b864269df7be9005c43d648ef672dbe0296781df2a21a924e1",
+      "fixture": "62a9a5d73354fc594fad3c735ee83da7c993f27f8ae9f02729d18f1cef5801e4",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ba1a7c93e4925d45ccf8cfebd10d236278fb36c1042a3d769501b963dcec115b",
+          "size": "800x600"
+        },
+        {
+          "name": "automated",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "c556ffbd7dc445936de1fbdbde18eb5dfceec1270755783d8611c1152241dfe3"
+        },
+        {
+          "name": "automate",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-mnemonic800-4/receipt.json",
+      "sha256": "b7e12df9099ec6e400b3a6bf5c0f2b63cf81f956cdd994667a6c9466555932bb",
+      "fixture": "db07f2bba47410b005b2e60b50b7a9cd2adc7301671e32a951388590cbce6410",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "76f7106365f8096702026cc99b00e1a1c8697563d18f3367ddff40984d84a505",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "5bdbad3be0218725a41c81bf272f4ba0399b970144c454d14e6e0a3d5b9f9a1b",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "39e7d29e1464de0db3d71a78be901e003c2d8744cb6d8f60e03d2fd5af8aa897"
+        },
+        {
+          "name": "fortify",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-mnemonic800-4/receipt.json",
+      "sha256": "c823775ce0d678a3dc36ca83845cb5e506a8e0ddd58f21605a2665bd1a537339",
+      "fixture": "822f392c6eaf929000e3c95807b62f1cc6776491d19023792230cd4b85596ae1",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "76f7106365f8096702026cc99b00e1a1c8697563d18f3367ddff40984d84a505",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "5bdbad3be0218725a41c81bf272f4ba0399b970144c454d14e6e0a3d5b9f9a1b",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "c3b7446c4af58f7d1a52cc84e550cccb865fbb615930c4f3a432d653d4ee84a9"
+        },
+        {
+          "name": "sleep",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-shift800-4/receipt.json",
+      "sha256": "b0bc2b94d3adff3be4099c8a57bb95927ed174339006bc85ec4107795fcc53fe",
+      "fixture": "36a1ac343932afa282278a2320971c0644f381ce4cbe1b72a31e07b03470fc4c",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ec82f2e7bfe33094919b81f270e364fdb5e26571643be665cd6cdcd3195580df",
+          "size": "800x600"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "ee1314d771ad48c6f1bd8d1bfbe73aea8eb37caf7667e66a54f951198644dc49",
+          "size": "800x600"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "25e53b85f40aa6e8faef26d932904256c873c173f6423df800fec481283aeaa6"
+        },
+        {
+          "name": "clean",
+          "route": "shift",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobroad-key1200-4/receipt.json",
+      "sha256": "4d2608c38c2e72b398417ced20488317888e60ab73f1f60be24fde75a55bbd5b",
+      "fixture": "533bdaff29fd9310d5b6048cc656b24eefba9f90f6f1a5498d6c0da0efb685c4",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "5df7d75f553ec93acc07387466377b1fd81e759e9c4fd2592d3d9b7cfcc046d9"
+        },
+        {
+          "name": "road",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-key1200-4/receipt.json",
+      "sha256": "dc605f2e5d9847ef9b288a9957d456c2e850c2f1e376b8ab44b09bacadcc085b",
+      "fixture": "0a40bcdecfb1ebb017b11262906669ca6fedd79749783354d78a59cb098d24ad",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0ee1b57148e4ebc8c306db0b792329d933df9bd6eb30e6488cea16d48adb063e"
+        },
+        {
+          "name": "irrigate",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-key1200-4/receipt.json",
+      "sha256": "a5c4f55426d96ae56c9621141209f4bb0213af4b1b1e2fe1c3020f5bf4ac3a1a",
+      "fixture": "5c0f468aac18860c4a47a957ff637573ef3c182f88d3612ba70b274e02f7470a",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "ac8ece465e471506e75c1d9a64119e642233c27691179ce3137969389b209dc0"
+        },
+        {
+          "name": "mine",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-key1200-4/receipt.json",
+      "sha256": "b1a9d85a728a3cb3e8b5b74718f14e71aeb015468e99333525147b8436bcefe4",
+      "fixture": "acdadccc63a8b1232a07dc11fdccd75918fd22c345221d532676c0032bfe1f36",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "e60dd508f397ea3bf415b602908befc747e693a9f30b8649017765ceb5bb52ae",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "77500d17370791f9dde1e2004ff3268fd8746854ceaad7bfbd5deea85d6ad142"
+        },
+        {
+          "name": "transform",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-key1200-4/receipt.json",
+      "sha256": "3d84b79d6242b89601fe08ba9978afda0d62e7123559ada4915fc1979d71a481",
+      "fixture": "a21996812d930a1175211856eeab60c475e4fe6b5d982ef558460d032562d9d8",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "c0cb62367c10efe0f063921597b7a8260998cc76332afb2a1cb55d005c19a6ea"
+        },
+        {
+          "name": "fortress",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-key1200-4/receipt.json",
+      "sha256": "1a2fe1ab436362a27bc8514adf0e8aa850be0f49e014dd4eadaec3a10dddb346",
+      "fixture": "0fb39654c7b883fdcd528ccfc8cac091d7404fcc208b0948903b270bb9228746",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0790f2284be56e65972b08ac155b0af1f7a3c9cc02f22b3413e8eff5ba4854e4"
+        },
+        {
+          "name": "airbase",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-key1200-4/receipt.json",
+      "sha256": "7355033774fe13f6d74bc2cd0ee6f32d5bec1832d862a05d1e91236df5cce632",
+      "fixture": "9dd50515468d1e21b4e280ce86f0e5c94da8a7d53211101f6f47c02de867faee",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "55cd7974d18f6b900beebcb95a56091fb98acacaa0051874345120570cfa3154"
+        },
+        {
+          "name": "clean",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-key1200-4/receipt.json",
+      "sha256": "054c1f50b1c843ffc44703b929cc3954a3d9ef271d41f2375c4b959ac23a6ce4",
+      "fixture": "345f7a7032092efbb96f5303da5a8a531c73553dd1d780179a7781c9627db3fe",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "automated",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "eab8d88bb7aa6f41fd12e3271b6ac3fda0d725b3bf41f39fa653537228467625"
+        },
+        {
+          "name": "automate",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-key1200-4/receipt.json",
+      "sha256": "b8e268c0103fb4bccbf9d0de7ea16bc540872bc019b590d5ae24084976e66eab",
+      "fixture": "396cc68fc32e963e5452deb4843bd4c79b3910b3cc1bf41e7025a5d91163bc82",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "f3b1fffdc78e9ce30459973d296802618c529b0ae27eea9289d321970c926ded",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "2cf1586ef8b045407ba122cb61ce0eb579c5204250a8638e36c76c051b9aebdb"
+        },
+        {
+          "name": "fortify",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-key1200-4/receipt.json",
+      "sha256": "0148d84aa6e4fd34e9253b8c8c77d89e619e8fac0ed19b2bb58a364a001b4e9b",
+      "fixture": "26cc6da6b63ca71dcff0e1f2191a920ccae299c51b6dffba9e70404169e0bce5",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "f3b1fffdc78e9ce30459973d296802618c529b0ae27eea9289d321970c926ded",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "d71a04bf4ff65455222200bcf21a0edaea3114118022a88fe711fe4faa899117"
+        },
+        {
+          "name": "sleep",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobpillage-key1200-4/receipt.json",
+      "sha256": "e8b074be174439104f6329f70582cdfa5d7245db162d145cbe10d045606067da",
+      "fixture": "908fa790a8b94ec64d0d434f3639029e7ca5deb12a630cd53d21059d8124853d",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "pillage-key",
+          "sha256": "7c7a7d7e6edfedbca07b2ec6d26e56c082e8d7e9999650477c7373590b692311",
+          "size": "1200x850"
+        },
+        {
+          "name": "pillage-mnemonic",
+          "sha256": "7c7a7d7e6edfedbca07b2ec6d26e56c082e8d7e9999650477c7373590b692311",
+          "size": "1200x850"
+        },
+        {
+          "name": "pillage-menu",
+          "sha256": "7c7a7d7e6edfedbca07b2ec6d26e56c082e8d7e9999650477c7373590b692311",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "b4796622d2ea21be9b0eddb0a2e07642d7dadbe63fb0e52812681956ca340ec3",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "7edd12a374be6252a66d5558d49ac3d4f745988b1ff9692b6bfdd489b0295eda"
+        },
+        {
+          "name": "pillage",
+          "route": "key",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobblocked-key1200-4/receipt.json",
+      "sha256": "b80efe2fb5a706f352c80b338462776744e02c423ede961c14abf80ef22cdea9",
+      "fixture": "7f217d0327b61439280d7bc0afb4b5746f4945ac6dc0da3e03e15a7eaa6e21d3",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "blocked-r",
+          "sha256": "bc684e68b458ac91fad33555566c4f759099aa0d1e513a9e998c67600301a319",
+          "size": "1200x850"
+        },
+        {
+          "name": "blocked-p",
+          "sha256": "8811f2be5aa3fe51586ca678671ba2fdb23fdef9e2b7672af048db77faba01a8",
+          "size": "1200x850"
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobroad-menu1200-4/receipt.json",
+      "sha256": "32095a977cbca480a3e231515bb2f8455b8bbaa0f7d19025ec5deb8c1bfd6286",
+      "fixture": "be9aee8f20211f0188f7f51abe93648c2331ea9b3d877917bfea4c553867e49e",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "a387a0b837c0a6a6c07ed1253878809f00c5ba297fc18e4bc0655f66003ba9f1"
+        },
+        {
+          "name": "road",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-menu1200-4/receipt.json",
+      "sha256": "53b2b037f96332783f43f5e420574ca89bc89078278cbb284262eeaeb69c0464",
+      "fixture": "80eea02cfc8412e5497749854c02b6c574f04e8c79e52c7b8e468efc106477af",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "e3a0da54ee2becefbf3d7f64cd14faffe8f5be3e803f370d1ffb5ddf2f54f9f7"
+        },
+        {
+          "name": "irrigate",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-menu1200-4/receipt.json",
+      "sha256": "f086d574c672114c65d22e36c3ef26fba5daaae395662d3f80c5a1d111aedb5e",
+      "fixture": "2c7c3c18da196821d42b167b5f0a0a41d7866299e77057131d920a377e00c708",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "f9ad331d09559d4716761d727e5360b2749a9a5f59008c1cf1dff1d1a73cc0eb"
+        },
+        {
+          "name": "mine",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-menu1200-4/receipt.json",
+      "sha256": "52819838fc04e3352b9eaaf58d51cf5dbd76d9b3bf9223f0b413b4a1d045d748",
+      "fixture": "886830b4371e92a12dacd45e83b26fa422a5bd0c7fafdf827d255c5af8e280f6",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "e60dd508f397ea3bf415b602908befc747e693a9f30b8649017765ceb5bb52ae",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "73f624966c3cf23d5905305fe6f07d75aa18fc550f450ca21d65b4f45b6f4929"
+        },
+        {
+          "name": "transform",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-menu1200-4/receipt.json",
+      "sha256": "6891e16ee6bb596c5d517c371b239d2e47d098dd7740160f82034ccd115b312f",
+      "fixture": "bf4e47d84c30b0b13f454426ffbfe97bbf01d567a8ca41dbd044050d811757fd",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "88878a96784cef88bb1eecfef16d5615940bb7d31053732657e25df1a287ada8"
+        },
+        {
+          "name": "fortress",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-menu1200-4/receipt.json",
+      "sha256": "822ab8138e2c902328a38ec522552412ef1785b667dd563ebebd531abfe27b49",
+      "fixture": "c35199e9b9c5fc31a62f7a4a5e5d1d8dc3848dc98969f9e1c7e9f5000b6d6f10",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "b668713e51b57824a92ee2e86f2c08049cd9c1eae85866e997482b77c417fb01"
+        },
+        {
+          "name": "airbase",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-menu1200-4/receipt.json",
+      "sha256": "8c4a55774c182b88c3aab9337517c225dad192f2b98948683959e470e16eabee",
+      "fixture": "8a0a693847a1b9ecbbda0d81304ed3afa86e7672b4d0be0ffa363c49d05327ff",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "5face428f847eb0112a14b940f7b075cab473f3e1c7ebd042101833618a9be6b"
+        },
+        {
+          "name": "clean",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-menu1200-4/receipt.json",
+      "sha256": "a1afa94ec8b821664f06b9065678319d108f62aabeb0b12021969b8142d80caa",
+      "fixture": "be3aa3f05d8e29e13021ce2100cc36f34a18a8edb454741c39a899a9be3575e7",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "ae3c977decbc8890f7ed5300a4fb3d6419cfaaeb23312c6a87dc9f11f9459a46",
+          "size": "1200x850"
+        },
+        {
+          "name": "automated",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "cb3b2ad227ea403ae27aafcc755833974fcb9cfd3c4039ddc71e5a74541f38bd"
+        },
+        {
+          "name": "automate",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-menu1200-4/receipt.json",
+      "sha256": "e8378ed34ab090c87f7d5cb4652c20450d0916c3e259cb2866b42c62004b8e53",
+      "fixture": "2b32bbe42826cd7bee9c380831c9419ab72c2534c9df86d3de72c117d29e73c5",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "2f43a03ac20de6c5acfda2b78f2fb8318cbbf10ae901cb11f9be4bf3c7c0fd32",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "f4e1317f9c1774f824060236f4660a13f85dd64e164ba8d41bb3939dbe386e67"
+        },
+        {
+          "name": "fortify",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-menu1200-4/receipt.json",
+      "sha256": "92357ffc350a578a8507375a04b9c7d1631e49accf110d819045fa096946c4de",
+      "fixture": "130519af3c2524daaa56b2e4c555a1a15b9f042ddda56ce04f0b7fb23e0e6a75",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "2f43a03ac20de6c5acfda2b78f2fb8318cbbf10ae901cb11f9be4bf3c7c0fd32",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "81087130d48942f2cf466c587525b88a1c6982b91fe0ac4cfb2bfbe3900ced7d"
+        },
+        {
+          "name": "sleep",
+          "route": "menu",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobroad-mnemonic1200-4/receipt.json",
+      "sha256": "7218c40658e515368203853f5d5dd37e8c6de32600c7097a0b4e2d8301248b83",
+      "fixture": "7b7702a57638bb98b6b942c935188a585d206fb524775b1dc744584349e1aa44",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "8ad60de472e4dd0fa69827916b69a38074d133e168b6f189a057e86f83a8e17d"
+        },
+        {
+          "name": "road",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 5,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobirrigate-mnemonic1200-4/receipt.json",
+      "sha256": "e4a36d018f6062ffdc9887310e8768de761af7a99d9de0c88420833aab881d92",
+      "fixture": "f61ad43a80518ffdd947acf382fab6e23e45ef6eb6a436ba32eaa19133d2a9ac",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "086bf499a432d6253746be5e4feb231776b9aae0e74ce99fb64e7405dca4d387"
+        },
+        {
+          "name": "irrigate",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 6,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobmine-mnemonic1200-4/receipt.json",
+      "sha256": "e224c2f4af3413e17ffcefb0549343816ab9d9c041ec453ea492720b7c09016d",
+      "fixture": "53e74ce0eb54acc12eeeff55cd1e3fb69591ccfbdcf2a3325024e92aaf28077a",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "6ff4c4bda4af0f9a8ac5b1705a39b61ccb3a69466d6fe16196f28699d6ada8d2"
+        },
+        {
+          "name": "mine",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 7,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobtransform-mnemonic1200-4/receipt.json",
+      "sha256": "1550c51755db22d7c6dbc7e8ec1771f43f7a434e69da00f83dade013798456d0",
+      "fixture": "36161128a88821a9cdb9bcaba7ea1b823c302ca1afd9925a0fb0f8cbb8bd307b",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "cf91215cbd6ab1dd9e5f8854c80c82d0b098df4dfc51a5c6dbdf07bc3fbf169b",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0417a76862ca955505cc0fd357898c290648beace03aa05c4c70d03e8b1dd7ab"
+        },
+        {
+          "name": "transform",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 1
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 8,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortress-mnemonic1200-4/receipt.json",
+      "sha256": "fb7925624a31b46f82a52da9a4fe821c85c0c4fb1956cd226aab2e82e1e192eb",
+      "fixture": "a5e5dd0fb5cefd440a0e11b4f4cdba514e0bab43b7aa58d27cd2a31f137f524a",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0211d962390a817ceae863d3bf29eb10106be71befe0b0f94a6e03cfb4893601"
+        },
+        {
+          "name": "fortress",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 4,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobairbase-mnemonic1200-4/receipt.json",
+      "sha256": "6bbf4937d6d9f64b1319c8126ff3e39c769ebb233f86553b6a99ed3f4d89cc66",
+      "fixture": "af1d3d63f2c2cdb47b50af93480b2e3f2fad71d1cbc392ebffd79c77dd2bd8c9",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "baea8c0a0e37487e550ea01761cb10089ba7811f4025863714b6d972d1c030d3"
+        },
+        {
+          "name": "airbase",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 10,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-mnemonic1200-4/receipt.json",
+      "sha256": "d0ac962293006e47d73a67f392bf9f9060cabad66e70700f7734a5f57f08f737",
+      "fixture": "ab7f26387055757eeac17e0134fa976423de4c974ba50065bb39a52093f8b301",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "30a272abefa61805c8c8b6f0fe67893ba11f63e2e5a0413da93ea9b36ad04793"
+        },
+        {
+          "name": "clean",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobautomate-mnemonic1200-4/receipt.json",
+      "sha256": "52c6f2551496882551e0906de9628e78b0890f2bbf3e0425ea8458028ef6cf86",
+      "fixture": "e8e35dbe6f43df85a9f57ae4cea7f8c32913f935ff6a87bc50a50b35d209f267",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "automated",
+          "sha256": "c42db1b7c2ff7e9d6d38f2ae940ecd1f242671739a6d8ca35707c36385a3cc0b",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "2ec490241115a0937ded7ae629b9d1cedf55ccfff2106212e97d1a542a17c53c"
+        },
+        {
+          "name": "automate",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobfortify-mnemonic1200-4/receipt.json",
+      "sha256": "f1aff88bc448bf76c4149e8b262961af40fada915bba910ba3b857373fb034ed",
+      "fixture": "e1420aa79eab97b59ec6188b80b29caa30316515e4de32e48e8df183b49c01d6",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "f3b1fffdc78e9ce30459973d296802618c529b0ae27eea9289d321970c926ded",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "7868b97298e7fe916aa2e7a6b7934b713335192eca3c9eced9e36efe59ee39f2"
+        },
+        {
+          "name": "fortify",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobsleep-mnemonic1200-4/receipt.json",
+      "sha256": "e03724a848bebe667a446d1472936d4bacf0d75f4b278f2a5cd3e542a7cfc346",
+      "fixture": "af35748d02b2b6ca11f0fb265714bc7dd6e0a1fe23a19abb5c5dae59c9f5a927",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "0460efbf7f9a728d2d5c11b8cebbd171c0161fd4d95d7d8ed99b04222366b527",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "f3b1fffdc78e9ce30459973d296802618c529b0ae27eea9289d321970c926ded",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "0731d3cca033097f0160dd51848f966555ef6a7158d69eb6ebc505a6350abb97"
+        },
+        {
+          "name": "sleep",
+          "route": "mnemonic",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 3,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/jobclean-shift1200-4/receipt.json",
+      "sha256": "b1844786a75640bfd7d5b56bc98edf3d2d80a3d0f34ba55782af9ad9a49302c3",
+      "fixture": "e3852379e588e216b271980f83c9bba9473340ab06a8c63fed281ce434c69fad",
+      "checks": [
+        {
+          "name": "initial",
+          "sha256": "c0cfab9d5d844c8a0cfd4bee45619ea0db08cbd50226ebd859e7f28d34ae9fc4",
+          "size": "1200x850"
+        },
+        {
+          "name": "next-unit",
+          "sha256": "6d8423433dd191b5592366789981c4100bad01d3997e3c9838d3b6fbdaa12053",
+          "size": "1200x850"
+        },
+        {
+          "name": "restored-job",
+          "sha256": "c67be6a9a65de4b9dbfbd7880a650153fca9db3812542e4b3b7bf78b8feb138c"
+        },
+        {
+          "name": "clean",
+          "route": "shift",
+          "unit": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": 9,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "nextUnit": {
+            "Slot": {
+              "Value": 3
+            },
+            "Token": {
+              "Value": 6,
+              "Occupied": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

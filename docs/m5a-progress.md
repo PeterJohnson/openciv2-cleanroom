@@ -1577,6 +1577,34 @@ private handoffs, advisors and bundled startup, resume and autosaves.
 The U01, U04 and C05 focus run passed 176 cases. A standalone rerun of
 the native suite passed 3,324 cases after an interrupted parallel attempt.
 
+## Work orders
+
+[Desktop receipts](validation/m5a-jobs.json) cover 33 isolated X11 runs per
+size using native saves with authored worker rules. Use the orders driver
+with `--work` and `--route key|mnemonic|menu`. These tests use the bundled
+command tree. They exercise the following desktop behavior.
+
+- **MP08** Road, Irrigate, Mine, Transform, Airbase, Fortress and Clean
+  activate the next worker. A separate MapProbe process reads the saved job,
+  spent movement and first work increment (two for the Engineer, one for the
+  Settler). Both p and Shift+P clean pollution. With a railroad already
+  present and no pollution, r and p show the rejection in the strip and
+  leave both unit and command unchanged.
+- **MP09** Shift+P for a combat unit and Alt+O then L open the chooser.
+  Cancel keeps movement and both improvements. Repeat via the menu and
+  remove the road. Check the next unit and verify on restore that irrigation
+  remains, the road is gone and the actor spent movement. The illustrated
+  map stays behind the choice. Reviewed captures show tile, cost and
+  keyboard focus on Cancel.
+- **MP02** f fortifies a combat unit and spends movement. Sleep passes
+  activation without spending movement. k automates the worker. In the
+  synthetic polluted tile exercise it starts cleanup. Check the automation
+  flag in the player projection and again after restore.
+
+The [control runs](validation/m5a-job-controls.json) cover hotseat, binding,
+advisors and bundled saves. The W04, U04 and F04 focus run passed 249 cases. All
+3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1611,14 +1639,14 @@ the native suite passed 3,324 cases after an interrupted parallel attempt.
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
-| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
+| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). Menu parity still open. |
 | MP03 | Select from stack · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | MP04 | Goto City · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | MP05 | Home City · U04/C05 | desktop checked | [Unit orders](#unit-orders). |
 | MP06 | Disband · U01/U04 | desktop checked | [Unit orders](#unit-orders). |
 | MP07 | Build or join city · C01 | open | — |
-| MP08 | Terrain job · W04 | open | [Order menu context](#order-menu-context). |
-| MP09 | Pillage · W04 | open | — |
+| MP08 | Terrain job · W04 | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| MP09 | Pillage · W04 | desktop checked | [Work orders](#work-orders). |
 | MP10 | Transport and landfall · U05 | open | — |
 | MP11 | Paradrop · U05 | open | [Paradrop](#paradrop). |
 | MP12 | Airlift · U05 | open | — |
@@ -1785,22 +1813,22 @@ the specification does not remove the menu test.
 | 330 | MP01 | t | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 340 | MP01 | c in View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 401 | MP07 | b | open | [Order menu context](#order-menu-context). |
-| 410 | MP08 | r | open | [Order menu context](#order-menu-context). |
-| 411 | MP08 | i | open | — |
-| 412 | MP08 | m | open | — |
-| 413 | MP08 | o | open | — |
-| 417 | MP08 | e | open | [Order menu context](#order-menu-context). |
-| 418 | MP08 | f for Settle | open | [Order menu context](#order-menu-context). |
-| 41b | MP02 | k | open | — |
-| 420 | MP08 | p or P for Settle | open | — |
-| 421 | MP09 | P | open | [Order menu context](#order-menu-context). |
+| 410 | MP08 | r | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 411 | MP08 | i | desktop checked | [Work orders](#work-orders). |
+| 412 | MP08 | m | desktop checked | [Work orders](#work-orders). |
+| 413 | MP08 | o | desktop checked | [Work orders](#work-orders). |
+| 417 | MP08 | e | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 418 | MP08 | f for Settle | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 41b | MP02 | k | desktop checked | [Work orders](#work-orders). |
+| 420 | MP08 | p or P for Settle | desktop checked | [Work orders](#work-orders). |
+| 421 | MP09 | P | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | 430 | MP10 | u | open | [Order menu context](#order-menu-context). |
 | 440 | MP04 | g | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | 441 | MP11 | p | open | [Paradrop](#paradrop). Authored mnemonic review open. |
 | 442 | MP12 | l | open | — |
 | 445 | MP05 | h | desktop checked | [Unit orders](#unit-orders). |
-| 450 | MP02 | f for other roles | open | [Order menu context](#order-menu-context). |
-| 451 | MP02 | s | open | — |
+| 450 | MP02 | f for other roles | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 451 | MP02 | s | desktop checked | [Work orders](#work-orders). |
 | 460 | MP06 | D | desktop checked | [Unit orders](#unit-orders). |
 | 468 | MP03 | a | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | 470 | MP02 | w | open | [Turn flow](#turn-flow) key. Menu parity open. |

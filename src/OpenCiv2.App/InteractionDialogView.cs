@@ -465,6 +465,10 @@ internal sealed partial class InteractionDialogView : UserControl
                 {
                     detail = "This request can end the audience.";
                 }
+                if (PillageDisplay.Read(view.Spec) is { } pillage)
+                {
+                    detail = value < 0 ? "Keep all improvements." : pillage.Details[value];
+                }
                 bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
                 var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: caravan is not null || government is not null || rates is not null || foreign is not null || audience is not null || mission is not null);
                 if (wake)
@@ -636,6 +640,12 @@ internal sealed partial class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
             ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? TradeDisplay.Read(view.Spec)?.Intro ?? view.Spec.Prompt;
+        if (PillageDisplay.Read(view.Spec) is { } site)
+        {
+            title.Text = "Pillage";
+            prompt.Text += "\n" + site.Location;
+            initialReply = buttons.GetValueOrDefault(-1);
+        }
         if (DisbandDisplay.Read(view.Spec) is { } disband)
         {
             prompt.Text += "\n\n" + disband.Consequences;

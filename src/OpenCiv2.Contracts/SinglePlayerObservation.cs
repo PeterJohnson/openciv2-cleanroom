@@ -5,6 +5,7 @@ namespace OpenCiv2.Contracts;
 public sealed record PlayerUnitStatus(OwnUnit Unit, string Name, int Domain, int MovementAllowance,
     int MovesLeft, int MaximumHitPoints, int HitPoints, bool Veteran)
 {
+    public bool Automated { get; init; }
     public bool Settler { get; init; }
     public bool Paradrop { get; init; }
 }

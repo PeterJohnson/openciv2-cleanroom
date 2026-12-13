@@ -12,6 +12,89 @@ from run_application_native import X11
 import write_identity as identity
 
 
+JOBS = {
+    'automate': ('41b','k','k',None),
+    'road': ('410','r','r',5), 'irrigate': ('411','i','i',6),
+    'mine': ('412','m','m',7), 'transform': ('413','o','o',8),
+    'airbase': ('417','e','e',10), 'fortress': ('418','f','t',4),
+    'clean': ('420','p','p',9), 'pillage': ('421','P','l',None),
+    'blocked': ('410','r','r',5), 'fortify': ('450','f','y',1), 'sleep': ('451','s','s',3),
+}
+
+
+def check_work(driver, window, wait, read, capture, checks, job, route, root, probe):
+    before = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits' and s.get('terrainWork'))
+    active = before['play']['ActiveUnit']
+    code, key, letter, order = JOBS[job]
+    path = 'single-player.menu/classic.ORDERS/' + code
+
+    def actor(s):
+        return next(u['Unit'] for u in s['play']['Units'] if all(u['Unit'][k] == active[k] for k in ('Slot','Token')))
+
+    def submit(way):
+        if way == 'menu':
+            driver.play_command(window, wait, path)
+        elif way == 'mnemonic':
+            driver.chord('Alt_L','o')
+            time.sleep(.3)
+            driver.key(letter)
+        elif key.isupper() or (job == 'clean' and way == 'shift'):
+            driver.chord('Shift_L',key.lower())
+        else:
+            driver.key(key)
+
+    capture('initial')
+    if job == 'blocked':
+        for index, shortcut in ((5,'r'),(9,'p')):
+            problem = next(o for o in before['terrainWork']['Options'] if o['Id']==index)
+            assert problem['Rejection'] and not before['commandState']['work.'+str(index)]['enabled']
+            driver.key(shortcut)
+            after = wait(lambda s:s['message']==problem['Message'])
+            assert actor(after)==actor(before) and after['command']==before['command']
+            capture('blocked-'+shortcut)
+        return
+    if job == 'pillage':
+        for way in ('key','mnemonic','menu'):
+            submit(way)
+            choice = wait(lambda s: (s.get('prompt') or '').startswith('Choose an improvement') and s.get('choices'))
+            options = choice['command']['Interaction']['Spec']['Options']
+            assert {o['Label'] for o in options} == {'Road','Irrigation','Cancel'}
+            assert wait(lambda s:s.get('focusedReply') == -1)['visiblePrompt'].endswith('Uses all remaining movement')
+            capture('pillage-'+way)
+            if way == 'menu':
+                row = next(o for o in options if o['Label']=='Road')
+                driver.click(window,read()['choices'][str(row['Value'])])
+            else:
+                driver.key('Escape')
+                cancelled = wait(lambda s: not s.get('prompt') and s['play']['CanAct'])
+                assert actor(cancelled) == actor(before)
+    else:
+        submit(route)
+    def finished(s):
+        if not (s.get('play') or {}).get('CanAct') or s.get('prompt'):
+            return False
+        if job == 'automate':
+            return any(row['Automated'] and row['Unit']['Token']==active['Token'] for row in s['play']['Units'])
+        return s['play']['ActiveUnit'] != active
+
+    after = wait(finished)
+    unit = actor(after)
+    if job != 'automate':
+        assert unit['Position'] == actor(before)['Position'] and after['play']['ActiveUnit']
+    if order is not None:
+        assert unit['Orders']==order, unit
+        assert (unit['MovesUsed']==0) == (job=='sleep')
+    capture('automated' if job == 'automate' else 'next-unit')
+    saved = root / 'Single-Loaded.oc2save'
+    saved.unlink(missing_ok=True)
+    driver.play_command(window, wait, 'save')
+    wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
+    subprocess.run(['dotnet', str(probe), '--verify-job', str(saved), str(active['Slot']['Value']),
+                    str(order) if order is not None else job], check=True)
+    checks.append(dict(name='restored-job',sha256=identity.sha(saved)))
+    checks.append(dict(name=job,route=route,unit=unit,nextUnit=after['play']['ActiveUnit']))
+
+
 def check_order(driver, window, wait, read, capture, checks, variant):
     initial = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
     active = initial['play']['ActiveUnit']
@@ -708,6 +791,8 @@ def main():
     parser.add_argument('--switch-wait',action='store_true')
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--save-as', action='store_true')
+    variants.add_argument('--work',choices=JOBS)
+    parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
@@ -715,12 +800,15 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    if args.work:
+        if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
+        variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
     if args.foreign=='graphics': variant='statusquo'
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
@@ -800,7 +888,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.order:
+            if args.work:
+                check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)
+            elif args.order:
                 check_order(driver, window, wait, read, capture, checks, args.order)
             elif args.foreign in deliveries:
                 before=wait(lambda s:s['commandState']['move.1']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])

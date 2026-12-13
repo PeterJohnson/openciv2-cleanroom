@@ -112,6 +112,13 @@ internal sealed partial class SinglePlayerView
             return;
         }
 
+        if (gameCommands[control] is { Group: CommandGroup.Terrain, Enabled: false, Hint: { Length: > 0 } reason }
+            && terrainWork is { Ready: true } work && work.Unit == unit)
+        {
+            feedback = reason;
+            Refresh();
+            return;
+        }
         var (route, available) = CommandRoute(command, control);
         DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext(), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
     }

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Units;
@@ -48,8 +49,25 @@ public sealed class PillageCommandOperation(PillageCommand.Operation operation, 
     {
         var options = menu.Choices.Select((choice, i) => new InteractionOption(i, choice.Feature.ToString())).ToList();
         options.Add(new(-1, "Cancel"));
-        return new("Choose an improvement to pillage", recipient(menu.Owner), null, new(options.Select(option => option.Value)))
+        var spec = new InteractionSpec("Choose an improvement to pillage", recipient(menu.Owner), null, new(options.Select(option => option.Value)))
         { Options = new(options) };
+        PillageDisplay.Attach(spec, menu);
+        return spec;
     }
     public void Dispose() => operation.Dispose();
+}
+
+/// <summary>Private W04 context without changing choice values or replay prompts.</summary>
+public sealed record PillageDisplay(string Location, OwnedList<string> Details)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, PillageDisplay> displays = new();
+    public static PillageDisplay? Read(InteractionSpec spec) => displays.TryGetValue(spec, out var display) ? display : null;
+    internal static void Attach(InteractionSpec spec, PillageDecision.Menu menu) =>
+        displays.Add(spec, new($"Tile {menu.Position.X}, {menu.Position.Y} · Uses all remaining movement",
+            new(menu.Choices.Select(choice => choice.Feature switch
+            {
+                PillageFeature.Railroad => "Leave a road in place.",
+                PillageFeature.Farmland => "Remove both farmland and irrigation.",
+                _ => "Remove this improvement."
+            }))));
 }
