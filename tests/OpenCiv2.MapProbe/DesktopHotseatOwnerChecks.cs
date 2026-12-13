@@ -167,9 +167,15 @@ internal static class DesktopHotseatOwnerChecks
         if (throneTimer)
         {
             Click((Button)encyclopediaView.Controls["close"]);
-            DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.throne"));
+            var throne = DesktopMenuInput.Require(view, "single-player.throne");
+            Require(!throne.IsEnabled, "P05 excludes throne inspection in hotseat");
+            DesktopMenuInput.Invoke(throne);
+            Require(!throneView.IsVisible, "a stale invocation cannot bypass the hotseat command gate");
+            // Keep testing disposal of already visible private art without
+            // relying on the single-player inspection command to open it.
+            throneView.Open(owner.ReadThrone()!);
             Require(throneView.IsVisible && throneView.Presentation?.Observer == owner.Player.Identity && !encyclopediaView.HasBook,
-                "authenticated throne opens without stopping the native timer");
+                "private throne fixture is visible before the native deadline");
         }
         // No game pump during this wait: only the actual native timer may end input.
         RunFor(1800);

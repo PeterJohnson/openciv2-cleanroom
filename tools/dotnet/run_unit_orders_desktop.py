@@ -154,6 +154,17 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
                 fame()
                 history()
             settled()
+            if variant == 'score':
+                for route in ('menu', 'mnemonic'):
+                    if route == 'menu':
+                        driver.play_command(window,wait,'single-player.menu/classic.WORLD/603')
+                    else:
+                        driver.chord('Alt_L','w'); time.sleep(.3); driver.key('c')
+                    again = report('Civilization score','score-' + route)
+                    assert again['scoring'] == step['scoring']
+                    choose(0)
+                    settled()
+                    checks.append(dict(name='score-route-' + route))
             driver.play_command(window,wait,'civilization.hall')
             step = report('Hall of Fame','ordinary-hall')
             assert set(step['choices']) == {'0'}

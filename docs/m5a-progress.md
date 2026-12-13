@@ -1527,6 +1527,28 @@ the package supplying its document. [Owner and restoration checks](validation/m5
 161 focused F06/S01/P05 checks, both format verifications and Release build
 passed. This covers the local Linux chooser, without additional platform claims.
 
+## Report routes
+
+At both desktop sizes the [bundled opening](validation/m5a-route-reports.json)
+checks nine report commands through menu clicks, mnemonics and hotkeys.
+Verify a fresh report identity, expected category and return to play each
+time. Empty opening reports complement the populated fixtures above.
+Alt+G then U opens Pick Music. Native audio output remains unqualified.
+[World score](validation/m5a-route-score.json) matches the F9 components
+through Alt+W then C and menu selection.
+
+[Classic-save visits](validation/m5a-route-cities.json) exercise High
+Council, Throne Room and Find City including mnemonics, shortcuts and mouse
+selection. The city test covers advisor navigation, renaming, centering
+and reopening. The [seat test](validation/m5a-route-seat.json) confirms
+Shift+H is inactive and Kingdom → Throne Room is visible but disabled in
+hotseat. Earlier the shortcut blocked inspection while the menu admitted
+it. The shared command now blocks both. The [control run](validation/m5a-route-controls.json)
+also rejects stale invocation, explicitly places private art in the view
+and checks expiry clears it. This replaces the older timer test's reliance
+on an unauthorized inspection route. Both format checks, Release build,
+1,587 advisor checks, concealed binding and timed owner checks passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1709,7 +1731,7 @@ the specification does not remove the menu test.
 | 103 | OP03 | Ctrl+E | desktop checked | [Private turns](#private-turns). |
 | 104 | OP04 | Ctrl+Y | desktop checked | [Private turns](#private-turns). |
 | 105 | OP05 | — | desktop checked | [Private turns](#private-turns). |
-| 106 | OP07 | — | open | [Music](#music) menu. Mnemonic sweep pending. |
+| 106 | OP07 | — | desktop checked | [Music](#music). [Report routes](#report-routes). |
 | 110 | ST13 | Ctrl+S, S | desktop checked | [Save destinations](#save-destinations). [File selection](#file-selection). |
 | 120 | ST12 | Ctrl+L | desktop checked | [Current-game Load](#current-game-load). [File selection](#file-selection). |
 | 130 | HS04 | Ctrl+J | desktop checked | [Private turns](#private-turns). |
@@ -1719,8 +1741,8 @@ the specification does not remove the menu test.
 | 1f1 | EN02 | Ctrl+Q | desktop checked | [Local departures](#local-departures). |
 | 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |
 | 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
-| 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
-| 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |
+| 205 | AD10 | H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). |
+| 210 | OP08 | C | desktop checked | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. [Report routes](#report-routes). |
 | 220 | GV02 | R | desktop checked | [Government changes](#government-changes). |
 | 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 302 | MP01 | v from Move | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
@@ -1757,18 +1779,18 @@ the specification does not remove the menu test.
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
-| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
-| 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
+| 500 | AD09 | Ctrl+Shift+T | desktop checked | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). [Report routes](#report-routes). |
+| 501 | AD01 | F1 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
 | 502 | AD02 | F2 | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
 | 503 | AD03 | F3 | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). |
-| 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
-| 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
+| 504 | AD05 | F4 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
+| 505 | AD06 | F5 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
 | 506 | AD07 | F6 | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |
 | 508 | AD08 | Ctrl+D | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
-| 601 | WR01 | F7 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
-| 602 | WR02 | F8 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
-| 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
-| 605 | WR04 | F11 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
+| 601 | WR01 | F7 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
+| 602 | WR02 | F8 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
+| 603 | WR03 | F9 | desktop checked | [Scores and retirement](#scores-and-retirement). [Report routes](#report-routes). |
+| 605 | WR04 | F11 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
 | 606 | SP01 | F12 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | 701 | ED01 | Ctrl+K | open | — |
 | 711 | ED02 | Shift+F1 | open | — |

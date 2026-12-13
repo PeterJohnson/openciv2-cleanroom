@@ -305,7 +305,14 @@ def main():
                     wait(lambda s: not s.get('advisorsOpen') and not s.get('advisorRows') and (s.get('play') or {}).get('CanAct'))
                 capture('reports-closed')
             if args.council:
-                driver.play_command(window, wait, 'council.open', args.scale)
+                driver.chord('Alt_L', 'a')
+                wait(lambda s: s['menu']['single-player.menu/classic.ADVISORS/500'][0]['open'])
+                driver.key('h')
+                meeting = wait(lambda s: (s.get('prompt') or '').startswith('High Council'))
+                capture('council-mnemonic')
+                reply(5 if len(meeting['choices']) == 6 else 0)
+                wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                driver.play_command(window, wait, 'single-player.menu/classic.ADVISORS/500', args.scale)
                 meeting = wait(lambda s: (s.get('prompt') or '').startswith('High Council'))
                 capture('council')
                 continued = False
@@ -352,6 +359,16 @@ def main():
                 driver.key('Escape')
                 wait(lambda s: not s.get('throneOpen'))
                 checks.append({'name': 'throne-shift-h-return'})
+                for route in ('menu', 'mnemonic'):
+                    if route == 'menu':
+                        driver.play_command(window, wait, 'single-player.menu/classic.KINGDOM/205', args.scale)
+                    else:
+                        driver.chord('Alt_L','k'); time.sleep(.3); driver.key('h')
+                    room = wait(lambda s: s.get('throneOpen'))['throneRoom']
+                    capture('throne-' + route)
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('throneOpen'))
+                    checks.append(dict(name='throne-' + route, room=room))
             driver.chord('Control_L', 'e')
             wait(lambda s: s.get('optionsOpen'))
             capture('report-options')
@@ -518,6 +535,12 @@ def main():
             capture('find-empty')
             driver.key('Escape')
             cancelled = wait(lambda s: s.get('findResults') is None)
+            assert cancelled['play']['Observation']['Revision'] == before
+            driver.chord('Alt_L','k'); time.sleep(.3); driver.key('c')
+            wait(lambda s: s.get('findResults'))
+            capture('find-mnemonic')
+            driver.key('Escape')
+            cancelled = wait(lambda s:s.get('findResults') is None)
             assert cancelled['play']['Observation']['Revision'] == before
             path = next(key for key in cancelled['menu'] if key.endswith('/210'))
             driver.play_command(window, wait, path, args.scale)

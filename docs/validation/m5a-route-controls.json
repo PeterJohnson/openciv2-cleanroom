@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regroutes27/desktop-advisors": {
+    "identitySha256": "ee71d5eb7f298250ef734862613d0778e8749aa85920a15db33b019f649780b0",
+    "result": {
+      "passed": true,
+      "checks": 1587,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "10601f00f252693e6d369a8639c48427324c4767f7fc4fa181f93120ceaf4f92",
+      "OpenCiv2.MapProbe": "df7199bee2361b4b6a695e41a7a734c63273725a08abe0ef675d4bc5b25375ae",
+      "OpenCiv2.Desktop": "c2ab79b93b2ab42d6bc8a1af502b62a1f3fc7f68e7bf6ff63ee95a975ef44b29"
+    }
+  },
+  "build/m5a/ship-regroutes27/desktop-hotseat-owner": {
+    "identitySha256": "4d84f2f7dce6831f5a5315eef6be829ad4990d18cac2d81ddd64a8de8350cb30",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "10601f00f252693e6d369a8639c48427324c4767f7fc4fa181f93120ceaf4f92",
+      "OpenCiv2.MapProbe": "df7199bee2361b4b6a695e41a7a734c63273725a08abe0ef675d4bc5b25375ae"
+    }
+  },
+  "build/m5a/ship-regroutes27/desktop-bindings": {
+    "identitySha256": "b54535a641ff30f91d28b7b7ce9350470e850d3b303d11469c160051f8c5ebf4",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "10601f00f252693e6d369a8639c48427324c4767f7fc4fa181f93120ceaf4f92",
+      "OpenCiv2.MapProbe": "df7199bee2361b4b6a695e41a7a734c63273725a08abe0ef675d4bc5b25375ae"
+    }
+  }
+}

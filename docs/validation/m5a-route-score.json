@@ -1,0 +1,152 @@
+[
+  {
+    "path": "build/m5a/ship800-score27/receipt.json",
+    "sha256": "10437842c147696562393cdfd87c3f01526bd8c5fbba17b9e9d4248400b9217e",
+    "driver": "5becbb6f8e92ff48607f8b9da4e48c8881f1a792711c8b819a4c9e12b7c440a7",
+    "fixture": "1b1e0551e221a9f5b31d9342b3e2ac64d6c70ecb8ef22a4a2db36f9bec068038",
+    "checks": [
+      {
+        "name": "score",
+        "sha256": "63ec9cf02d749ba5307c11a52af84055cf7daafd1767e89cd19b7d729815b653",
+        "size": "800x600"
+      },
+      {
+        "name": "components",
+        "score": {
+          "Report": {
+            "Civilization": 4,
+            "Objective": false,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 451,
+            "ConquestBonus": 0,
+            "TotalObjectives": 0,
+            "ObjectiveCivValue": 0,
+            "CivObjectives": 0,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "VisibleWonders": [],
+            "Rating": 27,
+            "TitleIndex": 8,
+            "PeaceEligible": false,
+            "Scenario": false,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 451
+          },
+          "IncludeRating": true,
+          "Heading": "Civilization score"
+        }
+      },
+      {
+        "name": "score-menu",
+        "sha256": "63ec9cf02d749ba5307c11a52af84055cf7daafd1767e89cd19b7d729815b653",
+        "size": "800x600"
+      },
+      {
+        "name": "score-route-menu"
+      },
+      {
+        "name": "score-mnemonic",
+        "sha256": "65ce1902148263dfaa85f70e053086a2e5492efe69062fcbaf29b86215d74463",
+        "size": "800x600"
+      },
+      {
+        "name": "score-route-mnemonic"
+      },
+      {
+        "name": "ordinary-hall",
+        "sha256": "84acbbbbe729f2659a2e8447bab46b2747241fe305d4adf4f93ca57bfc3009eb",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d2bcc94421fe2649e507c8fcd90d78944cb501bcf52c62ff188547ffff988c0b"
+  },
+  {
+    "path": "build/m5a/ship1200-score27/receipt.json",
+    "sha256": "17da7706efc28fd1df05fd4bfe2d9ba5251faa44760d89b7668430a82106a8f0",
+    "driver": "5becbb6f8e92ff48607f8b9da4e48c8881f1a792711c8b819a4c9e12b7c440a7",
+    "fixture": "64edbb084774d85f22819e807c90730a16b4d2ba940e573d61803a9d6c5d429d",
+    "checks": [
+      {
+        "name": "score",
+        "sha256": "de6dc86db4a28b12c970d9181c8d17335edee1a484ccd6cea8ef8185fcd56c59",
+        "size": "1200x850"
+      },
+      {
+        "name": "components",
+        "score": {
+          "Report": {
+            "Civilization": 4,
+            "Objective": false,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 451,
+            "ConquestBonus": 0,
+            "TotalObjectives": 0,
+            "ObjectiveCivValue": 0,
+            "CivObjectives": 0,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "VisibleWonders": [],
+            "Rating": 27,
+            "TitleIndex": 8,
+            "PeaceEligible": false,
+            "Scenario": false,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 451
+          },
+          "IncludeRating": true,
+          "Heading": "Civilization score"
+        }
+      },
+      {
+        "name": "score-menu",
+        "sha256": "de6dc86db4a28b12c970d9181c8d17335edee1a484ccd6cea8ef8185fcd56c59",
+        "size": "1200x850"
+      },
+      {
+        "name": "score-route-menu"
+      },
+      {
+        "name": "score-mnemonic",
+        "sha256": "6722a1c9c55f4aa4f15a500128cebce40ac76e6f85a49be8fc29217bab2e0503",
+        "size": "1200x850"
+      },
+      {
+        "name": "score-route-mnemonic"
+      },
+      {
+        "name": "ordinary-hall",
+        "sha256": "9f6db75a3a17a75d8b8b17ffdd5fbab33e82e5762e880dbf4993eae2255247d3",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d2bcc94421fe2649e507c8fcd90d78944cb501bcf52c62ff188547ffff988c0b"
+  }
+]

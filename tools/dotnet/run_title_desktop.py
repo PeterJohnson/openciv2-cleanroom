@@ -302,6 +302,18 @@ def main():
 
                 state = reveal_seat()
                 player = state['play']['Ruler']
+                if args.departure == 'exit':
+                    path = 'single-player.menu/classic.KINGDOM/205'
+                    assert not state['commandState']['throne']['enabled']
+                    driver.chord('Shift_L', 'h')
+                    time.sleep(.35)
+                    assert not wait(lambda s: s.get('play')).get('throneOpen')
+                    menu = driver.play_command(window, wait, path, open_only=True)
+                    assert not menu['menu'][path][-1]['enabled']
+                    capture('seat-no-throne', popup=True)
+                    driver.key('Escape')
+                    returned = wait(lambda s: not s['menu'][path][0]['open'])
+                    assert not returned.get('throneOpen') and returned['play']['Ruler'] == player
                 if args.departure == 'close':
                     close_game(player)
                     return
@@ -538,6 +550,13 @@ def main():
                     driver.click(window,opened['menu'][path][0]['bounds'])
                     state=wait(lambda s:not s['menu'][path][0]['open'])
                     assert state['play']['CanAct']
+                driver.chord('Alt_L','g')
+                wait(lambda s:s['menu']['single-player.menu/classic.GAME/106'][0]['open'])
+                driver.key('u')
+                wait(lambda s:s.get('playlist'))
+                capture('music-mnemonic')
+                driver.key('Escape')
+                wait(lambda s:not s.get('optionsOpen') and (s.get('play') or {}).get('CanAct'))
                 driver.play_command(window,wait,'single-player.menu/classic.GAME/106')
                 music = wait(lambda s:s.get('playlist'))['playlist']
                 assert len(music['tracks']) > 1
