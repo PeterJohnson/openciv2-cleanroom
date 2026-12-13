@@ -155,7 +155,19 @@ public sealed partial class SeamApp
             else if (setupView is { } setup)
             { Observe?.Invoke(setup.Snapshot()); }
             else if (gameView is { } game)
-            { game.Tick(); Observe?.Invoke(game.Snapshot()); }
+            {
+                game.Tick();
+                Observe?.Invoke(game.Snapshot());
+                if (game.GameClosed && newGameFactory is not null && allowReplacement)
+                {
+                    automation?.Dispose();
+                    automation = null;
+                    singlePlayer?.Dispose();
+                    singlePlayer = null;
+                    gameView = null;
+                    ShowSetup();
+                }
+            }
         };
         timer.Start();
     }

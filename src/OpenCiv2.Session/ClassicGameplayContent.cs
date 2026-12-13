@@ -45,6 +45,33 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return ClassicRevoltOptions.Read(reader, missionFilename);
         }
 
+        OwnedList<string> Fame(bool female)
+        {
+            using var reader = Reader();
+            var titles = new List<string>();
+            try
+            {
+                if (reader.Open(missionFilename, female ? "FEMALEFAME"u8.ToArray() : "MALEFAME"u8.ToArray()))
+                {
+                    while (titles.Count < 24 && reader.NextLine())
+                    {
+                        var line = reader.Line;
+                        if (!line.IsEmpty && line[0] == (byte)'@')
+                        {
+                            break;
+                        }
+
+                        titles.Add(ClassicText.DecodeWindows1252(line, "fame"));
+                    }
+                }
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or TextException)
+            {
+                return OwnedList<string>.Empty;
+            }
+            return new(titles);
+        }
+
         ThroneUpgradeText Throne()
         {
             using var reader = Reader();
@@ -65,6 +92,6 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
 
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
             Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
-        { Throne = Throne, EndingText = Endings, ArrivalText = Arrival, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
+        { Fame = Fame, Throne = Throne, EndingText = Endings, ArrivalText = Arrival, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
     }
 }

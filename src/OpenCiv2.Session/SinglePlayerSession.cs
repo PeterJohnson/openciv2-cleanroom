@@ -21,6 +21,7 @@ public sealed partial class SinglePlayerSession : LocalGameplaySession
     protected override bool HasInputBoundary => rounds.NeedsInput;
     internal bool AtRoundBoundary => rounds.AtRoundBoundary;
     public override bool Stopped => failed || rounds.Stopped;
+    internal bool GameClosed => !failed && rounds.Stopped;
     public override long CompletedRounds => rounds.CompletedRounds;
 
     public SinglePlayerSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,

@@ -17,7 +17,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
-| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council) and [Spaceships](#spaceships). Other specialized views and nested choices remain. |
+| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
@@ -508,6 +508,39 @@ decoder failure, Skip, late frames, replay and continuation. They also cover
 launch controls, advisors, handoffs and timer expiry. Illustrations and
 medallions are original work. No original-game observation is claimed.
 
+## Scores and retirement
+
+The order driver uses disposable native owners and authored GAME title
+tables. [Window checks](validation/m5a-score.json) record the fixture and
+build identities, prepared report values and image hashes for each width.
+The sparse fixture omits the classic menu resource. These are X11 keyboard
+and pointer checks of production views, separate from a full menu sweep.
+
+- Run `--ship score` for live F9 components, deductions, excluded in-flight
+  points and rating. `locked` and `low` show the prior scoring notice,
+  gender-specific title ladders at ranks 24 and 1 and a dated history plot.
+  The check compares each of 15 values per series with the fixture, including
+  a lost civilization. Ordinary Hall visits expose Close alone. The first
+  single-column ladder scrolled the achieved title out of view on focus.
+  The compact retest shows the whole ladder in two columns.
+- `retire` and `quit` cancel then confirm Ctrl+R and Ctrl+Q. Only retirement
+  visits history, final score, rating and Hall, including reset and reinsertion.
+  The first attempt left a stopped map because the movement completion
+  replaced the closure effect. The desktop now follows successful round
+  closure and both tests return to setup without offering the closed game.
+- `warning`, `scheduled`, `limit`, `victory` and `loss` use an authored
+  annual calendar. Advance through the year warning, 2020 retirement, turn
+  limit warning or expiry with one objective and different thresholds.
+  The first driver read a stale choice while the interaction changed. The
+  retest waits for a new interaction. Keep Playing in 2020 locks the score.
+  Expiry in 1900, including a marked cheated defeat, resumes without that
+  question or lock as specified in V08 §6. Reopen F9 to check the distinction.
+
+[Control regressions](validation/m5a-score-regression.json) also cover
+endings, launch, bindings, hotseat ownership and advisors. Independent
+play review, hotseat departure and application-close comparisons remain
+separate. No original-game results are inferred from the fixtures.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -596,12 +629,12 @@ medallions are original work. No original-game observation is claimed.
 | RS03 | Advance received · V03 §§9–12 | open | — |
 | WR01 | Wonders of the World · P07 §11 | open | — |
 | WR02 | Top Five Cities · P07 §4 | open | — |
-| WR03 | Civilization Score · P07 §15/V08 | open | — |
+| WR03 | Civilization Score · P07 §15/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR04 | Demographics · P07 §12 | open | — |
 | WR05 | Historian · F04/P07 §5 | open | — |
-| WR06 | Power history · P07 §14 | open | — |
-| WR07 | Fame and rating · P07 §16/V08 | open | — |
-| WR08 | Hall of Fame · P07 §17/V08 | open | — |
+| WR06 | Power history · P07 §14 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
+| WR07 | Fame and rating · P07 §16/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
+| WR08 | Hall of Fame · P07 §17/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | SP01 | World → Spaceships or F12 · P05/V07 §7 | open | [Spaceships](#spaceships). Classic menu route remains. |
 | SP02 | Build or add a part · C06/V07 §§4–5 | desktop checked | [Assembly](#city-production-and-assembly). Independent visual comparison pending. |
 | SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
@@ -636,11 +669,11 @@ medallions are original work. No original-game observation is claimed.
 | HL08 | Tutorial and contextual hints · P04/P05/F04 | open | — |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
-| EN01 | Retire or reach the end year · V08 §§5–7 | open | — |
-| EN02 | Quit or close · V08/N04 | open | — |
+| EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
+| EN02 | Quit or close · V08/N04 | open | [Scores and retirement](#scores-and-retirement). Hotseat and window close still open. |
 | EN03 | Space victory or rival arrival · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN04 | Defeat or conquest · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
-| EN05 | Scenario conclusion and continued play · S01/V08 | open | — |
+| EN05 | Scenario conclusion and continued play · S01/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | ED01 | Toggle Cheat · S03 §2 | open | — |
 | ED02 | Create Unit · S03 §4 | open | — |
 | ED03 | Reveal Map and human assignment · S03 §3 | open | — |
@@ -696,8 +729,8 @@ the specification does not remove the menu test.
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |
 | 132 | OP06 | Ctrl+T | open | — |
-| 1f0 | EN01 | Ctrl+R | open | — |
-| 1f1 | EN02 | Ctrl+Q | open | — |
+| 1f0 | EN01 | Ctrl+R | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
+| 1f1 | EN02 | Ctrl+Q | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
 | 201 | GV01 | T | open | — |
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
@@ -748,7 +781,7 @@ the specification does not remove the menu test.
 | 508 | AD08 | Ctrl+D | open | — |
 | 601 | WR01 | F7 | open | — |
 | 602 | WR02 | F8 | open | — |
-| 603 | WR03 | F9 | open | — |
+| 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 605 | WR04 | F11 | open | — |
 | 606 | SP01 | F12 | open | [Spaceships](#spaceships). Classic World menu remains. |
 | 701 | ED01 | Ctrl+K | open | — |

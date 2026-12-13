@@ -35,6 +35,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly ScrollViewer scroll = new();
     private bool throneAward;
     private readonly StackPanel choices = new() { Spacing = 8 };
+    private readonly Border scores = new() { IsVisible = false };
     private readonly Border conquest = new() { IsVisible = false };
     private readonly Viewbox finale = new() { IsVisible = false, MaxHeight = 172 };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
@@ -113,7 +114,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { finale, conquest, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -169,7 +170,7 @@ internal sealed class InteractionDialogView : UserControl
     {
         if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
-            (textInput.IsVisible ? textInput : (throneAward || vessel.IsVisible ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
+            (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
         }
     }
 
@@ -201,6 +202,8 @@ internal sealed class InteractionDialogView : UserControl
             launch.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
+            scores.Child = null;
+            scores.IsVisible = false;
             conquest.Child = null;
             conquest.IsVisible = false;
             finale.Child = null;
@@ -318,6 +321,23 @@ internal sealed class InteractionDialogView : UserControl
                 }
                 scroll.Offset = default;
             }
+            scores.Child = null;
+            scores.IsVisible = false;
+            if (ScoreDisplay.Read(view.Spec) is { } report)
+            {
+                title.Text = report.Heading;
+                card.MinWidth = 610;
+                card.MaxWidth = 700;
+                prompt.IsVisible = false;
+                scores.Child = new ScoreView(report, icons);
+                scores.IsVisible = true;
+            }
+            if (view.Spec.PowerHistory is not null)
+            {
+                title.Text = "Power history";
+                card.MinWidth = 680;
+                card.MaxWidth = 850;
+            }
             var assembly = SpaceshipPartMeter.Read(view.Spec);
             if (assembly is not null)
             {
@@ -433,7 +453,8 @@ internal sealed class InteractionDialogView : UserControl
             body.Children.Add(Cancel);
         }
 
-        prompt.Text = EndingDisplay.Read(view.Spec)?.Caption ?? view.Spec.Prompt;
+        prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
+            ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? view.Spec.Prompt;
         if (view.Spec.Ending is not null)
         {
             prompt.IsVisible = !string.IsNullOrEmpty(prompt.Text);
@@ -465,7 +486,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

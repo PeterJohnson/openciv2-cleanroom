@@ -38,6 +38,10 @@ public sealed class CivilizationScoreOperation(int? civilization = null, bool in
 
             decision = new(report is null ? "This game has already been scored." : Text(report, includeRating), null, null, new([0]))
             { Options = new([new(0, "Close report")]) };
+            if (report is not null)
+            {
+                new ScoreDisplay.Components(report, includeRating).Attach(decision);
+            }
         }
         else if (input.Kind == OperationInputKind.Choice && input.Choice == 0)
         {

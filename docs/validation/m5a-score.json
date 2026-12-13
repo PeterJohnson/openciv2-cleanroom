@@ -1,0 +1,2264 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-locked8/receipt.json",
+      "sha256": "e34916c8ed47d5f8ea071030ef98c4e2623a9a8e0b480a2bef31fcb27c885091",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "832cf49d609b9f1370f2e92c892b48788cf127d565c95cc84c972befdf360320",
+      "checks": [
+        {
+          "name": "locked",
+          "sha256": "a51c7dc1828ac6a200546cbafae0f56cf7da91209393fee62c9ddc8bcf8b79d7",
+          "size": "800x600"
+        },
+        {
+          "name": "fame",
+          "sha256": "4d8ca9c5dc848c59c928aabdcf28be31c26fd940f4f747e87f85b924df59f613",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 600,
+            "Titles": [
+              "Leader the Navigator 1",
+              "Leader the Navigator 2",
+              "Leader the Navigator 3",
+              "Leader the Navigator 4",
+              "Leader the Navigator 5",
+              "Leader the Navigator 6",
+              "Leader the Navigator 7",
+              "Leader the Navigator 8",
+              "Leader the Navigator 9",
+              "Leader the Navigator 10",
+              "Leader the Navigator 11",
+              "Leader the Navigator 12",
+              "Leader the Navigator 13",
+              "Leader the Navigator 14",
+              "Leader the Navigator 15",
+              "Leader the Navigator 16",
+              "Leader the Navigator 17",
+              "Leader the Navigator 18",
+              "Leader the Navigator 19",
+              "Leader the Navigator 20",
+              "Leader the Navigator 21",
+              "Leader the Navigator 22",
+              "Leader the Navigator 23",
+              "Leader the Navigator 24"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "history",
+          "sha256": "e716373b5ae1d27ff7634a16c1200394ac3cb9aedcef5c19b496f192e6ce352e",
+          "size": "800x600"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "72f7a7b5728a37f69e326627eb08e403f4827a801ee6930dad08e665ad42ee24",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-low8/receipt.json",
+      "sha256": "bbbec33757779393890adc5f01d06a4ae746719bd08c5e572444a51623fbef91",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "aff214f03d64d22d9900ab90aa2be00590e2aab8683da129211e1b156796c67b",
+      "checks": [
+        {
+          "name": "locked",
+          "sha256": "a51c7dc1828ac6a200546cbafae0f56cf7da91209393fee62c9ddc8bcf8b79d7",
+          "size": "800x600"
+        },
+        {
+          "name": "fame",
+          "sha256": "41ad100c68e3f855082ffe11e2db20be8d11313a74ccad78cf253a68edf36427",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 0,
+            "Titles": [
+              "Leader the Explorer 1"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "history",
+          "sha256": "b6fc550a9b398a1ca92c010c8fdda0b419c5195bd1f1ee774f58577d714502e9",
+          "size": "800x600"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "72f7a7b5728a37f69e326627eb08e403f4827a801ee6930dad08e665ad42ee24",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-score8/receipt.json",
+      "sha256": "4225bd912b1bdd4ccbd14906f3d8c1293c0346b2bd3f77f93f42a2c0f03e0d1f",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "91cbd4d32bd051113bc82bca43e1db1c642b48773d9747236defea736b62e849",
+      "checks": [
+        {
+          "name": "score",
+          "sha256": "6365865d7f17b378c17bb764bbf3a12de6b8e52c66f85278299d76511e132edf",
+          "size": "800x600"
+        },
+        {
+          "name": "components",
+          "score": {
+            "Report": {
+              "Civilization": 4,
+              "Objective": false,
+              "Citizens": 1,
+              "Wonders": 0,
+              "SpaceshipInFlight": 400,
+              "SpaceshipArrived": 0,
+              "Pollution": 0,
+              "Peace": 0,
+              "FutureTechs": 500,
+              "BarbarianBonus": -50,
+              "Total": 451,
+              "ConquestBonus": 0,
+              "TotalObjectives": 0,
+              "ObjectiveCivValue": 0,
+              "CivObjectives": 0,
+              "ObjectiveOutcome": 0,
+              "Thresholds": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "VisibleWonders": [],
+              "Rating": 27,
+              "TitleIndex": 8,
+              "PeaceEligible": false,
+              "Scenario": false,
+              "Cheated": false,
+              "UsesConquest": false,
+              "Score": 451
+            },
+            "IncludeRating": true,
+            "Heading": "Civilization score"
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "72f7a7b5728a37f69e326627eb08e403f4827a801ee6930dad08e665ad42ee24",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-retire8/receipt.json",
+      "sha256": "1d447db7292a152a3e762cbf5da2f19dc8ab4e74e84ea465c9409dc5983b49dc",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "2d843fab7e67a4801211e2616d60aa57ce7f43e6b6755d313e76383331b90108",
+      "checks": [
+        {
+          "name": "cancel",
+          "sha256": "7d30bc8e3078abae3d6612d13a492eaf7d65ff6655742820bdd572f892adb617",
+          "size": "800x600"
+        },
+        {
+          "name": "confirm",
+          "sha256": "c6081455f8873396b33f17dced1a8ae87c3bba5de9e69ce591ff33bf8b2cae85",
+          "size": "800x600"
+        },
+        {
+          "name": "history",
+          "sha256": "b6fc550a9b398a1ca92c010c8fdda0b419c5195bd1f1ee774f58577d714502e9",
+          "size": "800x600"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "final-score",
+          "sha256": "e26c69b54260623d3174fb213a311cfe1513973ffc27f9bfac27dcc20bc8a095",
+          "size": "800x600"
+        },
+        {
+          "name": "fame",
+          "sha256": "207d437569e54762e9b5daf28f29f7f1b7b7641c1095c019249aeb9fc95ef344",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "insertion",
+          "sha256": "939b324f1499892c4fec92ae73b078e654794382717de7d5938c55614e4ca0ef",
+          "size": "800x600"
+        },
+        {
+          "name": "reinsert",
+          "sha256": "0cc5545a6b34e7b41b600d1e67e357557bd91a9c2a9ee1adcf83da3d89f45799",
+          "size": "800x600"
+        },
+        {
+          "name": "reinserted",
+          "prompt": "Hall of Fame\n1. Leader \u00b7 Launch people \u00b7 Current game\nScore 451 \u00b7 Rating 27% \u00b7 Prince\n4000 BC \u00b7 Population 10,000"
+        },
+        {
+          "name": "closed",
+          "sha256": "e3381cbf5179b2d8084b27749299a496273659c9995ae5b7576dfb11afe2ea90",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-quit8/receipt.json",
+      "sha256": "1b80084489438f66c16a723826e58d7f2f547d41932b5cbd64d9f59e4a0c127a",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "e2fc9f1d4c95f2f246181b9426e83bf837b7da4317a94df27c7d7e3cab63d2cc",
+      "checks": [
+        {
+          "name": "cancel",
+          "sha256": "bf2a69789f0026c04c080f3d9c618036d9a38aee42e343893186fbadf0cb3504",
+          "size": "800x600"
+        },
+        {
+          "name": "confirm",
+          "sha256": "1766db50306dee277ea55691ec398eade2d41f074d876cd76b457f260f16c3dc",
+          "size": "800x600"
+        },
+        {
+          "name": "closed",
+          "sha256": "dabeff700e6cc4bfd497afa725cde3659333781757bfa4df1d680eb093fa7a95",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-scheduled8/receipt.json",
+      "sha256": "9e709599569fa87a575f1084d2a73d20446c55566a0e2df63de7405a0a926eff",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "a110a9a5fb5d8797eb686ecbdb110a61e4ae5239cc06f4d59a71fb78039e10cf",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "db7855cadf3e0faf986fafe9e0a4189a62244c532d1a5330777a3711a8dd8f24",
+          "size": "800x600"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scheduled retirement\nLeader Leader\nThe year is 2020. Your civilization's final results are ready."
+        },
+        {
+          "name": "history",
+          "sha256": "ba3258bf78d5a3e9feb769423ab17c0159b06bdb8bf81a502ab3f752eb0b8266",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "7e298ea6ac10d7bfe094b420922c45789c082d511e3ba647984be6dcfca02efd",
+          "size": "800x600"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": false,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 451,
+            "ConquestBonus": 0,
+            "TotalObjectives": 0,
+            "ObjectiveCivValue": 0,
+            "CivObjectives": 0,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 451
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "2d9295b19a758f23ff3f00c8542c1371db97c8cf1c527d95e04f660e52d92c7a",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "c5d6d3d47659ee45051ce3f5057f0f761ad1414746cdb18a40a71587ed70ebab",
+          "size": "800x600"
+        },
+        {
+          "name": "continue",
+          "sha256": "8a91471aba5d25bcb1ed94ac0a25edbf2dc9019d8868dc9ab9654bce6cb4a8c7",
+          "size": "800x600"
+        },
+        {
+          "name": "recheck",
+          "sha256": "e69252a15892f0224de61ff4071471b262a14c49dd01eb509c87566bf88a5522",
+          "size": "800x600"
+        },
+        {
+          "name": "recheck-fame",
+          "sha256": "8fed5b9929174f38017bcc493f3f17cdb1cf784bc4321398cb40f22de04ba55e",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "recheck-history",
+          "sha256": "8c0184950934482d531df2114dabc6124a0b7a0634999fabe8b318787df37826",
+          "size": "800x600"
+        },
+        {
+          "name": "play",
+          "sha256": "90e7b4da6b8938ebc8160368092195de8e2b69063bfed7422aa6d6751b638e7e",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-warning8/receipt.json",
+      "sha256": "ae278257157eacb1d284de7bbbaf1000495c4a1448c7f0f46a97d7251c5404fe",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "7a89a0bb03302932e0a874d0abbb02101e625f06f27f31bff71558ec435f1fbf",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "a23d01520bed4dce726de0c3f9c8404220cf08a0ebf9cf042f0384d11cf9e00f",
+          "size": "800x600"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Retirement warning\nLeader Leader\nThe year is 2000. Retirement is scheduled for 2020."
+        },
+        {
+          "name": "recheck",
+          "sha256": "944fd71fc84e0ba208790ca4a78561ab82efd4cc6a4f5932a4a8a0529f88c663",
+          "size": "800x600"
+        },
+        {
+          "name": "play",
+          "sha256": "350de9a6c51000fe6545d210be33c5aeb46c217f36116dc6b3f214576a994118",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-victory8/receipt.json",
+      "sha256": "42b9aa1f3c8b1971c7b4a45f195a72a64b55db9da23922407c22ae1b43a62d93",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "10255f33ac89d2ba35d0bd83516442a545572880772da0d079cc79e81b8ae790",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "c043f3b363125e8c14f1a95004ec0ccc1bd1950923d9267912d03d78b79e178e",
+          "size": "800x600"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario ended\nLeader Leader\nThe scenario turn limit has been reached."
+        },
+        {
+          "name": "history",
+          "sha256": "a4d41a262b7ed7813688ecf39843471995a03a80fba4fb72e79cd614e5dacd1b",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "8151967e0b29d54b982155504dae79fe7d816e310bbf45e9e2b7a6322d27eb23",
+          "size": "800x600"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": true,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 1010,
+            "ConquestBonus": -1,
+            "TotalObjectives": 1,
+            "ObjectiveCivValue": 1,
+            "CivObjectives": 1,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              1,
+              0,
+              -1,
+              -2
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 1010
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "3d3211a52f76ce299398adc145d6d4749b8555ba4ff7c2cf0d39fd2bbec20a12",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 60,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9",
+              "Leader the Explorer 10",
+              "Leader the Explorer 11",
+              "Leader the Explorer 12",
+              "Leader the Explorer 13"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "3145b55b10ea8278ea6b344bb03842052605d439f3248acbefa4edc2052a2e59",
+          "size": "800x600"
+        },
+        {
+          "name": "recheck",
+          "sha256": "49746a2a95198830b0834c12263be39dc5ecad20d8a07f1a156ebbdc73fd4d2d",
+          "size": "800x600"
+        },
+        {
+          "name": "play",
+          "sha256": "2d581aca874b1e12edefd4a30e8cd2cf4265d5bbc25cb33c73652a6540da6728",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-loss8/receipt.json",
+      "sha256": "671f84ee5216b20ed7359c772ce8b7ab34cefc8c76a0820e63739a3d80f18095",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "71162cfa334db3df5066a97a9aef128bf89f2fe92bd8b7e17f6d7947708a20f3",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "c043f3b363125e8c14f1a95004ec0ccc1bd1950923d9267912d03d78b79e178e",
+          "size": "800x600"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario ended\nLeader Leader\nThe scenario turn limit has been reached."
+        },
+        {
+          "name": "history",
+          "sha256": "bb7cb80baba9c919c7ada13f62300c9c6292194b1b849bfe0a2fb426be051d4c",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "292b394a02ec3b8d04765c9f437edd094268c51e3af99e1b5bf898c446a98e9a",
+          "size": "800x600"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": true,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 10,
+            "ConquestBonus": -1,
+            "TotalObjectives": 1,
+            "ObjectiveCivValue": 1,
+            "CivObjectives": 1,
+            "ObjectiveOutcome": 4,
+            "Thresholds": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": true,
+            "UsesConquest": false,
+            "Score": 10
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "c05ce94b709f68da804dc3b414314d1e9f9b1ad8847d96a117523e7828c0d268",
+          "size": "800x600"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 0,
+            "Titles": [
+              "Leader the Explorer 1"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "e25823a76cd2dcca630904722a2785f63795db2c3231df40851f805abedb0213",
+          "size": "800x600"
+        },
+        {
+          "name": "recheck",
+          "sha256": "4719e62c49de412aa7fc0db1405329693d7ab0d229931050b9c11eb0f5c47131",
+          "size": "800x600"
+        },
+        {
+          "name": "play",
+          "sha256": "2d581aca874b1e12edefd4a30e8cd2cf4265d5bbc25cb33c73652a6540da6728",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship800-limit8/receipt.json",
+      "sha256": "f6647cddf1f566bc08471a5993e225ad7800a71700e83912ca7b6acd473b422b",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "02538dc4475b7039b10efcb7757dbd439957dcc962c67f0839b659640da9180a",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "743c2ac6bea319da99dc81771f7cf8c9dd519210770eb718c25da000e6cec5d7",
+          "size": "800x600"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario warning\nLeader Leader\nThe scenario ends in 5 turns."
+        },
+        {
+          "name": "recheck",
+          "sha256": "d8d1a294dfa49a9c3996be0d235ee1168e6de49c3b42b4dc4e092f633bcac6f6",
+          "size": "800x600"
+        },
+        {
+          "name": "play",
+          "sha256": "2d581aca874b1e12edefd4a30e8cd2cf4265d5bbc25cb33c73652a6540da6728",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-locked8/receipt.json",
+      "sha256": "24aa8f977987c4c7f3b05536cd9954d8b3ad86a61dbf64b0f4555d34f5da5a34",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "45299d6eefcdb4af7230f8f403939dc570f6049abdbe28ac0a15406670afb38d",
+      "checks": [
+        {
+          "name": "locked",
+          "sha256": "6972681c3cdc3dc04616750de505a17a2ce9283a5b3b3c10bf2f654ec74f8a8a",
+          "size": "1200x850"
+        },
+        {
+          "name": "fame",
+          "sha256": "7731e6e4c726dafe7809f2bd8764d8541ddd1f77eb033b3dcc55795096e37fd2",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 600,
+            "Titles": [
+              "Leader the Navigator 1",
+              "Leader the Navigator 2",
+              "Leader the Navigator 3",
+              "Leader the Navigator 4",
+              "Leader the Navigator 5",
+              "Leader the Navigator 6",
+              "Leader the Navigator 7",
+              "Leader the Navigator 8",
+              "Leader the Navigator 9",
+              "Leader the Navigator 10",
+              "Leader the Navigator 11",
+              "Leader the Navigator 12",
+              "Leader the Navigator 13",
+              "Leader the Navigator 14",
+              "Leader the Navigator 15",
+              "Leader the Navigator 16",
+              "Leader the Navigator 17",
+              "Leader the Navigator 18",
+              "Leader the Navigator 19",
+              "Leader the Navigator 20",
+              "Leader the Navigator 21",
+              "Leader the Navigator 22",
+              "Leader the Navigator 23",
+              "Leader the Navigator 24"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "history",
+          "sha256": "8fddc813f0b15b665e2f676c1a756c6f3da8336d0cf218a1194b4ad59dcd6f10",
+          "size": "1200x850"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "02b030dff0b876f1011a198329e098a620a73548fb64fff60350722e11d277ff",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-low8/receipt.json",
+      "sha256": "c65de4f2fd4581006b3e5bb19084a48d76cd8b1b4da277ab04ff0fafecd45d19",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "0cb6a315a1950ef58927d317dd3adb8c651a72efec57f7d133f68ad257747154",
+      "checks": [
+        {
+          "name": "locked",
+          "sha256": "6972681c3cdc3dc04616750de505a17a2ce9283a5b3b3c10bf2f654ec74f8a8a",
+          "size": "1200x850"
+        },
+        {
+          "name": "fame",
+          "sha256": "92508bd9f2b0879dbce48e6565c40f15df713704a5c65e33af025e3008a82040",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 0,
+            "Titles": [
+              "Leader the Explorer 1"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "history",
+          "sha256": "dc43479a00a6f172f67a7cdc2130bfa5934c8fe5b1beb0736eca57bfb87537a4",
+          "size": "1200x850"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "02b030dff0b876f1011a198329e098a620a73548fb64fff60350722e11d277ff",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-score8/receipt.json",
+      "sha256": "05a4d28f860e2193c8eb234e37110310e864b01d73919df8f4912269c769a725",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "454f8be2331f45466da9af135b355f22b2762b856fb063ea8be3d1209b6c005c",
+      "checks": [
+        {
+          "name": "score",
+          "sha256": "8a29e63e9a448c65f8e1fbfd9360035d291287e077dcccef8d85a2d0b0e421e7",
+          "size": "1200x850"
+        },
+        {
+          "name": "components",
+          "score": {
+            "Report": {
+              "Civilization": 4,
+              "Objective": false,
+              "Citizens": 1,
+              "Wonders": 0,
+              "SpaceshipInFlight": 400,
+              "SpaceshipArrived": 0,
+              "Pollution": 0,
+              "Peace": 0,
+              "FutureTechs": 500,
+              "BarbarianBonus": -50,
+              "Total": 451,
+              "ConquestBonus": 0,
+              "TotalObjectives": 0,
+              "ObjectiveCivValue": 0,
+              "CivObjectives": 0,
+              "ObjectiveOutcome": 0,
+              "Thresholds": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "VisibleWonders": [],
+              "Rating": 27,
+              "TitleIndex": 8,
+              "PeaceEligible": false,
+              "Scenario": false,
+              "Cheated": false,
+              "UsesConquest": false,
+              "Score": 451
+            },
+            "IncludeRating": true,
+            "Heading": "Civilization score"
+          }
+        },
+        {
+          "name": "ordinary-hall",
+          "sha256": "02b030dff0b876f1011a198329e098a620a73548fb64fff60350722e11d277ff",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-retire8/receipt.json",
+      "sha256": "774c04df664773936672af7fcac874649ef1db555a69b5a5603bb4f6b0511c26",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "d77f072ac3198f52988ec908cc9517f6775cc00984439b9b6f7f0292ebbdc1f4",
+      "checks": [
+        {
+          "name": "cancel",
+          "sha256": "97bfa6c4d75e6a93780bef0af668c8da718167accfac493dd55fce55f5c31da5",
+          "size": "1200x850"
+        },
+        {
+          "name": "confirm",
+          "sha256": "97bfa6c4d75e6a93780bef0af668c8da718167accfac493dd55fce55f5c31da5",
+          "size": "1200x850"
+        },
+        {
+          "name": "history",
+          "sha256": "dc43479a00a6f172f67a7cdc2130bfa5934c8fe5b1beb0736eca57bfb87537a4",
+          "size": "1200x850"
+        },
+        {
+          "name": "retained-series",
+          "chart": {
+            "Interval": 4,
+            "Maximum": 191,
+            "Dates": [
+              {
+                "Turn": 1,
+                "Year": -4000
+              },
+              {
+                "Turn": 5,
+                "Year": -3800
+              },
+              {
+                "Turn": 9,
+                "Year": -3600
+              },
+              {
+                "Turn": 13,
+                "Year": -3400
+              },
+              {
+                "Turn": 17,
+                "Year": -3200
+              },
+              {
+                "Turn": 21,
+                "Year": -3000
+              },
+              {
+                "Turn": 25,
+                "Year": -2800
+              },
+              {
+                "Turn": 29,
+                "Year": -2600
+              },
+              {
+                "Turn": 33,
+                "Year": -2400
+              },
+              {
+                "Turn": 37,
+                "Year": -2200
+              },
+              {
+                "Turn": 41,
+                "Year": -2000
+              },
+              {
+                "Turn": 45,
+                "Year": -1800
+              },
+              {
+                "Turn": 49,
+                "Year": -1600
+              },
+              {
+                "Turn": 53,
+                "Year": -1400
+              },
+              {
+                "Turn": 57,
+                "Year": -1200
+              }
+            ],
+            "Series": [
+              {
+                "Civilization": 1,
+                "Name": "tribes 14",
+                "Values": [
+                  8,
+                  12,
+                  18,
+                  26,
+                  36,
+                  31,
+                  28,
+                  44,
+                  45,
+                  48,
+                  53,
+                  43,
+                  52,
+                  63,
+                  59
+                ]
+              },
+              {
+                "Civilization": 2,
+                "Name": "tribes 8",
+                "Values": [
+                  150,
+                  135,
+                  120,
+                  105,
+                  90,
+                  75,
+                  60,
+                  45,
+                  30,
+                  15,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "Civilization": 4,
+                "Name": "Launch people",
+                "Values": [
+                  32,
+                  39,
+                  48,
+                  59,
+                  72,
+                  70,
+                  70,
+                  89,
+                  93,
+                  99,
+                  107,
+                  100,
+                  112,
+                  126,
+                  125
+                ]
+              },
+              {
+                "Civilization": 5,
+                "Name": "tribes 18",
+                "Values": [
+                  40,
+                  48,
+                  58,
+                  70,
+                  84,
+                  83,
+                  84,
+                  104,
+                  109,
+                  116,
+                  125,
+                  119,
+                  132,
+                  147,
+                  147
+                ]
+              }
+            ],
+            "Monthly": false
+          }
+        },
+        {
+          "name": "final-score",
+          "sha256": "26b829f86627b77aad213908a537b193d66b042952f4c2b44901a2678fdaf1a8",
+          "size": "1200x850"
+        },
+        {
+          "name": "fame",
+          "sha256": "21fc38cc68944af71ac9b6d946f0b9b52fa2735e782d45c91a1c4c6a39c3d300",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "insertion",
+          "sha256": "0467e480cb004d40d069c7c78c3d007d6779cd819e4fb48d5085fea38afa9d37",
+          "size": "1200x850"
+        },
+        {
+          "name": "reinsert",
+          "sha256": "0921580673d41c21e87e5bdbba339f6bc652b0175d7935265ac2a78dcf47d968",
+          "size": "1200x850"
+        },
+        {
+          "name": "reinserted",
+          "prompt": "Hall of Fame\n1. Leader \u00b7 Launch people \u00b7 Current game\nScore 451 \u00b7 Rating 27% \u00b7 Prince\n4000 BC \u00b7 Population 10,000"
+        },
+        {
+          "name": "closed",
+          "sha256": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-quit8/receipt.json",
+      "sha256": "786169e301e91ad56216f0c2a588b3b28297788917a6fdf8d3fb09d2d36d0a1f",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "2cb7c47a2481532da11ee7006be1c292b88c0e54f9b0317372f975b274544c56",
+      "checks": [
+        {
+          "name": "cancel",
+          "sha256": "4245093d41a3b956188e965d9b84c302cc35e92f43d08a0c06cab636a8a0cb5b",
+          "size": "1200x850"
+        },
+        {
+          "name": "confirm",
+          "sha256": "4245093d41a3b956188e965d9b84c302cc35e92f43d08a0c06cab636a8a0cb5b",
+          "size": "1200x850"
+        },
+        {
+          "name": "closed",
+          "sha256": "e2a50ef8bad59d593de0dc37bbe786384b8a208c81ee24ef92d4b9b86d4b0690",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-scheduled8/receipt.json",
+      "sha256": "a3501bcde5a82da1bc3a3ab5a76626cf315014c78a4e680726607e47ed52f470",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "b1a0a3a78ceff8530228fc2926ad3ccef7a81e3b01b003ae37c4e4c9c1af1613",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "7cfeb5fc562d5eb8e2bb158bb9af9e1831c26a0f701dc43b96ade1eeb26e4e80",
+          "size": "1200x850"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scheduled retirement\nLeader Leader\nThe year is 2020. Your civilization's final results are ready."
+        },
+        {
+          "name": "history",
+          "sha256": "2784eed6f6fcd47821168fc6e3c03c9563c97c093ac8b345d61543000e8c1480",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "43a2aa8d606d51f307544dca4caac61e9c1e38d87d6aea5eb252f549db607a2b",
+          "size": "1200x850"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": false,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 451,
+            "ConquestBonus": 0,
+            "TotalObjectives": 0,
+            "ObjectiveCivValue": 0,
+            "CivObjectives": 0,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 451
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "de4b0982c71bd7e4489284366811ba659f49f6b9578e19de73c7f4da6663e43f",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "144154a7c1060934b95a0a43a17342150ee0ae85132e39b8c6e9b6c745e2a85e",
+          "size": "1200x850"
+        },
+        {
+          "name": "continue",
+          "sha256": "7bcdb456862bd6f743bb27f9027b8d2631ee92fcdab134941144c16c19eb79d5",
+          "size": "1200x850"
+        },
+        {
+          "name": "recheck",
+          "sha256": "18122a0bce08fea8584ba262ced4d1daf559ff9c950f386d6325ef21970c1907",
+          "size": "1200x850"
+        },
+        {
+          "name": "recheck-fame",
+          "sha256": "2797a957a75070448d45b925c9e1040414804b98cee49615d20e176e449e3159",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 27,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "recheck-history",
+          "sha256": "f206eeb55c2c79efd042e137d7d884613ca563e176388fc49ff83b54057d136c",
+          "size": "1200x850"
+        },
+        {
+          "name": "play",
+          "sha256": "0a8732d7882513736aa2f9be42b6251c13ce68e93fcdaab57ae77b0034f56f19",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-warning8/receipt.json",
+      "sha256": "15bfd3d3a60d83f7eb4ef1d3900d3390844ef6c6dec8d7f3a8111db093e95397",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "161d344acef98047e4464adffbad56775ce9104d5ae674b5d76411eba9b13808",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "75c05ff9a5d6c17d7de83b57d62989921de8a4d446a2a35306ca1afea8331b4c",
+          "size": "1200x850"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Retirement warning\nLeader Leader\nThe year is 2000. Retirement is scheduled for 2020."
+        },
+        {
+          "name": "recheck",
+          "sha256": "787b90f4b72d228739acf3fd1b1c8a8a8f9a11482af3e1adf29dab494a11a67b",
+          "size": "1200x850"
+        },
+        {
+          "name": "play",
+          "sha256": "6af3d438a107d5e7fd6ecd8f954c3e4557c84b448aec4be4d0f7049e9f3319c6",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-victory8/receipt.json",
+      "sha256": "86036e1420fe5d4d2f6506d939d58e8d7a2624cd39957cdf8685cdf73febcd3e",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "d6bcff21d506f26f643e9b3d3061b8dbca09063f5ed1116d0b6ae1af8a3280c4",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "193c74b7fdc71980982c9655d1402fa4194d5878e3322e0849351cf8988bc2d9",
+          "size": "1200x850"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario ended\nLeader Leader\nThe scenario turn limit has been reached."
+        },
+        {
+          "name": "history",
+          "sha256": "291a4de12417125a78e47c00d587f51ea2db45fe7870a865e6331e9d08002e94",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "ef2ca2c02e52b0a9eb12083c67c425614e9e9752a1719e8fe0baeb50ec600525",
+          "size": "1200x850"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": true,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 1010,
+            "ConquestBonus": -1,
+            "TotalObjectives": 1,
+            "ObjectiveCivValue": 1,
+            "CivObjectives": 1,
+            "ObjectiveOutcome": 0,
+            "Thresholds": [
+              1,
+              0,
+              -1,
+              -2
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": false,
+            "UsesConquest": false,
+            "Score": 1010
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "9073b9ba1d81018d1f60239276e360417ec52c2426f92bf36ad82847902ea8a0",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 60,
+            "Titles": [
+              "Leader the Explorer 1",
+              "Leader the Explorer 2",
+              "Leader the Explorer 3",
+              "Leader the Explorer 4",
+              "Leader the Explorer 5",
+              "Leader the Explorer 6",
+              "Leader the Explorer 7",
+              "Leader the Explorer 8",
+              "Leader the Explorer 9",
+              "Leader the Explorer 10",
+              "Leader the Explorer 11",
+              "Leader the Explorer 12",
+              "Leader the Explorer 13"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "e4e22e3d569128f9b5f882bcce4d2a003b0fcfd5daa8f64f34a27cc4a2f7cad7",
+          "size": "1200x850"
+        },
+        {
+          "name": "recheck",
+          "sha256": "a8a56c2694ea2cbdec119f19643b42a839bb3eb6a2688f37456287447d06ec6b",
+          "size": "1200x850"
+        },
+        {
+          "name": "play",
+          "sha256": "0e5c077c287f5cf79973617765de7e16123822b46622436352a5feeb0592068e",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-loss8/receipt.json",
+      "sha256": "5864c428a8c56b850e34f849764a645422155f7c96afaefbc0ffe2f1db311a51",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "9669d10b9c4580ee0cc5fca0fc1c0c41cf05baeaa94c43060f1173efc3368f7b",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "193c74b7fdc71980982c9655d1402fa4194d5878e3322e0849351cf8988bc2d9",
+          "size": "1200x850"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario ended\nLeader Leader\nThe scenario turn limit has been reached."
+        },
+        {
+          "name": "history",
+          "sha256": "291a4de12417125a78e47c00d587f51ea2db45fe7870a865e6331e9d08002e94",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "9bdf84e0a2fbc10f719dec3fe748367eb73c3ee0bb7f5de2cd1cbd69c454db05",
+          "size": "1200x850"
+        },
+        {
+          "name": "result",
+          "report": {
+            "Civilization": 4,
+            "Objective": true,
+            "Citizens": 1,
+            "Wonders": 0,
+            "SpaceshipInFlight": 400,
+            "SpaceshipArrived": 0,
+            "Pollution": 0,
+            "Peace": 0,
+            "FutureTechs": 500,
+            "BarbarianBonus": -50,
+            "Total": 10,
+            "ConquestBonus": -1,
+            "TotalObjectives": 1,
+            "ObjectiveCivValue": 1,
+            "CivObjectives": 1,
+            "ObjectiveOutcome": 4,
+            "Thresholds": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "VisibleWonders": [],
+            "Rating": 0,
+            "TitleIndex": 0,
+            "PeaceEligible": false,
+            "Scenario": true,
+            "Cheated": true,
+            "UsesConquest": false,
+            "Score": 10
+          }
+        },
+        {
+          "name": "fame",
+          "sha256": "24e9f5af30830872e8708f63d085ac49cc46cca02e88d8d3c7f5aff8f0c10ffe",
+          "size": "1200x850"
+        },
+        {
+          "name": "ladder",
+          "panel": {
+            "Ruler": "Leader",
+            "Rating": 0,
+            "Titles": [
+              "Leader the Explorer 1"
+            ],
+            "Heading": "Civilization rating"
+          }
+        },
+        {
+          "name": "records",
+          "sha256": "b395d8d4e367b43cd312d03447b367e236ab8749016d917a5e2bcd29d5e35bc5",
+          "size": "1200x850"
+        },
+        {
+          "name": "recheck",
+          "sha256": "20b132f45b35c90ba93e0945234833a4db93ee4d9f1d5f5bf7ef279ec8d00198",
+          "size": "1200x850"
+        },
+        {
+          "name": "play",
+          "sha256": "0e5c077c287f5cf79973617765de7e16123822b46622436352a5feeb0592068e",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    },
+    {
+      "path": "build/m5a/ship1200-limit8/receipt.json",
+      "sha256": "2d954d9fb3270b8687adc3a2d51b3ef5c767517a454edb6b4a9cbce34a97e6fe",
+      "driver": "7884fe6c955c641511d81b176bc0fadcf92d8a6ab064cfdc8abaca34eb32a7c1",
+      "fixture": "044580575a876d4cffd3f1618a8b30c7f087d2e6032ec6eb4c161ec8acb4dcb8",
+      "checks": [
+        {
+          "name": "notice",
+          "sha256": "e09c1c6cefd4dc85cad796cf977f4f0e3ebef1313a153bc3ab2484194a8a5fce",
+          "size": "1200x850"
+        },
+        {
+          "name": "calendar",
+          "prompt": "Scenario warning\nLeader Leader\nThe scenario ends in 5 turns."
+        },
+        {
+          "name": "recheck",
+          "sha256": "9cccbcbbd0f435d76944dfbdf4b982efc0f12572edc08ab61fd7938a942a46c4",
+          "size": "1200x850"
+        },
+        {
+          "name": "play",
+          "sha256": "0e5c077c287f5cf79973617765de7e16123822b46622436352a5feeb0592068e",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "e893cb5afb4bab69c45b37aafe3c56bc5e629d0de98e3e9e29b0ac4d0992f7f5"
+    }
+  ],
+  "native": {
+    "cases": 3324,
+    "path": "build/m5a/score-native.json",
+    "sha256": "2ada6e32a0f5c83b89b5d1b1ab9c2985e89ade6c6184d75ed7b3f7f8df4d806d",
+    "assembly": "11ab6fac2bc38d017cb0088cfd7411be1006c63a3570e57c49771937842847e8"
+  }
+}

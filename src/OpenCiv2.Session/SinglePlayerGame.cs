@@ -50,6 +50,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
     public bool Ready { get { CheckAlive(); return session.Initialized; } }
     public bool Stopped { get { CheckAlive(); return session.Stopped; } }
+    public bool GameClosed { get { CheckAlive(); return session.GameClosed; } }
     public bool NeedsInput { get { CheckAlive(); return session.NeedsInput; } }
     public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }

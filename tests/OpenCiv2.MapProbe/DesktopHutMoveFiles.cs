@@ -5,6 +5,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
@@ -106,6 +107,49 @@ internal static class DesktopHutMoveFiles
                             for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = 0;
                         }
                         else if (subtype < 6) owner.SpaceshipParts[subtype]--;
+                    }
+                    if (ship is "score" or "locked" or "retire" or "quit" or "low"
+                        or "scheduled" or "warning" or "limit" or "victory" or "loss")
+                    {
+                        string Names(string heading, string prefix) => "@" + heading + "\n" + string.Join("\n", Enumerable.Range(1, 24).Select(i => $"%STRING0 the {prefix} {i}")) + "\n@END\n";
+                        File.WriteAllText(Path.Combine(root, "GAME.TXT"), Names("MALEFAME", "Explorer") + Names("FEMALEFAME", "Navigator"));
+                        world.Globals.Status.Scored = ship is "locked" or "low";
+                        world.Globals.Turn = 60;
+                        if (ship is "scheduled" or "warning" or "limit" or "victory" or "loss")
+                        {
+                            var calendar = GameplayContent.Builtin.Values.Calendar;
+                            world.Globals.Status.Scenario = true;
+                            world.Scenario.YearIncrement = 1;
+                            world.Scenario.StartYear = (short)((ship == "warning" ? calendar.WarningYear : ship == "scheduled" ? calendar.EndYear : 1900) - 60);
+                            world.Globals.Year = (short)(world.Scenario.StartYear + 59);
+                            world.Scenario.MaximumTurns = (short)(ship switch
+                            {
+                                "victory" or "loss" => 61,
+                                "limit" => 61 + calendar.ScenarioWarningLeadTurns,
+                                _ => 0
+                            });
+                            if (ship is "victory" or "loss")
+                            {
+                                world.Globals.Status.Cheated = ship == "loss";
+                                world.Scenario.Flags.ObjectiveVictory = true;
+                                world.Scenario.ObjectiveCiv = (short)actor;
+                                world.Entities.Cities.At(game.Player.OwnCities().Records.Single().Slot).Flags.Objective = true;
+                                for (int i = 0; i < 4; i++)
+                                    world.Scenario.VictoryThresholds[i] = (short)((ship == "loss" ? 4 : 1) - i);
+                            }
+                        }
+                        world.Score.Total = ship == "low" ? 0 : 10000;
+                        world.Score.ConquestBonus = 0;
+                        world.Civilizations[actor].Flags.FemaleLeader = ship == "locked";
+                        int extinct = Enumerable.Range(1, 7).First(i => !world.Globals.CivsAlive.Contains(i));
+                        world.Globals.CivsAtStart = world.Globals.CivsAtStart.With(extinct);
+                        for (int i = 0; i < 15; i++)
+                        {
+                            for (int civ = 1; civ <= 7; civ++)
+                            {
+                                world.PowerHistory[i][civ] = (byte)(civ == extinct ? Math.Max(0, 150 - 15 * i) : i * (civ + 2) + civ * 8 + i * i % 17);
+                            }
+                        }
                     }
                     if (ship is "arrival" or "rival" or "defeat" or "conquest")
                     {

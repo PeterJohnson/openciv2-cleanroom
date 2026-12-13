@@ -6,7 +6,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>V08 §4 show/insert/clear continuation. An outcome caller supplies a civilization to record;
 /// the ordinary viewer cannot create an entry or clear the ranking.</summary>
-public sealed class HallOfFameOperation(HallOfFame hall, int? civilizationToRecord = null) : IContinuation
+public sealed class HallOfFameOperation(HallOfFame hall, int? civilizationToRecord = null, Func<bool, OwnedList<string>>? fame = null) : IContinuation
 {
     private StoredHallRecord? current;
     private bool started, outputFailed;
@@ -75,5 +75,6 @@ public sealed class HallOfFameOperation(HallOfFame hall, int? civilizationToReco
         }));
         InteractionOption[] options = rank >= 0 ? [new(0, "Close"), new(1, "Clear and retain current game")] : [new(0, "Close")];
         decision = new("Hall of Fame\n" + body, null, null, new(options.Select(o => o.Value))) { Options = new(options) };
+        new ScoreDisplay.Records(rows, new(rows.Select(row => ScoreDisplay.TitlesFor(fame, row.Record.Gender != 0, row.Leader, row.Record.Title)[^1])), rank).Attach(decision);
     }
 }

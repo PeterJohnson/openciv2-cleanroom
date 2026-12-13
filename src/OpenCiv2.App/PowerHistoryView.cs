@@ -22,10 +22,16 @@ internal sealed class PowerHistoryView : StackPanel
         IsVisible = report is not null;
         if (report is null)
         { return; }
-        Children.Add(new Plot(report) { Height = 220, MinWidth = 250 });
+        if (report.Dates.Count == 0)
+        {
+            return;
+        }
+        Children.Add(new Plot(report) { Height = 235, MinWidth = 250 });
+        var legend = new WrapPanel();
+        Children.Add(legend);
         foreach (var series in report.Series)
         {
-            Children.Add(new TextBlock { Text = $"● {series.Name} ({series.Civilization})", Foreground = Brush.Parse(Colors[series.Civilization]) });
+            legend.Children.Add(new TextBlock { Margin = new(6, 2), FontWeight = FontWeight.Bold, Text = $"● {series.Name} ({series.Civilization})", Foreground = Brush.Parse(Colors[series.Civilization]) });
         }
         var lines = new List<string> { "Turn · Date · " + string.Join(" · ", report.Series.Select(s => s.Name)) };
         for (int i = 0; i < report.Dates.Count; ++i)
@@ -47,6 +53,23 @@ internal sealed class PowerHistoryView : StackPanel
             context.DrawRectangle(Brush.Parse("#fffdf5"), new Pen(Brush.Parse("#b9ad92")), plot);
             void Label(string value, double x, double y) => context.DrawText(new FormattedText(value,
                 CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default), 11, Brushes.Black), new(x, y));
+            var grid = new Pen(Brush.Parse("#d5ccb8"));
+            for (int i = 1; i < 4; i++)
+            {
+                double y = plot.Bottom - plot.Height * i / 4;
+                context.DrawLine(grid, new(plot.Left, y), new(plot.Right, y));
+                Label((report.Maximum * i / 4d).ToString("0", CultureInfo.InvariantCulture), 0, y - 6);
+            }
+            if (report.Dates.Count >= 6)
+            {
+                for (int i = 1; i < 4; i++)
+                {
+                    int index = (report.Dates.Count - 1) * i / 4;
+                    double x = plot.Left + plot.Width * index / (report.Dates.Count - 1);
+                    context.DrawLine(grid, new(x, plot.Top), new(x, plot.Bottom));
+                    Label(Date(report, report.Dates[index].Year), x - 23, plot.Bottom + 5);
+                }
+            }
             Label(report.Maximum.ToString(CultureInfo.InvariantCulture), 0, plot.Top);
             Label("0", 10, plot.Bottom - 12);
             if (report.Dates.Count == 0)
@@ -63,7 +86,7 @@ internal sealed class PowerHistoryView : StackPanel
                     Point point = new(plot.Left + plot.Width * i / Math.Max(1, report.Dates.Count - 1), plot.Bottom - plot.Height * series.Values[i] / report.Maximum);
                     if (previous is { } old)
                     { context.DrawLine(pen, old, point); }
-                    else
+                    if (i == 0 || i == series.Values.Count - 1 || report.Dates.Count <= 24)
                     { context.DrawEllipse(pen.Brush, null, point, 2, 2); }
                     previous = point;
                 }

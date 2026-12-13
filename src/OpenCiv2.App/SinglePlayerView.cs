@@ -50,6 +50,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly TextBlock notices = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox input = new() { PlaceholderText = "Enter a game command", IsUndoEnabled = false };
+    internal bool GameClosed => owner is SinglePlayerDesktopGame { Game.GameClosed: true };
     private readonly List<string> commandHistory = [];
     private int historyIndex;
     private string unfinishedCommand = "";
@@ -1549,6 +1550,7 @@ internal sealed partial class SinglePlayerView : UserControl
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
         creditsOpen = credits.IsVisible,
+        scoring = boundPlayer is not null && dialog.Model is { } question ? (object?)ScoreDisplay.Read(question.Spec) : null,
         spaceship = boundPlayer is not null ? dialog.Ship : null,
         throneOpen = throne.IsVisible,
         throneRoom = boundPlayer is not null && throne.IsVisible ? throne.Presentation?.Room : null,

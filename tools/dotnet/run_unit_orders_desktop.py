@@ -34,6 +34,127 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
         assert ship['CanLaunch'] == ('1' in question['choices'])
         return ship
 
+    if variant in ('locked','low','score','retire','quit','scheduled','warning','limit','victory','loss'):
+        def report(heading,name):
+            step = wait(lambda s: (s.get('prompt') or '').startswith(heading) and (s.get('choices',{}).get('0') or {}).get('height',0)>0)
+            capture(name)
+            return step
+        def history():
+            step = report('Power history','history')
+            chart = step['command']['Interaction']['Spec']['PowerHistory']
+            assert len(chart['Dates']) == 15 and chart['Interval'] == 4
+            assert [d['Turn'] for d in chart['Dates']] == list(range(1,61,4))
+            extinct = [max(0,150-i*15) for i in range(15)]
+            assert any(series['Values'] == extinct for series in chart['Series'])
+            for series in chart['Series']:
+                c = series['Civilization']
+                assert series['Values'] in (extinct,[i*(c+2)+c*8+i*i%17 for i in range(15)])
+            checks.append(dict(name='retained-series',chart=chart))
+            choose(0)
+        def fame(name='fame'):
+            step = report('Civilization rating',name)
+            panel = step['scoring']
+            checks.append(dict(name='ladder',panel=panel))
+            if variant in ('locked','low'):
+                assert len(panel['Titles']) == (24 if variant=='locked' else 1), panel
+                assert panel['Titles'][-1] == ('Leader the Navigator 24' if variant=='locked' else 'Leader the Explorer 1')
+            choose(0)
+        if variant in ('scheduled','warning','limit','victory','loss'):
+            def advance(previous, expected=None):
+                for _ in range(12):
+                    step = wait(lambda s: (s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,previous))
+                                or (expected is None and not s.get('prompt') and (s.get('play') or {}).get('CanAct')))
+                    if not step.get('choices') or expected and step['prompt'].startswith(expected):
+                        return step
+                    assert step['prompt'].startswith('Choose the next advance'), step['prompt']
+                    previous = step['command']['Interaction']['Id']
+                    choose(next(iter(step['choices'])))
+                raise AssertionError('Turn did not reach the expected report')
+            driver.click(window, initial['controls']['end'])
+            heading = dict(scheduled='Scheduled retirement',warning='Retirement warning',limit='Scenario warning').get(variant,'Scenario ended')
+            notice = advance(None,heading)
+            capture('notice')
+            checks.append(dict(name='calendar',prompt=notice['prompt']))
+            choose(0)
+            previous = notice['command']['Interaction']['Id']
+            if variant not in ('warning','limit'):
+                report('Power history','history')
+                choose(0)
+                step = report('Civilization score','outcome')
+                result = step['scoring']['Report']
+                assert result['Scenario'] and not step['scoring']['IncludeRating']
+                if variant in ('victory','loss'):
+                    assert result['Objective'] and result['CivObjectives']==1
+                    assert result['ObjectiveOutcome']==(4 if variant=='loss' else 0)
+                    assert result['Cheated']==(variant=='loss')
+                checks.append(dict(name='result',report=result))
+                choose(0)
+                fame()
+                hall = report('Hall of Fame','records')
+                previous = hall['command']['Interaction']['Id']
+                choose(0)
+                if variant=='scheduled':
+                    keep = report('Keep playing?','continue')
+                    previous = keep['command']['Interaction']['Id']
+                    choose(1)
+            advance(previous)
+            driver.key('F9')
+            locked = variant=='scheduled'
+            report('This game has already been scored' if locked else 'Civilization score','recheck')
+            choose(0)
+            if locked:
+                fame('recheck-fame')
+                report('Power history','recheck-history')
+                choose(0)
+            settled()
+            capture('play')
+            return
+        if variant in ('score','locked','low'):
+            driver.key('F9')
+            if variant == 'score':
+                step = report('Civilization score','score')
+                assert step['scoring']['IncludeRating']
+                checks.append(dict(name='components',score=step['scoring']))
+                choose(0)
+            else:
+                report('This game has already been scored','locked')
+                choose(0)
+                fame()
+                history()
+            settled()
+            driver.play_command(window,wait,'civilization.hall')
+            step = report('Hall of Fame','ordinary-hall')
+            assert set(step['choices']) == {'0'}
+            choose(0)
+            settled()
+        else:
+            key = 'r' if variant=='retire' else 'q'
+            heading = 'Retire from' if variant=='retire' else 'Quit this'
+            driver.chord('Control_L',key)
+            report(heading,'cancel')
+            choose(0)
+            settled()
+            driver.chord('Control_L',key)
+            report(heading,'confirm')
+            choose(1)
+            if variant=='retire':
+                history()
+                score = report('Civilization score','final-score')
+                assert not score['scoring']['IncludeRating']
+                choose(0)
+                fame()
+                hall = report('Hall of Fame','insertion')
+                assert '1' in hall['choices']
+                choose(1)
+                wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,hall['command']['Interaction']['Id']))
+                reset = report('Hall of Fame','reinsert')
+                assert reset['scoring']['Highlight'] == 0 and len(reset['scoring']['Rows']) == 1
+                checks.append(dict(name='reinserted',prompt=reset['prompt']))
+                choose(0)
+            wait(lambda s: s.get('kind')=='new-game-setup' and not s['busy'])
+            capture('closed')
+        return
+
     if variant in ('recall','destroy'):
         offered = chooser()
         rival, cancel = map(int,offered['choices'])
@@ -418,7 +539,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy'))
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))

@@ -29,9 +29,9 @@ public abstract partial class LocalGameplaySession
                 presentation.Gameplay.Research).Begin(context.Actor.Civilization.Value, excludeCurrent: 1), recipient));
         Register(ViewScore, "Prepare the civilization score and rating using selected content.", [],
             [new("score", Required: false), new("rating", Required: false), new("title", Required: false)],
-            (_, _) => new CivilizationScoreOperation(scoreService: Score));
+            (_, _) => new ScoreReview(Reports));
         Register(History, "View retained civilization power history.", [], [], (_, _) => new PowerHistoryOperation(content.Values.Calendar));
-        Register(Hall, "View recorded Hall of Fame games.", [], [new("rank")], (_, _) => new HallOfFameOperation(hall));
+        Register(Hall, "View recorded Hall of Fame games.", [], [new("rank")], (_, _) => new HallOfFameOperation(hall, fame: content.Fame));
         runtime.RegisterCommand(new(CouncilDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => CouncilCommand()));
         runtime.RegisterCommand(new(ForeignDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => ForeignCommand()));
         Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (context, _) =>

@@ -11,6 +11,7 @@ namespace OpenCiv2.Session;
 public sealed record GameReportServices(CivilizationScore Score, CalendarValues Calendar)
 {
     public Func<int, bool, string>? FormatCalendar { get; init; }
+    public Func<bool, OwnedList<string>>? Fame { get; init; }
     public Func<EndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
     public Func<TextParameters, string?>? ArrivalText { get; init; }
     public Func<EndingKind, EndingTextValues, string>? NativeEndingText { get; init; }
@@ -42,7 +43,7 @@ public sealed class PowerHistoryOperation(CalendarValues? calendar = null) : ICo
 }
 
 /// <summary>V08 §3 direct rating consumes shared score without recalculating cities or score.</summary>
-public sealed class CivilizationRatingOperation(int civilization, CivilizationScore? scoreService = null) : IContinuation
+public sealed class CivilizationRatingOperation(int civilization, CivilizationScore? scoreService = null, Func<bool, OwnedList<string>>? fame = null) : IContinuation
 {
     private InteractionSpec? decision;
     private OwnedList<NamedValue> result = OwnedList<NamedValue>.Empty;
@@ -58,6 +59,8 @@ public sealed class CivilizationRatingOperation(int civilization, CivilizationSc
             context.Effect("civilization.rating.prepared", result);
             decision = new($"Civilization rating\n{ruler}\n{score.Rating}%", null, null, new([0]))
             { Options = new([new(0, "Close rating")]) };
+            bool female = context.World.Civilizations[civilization].Flags.FemaleLeader;
+            new ScoreDisplay.Ladder(ruler, score.Rating, ScoreDisplay.TitlesFor(fame, female, ruler, score.TitleIndex)).Attach(decision);
         }
         else if (input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout)
         {
@@ -86,8 +89,8 @@ public sealed class EndGameReports(HallOfFame hall, GameReportServices? services
                 {
                     0 => new PowerHistoryOperation(services.Calendar),
                     1 => new CivilizationScoreOperation(context.World.Multiplayer.LocalHuman, includeRating: false, services.Score),
-                    2 => new CivilizationRatingOperation(context.World.Multiplayer.LocalHuman, services.Score),
-                    3 => new HallOfFameOperation(hall, context.World.Multiplayer.LocalHuman),
+                    2 => new CivilizationRatingOperation(context.World.Multiplayer.LocalHuman, services.Score, services.Fame),
+                    3 => new HallOfFameOperation(hall, context.World.Multiplayer.LocalHuman, services.Fame),
                     _ => null
                 };
                 input = new();
