@@ -1617,7 +1617,12 @@ internal sealed partial class SinglePlayerView : UserControl
             command.Label = option?.Name ?? job.Name;
         }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
-            ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
+            ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code switch
+            {
+                "caravan_home_fixed" => "A trade unit with a home city cannot change it.",
+                "order_not_available" => "This unit cannot carry out that order here.",
+                _ => error.Code
+            }
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         RefreshNotices(view.Notices);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
@@ -1807,6 +1812,7 @@ internal sealed partial class SinglePlayerView : UserControl
         embassyCity = dialog.EmbassyDetail?.Text,
         focusedReply = dialog.Choices.Where(item => item.Value.IsKeyboardFocusWithin).Select(item => (int?)item.Key).FirstOrDefault(),
         prompt = dialog.Model?.Spec.Prompt,
+        visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
         log = boundPlayer is not null && tools.IsVisible ? noticeLog : null,

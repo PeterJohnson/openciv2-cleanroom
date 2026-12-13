@@ -65,7 +65,7 @@ internal sealed class TurnStatus : Grid
         CityOverview.Place(location, objectRow, 0, 1);
         CityOverview.Place(location, terrain, 0, 2);
         active.FontWeight = FontWeight.Bold;
-        active.MaxLines = 2;
+        active.MaxLines = 3;
         CityOverview.Place(location, active, 0, 3);
         CityOverview.Place(this, location, 0, 2);
     }
@@ -94,6 +94,8 @@ internal sealed class TurnStatus : Grid
         ToolTip.SetTip(research, research.Text);
         progress.Maximum = Math.Max(1, study.Cost);
         progress.Value = Math.Max(0, study.Progress);
+        string Home(OwnUnit unit) => unit.Home is { } slot
+            ? cities?.Records.FirstOrDefault(c => c.Slot == slot)?.Name ?? "Unknown" : "None";
         var own = target is { } id ? play.Units.FirstOrDefault(u => u.Unit.Position == cursor && u.Unit.Slot == id.Slot && u.Unit.Token == id.Token) : null;
         var pick = map.Selection is { } at && at.Position == cursor ? at : new MapPick(cursor, MapPickKind.Tile);
         var scene = map.Scene;
@@ -105,7 +107,7 @@ internal sealed class TurnStatus : Grid
         {
             art.Show(icons.Unit(own.Unit.Type.Value), own.Name);
             art.IsVisible = true;
-            name = $"{own.Name}{(own.Veteran ? " ★" : "")}\nHP {own.HitPoints}/{own.MaximumHitPoints}  Moves {own.MovesLeft}\n{own.Unit.Orders} · {play.Civilization}";
+            name = $"{own.Name}{(own.Veteran ? " ★" : "")}\nHP {own.HitPoints}/{own.MaximumHitPoints}  Moves {own.MovesLeft}\n{own.Unit.Orders} · {play.Civilization}\nHome: {Home(own.Unit)}";
         }
         else if (pick.Kind == MapPickKind.City && cities?.Records.FirstOrDefault(c => c.Position == cursor) is { } city)
         {
@@ -118,7 +120,7 @@ internal sealed class TurnStatus : Grid
         }
         var actor = play.ActiveUnit is { } acting ? play.Units.FirstOrDefault(u => u.Unit.Slot == acting.Slot && u.Unit.Token == acting.Token) : null;
         active.Text = actor is not null && (actor != own || pick.Kind == MapPickKind.City)
-            ? $"Active · {actor.Name} ({actor.Unit.Position.X}, {actor.Unit.Position.Y})\nHP {actor.HitPoints}/{actor.MaximumHitPoints}   Moves {actor.MovesLeft}" : "";
+            ? $"Active · {actor.Name} ({actor.Unit.Position.X}, {actor.Unit.Position.Y})\nHP {actor.HitPoints}/{actor.MaximumHitPoints}   Moves {actor.MovesLeft}\nHome: {Home(actor.Unit)}" : "";
         active.IsVisible = active.Text.Length > 0;
         ToolTip.SetTip(active, active.Text);
         subject.MaxLines = 4;

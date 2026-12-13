@@ -12,6 +12,83 @@ from run_application_native import X11
 import write_identity as identity
 
 
+def check_order(driver, window, wait, read, capture, checks, variant):
+    initial = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
+    active = initial['play']['ActiveUnit']
+
+    def actor(s):
+        return next((u['Unit'] for u in s['play']['Units']
+                     if all(u['Unit'][k] == active[k] for k in ('Slot','Token'))), None)
+
+    def city(s, name):
+        return next(c for c in s['cities']['Records'] if c['Name'] == name)
+
+    def settled():
+        return wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct') and not s.get('cityOpen'))
+
+    def inspect(name):
+        driver.chord('Shift_L','c')
+        wait(lambda s: s.get('findResults'))
+        driver.click(window, read()['controls']['find.search'])
+        driver.chord('Control_L','a')
+        for key in name.lower(): driver.key(key)
+        found = wait(lambda s: len(s.get('findResults') or []) == 1 and s['findResults'][0].startswith(name))
+        driver.click(window, found['controls']['find.open'])
+        shown = wait(lambda s: s.get('cityOpen') and ((s.get('city') or {}).get('City') or {}).get('Name') == name
+                     and (s['cityControls'].get('close') or {}).get('height', 0)>0)
+        capture('support-' + name)
+        supported = [u['Target'] for u in shown['city']['City']['SupportedUnits']]
+        driver.click(window, shown['cityControls']['close'])
+        settled()
+        return supported
+
+    old = actor(initial)
+    assert old['Home'] == city(initial, 'Juniper')['Slot']
+    capture('initial')
+    if variant in ('credit','remove'):
+        inside = variant == 'credit'
+        for route in ('key','mnemonic','menu'):
+            if route == 'key': driver.chord('Shift_L','d')
+            elif route == 'menu': driver.play_command(window,wait,'single-player.menu/classic.ORDERS/460')
+            else: driver.chord('Alt_L','o'); time.sleep(.3); driver.key('d')
+            prompt = wait(lambda s: s.get('visiblePrompt') and '1' in s.get('choices', {}))
+            assert ('Harbor receives 20 shields' if inside else 'No city receives shields') in prompt['visiblePrompt']
+            capture('confirm-' + route)
+            driver.click(window, read()['choices']['1' if route == 'menu' else '0'])
+            after = settled()
+            if route != 'menu':
+                assert actor(after) == old
+                if inside: assert city(after,'Harbor')['ShieldBox'] == 3
+        assert actor(after) is None and after['play']['ActiveUnit'] not in (None, active)
+        assert len(after['play']['Units']) + 1 == len(initial['play']['Units'])
+        if inside: assert city(after,'Harbor')['ShieldBox'] == 23
+        capture('survivor')
+        checks.append(dict(name='disband-credit' if inside else 'disband-in-field',
+                           removed=active, nextUnit=after['play']['ActiveUnit'], cities=after['cities']['Records']))
+        return
+    if variant == 'rehome':
+        driver.play_command(window,wait,'single-player.menu/classic.ORDERS/445')
+        after = wait(lambda s: (s.get('play') or {}).get('CanAct') and actor(s)['Home'] == city(s,'Harbor')['Slot'])
+        capture('new-home')
+        previous = inspect('Juniper')
+        current = inspect('Harbor')
+        assert active not in previous and active in current
+        checks.append(dict(name='support-moved', old=previous, new=current, unit=active))
+    elif variant == 'tradehome':
+        driver.chord('Alt_L','o'); time.sleep(.3); driver.key('h')
+        refused = wait(lambda s:'trade unit' in (s.get('message') or ''))
+        assert actor(refused) == old
+        capture('refused')
+        assert active in inspect('Juniper') and active not in inspect('Harbor')
+        checks.append(dict(name='trade-home-refused', unit=active))
+    else:
+        driver.key('h')
+        result = wait(lambda s:(s.get('play') or {}).get('CanAct') and actor(s)['Orders'] == 11)
+        assert actor(result)['Home'] == old['Home'] and actor(result)['Position'] == old['Position']
+        capture('return-home')
+        checks.append(dict(name='return-order',unit=actor(result)))
+
+
 def check_ship(driver, window, wait, read, capture, checks, variant, root, probe):
     initial = read()
     actor = initial['play']['Observation']['Observer']['Value']
@@ -631,18 +708,19 @@ def main():
     parser.add_argument('--switch-wait',action='store_true')
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--save-as', action='store_true')
+    variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.foreign=='graphics': variant='statusquo'
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
@@ -722,7 +800,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.foreign in deliveries:
+            if args.order:
+                check_order(driver, window, wait, read, capture, checks, args.order)
+            elif args.foreign in deliveries:
                 before=wait(lambda s:s['commandState']['move.1']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])
                 def destination(s):
                     return next(c for c in s['cities']['Records'] if c['Name']=='Hilltop')
@@ -2034,7 +2114,18 @@ def main():
                 wanted = next(row['Unit'] for row in selected['play']['Units'] if row['Veteran'])
                 assert selected['play']['ActiveUnit'] == {k: wanted[k] for k in ('Slot','Token')}
                 capture('activated')
-                driver.play_command(window, wait, 'unit.select')
+                for key in ('a','g'):
+                    driver.chord('Alt_L','o')
+                    time.sleep(.3)
+                    driver.key(key)
+                    opened = wait(lambda s: s.get('prompt') and s.get('choices'))
+                    assert (opened['prompt'].startswith('Go to city')) == (key == 'g')
+                    capture('mnemonic-' + key)
+                    driver.key('Escape')
+                    unchanged = settled()['play']
+                    assert unchanged['ActiveUnit'] == selected['play']['ActiveUnit']
+                    assert unchanged['Units'] == selected['play']['Units']
+                driver.play_command(window, wait, 'single-player.menu/classic.ORDERS/468')
                 fourth = stack()
                 assert fourth['command']['Interaction']['Id'] != third['command']['Interaction']['Id']
                 driver.key('Escape')
@@ -2058,7 +2149,7 @@ def main():
                 cancelled = settled()
                 assert cancelled['play']['Units'] == final['play']['Units']
                 checks.append(dict(name='city-toggle-cancel', initial=rows(own), expanded=rows(more)))
-                driver.play_command(window, wait, 'goto')
+                driver.play_command(window, wait, 'single-player.menu/classic.ORDERS/440')
                 reopened = city_list()
                 choose(reopened, city['Value'])
                 ordered = settled()

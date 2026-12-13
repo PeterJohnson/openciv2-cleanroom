@@ -71,6 +71,11 @@ if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && va
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;
 }
+if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove"])
+{
+    DesktopHutMoveFiles.Create(orderPath, stack: true, order: args[2]);
+    return;
+}
 if (args is ["--desktop-stack-fixture", string stackFixture])
 {
     DesktopHutMoveFiles.Create(stackFixture, stack: true);

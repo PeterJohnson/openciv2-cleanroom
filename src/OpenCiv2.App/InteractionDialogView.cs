@@ -70,6 +70,7 @@ internal sealed partial class InteractionDialogView : UserControl
     private DialogIdentity? displayed;
     public DialogView? Model => model.View;
     internal CouncilBench? Council => bench.Child as CouncilBench;
+    internal string VisiblePrompt => prompt.IsVisible ? prompt.Text ?? "" : "";
     public string Prompt => Model?.Spec.Prompt ?? prompt.Text ?? "";
     public string Target => target.Text ?? "";
     internal bool PlayingMedia => video.Playing || herald.Playing || ending.Playing || launch.Playing;
@@ -635,6 +636,11 @@ internal sealed partial class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
             ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? TradeDisplay.Read(view.Spec)?.Intro ?? view.Spec.Prompt;
+        if (DisbandDisplay.Read(view.Spec) is { } disband)
+        {
+            prompt.Text += "\n\n" + disband.Consequences;
+            initialReply = buttons.GetValueOrDefault(0);
+        }
         if (DepartureDisplay.Read(view.Spec) is { } departure)
         {
             prompt.Text += "\n\n" + departure.Consequences;

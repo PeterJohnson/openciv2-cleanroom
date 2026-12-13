@@ -389,7 +389,11 @@ internal sealed partial class SinglePlayerView
             0x411 when f.Irrigated => "Build farmland (&I)",
             0x412 when f.MiningTarget is { } target => "&Mine to " + Literal(target),
             0x413 when f.TransformationTarget is { } target => "Transf&orm to " + Literal(target),
-            0x445 when !f.InCity => "Find &home city",
+            0x445 when !f.InCity => "Go &home",
+            0x445 when panel.View.SinglePlayer is { ActiveUnit: { } current } play &&
+                play.Units.FirstOrDefault(u => u.Unit.Slot == current.Slot && u.Unit.Token == current.Token) is { } active &&
+                panel.View.Cities?.Records.FirstOrDefault(c => c.Position == active.Unit.Position) is { } city
+                => "Set &home to " + Literal(city.Name),
             _ => null
         };
         if (title is null)

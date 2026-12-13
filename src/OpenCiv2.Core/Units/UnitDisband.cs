@@ -26,6 +26,9 @@ public sealed class UnitDisband(GameState world, RuleTables rules, StackOperatio
     ProductionOrders production, UnitLoss loss, CityRemoval removal, CivilizationElimination lifecycle,
     EspionageIncidents incidents, IDisbandEffects effects)
 {
+    public static int ShieldCredit(RuleTables rules, UnitType type) =>
+        unchecked((sbyte)rules.Units[type.Value].CostRows * rules.Cosmic.ShieldBoxRows) / 2;
+
     private GameState World => world;
     public Operation Begin(MapPoint cursor, string call) => new(this, cursor, call);
 
@@ -107,7 +110,7 @@ public sealed class UnitDisband(GameState world, RuleTables rules, StackOperatio
             var position = world.Entities.Units.Storage[unit].Position;
             if (CityQueries.At(world, position) is { } city)
             {
-                int credit = unchecked((sbyte)rules.Units[world.Entities.Units.Storage[unit].Type.Value].CostRows * rules.Cosmic.ShieldBoxRows) / 2;
+                int credit = ShieldCredit(rules, world.Entities.Units.Storage[unit].Type);
                 world.Entities.Cities.At(city).ShieldBox = unchecked((short)(world.Entities.Cities.At(city).ShieldBox + credit));
                 if (effects.DisplayedCity == city)
                 {

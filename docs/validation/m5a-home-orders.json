@@ -1,0 +1,1128 @@
+[
+  {
+    "path": "build/m5a/orderstack800-4/receipt.json",
+    "sha256": "b7c66a51c6c895a9f5ef75b9a4a9c3bec5615cb746217e848c2961c64c152f67",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "e6f1a5ea3cabc99d43067fe350502ef65f4ef6d389f94d175fa89633398d6aec",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "528ca8bef3a24a9eb5ab18759c3b1257080bd8f8880e1ff33660bc8b8404fbac"
+      },
+      {
+        "name": "start",
+        "sha256": "3d18e79257b1b704fb26720447e8d167c205c837ccc61b5db0b3697943feed7b",
+        "size": "800x600"
+      },
+      {
+        "name": "stack",
+        "sha256": "cab656437ca9fa7ddf15640c695cea36744802fef0759e6b3a7831b6d8324599",
+        "size": "800x600"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "e2cc210833f19f1eed42d50c5bf494875190c9a45155f81bd2e1a5c01b77643b",
+        "size": "800x600"
+      },
+      {
+        "name": "mnemonic-a",
+        "sha256": "c0a8b5b3878571a0df91196cc32cf7d4dda47a21dc2ebfbd13f99d39bc44c6b6",
+        "size": "800x600"
+      },
+      {
+        "name": "mnemonic-g",
+        "sha256": "7f5e205921974690bfeabea1461f6d50e232840b7ea7eaba63ecbc723214a6ea",
+        "size": "800x600"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "7f5e205921974690bfeabea1461f6d50e232840b7ea7eaba63ecbc723214a6ea",
+        "size": "800x600"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "a78ddf0d0b688c444abc58d7a1802db6841b2779220ea35113ff078ab3fd3809",
+        "size": "800x600"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "d9ef319645adae7de44d8d4d09a10e088e91ed099f651262e423fc12373a6f79"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderstack1200-4/receipt.json",
+    "sha256": "c779fc4827a70a5e56eda855df9c89977f6baa861add06627ca57f888c4dc8d5",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "f04157fb49022b13007458ae29600f2f65d0439927b46c572249e2480e32fc7c",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "528ca8bef3a24a9eb5ab18759c3b1257080bd8f8880e1ff33660bc8b8404fbac"
+      },
+      {
+        "name": "start",
+        "sha256": "5948977a905a2995f711493a4285878aeb9045a03e8e01abcf0e00dfdcbdd193",
+        "size": "1200x850"
+      },
+      {
+        "name": "stack",
+        "sha256": "86451987a129ebfe76fbe4012daa0be0fa708a24933959c409dac3ac22d87076",
+        "size": "1200x850"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "846ab631fff6dde2e51142b592afd1209f5226f9aa6ba330a7871b240ecfb0c9",
+        "size": "1200x850"
+      },
+      {
+        "name": "mnemonic-a",
+        "sha256": "66d385fd14bae07adb4bca46eb8ef7c2698ee62bcc87dcc7060bfc3959f28d82",
+        "size": "1200x850"
+      },
+      {
+        "name": "mnemonic-g",
+        "sha256": "43020d5b1ede7cf85378f3d3fc37cb4c40967ea06d53364543ab8d7fa6c1562f",
+        "size": "1200x850"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "eb4dffd8506377348340d1bb26dcb32dfef1bfd45d7d1f66504885cacbecc901",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "d1cc41e5e7600c50625e5271318895c21e3e5b6987cc8c5e0519008f2fb7c832",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "c2750c65248bfcfbd22f774e72ad1316106e2b4fec497933ceb1a0fb52d0e7c2"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/ordercredit800-4/receipt.json",
+    "sha256": "e79d396205dbab97deb271eac78b44fcbae3774638ddedcdab50d70752e7334a",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "272161e60e97c0feb94e0fca1e36ccd4054a7f76fe3e584d46e5359f34b29f6e",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "1e10d62b96050e8ac7a2718c7b89834f87fd4c9791a1e46bce91073e2a4a954f",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-key",
+        "sha256": "2ea2831e069d1e9d59ed742f44fe22755f5754f3719023783dbbc9d9bf4fd00a",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-mnemonic",
+        "sha256": "a4cf4cd714e54ea33b77c79410ccc2e74afa163871aa06611a4c044e9b8aad3b",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-menu",
+        "sha256": "2ea2831e069d1e9d59ed742f44fe22755f5754f3719023783dbbc9d9bf4fd00a",
+        "size": "800x600"
+      },
+      {
+        "name": "survivor",
+        "sha256": "1f30a6e68ec9c61ad137dae6382260cbf7aa1400368f4a0ae1a4600086a45d54",
+        "size": "800x600"
+      },
+      {
+        "name": "disband-credit",
+        "removed": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "cities": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 26,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 0
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Harbor",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 23
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/ordercredit1200-4/receipt.json",
+    "sha256": "7894386f8f7656d68c25a634e809d9f0f91b8275213ec43a7a79df7f31e93d29",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "a148278c831e850aaa4424f7cea74e9654f0f30875fb9408d2804674abe9a2b0",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "8f540a81ba3144d510dda13d0e07cc185bf7ba507f35a81148dcd60f8a1d5396",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-key",
+        "sha256": "d0afc484af00cd4b227565b2e44c7974d8be218f2b7178addeedc9fa8711274f",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-mnemonic",
+        "sha256": "a8a04c8594314b9672eae8275e126c26e8f5b41d0b40a46b25f5c46d745c2b50",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-menu",
+        "sha256": "d0afc484af00cd4b227565b2e44c7974d8be218f2b7178addeedc9fa8711274f",
+        "size": "1200x850"
+      },
+      {
+        "name": "survivor",
+        "sha256": "93831904d4448f1c5d380ac25b35c32e016ebadc8b5c6183e569582aa063f52d",
+        "size": "1200x850"
+      },
+      {
+        "name": "disband-credit",
+        "removed": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "cities": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 26,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 0
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Harbor",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 23
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderremove800-4/receipt.json",
+    "sha256": "c83a967fdceae0f106bd4578c65d0db2de7e775cd9163297840ac84b76e21f9f",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "159ac0c1d9a4589d303cc5560f51cdad649a70fea1d77f6b3a2ef74fb34a8350",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "81743415ea1bc2d025cc8beb760f68709d54e1468a5ad9e1c119bb9a25a79b03",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-key",
+        "sha256": "e5013d54c08bd504c354c8a85eafd1af3b3b1a9bbc7609eaf8408128dec4c0a3",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-mnemonic",
+        "sha256": "d0321523aab9762ca56b29fcaf4789768254293ac88a67a021d7cc0c2ac6ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-menu",
+        "sha256": "e5013d54c08bd504c354c8a85eafd1af3b3b1a9bbc7609eaf8408128dec4c0a3",
+        "size": "800x600"
+      },
+      {
+        "name": "survivor",
+        "sha256": "e1fb7a7b7a90be5cc4a042ad04f1da391c97c43a0a24d0bda159eb21b02d0dcb",
+        "size": "800x600"
+      },
+      {
+        "name": "disband-in-field",
+        "removed": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "cities": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 26,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderremove1200-4/receipt.json",
+    "sha256": "4082934b75ccae6ad0317defd0849fab4d45961432174e1b608783495cf71a06",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "d6c2f95fa994fdab5c438fad4261232cdf351d84023a0f549ca1bb9469f48997",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "2ea9a954c2c7be4c56a40c51544fb0b05bf3da855460989fec764f901f349433",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-key",
+        "sha256": "bdbb2cd5836cd17f7ed90bd399bb4542323df64a466e74c6c57169a61fe8312f",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-mnemonic",
+        "sha256": "fb7de4629892ebfe6643cadc1ed6cad67b7bbe68f0b269436e52d9f74e567615",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-menu",
+        "sha256": "bdbb2cd5836cd17f7ed90bd399bb4542323df64a466e74c6c57169a61fe8312f",
+        "size": "1200x850"
+      },
+      {
+        "name": "survivor",
+        "sha256": "cf35db7be5417c3b0c47170349c4ad4fa88d03c9fcfd794e058cd18b1b1ee762",
+        "size": "1200x850"
+      },
+      {
+        "name": "disband-in-field",
+        "removed": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "cities": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 26,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 0,
+            "ShieldBox": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/ordertradehome800-4/receipt.json",
+    "sha256": "0279265204ed61ffc7b20da07db6a5a9188d579ba348608ed1e49f1f89896181",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "1a3780aa174c12e909eb4205788eed3522e8a38f806deda33071d93a160e7b08",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "ae3baf91d0a828f1378bc370136daa69409e48f554ae22daa495cefa240d14c3",
+        "size": "800x600"
+      },
+      {
+        "name": "refused",
+        "sha256": "af86e0facd18472b735ba6dc1f9ce88870ba270e320fb55d7bda0d8c799ac82d",
+        "size": "800x600"
+      },
+      {
+        "name": "support-Juniper",
+        "sha256": "b15cfd5fe92a2fdc6f6aefd358477b8c9a0d7d58b4446754c3a45392f079a08f",
+        "size": "800x600"
+      },
+      {
+        "name": "support-Harbor",
+        "sha256": "ad065e09c944928505d1301629c7fbf9b210aaf05e69470dcd78e4359b596557",
+        "size": "800x600"
+      },
+      {
+        "name": "trade-home-refused",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/ordertradehome1200-4/receipt.json",
+    "sha256": "aaf082ef0d5b313ce0771dfd3d5482e918616b9a602cb7ea85da9fdce5074e12",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "db2a23aa028fd8331a2c6e80c5bc08d390a1b1067bff46464891d1effa9adb64",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "dae7eefa7d10ba1eae57a11c7c0ec5e955e393d203c062daddb9352e40aebb02",
+        "size": "1200x850"
+      },
+      {
+        "name": "refused",
+        "sha256": "198e026be30808845e315a8cc8cc11d43e455e05bc6e7eb2278d20d3eb20725e",
+        "size": "1200x850"
+      },
+      {
+        "name": "support-Juniper",
+        "sha256": "be7e449ad126fb89eac23aafe1fea03b954ae9b621482ffe8e281d6b7be8b3e7",
+        "size": "1200x850"
+      },
+      {
+        "name": "support-Harbor",
+        "sha256": "59661478d7e52cbd46e09bc61435908d1246efc7d141ec10489e11c4dec4ff7f",
+        "size": "1200x850"
+      },
+      {
+        "name": "trade-home-refused",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderrehome800-4/receipt.json",
+    "sha256": "b7e7197b1c7b600d5ccd3d12563bc2805af0829cd2b4e948c9e2a86c21fc7d0d",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "8329a4410c304846f9049138835869c076f5d93a1819b645d320528efb64f1eb",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "b12461d0e4868bf9032d083e23eb322a5d0b651ab51fd72f25fe057ed41adf40",
+        "size": "800x600"
+      },
+      {
+        "name": "new-home",
+        "sha256": "99ef74ce116447bf7acf2fdbe58ce1771bb4fbb58866f97e93a063da6f830a08",
+        "size": "800x600"
+      },
+      {
+        "name": "support-Juniper",
+        "sha256": "8c49d581d4a348688e32ae90d47605c79c46e9033123d8e3a2909da8e72d8f4c",
+        "size": "800x600"
+      },
+      {
+        "name": "support-Harbor",
+        "sha256": "f6239b24ce5111ebf65fc7676d22cb9c075131dba080f7f222fa46af9df3c158",
+        "size": "800x600"
+      },
+      {
+        "name": "support-moved",
+        "old": [],
+        "new": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        ],
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderrehome1200-4/receipt.json",
+    "sha256": "17095c110fb66760dc4c88e2de3badc0226884ee17dc79ec08d5c0107935a43f",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "bf2ff40d6b6a3b4f3de076577a64dfec9e2b716437a1c8a1787f27ccef219cc7",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "14270e6c9f1daea53e4c92142173f883e0defac149e0e9de6e53fb6e08efdd70",
+        "size": "1200x850"
+      },
+      {
+        "name": "new-home",
+        "sha256": "2ab40f6e2c289f12cad67aef34d1242bfa4c8d39df421a191ee24135bbeccf56",
+        "size": "1200x850"
+      },
+      {
+        "name": "support-Juniper",
+        "sha256": "d013066199b038baf830a385f6e496dd95c1fcbf9c725974ad746d3e5035097e",
+        "size": "1200x850"
+      },
+      {
+        "name": "support-Harbor",
+        "sha256": "899f9744d75a83dfc211bb4517e0cee95b51bee6ca027a478988ed9b0cb88ab0",
+        "size": "1200x850"
+      },
+      {
+        "name": "support-moved",
+        "old": [],
+        "new": [
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        ],
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderreturn800-4/receipt.json",
+    "sha256": "b0ceb9264254f0873bd7f466127c235fbcbe4777da6408dad67982959f02bee3",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "f85433a96d681a9d79c09cc72eba55b36d17f2ea39e6ea9e7f5e776f80d32222",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "a7aa4b940db5ea234d8e2ec6a32ddbdfb692cf589dfd3559534651d44366313f",
+        "size": "800x600"
+      },
+      {
+        "name": "return-home",
+        "sha256": "025d1230122b5172fe7ee17ce05d0e7c3cad915b553723ccdfe585da83b8bb33",
+        "size": "800x600"
+      },
+      {
+        "name": "return-order",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  },
+  {
+    "path": "build/m5a/orderreturn1200-4/receipt.json",
+    "sha256": "415ece797e1375cdc02455e368cc22f6d368abac177bd4acea7a8af814dcc7c1",
+    "driver": "fff0d9c2ba476eccc826ac9877f5d7f7f6a511a86bac007752cd392edf775bb4",
+    "fixture": "7b326e21016e5720294534fb9bc5b5ebe39e5a3079bc5f5c56bf9ce454c9f0a1",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "2ea9a954c2c7be4c56a40c51544fb0b05bf3da855460989fec764f901f349433",
+        "size": "1200x850"
+      },
+      {
+        "name": "return-home",
+        "sha256": "a532bd083f9f68d89bdd3b95718b187dcabfd25709ad6c551e8e58c69c04f1d4",
+        "size": "1200x850"
+      },
+      {
+        "name": "return-order",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "980fd552ce355eba84320e0853c6f1070c00d522d2bcf9f1f446e95df66decab"
+  }
+]

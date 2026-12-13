@@ -63,7 +63,7 @@ internal static class DesktopHutMoveFiles
         or "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke"
         or "incite" or "immune" or "doublepay" or "theft" or "sabotage" or "poison";
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null, string? foreignReport = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null, string? foreignReport = null, string? order = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -873,6 +873,30 @@ internal static class DesktopHutMoveFiles
                     site.Region = world.Map.TileAt(from).Region;
                     var city = towns.Create(observer, destination) ?? throw new InvalidOperationException("No test city");
                     world.Entities.Cities.At(city).Name = "Juniper";
+                    if (order is not null)
+                    {
+                        var definitions = runtime.Process.Rules.Definitions;
+                        definitions.Cosmic = definitions.Cosmic with { ShieldBoxRows = 10 };
+                        definitions.Units[0] = definitions.Units[0] with { CostRows = 4, Role = RuleRole.Settle };
+                        if (order == "tradehome")
+                        {
+                            const int caravan = 48;
+                            definitions.Units[caravan] = definitions.Units[0] with
+                            { Identity = definitions.Units[caravan].Identity, Role = RuleRole.Trade };
+                            world.Civilizations[observer.Value].UnitsActive[0]--;
+                            world.Civilizations[observer.Value].UnitsActive[caravan]++;
+                            world.Entities.Units.At(settler.Slot).Type = new(caravan);
+                        }
+                        world.Globals.GameOptions.Wait = true;
+                        world.Entities.Units.At(settler.Slot).Home = city;
+                        added.Orders = UnitOrder.None;
+                        if (order is "tradehome" or "rehome" or "credit")
+                        {
+                            var port = towns.Create(observer, from) ?? throw new InvalidOperationException("No home city");
+                            world.Entities.Cities.At(port).Name = "Harbor";
+                            world.Entities.Cities.At(port).ShieldBox = 3;
+                        }
+                    }
                     world.Map.TileAt(new(from.X + x / 2, from.Y)).Features |= MapFeatures.Pollution;
                     world.Globals.ActiveUnit = settler.Slot;
                     world.MovementMode = MovementMode.MoveUnits;

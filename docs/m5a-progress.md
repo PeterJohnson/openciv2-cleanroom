@@ -1549,6 +1549,34 @@ and checks expiry clears it. This replaces the older timer test's reliance
 on an unauthorized inspection route. Both format checks, Release build,
 1,587 advisor checks, concealed binding and timed owner checks passed.
 
+## Unit orders
+
+The [12 X11 runs](validation/m5a-home-orders.json) use native test worlds,
+bundled commands and synthetic rules at 800×600 and 1200×850. These are
+cleanroom checks. The fixture names units by number. Reviewed captures include
+stack rows after Wake, destinations, the active unit below a city, the refusal
+strip, both Disband choices and the recipient city's support list.
+
+- **MP03–04** Repeat [stack and city orders](#stack-and-city-orders) with
+  Orders → Activate unit and Go to city, Alt+O then A or G, and a or g.
+  Escape retains the active veteran. The saved order survives a separate
+  restore. The stale reply after Wake is injected at the session boundary
+  by `U04.stack-selection-private-session`. The live UI replaces the old
+  choices, so the driver checks the changed rows and interaction identity.
+- **MP05** The sidebar identifies Juniper even when Harbor occupies the
+  selected tile. Set home to Harbor moves the unit between the two support
+  lists. The caravan (type 48) receives a refusal and stays with Juniper.
+  In the field, h orders a return without changing support or taking a step.
+- **MP06** Shift+D and Alt+O then D open the confirmation with Keep focused.
+  Decline twice, then use the menu and accept. Harbor goes from 3 to 23
+  shields. In the field the confirmation explains that no city gets credit.
+  Each removal leaves the other unit active.
+
+[Control regressions](validation/m5a-home-controls.json) cover binding,
+private handoffs, advisors and bundled startup, resume and autosaves.
+The U01, U04 and C05 focus run passed 176 cases. A standalone rerun of
+the native suite passed 3,324 cases after an interrupted parallel attempt.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1584,10 +1612,10 @@ on an unauthorized inspection route. Both format checks, Release build,
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
-| MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
-| MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |
-| MP05 | Home City · U04/C05 | open | — |
-| MP06 | Disband · U01/U04 | open | — |
+| MP03 | Select from stack · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
+| MP04 | Goto City · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
+| MP05 | Home City · U04/C05 | desktop checked | [Unit orders](#unit-orders). |
+| MP06 | Disband · U01/U04 | desktop checked | [Unit orders](#unit-orders). |
 | MP07 | Build or join city · C01 | open | — |
 | MP08 | Terrain job · W04 | open | [Order menu context](#order-menu-context). |
 | MP09 | Pillage · W04 | open | — |
@@ -1742,7 +1770,7 @@ the specification does not remove the menu test.
 | 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |
 | 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
 | 205 | AD10 | H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). |
-| 210 | OP08 | C | desktop checked | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. [Report routes](#report-routes). |
+| 210 | OP08 | C | desktop checked | [Find city](#find-city) menu and shortcut. [Report routes](#report-routes). |
 | 220 | GV02 | R | desktop checked | [Government changes](#government-changes). |
 | 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 302 | MP01 | v from Move | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
@@ -1767,14 +1795,14 @@ the specification does not remove the menu test.
 | 420 | MP08 | p or P for Settle | open | — |
 | 421 | MP09 | P | open | [Order menu context](#order-menu-context). |
 | 430 | MP10 | u | open | [Order menu context](#order-menu-context). |
-| 440 | MP04 | g | open | [Stack and city orders](#stack-and-city-orders). |
+| 440 | MP04 | g | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | 441 | MP11 | p | open | [Paradrop](#paradrop). Authored mnemonic review open. |
 | 442 | MP12 | l | open | — |
-| 445 | MP05 | h | open | — |
+| 445 | MP05 | h | desktop checked | [Unit orders](#unit-orders). |
 | 450 | MP02 | f for other roles | open | [Order menu context](#order-menu-context). |
 | 451 | MP02 | s | open | — |
-| 460 | MP06 | D | open | — |
-| 468 | MP03 | a | open | [Stack and city orders](#stack-and-city-orders). |
+| 460 | MP06 | D | desktop checked | [Unit orders](#unit-orders). |
+| 468 | MP03 | a | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | 470 | MP02 | w | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |

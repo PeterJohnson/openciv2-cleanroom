@@ -1,10 +1,36 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
+
+/// <summary>Private preview only. U04 reads the live position and cost again on acceptance.</summary>
+public sealed record DisbandDisplay(string Consequences)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, DisbandDisplay> previews = new();
+    public static DisbandDisplay? Read(InteractionSpec prompt) => previews.TryGetValue(prompt, out var value) ? value : null;
+    internal static void Attach(OperationContext context, InteractionSpec prompt, DisbandDecision.Unit choice)
+    {
+        var world = context.World;
+        ref var unit = ref world.Entities.Units.At(choice.Target.Slot);
+        if (unit.Owner.Value != choice.Actor || unit.Token != choice.Target.Token)
+        { return; }
+        string consequence = "The unit will be removed. No city receives shields.";
+        if (CityQueries.At(world, unit.Position) is { } location)
+        {
+            ref var city = ref world.Entities.Cities.At(location);
+            if (city.Owner.Value != choice.Actor)
+            { return; }
+            int credit = UnitDisband.ShieldCredit(context.Process.Rules.Definitions, unit.Type);
+            consequence = $"The unit will be removed. {city.Name} receives {credit} {(credit == 1 ? "shield" : "shields")} toward production.";
+        }
+        previews.Add(prompt, new(consequence));
+    }
+}
 
 /// <summary>Private U04 confirmation and actual nested lifecycle choices. Cancellation
 /// declines only the current confirmation; accepted removal is never rolled back.</summary>
@@ -44,6 +70,8 @@ public sealed class UnitDisbandOperation(UnitDisband.Operation operation, Func<i
                     DisbandDecision.Lifecycle nested => LifecycleInteraction.Prompt(context, nested.Decision, recipient, ref intelligenceWindow, intelligence),
                     _ => throw new InvalidOperationException("Unknown disband decision")
                 };
+                if (pending is DisbandDecision.Unit subject)
+                { DisbandDisplay.Attach(context, prompt, subject); }
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
