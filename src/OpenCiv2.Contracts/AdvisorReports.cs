@@ -58,7 +58,10 @@ public sealed record ScienceAdvisorReport(AdvisorHeading Heading, int? Research,
 public sealed record WonderReportRow(int Wonder, int Era, string Name, bool Destroyed, CitySlot? Location,
     string? CityName, CivilizationSlot Owner, string OwnerAdjective);
 public sealed record WondersReport(AdvisorHeading Heading, OwnedList<WonderReportRow> Wonders) : AdvisorReport(Heading)
-{ public override AdvisorKind Kind => AdvisorKind.Wonders; }
+{
+    public override AdvisorKind Kind => AdvisorKind.Wonders;
+    public OwnedList<string> EraTitles { get; init; } = OwnedList<string>.Empty;
+}
 public sealed record PreparedAdvisorReport(LiveObservation Observation, AdvisorReport Report);
 
 public enum DemographicMetric

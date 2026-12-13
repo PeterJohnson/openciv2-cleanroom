@@ -204,6 +204,7 @@ internal static partial class DesktopAdvisorChecks
                 runtime.World.Names[rival.Owner.Value].Tribe = "Highlanders";
             }
             runtime.World.Globals.WonderCity[0] = (short)city.Slot.Value;
+            runtime.World.Globals.WonderCity[7] = -2;
             var wonder = runtime.Process.Rules.Definitions.Improvements[39];
             runtime.Process.Rules.Definitions.Improvements[39] = wonder with { Identity = wonder.Identity with { Name = "Harbor monument" } };
             var presentation = new SinglePlayerDesktopPresentation();
@@ -238,9 +239,16 @@ internal static partial class DesktopAdvisorChecks
                     mode + " displays the actual owned " + kind + " report");
                 Require(report.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(mode == "native" ? "Native february %STRING0 100" : "4000 BC", StringComparison.Ordinal) == true),
                     "report heading displays the captured annual or scenario-monthly date");
+                if (kind == AdvisorKind.Wonders)
+                {
+                    Require(report.VisibleRows.Any(r => r.Era == 0 && r.Name == "Harbor monument" && r.Detail.Contains("Harbor"))
+                        && report.VisibleRows.Any(r => r.Era == 1 && r.Detail.Contains("Destroyed")), "era groups keep occupied and destroyed wonders");
+                }
                 if (kind == AdvisorKind.TopCities)
                     Require(report.VisibleRows.Any(r => r.Name == "Harbor" && r.Detail.Contains("Mariners") && r.Detail.Contains("Harbor monument")),
                         "top cities display prepared civilization and custom wonder names");
+                if (kind == AdvisorKind.TopCities)
+                    Require(report.GetLogicalDescendants().OfType<CityOverview.Face>().Any() && report.GetLogicalDescendants().OfType<RuleIllustrationView>().Any(), "top cities show moods and wonder art");
                 byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 var rng = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
                 cursor = game.Player.SubmissionCursor; var prepared = report.Report;
@@ -475,10 +483,10 @@ internal static partial class DesktopAdvisorChecks
             Require(report.VisibleRows.Select(r => r.Art!.Index).Order().SequenceEqual(new[] { 6, 19 }), "known advances retain distinct classification art");
             report.Show(new DemographicsReport(heading, new(Enum.GetValues<DemographicMetric>().Select(metric => new DemographicRow(metric,
                 metric == DemographicMetric.FamilySize ? 27 : 12, 2, metric == DemographicMetric.FamilySize ? new(new(2), "Other nation", 3) : null)))));
-            Require(report.VisibleRows.Count == 13 && report.VisibleRows.Single(r => r.Key == "metric.9").Detail == "2.7 · Rank 2\nLeader: Other nation · 3.0", "family size distinguishes actor tenths and leader whole units");
+            Require(report.VisibleRows.Count == 13 && report.VisibleRows.Single(r => r.Key == "metric.9").Detail == "2.7 children · Rank 2\nLeader: Other nation · 3.0 children", "family size distinguishes actor tenths and leader whole units");
             Require(report.VisibleRows.Single(r => r.Key == "metric.1").Detail == "120,000 people · Rank 2"
-                && report.VisibleRows.Single(r => r.Key == "metric.4").Detail == "12,000 · Rank 2"
-                && report.VisibleRows.Single(r => r.Key == "metric.7").Detail == "120 · Rank 2", "demographic units expand once");
+                && report.VisibleRows.Single(r => r.Key == "metric.4").Detail == "12,000 sq. miles · Rank 2"
+                && report.VisibleRows.Single(r => r.Key == "metric.7").Detail == "120 tons · Rank 2", "demographic units expand once");
             Require(report.VisibleRows.Where(r => r.Key != "metric.9").All(r => !r.Detail.Contains("Leader")), "absent leader fields remain absent");
             report.Unavailable("Preparation failed"); Require(report.Report is null && report.VisibleRows.Count == 0, "failure clears old private fields");
             window.Close();

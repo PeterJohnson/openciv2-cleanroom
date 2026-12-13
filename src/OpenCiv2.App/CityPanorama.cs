@@ -100,7 +100,7 @@ internal sealed class CityPanorama : Grid
         return true;
     }
 
-    private sealed class Landscape(int population) : Control
+    internal sealed class Landscape(int population) : Control
     {
         public override void Render(DrawingContext dc)
         {

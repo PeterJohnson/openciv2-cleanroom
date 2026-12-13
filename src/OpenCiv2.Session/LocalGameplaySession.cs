@@ -209,7 +209,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         RegisterUnitCommands(inputs, recipient, hall);
         RegisterCityCommands(recipient, hall);
         RegisterCivilizationCommands(preferences, rateChoices, hall, recipient, content);
-        RegisterAdvisorCommands(content.FormatCalendar);
+        RegisterAdvisorCommands(content.FormatCalendar, content.WonderEras);
         runtime.EnableLocalPlay(authoredProjection: false);
     }
 

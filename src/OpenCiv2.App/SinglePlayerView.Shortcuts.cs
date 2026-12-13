@@ -48,6 +48,16 @@ internal sealed partial class SinglePlayerView
 
     private void GameKeyDown(object? sender, KeyEventArgs e)
     {
+        // A popup or the window can retain focus when the underlying map is disabled.
+        if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && advisors.IsEffectivelyVisible && advisors.IsEffectivelyEnabled && AdvisorAccess
+            && !gameMenu.IsOpen && !dialog.IsVisible && !cityManagement.IsVisible
+            && !encyclopedia.IsVisible && hotseatGate?.IsVisible != true)
+        {
+            CloseAdvisors();
+            e.Handled = true;
+            return;
+        }
         if (e.Handled || !IsEffectivelyVisible || !main.IsVisible || !main.IsEffectivelyEnabled
             || !owner.Ready || owner.Stopped || owner.Busy || boundPlayer is null || pauseForControl
             || gameMenu.IsOpen || desk.IsVisible || finder.IsVisible || optionPanel.IsVisible || dialog.IsVisible || hotseatGate?.IsVisible == true

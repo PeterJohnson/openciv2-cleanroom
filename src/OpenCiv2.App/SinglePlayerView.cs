@@ -1563,6 +1563,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 (id.StartsWith("encyclopedia.link.", StringComparison.Ordinal) || id.StartsWith("encyclopedia.branch.", StringComparison.Ordinal)))
             .Select(b => new { id = AutomationProperties.GetAutomationId(b), bounds = Box(b) }).ToArray() : null,
         advisorsOpen = advisors.IsVisible,
+        advisorRows = boundPlayer is not null && advisors.IsVisible && advisors.Report is not null
+            ? advisors.VisibleRows.Select(row => new { row.Key, row.Name, row.Detail, row.Era, row.Rank }).ToArray() : null,
         advisorPrepared = advisors.IsVisible && advisors.Report is not null,
         advisorKind = advisors.IsVisible ? (AdvisorKind?)advisors.Kind : null,
         editorOpen = editor?.IsVisible == true,

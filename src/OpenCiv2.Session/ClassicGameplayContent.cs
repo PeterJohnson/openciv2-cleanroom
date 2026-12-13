@@ -45,15 +45,15 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return ClassicRevoltOptions.Read(reader, missionFilename);
         }
 
-        OwnedList<string> Fame(bool female)
+        OwnedList<string> Titles(byte[] section, int limit)
         {
             using var reader = Reader();
             var titles = new List<string>();
             try
             {
-                if (reader.Open(missionFilename, female ? "FEMALEFAME"u8.ToArray() : "MALEFAME"u8.ToArray()))
+                if (reader.Open(missionFilename, section))
                 {
-                    while (titles.Count < 24 && reader.NextLine())
+                    while (titles.Count < limit && reader.NextLine())
                     {
                         var line = reader.Line;
                         if (!line.IsEmpty && line[0] == (byte)'@')
@@ -61,7 +61,7 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
                             break;
                         }
 
-                        titles.Add(ClassicText.DecodeWindows1252(line, "fame"));
+                        titles.Add(ClassicText.DecodeWindows1252(line, "report title"));
                     }
                 }
             }
@@ -92,6 +92,13 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
 
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
             Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
-        { Fame = Fame, Throne = Throne, EndingText = Endings, ArrivalText = Arrival, ProductionAdvice = () => new ClassicProductionAdviceText(Reader()) };
+        {
+            Fame = female => Titles(female ? "FEMALEFAME"u8.ToArray() : "MALEFAME"u8.ToArray(), 24),
+            WonderEras = () => Titles("WONDERS"u8.ToArray(), 4),
+            Throne = Throne,
+            EndingText = Endings,
+            ArrivalText = Arrival,
+            ProductionAdvice = () => new ClassicProductionAdviceText(Reader())
+        };
     }
 }

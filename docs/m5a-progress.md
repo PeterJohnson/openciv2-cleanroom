@@ -541,6 +541,28 @@ endings, launch, bindings, hotseat ownership and advisors. Independent
 play review, hotseat departure and application-close comparisons remain
 separate. No original-game results are inferred from the fixtures.
 
+## World reports
+
+[Two window runs](validation/m5a-world.json) load the city fixture with
+classic local content. Run the city management driver with `--reports`.
+F7 opens the empty Wonders report, F8 ranks three cities including tied
+scores and F11 displays all thirteen demographic rows. Escape originally
+left F7 open. Moving focus alone failed the same check. With window key
+handling for an unobstructed report, Escape returns to the map after
+each one. City management continues normally and both 43-check runs
+produce identical saves.
+
+The first compact layout showed three whole metrics. The revised table
+fits all thirteen with units and a dash for undisclosed leaders. The
+city ranking uses size-based landscape illustrations, faces with counts
+and wonder symbols. The first draft repeated scores below each heading.
+The retest has one rank per city and preserves the owner-only city button.
+[Advisor controls](validation/m5a-world-regression.json) include classic
+and native prepared reports with a custom named wonder and a destroyed
+wonder in separate eras. The sparse input exercises numbered era
+fallbacks. Full authored era text, cityless demographics, Shift previews
+and independent play review still need separate checks.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -627,10 +649,10 @@ separate. No original-game results are inferred from the fixtures.
 | RS01 | Choose research · V03 §§4–5 | open | — |
 | RS02 | Research goal · V03 §6 | open | — |
 | RS03 | Advance received · V03 §§9–12 | open | — |
-| WR01 | Wonders of the World · P07 §11 | open | — |
-| WR02 | Top Five Cities · P07 §4 | open | — |
+| WR01 | Wonders of the World · P07 §11 | open | [World reports](#world-reports). |
+| WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |
 | WR03 | Civilization Score · P07 §15/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
-| WR04 | Demographics · P07 §12 | open | — |
+| WR04 | Demographics · P07 §12 | open | [World reports](#world-reports). |
 | WR05 | Historian · F04/P07 §5 | open | — |
 | WR06 | Power history · P07 §14 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR07 | Fame and rating · P07 §16/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
@@ -779,10 +801,10 @@ the specification does not remove the menu test.
 | 505 | AD06 | F5 | open | — |
 | 506 | AD07 | F6 | open | — |
 | 508 | AD08 | Ctrl+D | open | — |
-| 601 | WR01 | F7 | open | — |
-| 602 | WR02 | F8 | open | — |
+| 601 | WR01 | F7 | open | [World reports](#world-reports). |
+| 602 | WR02 | F8 | open | [World reports](#world-reports). |
 | 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
-| 605 | WR04 | F11 | open | — |
+| 605 | WR04 | F11 | open | [World reports](#world-reports). |
 | 606 | SP01 | F12 | open | [Spaceships](#spaceships). Classic World menu remains. |
 | 701 | ED01 | Ctrl+K | open | — |
 | 711 | ED02 | Shift+F1 | open | — |

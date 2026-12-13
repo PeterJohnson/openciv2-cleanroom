@@ -15,7 +15,8 @@ internal sealed partial class AdvisorView : UserControl
 {
     internal enum ReportAction { ResearchGoals, CommoditySearch }
     internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null,
-        EncyclopediaSubject? Reference = null, MapPoint? Location = null);
+        EncyclopediaSubject? Reference = null, MapPoint? Location = null, DemographicRow? MetricRow = null,
+        TopCityRow? Top = null, int Rank = 0, int? Era = null);
     private readonly RuleIconSource icons;
     private readonly Action<AdvisorKind> prepare;
     private readonly Action<CityTarget> city;
@@ -25,7 +26,7 @@ internal sealed partial class AdvisorView : UserControl
     private readonly ComboBox category = new(), sort = new();
     private readonly TextBox search = new() { PlaceholderText = "Find in this report" };
     private readonly TextBlock heading = Text(""), summary = Text(""), status = Text("");
-    private readonly StackPanel rows = new() { Spacing = 8 };
+    private readonly StackPanel rows = new() { Spacing = 3 };
     private readonly WrapPanel actions = new() { IsVisible = false };
     private readonly ScrollViewer scroll;
     private IReadOnlyList<Row> preparedRows = [];
@@ -44,7 +45,11 @@ internal sealed partial class AdvisorView : UserControl
         this.reportAction = reportAction;
         this.locate = locate;
         IsVisible = false;
-        Background = Brushes.White;
+        Background = DesktopTheme.Cream;
+        DesktopTheme.HighlightRows(this);
+        heading.FontWeight = FontWeight.Bold;
+        heading.Foreground = DesktopTheme.Ink;
+        status.Foreground = DesktopTheme.Highlight;
         AutomationProperties.SetAutomationId(this, "advisors");
         category.ItemsSource = Enum.GetValues<AdvisorKind>().Select(Title).ToArray();
         category.SelectedIndex = 0;
@@ -55,11 +60,18 @@ internal sealed partial class AdvisorView : UserControl
         Register("sort", sort);
         Register("status", status);
         var refresh = Button("refresh", "Refresh report", () => prepare(Kind));
-        var toolbar = new WrapPanel { Children = { category, refresh, Button("close", "Close", close) } };
+        var toolbar = new Border
+        {
+            Background = DesktopTheme.Ink,
+            Padding = new(6, 3),
+            Child = new WrapPanel { Children = { category, refresh, Button("close", "Close", close), actions } }
+        };
         var filters = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8, Children = { search, sort } };
         Grid.SetColumn(sort, 1);
-        var top = new StackPanel { Spacing = 10, Margin = new(12), Children = { Text("Advisors", 24), toolbar, heading, summary, actions, status, filters } };
-        scroll = new() { Content = rows, Margin = new(12), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        var headingBar = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8, Children = { heading, status } };
+        Grid.SetColumn(status, 1);
+        var top = new StackPanel { Spacing = 3, Margin = new(10, 5, 10, 0), Children = { toolbar, headingBar, summary, filters } };
+        scroll = new() { Content = rows, Margin = new(10, 6), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Register("scroll", scroll);
         Grid.SetRow(scroll, 1);
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { top, scroll } };
@@ -91,6 +103,11 @@ internal sealed partial class AdvisorView : UserControl
         updating = true;
         category.SelectedIndex = (int)kind;
         updating = false;
+        if (!IsKeyboardFocusWithin)
+        {
+            Controls["close"].Focus();
+        }
+
         status.Text = "Preparing report…";
         Controls["refresh"].IsEnabled = category.IsEnabled = false;
     }
@@ -181,16 +198,50 @@ internal sealed partial class AdvisorView : UserControl
         VisibleRows = selected.ToArray();
         rows.Children.Clear();
         scroll.Offset = default;
+        int? previousEra = null;
+        if (Report is DemographicsReport && VisibleRows.Count > 0)
+        {
+            rows.Children.Add(new Border { Child = MetricLine(null), Background = DesktopTheme.Ink });
+        }
+
+        int index = 0;
         foreach (var row in VisibleRows)
         {
-            var text = new StackPanel { Spacing = 5, Children = { Text(row.Name, 18), Text(row.Detail) } };
+            var paper = index++ % 2 == 0 ? Brush.Parse("#E8DABF") : Brush.Parse("#FFFAED");
+            if (row.MetricRow is { } metric)
+            {
+                var line = MetricLine(metric);
+                AutomationProperties.SetName(line, row.Name + " " + row.Detail);
+                AutomationProperties.SetAutomationId(line, "advisors.row." + row.Key);
+                rows.Children.Add(new Border { Child = line, Background = paper });
+                continue;
+            }
+            if (Report is WondersReport wonders && row.Era is int era && previousEra != era)
+            {
+                previousEra = era;
+                string title = era < wonders.EraTitles.Count ? wonders.EraTitles[era] : "";
+                rows.Children.Add(Band(string.IsNullOrWhiteSpace(title) ? $"Era {era + 1}" : title));
+            }
+            var titleBlock = Text(row.Top is { } ranked ? $"{row.Name}   ·   {ranked.Names?.Civilization ?? $"Civilization {ranked.City.Owner.Value}"}   ·   Size {ranked.City.Size}" : row.Name, 16);
+            titleBlock.FontWeight = FontWeight.Bold;
+            titleBlock.Foreground = DesktopTheme.Highlight;
+            var text = new StackPanel { Spacing = 2, Children = { titleBlock } };
+            if (row.Top is null)
+            {
+                text.Children.Add(Text(row.Detail));
+            }
+
+            var card = new Grid { ColumnDefinitions = new("Auto,*,Auto"), ColumnSpacing = 12, Children = { text } };
+            Grid.SetColumn(text, 1);
             if (row.City is { } target)
             {
                 var report = Report;
                 var button = new Button { Content = "Open city…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(button, "advisors.city." + row.Key);
                 button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { city(target); } };
-                text.Children.Add(button);
+                Grid.SetColumn(button, 2);
+                button.VerticalAlignment = VerticalAlignment.Center;
+                card.Children.Add(button);
             }
             if (row.Location is { } position && locate is not null)
             {
@@ -198,7 +249,9 @@ internal sealed partial class AdvisorView : UserControl
                 var button = new Button { Content = "Show location…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(button, "advisors.location." + row.Key);
                 button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { locate(position); } };
-                text.Children.Add(button);
+                Grid.SetColumn(button, 2);
+                button.VerticalAlignment = VerticalAlignment.Center;
+                card.Children.Add(button);
             }
             if (row.Reference is { } subject)
             {
@@ -206,17 +259,28 @@ internal sealed partial class AdvisorView : UserControl
                 var button = new Button { Content = "Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(button, "advisors.reference." + row.Key);
                 button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { reference(subject); } };
-                text.Children.Add(button);
+                Grid.SetColumn(button, 2);
+                button.VerticalAlignment = VerticalAlignment.Center;
+                card.Children.Add(button);
             }
-            Grid.SetColumn(text, 1);
-            var card = new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 12, Children = { text } };
+
+            if (row.Top is { } top)
+            {
+                card.Children.Insert(0, CityPortrait(top, row.Rank, text));
+            }
+
             if (row.Art is { } art)
             {
                 card.Children.Insert(0, new RuleIllustrationView(icons, art, row.Name));
             }
 
+            AutomationProperties.SetName(card, row.Name + " " + row.Detail);
             AutomationProperties.SetAutomationId(card, "advisors.row." + row.Key);
-            rows.Children.Add(new Border { BorderBrush = Brushes.LightGray, BorderThickness = new(1), Padding = new(10), Child = card });
+            rows.Children.Add(new Border { Background = paper, Padding = new(8, 4), Child = card });
+        }
+        if (VisibleRows.Count == 0)
+        {
+            rows.Children.Add(Band(preparedRows.Count != 0 ? "No matches" : Kind == AdvisorKind.Wonders ? "No wonders have been built yet." : "No entries"));
         }
         status.Text = VisibleRows.Count == 0 ? (preparedRows.Count == 0 ? "No entries in this report." : "No matching entries.")
             : $"{VisibleRows.Count} of {preparedRows.Count} entries";

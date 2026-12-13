@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--assets', type=Path)
     parser.add_argument('--fonts', type=Path)
+    parser.add_argument('--reports', action='store_true')
     parser.add_argument('--council', action='store_true')
     parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
     parser.add_argument('--width', type=int, choices=[800, 1200], default=1200)
@@ -131,6 +132,20 @@ def main():
             assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
             capture('map')
             checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            if args.reports:
+                for key,kind,name in [('F7',7,'wonders'),('F8',2,'rankings'),('F11',8,'demographics')]:
+                    driver.key(key)
+                    shown = wait(lambda s: s.get('advisorPrepared') and s.get('advisorKind')==kind)
+                    rows = shown['advisorRows']
+                    if kind==2:
+                        assert 1<=len(rows)<=5 and [r['Rank'] for r in rows]==list(range(1,len(rows)+1))
+                    if kind==8:
+                        assert len(rows)==13 and len({r['Key'] for r in rows})==13
+                    checks.append(dict(name=key,rows=rows))
+                    capture(name)
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('advisorsOpen') and not s.get('advisorRows') and (s.get('play') or {}).get('CanAct'))
+                capture('reports-closed')
             if args.council:
                 driver.play_command(window, wait, 'council.open', args.scale)
                 meeting = wait(lambda s: (s.get('prompt') or '').startswith('High Council'))

@@ -8,7 +8,7 @@ namespace OpenCiv2.Session;
 public abstract partial class LocalGameplaySession
 {
     public const string PrepareAdvisor = "advisor.prepare";
-    private void RegisterAdvisorCommands(Func<int, bool, string>? formatCalendar)
+    private void RegisterAdvisorCommands(Func<int, bool, string>? formatCalendar, Func<OwnedList<string>>? wonderEras)
     {
         var reports = new AdvisorReports(runtime.World, runtime.Process.Rules, Gameplay.Economy,
             new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks), presentation.UnrestrictedReports, formatCalendar);
@@ -22,6 +22,10 @@ public abstract partial class LocalGameplaySession
                 {
                     var kind = (AdvisorKind)Number(request, "kind");
                     var report = reports.Prepare(context.Actor.Civilization.Value, kind);
+                    if (report is WondersReport wonders && wonders.Wonders.Count != 0 && wonderEras is not null)
+                    {
+                        report = wonders with { EraTitles = wonderEras() };
+                    }
                     var values = new OwnedList<NamedValue>([new("kind", new CommandValue.Integer((int)kind))]);
                     context.Effect("advisor.prepared", values);
                     runtime.PublishAdvisorReport(report);

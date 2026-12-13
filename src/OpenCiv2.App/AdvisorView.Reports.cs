@@ -25,7 +25,7 @@ internal sealed partial class AdvisorView
             case TopCitiesReport r:
                 return ("Leading cities in report rank order.", r.Cities.Select((c, i) => new Row(CityKey(c.City.City), c.City.Name,
                     $"Rank {i + 1} · Score {Number(c.Score)} · {c.Names?.Civilization ?? $"Civilization {c.City.Owner.Value}"}\n{Mood(c.City)}\nWonders: {string.Join(", ", (c.Names?.Wonders ?? new(c.Wonders.Select(w => $"Wonder {w + 1}"))).DefaultIfEmpty("None"))}",
-                    City: c.City.Owner == r.Heading.Actor ? c.City.City : null)).ToArray());
+                    City: c.City.Owner == r.Heading.Actor ? c.City.City : null, Top: c, Rank: i + 1)).ToArray());
             case MilitaryReport r:
                 return ("Active and planned units.", r.Units.Select(u => new Row("unit." + u.Type, u.Name,
                     $"Owned {Number(u.Owned)} · In production {Number(u.InProduction)}\nAttack {Number(u.Attack)} · Defense {Number(u.Defense)} · Movement {Number(u.Movement)}\nHit points {Number(u.HitPoints)} · Firepower {Number(u.Firepower)} · Capacity {Number(u.Capacity)}\nAbilities: {string.Join(", ", u.Abilities.Select(Ability).DefaultIfEmpty("None"))}",
@@ -52,10 +52,10 @@ internal sealed partial class AdvisorView
                         Reference: new(EncyclopediaSubjectKind.Advance, a.Advance))).ToArray());
             case WondersReport r:
                 return ("Built and destroyed wonders.", r.Wonders.Select(w => new Row("wonder." + w.Wonder, w.Name,
-                    $"{(w.Destroyed ? "Destroyed" : $"{w.CityName} · {w.OwnerAdjective}")} · Era {w.Era + 1}", new(RuleIllustrationKind.Building, w.Wonder + 39))).ToArray());
+                    $"{(w.Destroyed ? "Destroyed" : $"{w.CityName} · {w.OwnerAdjective}")} · Era {w.Era + 1}", new(RuleIllustrationKind.Building, w.Wonder + 39), Era: w.Era)).ToArray());
             case DemographicsReport r:
                 return ("Civilization statistics and rankings.", r.Rows.Select(d => new Row("metric." + (int)d.Metric, Metric(d.Metric),
-                    $"{MetricValue(d.Metric, d.Value)} · Rank {d.Rank}" + (d.Leader is { } leader ? $"\nLeader: {leader.Name} · {MetricValue(d.Metric, leader.Value, leader: true)}" : ""))).ToArray());
+                    $"{MetricValue(d.Metric, d.Value)} · Rank {d.Rank}" + (d.Leader is { } leader ? $"\nLeader: {leader.Name} · {MetricValue(d.Metric, leader.Value, leader: true)}" : ""), MetricRow: d)).ToArray());
             default:
                 throw new ArgumentException("Unknown advisor report");
         }
@@ -93,11 +93,12 @@ internal sealed partial class AdvisorView
     {
         DemographicMetric.Approval or DemographicMetric.Literacy or DemographicMetric.Disease => Number(value) + "%",
         DemographicMetric.Population => Number((long)value * 10000) + " people",
-        DemographicMetric.Land => Number((long)value * 1000),
-        DemographicMetric.Pollution => Number((long)value * 10),
+        DemographicMetric.Land => Number((long)value * 1000) + " sq. miles",
+        DemographicMetric.Pollution => Number((long)value * 10) + " tons",
+        DemographicMetric.Manufacturing => Number(value) + " Mtons",
         DemographicMetric.LifeExpectancy or DemographicMetric.MilitaryService => Number(value) + " years",
-        DemographicMetric.FamilySize => (leader ? (decimal)value : value / 10m).ToString("0.0", CultureInfo.InvariantCulture),
-        DemographicMetric.AnnualIncome => "$" + Number(value),
+        DemographicMetric.FamilySize => (leader ? (decimal)value : value / 10m).ToString("0.0", CultureInfo.InvariantCulture) + " children",
+        DemographicMetric.AnnualIncome => "$" + Number(value) + " per capita",
         DemographicMetric.GrossNationalProduct => Number(value) + " M$",
         _ => Number(value)
     };
