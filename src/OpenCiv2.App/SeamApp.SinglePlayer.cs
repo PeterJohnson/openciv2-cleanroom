@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Threading;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
@@ -164,7 +165,23 @@ public sealed partial class SeamApp
             { exitPrompt.Activate(); return; }
             if (window.Content == gameView && gameView.RequestLocalQuit())
             { return; }
+            AskToExit();
+        };
+        // Closing a recorded application at settled input must be possible
+        // without submitting a new player command or abandoning a pending Quit.
+        window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Q && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)
+                && gameView is not null && window.Content == gameView)
+            {
+                e.Handled = true;
+                if (exitPrompt is null)
+                { AskToExit(); }
+            }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
+        void AskToExit()
+        {
             var keep = new Button { Content = "Keep playing", IsCancel = true };
             var exit = new Button { Content = "Exit OpenCiv2" };
             var prompt = new Window
@@ -204,7 +221,7 @@ public sealed partial class SeamApp
                 { Dispatcher.UIThread.Post(window.Close); }
             };
             Dispatcher.UIThread.Post(() => _ = prompt.ShowDialog(window));
-        };
+        }
         desktop.Exit += (_, _) => Stop();
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         timer.Tick += (_, _) =>

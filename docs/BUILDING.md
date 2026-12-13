@@ -175,6 +175,11 @@ launcher. **Exit hotseat** (Ctrl+H) asks to close the application for everyone.
 During a private handoff or pending decision, closing the window also asks to
 exit the application. Cancel and save first to keep unsaved changes.
 
+Use **Ctrl+Shift+Q** to exit OpenCiv2 directly with confirmation. This
+leaves the current player command untouched. When recording, finish
+any required decision first, save and use this shortcut at settled input.
+The recorder continues to enforce its normal checks for pending commands.
+
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.
 Players use concealed handoff screens and the same gameplay controls as ordinary

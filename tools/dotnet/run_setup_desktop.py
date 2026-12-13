@@ -30,7 +30,12 @@ def main():
     parser.add_argument('--random', action='store_true', help='Use random world parameters through the graphical wizard')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
+    parser.add_argument('--review-width', type=int, choices=(800, 1200))
+    parser.add_argument('--assets', type=Path)
+    parser.add_argument('--fonts', type=Path)
     args = parser.parse_args()
+    if args.review_width and (not args.assets or not args.fonts or args.gameplay or args.record_replay):
+        parser.error('--review-width needs --assets and --fonts and the ordinary classic game')
     if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
     if args.record_replacements and not args.record_replay: parser.error('--record-replacements requires --record-replay')
     if args.random and args.map: parser.error('--random and --map are separate setup modes')
@@ -59,6 +64,8 @@ def main():
         recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule), '--game', 'new'] if args.record_replay else []
         command = [*args.adapter, *(['--human'] if args.lua_human else []), *recording, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
+        if args.review_width:
+            command += ['--assets', str(args.assets), '--fonts', str(args.fonts)]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
         try:
@@ -73,15 +80,29 @@ def main():
                     state = read()
                     if test(state): return state
                     time.sleep(.03)
-                from PIL import ImageGrab
-                ImageGrab.grab(xdisplay=__import__('os').environ['DISPLAY']).save(str(args.output) + '.failure.png')
                 Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
+                if target := driver.window_for(process.pid):
+                    subprocess.run(['import', '-window', str(target), str(args.output) + '.failure.png'], timeout=10)
                 raise RuntimeError('Setup desktop timeout: ' + json.dumps(read()))
 
             wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
+
+            if args.review_width:
+                height = 600 if args.review_width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, args.review_width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.4)
+
+            def capture(name):
+                if not args.review_width: return
+                path = Path(str(args.output) + '.' + name + '.png')
+                time.sleep(.45)
+                subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                assert subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode() == f'{args.review_width}x{height}'
+                checks.append({'name': name, 'capture': identity.sha(path)})
 
             def click(name):
                 if driver.play_surface(window, read, wait, name): return
@@ -139,7 +160,10 @@ def main():
                 wait(lambda s: not s.get('busy') and 'Could not start' in s.get('message', ''))
                 checks.append({'name': 'failed-rule-selection-retry', 'state': read()})
 
+            rivals = {}
+
             def wizard(exercise_back=False):
+                rivals.clear()
                 if args.map:
                     choose('map-pattern', 0 if args.new_map_pattern else 1); choose('map-starts', 1)
                     if exercise_back: checks.append({'name': 'premade-pattern-and-starts', 'map': map_input})
@@ -151,7 +175,9 @@ def main():
                         assert {row['Id']: row['Value'] for row in state['prompt']['Fields']} == {'width': '50', 'height': '80'}
                         click('back'); question('size'); choose('size', 3); question('custom-size')
                         checks.append({'name': 'custom-size-invalid-and-back', 'state': read()})
-                    enter('width', '25'); enter('height', '41'); click('accept')
+                    enter('width', '45' if args.review_width else '25')
+                    enter('height', '60' if args.review_width else '41')
+                    click('accept')
                     if not args.random:
                         for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
                             choose('parameter.' + parameter, 1)
@@ -160,18 +186,44 @@ def main():
                     click('back'); state = question('difficulty'); assert state['prompt']['Selected'] == 2
                     click('accept'); question('opponents')
                     checks.append({'name': 'player-back-retains-difficulty', 'state': read()})
-                choose('opponents', 4); choose('barbarians', 0); choose('rules', 1)
+                if args.review_width:
+                    capture('opponent-count')
+                    choose('opponents', 5)
+                    choose('barbarians', 4)
+                    question('rules')
+                    capture('random-rules')
+                    choose('rules', 0)
+                    question('gender')
+                    click('back')
+                    question('difficulty')
+                    click('accept')
+                choose('opponents', 0 if args.review_width else 4)
+                choose('barbarians', 0)
+                choose('rules', 1)
                 state = question('advanced')
                 if args.map:
                     assert next(row['Value'] for row in state['prompt']['Checks'] if row['Id'] == 'flat') == flat
                 for name, value in [('simplified', False), ('flat', flat), ('opponents', True),
-                                    ('accelerated', args.acceleration > 0), ('bloodlust', False), ('no-restart', True)]:
+                                    ('accelerated', args.acceleration > 0), ('bloodlust', bool(args.review_width)), ('no-restart', True)]:
                     check(name, value)
+                capture('advanced-rules')
                 click('accept')
-                if args.acceleration > 0: choose('acceleration', args.acceleration)
+                if args.acceleration > 0:
+                    question('acceleration')
+                    capture('years')
+                    choose('acceleration', args.acceleration)
+                if args.review_width:
+                    choose('gender', 1)
+                    choose('tribe', 1)
+                    question('names')
+                    enter('leader', 'Discard')
+                    click('back')
+                    question('gender')
                 choose('gender', 0); option('tribe', 4); check('custom', True); click('accept')
                 question('names'); enter('leader', 'Native Leader'); enter('plural', 'Native People'); enter('adjective', 'Native')
+                capture('names')
                 click('action.1'); state = question('titles')
+                capture('titles')
                 chosen_titles = {int(row['Id']): row['Value'] for row in state['prompt']['Fields']}
                 chosen_titles[1] = 'Guide'; enter('1', 'Guide'); click('accept')
                 state = question('names'); assert state['prompt']['Fields'][0]['Value'] == 'Native Leader'
@@ -180,12 +232,43 @@ def main():
                     enter('1', 'Discarded'); click('back'); question('names'); click('action.1')
                     state = question('titles'); assert state['prompt']['Fields'][1]['Value'] == 'Guide'; click('back'); question('names')
                     checks.append({'name': 'custom-name-and-title-cancellation', 'state': read()})
-                click('accept'); choose('style', 2)
-                for _ in range(2):
-                    state = wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'].startswith('opponent.'))
-                    name = state['prompt']['Id']; choose(name, state['prompt']['Options'][1]['Id'])
+                click('accept')
+                if args.review_width:
+                    choose('style', 1)
+                    first_slot = wait(lambda s: (s.get('prompt') or {}).get('Id', '').startswith('opponent.'))['prompt']
+                    choose(first_slot['Id'], first_slot['Options'][1]['Id'])
+                    wait(lambda s: (s.get('prompt') or {}).get('Id', '').startswith('opponent.') and s['prompt']['Id'] != first_slot['Id'])
+                    click('back')
+                    question('style')
+                    capture('style-revisit')
+                choose('style', 2)
+                excluded = {4}
+                for _ in range(6 if args.review_width else 2):
+                    state = wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'].startswith('opponent.')
+                                 and int(s['prompt']['Id'].split('.')[1]) not in rivals)
+                    prompt = state['prompt']
+                    slot = int(prompt['Id'].split('.')[1])
+                    if args.review_width:
+                        assert str(slot) in prompt['Title']
+                        assert prompt['Options'][0]['Id'] == -2
+                        allowed = {row['Id'] for row in prompt['Options'][1:]}
+                        assert len(allowed) == 3 and allowed.isdisjoint(excluded)
+                        excluded.update(allowed)
+                        capture(prompt['Id'])
+                    tribe = prompt['Options'][2 if args.review_width else 1]['Id']
+                    if args.review_width and prompt['Id'] == first_slot['Id']:
+                        earlier = first_slot['Options'][1]
+                        assert earlier['Label'] in prompt['Description']
+                        rivals[slot] = earlier['Id']
+                        choose(prompt['Id'], -2)  # F05 Random leaves the pending override intact.
+                    else:
+                        rivals[slot] = tribe
+                        choose(prompt['Id'], tribe)
                 state = question('introduction')
                 assert state['prompt']['Title'] == 'Native Leader of the Native People'
+                if args.review_width:
+                    assert state['prompt']['CityStyle'] == 2 and state['prompt']['Description']
+                    capture('introduction-ready')
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.introduction.png'], check=True, timeout=10)
                 click('accept')
                 replies = []
@@ -196,10 +279,26 @@ def main():
                     if state['play']['CanAct']: break
                     interaction = state['command']['Interaction']; spec = interaction['Spec']
                     choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
-                    box = wait(lambda s: (s.get('choices', {}).get(str(choice)) or {}).get('height', 0) > 0)['choices'][str(choice)]
+                    # The new question can arrive before its first layout. Require
+                    # stable hit bounds belonging to this command and interaction.
+                    def active(s):
+                        command = s.get('command') or {}
+                        return (command.get('Correlation') == state['command']['Correlation'] and
+                                (command.get('Interaction') or {}).get('Id') == interaction['Id'])
+                    capture('arrival-' + str(len(replies)))
+                    previous = None
+                    stable_since = time.monotonic()
+                    def ready(s):
+                        nonlocal previous, stable_since
+                        box = (s.get('choices') or {}).get(str(choice))
+                        if previous != box:
+                            previous = box
+                            stable_since = time.monotonic()
+                        return active(s) and box and box['enabled'] and box['height'] > 0 and time.monotonic() - stable_since >= .2
+                    box = wait(ready)['choices'][str(choice)]
                     replies.append({'prompt': spec['Prompt'], 'choice': choice})
                     driver.click(window, box)
-                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id'])
+                    wait(lambda s: not active(s))
                 else: raise RuntimeError('Startup exceeded its interaction budget')
                 if replies: checks.append({'name': 'initial-gameplay-decisions', 'replies': replies})
                 assert state['play']['Civilization'] == 'Native People' and state['play']['Ruler'] == 'Native Leader'
@@ -222,6 +321,7 @@ def main():
                 assert first['rules']['id'] == requested['id'] and first['rules']['custom'] == (requested['mode'] == 'custom')
             extension = '.oc2save' if first['rules']['custom'] else '.SAV'
             checks.append({'name': 'custom-generated-entry', 'state': first})
+            capture('entered')
             subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
             save = root / 'storage' / ('Single-Generated.oc2save' if first['rules']['custom'] else 'Generated.SAV'); initial = save.read_bytes()
@@ -232,7 +332,25 @@ def main():
                     assert rule_identity['Format'] == 'openciv2-game-rules/2' and rule_identity['HookProviderSha256']
             Path(str(args.output) + extension).write_bytes(initial)
             expected_final = initial
-            if not args.record_replay or args.record_replacements:
+            if args.review_width:
+                # F06 GameState, CivNames, Civ blocks. Verify admitted choices after world generation.
+                def word(offset):
+                    return int.from_bytes(initial[offset:offset+2], 'little', signed=True)
+                player = initial[12 + 0x1b]
+                names = 12 + 0x14a
+                civs = names + 8 * 0xf2
+                assert word(names + player * 0xf2) == 2
+                assert initial[names + player * 0xf2 + 2:][:14] == b'Native Leader\0'
+                assert initial[names + player * 0xf2 + 0x4a + 24:][:6] == b'Guide\0'
+                assert word(civs + player * 0x594 + 6) == 4
+                assert set(rivals) == set(range(1, 8)) - {player}
+                assert {slot: word(civs + slot * 0x594 + 6) for slot in rivals} == rivals
+                assert initial[12 + 0x20:12 + 0x22] == bytes([2, 0])
+                assert word(12) & 0x8180 == (0x8180 if flat else 0x180)
+                assert first['overview']['Flat'] == flat
+                assert not first['menu']['single-player.menu/classic.WORLD/606'][-1]['enabled']
+                checks.append({'name': 'verified-slots', 'rivals': rivals, 'player': player, 'rules': word(12) & 65535})
+            elif not args.record_replay or args.record_replacements:
                 old_identity = first['play']['Observation']['Runtime']
                 if selected_rules:
                     click('new-game')

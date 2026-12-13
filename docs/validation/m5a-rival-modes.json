@@ -1,0 +1,44 @@
+{
+  "build/m5a/rivalmodes6/entry": {
+    "identitySha256": "b073bdd662cfef7e383fac356a0a7b8cb9f9b1fdb949ccbb8e0d38e5f86ca3af",
+    "result": {
+      "checks": 200,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.MapProbe": "9f27085f3ce558b03c407e9f0c6d924b27dd7d6b06b53d9c4e34e86b213d74f2",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  },
+  "build/m5a/rivalmodes6/resume": {
+    "identitySha256": "b073bdd662cfef7e383fac356a0a7b8cb9f9b1fdb949ccbb8e0d38e5f86ca3af",
+    "result": {
+      "checks": 138,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.MapProbe": "9f27085f3ce558b03c407e9f0c6d924b27dd7d6b06b53d9c4e34e86b213d74f2",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  },
+  "build/m5a/rivalmodes6/autosave": {
+    "identitySha256": "b073bdd662cfef7e383fac356a0a7b8cb9f9b1fdb949ccbb8e0d38e5f86ca3af",
+    "result": {
+      "checks": 56,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.MapProbe": "9f27085f3ce558b03c407e9f0c6d924b27dd7d6b06b53d9c4e34e86b213d74f2",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  }
+}

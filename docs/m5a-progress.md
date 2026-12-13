@@ -1346,6 +1346,28 @@ only Continue and Cancel setup remained there, preserving F05 exits.
 Both format verifications, Release build, 90 focused F05/W02 cases and
 [394 bundled checks](validation/m5a-world-size-modes.json) passed.
 
+## Challenge and civilization
+
+[Generated setup](validation/m5a-rivals.json) ran through the desktop at
+800×600 and 1200×850 with both accelerated starts (24 and 26 checks per
+size). Random opponents and barbarian activity, Back to difficulty, Prince,
+six rivals, peaceful activity, custom rules including Bloodlust, leader
+and title cancellation and retry, style, rival selections and the illustrated
+introduction led to playable turns 22 and 42. The save reader checked identities,
+titles, style and rivals. In the rival Back exercise, returning to style
+reopened all six choices. Random retained the earlier explicit first slot
+per F05. N04 player counts still need separate coverage.
+
+[Same-build replay](validation/m5a-setup-replay.json) reproduced the save
+byte for byte after setup. Presentation text stays outside the recorded
+question. Ctrl+Shift+Q opens application exit without queuing a player Quit.
+[Window close](validation/m5a-exit-retest.json) and [local save and resume](validation/m5a-rival-modes.json)
+were rechecked. Historical M4 capsules rejected by build/profile checks
+provide no cross-build replay evidence. Both solutions formatted and verified,
+178 focused F05/N04 checks passed. The full 3,324 native checks after the
+size changes and before these desktop edits produced lineup-native.json
+(SHA-256 `1dbff788743a91c0cb4eee2bfee1f841d0000403b531dac1713f6c963d79eb56`).
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1355,12 +1377,12 @@ Both format verifications, Release build, 90 focused F05/W02 cases and
 | ST03 | Choose a world · F05/W02 | desktop checked | [Baseline](#baseline) choice failed. [World generation](#world-generation). |
 | ST04 | Customize a world · F05/W02 | desktop checked | [World generation](#world-generation). |
 | ST05 | Start on a premade map · F05/F06 | open | — |
-| ST06 | Game challenge · F05/N04 | open | [Title and setup](#title-and-setup), partial |
-| ST07 | Rules and exceptions · F05 | open | — |
-| ST08 | Choose civilization · F05 | open | [Title and setup](#title-and-setup), partial |
-| ST09 | Pick rivals · F05 | open | — |
+| ST06 | Game challenge · F05/N04 | open | [Challenge and civilization](#challenge-and-civilization), F05 only |
+| ST07 | Rules and exceptions · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
+| ST08 | Choose civilization · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
+| ST09 | Pick rivals · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
 | ST10 | Scenario or package · S01/F06 | open | [Title and setup](#title-and-setup), partial |
-| ST11 | World ready · F05 | open | [Title and setup](#title-and-setup), partial |
+| ST11 | World ready · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
 | ST12 | Load game · F06 | open | [Current-game Load](#current-game-load). |
 | ST13 | Save game · F06 | open | [Save destinations](#save-destinations). |
 | ST14 | Graphics, audio or resource failure · P03/P10 | desktop checked | [Graphics recovery](#title-and-setup) and [optional movie](#opening-movie). Physical audio review pending. |

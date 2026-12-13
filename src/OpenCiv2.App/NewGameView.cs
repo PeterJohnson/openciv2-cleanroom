@@ -25,7 +25,8 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
     int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
     PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true,
-    int? BriefingUnit = null, string? Dates = null);
+    int? BriefingUnit = null, string? Dates = null, int? CityStyle = null,
+    string? DisplayTitle = null, string? DisplayDescription = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -145,7 +146,24 @@ internal sealed partial class NewGameView : UserControl
         stage.Children.Add(questionFrame);
         if (prompt?.Id == "introduction")
         {
-            body.Children.Add(new TitleLandscape { Height = 180, ClipToBounds = true });
+            var panorama = new Grid { Height = 180, ClipToBounds = true, Children = { new TitleLandscape() } };
+            if (prompt.CityStyle is int style && icons.City(style) is { } city)
+            {
+                var icon = new RuleIconControl { Width = 126, Height = 95 };
+                icon.Show(city, $"City style {style + 1}");
+                panorama.Children.Add(new Border
+                {
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    BorderBrush = DesktopTheme.Gold,
+                    BorderThickness = new(2),
+                    Background = DesktopTheme.Ink,
+                    CornerRadius = new(6),
+                    Margin = new(12),
+                    Child = icon
+                });
+            }
+            body.Children.Add(panorama);
         }
 
         if (prompt?.Dates is { } dates)
@@ -409,6 +427,13 @@ internal sealed partial class NewGameView : UserControl
     }
     private void Show(SetupPrompt question)
     {
+        // DesktopSetupReplay fingerprints the original prompt. Presentation
+        // additions belong to the displayed copy, never the recorded question.
+        question = question with
+        {
+            Title = question.DisplayTitle ?? question.Title,
+            Description = question.DisplayDescription ?? question.Description
+        };
         prompt = question;
         bool secret = question.Fields?.Any(f => f.Secret) == true;
         string title = hotseat.IsChecked == true && !secret && !question.Title.StartsWith("Hotseat", StringComparison.Ordinal)
@@ -431,7 +456,19 @@ internal sealed partial class NewGameView : UserControl
             if (field.Secret && field.MaximumLength is { } passwordLength)
             { input.MaxLength = passwordLength; }
             fields.Add(field.Id, input);
-            Add(field.Id, field.Label, input);
+            AutomationProperties.SetName(input, field.Label);
+            if (question.Id == "titles")
+            {
+                controls.Add(field.Id, input);
+                AutomationProperties.SetAutomationId(input, "setup." + field.Id);
+                var row = new Grid { ColumnDefinitions = new("170,*"), ColumnSpacing = 12 };
+                row.Children.Add(new TextBlock { Text = field.Label, VerticalAlignment = VerticalAlignment.Center });
+                Grid.SetColumn(input, 1);
+                row.Children.Add(input);
+                body.Children.Add(row);
+            }
+            else
+            { Add(field.Id, field.Label, input); }
         }
         if (question.Id == "custom-size")
         {

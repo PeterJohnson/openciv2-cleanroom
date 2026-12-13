@@ -14,13 +14,16 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     private readonly List<string> terrain = [];
     private string WorldSummary => string.Join("  ·  ", new[] { worldSize }.Concat(terrain));
     private string plural = "", leader = "";
+    private readonly Dictionary<int, string> overrides = [];
+    private readonly List<string> opponents = [];
+    private int style = -1;
     private SetupReply Ask(SetupPrompt question)
     {
         cancellation.ThrowIfCancellationRequested();
         return ask(question).WaitAsync(cancellation).GetAwaiter().GetResult();
     }
     private int Choose(string id, string title, string[] choices, int selected = 0, string cancel = "Back", string description = "") =>
-        Ask(new(id, title, description, choices.Select((label, i) => new SetupOption(i, label)).ToArray(), selected, CancelLabel: cancel)).Choice;
+        Ask(new(id, title, "", choices.Select((label, i) => new SetupOption(i, label)).ToArray(), selected, CancelLabel: cancel, DisplayDescription: description)).Choice;
     private static SetupNumericChoice Numeric(int choice, int random) => choice == random
         ? new SetupNumericChoice.Random() : new SetupNumericChoice.Selected(choice);
 
@@ -33,7 +36,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     {
         retrySize = false;
         terrain.Clear();
-        string[] sizes = ["Small", "Normal", "Large", "Custom"];
+        string[] sizes = ["Small (2,000 tiles)", "Normal (4,000 tiles)", "Large (9,000 tiles)", "Custom"];
         int choice = Choose("size", "World size", sizes, (int)rememberedPreset, "Cancel",
             "Choose a map scale or enter custom dimensions.");
         worldSize = choice >= 0 ? sizes[choice] : "";
@@ -42,8 +45,10 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     public CustomSizeResponse ChooseCustom(string widthDefault, string heightDefault)
     {
         var reply = Ask(new("custom-size", "Custom world size",
-            (retrySize ? "The previous size was outside the allowed range. Both fields have been reset. " : "") + "Choose 20–250 for each dimension and 1,000–10,000 tiles in total.", [],
-            Fields: [new("width", "Tiles per row", widthDefault), new("height", "Rows", heightDefault)]));
+            "Use 20–250 tiles per row and rows, with 1,000–10,000 tiles in total. Invalid sizes return here.", [],
+            Fields: [new("width", "Tiles per row", widthDefault), new("height", "Rows", heightDefault)],
+            DisplayDescription: (retrySize ? "The previous size was outside the allowed range. Both fields have been reset. " : "")
+                + "Choose 20–250 for each dimension and 1,000–10,000 tiles in total."));
         retrySize = reply.Choice >= 0;
         if (retrySize)
         {
@@ -70,12 +75,12 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         return choice == 3 ? new WorldParameterChoice.Random() : new WorldParameterChoice.Selected(choice);
     }
     public int ChooseDifficulty(Difficulty remembered) => Choose("difficulty", "Difficulty", ["Chieftain", "Warlord", "Prince", "King", "Emperor", "Deity"], (int)remembered, "Cancel", WorldSummary);
-    public SetupNumericChoice ChooseOpponents(short remembered) => Numeric(Choose("opponents", "Opponents", ["6", "5", "4", "3", "2", "Random"], remembered), 5);
-    public SetupNumericChoice ChooseBarbarians(short remembered) => Numeric(Choose("barbarians", "Barbarian activity", ["Villages only", "Roving bands", "Restless tribes", "Raging hordes", "Random"], remembered), 4);
+    public SetupNumericChoice ChooseOpponents(short remembered) => Numeric(Choose("opponents", "Opponents", ["6", "5", "4", "3", "2", "Random"], remembered, description: "Choose 2–6 rival civilizations, in addition to your own."), 5);
+    public SetupNumericChoice ChooseBarbarians(short remembered) => Numeric(Choose("barbarians", "Barbarian activity", ["Villages only", "Roving bands", "Restless tribes", "Raging hordes", "Random"], remembered, description: "Random activity depends on the selected difficulty."), 4);
     public int ChooseRules(RuleSelection remembered) => Choose("rules", "Game rules", ["Standard", "Advanced"], (int)remembered, "Cancel");
     public SetupAdvancedResponse ChooseAdvanced(SetupAdvancedChoices defaults)
     {
-        var reply = Ask(new("advanced", "Advanced rules", "", [], Checks: [
+        var reply = Ask(new("advanced", "Advanced rules", "", [], DisplayDescription: "Leave Bloodlust off to allow the space race.", Checks: [
             new("simplified", "Simplified combat", defaults.SimplifiedCombat), new("flat", "Flat world", defaults.FlatWorld),
             new("opponents", "Choose opponent civilizations", defaults.PickOpponents), new("accelerated", "Accelerated start", defaults.AcceleratedStartup),
             new("bloodlust", "Bloodlust (no spaceships)", defaults.Bloodlust), new("no-restart", "Do not restart eliminated civilizations", defaults.NoRestart)],
@@ -99,7 +104,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         var fields = new List<SetupField> { new("leader", "Leader name", current.Leader, 23) };
         if (custom)
         { fields.Add(new("plural", "Civilization name (plural)", current.Plural, 23)); fields.Add(new("adjective", "Civilization adjective", current.Adjective, 23)); }
-        var reply = Ask(new("names", "Name your leader", "", [], Fields: fields.ToArray(),
+        var reply = Ask(new("names", "Name your leader", "", [], DisplayDescription: custom ? "Edit names and government titles for your civilization." : plural, Fields: fields.ToArray(),
             Actions: custom ? [new(1, "Government titles…")] : []));
         var names = new SetupNames(reply.Fields["leader"], custom ? reply.Fields["plural"] : current.Plural,
             custom ? reply.Fields["adjective"] : current.Adjective);
@@ -114,14 +119,33 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         return new(reply.Choice < 0 ? SetupTitleStatus.Cancel : SetupTitleStatus.Accept, new(Enumerable.Range(0, 7).Select(i => reply.Fields[i.ToString()])));
     }
     public void ChoosePortrait(CivilizationSlot civilization) { } // The selected tribe/gender supplies the portrait.
-    public int ChooseCityStyle(short tribeStyle, short currentOverride) => Choose("style", "City style", ["Style 1", "Style 2", "Style 3", "Style 4"], tribeStyle);
+    public int ChooseCityStyle(short tribeStyle, short currentOverride)
+    {
+        opponents.Clear();
+        style = Choose("style", "City style", ["Style 1", "Style 2", "Style 3", "Style 4"], tribeStyle,
+            description: $"{leader} of the {plural}");
+        return style;
+    }
     public SetupNumericChoice ChooseOpponentTribe(CivilizationSlot civilization, OwnedList<SetupTribeOption> options)
     {
-        var reply = Ask(new("opponent." + civilization.Value, "Choose opponent civilization", "", [new(-2, "Random"), .. options.Select(option => new SetupOption(option.Tribe, option.Plural))], -2));
+        int slot = civilization.Value;
+        string previous = overrides.TryGetValue(slot, out var retained)
+            ? $"Random keeps your previous choice of {retained} for this slot."
+            : "Choose a civilization for this color, or let the game decide.";
+        string summary = string.Join("  ·  ", opponents);
+        var reply = Ask(new("opponent." + slot, "Choose opponent civilization", "",
+            [new(-2, "Random"), .. options.Select(option => new SetupOption(option.Tribe, option.Plural))], -2,
+            DisplayTitle: $"Rival civilization  ·  Slot {slot}",
+            DisplayDescription: opponents.Count == 0 ? previous : summary + "\n" + previous));
+        if (reply.Choice >= 0)
+        { overrides[slot] = options.Single(option => option.Tribe == reply.Choice).Plural; }
+        if (reply.Choice != -1)
+        { opponents.Add($"{slot}. {overrides.GetValueOrDefault(slot, "Random")}"); }
         return Numeric(reply.Choice, -2);
     }
     public void Introduce(CivilizationSlot civilization, string advances) => Ask(new("introduction", $"{leader} of the {plural}",
-        advances.Length == 0 ? "Your civilization is ready." : "Starting knowledge: " + advances.TrimEnd(',', ' '), [], CancelLabel: ""));
+        advances.Length == 0 ? "Your civilization is ready." : "Starting knowledge: " + advances.TrimEnd(',', ' '), [], CancelLabel: "",
+        CityStyle: style >= 0 ? style : null));
 
     public SetupMultiplayerResponse ChooseMultiplayer(SetupMultiplayerChoices defaults, bool simultaneousAvailable)
     {
@@ -163,8 +187,9 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
 
         string seats = string.Join("   ·   ", roster.Select((name, index) => $"{index + 1}. {name}"));
         var reply = Ask(new("hotseat-tribe", "Civilization for player " + (player + 1),
-            seats.Length == 0 ? "Claimed colors are unavailable." : "Players so far   " + seats,
+            "Claimed colors are unavailable.",
             options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural, o.Leader)).ToArray(), selected,
+            DisplayDescription: seats.Length == 0 ? null : "Players so far   " + seats,
             Checks: [new("custom", "Customize civilization names and titles", false)]));
         CustomNamesRequested = reply.Checks["custom"];
         if (reply.Choice >= 0)

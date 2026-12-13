@@ -221,21 +221,35 @@ class X11:
         return None
 
     def close_window(self, window):
-        # Teardown closes the application without accepting a player's Quit
-        # command. During that decision a second close offers application exit.
-        self.request_close(window)
+        # Close the application at the current replay boundary. Requesting
+        # Game → Quit here would submit an additional recorded player command.
+        title = C.c_char_p()
+        game = False
+        if self.x.XFetchName(self.display, window, C.byref(title)):
+            try:
+                game = (title.value or b'').endswith((b'Single player', b'Hotseat'))
+            finally:
+                self.x.XFree(title)
+        if game:
+            self.x.XSetInputFocus(self.display, window, 1, 0)
+            ctrl = self.x.XKeysymToKeycode(self.display, self.x.XStringToKeysym(b'Control_L'))
+            self.input.XTestFakeKeyEvent(self.display, ctrl, 1, 0)
+            try:
+                self.chord('Shift_L', 'q')
+            finally:
+                self.input.XTestFakeKeyEvent(self.display, ctrl, 0, 0)
+                self.x.XFlush(self.display)
+        else:
+            self.request_close(window)
         for attempt in range(50):
             time.sleep(.1)
             if self.exit_prompt(window):
                 self.key('Tab')
                 self.key('Return')
                 return
-            focused, revert = C.c_ulong(), C.c_int()
-            self.x.XGetInputFocus(self.display, C.byref(focused), C.byref(revert))
-            if focused.value in (0, 1) and attempt >= 5:
+            if not game and attempt == 5:
                 return
-            if attempt == 9 and focused.value == window:
-                self.request_close(window)
+        raise TimeoutError('Exit OpenCiv2 confirmation not shown')
 
     def fullscreen(self, window, enabled):
         event = Event(); event.message = ClientMessage(33, 0, 1, self.display, window,

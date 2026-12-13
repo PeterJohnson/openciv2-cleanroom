@@ -1,0 +1,383 @@
+{
+  "driver": "4900c0e6d02925bc2b51c2bd9cd35062995168d42cb04b2a3f5b0b932b9ddc9e",
+  "line800-6a1": {
+    "checks": [
+      "failed-content-retry",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "years",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "arrival-0",
+      "initial-gameplay-decisions",
+      "custom-generated-entry",
+      "entered",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-6a1.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-6a1.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-6a1.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-6a1.json.introduction.png": "20bdb747acca3689779a3c7b8e71a3656a011140a3a6893e6bea85c5ae4bf132",
+      "line800-6a1.json.arrival-0.png": "4f63592cd3e20e02c1a585bf5a0b9ec825f0cb19554ef251c41380c94def9a84",
+      "line800-6a1.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e",
+      "line800-6a1.json.opponent-count.png": "dd4ea0e3f0b5e9f96e02ed1a943fcb5a9855398797c2f75ab01c7c05276fad47",
+      "line800-6a1.json.game.png": "3b87ebe25e3c7de3c1d87415508964e717c7a1433fc50b60d924cbd3eceaf167",
+      "line800-6a1.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-6a1.json.entered.png": "1ff59e9994ac5302b3f86999cd44ffbe7c694ad852938e3d812695e1e5b5a6c9",
+      "line800-6a1.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-6a1.json.style-revisit.png": "d248f74d0f17e8a0c6f6e08353e76c16ffecdda31a35bd27524c5811c617db3c",
+      "line800-6a1.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-6a1.json.years.png": "00d6f29f653696d2cde2f030c8891640344b844f185c7ebd4c190cd8a9673324",
+      "line800-6a1.json.introduction-ready.png": "20bdb747acca3689779a3c7b8e71a3656a011140a3a6893e6bea85c5ae4bf132",
+      "line800-6a1.json.advanced-rules.png": "44bf2e2acf92c3bb3f3674c4fa2f4b0552debbdde21c15efeb84806e321f2148",
+      "line800-6a1.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e",
+      "line800-6a1.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1"
+    },
+    "save": "c6faf30e4caac3d9208fe3ede7ba1cd2a5c7877f416d6190d767936b8028687f",
+    "receipt": "75fb2d12352985be5745a01fc4f5da77efd22decaff8a23970c748cb73c36e9b",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [],
+    "turn": 22,
+    "year": -2950,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {},
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  },
+  "line800-6a2": {
+    "checks": [
+      "failed-content-retry",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "years",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "arrival-0",
+      "arrival-1",
+      "arrival-2",
+      "initial-gameplay-decisions",
+      "custom-generated-entry",
+      "entered",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-6a2.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1",
+      "line800-6a2.json.game.png": "0e9d0928ca0c08f0ac1e9f43295e92c0c2a3efb31fd8da3d8cf4452fc0e41997",
+      "line800-6a2.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-6a2.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-6a2.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e",
+      "line800-6a2.json.style-revisit.png": "d248f74d0f17e8a0c6f6e08353e76c16ffecdda31a35bd27524c5811c617db3c",
+      "line800-6a2.json.arrival-1.png": "5230f95d4f79d7fc65e5969ef10492f5440d66ae432d14ac0dc31a194c58cd36",
+      "line800-6a2.json.opponent-count.png": "53653f12519a554a5bc5382a7e3456524e84baca0fd6b5e105e5351cc3881160",
+      "line800-6a2.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-6a2.json.introduction-ready.png": "113181f818c11bddb9972010ed5201801e1f2e92f3bf1a540ab04ba88a87d071",
+      "line800-6a2.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-6a2.json.introduction.png": "113181f818c11bddb9972010ed5201801e1f2e92f3bf1a540ab04ba88a87d071",
+      "line800-6a2.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e",
+      "line800-6a2.json.years.png": "00d6f29f653696d2cde2f030c8891640344b844f185c7ebd4c190cd8a9673324",
+      "line800-6a2.json.arrival-2.png": "0e7351ef8c59d51ab0cd6fe12a14461147dafe0f392b3e0c956116ce4990e6f8",
+      "line800-6a2.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-6a2.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-6a2.json.advanced-rules.png": "44bf2e2acf92c3bb3f3674c4fa2f4b0552debbdde21c15efeb84806e321f2148",
+      "line800-6a2.json.entered.png": "c2f3467e55002746edad2b179433bb549d1322db5bab70cbebdf92b85ee484ca",
+      "line800-6a2.json.arrival-0.png": "a9f637caa543d82d1d2abd11b265d55eb482cc301cb16bea8309072f6199be65"
+    },
+    "save": "f38f63a04009510b35077db60dc93ece65fd48989cc6c2ff774d87567f9e0923",
+    "receipt": "d8c3cb0eba373f91a2f948dd18b19d83beaf0155390ec6b9dee1dafcc43987ec",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [],
+    "turn": 42,
+    "year": -1950,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "King",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {},
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  },
+  "line1200-6a1": {
+    "checks": [
+      "failed-content-retry",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "years",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "arrival-0",
+      "initial-gameplay-decisions",
+      "custom-generated-entry",
+      "entered",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-6a1.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-6a1.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-6a1.json.game.png": "000fec56ee0b53906ac1ef3dae8af7ccfaf10b1788b68f835f8eb426e0207514",
+      "line1200-6a1.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-6a1.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-6a1.json.years.png": "3b41782c362a82ae4c43072eacbdaed2d1ff25a33f7fe571c933051f8cee0378",
+      "line1200-6a1.json.introduction-ready.png": "1c4bc6f02fdd2e4922c4d1f6bc3982841b376ccabedc84aee20153393dddcd1d",
+      "line1200-6a1.json.style-revisit.png": "e7548c5dc144e091577e27c8948247abbdf70bc6c4b6c86ab03f0aef298ef780",
+      "line1200-6a1.json.arrival-0.png": "034d793b7489da793b2f06d0b496b5e82f9282f77ade85d635bbb145fb247c02",
+      "line1200-6a1.json.introduction.png": "1c4bc6f02fdd2e4922c4d1f6bc3982841b376ccabedc84aee20153393dddcd1d",
+      "line1200-6a1.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-6a1.json.opponent-count.png": "c291a5ba65b1f52408f651e23b8af9ca5fda9cda6f83c9e891e8210b07c1f395",
+      "line1200-6a1.json.opponent.2.png": "202f2fea515a6a615ca3bd294096240a19e20eca40cdabec9cd765750f9664e7",
+      "line1200-6a1.json.entered.png": "000fec56ee0b53906ac1ef3dae8af7ccfaf10b1788b68f835f8eb426e0207514",
+      "line1200-6a1.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-6a1.json.advanced-rules.png": "bd8df63521e29cd214c78553b24a807fefd8f9ff8880797a6cf7cd847095ca69",
+      "line1200-6a1.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede",
+      "line1200-6a1.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481"
+    },
+    "save": "c6faf30e4caac3d9208fe3ede7ba1cd2a5c7877f416d6190d767936b8028687f",
+    "receipt": "8f24ba729f70f45abe03f5d7e4ccf9f2d5f9a60e25206a9bf742511ae779d8f9",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [],
+    "turn": 22,
+    "year": -2950,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {},
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  },
+  "line1200-6a2": {
+    "checks": [
+      "failed-content-retry",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "years",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "arrival-0",
+      "arrival-1",
+      "arrival-2",
+      "initial-gameplay-decisions",
+      "custom-generated-entry",
+      "entered",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-6a2.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede",
+      "line1200-6a2.json.advanced-rules.png": "bd8df63521e29cd214c78553b24a807fefd8f9ff8880797a6cf7cd847095ca69",
+      "line1200-6a2.json.introduction.png": "a260cdadbf19b9c38fce2e96a4d393c87125b2017e1147c4234a348831f74e08",
+      "line1200-6a2.json.arrival-1.png": "958440ba81b4f292ed23b4fff63940109b42aad423e8f2d40c51d5828380d376",
+      "line1200-6a2.json.arrival-2.png": "f1e15200fdd25dc71d9efa3579b0f2d846357bde9ffd86ff8f3188844dee9123",
+      "line1200-6a2.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-6a2.json.opponent-count.png": "c291a5ba65b1f52408f651e23b8af9ca5fda9cda6f83c9e891e8210b07c1f395",
+      "line1200-6a2.json.arrival-0.png": "6ebb0b1aa9fe54000e0e364027ecc365dc43c3680e7857933ee31e859bafcf1e",
+      "line1200-6a2.json.style-revisit.png": "1d54e2b4fabc1335811690152b89d72518ffb5fd0b014e9096e5c528aa49b832",
+      "line1200-6a2.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-6a2.json.years.png": "3b41782c362a82ae4c43072eacbdaed2d1ff25a33f7fe571c933051f8cee0378",
+      "line1200-6a2.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-6a2.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-6a2.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481",
+      "line1200-6a2.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-6a2.json.opponent.2.png": "202f2fea515a6a615ca3bd294096240a19e20eca40cdabec9cd765750f9664e7",
+      "line1200-6a2.json.game.png": "cf909eb9444faeae33fb87ad7dd4680bd6656decee7488d82395e6d44e8b5a09",
+      "line1200-6a2.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-6a2.json.introduction-ready.png": "a260cdadbf19b9c38fce2e96a4d393c87125b2017e1147c4234a348831f74e08",
+      "line1200-6a2.json.entered.png": "cf909eb9444faeae33fb87ad7dd4680bd6656decee7488d82395e6d44e8b5a09"
+    },
+    "save": "f38f63a04009510b35077db60dc93ece65fd48989cc6c2ff774d87567f9e0923",
+    "receipt": "05e67d6ae54a2336750b6ee24c297d4960b06a1f5311f0362cae7c90e7af5047",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [],
+    "turn": 42,
+    "year": -1950,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "King",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {},
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "a691b303174993d3c6b433013620eebae4da409d89836d8bda12169d9ccfb445",
+      "OpenCiv2.Desktop": "c564c4b54ec875790e96a2d0e9a0e14a67f767e126e82fb78b555bbd766c12f2"
+    }
+  }
+}

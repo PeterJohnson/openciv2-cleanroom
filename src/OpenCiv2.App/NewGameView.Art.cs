@@ -29,7 +29,7 @@ internal sealed partial class NewGameView
                     dimensions = $"{width} × {height}";
                     area = $"{width * height:N0} tiles";
                 }
-                var name = new TextBlock { Text = option.Label, FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold };
+                var name = new TextBlock { Text = option.Label.Split(' ')[0], FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold };
                 var scale = new StackPanel { Spacing = 4 };
                 scale.Children.Add(new TextBlock { Text = dimensions, FontSize = 15 });
                 if (preset)
