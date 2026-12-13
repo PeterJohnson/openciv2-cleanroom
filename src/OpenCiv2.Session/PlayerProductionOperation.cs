@@ -8,6 +8,59 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Read-only presentation for an issued C06 question. Help is restricted
+/// to the actual options and never asks the live chooser to recalculate.</summary>
+public sealed class ProductionDisplay(string title, int? current, OwnedList<string> restrictions)
+{
+    public string Title { get; } = title;
+    public int? Current { get; } = current;
+    public OwnedList<string> Restrictions { get; } = restrictions;
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InteractionSpec, ProductionDisplay> displays = new();
+    private readonly Dictionary<int, string> references = new();
+    internal void Capture(InteractionSpec spec, RuleTables rules)
+    {
+        foreach (var option in spec.Options)
+        {
+            int item = option.Value;
+            string facts;
+            AdvanceReference requirement;
+            if (item >= 0)
+            {
+                var unit = rules.Units[item];
+                requirement = unit.Prerequisite;
+                facts = $"{unit.Domain} · Attack {unit.Attack} · Defense {unit.Defense} · Firepower {unit.Firepower}";
+            }
+            else
+            {
+                var building = rules.Improvements[-item];
+                requirement = building.Prerequisite;
+                facts = item == -BuildingIds.Capitalization ? "Converts shields to gold instead of completing an item." :
+                    item < -BuildingIds.Capitalization ? "A wonder can be completed only once." :
+                    $"Upkeep {building.Upkeep} gold";
+            }
+            if ((int)requirement >= 0 && (int)requirement < rules.Advances.Length)
+            { facts += "\nRequires " + RuleText.Display(rules.Advances[(int)requirement].Identity.Name); }
+            references.Add(item, option.Label + "\n" + option.Detail + "\n" + facts);
+        }
+        Attach(spec);
+    }
+    internal void Attach(InteractionSpec spec) => displays.Add(spec, this);
+    public static ProductionDisplay? Read(InteractionSpec? spec) =>
+        spec is not null && displays.TryGetValue(spec, out var display) ? display : null;
+    public static EncyclopediaSubject Subject(int item) => item >= 0 ? new(EncyclopediaSubjectKind.Unit, item) : new(EncyclopediaSubjectKind.Improvement, -item);
+    public static string? Reference(InteractionSpec? spec, EncyclopediaSubject subject)
+    {
+        if (Read(spec) is not { Current: not null } display)
+        {
+            return null;
+        }
+
+        int item = subject.Kind == EncyclopediaSubjectKind.Unit ? subject.Slot : -subject.Slot;
+        return Subject(item) == subject ? display.references.GetValueOrDefault(item) : null;
+    }
+}
+
 public enum PlayerProductionAction { Choose, Set, Buy, Sell, Advice, Automate }
 
 /// <summary>C06 player transactions over the shared actual economy/production/A02 graph.
@@ -92,10 +145,19 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                         var rules = Current.Process.Rules.Definitions;
                         int rows = o.Item >= 0 ? unchecked((sbyte)rules.Units[o.Item].CostRows) : rules.Improvements[-o.Item].CostRows;
                         int cost = unchecked(rows * World.Calculation.ShieldRows);
-                        string category = o.Item >= 0 ? "Unit" : o.Item < -BuildingIds.Capitalization ? "Wonder" : "Improvement";
+                        string category = o.Item switch
+                        {
+                            >= 0 => "Unit",
+                            -BuildingIds.Capitalization => "Capitalization",
+                            < -BuildingIds.Capitalization => "Wonder",
+                            <= -BuildingIds.Structural => "Spaceship",
+                            _ => "Improvement"
+                        };
                         string text = ProductionText.Read(Current, o.ExpiredWonder ? ProductionTextKind.OptionExpired : ProductionTextKind.Option,
                             $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""),
                             new(Turns: ProductionText.Number(o.Turns), Stock: ProductionText.Number(o.Stock)));
+                        if (o.Item == -BuildingIds.Capitalization)
+                        { text = "Convert production to gold"; }
                         int loss = World.Production.SavedStock - o.Stock;
                         string detail = $"{text} · {category}";
                         if (o.Item != -BuildingIds.Capitalization)
@@ -114,6 +176,13 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                         };
                     }))
                 };
+                int currentItem = World.Entities.Cities.At(city.Slot).Production;
+                var definitions = context.Process.Rules.Definitions;
+                string currentName = RuleText.Display(currentItem >= 0 ? definitions.Units[currentItem].Identity.Name :
+                    definitions.Improvements[-currentItem].Identity.Name);
+                var blocked = unavailable.Select(o => RuleText.Display(o.Name) + " · " +
+                    RuleRejectionPresentation.Describe(o.Rejection, definitions, context.UnitActionText)).ToArray();
+                new ProductionDisplay($"{World.Entities.Cities.At(city.Slot).Name} · {currentName} · {World.Production.SavedStock} shields", currentItem, new(blocked)).Capture(decision, definitions);
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: decision);
             }
@@ -212,6 +281,13 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
     {
         decision = new(text, recipient(owner), new CommandValue.City(city), new(permitted ? [0, 1] : [0]))
         { Options = new(permitted ? [new(0, ProductionText.Read(Current, ProductionTextKind.Cancel, "Cancel")), new(1, accept)] : new InteractionOption[] { new(0, ProductionText.Read(Current, ProductionTextKind.Close, "Close")) }) };
+        var heading = action switch
+        {
+            PlayerProductionAction.Buy => "Buy production",
+            PlayerProductionAction.Sell => "Sell improvement",
+            _ => "Change production"
+        };
+        new ProductionDisplay(heading + " · " + World.Entities.Cities.At(city.Slot).Name, null, OwnedList<string>.Empty).Attach(decision);
         Current.Publish();
         return new(CommandStatus.AwaitingInteraction, Interaction: decision);
     }

@@ -159,6 +159,11 @@ enabled, W focuses the center tile and S focuses the first specialist.
 H shows Happiness, M shows the support map, I restores units
 and trade, and V opens City View. Escape closes the city independently.
 
+In a city, **Change…** (C) opens the production list. **Help** beside
+a candidate opens its Civilopedia page or current rules. Escape returns to
+that candidate. Expand **Unavailable here** to see why other products are
+blocked. Check the retained shields before confirming a category change.
+
 In **Units & trade**, select a unit under **Present** to change its orders
 or home city. **Open home** takes you to its current supporting city.
 Select an away unit under **Support** and choose **Go home** to set its

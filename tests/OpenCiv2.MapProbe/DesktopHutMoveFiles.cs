@@ -863,7 +863,7 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
-            if (order is "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
+            if (order is "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
@@ -919,6 +919,27 @@ internal static class DesktopHutMoveFiles
                     }
                     neighbor.WorkedTiles = new CityWorkSet().With(20, true).With(5, true);
                     city.WorkedTiles = new CityWorkSet().With(20, true);
+                    if (order == "industry")
+                    {
+                        world.Globals.Difficulty = Difficulty.Prince;
+                        world.Globals.MessageOptions.ProductionPenalty = false;
+                        world.Globals.GameOptions.Advice = false;
+                        world.Globals.WonderCity[0] = BuildingQueries.Unbuilt;
+                        rules.Cosmic = rules.Cosmic with { ProductionSwitchLossPercent = 50 };
+                        for (int i = 0; i < rules.Units.Length; i++)
+                            rules.Units[i] = rules.Units[i] with
+                            {
+                                Prerequisite = i is 2 or 4 ? AdvanceReference.None : AdvanceReference.Never,
+                                ObsoleteBy = AdvanceReference.Never
+                            };
+                        for (int i = 1; i < rules.Improvements.Length; i++)
+                            rules.Improvements[i] = rules.Improvements[i] with { Prerequisite = i is 1 or 4 or 38 or 39 ? AdvanceReference.None : AdvanceReference.Never };
+                        rules.Units[4] = rules.Units[4] with { CostRows = 7 };
+                        rules.Improvements[4] = rules.Improvements[4] with { CostRows = 8 };
+                        rules.Improvements[39] = rules.Improvements[39] with { CostRows = 20 };
+                        city.ShieldBox = 36;
+                        city.Flags.Autobuild = false;
+                    }
                     if (order == "garrison")
                     {
                         world.Map.TileAt(center).Owner = world.Map.TileAt(other).Owner = observer.Value;

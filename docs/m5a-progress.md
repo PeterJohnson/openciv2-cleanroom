@@ -1887,6 +1887,24 @@ cover binding, hotseat, advisors and bundled saves. P06, U01, U04–05,
 C02–03 and C06 passed 304 focused cases.
 All 3,324 native cases passed.
 
+## Production chooser
+
+[Four native desktop runs](validation/m5a-industry.json) at 800×600 and
+1200×850 used the synthetic Prince city Hazel and the real C06 chooser.
+Run the unit orders desktop driver with `--industry select` or
+`--industry switch`. C opened on the current unit. The restrictions
+list explained the existing Palace, which had no selectable reply.
+Help showed the scenario rules fallback for a unit, improvement,
+Capitalization and wonder. Escape restored the same question and focused
+the corresponding row. These captures do not establish authored article
+coverage. A same-category switch retained 36 shields. Cancelling the
+first penalty left 36, accepting left 18 and a subsequent wonder switch
+left 9. Both confirmations focused Cancel.
+[Desktop control regressions](validation/m5a-industry-controls.json) covered
+advisor, binding, hotseat owner and bundled start, resume and autosave.
+P04, P06, C06 and A02 passed 122 focused cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1942,8 +1960,8 @@ All 3,324 native cases passed.
 | CI02 | City View · P06 §9 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI03 | Rename · C01/P06 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI04 | Present and supported units · P06 §6 | desktop checked | [City unit orders](#city-unit-orders) and [empty state](#city-details). |
-| CI05 | Change Production · P06/C06 | open | [City input](#city-input) |
-| CI06 | Switch production · C06 | open | — |
+| CI05 | Change Production · P06/C06 | desktop checked | [Production chooser](#production-chooser) |
+| CI06 | Switch production · C06 | desktop checked | [Production chooser](#production-chooser) |
 | CI07 | Advisor and automatic production · P06/A02 | open | [City input](#city-input) |
 | CI08 | Buy · C06 | open | [City input](#city-input) |
 | CI09 | Sell · C06 | open | [City input](#city-input) |

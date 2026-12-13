@@ -1,0 +1,242 @@
+[
+  {
+    "path": "build/m5a/industryselect800-6/receipt.json",
+    "sha256": "e510ddc2aac5d94f6eb2f0f7938da78efb2b632131e67192596d05b5a5842a4e",
+    "driver": "a0dfc88014fb99692bf882b1d28fc75e5c5efa62c60ff325a049cd1a5600e965",
+    "fixture": "f1aa5e367f456cd4aa41841ce40d94f0ff9c2e2e372c4f2e8214fe72dd6a052d",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "9b3b2ef95e65503d818e3543a8a90daf918c22e7b700b60525ded0dd1ae01862",
+        "size": "800x600"
+      },
+      {
+        "name": "choose",
+        "sha256": "00073a39c39a45206ba98bfa7fa26ace8e75d94487794a36b61878fc11ca6b83",
+        "size": "800x600"
+      },
+      {
+        "name": "blocked",
+        "sha256": "d9b74c74aefe9448f2e3d12c8b590c6c2665990eb90d4264b3c3ef2b88af3b4e",
+        "size": "800x600"
+      },
+      {
+        "name": "stock",
+        "item": 2,
+        "shields": 36
+      },
+      {
+        "name": "help2",
+        "sha256": "92521a32a39dc24af0a1e0df83e83df92a440519c5e106e1b01d41bd4f758382",
+        "size": "800x600"
+      },
+      {
+        "name": "help-4",
+        "sha256": "50eb1be7a0899c2a161f0f1c12e113ab8300a48ad02dcf133dce4eedd04fa1ee",
+        "size": "800x600"
+      },
+      {
+        "name": "help-38",
+        "sha256": "46d4bf13d43c4bcd912caed7be4b1cb735fcab1364f49bf3d5ced03ac8174661",
+        "size": "800x600"
+      },
+      {
+        "name": "help-39",
+        "sha256": "f078ec6535697114e198f873cd0a581b8a15463beddcc15e724a60bb7232c442",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "f2d7289447b3b466fd635492506558455bb3f8ae2b213cac951f9a2dbc3ffbb7",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "76b7069d25e5c4b30469da50ddcf997eca6d1a24a17a288d60faae1fae7e2760"
+  },
+  {
+    "path": "build/m5a/industryselect1200-6/receipt.json",
+    "sha256": "e9de6c72306ac4824e32f246f8f410e85ebae6dd0bff3d90a901a247d63490d1",
+    "driver": "a0dfc88014fb99692bf882b1d28fc75e5c5efa62c60ff325a049cd1a5600e965",
+    "fixture": "1fe842e6c73982f02e7f15c482f29f2935f77ead2685d2e7686e889225df9a8c",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "4dac90d4bafe72f058513ea1e1cc772dc7e67fc467403c9b88bf60ab89d408b4",
+        "size": "1200x850"
+      },
+      {
+        "name": "choose",
+        "sha256": "e7f98cd8b48ba3fef3b54a58a62ef3654e8caea4496a6644d5057ab52e8eb329",
+        "size": "1200x850"
+      },
+      {
+        "name": "blocked",
+        "sha256": "7d924f958da7c6952eec48bb8f038420137add516db5e629dd959a9cf14ab1ce",
+        "size": "1200x850"
+      },
+      {
+        "name": "stock",
+        "item": 2,
+        "shields": 36
+      },
+      {
+        "name": "help2",
+        "sha256": "f46b4e1b997f8584ed4815f381efdc22a45d1355c0ad7b777e1bad114c2a75af",
+        "size": "1200x850"
+      },
+      {
+        "name": "help-4",
+        "sha256": "b1411ceaea16a8ce70e9e07cf48e86925fca7d0955ab27463d3ee33fb8702a0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "help-38",
+        "sha256": "23d67ef1c34ce20627d4da42bdfff323c7c129f4dc6eafcf79292d28ced3097c",
+        "size": "1200x850"
+      },
+      {
+        "name": "help-39",
+        "sha256": "6e627a7fd84648785724642270570d85cafc71b9b73d505300324fa65c9beedc",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "00d3b3457c09dd4ed42297f25924639e86019071ee0882eaed2acb55477b67eb",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "76b7069d25e5c4b30469da50ddcf997eca6d1a24a17a288d60faae1fae7e2760"
+  },
+  {
+    "path": "build/m5a/industryswitch800-6/receipt.json",
+    "sha256": "2e93dfee8349447eb516780f266c55975d50529a699a5014715b4f4e7a55db4e",
+    "driver": "a0dfc88014fb99692bf882b1d28fc75e5c5efa62c60ff325a049cd1a5600e965",
+    "fixture": "c86425e9f19727de40a61ff3d63123277cf69e49a5fa6bc0434409b538c94cc8",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "9b3b2ef95e65503d818e3543a8a90daf918c22e7b700b60525ded0dd1ae01862",
+        "size": "800x600"
+      },
+      {
+        "name": "choose",
+        "sha256": "00073a39c39a45206ba98bfa7fa26ace8e75d94487794a36b61878fc11ca6b83",
+        "size": "800x600"
+      },
+      {
+        "name": "stock",
+        "item": 4,
+        "shields": 36
+      },
+      {
+        "name": "confirm-4False",
+        "sha256": "ad3a82f9675b16caecc83160e7dbd5ba9cba9b050c63771102bd26e4d11e6e25",
+        "size": "800x600"
+      },
+      {
+        "name": "stock",
+        "item": 4,
+        "shields": 36
+      },
+      {
+        "name": "confirm-4True",
+        "sha256": "ad3a82f9675b16caecc83160e7dbd5ba9cba9b050c63771102bd26e4d11e6e25",
+        "size": "800x600"
+      },
+      {
+        "name": "stock",
+        "item": -4,
+        "shields": 18
+      },
+      {
+        "name": "confirm-39True",
+        "sha256": "64cab2554b30ec6c24522eb738c21d5f7f615316d346438f04b3c125d86c7292",
+        "size": "800x600"
+      },
+      {
+        "name": "stock",
+        "item": -39,
+        "shields": 9
+      },
+      {
+        "name": "changed",
+        "sha256": "aa9f51808dbdf34f52a54479755ca03e3a119e6e6682d99f8659ff33b8ddc053",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "aa9f51808dbdf34f52a54479755ca03e3a119e6e6682d99f8659ff33b8ddc053",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "76b7069d25e5c4b30469da50ddcf997eca6d1a24a17a288d60faae1fae7e2760"
+  },
+  {
+    "path": "build/m5a/industryswitch1200-6/receipt.json",
+    "sha256": "643d28b68bc997c57fc16bf5026f403d7dbd3146c4459fc5d6300a46e7f4c240",
+    "driver": "a0dfc88014fb99692bf882b1d28fc75e5c5efa62c60ff325a049cd1a5600e965",
+    "fixture": "6d7c07ba84f609ef13ed2775eef4d257c0fcd6f444b6c316cd4a4b9bb920b97a",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "4dac90d4bafe72f058513ea1e1cc772dc7e67fc467403c9b88bf60ab89d408b4",
+        "size": "1200x850"
+      },
+      {
+        "name": "choose",
+        "sha256": "e7f98cd8b48ba3fef3b54a58a62ef3654e8caea4496a6644d5057ab52e8eb329",
+        "size": "1200x850"
+      },
+      {
+        "name": "stock",
+        "item": 4,
+        "shields": 36
+      },
+      {
+        "name": "confirm-4False",
+        "sha256": "caddb1b006b5e7e97b60296a98aecad8bf9361db2e997a8d5cd5cad8f96166ac",
+        "size": "1200x850"
+      },
+      {
+        "name": "stock",
+        "item": 4,
+        "shields": 36
+      },
+      {
+        "name": "confirm-4True",
+        "sha256": "caddb1b006b5e7e97b60296a98aecad8bf9361db2e997a8d5cd5cad8f96166ac",
+        "size": "1200x850"
+      },
+      {
+        "name": "stock",
+        "item": -4,
+        "shields": 18
+      },
+      {
+        "name": "confirm-39True",
+        "sha256": "f8489d5a3c515c5ae2cb101af052d2256b0c5a4e771cac0ae043bdac4800b430",
+        "size": "1200x850"
+      },
+      {
+        "name": "stock",
+        "item": -39,
+        "shields": 9
+      },
+      {
+        "name": "changed",
+        "sha256": "62138fc2088bcbd97dfa1af95e4d91341f14f8363cf7f12f5874d63760c75ac1",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "62138fc2088bcbd97dfa1af95e4d91341f14f8363cf7f12f5874d63760c75ac1",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "76b7069d25e5c4b30469da50ddcf997eca6d1a24a17a288d60faae1fae7e2760"
+  }
+]

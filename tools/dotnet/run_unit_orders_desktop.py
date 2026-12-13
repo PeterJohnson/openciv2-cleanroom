@@ -218,6 +218,88 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_industry(driver, window, wait, read, capture, checks, variant):
+    def ready(s):
+        return (
+            s.get("cityOpen")
+            and (s.get("cityControls", {}).get("production") or {}).get("enabled")
+            and s.get("city")
+            and (s.get("play") or {}).get("CanAct")
+            and (s["cityControls"].get("close") or {}).get("width", 0) > 0
+            and not s.get("prompt")
+        )
+
+    def report(s):
+        return s["city"]["City"]
+
+    wait(lambda s: (s.get("play") or {}).get("CanAct") and s.get("mode") == "MoveUnits")
+    driver.key("v")
+    state = wait(lambda s: s.get("mode") == "View" and s["play"]["CanAct"])
+    area = state["worldMap"]
+    driver.move(
+        window, area["x"] + area["width"] / 2 - 128 * state["camera"]["Zoom"], area["y"] + area["height"] / 2
+    )
+    driver.button(1, 1)
+    driver.button(1, 0)
+    city = wait(ready)
+    capture("city")
+
+    def open_choices():
+        current = report(read())["Production"]["Item"]
+        driver.key("c")
+        return wait(
+            lambda s: (s.get("productHelp", {}).get("2") or {}).get("height", 0) > 0
+            and s.get("focusedReply") == current
+        )
+
+    def stock(item, amount):
+        current = wait(ready)
+        actual = report(current)["Production"]
+        assert (actual["Item"], actual["Stock"]) == (item, amount)
+        checks.append(dict(name="stock", item=item, shields=amount))
+
+    opened = open_choices()
+    capture("choose")
+    assert {"2", "4", "-4", "-38", "-39"} == opened["choices"].keys()
+
+    def hit(key, item):
+        driver.click(window, read()[key][str(item)])
+
+    if variant == "select":
+        driver.click(window, read()["restrictions"]["box"])
+        wait(lambda s: s["restrictions"]["open"])
+        capture("blocked")
+        driver.key("Escape")
+        stock(2, 36)
+        opened = open_choices()
+        for item, detail in ((2, "Firepower"), (-4, "Upkeep"), (-38, "gold"), (-39, "once")):
+            hit("productHelp", item)
+            ref = wait(lambda s: s.get("encyclopediaOpen"))
+            capture("help" + str(item))
+            assert detail in ref["encyclopediaReference"]
+            driver.key("Escape")
+            restored = wait(lambda s: not s.get("encyclopediaOpen") and s.get("focusedReply") == item)
+            assert opened["command"] == restored["command"]
+        driver.key("Escape")
+        settled = wait(ready)
+        assert report(settled)["Production"] == report(city)["Production"]
+    else:
+        hit("choices", 4)
+        stock(4, 36)
+        for item, before, after, confirm in ((-4, 4, 18, False), (-4, 4, 18, True), (-39, -4, 9, True)):
+            open_choices()
+            hit("choices", item)
+            quote = wait(lambda s: s.get("focusedReply") == 0 and "1" in s.get("choices", {}))
+            assert "50%" in quote["prompt"] and str(after) + " shields" in quote["prompt"]
+            capture("confirm" + str(item) + str(confirm))
+            hit("choices", int(confirm))
+            stock(item if confirm else before, after if confirm else 36)
+        capture("changed")
+    capture("returned")
+    driver.click(window, read()["cityControls"]["close"])
+    wait(lambda s: not s.get("cityOpen"))
+
+
 def check_garrison(driver, window, wait, read, capture, checks, variant, root, probe):
     def box(s, key):
         return (s.get("cityControls", {}).get(key) or {}) if s.get("cityOpen") else {}
@@ -1710,6 +1792,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--industry',choices=['select','switch'])
     variants.add_argument('--garrison',choices=['station','recall','removeguard','recallvisit','activeclose'])
     variants.add_argument('--radius',choices=['workers', 'flatborder', 'wrapborder', 'tiny', 'crowded'])
     parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
@@ -1725,12 +1808,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.industry or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.radius and args.route not in ('key','pointer'):
         parser.error('--radius uses --route key or pointer')
     if not args.radius and args.route=='pointer':
@@ -1821,7 +1904,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.garrison:
+            if args.industry:
+                check_industry(driver,window,wait,read,capture,checks,args.industry)
+            elif args.garrison:
                 check_garrison(driver,window,wait,read,capture,checks,args.garrison,root,args.probe)
             elif args.radius:
                 check_radius(driver,window,wait,read,capture,checks,args)

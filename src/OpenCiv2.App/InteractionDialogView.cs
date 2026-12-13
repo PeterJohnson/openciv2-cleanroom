@@ -116,6 +116,8 @@ internal sealed partial class InteractionDialogView : UserControl
     public string Prompt => Model?.Spec.Prompt ?? prompt.Text ?? "";
     public string Target => target.Text ?? "";
     internal bool PlayingMedia => video.Playing || herald.Playing || ending.Playing || launch.Playing;
+    internal Dictionary<int, Button> ProductHelp { get; } = [];
+    internal Expander? BlockedProducts { get; private set; }
     public IReadOnlyDictionary<int, DialogChoiceButton> Choices => buttons;
     public TextBox? ReplyInput => replyInput;
     public TextBox TextEditor => textInput;
@@ -285,6 +287,8 @@ internal sealed partial class InteractionDialogView : UserControl
             }
             choices.Children.Clear();
             buttons.Clear();
+            ProductHelp.Clear();
+            BlockedProducts = null;
             Cancel.IsEnabled = false;
             if ((wasVisible || returnFocus is not null) && fallback.IsEffectivelyEnabled)
             {
@@ -478,6 +482,28 @@ internal sealed partial class InteractionDialogView : UserControl
             AutomationProperties.SetName(textInput, view.Spec.TextInput?.Label ?? "Text reply");
             choices.Children.Clear();
             buttons.Clear();
+            ProductHelp.Clear();
+            BlockedProducts = null;
+            var production = ProductionDisplay.Read(view.Spec);
+            if (production is not null)
+            {
+                title.Text = production.Title;
+                card.MaxWidth = 650;
+                if (production.Current is not null)
+                {
+                    card.MinWidth = 550;
+                    if (production.Restrictions.Count > 0)
+                    {
+                        BlockedProducts = new Expander
+                        {
+                            Header = $"Unavailable here ({production.Restrictions.Count})",
+                            Content = new TextBlock { Text = string.Join("\n", production.Restrictions), TextWrapping = TextWrapping.Wrap, MaxWidth = 500 }
+                        };
+                        AutomationProperties.SetAutomationId(BlockedProducts, "production.restrictions");
+                        choices.Children.Add(BlockedProducts);
+                    }
+                }
+            }
             // Capture this interaction's identity in every handler, including cancellation.
             IEnumerable<int> ordered = view.Spec.Options.Count == 0
                 ? view.Spec.Choices.OrderBy(value => value == 1 ? 0 : 1) : view.Spec.Choices;
@@ -597,6 +623,28 @@ internal sealed partial class InteractionDialogView : UserControl
                         choices.Children.Add(ThroneView.Award(award, buttons));
                         choices.Children.Add(button);
                     }
+                }
+                else if (production?.Current is not null)
+                {
+                    var row = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 5 };
+                    var help = new Button { Content = "Help", VerticalAlignment = VerticalAlignment.Center };
+                    AutomationProperties.SetName(help, "Help for " + label);
+                    AutomationProperties.SetAutomationId(help, "production.help." + value);
+                    help.Click += (_, _) =>
+                    {
+                        if (Model is not { Submitted: false } current || current.Identity != identity || !ReferenceEquals(ProductHelp.GetValueOrDefault(value), help))
+                        {
+                            return;
+                        }
+
+                        initialReply = button;
+                        ReferenceRequested?.Invoke(identity, ProductionDisplay.Subject(value));
+                    };
+                    ProductHelp[value] = help;
+                    row.Children.Add(button);
+                    Grid.SetColumn(help, 1);
+                    row.Children.Add(help);
+                    choices.Children.Add(row);
                 }
                 else if (view.Spec.UnitLayout != UnitChoiceLayout.Stack || value < 0)
                 {
@@ -721,6 +769,10 @@ internal sealed partial class InteractionDialogView : UserControl
                 (warning ? "" : "\nBoth airports will be used for this turn.");
             initialReply = buttons.GetValueOrDefault(warning ? 0 : -1);
         }
+        if (opening && ProductionDisplay.Read(view.Spec) is { } product)
+        {
+            initialReply = product.Current is { } item ? buttons.GetValueOrDefault(item) ?? buttons.Values.FirstOrDefault() : buttons.GetValueOrDefault(0);
+        }
         if (MovementQuestionDisplay.Read(view.Spec) is { } movement)
         {
             title.Text = movement.Fatigue ? "Reduced attack strength" : "Long move";
@@ -796,7 +848,7 @@ internal sealed partial class InteractionDialogView : UserControl
             prompt.IsVisible = false;
         }
 
-        target.IsVisible = view.Spec.CityReport is null && !string.IsNullOrWhiteSpace(target.Text);
+        target.IsVisible = ProductionDisplay.Read(view.Spec) is null && view.Spec.CityReport is null && !string.IsNullOrWhiteSpace(target.Text);
         textInput.IsEnabled = !view.Submitted;
         if (Reference is not null)
         { Reference.IsEnabled = !view.Submitted; }
@@ -809,7 +861,7 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        bool hasDecline = MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
+        bool hasDecline = ProductionDisplay.Read(view.Spec) is { Current: null } || MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
             AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
         Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;

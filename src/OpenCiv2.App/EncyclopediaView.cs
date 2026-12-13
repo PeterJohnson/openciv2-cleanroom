@@ -170,7 +170,7 @@ internal sealed partial class EncyclopediaView : UserControl
         RuleReference = reference;
         if (reference is not null)
         {
-            detail.Children.Add(Text("Advance · Current rules", 20, true));
+            detail.Children.Add(Text("Current rules", 20, true));
             detail.Children.Add(Text(reference, 16));
         }
         Dispatcher.UIThread.Post(() =>

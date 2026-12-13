@@ -1346,7 +1346,8 @@ internal sealed partial class SinglePlayerView : UserControl
         && panel.View.Command is { Status: CommandStatus.AwaitingInteraction, Interaction: { } interaction } command
         && command.Correlation == identity.Command && interaction.Id == identity.Interaction
         && interaction.Recipient == identity.Client.Participant && interaction.Observer == identity.Client.Observer
-        && (EncyclopediaSubject.FromTarget(interaction.Spec.Target) == subject
+        && (ProductionDisplay.Reference(interaction.Spec, subject) is not null
+            || EncyclopediaSubject.FromTarget(interaction.Spec.Target) == subject
             || subject.Kind == EncyclopediaSubjectKind.Advance && AudienceDisplay.Read(interaction.Spec)?.Advances.Any(a => a.Value == subject.Slot) == true);
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
     private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
@@ -1359,15 +1360,19 @@ internal sealed partial class SinglePlayerView : UserControl
             || interaction is not null && !reference
             || !reference && (editor?.IsVisible == true || panel.View.Command?.Interaction is not null))
         { ConcealEncyclopedia(); return; }
-        cityOpen = false;
-        cityManagement.Close();
+        var product = reference ? ProductionDisplay.Reference(dialog.Model?.Spec, subject!) : null;
+        if (product is null)
+        {
+            cityOpen = false;
+            cityManagement.Close();
+        }
         ConcealAdvisors();
         ConcealThrone();
         ConcealCredits();
         encyclopediaInteraction = interaction;
         encyclopediaSubject = subject;
         string? ruleDetails = interaction is not null && subject?.Kind == EncyclopediaSubjectKind.Advance
-            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : null;
+            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : product;
         try
         {
             var pages = owner.PrepareEncyclopediaPages();
@@ -2031,6 +2036,8 @@ internal sealed partial class SinglePlayerView : UserControl
         governmentDecision = boundPlayer is not null && dialog.IsVisible ? GovernmentDisplay.Read(dialog.Model?.Spec) : null,
         rateDraft = boundPlayer is not null && dialog.IsVisible ? RateDisplay.Read(dialog.Model?.Spec) : null,
         mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,
+        productHelp = dialog.ProductHelp.ToDictionary(item => item.Key, item => Box(item.Value)),
+        restrictions = dialog.BlockedProducts is { } unavailable ? new { box = Box(unavailable), open = unavailable.IsExpanded } : null,
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         founding = boundPlayer is not null && dialog.ShowingSettlement,
         textInput = Box(dialog.TextEditor)
