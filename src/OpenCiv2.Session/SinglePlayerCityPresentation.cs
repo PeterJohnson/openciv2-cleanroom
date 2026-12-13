@@ -32,7 +32,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     public void DrawImprovements(CitySlot city) => Publish();
     public void CompletionSound(CitySlot city, int improvement) { }
     public void AnimateNuclear(MapPoint point) { }
-    private void Tell(int recipient, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, CityTarget? target = null, int? item = null)
+    private void Tell(int recipient, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, CityTarget? target = null, int? item = null, MapPoint? site = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
@@ -49,20 +49,20 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
                 if (record.Token == city.Token && record.Owner.Value == recipient)
                 { facts = $"At report · Size {record.Size} · Food stored {record.FoodBox}" + (review ? "" : $" · Shields stored {record.ShieldBox}"); }
             }
-            source.Publish(notify, new((byte)recipient), message, World.Globals.MessageOptions.ZoomToCity ? null : target, new(item, facts, review));
+            source.Publish(notify, new((byte)recipient), message, World.Globals.MessageOptions.ZoomToCity ? null : target, new(item, facts, review), site);
         }
         else
         { notify(new((byte)recipient), message); }
     }
-    private void CityNotice(CitySlot city, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null)
+    private void CityNotice(CitySlot city, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null, MapPoint? site = null)
     {
         ref readonly var value = ref World.Entities.Cities.At(city);
-        CityNotice(new CityTarget(city, value.Token), value.Owner.Value, value.Name, text, kind, values, item);
+        CityNotice(new CityTarget(city, value.Token), value.Owner.Value, value.Name, text, kind, values, item, site);
     }
-    private void CityNotice(CityTarget target, int owner, string name, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null)
+    private void CityNotice(CityTarget target, int owner, string name, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null, MapPoint? site = null)
     {
         if (!World.Multiplayer.Saved.AutoplayActive)
-        { Tell(owner, $"{name}: {text}", kind, (values ?? new()) with { City = name }, target, item); }
+        { Tell(owner, $"{name}: {text}", kind, (values ?? new()) with { City = name }, target, item, site); }
     }
     private string UnitName(UnitType type) => RuleText.Display(Current.Process.Rules.Definitions.Units[type.Value].Identity.Name);
     private string Improvement(int item) => RuleText.Display(Current.Process.Rules.Definitions.Improvements[item].Identity.Name);
@@ -145,7 +145,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
         CityPollutionNoticeKind.Pollution => CityNoticeTextKind.Pollution,
         CityPollutionNoticeKind.Meltdown => CityNoticeTextKind.Meltdown,
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+    }, item: notice.Kind == CityPollutionNoticeKind.Meltdown ? -BuildingIds.NuclearPlant : null, site: notice.Site);
     public void InHock(ImprovementLostNotice notice) => CityNotice(new CityTarget(notice.City, World.Entities.Cities.At(notice.City).Token), notice.Owner, World.Entities.Cities.At(notice.City).Name,
         $"Unable to pay upkeep for {RuleText.Display(notice.Name)}. It was sold for {notice.Credit} gold.",
         CityNoticeTextKind.InHock, new(Item: RuleText.Display(notice.Name), Gold: notice.Credit.ToString(CultureInfo.InvariantCulture)), -notice.Building);

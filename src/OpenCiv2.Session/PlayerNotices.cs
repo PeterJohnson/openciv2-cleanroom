@@ -67,14 +67,19 @@ internal sealed class CityNoticeScope
     }
     internal CityTurnDisplay? Details { get; private set; }
     internal CityTarget? Target { get; private set; }
-    internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget? city, CityTurnDisplay? details)
+    internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget? city, CityTurnDisplay? details, MapPoint? site = null)
     {
         var previous = Target;
         var previousDetails = Details;
         Details = details;
         Target = city;
         try
-        { notify(recipient, message); }
+        {
+            if (site is { } point)
+            { PublishSite(notify, recipient, message, point); }
+            else
+            { notify(recipient, message); }
+        }
         finally { Target = previous; Details = previousDetails; }
     }
 }

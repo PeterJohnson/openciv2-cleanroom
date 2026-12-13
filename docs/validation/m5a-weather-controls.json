@@ -1,0 +1,102 @@
+{
+  "build/m5a/ship-regweather/desktop-advisors": {
+    "identitySha256": "fc1c836e8d03c489c6966612f7b37c1a9440d5d3d436ce39aa901f07af525f0d",
+    "result": {
+      "passed": true,
+      "checks": 1587,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c",
+      "OpenCiv2.Desktop": "506391fdd1da658370b08105d1bbe4d1e6d4aaf38e04d6f05b97f396d4909c1a"
+    }
+  },
+  "build/m5a/ship-regweather/desktop-bindings": {
+    "identitySha256": "7e7731c7fc7b32c05ee08bd7387d1e29d2a5595a399de47546f35fd4c61bd085",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c"
+    }
+  },
+  "build/m5a/ship-regweather/desktop-hotseat-owner": {
+    "identitySha256": "d5100682faa7dde3e0152c82f15efe19ee6fca414e35a72903c37b8afeb5b2f9",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c"
+    }
+  },
+  "build/m5a/weather/entry": {
+    "identitySha256": "fc1c836e8d03c489c6966612f7b37c1a9440d5d3d436ce39aa901f07af525f0d",
+    "result": {
+      "checks": 202,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c",
+      "OpenCiv2.Desktop": "506391fdd1da658370b08105d1bbe4d1e6d4aaf38e04d6f05b97f396d4909c1a"
+    }
+  },
+  "build/m5a/weather/resume": {
+    "identitySha256": "fc1c836e8d03c489c6966612f7b37c1a9440d5d3d436ce39aa901f07af525f0d",
+    "result": {
+      "checks": 138,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c",
+      "OpenCiv2.Desktop": "506391fdd1da658370b08105d1bbe4d1e6d4aaf38e04d6f05b97f396d4909c1a"
+    }
+  },
+  "build/m5a/weather/autosave": {
+    "identitySha256": "fc1c836e8d03c489c6966612f7b37c1a9440d5d3d436ce39aa901f07af525f0d",
+    "result": {
+      "checks": 56,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5d11d73a15a632119fdccd0b1475431ff623497c0d71478571e69d02e93e330f",
+      "OpenCiv2.MapProbe": "5b604a7f444f38e5c00be8895222e6c498feaa6076682aea0dff35d2091f732c",
+      "OpenCiv2.Desktop": "506391fdd1da658370b08105d1bbe4d1e6d4aaf38e04d6f05b97f396d4909c1a"
+    }
+  }
+}

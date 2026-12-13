@@ -171,6 +171,10 @@ city overview shows the current totals. When you request a production visit
 during turn processing, answer pending questions first. **Proceed** returns
 to play once the visit is over.
 
+For a new pollution report, **Locate** centers the affected tile and
+**Zoom** opens the city. Links depend on your current access. Older
+saved messages without location data remain readable.
+
 When a capital falls, a relocation offer shows the destination, price
 and treasury before the capture. **Decline** has initial focus. After
 the turn, check **Log & tools** for the result. Scroll the messages to

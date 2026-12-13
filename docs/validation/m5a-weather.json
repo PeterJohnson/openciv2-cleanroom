@@ -1,0 +1,968 @@
+[
+  {
+    "path": "build/m5a/newsheat800-2/receipt.json",
+    "sha256": "12b46c38704c3f9f6f60e55458b0c529fbddb5975e34066abf040516f6ab57bc",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "341b091ffc665d45c8340b5754e0adb81354e1ad384a170f9d2cbd1249e32e33",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "2478bf857a691bdec9180ef0ac75d2d03123ae8a5111e7bab64403c071a87ac1",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "99769d8d6f1d735036b23a7e4ef76a871b3e1a9867b4368f308272badd71f3e3",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "931129eda120b614f02defa0178dbcc094dac92797b5800d2b9d628d29bf7852",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "log": "Recommended research: Advance 47.\nScientists warn that pollution may cause global warming.\nFounded  in year -4000."
+      },
+      {
+        "name": "return",
+        "sha256": "8be3893fdd2b789b8d70c72b49c42652bf1d6d9cbf9f5837926637972b5dc82b",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newsheat1200-2/receipt.json",
+    "sha256": "dbd245cd74cb9d2d08d7235742e277d53cb3fcf9231bf13a022d69a9dc2fa48d",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "2ca257c7d48a5e9704f4c0b384ceb6ebdf4e7eff51f56a59b2256920fa993d90",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "1f77d5e54c724434498c4a569fb608f0f30d477ab8c995b57044d2cb4b03d22d",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "0e7e6944de48a39aa4e47723c62ab6beffc8dc8448f6285328da9d0b7818b88a",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "c59a1e89b2afb7ee30467490525642e794d5902fb66099e6758c6268b8e298dc",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "log": "Recommended research: Advance 47.\nScientists warn that pollution may cause global warming.\nFounded  in year -4000."
+      },
+      {
+        "name": "return",
+        "sha256": "1e06a0e44459cbea6eacae6e0f88dce4068afb0dab50a5e71f5d9b67f302222c",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newsclimate800-2/receipt.json",
+    "sha256": "4c8ec2574c4fd1889d22a5b8568418a33368459b85f1b0211dff0a470e1069ee",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "3fe8808846d11e7f631ed87bd810b19b2a6151985d4f08dba6df27ddf887732d",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "ced7fe26882b7bcfaead5392b2849db59c5d48d84b212059ac14a4a1874620bb",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "b89b9b1035c1b3ef07be96880f9de8cc673cdb9f358ddd8f4cbad26dcb3127aa",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "9efd97b64488c387f38915fb119638c3d5785cc9ec974e766908fa87ed30dcce",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "1": 159,
+            "3": 53,
+            "9": 52,
+            "4": 149,
+            "8": 75,
+            "5": 105,
+            "0": 78,
+            "2": 57
+          },
+          "pollution": 0
+        },
+        "log": "Recommended research: Advance 47.\nGlobal warming is changing the world's terrain.\nFounded  in year -4000."
+      },
+      {
+        "name": "return",
+        "sha256": "37f83fb9ecd7bb8036c3acd63e923744735c52bf08aef621f950047034d5281a",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newsclimate1200-2/receipt.json",
+    "sha256": "8052e85de25950c81776386ab43838fea1f3cdf982776e575fa78d63ea4e51c8",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "538ee6223c591f54465c416f9d4a5a63cdd5d92c257a337b92c808d755970bd9",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "2bb8ae6045e6d0f9b7ab96b0c72640f67eed83f616f27c56b0f496203ca2036d",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "d3457d513c9d96487a68ed6dcdaebd097837cd26f2b17f1be3e904de430a96c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "e9e65c31d56de832d81fe7f1bf8239d3e4a5b61630e4284093cbe950b9dca692",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "3": 93,
+            "4": 149,
+            "1": 203,
+            "5": 105,
+            "2": 94,
+            "9": 28,
+            "8": 8,
+            "0": 48
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "7": 63,
+            "6": 51,
+            "10": 1158,
+            "1": 159,
+            "3": 53,
+            "9": 52,
+            "4": 149,
+            "8": 75,
+            "5": 105,
+            "0": 78,
+            "2": 57
+          },
+          "pollution": 0
+        },
+        "log": "Recommended research: Advance 47.\nGlobal warming is changing the world's terrain.\nFounded  in year -4000."
+      },
+      {
+        "name": "return",
+        "sha256": "52b51cb28d19afcb6a657c1007b6966c52df82664b4ad87360ddab82ec192471",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newssmog800-2/receipt.json",
+    "sha256": "a550c5e62574674aa9eac68043b6a61338ef42a8afb7a7a4070c2728c78e497b",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "e7e62be55cfaafef9b16c302c6fddd24d7bc45e67260850e2d8840103a9e2c59",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "970538787efc5f223e0e7e53224c239ef8983a4006f07992300bf5a4a5a0e1ff",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "e00521a9aff49bfb320d8b3436579ea1d12812ccf77725dcff00e67916c1c41d",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "53f3f81ad6e3b35c11a9e9eb83f4692f89096938e0e1197a3f398cf3ce3ffc76",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 498,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 245,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Pollution has appeared nearby.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 479,
+              "y": 163,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 1
+        },
+        "log": "Juniper: Pollution has appeared nearby.\nRecommended research: Advance 47.\nJuniper: Civil disorder has stopped production and tax collection.\nFounded  in year -4000."
+      },
+      {
+        "name": "site",
+        "sha256": "5de767e8d49415396680ef615c236ec780d03a0ae2f0f37b2e4fa8ae5528cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "location",
+        "site": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "review",
+        "city": "Juniper",
+        "size": 12,
+        "facilities": [
+          1,
+          15
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "44c3661843e4bf5391268067c2db9e33130408f13b7974bcf2c18caecd25b190",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "e00521a9aff49bfb320d8b3436579ea1d12812ccf77725dcff00e67916c1c41d",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newssmog1200-2/receipt.json",
+    "sha256": "2bc0b175b9bb826cfa8e6308047e0c72af0330338ac3f03a34efe8ad5a3ded39",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "1e802bc6570f512bb740a075fed776f19826df0fb385c9ab0db8c252233c51d4",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "fcb98c2337ef828f742f16d8b2bc474cc95f166276187a468ce21697383f57ec",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "60514dd856a60d33b71b068e39a90e96dcba0be327857cb4e5f9a4c77f2db068",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "e0e295dbeaf07a848ee167499ee128340b419b27ddae75962e1ce74f417b6910",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 498,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 309,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Pollution has appeared nearby.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 679,
+              "y": 227,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 1
+        },
+        "log": "Juniper: Pollution has appeared nearby.\nRecommended research: Advance 47.\nJuniper: Civil disorder has stopped production and tax collection.\nFounded  in year -4000."
+      },
+      {
+        "name": "site",
+        "sha256": "207541ad26d6bc8a955b9d245edda35e218815a9e1a3e30f6b241a2bd9794d34",
+        "size": "1200x850"
+      },
+      {
+        "name": "location",
+        "site": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "review",
+        "city": "Juniper",
+        "size": 12,
+        "facilities": [
+          1,
+          15
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "53d38eeace36b2a51a06526464e3e882d4729be059cedc5a5ae5aaa3e1155234",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "60514dd856a60d33b71b068e39a90e96dcba0be327857cb4e5f9a4c77f2db068",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newsdisaster800-2/receipt.json",
+    "sha256": "420c1a7a155c2a048815863320e2c59d0122c0ff4fb0897305ba95f5d60b5040",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "e3f8d43e0d48846a4931ea41c2a70b383b2cdded421037f44a25ba4e8d799084",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 200,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "0935ca77bf7f1e3537a6bfe520d3159f9e3934582f22576582305b8e21167cae",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "c96a0655dd4296f0f1c28bbf96caeba307ba08679342eb972252b0436e19e980",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "ae7d89459338d00d70da3727e192ee846c972f3938dbd037298792dad0da2cc3",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 6,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 499,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 230,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: The nuclear power plant has suffered a meltdown.",
+            "details": {
+              "Item": -21,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 156,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 6
+        },
+        "log": "Juniper: The nuclear power plant has suffered a meltdown.\nRecommended research: Advance 47.\nJuniper: Civil disorder has stopped production and tax collection.\nFounded  in year -4000."
+      },
+      {
+        "name": "review",
+        "city": "Juniper",
+        "size": 6,
+        "facilities": [
+          1
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "c1f31c749ffac56080e019556121ace67c8e3ed21f433faba42ac2f42c4a179e",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "c96a0655dd4296f0f1c28bbf96caeba307ba08679342eb972252b0436e19e980",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  },
+  {
+    "path": "build/m5a/newsdisaster1200-2/receipt.json",
+    "sha256": "de62badaf30e3d71aa615ccbf17ac128a69ba1f7fc9e7d9d1ea20d656b2477b5",
+    "driver": "65b4629f3be978d8ceee46190e88b067ec216a8d9a4561639ce93f7dcef1fcc1",
+    "fixture": "9eead6277ff4e0a9512d0689244b804e3136656df5e2898399b7f8f9d799b6b4",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 200,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "019b16279cc0d07413d337fd20653caf94bd42be0148727136bdcde544f68105",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "15948bb7b29eabf9a44394aae07cc12797613358f97d263bf64e37df4df04ad5",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "d50c78c14326628200faf48f84a8b5d5bf9ff83d3474f42adab96b6d7b87879a",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 6,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 499,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 302,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: The nuclear power plant has suffered a meltdown.",
+            "details": {
+              "Item": -21,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 228,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "world",
+        "before": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 0
+        },
+        "after": {
+          "terrain": {
+            "2": 21
+          },
+          "pollution": 6
+        },
+        "log": "Juniper: The nuclear power plant has suffered a meltdown.\nRecommended research: Advance 47.\nJuniper: Civil disorder has stopped production and tax collection.\nFounded  in year -4000."
+      },
+      {
+        "name": "review",
+        "city": "Juniper",
+        "size": 6,
+        "facilities": [
+          1
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "5104387190a6bc4ce0a88b175e3f7ce933103736d1b13739b5154e20b7869051",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "15948bb7b29eabf9a44394aae07cc12797613358f97d263bf64e37df4df04ad5",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "9e5b204360a6efd09209f305ac726229ac00071ddcc162aae840e5658cdb2e45"
+  }
+]

@@ -1945,6 +1945,12 @@ internal sealed partial class SinglePlayerView : UserControl
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
+        environment = boundPlayer is not null && tools.IsVisible && map.Scene is { } observed && observed.Map.Identity == boundPlayer.Identity
+            ? new
+            {
+                terrain = observed.Map.Tiles.Where(t => t.Terrain.HasValue).GroupBy(t => t.Terrain!.Value).ToDictionary(g => g.Key, g => g.Count()),
+                pollution = observed.Map.Tiles.Count(t => t.Terrain.HasValue && (t.Improvements & MapFeatures.Pollution) != 0)
+            } : null,
         cityNews = boundPlayer is not null && tools.IsVisible ? panel.View.Notices?.Items.Where(n => CityTurnDisplay.Read(n) != null).Select(n => new
         {
             n.Text,

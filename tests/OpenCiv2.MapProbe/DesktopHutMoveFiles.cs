@@ -816,7 +816,7 @@ internal static class DesktopHutMoveFiles
                         var other = towns.Create(game.Player.Identity.Observer, site) ?? throw new InvalidOperationException("No town");
                         world.Entities.Cities.At(other).Name = "Grove";
                     }
-                    if (cargo is "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended")
+                    if (cargo is "heat" or "climate" or "smog" or "disaster" or "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended")
                     {
                         ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
                         var rules = runtime.Process.Rules.Definitions;
@@ -830,14 +830,14 @@ internal static class DesktopHutMoveFiles
                         city.Flags.Celebrating = cargo == "ended";
                         city.Flags.Disorder = cargo is "calm" or "revolt";
                         city.FoodBox = (short)(cargo == "limit" ? 500 : cargo == "famine" ? -1 : 12);
-                        city.Size = (sbyte)(cargo switch { "riot" or "revolt" => 12, "limit" => 6, "festival" => 4, "famine" => 3, _ => 2 });
+                        city.Size = (sbyte)(cargo switch { "smog" or "disaster" or "riot" or "revolt" => 12, "limit" => 6, "festival" => 4, "famine" => 3, _ => 2 });
                         city.WorkedTiles = new CityWorkSet().With(20, true);
                         city.SpecialistCount = (byte)city.Size;
                         for (int i = 0; i < city.Size; ++i)
                             city.Specialists[i] = cargo == "festival" ? SpecialistKind.Entertainer : SpecialistKind.Scientist;
                         city.ShieldBox = 0;
                         city.Production = -BuildingIds.Capitalization;
-                        if (cargo is "festival" or "riot" or "revolt")
+                        if (cargo is "smog" or "disaster" or "festival" or "riot" or "revolt")
                         {
                             var working = new CityWorking(world, rules, new StackOperations(world, new(100000, 128)));
                             rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { Trade = 5, Food = 3, Shields = 2 };
@@ -853,6 +853,35 @@ internal static class DesktopHutMoveFiles
                                 MapKnowledge.Explore(world, world.Multiplayer.LocalHuman, point);
                                 MapKnowledge.Remember(world, world.Multiplayer.LocalHuman, point);
                                 if (i < city.Size) city.WorkedTiles = city.WorkedTiles.With(i, true);
+                            }
+                        }
+                        if (cargo is "heat" or "climate")
+                        {
+                            // W05 increments the pressure once before testing for warning or transformation.
+                            world.Globals.PollutedTiles = 20;
+                            world.Globals.WarmingPollution = 0;
+                            world.Globals.WarmingCounter = (sbyte)(cargo == "heat" ? 11 : 16);
+                            var geometry = world.Map.Geometry;
+                            for (int i = 0; i < geometry.Area; i++)
+                            {
+                                var point = geometry.Coordinates(i);
+                                MapKnowledge.Explore(world, world.Multiplayer.LocalHuman, point);
+                                MapKnowledge.Remember(world, world.Multiplayer.LocalHuman, point);
+                            }
+                        }
+                        if (cargo is "disaster" or "smog")
+                        {
+                            world.Globals.Difficulty = Difficulty.Deity;
+                            world.Globals.MessageOptions.Pollution = false;
+                            if (cargo == "disaster")
+                            {
+                                BuildingQueries.SetBuilding(world, slot, BuildingIds.NuclearPlant, true);
+                                city.Flags.Disorder = true;
+                            }
+                            else
+                            {
+                                BuildingQueries.SetBuilding(world, slot, BuildingIds.Factory, true);
+                                rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { Shields = 19 };
                             }
                         }
                         if (cargo == "shortage")

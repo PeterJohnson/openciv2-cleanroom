@@ -337,6 +337,11 @@ def check_capture(driver, window, start, wait, read, capture, checks, variant):
 
 
 def check_city_news(driver, window, start, wait, read, capture, checks, variant):
+    if variant in ("heat", "climate", "smog", "disaster"):
+        driver.click(window, read()["controls"]["tools"])
+        pre = wait(lambda s: s.get("environment"))
+        driver.key("Escape")
+        wait(lambda s: s.get("log") is None)
     driver.click(window, read()["controls"]["end"])
     prior = None
     for i in range(8):
@@ -410,6 +415,50 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
             government=shown["play"]["Government"],
         )
     )
+    if variant in ("heat", "climate", "smog", "disaster"):
+        before = pre["environment"]
+        after = shown["environment"]
+        log = shown["log"]
+        checks.append(dict(name="world", before=before, after=after, log=log))
+        assert before["pollution"] == 0 and after["pollution"] == {"smog": 1, "disaster": 6}.get(variant, 0)
+        assert (before["terrain"] != after["terrain"]) == (variant == "climate")
+        assert ("Scientists warn that pollution may cause global warming" in log) == (variant == "heat")
+        assert ("Global warming is changing" in log) == (variant == "climate")
+        assert (shown.get("locateSite") is not None) == (variant == "smog")
+        if variant in ("smog", "disaster"):
+            assert "Civil disorder" in log
+            text = "Pollution has appeared" if variant == "smog" else "meltdown"
+            notice = next(n for n in shown["cityNews"] if text in n["Text"])
+            assert "Juniper" in notice["Text"] and notice["zoom"]
+            if variant == "smog":
+                driver.click(window, read()["locateSite"])
+                visit = wait(lambda s: s.get("cursor") == {"X": 24, "Y": 20} and s.get("log") is None)
+                assert visit["play"]["ActiveUnit"] == shown["play"]["ActiveUnit"]
+                capture("site")
+                checks.append(dict(name="location", site=visit["cursor"]))
+                driver.click(window, read()["controls"]["tools"])
+                wait(lambda s: s.get("log") == log)
+            else:
+                assert notice["details"]["Item"] == -21
+            zoom = next(n["zoom"] for n in read()["cityNews"] if text in n["Text"])
+            driver.click(window, zoom)
+            view = wait(
+                lambda s: s.get("cityOpen")
+                and s.get("city")
+                and (s["cityControls"].get("close") or {}).get("enabled")
+            )
+            city = view["city"]["City"]
+            assert city["Name"] == "Juniper" and city["Size"] == (6 if variant == "disaster" else 12)
+            facilities = [f["Item"] for f in city["Facilities"]]
+            assert 21 not in facilities
+            checks.append(dict(name="review", city=city["Name"], size=city["Size"], facilities=facilities))
+            capture("review")
+            driver.click(window, read()["cityControls"]["close"])
+            wait(lambda s: not s.get("cityOpen") and s.get("log") == log)
+        driver.key("Escape")
+        wait(lambda s: s.get("log") is None and (s.get("play") or {}).get("CanAct"))
+        capture("return")
+        return
     if variant in ("monument", "expired", "near", "rival", "lostwonder", "withdraw"):
         completed = variant in ("monument", "expired")
         for kind in ("reference", "playback"):
@@ -2237,7 +2286,7 @@ def main():
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle','spoils','recapture','partisans','palaceai','evacuate','stay','friend','partner','schism'))
     variants.add_argument('--research',choices=('normal','future'))
-    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -3488,7 +3537,7 @@ def main():
                 checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
                 driver.key('Escape')
                 wait(lambda s:not s.get('advisorsOpen'))
-            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
+            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
                 check_city_news(driver,window,start,wait,read,capture,checks,args.cargo)
             elif args.cargo=='trade':
                 driver.key('F5')

@@ -7,7 +7,10 @@ using OpenCiv2.Core.Units;
 namespace OpenCiv2.Core.City;
 
 public enum CityPollutionNoticeKind { Pollution, Meltdown }
-public sealed record CityPollutionNotice(CitySlot City, CityPollutionNoticeKind Kind);
+public sealed record CityPollutionNotice(CitySlot City, CityPollutionNoticeKind Kind)
+{
+    public MapPoint? Site { get; init; }
+}
 public interface ICityPollutionEffects
 {
     void CenterPrimary(MapPoint point);
@@ -50,7 +53,7 @@ public sealed class CityPollution(GameState world, GameplayRandom random, Nuclea
                 {
                     Present(() => effects.CenterPrimary(point));
                     if (!world.Globals.MessageOptions.Pollution)
-                    { Present(() => effects.Notice(new(slot, CityPollutionNoticeKind.Pollution))); }
+                    { Present(() => effects.Notice(new(slot, CityPollutionNoticeKind.Pollution) { Site = point })); }
                 }
             }
         }
