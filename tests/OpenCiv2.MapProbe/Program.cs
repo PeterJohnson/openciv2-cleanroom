@@ -10,7 +10,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
-if (args is ["--desktop-foreign-fixture", string foreignFile, "peace" or "cease" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold" or "share" or "vacant" or "unit" or "rejected" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant" or "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"])
+if (args is ["--desktop-foreign-fixture", string foreignFile, "assist" or "declinehelp" or "compulsory" or "receive" or "rebuff" or "consult" or "nuclear" or "peace" or "cease" or "senate" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold" or "share" or "vacant" or "unit" or "rejected" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant" or "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"])
 {
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
     return;

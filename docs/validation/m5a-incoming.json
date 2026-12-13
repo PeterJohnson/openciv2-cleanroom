@@ -1,0 +1,724 @@
+[
+  {
+    "path": "build/m5a/foreignreceive800-9/receipt.json",
+    "sha256": "10dfce12a8a0bbaa2e05be2ca3f9c8b0c0588253360f07be5e7500dbbada829b",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "7cc1351199e55d001173bd0993064bf440a94d036ec3c5cb636dfe7cc79a37ea",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "e750f4a7a4c2f525b8a232b7449935a41d7e02358b3c1bf665ba0fe3402eb7f2",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "cd9d4d785511f2f6a374f84bd58308342128686d194a61546066f84611e71091",
+        "size": "800x600"
+      },
+      {
+        "name": "greeting",
+        "sha256": "8eadbd47f036219147c922d4be272676495050317f61028e553674df37aebbdd",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "aec5e0ab3ec76cf4a26c54c04850651d7f52222054a9b6870f84832a0ea80681",
+        "size": "800x600"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignreceive1200-9/receipt.json",
+    "sha256": "15bf26963bbffcf834122456362043e97148ab020d20e5c9f25b0e41c072f010",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "958038c0667b2e72a1b546833db4a8ccbaf547a3f0544f800d914ff9e6a5cf53",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "cacca532148528e8cbee2f5a612ca26bffd4f5b996b42396123c6d6a8517e912",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "f08dd3f87d7ae0d1c939051834929e3fc1c94a325f5a4f7d0bdc441077596c89",
+        "size": "1200x850"
+      },
+      {
+        "name": "greeting",
+        "sha256": "21e1a85d89cdf2997d2567d40efdfab24386a7118cdb56aea862c298934a7976",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "b6c2f2dffee879c8d6a0519059d86796d594c8177b3784211639009ef5149314",
+        "size": "1200x850"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignrebuff800-9/receipt.json",
+    "sha256": "9b69c4efb897c46c52a2c2da45428b4ce348a1a528c023ab8c770867d1ed929e",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "b045d121538a4ed348713423e35161c44d0a3102f2063a18ee895bc50c236b3e",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "e750f4a7a4c2f525b8a232b7449935a41d7e02358b3c1bf665ba0fe3402eb7f2",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "cd9d4d785511f2f6a374f84bd58308342128686d194a61546066f84611e71091",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "57928188591b933b7c6c92898047f3def43609686fe6de6116dc80a11fbde9e4",
+        "size": "800x600"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignrebuff1200-9/receipt.json",
+    "sha256": "6028522c7b1b2750d43befe8a84592110cf2ef4cc0d981be523f1d3b514b3f43",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "0fa64665fa96664b0fbac8446f3b7c8f2c5ae8e3e01cf3d0b28a730547b4a724",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "cacca532148528e8cbee2f5a612ca26bffd4f5b996b42396123c6d6a8517e912",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "f08dd3f87d7ae0d1c939051834929e3fc1c94a325f5a4f7d0bdc441077596c89",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "744a08c5c7a684d5741972e7daa882b3f66d9359dc1acd00067c6c8fe23da2af",
+        "size": "1200x850"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignconsult800-9/receipt.json",
+    "sha256": "af8557a3e38a0f7c2d22069d9b1f45c8e38a77bd1603d8d5f8f971613376586d",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "547dafd97705f4198bc9cf954a85a3d4e1769d685a05ddde7e26e88b1bc14b64",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "e750f4a7a4c2f525b8a232b7449935a41d7e02358b3c1bf665ba0fe3402eb7f2",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "83634c35d171348a889435c487baff35f42894b7c3c429963fb764a29bb69243",
+        "size": "800x600"
+      },
+      {
+        "name": "intelligence",
+        "sha256": "1a1d990c029e204f06f0364bd83f2786a4df2104caf5bc7201d04edfb04af9da",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "83634c35d171348a889435c487baff35f42894b7c3c429963fb764a29bb69243",
+        "size": "800x600"
+      },
+      {
+        "name": "greeting",
+        "sha256": "8eadbd47f036219147c922d4be272676495050317f61028e553674df37aebbdd",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "908c3ec57f1fd6cfbaa4623e05e44a01303f88fa8165aaea746df8cd47302421",
+        "size": "800x600"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignconsult1200-9/receipt.json",
+    "sha256": "01e2cfb25e4dcead2367a3903d742f11cb8729ec8c311948e6d848db5983ee8e",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "de7e8ba767ffc75aa3c6f03ac9113ce3b5cc1c739474bb719a0b3f6943777b13",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "cacca532148528e8cbee2f5a612ca26bffd4f5b996b42396123c6d6a8517e912",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "8f95742739df4f3ef3c141a2f36a0ab3ae2b524914e23a102dc9f69d6d6d9774",
+        "size": "1200x850"
+      },
+      {
+        "name": "intelligence",
+        "sha256": "03f95fb1fe956c6e8ea69c40152535d88aade70f1113fe56d5fb3f67ad818f8c",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "8f95742739df4f3ef3c141a2f36a0ab3ae2b524914e23a102dc9f69d6d6d9774",
+        "size": "1200x850"
+      },
+      {
+        "name": "greeting",
+        "sha256": "21e1a85d89cdf2997d2567d40efdfab24386a7118cdb56aea862c298934a7976",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "b6c2f2dffee879c8d6a0519059d86796d594c8177b3784211639009ef5149314",
+        "size": "1200x850"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignnuclear800-9/receipt.json",
+    "sha256": "24574393ec10bafaf23c5cfa70a5225fdb8eb9fb21a37a5778bbc7cdb443c346",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "15a8e75b6443e7a823b9b1252007e58d95db1e9adfca261239629bd19170e182",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "e750f4a7a4c2f525b8a232b7449935a41d7e02358b3c1bf665ba0fe3402eb7f2",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "cd9d4d785511f2f6a374f84bd58308342128686d194a61546066f84611e71091",
+        "size": "800x600"
+      },
+      {
+        "name": "greeting",
+        "sha256": "b2b770d036a4819d554f43f9de366e1408cab4cc8b91eb70ba233fd46f9dd603",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "908c3ec57f1fd6cfbaa4623e05e44a01303f88fa8165aaea746df8cd47302421",
+        "size": "800x600"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignnuclear1200-9/receipt.json",
+    "sha256": "e568a1d9ced6146062f13de2028adee53613982e3de27275cd93913abb6db49f",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "4a2c64a891788a370b8391512d1318820f20426bd082521be1cdff3f89d5dbf1",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "cacca532148528e8cbee2f5a612ca26bffd4f5b996b42396123c6d6a8517e912",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "f08dd3f87d7ae0d1c939051834929e3fc1c94a325f5a4f7d0bdc441077596c89",
+        "size": "1200x850"
+      },
+      {
+        "name": "greeting",
+        "sha256": "78bb62355abeb7788305f34854efb9b200d2b6e0754e404354f1120265e0be2c",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "99c4a1d8d4e663070fcebba6fdf1a21470b494f6b8a29ff7124d0530a906369b",
+        "size": "1200x850"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "diplomacy.treaty-agreed caf\u00e9 %STRING0 ^ | name= | other=Cedar Union | treaty=diplomacy.treaty-peace caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignsenate800-9/receipt.json",
+    "sha256": "ccfb186b04267581666a4ae05c68055852586c5377133953ca69c1beca034f5d",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "128c126fbf9b159ddfabbcdeb39195510bc5d646854cc7087130a6e9f44f3b11",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "0b949d915c06331d331aefe88f11855a39c16bdcf208a4165cf67d9a90c4a1a5",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "42ec93f93504d20f2bd9f1ce67f5b17fd022b5cfbb73400dd7045cd02f3b60d0",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "8a979793909d3f3df9d5c27360fad03cd028a76883216d15ee2ddc62ac8a4642",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "6b099aa5fe93181ad8da8e2d007a77367720bae684f6d7cca21f8080d102ada6",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "b1ccd1436c40787371924be5e090590e5ebcae625bcfcde0df647b09bf85943b",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "599bb25bcc61985d495a5538505a4f59e07aa4b0e64ba4024d330a237f30bec2",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "senate"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignsenate1200-9/receipt.json",
+    "sha256": "e0f79bfdb551b2aa2e006aaed3e270bc5b11cc4c48d598184ab319eecca0fd63",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "59e26255b695c674e53f5bfbc1f020a1287b8cac288d862f202075d6f639271c",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "9fd9fb3aa8bb64dea99c0732d1e25bf6a778a59c53e197efff33d10be18489b5",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "a53050b561ddca7f52c178154d0267f0388570912350e4771fd5cbc60b39e49b",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "b5264e97839018ef9d692f2ce65283e1a1f30da8223d596de6464cd56a8e716c",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "c197a0dc832c7dfe82010c4428e91245a779a04d0b71c55176299486faf5bf9e",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "68d0bc7456dd3326d4cadecbe91649be82cb77f33a6caba9708eca95b9545c4c",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "f897a8b87523249cbdab346cd3c845429cf20886333fcfced77e0244cfa4c87d",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "senate"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignassist800-9/receipt.json",
+    "sha256": "57679ac66b29a4eaa08a3c624f914be1ece2216a4bbb6d5c1b8e99e02bae1658",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "16f0cfd696623a3a0e1c60f6841c919afab2dfcfb108b07d28d948e1b9a24b4a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "6c2160ff30ed472eef02a59a010b7e788c87e2975c8287948abe561beddb83aa",
+        "size": "800x600"
+      },
+      {
+        "name": "reception",
+        "sha256": "17e6c8b0ab136dec4647366a6cae35d493e9e66e4d4f10d70ed3ada4ec608446",
+        "size": "800x600"
+      },
+      {
+        "name": "appeal",
+        "sha256": "cf04be06612e12965750b6206e396e4b1a8ab951327c4e9eafd7302858205576",
+        "size": "800x600"
+      },
+      {
+        "name": "resumed",
+        "sha256": "d324458bac6562aa08d43ad0353422b3e91dc9f768c584b4417e7dad063870dd",
+        "size": "800x600"
+      },
+      {
+        "name": "news",
+        "sha256": "f61f059820fc5d7b0c771528cd0b27e9d428cf5e0e5f82ee5455caada1b7c2e0",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "5a4483d38efef591cf36bb0d700b140e41663df973eb40e8c20058c24fec065c",
+        "size": "800x600"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreignassist1200-9/receipt.json",
+    "sha256": "7a20dd8148af590f6013cf0164b20fc624b61a99216fabca591ece3c03cfdc2e",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "f8847db31d7be5be79822ece2bbf16e80fa751d3e42589a844b4d9e926e73601",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "812d7d73c5413dd8fa91d1e3f9e52f1f4ca8c4708c81e66c6ee7987ad0392507",
+        "size": "1200x850"
+      },
+      {
+        "name": "reception",
+        "sha256": "13545b24cecd81e7e03ca43de99d36415b1e7184b278b1984f256dfd86f9d4ea",
+        "size": "1200x850"
+      },
+      {
+        "name": "appeal",
+        "sha256": "07e6a3d9114bac545438963edde0a1896070d6828758921fcc455d09723341b2",
+        "size": "1200x850"
+      },
+      {
+        "name": "resumed",
+        "sha256": "269686c6673db073638ec720cc1a0a35ca2f0f7a93b8843f0656cc92c9108349",
+        "size": "1200x850"
+      },
+      {
+        "name": "news",
+        "sha256": "2b29a509199b2a2148a519a352d2b4521b2d5c2c11ccbcccaa54dac792aee9a3",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "7ef8df3dad57be4974c84179e9a87dce2822cbe9e84f65a8fa3086211959f09e",
+        "size": "1200x850"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreigndeclinehelp800-9/receipt.json",
+    "sha256": "9811d42ba66a8f7a1f3eb7417d950f46a0d4aa65e9063c0d9427e1bfa07bc4fd",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "5c0d858fc4f843cf530b9591b11348ad31cfa009e0ab9f2a832e2020b3745119",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "6c2160ff30ed472eef02a59a010b7e788c87e2975c8287948abe561beddb83aa",
+        "size": "800x600"
+      },
+      {
+        "name": "reception",
+        "sha256": "17e6c8b0ab136dec4647366a6cae35d493e9e66e4d4f10d70ed3ada4ec608446",
+        "size": "800x600"
+      },
+      {
+        "name": "appeal",
+        "sha256": "cf04be06612e12965750b6206e396e4b1a8ab951327c4e9eafd7302858205576",
+        "size": "800x600"
+      },
+      {
+        "name": "resumed",
+        "sha256": "d324458bac6562aa08d43ad0353422b3e91dc9f768c584b4417e7dad063870dd",
+        "size": "800x600"
+      },
+      {
+        "name": "news",
+        "sha256": "abb2a395f1224bbbe7662c815a11e170bd1f2b7f5cbb8ac4e665a22ef995770c",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "72f188511bbc62237a7b2a9d9d1dbe2a17e3bd3fed72fd25986e081c538aa16e",
+        "size": "800x600"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\ndiplomacy.did-not-help caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 6 | treaty=foreign-report.treaty-none caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreigndeclinehelp1200-9/receipt.json",
+    "sha256": "81bb03f631bb069a54d33fe3b687b18997cba2476d82a1a067c2785bc51c9a38",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "43c43e15ad6a4cdfe6fe59dd010bbbc112188a512c391e40518b1aab8249cb57",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "812d7d73c5413dd8fa91d1e3f9e52f1f4ca8c4708c81e66c6ee7987ad0392507",
+        "size": "1200x850"
+      },
+      {
+        "name": "reception",
+        "sha256": "13545b24cecd81e7e03ca43de99d36415b1e7184b278b1984f256dfd86f9d4ea",
+        "size": "1200x850"
+      },
+      {
+        "name": "appeal",
+        "sha256": "07e6a3d9114bac545438963edde0a1896070d6828758921fcc455d09723341b2",
+        "size": "1200x850"
+      },
+      {
+        "name": "resumed",
+        "sha256": "269686c6673db073638ec720cc1a0a35ca2f0f7a93b8843f0656cc92c9108349",
+        "size": "1200x850"
+      },
+      {
+        "name": "news",
+        "sha256": "7c4c1df72b85c0de2e76ba33865a6fc5204b4d4e68161805a1b9ddcc1b03ac32",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "988d536c568d61b7fd09dcca9893875f77e7d76b024d440b0353281e94f2ef27",
+        "size": "1200x850"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\ndiplomacy.did-not-help caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 6 | treaty=foreign-report.treaty-none caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreigncompulsory800-9/receipt.json",
+    "sha256": "c8d070481a864fb331fa867fe52ec142cda4f4411f0e5a938f6e48a3b47d31c6",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "3b321b5d3104d50860ebadb469f0721b2607bc786f0434de026ab5a89810a9b1",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "6c2160ff30ed472eef02a59a010b7e788c87e2975c8287948abe561beddb83aa",
+        "size": "800x600"
+      },
+      {
+        "name": "appeal",
+        "sha256": "1292055f30313a7c2779b3f721d746b19cc4a04811fda1513299642e8741ef7b",
+        "size": "800x600"
+      },
+      {
+        "name": "resumed",
+        "sha256": "d324458bac6562aa08d43ad0353422b3e91dc9f768c584b4417e7dad063870dd",
+        "size": "800x600"
+      },
+      {
+        "name": "news",
+        "sha256": "004cea21b9e3ebfff717760cd0a9511a3829eda64c3bab39ea55a4616ac756ad",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "72f188511bbc62237a7b2a9d9d1dbe2a17e3bd3fed72fd25986e081c538aa16e",
+        "size": "800x600"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\ndiplomacy.did-not-help caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1audience.nuclear-weapons caf\u00e9 %STRING0 ^\naudience.forced-reception caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 6 | treaty=foreign-report.treaty-none caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  },
+  {
+    "path": "build/m5a/foreigncompulsory1200-9/receipt.json",
+    "sha256": "36da3d57e6ab53f1874cfe664743a061245510b7c7010bb9c69b2e31f9fe1349",
+    "driver": "2e0e9a9a95abb98c4e0eaa341c38a5f6cdce2f495240f1f84562c5d75e356a41",
+    "fixture": "97f15f1e3f787c326d4c5d0da94c543b8d04e7f03da63d0da664ca75209e0a32",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "812d7d73c5413dd8fa91d1e3f9e52f1f4ca8c4708c81e66c6ee7987ad0392507",
+        "size": "1200x850"
+      },
+      {
+        "name": "appeal",
+        "sha256": "4be0208e63ed4323b10a57d1db11eed839ce58c4cd8aa85a3de21b79508c00b1",
+        "size": "1200x850"
+      },
+      {
+        "name": "resumed",
+        "sha256": "269686c6673db073638ec720cc1a0a35ca2f0f7a93b8843f0656cc92c9108349",
+        "size": "1200x850"
+      },
+      {
+        "name": "news",
+        "sha256": "337841ac82df29e20b11732c2366e97fa1c19edfb3962bf510127f4d20032870",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "988d536c568d61b7fd09dcca9893875f77e7d76b024d440b0353281e94f2ef27",
+        "size": "1200x850"
+      },
+      {
+        "name": "ally-outcome",
+        "turn": 16,
+        "log": "diplomacy.contact-notice-ally-makes-war caf\u00e9 %STRING0 ^ | name=Cedar Union | other=Silver Coast\ndiplomacy.did-not-help caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1audience.nuclear-weapons caf\u00e9 %STRING0 ^\naudience.forced-reception caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union",
+        "standing": "foreign-report.heading caf\u00e9 %STRING0 ^\nforeign-report.power caf\u00e9 %STRING0 ^ | number=6\nforeign-report.reputation caf\u00e9 %STRING0 ^ | number=0\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^\nforeign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader= | name=Silver Coast | attitude=diplomaticAttitudes 6 | treaty=foreign-report.treaty-none caf\u00e9 %STRING0 ^ foreign-report.no-embassy caf\u00e9 %STRING0 ^"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "54107f2aba56da4bbaefb2f27abea03a6d0110a7d3786e43ac670b037f92fd5b"
+  }
+]

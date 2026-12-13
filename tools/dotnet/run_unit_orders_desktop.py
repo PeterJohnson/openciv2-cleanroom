@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('peace','cease','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('assist','declinehelp','compulsory','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -658,7 +658,84 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign:
+            if args.foreign in ('assist','declinehelp','compulsory'):
+                def reply(value):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(value)])
+                capture('before')
+                driver.click(window,read()['controls']['end'])
+                first=wait(lambda s:s.get('prompt'))
+                if args.foreign!='compulsory':
+                    assert first['prompt'].startswith('audience.receive-prompt'),first['prompt']
+                    capture('reception')
+                    reply(0)
+                else:
+                    assert first['prompt'].startswith('diplomacy.ally-request'),first['prompt']
+                request=wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.ally-request'))
+                capture('appeal')
+                assert 'Cedar Union' in request['prompt'] and 'Silver Coast' in request['prompt']
+                assert ('forced-reception' in request['audience']['Statement'])==(args.foreign=='compulsory')
+                reply(1 if args.foreign=='assist' else 0)
+                resumed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                capture('resumed')
+                assert resumed['play']['Turn']==16
+                driver.click(window,read()['controls']['tools'])
+                log=wait(lambda s:s.get('log'))['log']
+                capture('news')
+                assert 'ally-makes-war' in log and ('did-not-help' in log)==(args.foreign!='assist'),log
+                driver.key('Escape')
+                wait(lambda s: s.get('log') is None)
+                driver.key('F3')
+                relations=wait(lambda s:(s.get('prompt') or '').startswith('foreign-report.heading'))
+                capture('report')
+                contacts=relations['prompt'].splitlines()
+                assert any('Cedar Union' in row and 'treaty-alliance' in row for row in contacts)
+                rival=next(row for row in contacts if 'Silver Coast' in row)
+                assert ('treaty-war' if args.foreign=='assist' else 'treaty-none') in rival,rival
+                checks.append(dict(name='ally-outcome',turn=resumed['play']['Turn'],log=log,standing=relations['prompt']))
+                reply(-1)
+            elif args.foreign in ('receive', 'rebuff', 'consult', 'nuclear'):
+                def step(prefix):
+                    return wait(lambda s:(s.get('prompt') or '').startswith(prefix))
+                def choose(value):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(value)])
+                capture('before')
+                driver.click(window,read()['worldMap'])
+                receive=step('audience.receive-prompt')
+                capture('receive')
+                assert receive['audience']['Nation']=='Cedar Union'
+                assert ('2' in receive['choices'])==(args.foreign=='consult')
+                if args.foreign=='consult':
+                    choose(2)
+                    report=step('foreign-report.intelligence-heading')
+                    assert 'Cedar Union' in report['prompt']
+                    capture('intelligence')
+                    choose(0)
+                    again=step('audience.receive-prompt')
+                    assert again['command']['Interaction']['Id']!=receive['command']['Interaction']['Id']
+                    capture('return')
+                if args.foreign=='rebuff':
+                    choose(1)
+                else:
+                    choose(0)
+                    peace=step('diplomacy.opening-peace')
+                    capture('greeting')
+                    assert 'audience.greeting' in peace['audience']['Statement']
+                    if args.foreign=='nuclear':
+                        assert 'both-nuclear-weapons' in peace['audience']['Statement']
+                    choose(0)
+                    assert step('audience.conversation')['audience']['Agreement']=='Peace'
+                    choose(0)
+                closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                capture('returned')
+                assert closed['play']['Turn']==start['play']['Turn']
+                selected=start['play']['Units'][0]['Unit']
+                assert closed['play']['ActiveUnit']=={key:selected[key] for key in ('Slot','Token')}
+                assert closed['play']['Units'][0]['Unit']==selected
+                assert closed['command']['Correlation']==receive['command']['Correlation']
+                checks.append(dict(name='selection',active=closed['play']['ActiveUnit'],strip=closed['strip']))
+            elif args.foreign:
                 def report(prefix):
                     return wait(lambda s:(s.get('prompt') or '').startswith('foreign-report.'+prefix))
                 def answer(value):
@@ -674,7 +751,7 @@ def main():
                     answer(-1)
                 else:
                     other=min(int(n) for n in initial['choices'] if 0<int(n)<8)
-                    if args.foreign in ('peace', 'cease', 'pact', 'cancelpact', 'price', 'declineprice', 'tribute', 'resist', 'cede', 'withhold'):
+                    if args.foreign in ('peace', 'cease', 'senate', 'pact', 'cancelpact', 'price', 'declineprice', 'tribute', 'resist', 'cede', 'withhold'):
                         def terms(key):
                             pending=wait(lambda s:(s.get('prompt') or '').startswith(key+' '))
                             capture(key.split('.')[1]+str(len(checks)))
@@ -683,12 +760,14 @@ def main():
                         def table():
                             return terms('audience.conversation')['audience']['Agreement']
                         answer(other+16)
-                        if args.foreign in ('peace','cease'):
+                        if args.foreign in ('peace','cease','senate'):
                             first=terms('diplomacy.opening-grant-cease')
                             assert first['audience']['Agreement']=='At war'
                             wait(lambda s:s.get('focusedReply')==1)
-                            answer(0)
+                            answer(1 if args.foreign=='senate' else 0)
                             follow=terms('diplomacy.opening-peace')
+                            if args.foreign=='senate':
+                                assert 'overrule-cease' in follow['audience']['Statement'],follow['audience']['Statement']
                             assert follow['audience']['Agreement']=='Ceasefire'
                             wait(lambda s:s.get('focusedReply')==1)
                             if args.foreign=='peace': answer(0)
@@ -719,6 +798,7 @@ def main():
                         time.sleep(.6)
                         if read().get('prompt'):
                             position=table()
+                            if args.foreign=='senate': assert 'overrule-peace' in read()['audience']['Statement']
                             answer(0)
                         else:
                             position=None
@@ -736,7 +816,7 @@ def main():
                         driver.key('F3')
                         result=report('heading')
                         capture('standing')
-                        expected={'peace':'peace','cease':'ceasefire','pact':'alliance','cancelpact':'peace',
+                        expected={'peace':'peace','cease':'ceasefire','senate':'peace','pact':'alliance','cancelpact':'peace',
                                   'price':'alliance','declineprice':'peace','tribute':'peace','resist':'war',
                                   'cede':'peace','withhold':'war'}[args.foreign]
                         row=next(line for line in result['prompt'].splitlines() if 'Cedar Union' in line)

@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regincoming9/desktop-advisors": {
+    "identitySha256": "d7b2b64f630e65d8fe468e857d976a0fb72383d8f57f70676e49325f27975589",
+    "result": {
+      "passed": true,
+      "checks": 1573,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a275e7c553dfe942082dc615c81787193d3a0cd5bcf1a19cf89357006a0981f7",
+      "OpenCiv2.MapProbe": "19054585da6ae3e90ef60d79d70e39941836b52c8f8b1ee5fe1f25f2695409e8",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regincoming9/desktop-bindings": {
+    "identitySha256": "ac32df783964bbbd43191e0ea17dd9d279fc1de96266b6220f7c079aca446771",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a275e7c553dfe942082dc615c81787193d3a0cd5bcf1a19cf89357006a0981f7",
+      "OpenCiv2.MapProbe": "19054585da6ae3e90ef60d79d70e39941836b52c8f8b1ee5fe1f25f2695409e8"
+    }
+  },
+  "build/m5a/ship-regincoming9/desktop-hotseat-owner": {
+    "identitySha256": "fac51c6817af517f33ce6af7893e6cd4b1f91ceaf7866c6930477d7212a5c4d8",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a275e7c553dfe942082dc615c81787193d3a0cd5bcf1a19cf89357006a0981f7",
+      "OpenCiv2.MapProbe": "19054585da6ae3e90ef60d79d70e39941836b52c8f8b1ee5fe1f25f2695409e8"
+    }
+  }
+}

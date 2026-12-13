@@ -65,7 +65,78 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
-            if (foreignReport is "peace" or "cease" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold")
+            if (foreignReport is "assist" or "declinehelp" or "compulsory")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, ally) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    const int enemy = 3;
+                    // V04 reviews stale relations on turn 16. The active space race
+                    // enables AI coordination and slots 1 and 3 meet the contact interval.
+                    world.Globals.Turn = 15;
+                    world.Globals.CivsAlive = CivilizationSet.Only(actor).With(ally).With(enemy);
+                    world.Globals.Difficulty = Difficulty.Emperor;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var friend = ref world.Civilizations[ally];
+                    ref var rival = ref world.Civilizations[enemy];
+                    us.SpaceshipFlags.Exists = true;
+                    us.SpaceshipFlags.Launched = true;
+                    us.SpaceshipArrivalYear = 2050;
+                    us.SpaceshipParts[0] = 10;
+                    us.Treaties[ally] = friend.Treaties[actor] = new() { Alliance = true, Peace = true };
+                    friend.Treaties[enemy] = rival.Treaties[ally] = new() { Contact = true, Peace = true };
+                    friend.Government = rival.Government = Government.Despotism;
+                    rival.UnitsActive[UnitTypeIds.NuclearMissile] = 2;
+                    rival.Treaties[ally].Vendetta = true;
+                    if (foreignReport == "compulsory") friend.UnitsActive[UnitTypeIds.NuclearMissile] = 1;
+                    world.Diplomacy.EmissaryResponse = 0;
+                    var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    var pos = new MapPoint(12, 8);
+                    world.Map.TileAt(pos).Terrain = Terrain.Grassland;
+                    create.Create(new(UnitTypeIds.Warriors), new((byte)enemy), pos);
+                    var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create, () => throw new InvalidOperationException("No city slot"));
+                    var home = towns.Create(new((byte)enemy), pos) ?? throw new InvalidOperationException("No rival town");
+                    world.Entities.Cities.At(home).Name = "Shore";
+                    world.Names[enemy].Tribe = "Silver Coast";
+                    rival.MilitaryStrength = 500;
+                    friend.MilitaryStrength = 5;
+                    world.Globals.PowerRank[enemy] = 7;
+                    world.Globals.PowerRank[ally] = 1;
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
+            if (foreignReport is "receive" or "rebuff" or "consult" or "nuclear")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.Turn = 100;
+                    int actor = game.Player.Identity.Observer.Value;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var them = ref world.Civilizations[other];
+                    us.Treaties[other] = them.Treaties[actor] = new() { Embassy = foreignReport == "consult" };
+                    us.LastContactTurn[other] = them.LastContactTurn[actor] = -1;
+                    if (foreignReport == "nuclear")
+                    {
+                        them.UnitsActive[UnitTypeIds.NuclearMissile] = 1;
+                        us.UnitsActive[UnitTypeIds.NuclearMissile] = 1;
+                    }
+                    var active = game.Player.OwnUnits().Records.First();
+                    var origin = world.Entities.Units.At(active.Slot).Position;
+                    var position = new MapPoint(origin.X + 2, origin.Y);
+                    world.Map.TileAt(position).Terrain = Terrain.Grassland;
+                    var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    _ = create.Create(new(UnitTypeIds.Warriors), new((byte)other), position) ?? throw new InvalidOperationException("Missing adjacent envoy");
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
+            if (foreignReport is "peace" or "cease" or "senate" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
                 {
@@ -74,7 +145,7 @@ internal static class DesktopHutMoveFiles
                     int actor = game.Player.Identity.Observer.Value;
                     ref var us = ref world.Civilizations[actor];
                     ref var them = ref world.Civilizations[other];
-                    bool war = foreignReport is "peace" or "cease";
+                    bool war = foreignReport is "peace" or "cease" or "senate";
                     bool demand = foreignReport is "tribute" or "resist" or "cede" or "withhold";
                     us.Treaties[other] = them.Treaties[actor] = new() { Embassy = true, Peace = !war, War = war };
                     them.Attitude[actor] = (byte)(demand || foreignReport is "price" or "declineprice" ? 50 : 0);
@@ -86,6 +157,12 @@ internal static class DesktopHutMoveFiles
                     us.Reputation = (byte)(demand ? 6 : 0);
                     world.Globals.PowerRank[actor] = (byte)(war ? 6 : demand ? 1 : 3);
                     world.Globals.PowerRank[other] = (byte)(war ? 1 : demand ? 7 : 2);
+                    if (foreignReport == "senate")
+                    {
+                        us.Government = Government.Democracy;
+                        us.DiploRandom = 90;
+                        world.Scenario.Flags.RevolutionRestriction = false;
+                    }
                     if (!war)
                     {
                         world.Globals.Difficulty = demand ? Difficulty.Prince : Difficulty.Chieftain;

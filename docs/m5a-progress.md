@@ -958,6 +958,31 @@ contact report identified the consequence.
 3,324 cases (local treaties-native.json SHA-256
 `d050b8be3e2f0fad1112ffffcef8af177be841dbfb015a62272adf9d61f2f586`). These are cleanroom fixtures.
 
+## Incoming contacts
+
+[Sixteen X11 runs](validation/m5a-incoming.json) at both sizes started
+first contact by clicking an owned unit beside a rival. Accepted and
+refused meetings, visited intelligence and returned to the reissued
+reception question. The same selection command finished with the original
+unit, position, moves and turn. A long greeting about both civilizations'
+nuclear status initially hid the actual offer at 800×600. Inspected the
+revised separate scrolling history and terms, replies and captioned
+[herald checks](validation/m5a-incoming-regression.json). The desktop
+probes used synthetic playback, skip, replay, late frame rejection,
+restoration and hotseat expiry. Decoder failure remains to be exercised.
+
+On turn 16, coordinated rivals in a space race triggered an allied appeal.
+Ordinary reception was optional. The compulsory case showed the forced
+notice and greeting and went directly to the appeal. Helping Cedar Union
+resulted in war with Silver Coast. Both refusals kept the alliance and
+left the player out of that war. Checked the log, F3 and return to play.
+In the Democracy case, the first expectation missed a second Senate
+intervention. Both ceasefire and peace refusals were overruled. Checked
+both notices and final peace in F3. Native suite passed 3,324
+cases (local incoming-native.json SHA-256
+`cb4e274ba01e020b752851383b3c2cf21a89c38d0d692830321f7c30ee9de8fb`). These captures use native test text
+and synthetic positions, without independent original observations.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1058,14 +1083,14 @@ contact report identified the consequence.
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
-| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). Compulsory and caller checks remain. |
+| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). [First contact and compulsory reception](#incoming-contacts). Media failure remains. |
 | DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP03 | Technology exchange or sale · V05 §3 | desktop checked | [Trade and help](#technology-and-military-gifts). |
 | DP04 | Tribute, threats and restitution · V05 §6 | desktop checked | [Demands and escalation](#treaty-terms-and-threats). |
-| DP05 | Treaty and alliance · V04/V05 | open | [Agreements and conditions](#treaty-terms-and-threats). Scenario veto checked under AD03. Senate restriction review remains. |
+| DP05 | Treaty and alliance · V04/V05 | desktop checked | [Agreements and conditions](#treaty-terms-and-threats). Scenario veto checked under AD03. [Senate decisions](#incoming-contacts). |
 | DP06 | Gifts and requests for aid · V05 §§4–5 | desktop checked | [Gold, aid and map exchange](#audiences-and-favors). [Unit, technology and invalid amount](#technology-and-military-gifts). |
 | DP07 | Favor and third-party war · V05 §4 | desktop checked | [Audiences and favors](#audiences-and-favors). |
-| DP08 | Alliance called or violated · V04/V05 | open | — |
+| DP08 | Alliance called or violated · V04/V05 | desktop checked | [Allied appeals and follow-up](#incoming-contacts). |
 | DP09 | Withdraw troops or resolve intrusion · V04/V05 | open | — |
 | DP10 | Diplomatic news · V04/U06 | open | — |
 | ES01 | City mission · V06 §§3–4 | open | — |

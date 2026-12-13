@@ -32,13 +32,17 @@ internal sealed partial class InteractionDialogView
         var words = new StackPanel { Spacing = 5 };
         if (audience.Statement.Length != 0)
         {
-            words.Children.Add(Words(audience.Statement, 14, DesktopTheme.Ink));
+            // A long greeting must never push the actual terms below the fold.
+            var history = Words(audience.Statement, 14, DesktopTheme.Ink);
+            history.LineHeight = 18;
+            words.Children.Add(new ScrollViewer { Content = history, MaxHeight = 3 * history.LineHeight });
         }
 
         var statement = Words(question, 16, DesktopTheme.Ink);
         statement.FontWeight = FontWeight.Bold;
-        words.Children.Add(statement);
-        choices.Children.Add(new Border { Padding = new(10, 6), Background = Brush.Parse("#F2E6CB"), Child = new ScrollViewer { Content = words, MaxHeight = 110 } });
+        statement.LineHeight = 21;
+        words.Children.Add(new ScrollViewer { Content = statement, MaxHeight = 4 * statement.LineHeight });
+        choices.Children.Add(new Border { Padding = new(10, 6), Background = Brush.Parse("#F2E6CB"), Child = words });
         if (audience.Advances.Count > 0)
         {
             var subjects = new WrapPanel();
