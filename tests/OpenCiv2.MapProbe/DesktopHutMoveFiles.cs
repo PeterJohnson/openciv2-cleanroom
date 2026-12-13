@@ -50,7 +50,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -65,6 +65,53 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (defense == "battle")
+            {
+                FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, city) =>
+                {
+                    var world = runtime.World;
+                    var target = world.Entities.Cities.At(city.Slot);
+                    var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    var defender = create.Create(new(UnitTypeIds.Warriors), target.Owner, target.Position)
+                        ?? throw new InvalidOperationException("No defender");
+                    MapKnowledge.MarkUnitSeen(world, defender, game.Player.Identity.Observer.Value);
+                    var rules = runtime.Process.Rules.Definitions.Units;
+                    rules[UnitTypeIds.Warriors] = rules[UnitTypeIds.Warriors] with { Defense = 30, Firepower = 8, HitPoints = 40 };
+                    rules[UnitTypeIds.Armor] = rules[UnitTypeIds.Armor] with { Attack = 1, HitPoints = 10 };
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.ActiveUnit = unit.Slot;
+                    world.MovementMode = MovementMode.MoveUnits;
+                    Write(game, runtime, unit);
+                });
+                return;
+            }
+            if (defense is not null)
+            {
+                FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    var actor = world.Multiplayer.LocalHuman;
+                    ref var civ = ref world.Civilizations[actor];
+                    int rival = Enumerable.Range(1, 7).First(i => i != actor);
+                    civ.Treaties[rival].Embassy = true;
+                    civ.UnitsActive[1] = 3;
+                    civ.UnitsActive[2] = 1;
+                    civ.UnitsInProduction[2] = 2;
+                    var log = world.Casualties[actor];
+                    log.First = 0;
+                    log.Count = log.Next = defense == "log" ? 24 : 0;
+                    for (int i = 0; i < log.Count; i++)
+                    {
+                        int type = 1 + i % 2;
+                        civ.UnitsLost[type]++;
+                        log.At(i) = new() { Type = (short)type, Year = (short)(-4000 + i * 4), Position = new(6, 6), OpponentColor = 3, OpponentName = "Highlanders" };
+                    }
+                    world.Civilizations[rival].UnitsLost[1] = 7;
+                    Write(game, runtime, null);
+                });
+                return;
             }
             if (science)
             {

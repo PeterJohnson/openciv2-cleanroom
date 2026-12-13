@@ -571,6 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
@@ -584,12 +585,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
         variant = 'wait' if args.turn == 'auto' else 'auto'
@@ -616,7 +617,7 @@ def main():
             raise RuntimeError('Desktop timeout, inspect state.json')
 
         try:
-            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.research or args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
+            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.defense or args.research or args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('Missing owned window')
             driver.wait_placement(window)
@@ -656,7 +657,79 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.research:
+            if args.defense=='battle':
+                driver.key('F2')
+                initial=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==3)
+                assert any(row['Key']=='unit.22' and 'Owned 1' in row['Detail'] for row in initial['advisorRows'])
+                capture('before')
+                driver.click(window,read()['defenseActions']['advisors.compare'])
+                assert not wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==4)['advisorRows']
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+                driver.key('Right')
+                wait(lambda s:s.get('prompt') or (s.get('command') or {}).get('Status')==3 and not (s.get('play') or {}).get('ActiveUnit'))
+                capture('battle')
+                if read().get('choices') and '1' in read()['choices']:
+                    driver.click(window,read()['choices']['1'])
+                wait(lambda s:not s.get('prompt') and (s.get('command') or {}).get('Status')==3 and not (s.get('play') or {}).get('ActiveUnit'))
+                capture('after')
+                driver.key('F2')
+                remaining=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==3)
+                assert all(row['Key']!='unit.22' for row in remaining['advisorRows'])
+                capture('survivors')
+                driver.click(window,read()['defenseActions']['advisors.compare'])
+                result=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==4)
+                capture('loss')
+                assert len(result['advisorRows'])==1 and result['advisorRows'][0]['Detail'].splitlines()[0].endswith(': 1')
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+                driver.chord('Control_L','d')
+                log=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==9)
+                capture('entry')
+                assert len(log['advisorRows'])==1 and log['advisorRows'][0]['Name']==result['advisorRows'][0]['Name']
+                checks.append(dict(name='combat-loss',loss=result['advisorRows'][0],event=log['advisorRows'][0]))
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+            elif args.defense:
+                def prepared(kind):
+                    return wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==kind)
+                def toggle(kind):
+                    time.sleep(.3)
+                    driver.click(window,read()['defenseActions']['advisors.compare'])
+                    return prepared(kind)
+                driver.key('F2')
+                active_report=prepared(3)
+                capture('defense')
+                assert any(row['Key']=='unit.2' and 'Owned 1 · In production 2' in row['Detail'] for row in active_report['advisorRows'])
+                comparison=toggle(4)
+                capture('losses')
+                values=next(row['Detail'] for row in comparison['advisorRows'] if row['Key']=='losses.1')
+                assert values.splitlines()[0].endswith(': '+('12' if args.defense=='log' else '0')) and ': 7' in values,values
+                assert toggle(3)['advisorRows']==active_report['advisorRows']
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+                driver.chord('Control_L','d')
+                history=prepared(9)
+                capture('history')
+                entries=history['advisorRows']
+                if args.defense=='log':
+                    assert len(entries)==24 and entries[0]['Key']=='casualty.23' and entries[-1]['Key']=='casualty.0'
+                    driver.move(window,360,400)
+                    for _ in range(30):
+                        driver.button(5,1)
+                        driver.button(5,0)
+                    time.sleep(.6)
+                    capture('earlier')
+                    driver.click(window,read()['defenseActions']['advisors.location.casualty.0'])
+                    wait(lambda s:not s.get('advisorsOpen') and s['cursor']==dict(X=6,Y=6))
+                    driver.chord('Control_L','d')
+                    assert prepared(9)['advisorRows']==entries
+                else:
+                    assert not entries and not history['defenseActions']
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+                checks.append(dict(name='compare-and-return',losses=values,events=len(entries)))
+            elif args.research:
                 def see(key):
                     return wait(lambda s:(s.get('choices',{}).get(str(key)) or {}).get('height',0)>0)
                 def choose(key):

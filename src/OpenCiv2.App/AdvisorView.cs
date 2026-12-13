@@ -17,8 +17,9 @@ internal sealed partial class AdvisorView : UserControl
 {
     internal enum ReportAction { ResearchGoals, CommoditySearch }
     internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null,
-        EncyclopediaSubject? Reference = null, MapPoint? Location = null, DemographicRow? MetricRow = null,
-        TopCityRow? Top = null, int Rank = 0, int? Era = null, CityStatusRow? Status = null, CityAttitudeRow? Mood = null, TradeCityRow? TradeCity = null, TradeBuildingRow? Building = null);
+        EncyclopediaSubject? Reference = null, CasualtyRow? Loss = null, MilitaryUnitRow? Unit = null, MilitaryLossRow? Comparison = null, DemographicRow? MetricRow = null,
+        TopCityRow? Top = null, int Rank = 0, int? Era = null, CityStatusRow? Status = null, CityAttitudeRow? Mood = null, TradeCityRow? TradeCity = null, TradeBuildingRow? Building = null)
+    { internal MapPoint? Location => Loss?.Position; }
     private readonly RuleIconSource icons;
     private readonly Action<AdvisorKind> prepare;
     private readonly Action<CityTarget> city;
@@ -195,21 +196,31 @@ internal sealed partial class AdvisorView : UserControl
         if (report is ScienceAdvisorReport science)
         {
             ShowScience(science);
-            AddAction("research-goals", "Research goals…", ReportAction.ResearchGoals);
+            AddAction("research-goals", "Research goals…", () => reportAction(ReportAction.ResearchGoals));
         }
 
         if (report is TradeAdvisorReport)
         {
-            AddAction("supply-search", "Supply search…", ReportAction.CommoditySearch);
+            AddAction("supply-search", "Supply search…", () => reportAction(ReportAction.CommoditySearch));
         }
 
+        if (report is MilitaryReport or MilitaryLossReport)
+        {
+            bool active = report is MilitaryReport;
+            AddAction("compare", active ? "Compare losses" : "Active forces", () => prepare(active ? AdvisorKind.MilitaryLosses : AdvisorKind.Military));
+            if (preparedRows.Count > 0)
+            {
+                columns.Child = ForceLine(null);
+                columns.IsVisible = true;
+            }
+        }
         Controls["refresh"].IsEnabled = category.IsEnabled = true;
         Filter();
-        void AddAction(string id, string caption, ReportAction action)
+        void AddAction(string id, string caption, Action action)
         {
             var button = new Button { Content = caption };
             AutomationProperties.SetAutomationId(button, "advisors." + id);
-            button.Click += (_, _) => { if (ReferenceEquals(Report, report) && actions.Children.Contains(button)) { reportAction(action); } };
+            button.Click += (_, _) => { if (ReferenceEquals(Report, report) && actions.Children.Contains(button)) { action(); } };
             actions.Children.Add(button);
             actions.IsVisible = true;
         }
@@ -292,7 +303,12 @@ internal sealed partial class AdvisorView : UserControl
             var paper = index++ % 2 == 0 ? Brush.Parse("#E8DABF") : Brush.Parse("#FFFAED");
             if (columns.IsVisible)
             {
-                rows.Children.Add(new Border { Child = DomesticLine(row), Background = paper, Padding = new(8, 4, 22, 4) });
+                rows.Children.Add(new Border { Child = row.Unit is not null || row.Comparison is not null ? ForceLine(row) : DomesticLine(row), Background = paper, Padding = new(8, 4, 22, 4) });
+                continue;
+            }
+            if (Report is CasualtyReport history && row.Loss is { } casualty)
+            {
+                rows.Children.Add(new Border { Child = HistoryLine(history, row, casualty), Background = paper, Padding = new(8, 0, 22, 0) });
                 continue;
             }
             if (row.MetricRow is { } metric)
@@ -330,16 +346,6 @@ internal sealed partial class AdvisorView : UserControl
                 button.VerticalAlignment = VerticalAlignment.Center;
                 card.Children.Add(button);
             }
-            if (row.Location is { } position && locate is not null)
-            {
-                var report = Report;
-                var button = new Button { Content = "Show location…", HorizontalAlignment = HorizontalAlignment.Left };
-                AutomationProperties.SetAutomationId(button, "advisors.location." + row.Key);
-                button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { locate(position); } };
-                Grid.SetColumn(button, 2);
-                button.VerticalAlignment = VerticalAlignment.Center;
-                card.Children.Add(button);
-            }
             if (row.Reference is { } subject)
             {
                 var report = Report;
@@ -367,7 +373,7 @@ internal sealed partial class AdvisorView : UserControl
         }
         if (VisibleRows.Count == 0)
         {
-            rows.Children.Add(Band(preparedRows.Count != 0 ? "No matches" : Kind == AdvisorKind.Wonders ? "No wonders have been built yet." : "No entries"));
+            rows.Children.Add(Band(preparedRows.Count != 0 ? "No matches" : Kind == AdvisorKind.Wonders ? "No wonders have been built yet." : Kind == AdvisorKind.Casualties ? "No combat losses recorded." : "No entries"));
         }
         status.Text = VisibleRows.Count == 0 ? (preparedRows.Count == 0 ? "No entries in this report." : "No matching entries.")
             : $"{VisibleRows.Count} of {preparedRows.Count} entries";

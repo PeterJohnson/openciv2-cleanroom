@@ -844,6 +844,24 @@ report return, both handoffs and timed private expiry. Native suite passed
 `ba4869d95a6de0a75da53d00ef9f898fe59f2974b6d93373fc4d6eeba53dbac0`). Theft and exhausted goal paths
 still need separate desktop evidence.
 
+## Defense and casualties
+
+[Six desktop runs](validation/m5a-defense.json) used authored loaded games
+at 800×600 and 1200×850. F2 showed active and planned counts, combat
+statistics and unit art. Switching to losses showed the player's 12 losses
+and an embassy rival's 7, then returned to the same unit list. Ctrl+D
+showed 24 dated events, newest first. Scrolling to the oldest and choosing
+Locate centered (6,6). Reopening preserved the records. A separate empty
+history had no location actions. The first idle fixture advanced into
+research before F2, so the rerun used Wait to hold the turn.
+
+A separate encounter began with one active Unit 22 and no losses. Moving
+east against the prepared defender removed it from active forces, added
+one loss and recorded the opponent at (16,16) in year −25. Inspected
+the columns, timeline and live loss at both sizes. [Report regressions](validation/m5a-defense-regression.json)
+include sorted ring navigation, stale activation, report equivalence,
+private expiry and handoffs. These are cleanroom exercises.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -915,13 +933,13 @@ still need separate desktop evidence.
 | TR02 | Caravan city entry · U02/C07 | open | — |
 | TR03 | Commodity search · P07 §7/C07 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD01 | City Status · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
-| AD02 | Defense Minister · P07 §6 | open | — |
+| AD02 | Defense Minister · P07 §6 | desktop checked | [Defense and casualties](#defense-and-casualties). |
 | AD03 | Foreign Minister · P07 §10 | open | — |
 | AD04 | Embassy and intelligence · P07 §9 | open | — |
 | AD05 | Attitude Advisor · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD06 | Trade Advisor · P07 §7 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD07 | Science Advisor · P07 §8 | desktop checked | [Science and research](#science-and-research). |
-| AD08 | Casualties · P07 §13 | open | — |
+| AD08 | Casualties · P07 §13 | desktop checked | [Defense and casualties](#defense-and-casualties). |
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
@@ -1076,12 +1094,12 @@ the specification does not remove the menu test.
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
 | 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
 | 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
-| 502 | AD02 | F2 | open | [Bundled routes](#bundled-menus). |
+| 502 | AD02 | F2 | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
 | 503 | AD03 | F3 | open | — |
 | 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 506 | AD07 | F6 | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |
-| 508 | AD08 | Ctrl+D | open | [Bundled routes](#bundled-menus). |
+| 508 | AD08 | Ctrl+D | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
 | 601 | WR01 | F7 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 602 | WR02 | F8 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |

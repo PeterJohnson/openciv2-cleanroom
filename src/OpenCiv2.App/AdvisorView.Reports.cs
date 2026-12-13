@@ -27,18 +27,18 @@ internal sealed partial class AdvisorView
                     $"Rank {i + 1} · Score {Number(c.Score)} · {c.Names?.Civilization ?? $"Civilization {c.City.Owner.Value}"}\n{Mood(c.City)}\nWonders: {string.Join(", ", (c.Names?.Wonders ?? new(c.Wonders.Select(w => $"Wonder {w + 1}"))).DefaultIfEmpty("None"))}",
                     City: c.City.Owner == r.Heading.Actor ? c.City.City : null, Top: c, Rank: i + 1)).ToArray());
             case MilitaryReport r:
-                return ("Active and planned units.", r.Units.Select(u => new Row("unit." + u.Type, u.Name,
+                return ("Defense Minister   ·   Active and planned units.", r.Units.Select(u => new Row("unit." + u.Type, u.Name,
                     $"Owned {Number(u.Owned)} · In production {Number(u.InProduction)}\nAttack {Number(u.Attack)} · Defense {Number(u.Defense)} · Movement {Number(u.Movement)}\nHit points {Number(u.HitPoints)} · Firepower {Number(u.Firepower)} · Capacity {Number(u.Capacity)}\nAbilities: {string.Join(", ", u.Abilities.Select(Ability).DefaultIfEmpty("None"))}",
-                    new(RuleIllustrationKind.Unit, u.Type))).ToArray());
+                    new(RuleIllustrationKind.Unit, u.Type), Unit: u)).ToArray());
             case MilitaryLossReport r:
                 return ("Recorded losses for disclosed civilizations.", r.Units.Select(u => new Row("losses." + u.Type, u.Name,
                     string.Join('\n', u.Losses.Select(l => $"{l.Name}: {Number(l.Count)}").DefaultIfEmpty("No disclosed losses.")),
-                    new(RuleIllustrationKind.Unit, u.Type))).ToArray());
+                    new(RuleIllustrationKind.Unit, u.Type), Comparison: u)).ToArray());
             case CasualtyReport r:
                 return ("Your recorded combat losses, newest first.", r.Records.Select(c => new Row("casualty." + c.Record, c.Name,
                     $"{c.DateText ?? Number(c.Year)} · Location ({c.Position.X}, {c.Position.Y})\nOpponent: {c.OpponentName}",
                     c.Type is >= 0 and < RuleLimits.UnitTypes ? new(RuleIllustrationKind.Unit, c.Type) : null,
-                    Location: c.Position)).ToArray());
+                    Loss: c)).ToArray());
             case TradeAdvisorReport r:
                 return ($"Tax {Number(r.Tax)} · Science {Number(r.Science)} · Upkeep {Number(r.Upkeep)} · Estimated research turns {Number(r.ResearchTurns)}",
                     r.Cities.Select(c => new Row(CityKey(c.City), c.Name,

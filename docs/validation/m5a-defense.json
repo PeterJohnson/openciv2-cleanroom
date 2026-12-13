@@ -1,0 +1,246 @@
+[
+  {
+    "path": "build/m5a/defenselog800-3/receipt.json",
+    "sha256": "7e8efc25c75283e309e493e5749a05d2423783b3a05c6f3703f85bbe20afb171",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "a23593d9ec7c62956f8d567c3efa98f9ca7704aaf384d2625a48c8fcb05758aa",
+    "checks": [
+      {
+        "name": "defense",
+        "sha256": "5425afe59f862f113c047056e78b4969fad4bf0548bb5bc2286d3753122095ab",
+        "size": "800x600"
+      },
+      {
+        "name": "losses",
+        "sha256": "0d7f627a851808d6caffe824790c603f2b620b7041126bdcc033c906eb755dc8",
+        "size": "800x600"
+      },
+      {
+        "name": "history",
+        "sha256": "36adff5f1d8ba858dc9214b2abe47f2d73cd131b1286bb82e5bfd4a1350c71a8",
+        "size": "800x600"
+      },
+      {
+        "name": "earlier",
+        "sha256": "c28a50dd89bc2b7052b2a1846a0c3166219697d5c2af7354492c252de22c6594",
+        "size": "800x600"
+      },
+      {
+        "name": "compare-and-return",
+        "losses": "Launch people: 12\ntribes 14: 7",
+        "events": 24
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  },
+  {
+    "path": "build/m5a/defenselog1200-3/receipt.json",
+    "sha256": "53585ad66116b6a655a7753851a6c12cbb3d6228482a4ad5e5472fec31d53b14",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "be832a6635cb8d77301e4fa96d207cd7c3db9c62396c5a3d8722fd7b4edc3922",
+    "checks": [
+      {
+        "name": "defense",
+        "sha256": "dce6bfad1784f79de2900ad186fb46d701f267f1ad487a01d8837695576b27c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "losses",
+        "sha256": "c7e716be0e3ce65aaa2b753d29a39785d5fbf63593e76df05e44de898fda7acb",
+        "size": "1200x850"
+      },
+      {
+        "name": "history",
+        "sha256": "6b4a12622a8cdbcb01e0330efea3aa091962d96e45472d0646c6b61c21dae369",
+        "size": "1200x850"
+      },
+      {
+        "name": "earlier",
+        "sha256": "3ac7af69e523fd5804caf2151d996334f5a3ccfb320d4eec6a81bdfc18768be4",
+        "size": "1200x850"
+      },
+      {
+        "name": "compare-and-return",
+        "losses": "Launch people: 12\ntribes 14: 7",
+        "events": 24
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  },
+  {
+    "path": "build/m5a/defenseempty800-3/receipt.json",
+    "sha256": "574fdeb3fecc033c1cd9a1d3e953a030043c8310849cd77a90f10cdceaf546a6",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "05a4209088a082702904412439fffb0fb48525e525aa7ade9519953517a6130b",
+    "checks": [
+      {
+        "name": "defense",
+        "sha256": "5425afe59f862f113c047056e78b4969fad4bf0548bb5bc2286d3753122095ab",
+        "size": "800x600"
+      },
+      {
+        "name": "losses",
+        "sha256": "624fb98cd79529f98f2c10914fcfa54c1cf1d9b2520d0a881f90458054597fc9",
+        "size": "800x600"
+      },
+      {
+        "name": "history",
+        "sha256": "f5f0f3b004ea8a0b7068be1a66d833e4dc271bb21a91f9aedba7cace7ced0fa0",
+        "size": "800x600"
+      },
+      {
+        "name": "compare-and-return",
+        "losses": "Launch people: 0\ntribes 14: 7",
+        "events": 0
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  },
+  {
+    "path": "build/m5a/defenseempty1200-3/receipt.json",
+    "sha256": "80cd98a37bd9ec0e54abcb4478ecddd3f5fdfd5fd303881f6ef3bb398cf9229a",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "f87510d98cf965af1fd74a1d3e777090a2b17540d072e37859f3bf4fdcf0bf01",
+    "checks": [
+      {
+        "name": "defense",
+        "sha256": "dce6bfad1784f79de2900ad186fb46d701f267f1ad487a01d8837695576b27c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "losses",
+        "sha256": "f38159d4185435dccabac393f6e165ba6d955ffe635e359857769b667aa2a0d8",
+        "size": "1200x850"
+      },
+      {
+        "name": "history",
+        "sha256": "525ce1e9bd20e48d3e45e829b6dab626df95d9fb9b12d455c1d34707b3b7dfd3",
+        "size": "1200x850"
+      },
+      {
+        "name": "compare-and-return",
+        "losses": "Launch people: 0\ntribes 14: 7",
+        "events": 0
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  },
+  {
+    "path": "build/m5a/defensebattle800-3/receipt.json",
+    "sha256": "6b14c060f4d7ab64136fb327e7986c0c545cf0cbe10b72649d634840f7118120",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "60e0611d55c21fa4ef1ad2d5c943dc5b3edfd12d2ce3a28ee70f324dcaea5b26",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "8885c0d997e3ab616630d9018be4ad9015bffeaf39c3277627edeefae8146a47",
+        "size": "800x600"
+      },
+      {
+        "name": "battle",
+        "sha256": "d32618c0ec2df65b9ea6a68917404f2cf1a701b96b25c7e5cd3650f2bf7381f4",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "d32618c0ec2df65b9ea6a68917404f2cf1a701b96b25c7e5cd3650f2bf7381f4",
+        "size": "800x600"
+      },
+      {
+        "name": "survivors",
+        "sha256": "f6baaa395a6c710a0e2609e149d3434bfd95e99e71cb5902163ec053b895f564",
+        "size": "800x600"
+      },
+      {
+        "name": "loss",
+        "sha256": "8bf992e4444e915db393e2744230cd13205997aeb8b9b99296a083072958f66b",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "sha256": "e975fd80be8fb7afee090a891ec05f5c2d50c6934a9c29dd7f7f2af15af25f4e",
+        "size": "800x600"
+      },
+      {
+        "name": "combat-loss",
+        "loss": {
+          "Key": "losses.22",
+          "Name": "Unit 22",
+          "Detail": "tribes 3: 1",
+          "Era": null,
+          "Rank": 0
+        },
+        "event": {
+          "Key": "casualty.0",
+          "Name": "Unit 22",
+          "Detail": "-25 \u00b7 Location (16, 16)\nOpponent: tribes 14",
+          "Era": null,
+          "Rank": 0
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  },
+  {
+    "path": "build/m5a/defensebattle1200-3/receipt.json",
+    "sha256": "85d42f0ffb3b81ed4262428c249972219d65b493111035364b1503364467f2dd",
+    "driver": "9340fcaf04e6ac0dc0d1abf9214b788046a80bc94c076793aa01e86fa9d49038",
+    "fixture": "baf7c3ad81e7279bfadc278b6ebd4f1f83fd770a64e674afb4a994785eb19a38",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "56879fc765c6d5c983a8281be6a6c2c5a06d55b186ed7909e68c25d9a75214c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "battle",
+        "sha256": "b3f56f8ef06b5f65e60e349cefed58724ae341071b9c21b0bef891d2b7809558",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "b3f56f8ef06b5f65e60e349cefed58724ae341071b9c21b0bef891d2b7809558",
+        "size": "1200x850"
+      },
+      {
+        "name": "survivors",
+        "sha256": "706e38c64bee9ea3775fbdc6b450620e0cb7e0096f7787a78f8ccdda590b8632",
+        "size": "1200x850"
+      },
+      {
+        "name": "loss",
+        "sha256": "0a96abb86c9e1b9cdef4e619734291f144b48127d121e83ddfbe14a9996e5de0",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "sha256": "3b2d3fd4c3b5d6d9943901a60715386e3f065883c152365f24f01b69e5a8faab",
+        "size": "1200x850"
+      },
+      {
+        "name": "combat-loss",
+        "loss": {
+          "Key": "losses.22",
+          "Name": "Unit 22",
+          "Detail": "tribes 3: 1",
+          "Era": null,
+          "Rank": 0
+        },
+        "event": {
+          "Key": "casualty.0",
+          "Name": "Unit 22",
+          "Detail": "-25 \u00b7 Location (16, 16)\nOpponent: tribes 14",
+          "Era": null,
+          "Rank": 0
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1faf9f8c60d385831fa4d8aa504c0d2438578c674436905ac7a8df0ca31fa99d"
+  }
+]

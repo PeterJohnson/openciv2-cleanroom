@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regdef3/desktop-advisors": {
+    "identitySha256": "a1b8947ba24fb3e70d886ecdc3e6f7165986de6fe764479940de53ba4992eaa4",
+    "result": {
+      "passed": true,
+      "checks": 1564,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2b062d9a6d1029522053d49eee300d6154844f7caeec9ed888c49d9367decd99",
+      "OpenCiv2.MapProbe": "ad2c09e578c624f02102fef20012992671f3a69163312263bffe09e0eb145e79",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regdef3/desktop-bindings": {
+    "identitySha256": "7f486fda31d2c3afe412442caf22415b9c131b7368a286d6b9329f7645a6a3b2",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2b062d9a6d1029522053d49eee300d6154844f7caeec9ed888c49d9367decd99",
+      "OpenCiv2.MapProbe": "ad2c09e578c624f02102fef20012992671f3a69163312263bffe09e0eb145e79"
+    }
+  },
+  "build/m5a/ship-regdef3/desktop-hotseat-owner": {
+    "identitySha256": "966d1c108897349255033ef072f826dce88d30a3bd9c4a145adfedad4bee834b",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2b062d9a6d1029522053d49eee300d6154844f7caeec9ed888c49d9367decd99",
+      "OpenCiv2.MapProbe": "ad2c09e578c624f02102fef20012992671f3a69163312263bffe09e0eb145e79"
+    }
+  }
+}

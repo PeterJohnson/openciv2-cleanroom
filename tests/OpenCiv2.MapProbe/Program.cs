@@ -10,6 +10,11 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--desktop-defense-fixture", string defenseFile, "log" or "empty" or "battle"])
+{
+    DesktopHutMoveFiles.Create(defenseFile, defense: args[2]);
+    return;
+}
 if (args is ["--desktop-research-fixture", string researchFile, ..] && (args.Length == 2 || args is [_, _, "future"]))
 {
     DesktopHutMoveFiles.Create(researchFile, science: true, future: args.Length == 3);

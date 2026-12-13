@@ -73,6 +73,10 @@ internal sealed partial class SinglePlayerView
         ConcealEncyclopedia();
         ConcealThrone();
         ConcealCredits();
+        if (advisors.Report is MilitaryReport or MilitaryLossReport && kind is AdvisorKind.Military or AdvisorKind.MilitaryLosses)
+        {
+            restoreReportRow = advisors.SavePosition() with { Kind = kind };
+        }
         advisors.Pending(kind);
         advisorObserver = panel.View.Identity;
         advisorRevision = null;
