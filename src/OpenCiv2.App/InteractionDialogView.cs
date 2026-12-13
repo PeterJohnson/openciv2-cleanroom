@@ -33,6 +33,7 @@ internal sealed class InteractionDialogView : UserControl
         TextTrimming = TextTrimming.CharacterEllipsis
     };
     private readonly ScrollViewer scroll = new();
+    private bool throneAward;
     private readonly StackPanel choices = new() { Spacing = 8 };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
     private readonly TextBlock target = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
@@ -48,6 +49,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly Func<DialogIdentity, LaunchMovieMedia?>? launchContent;
     private readonly Func<DialogIdentity, EndingMovieMedia?>? endingContent;
     private readonly Func<DialogIdentity, HeraldMovieMedia?>? heraldContent;
+    private readonly Func<DialogIdentity, ThronePresentation?>? throneContent;
     private readonly Func<DialogIdentity, CouncilPresentation?>? council;
     private readonly TextBox? replyInput;
     private readonly TextBox textInput = new() { IsVisible = false, IsUndoEnabled = false };
@@ -70,11 +72,13 @@ internal sealed class InteractionDialogView : UserControl
         Func<DialogIdentity, CouncilPresentation?>? council = null, IPresentationVideo? videoPlayer = null,
         Func<DialogIdentity, HeraldMovieMedia?>? heraldContent = null,
         Func<DialogIdentity, EndingMovieMedia?>? endingContent = null,
-        Func<DialogIdentity, LaunchMovieMedia?>? launchContent = null)
+        Func<DialogIdentity, LaunchMovieMedia?>? launchContent = null,
+        Func<DialogIdentity, ThronePresentation?>? throneContent = null)
     {
         this.session = session;
         this.icons = icons;
         this.council = council;
+        this.throneContent = throneContent;
         this.heraldContent = heraldContent;
         this.endingContent = endingContent;
         this.launchContent = launchContent;
@@ -155,7 +159,7 @@ internal sealed class InteractionDialogView : UserControl
     {
         if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
-            (textInput.IsVisible ? textInput : buttons.GetValueOrDefault(1) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
+            (textInput.IsVisible ? textInput : (throneAward ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
         }
     }
 
@@ -187,6 +191,7 @@ internal sealed class InteractionDialogView : UserControl
             launch.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
+            throneAward = false;
             displayed = null;
             title.Text = prompt.Text = target.Text = "";
             history.Show(null);
@@ -233,6 +238,19 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            // The fixed P09 envelope is part of pending native saves. Leave authored text intact.
+            var award = view.Spec.Prompt.StartsWith("Throne room\n", StringComparison.Ordinal) &&
+                view.Spec.Target is CommandValue.Integer actor && actor.Value == identity.Client.Observer.Value &&
+                view.Spec.Choices.Count > 1 && view.Spec.Choices.Last() == -1 &&
+                view.Spec.Choices.SkipLast(1).All(id => id is >= 0 and <= 7 or >= 100 and <= 106)
+                ? throneContent?.Invoke(identity) : null;
+            throneAward = award is not null;
+            if (throneAward)
+            {
+                card.MaxWidth = 930;
+                card.MinWidth = 710;
+                title.Text = "An honor for your reign  ·  Choose an improvement";
+            }
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
             textInput.Text = view.Spec.TextInput?.InitialText ?? "";
@@ -279,7 +297,15 @@ internal sealed class InteractionDialogView : UserControl
                 AutomationProperties.SetAutomationId(button, $"dialog.choice.{value}");
                 button.Click += (_, _) => Respond(identity, value);
                 buttons.Add(value, button);
-                if (view.Spec.UnitLayout != UnitChoiceLayout.Stack || value < 0)
+                if (award is not null)
+                {
+                    if (value == -1)
+                    {
+                        choices.Children.Add(ThroneView.Award(award, buttons));
+                        choices.Children.Add(button);
+                    }
+                }
+                else if (view.Spec.UnitLayout != UnitChoiceLayout.Stack || value < 0)
                 {
                     choices.Children.Add(button);
                 }
@@ -326,7 +352,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

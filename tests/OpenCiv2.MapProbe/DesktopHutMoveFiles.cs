@@ -47,20 +47,35 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
-            void Write(SinglePlayerGame game, SessionRuntime runtime, OpenCiv2.Contracts.UnitTarget unit)
+            void Write(SinglePlayerGame game, SessionRuntime runtime, OpenCiv2.Contracts.UnitTarget? unit)
             {
                 var resources = ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
-                var view = new SinglePlayerDesktopPresentation { Cursor = runtime.World.Entities.Units.At(unit.Slot).Position }.Capture() with { SelectedUnit = unit };
+                var view = new SinglePlayerDesktopPresentation { Cursor = unit is { } active ? runtime.World.Entities.Units.At(active.Slot).Position : game.Player.OwnCities().Records.First().Position }.Capture() with { SelectedUnit = unit };
                 var saved = new DesktopSinglePlayerSave(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty);
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (throne is not null)
+            {
+                FoundationSuite.WithThroneReadyOwner((game, runtime) =>
+                {
+                    runtime.World.Globals.GameOptions.Wait = true;
+                    if (throne == "decorations")
+                    {
+                        ref var civ = ref runtime.World.Civilizations[game.Player.Identity.Observer.Value];
+                        for (int i = 0; i < 8; i++) civ.ThroneRoom[i] = 4;
+                        civ.ThroneRoom[8] = 0b1111100;
+                    }
+                    Write(game, runtime, null);
+                });
+                return;
             }
             if (stack || drop is not null || turn is not null)
             {
@@ -135,10 +150,17 @@ internal static class DesktopHutMoveFiles
                 });
             }
             else if (capture) FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, _) => Write(game, runtime, unit));
-            else FoundationSuite.WithDesktopHutMove(Write);
+            else FoundationSuite.WithDesktopHutMove((game, runtime, unit) => Write(game, runtime, unit));
         }
         finally { Directory.Delete(root, true); }
     }
+    internal static void ReadThrone(string path)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, _) =>
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(owner.Game.ReadThrone()!.Room)));
+    }
+
     internal static void CheckStackOrder(string path)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

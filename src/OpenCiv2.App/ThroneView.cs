@@ -1,6 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using OpenCiv2.Session;
 
@@ -11,22 +12,27 @@ internal sealed class ThroneView : UserControl
 {
     private readonly Button done = new() { Content = "Close", Margin = new(12) };
     private readonly StackPanel rows = new() { Spacing = 8, Margin = new(16) };
+    private readonly Border picture = new() { Margin = new(12) };
     internal ThronePresentation? Presentation { get; private set; }
     internal ThroneView(Action close)
     {
         IsVisible = false;
-        Background = Brushes.White;
+        Background = DesktopTheme.Ink;
+        Foreground = DesktopTheme.Cream;
+        done.Foreground = DesktopTheme.Ink;
+        done.Background = DesktopTheme.Gold;
         AutomationProperties.SetAutomationId(this, "throne");
         AutomationProperties.SetAutomationId(done, "throne.close");
         done.Click += (_, _) => close();
-        var header = new StackPanel
-        {
-            Children = {
-            new TextBlock { Text = "Throne room", FontSize = 24, Margin = new(16) }, done }
-        };
-        var scroll = new ScrollViewer { Content = rows };
+        var heading = new TextBlock { Text = "Throne room", FontFamily = DesktopTheme.Display, Foreground = DesktopTheme.Gold, FontSize = 25, Margin = new(16) };
+        DockPanel.SetDock(done, Dock.Right);
+        var header = new DockPanel { Children = { done, heading } };
+        var scroll = new ScrollViewer { Content = rows, Background = DesktopTheme.Cream, Foreground = DesktopTheme.Ink };
         Grid.SetRow(scroll, 1);
-        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { header, scroll } };
+        Grid.SetColumn(scroll, 1);
+        Grid.SetColumnSpan(header, 2);
+        Grid.SetRow(picture, 1);
+        Content = new Grid { RowDefinitions = new("Auto,*"), ColumnDefinitions = new("*,276"), Children = { header, picture, scroll } };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { close(); e.Handled = true; } };
         DetachedFromVisualTree += (_, _) => Conceal();
     }
@@ -34,16 +40,69 @@ internal sealed class ThroneView : UserControl
     {
         Conceal();
         Presentation = presentation;
+        picture.VerticalAlignment = VerticalAlignment.Center;
+        picture.Child = Illustration(new(presentation));
         var room = presentation.Room;
         Add($"Civilization {room.Civilization} · Progress {room.Progress}");
         for (int i = 0; i < room.Pieces.Count; i++)
-        { Add($"Feature {i + 1}: level {room.Pieces[i]}"); }
+        { Add($"Feature {i + 1} · {ThroneScene.NameOf(i)} · level {room.Pieces[i]}"); }
         for (int i = 0; i < room.Overlays.Count; i++)
-        { Add($"Decoration {i + 1}: {(room.Overlays[i] ? "present" : "not added")}"); }
+        { Add($"Decoration {i + 1} · {ThroneScene.NameOf(i + 100)} · {(room.Overlays[i] ? "present" : "not added")}"); }
         IsVisible = true;
         done.Focus();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (IsEffectivelyVisible && !IsKeyboardFocusWithin)
+            {
+                done.Focus();
+            }
+        }, Avalonia.Threading.DispatcherPriority.Input);
+    }
+    private static Control Illustration(ThroneScene scene)
+    {
+        scene.Width = 640;
+        scene.Height = 440;
+        return DesktopTheme.Frame(new Viewbox { Child = scene, Stretch = Stretch.Uniform }, dark: true);
+    }
+
+    internal static Control Award(ThronePresentation presentation, IReadOnlyDictionary<int, DialogChoiceButton> choices)
+    {
+        var scene = new ThroneScene(presentation);
+        var list = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var (id, button) in choices)
+        {
+            if (id == -1)
+            {
+                continue;
+            }
+
+            var name = ThroneScene.NameOf(id);
+            var text = id >= 100 ? "Add " + name : $"{name}   {presentation.Room.Pieces[id]} → {presentation.Room.Pieces[id] + 1}";
+            AutomationProperties.SetName(button, name + " · " + AutomationProperties.GetName(button));
+            button.Template = new Avalonia.Controls.Templates.FuncControlTemplate<DialogChoiceButton>((owner, _) => new Border
+            {
+                Background = DesktopTheme.Highlight,
+                Padding = new(9, 6),
+                Child = new TextBlock { Text = text, Foreground = DesktopTheme.Cream, FontWeight = FontWeight.SemiBold }
+            });
+            void Mark()
+            {
+                scene.Highlight(id);
+                foreach (var row in list.Children)
+                {
+                    row.Opacity = row == button ? 1 : .82;
+                }
+            }
+            button.PointerEntered += (_, _) => Mark();
+            button.GotFocus += (_, _) => Mark();
+            list.Children.Add(button);
+        }
+        var picture = Illustration(scene);
+        Grid.SetColumn(list, 1);
+        scene.Highlight(choices.Keys.First(k => k >= 0));
+        return new Grid { ColumnDefinitions = new("*,182"), ColumnSpacing = 12, Height = 308, Margin = new(0, 0, 10, 0), Children = { picture, list } };
     }
     private void Add(string text) => rows.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
     internal void Conceal()
-    { IsVisible = false; Presentation = null; rows.Children.Clear(); }
+    { IsVisible = false; Presentation = null; picture.Child = null; rows.Children.Clear(); }
 }

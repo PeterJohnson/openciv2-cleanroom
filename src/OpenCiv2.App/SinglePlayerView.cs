@@ -202,6 +202,7 @@ internal sealed partial class SinglePlayerView : UserControl
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true };
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
+            throneContent: identity => owner.Player?.Identity == identity.Client ? owner.ReadThrone() : null,
             council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null,
             heraldContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null,
             endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null,
@@ -1536,6 +1537,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityOpen = cityManagement.IsVisible,
         creditsOpen = credits.IsVisible,
         throneOpen = throne.IsVisible,
+        throneRoom = boundPlayer is not null && throne.IsVisible ? throne.Presentation?.Room : null,
         encyclopediaOpen = encyclopedia.IsVisible,
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,
         encyclopediaTree = encyclopedia.TreeVisible,

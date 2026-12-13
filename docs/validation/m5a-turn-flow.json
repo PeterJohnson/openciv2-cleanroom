@@ -740,5 +740,11 @@
         }
       }
     }
-  ]
+  ],
+  "native": {
+    "report": "build/m5a/flow-native7.json",
+    "sha256": "df01f26033ef9a97deee3bdc8e5754852540af5e6371fc85f82c0503bd3bf80d",
+    "buildSha256": "4cf6dc46193b4c78306ebc9371496ce348f6af9ef3399757ff499968aeff9224",
+    "passed": 3324
+  }
 }

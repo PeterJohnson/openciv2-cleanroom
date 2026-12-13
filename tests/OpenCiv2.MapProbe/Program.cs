@@ -10,9 +10,19 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--read-throne-save", string throneSave])
+{
+    DesktopHutMoveFiles.ReadThrone(throneSave);
+    return;
+}
 if (args is ["--verify-stack-order", string orderFile])
 {
     DesktopHutMoveFiles.CheckStackOrder(orderFile);
+    return;
+}
+if (args is ["--desktop-throne-fixture", string throneFile, string roomVariant] && roomVariant is "pieces" or "decorations")
+{
+    DesktopHutMoveFiles.Create(throneFile, throne: roomVariant);
     return;
 }
 if (args is ["--desktop-turn-fixture", string turnFile, string flow] && flow is "wait" or "auto" or "city" or "pair")

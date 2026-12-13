@@ -1,0 +1,314 @@
+{
+  "awards": [
+    {
+      "path": "build/m5a/throne800-pieces5/receipt.json",
+      "sha256": "6d7e7152e720ac33dbd98a60e24cfb0e97ac75732a44c0d2921375dae774f423",
+      "driver": "677242153f809379193ca8b099c14091f2030889ac0ae391bcf96274419f878d",
+      "fixture": "3a1e5c8945e9f96c8f388609dfb7d69a504474548cc73099141474e9c2495194",
+      "checks": [
+        {
+          "name": "inspect-0",
+          "sha256": "34f83b1b66f3c4089599c4f33975cd92f63cd3fbc16440f46978903c032cc52b",
+          "size": "800x600"
+        },
+        {
+          "name": "award",
+          "sha256": "5de4b8466723dcea580c097edea944faafa25a05b2862f719a056adc50cbe566",
+          "size": "800x600"
+        },
+        {
+          "name": "inspect-1",
+          "sha256": "8c4c61a00da218a0e3dd3c8181c701e0df552dc77499ee2da2d51209b29dce45",
+          "size": "800x600"
+        },
+        {
+          "name": "earned-upgrade",
+          "before": {
+            "Civilization": 4,
+            "Progress": 0,
+            "Pieces": [
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "Overlays": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "after": {
+            "Civilization": 4,
+            "Progress": 1,
+            "Pieces": [
+              2,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "Overlays": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "restored": "d4a5499233947f154c4614d36d8c882c5f2be7f9cee052c8b41f38e2c28c1f0e"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "fd30de300345be6dce5f89245fdf1d4ba755410405c477f7913c6ce0ba47edb4"
+    },
+    {
+      "path": "build/m5a/throne800-decorations5/receipt.json",
+      "sha256": "2f0f3ebfe3aedb9b0d889d622424ef739d13a4de104719446189545ea983fa6f",
+      "driver": "677242153f809379193ca8b099c14091f2030889ac0ae391bcf96274419f878d",
+      "fixture": "878e9fac831b8e2c5ace85ed19c3ab8d0e9855631bc8ae82cf3dbfac99048b36",
+      "checks": [
+        {
+          "name": "inspect-0",
+          "sha256": "30da9275c5b5a87e3084efb9a57d258671574430b50aeb31d440b49a29951a56",
+          "size": "800x600"
+        },
+        {
+          "name": "award",
+          "sha256": "c6b8b12eacb6fea899f8b330ee44b900d594fb95a18442080e376c6d6d32e5ef",
+          "size": "800x600"
+        },
+        {
+          "name": "inspect-1",
+          "sha256": "4b22fa82c61a8d0255690c5cb45f705151f5098bf7871c6ce357f29eb8cf633b",
+          "size": "800x600"
+        },
+        {
+          "name": "earned-upgrade",
+          "before": {
+            "Civilization": 4,
+            "Progress": 0,
+            "Pieces": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "Overlays": [
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "after": {
+            "Civilization": 4,
+            "Progress": 1,
+            "Pieces": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "Overlays": [
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "restored": "4574e2f1874c521081d9559fa43b49bb2f9f35e1a057d262482c60e7966c1cb7"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "fd30de300345be6dce5f89245fdf1d4ba755410405c477f7913c6ce0ba47edb4"
+    },
+    {
+      "path": "build/m5a/throne1200-pieces5/receipt.json",
+      "sha256": "7ec9447ee4b9b7400d45bf0af0e5505b0f29920c3b91763aa92343cf5c53d5fb",
+      "driver": "677242153f809379193ca8b099c14091f2030889ac0ae391bcf96274419f878d",
+      "fixture": "e1c68d446a3847220c86c5bf9e2d9863a0a94a82124a9589c10e63a6b3cced17",
+      "checks": [
+        {
+          "name": "inspect-0",
+          "sha256": "9c863a2d14d709dbe07a43061e36b7cdb57a7e3917550f891ea51db86da89472",
+          "size": "1200x850"
+        },
+        {
+          "name": "award",
+          "sha256": "0f0ef45047db56166d1fe8d8d067ed0d76e65d98701083bdd06f3e078af789c2",
+          "size": "1200x850"
+        },
+        {
+          "name": "keyboard-selection",
+          "sha256": "028e4c3e2148c7c17311cfcbfd91465dd243b63afee3fe7456319803f8539e0a",
+          "size": "1200x850"
+        },
+        {
+          "name": "inspect-1",
+          "sha256": "640dc158396a9ddc5da0f41eeb3e495655d97d15375ae38467f31fd90b9649cb",
+          "size": "1200x850"
+        },
+        {
+          "name": "earned-upgrade",
+          "before": {
+            "Civilization": 4,
+            "Progress": 0,
+            "Pieces": [
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "Overlays": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "after": {
+            "Civilization": 4,
+            "Progress": 1,
+            "Pieces": [
+              1,
+              2,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "Overlays": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "restored": "42b63709e6654a6d04d663aca91e4d640832bdc91de82cc0c809c73b950c2f8d"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "fd30de300345be6dce5f89245fdf1d4ba755410405c477f7913c6ce0ba47edb4"
+    },
+    {
+      "path": "build/m5a/throne1200-decorations5/receipt.json",
+      "sha256": "c989f6db760cc20ad27135080dfcbc60394936eed69101e42a1dde708345b7d4",
+      "driver": "677242153f809379193ca8b099c14091f2030889ac0ae391bcf96274419f878d",
+      "fixture": "22b5c22fcd7088d033c7c199d6a474b51a07fbee9aa019cf3f5772b0307d8336",
+      "checks": [
+        {
+          "name": "inspect-0",
+          "sha256": "518d0aef5c051982d00c419ccb598a4122ebef308c2daad8067f69055a57583c",
+          "size": "1200x850"
+        },
+        {
+          "name": "award",
+          "sha256": "4e9da408be96e2e23d1fae0899e46d83d9147886e7104b2a6f8dc72abfdbcce4",
+          "size": "1200x850"
+        },
+        {
+          "name": "keyboard-selection",
+          "sha256": "88b1548112f61dc518b8258a99001732c95f3839c32e2a18c9938b8cfa42cf78",
+          "size": "1200x850"
+        },
+        {
+          "name": "inspect-1",
+          "sha256": "fc469507555e9abc1c3164043e273a0c7302951f14e0f7e200a45c0ac0a71bd9",
+          "size": "1200x850"
+        },
+        {
+          "name": "earned-upgrade",
+          "before": {
+            "Civilization": 4,
+            "Progress": 0,
+            "Pieces": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "Overlays": [
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "after": {
+            "Civilization": 4,
+            "Progress": 1,
+            "Pieces": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "Overlays": [
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "restored": "644d6d219b5d58df8de7c4232eb7a089551d9d3fe44fc330ec811f1ccf3feca6"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "fd30de300345be6dce5f89245fdf1d4ba755410405c477f7913c6ce0ba47edb4"
+    }
+  ]
+}

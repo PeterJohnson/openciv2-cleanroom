@@ -161,18 +161,19 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.turn or args.drop
+    variant = args.turn or args.drop or args.throne
     subprocess.run(['dotnet', str(args.probe), f'--desktop-{kind}-fixture', str(source),
                     *([variant] if variant else [])], check=True)
     cmd = [*args.adapter, '--assets', str(args.assets.resolve()), '--fonts', str(args.fonts.resolve()),
@@ -196,7 +197,7 @@ def main():
             raise RuntimeError('Desktop timeout, inspect state.json')
 
         try:
-            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and s.get('mode') == 'MoveUnits')
+            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.throne or s.get('mode') == 'MoveUnits'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('Missing owned window')
             driver.wait_placement(window)
@@ -214,7 +215,58 @@ def main():
                 assert size == f'{args.width}x{height}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
 
-            if args.turn:
+            if args.throne:
+                def inspect():
+                    driver.play_command(window, wait, 'throne')
+                    room = wait(lambda s: s.get('throneOpen'))['throneRoom']
+                    capture('inspect-' + str(room['Progress']))
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('throneOpen'))
+                    return room
+
+                before = inspect()
+                driver.click(window, read()['controls']['end'])
+                for _ in range(20):
+                    step = wait(lambda s: s.get('prompt') and s.get('choices'))
+                    if step['prompt'].startswith('Throne room'):
+                        break
+                    time.sleep(.25)
+                    driver.click(window, next(iter(read()['choices'].values())))
+                    time.sleep(.4)
+                assert step['prompt'].startswith('Throne room')
+                capture('award')
+                if args.width == 800:
+                    driver.click(window, read()['choices']['0' if args.throne == 'pieces' else '100'])
+                else:
+                    driver.key('Tab')
+                    capture('keyboard-selection')
+                    driver.key('Return')
+                wait(lambda s: not (s.get('prompt') or '').startswith('Throne room'))
+                for _ in range(20):
+                    state = wait(lambda s: (s.get('play') or {}).get('CanAct') or s.get('choices'))
+                    if not state.get('prompt'):
+                        break
+                    time.sleep(.25)
+                    driver.click(window, next(iter(read()['choices'].values())))
+                    time.sleep(.4)
+                after = inspect()
+                assert after['Progress'] == before['Progress'] + 1
+                index = 0 if args.width == 800 else 1
+                pieces, overlays = before['Pieces'].copy(), before['Overlays'].copy()
+                if args.throne == 'pieces':
+                    pieces[index] += 1
+                else:
+                    assert not overlays[index]
+                    overlays[index] = True
+                assert after['Pieces'] == pieces and after['Overlays'] == overlays
+                saved = root / 'Single-Loaded.oc2save'
+                saved.unlink(missing_ok=True)
+                driver.play_command(window, wait, 'save')
+                wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
+                restored = json.loads(subprocess.check_output(['dotnet', str(args.probe), '--read-throne-save', str(saved)]))
+                assert restored == after
+                checks.append(dict(name='earned-upgrade', before=before, after=after, restored=identity.sha(saved)))
+            elif args.turn:
                 check_turn(driver, window, wait, read, capture, checks, args.turn)
             elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)

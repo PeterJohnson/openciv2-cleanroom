@@ -17,7 +17,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
-| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia). Other specialized views and nested choices remain. |
+| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia) and [Throne room](#throne-room). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
@@ -360,6 +360,26 @@ include founding with the last bundled settler, managing the city, returning
 to the end-of-turn prompt, preparing it once from the console and saving
 a pending tax choice. These are local integration checks.
 
+## Throne room
+
+[Four X11 visits](validation/m5a-throne.json) use authored ordinary owners
+with synthetic achievement conditions. These fixtures intentionally lack a
+GAME menu section and exercise the supplemental menu. They do not qualify
+the classic H shortcut. The first Escape failed after the popup took focus.
+Posting focus after dismissal fixed it. Inspection now returns to the map.
+End Turn awarded one choice. At 800×600 the pointer raised the arch or
+added steps. At 1200×850 Tab moved the highlight and Enter raised the floor
+or added the sunburst. I inspected the rendered before, award and after
+views. Each save restored in a separate probe process with one progress
+increment, one selected change and the other levels and flags unchanged.
+
+[Desktop regressions](validation/m5a-throne-regression.json) include interruption
+before and after reply, decline, native authored text, comparison of resumed
+and uninterrupted world and random state, inspection and hotseat timer expiry.
+These checks use the private P09 snapshot and original vector artwork.
+The [preceding turn build](validation/m5a-turn-flow.json) also passed 3,324
+native cases. Neither run is an independent original-game observation.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -439,7 +459,7 @@ a pending tax choice. These are local integration checks.
 | AD07 | Science Advisor · P07 §8 | open | — |
 | AD08 | Casualties · P07 §13 | open | — |
 | AD09 | High Council · P09 §§2–6 | open | — |
-| AD10 | Throne Room · P09 §§7–11 | open | — |
+| AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
 | GV03 | Government selection · V02 | open | — |
@@ -552,7 +572,7 @@ the specification does not remove the menu test.
 | 1f1 | EN02 | Ctrl+Q | open | — |
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
 | 201 | GV01 | T | open | — |
-| 205 | AD10 | H | open | — |
+| 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. Check classic route and key. |
 | 210 | OP08 | C | open | — |
 | 220 | GV02 | R | open | — |
 | 301 | MP01 | v from View | open | — |
