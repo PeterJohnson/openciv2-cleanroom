@@ -17,7 +17,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). Effects and progression remain. |
-| M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
+| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
@@ -308,6 +308,37 @@ The GAME PARADROPRULES and PARADROPTARGET variants have semantic refusal
 coverage here. Authored strings, the foreign announcement and an installed
 menu mnemonic still need review.
 
+## Civilopedia
+
+[Generated desktop runs](validation/m5a-navigation.json) use the same
+seed-99 game as coordinate orders. At 800×600 and 1200×850, hover at
+the right edge, open options during scrolling and check a stationary camera.
+Double-click (67, 15) to open grassland with a shield (terrain slot 13).
+The first attempt opened the correct page but Escape failed to dismiss it.
+The revised page handles Escape before the search control. The reviewed
+small layout shows the topic index, art, yields and description together.
+
+Open Civilopedia → Advances (901), then Technology relationships. Follow
+Radio from Advanced Flight and go Back. Both captures show the selected
+advance, prerequisite and successor arrows, secondary requirements and local
+knowledge. At the larger size the unlocked units also fit above the fold.
+Close and repeat the drag, hold, Shift, cancellation and one-step order
+checks. Both runs passed 12 checks and saved identical classic bytes after
+one round. This covers the installed first advance menu via pointer.
+
+[Desktop checks](validation/m5a-navigation-regression.json) cover 254
+classic and native cases and assertions across the Civilopedia and related
+screens. They include the category indexes, custom cycles, duplicate names
+and edges, traversal in both directions, an omitted advance, an unlocked
+unit and Back, failed refresh, pending research Help, stale callbacks and
+preservation of world bytes and both random streams. The advisor and menu suite passed 1,449 checks and both hotseat
+handoffs were concealed. Both solutions were formatted and verified for
+the changed files. The fixtures use authored content. They do not qualify
+every description, caller, resource
+key or menu mnemonic. The map run covers cylindrical scrolling and one
+authorized terrain double-click. Flat bounds and other caller variants
+remain open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -341,7 +372,7 @@ menu mnemonic still need review.
 | OP07 | Pick Music · P10 | open | — |
 | OP08 | Find City · P05/W03 | open | — |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
-| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. Minimap and layers open. |
+| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). Minimap, flat bounds and layers open. |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). Activation and turn progression open. |
 | MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |
@@ -426,13 +457,13 @@ menu mnemonic still need review.
 | ES06 | Unit mission · V06 §9 | open | — |
 | ES07 | Agent result · V06 §2 | open | — |
 | ES08 | Incident and scandal · V06 §11 | open | — |
-| HL01 | Civilopedia and contextual help · P04/P08 | open | — |
-| HL02 | Advances and technology tree · P08 §§12–13 | open | — |
-| HL03 | Improvements and wonders · P08 §11 | open | — |
-| HL04 | Units · P08 §11 | open | — |
-| HL05 | Governments · P08 | open | — |
-| HL06 | Terrain and resources · P08 §10 | open | — |
-| HL07 | Concepts · P08 | open | — |
+| HL01 | Civilopedia and contextual help · P04/P08 | open | [Civilopedia](#civilopedia). |
+| HL02 | Advances and technology tree · P08 §§12–13 | open | [Civilopedia](#civilopedia). |
+| HL03 | Improvements and wonders · P08 §11 | open | [Civilopedia](#civilopedia). |
+| HL04 | Units · P08 §11 | open | [Civilopedia](#civilopedia). |
+| HL05 | Governments · P08 | open | [Civilopedia](#civilopedia). |
+| HL06 | Terrain and resources · P08 §10 | open | [Civilopedia](#civilopedia). |
+| HL07 | Concepts · P08 | open | [Civilopedia](#civilopedia). |
 | HL08 | Tutorial and contextual hints · P04/P05/F04 | open | — |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
@@ -577,7 +608,7 @@ the specification does not remove the menu test.
 | 807 | ED17 | Ctrl+Shift+6 | open | — |
 | 808 | ED18 | Ctrl+Shift+7 | open | — |
 | 809 | ED19 | Ctrl+Shift+8 | open | — |
-| 901 | HL02 | — | open | — |
+| 901 | HL02 | — | open | [Civilopedia](#civilopedia). |
 | 903 | HL03 | — | open | — |
 | 905 | HL03 | — | open | — |
 | 907 | HL04 | — | open | — |

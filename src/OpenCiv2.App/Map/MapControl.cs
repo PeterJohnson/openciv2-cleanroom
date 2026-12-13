@@ -238,6 +238,7 @@ internal sealed partial class MapControl : Control
         this.traceFirstDraw = traceFirstDraw;
         Focusable = true;
         ClipToBounds = true;
+        edgeScroll.Tick += (_, _) => ScrollEdge();
         hold.Tick += (_, _) => ArmGoto();
         LostFocus += (_, _) =>
         {
@@ -312,6 +313,7 @@ internal sealed partial class MapControl : Control
 
     internal void Conceal()
     {
+        SetNavigation(false);
         SetActor(null);
         CancelGesture();
         SetMovementPointer(null);
@@ -398,6 +400,7 @@ internal sealed partial class MapControl : Control
         }
 
         host = null;
+        SetNavigation(false);
         CancelGesture();
         ReleasePointer();
         painter.InvalidateFrame();
@@ -428,6 +431,7 @@ internal sealed partial class MapControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        edgeScroll.Stop();
         if (PlayInput && scene is not null && pointer is null && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
         {
             if (!Dropping)
@@ -460,6 +464,19 @@ internal sealed partial class MapControl : Control
         }
 
         Focus();
+        if (PlayInput && e.ClickCount % 2 == 0 && e.ClickCount > 0 && e.KeyModifiers == KeyModifiers.None && !Targeting)
+        {
+            // The first click may have moved the camera, issued an order or
+            // opened another window. Never issue a second map action here.
+            e.Handled = true;
+            if (navigation && acceptedTile is { } point && acceptedRevision == scene.Map.Revision)
+            {
+                TerrainHelpRequested?.Invoke(point);
+            }
+
+            return;
+        }
+        acceptedTile = null;
         origin = last = e.GetPosition(this);
         dragged = false;
         zoomGesture = !PlayInput && (e.KeyModifiers & KeyModifiers.Shift) != 0;
@@ -484,6 +501,7 @@ internal sealed partial class MapControl : Control
     {
         base.OnPointerMoved(e);
         var point = e.GetPosition(this);
+        TrackEdge(point);
         if (Targeting)
         {
             Preview(point);
@@ -561,6 +579,11 @@ internal sealed partial class MapControl : Control
         else if (pick)
         {
             var chosen = scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare);
+            if (PlayInput && chosen is { Kind: MapPickKind.Tile } tile && scene is not null)
+            {
+                acceptedTile = tile.Position;
+                acceptedRevision = scene.Map.Revision;
+            }
             Select(chosen, notify: true);
         }
         e.Handled = true;
@@ -815,6 +838,7 @@ internal sealed partial class MapControl : Control
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
+        edgeScroll.Stop();
         base.OnPointerExited(e);
         Hover(null);
     }

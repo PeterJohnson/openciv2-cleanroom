@@ -1,10 +1,14 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
@@ -13,7 +17,7 @@ namespace OpenCiv2.App;
 
 /// <summary>Owned P08 presentation. Only explicit open/navigation prepares content;
 /// layout paints controls from immutable pages. Conceal discards all private history.</summary>
-internal sealed class EncyclopediaView : UserControl
+internal sealed partial class EncyclopediaView : UserControl
 {
     private sealed record Category(EncyclopediaKind? Kind, string Name)
     { public override string ToString() => Name; }
@@ -23,7 +27,7 @@ internal sealed class EncyclopediaView : UserControl
     private readonly ComboBox category = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBox search = new() { PlaceholderText = "Search topics", IsUndoEnabled = false };
     private readonly ListBox topics = new();
-    private readonly StackPanel detail = new() { Spacing = 12, Margin = new(16) };
+    private readonly StackPanel detail = new() { Spacing = 8, Margin = new(14, 10) };
     private readonly TextBlock error = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ScrollViewer scroll;
     private readonly List<Location> history = [];
@@ -43,7 +47,20 @@ internal sealed class EncyclopediaView : UserControl
     {
         this.icons = icons;
         IsVisible = false;
-        Background = Brushes.White;
+        Background = DesktopTheme.Gradient("#223B4A", "#102033");
+        Foreground = DesktopTheme.Ink;
+        DesktopTheme.HighlightRows(this);
+        Styles.Add(new Style(s => s.OfType<Button>().Class(":disabled").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters =
+            {
+                new Setter(ContentPresenter.BackgroundProperty,Brush.Parse("#344D5D")),
+                new Setter(ContentPresenter.ForegroundProperty,Brush.Parse("#C1CBCE"))
+            }
+        });
+        topics.Background = DesktopTheme.Cream;
+        topics.BorderThickness = new(0);
+        search.Background = category.Background = DesktopTheme.Cream;
         AutomationProperties.SetAutomationId(this, "encyclopedia");
         category.ItemsSource = new Category[] { new(null, "All topics"), new(EncyclopediaKind.Advance, "Advances"),
             new(EncyclopediaKind.Improvement, "Improvements"), new(EncyclopediaKind.Wonder, "Wonders"),
@@ -61,39 +78,62 @@ internal sealed class EncyclopediaView : UserControl
             Button("tree", "Technology relationships", () => { if (Page is { } page) { Navigate(page.Topic.Id, !TreeVisible); } }),
             Button("refresh", "Refresh", refresh), Button("close", "Close", () => { Conceal(); close(); }) }
         };
-        var header = new StackPanel
+        var heading = new TextBlock
         {
-            Margin = new(12),
-            Spacing = 6,
-            Children = {
-            new TextBlock { Text = "Civilopedia", FontSize = 24, FontWeight = FontWeight.Bold }, toolbar, error }
+            Text = "Civilopedia",
+            FontFamily = DesktopTheme.Display,
+            Foreground = DesktopTheme.Gold,
+            FontSize = 21,
+            FontWeight = FontWeight.Bold,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new(4, 0, 12, 4)
         };
-        var filter = new StackPanel { Spacing = 8, Margin = new(8), Children = { category, search } };
+        DockPanel.SetDock(heading, Dock.Left);
+        var header = new StackPanel { Children = { new DockPanel { Children = { heading, toolbar } }, error } };
+        error.Foreground = DesktopTheme.Cream;
+        var filter = new StackPanel { Spacing = 4, Margin = new(5), Children = { category, search } };
         var list = new Grid { RowDefinitions = new("Auto,*"), Children = { filter, topics } };
         Grid.SetRow(topics, 1);
         scroll = new() { Content = detail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        var body = new Grid { ColumnDefinitions = new("2*,5*"), Children = { list, scroll } };
-        Grid.SetColumn(scroll, 1);
+        var index = new Border { BorderBrush = DesktopTheme.Gold, BorderThickness = new(2), Child = list };
+        var paper = new Border
+        {
+            BorderBrush = DesktopTheme.Gold,
+            BorderThickness = new(2),
+            Child = scroll,
+            Background = DesktopTheme.Gradient("#FFFAE8", "#F5E7C7")
+        };
+        var body = new Grid { ColumnDefinitions = new("2*,5*"), ColumnSpacing = 8, Children = { index, paper } };
+        Grid.SetColumn(paper, 1);
         Grid.SetRow(body, 1);
-        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { header, body } };
+        Content = new Grid { RowDefinitions = new("Auto,*"), Margin = new(8), Children = { header, body } };
         category.SelectionChanged += (_, _) => Filter();
         search.TextChanged += (_, _) => Filter();
         topics.SelectionChanged += (_, _) =>
         { if (!updating && topics.SelectedItem is TopicChoice choice) { Navigate(choice.Topic.Id); } };
-        KeyDown += (_, e) =>
+        AddHandler(KeyDownEvent, (_, e) =>
         {
-            if (e.Key == Key.Escape)
+            if (e.Key == Key.Escape && !category.IsDropDownOpen)
             { Conceal(); close(); e.Handled = true; }
             else if (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Control))
             { search.Focus(); e.Handled = true; }
-        };
+        }, RoutingStrategies.Tunnel);
         UpdateButtons();
     }
     private void Register(string id, Control control)
     { controls.Add(id, control); AutomationProperties.SetAutomationId(control, "encyclopedia." + id); }
     private Button Button(string id, string name, Action action)
     {
-        var button = new Button { Content = name, Margin = new(0, 0, 6, 4) };
+        var button = new Button
+        {
+            Content = name,
+            Margin = new(0, 0, 5, 4),
+            Padding = new(9, 4),
+            Background = id == "close" ? DesktopTheme.Gold : DesktopTheme.Cream,
+            Foreground = DesktopTheme.Ink,
+            BorderBrush = DesktopTheme.Gold,
+            BorderThickness = new(1)
+        };
         Register(id, button);
         button.Click += (_, _) => action();
         return button;
@@ -113,7 +153,13 @@ internal sealed class EncyclopediaView : UserControl
         else
         { detail.Children.Add(Text("No topics are available.")); }
         UpdateButtons();
-        search.Focus();
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IsEffectivelyVisible && ReferenceEquals(book, pages))
+            {
+                search.Focus();
+            }
+        }, DispatcherPriority.Input);
     }
     internal void Reset(string message)
     { Conceal(); IsVisible = true; error.Text = message; }
@@ -188,34 +234,34 @@ internal sealed class EncyclopediaView : UserControl
             // Prepare fully before replacing the visible page or history entry.
             var page = book.Prepare(location.Id);
             var tree = location.Tree ? book.PrepareTree(location.Id) : null;
-            var body = new List<Control> { Text(page.Topic.Name, 24, true), Text(page.Topic.Kind.ToString()) };
+            var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(page.Topic.Name, 22, true), Text(page.Topic.Kind.ToString()) } };
+            var title = new DockPanel();
+            var body = new List<Control> { new Border { BorderBrush = DesktopTheme.Gold, BorderThickness = new(0, 0, 0, 2), Padding = new(0, 0, 0, 6), Child = title } };
             if (icons is not null)
-            { body.Insert(1, new EncyclopediaIllustrationView(icons, page.Topic, book.AdvanceClassification(page.Topic.Id))); }
+            {
+                var illustration = new EncyclopediaIllustrationView(icons, page.Topic, book.AdvanceClassification(page.Topic.Id)) { Margin = new(0, 0, 12, 0) };
+                DockPanel.SetDock(illustration, Dock.Left);
+                title.Children.Add(illustration);
+            }
+            title.Children.Add(caption);
             if (page.Known is { } known)
             { body.Add(Text(known ? "Known to your civilization" : "Not known to your civilization")); }
             if (tree is not null)
             {
-                body.Add(Text("Technology prerequisites", 18, true));
-                foreach (var node in tree)
-                {
-                    var block = new StackPanel { Spacing = 6 };
-                    block.Children.Add(Link(node.Link));
-                    block.Children.Add(Text(node.Known ? "Known" : "Not known"));
-                    block.Children.Add(Text("Requires", 14, true));
-                    if (node.Prerequisites.Count == 0)
-                    { block.Children.Add(Text("None")); }
-                    else
-                    { foreach (int prerequisite in node.Prerequisites) { block.Children.Add(Link(book.Link(EncyclopediaKind.Advance, prerequisite))); } }
-                    body.Add(new Border { BorderBrush = Brushes.LightGray, BorderThickness = new(1), Padding = new(10), Child = block });
-                }
+                body.Add(Relationships(book, page, tree));
             }
             else
             {
                 foreach (var row in page.Rows)
                 {
-                    var block = new StackPanel { Spacing = 4 };
+                    var block = new WrapPanel { Orientation = Orientation.Horizontal };
                     if (row.Label.Length != 0)
-                    { block.Children.Add(Text(row.Label, 14, true)); }
+                    {
+                        var label = Text(row.Label, 14, true);
+                        label.Width = 160;
+                        label.VerticalAlignment = VerticalAlignment.Center;
+                        block.Children.Add(label);
+                    }
                     if (row.Value.Length != 0)
                     { block.Children.Add(Text(row.Value)); }
                     foreach (var link in row.Links)
@@ -237,6 +283,17 @@ internal sealed class EncyclopediaView : UserControl
             foreach (var control in body)
             { detail.Children.Add(control); }
             Page = page;
+            // Links and history can lead outside the current category or search.
+            if (SelectedCategory is { } filter && filter != page.Topic.Kind)
+            {
+                category.SelectedItem = ((IEnumerable<Category>)category.ItemsSource!).Single(c => c.Kind == page.Topic.Kind);
+            }
+
+            if (!page.Topic.Name.Contains(search.Text ?? "", StringComparison.OrdinalIgnoreCase))
+            {
+                search.Clear();
+            }
+
             error.Text = "";
             scroll.Offset = default;
             Filter();
@@ -259,13 +316,13 @@ internal sealed class EncyclopediaView : UserControl
                 Children = { new EncyclopediaIllustrationView(icons, topic, book.AdvanceClassification(id), compact: true), content }
             };
         }
-        var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 480 };
+        var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 460, Background = DesktopTheme.Cream, BorderBrush = DesktopTheme.Gold, BorderThickness = new(1) };
         AutomationProperties.SetAutomationId(button, "encyclopedia.link." + id);
         button.Click += (_, _) => Navigate(id);
         return button;
     }
     private static TextBlock Text(string value, double size = 14, bool bold = false) => new()
-    { Text = value, FontSize = size, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal, TextWrapping = TextWrapping.Wrap };
+    { Text = value, FontSize = size, FontFamily = size >= 18 ? DesktopTheme.Display : FontFamily.Default, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal, TextWrapping = TextWrapping.Wrap };
     private void UpdateButtons()
     {
         controls["back"].IsEnabled = position > 0;

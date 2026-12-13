@@ -48,6 +48,59 @@ def check_targeting(driver, window, wait, read, width, output, checks):
             driver.input.XTestFakeKeyEvent(driver.display, key, 0, 0)
             driver.x.XFlush(driver.display)
 
+    driver.move(window, box['x']+box['width']-3, y)
+    scrolled = wait(lambda s: s.get('camera', {}).get('X', 0) < start['camera']['X'])
+    driver.chord('Control_L', 'e')
+    opened = wait(lambda s: s.get('optionsOpen'))
+    time.sleep(.55)
+    assert read()['camera'] == opened['camera']
+    driver.move(window, x, y)
+    driver.key('Escape')
+    wait(lambda s: not s.get('optionsOpen'))
+    unchanged()
+    checks.append({'name': 'edge-scroll-modal-stop', 'before': start['camera'], 'after': opened['camera']})
+    x += opened['camera']['X'] - start['camera']['X']
+    driver.move(window, x-step, y)
+    for _ in range(2):
+        press()
+        driver.button(1, 0)
+        time.sleep(.08)
+    shown = wait(lambda s: s.get('encyclopediaOpen'))
+    assert shown['encyclopediaTopic'] == 'classic:4:13' and shown['cursor'] == {'X': 67, 'Y': 15}
+    time.sleep(.45)
+    path = Path(str(output) + '.terrain.png')
+    subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+    checks.append({'name': 'terrain-double-click', 'topic': shown['encyclopediaTopic'],
+                   'target': shown['cursor'], 'sha256': identity.sha(path)})
+    driver.key('Escape')
+    wait(lambda s: not s.get('encyclopediaOpen'))
+    unchanged()
+
+    def book_control(name):
+        current = wait(lambda s: ((s.get('encyclopediaControls') or {}).get(name) or {}).get('enabled'))
+        driver.click(window, current['encyclopediaControls'][name])
+
+    driver.play_command(window, wait, 'encyclopedia')
+    book_control('tree')
+    def branches(s):
+        return [link for link in s.get('encyclopediaLinks') or [] if link['id'].startswith('encyclopedia.branch.')
+                and link.get('bounds') and 0 < link['bounds']['y'] < height-40]
+    chart = wait(lambda s: s.get('encyclopediaTree') and branches(s))
+    time.sleep(.4)
+    chart = read()
+    path = Path(str(output) + '.tree.png')
+    subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+    link = branches(chart)[0]
+    driver.click(window, link['bounds'])
+    linked = wait(lambda s: s.get('encyclopediaTree') and s.get('encyclopediaTopic') == link['id'].removeprefix('encyclopedia.branch.'))
+    book_control('back')
+    wait(lambda s: s.get('encyclopediaTree') and s.get('encyclopediaTopic') == chart['encyclopediaTopic'])
+    checks.append({'name': 'tree-explore-back', 'root': chart['encyclopediaTopic'], 'branch': linked['encyclopediaTopic'],
+                   'sha256': identity.sha(path)})
+    book_control('close')
+    wait(lambda s: not s.get('encyclopediaOpen'))
+    unchanged()
+    time.sleep(.5)
     driver.move(window, x-step, y)
     press()
     driver.button(1, 0)
@@ -58,10 +111,10 @@ def check_targeting(driver, window, wait, read, width, output, checks):
     driver.move(window, x-step+30, y)
     time.sleep(.5)
     driver.button(1, 0)
-    wait(lambda s: s.get('camera') != start['camera'])
+    wait(lambda s: s.get('camera') != opened['camera'])
     unchanged()
     checks.append({'name': 'drag-cancels-hold'})
-    pan = read()['camera']['X'] - start['camera']['X']
+    pan = read()['camera']['X'] - opened['camera']['X']
     x += pan
     driver.move(window, x, y)
     press()

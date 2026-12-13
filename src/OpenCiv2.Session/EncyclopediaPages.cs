@@ -21,6 +21,7 @@ public sealed record EncyclopediaPageRow(string Label, string Value, OwnedList<E
 public sealed record EncyclopediaPage(EncyclopediaPageTopic Topic, string? Description,
     OwnedList<string> AuthoredFacts, OwnedList<EncyclopediaPageRow> Rows,
     OwnedList<EncyclopediaPageLink> Related, bool? Known);
+public sealed record EncyclopediaUnlock(EncyclopediaKind Kind, EncyclopediaPageLink Target, bool? Known, EncyclopediaPageLink? AlsoRequires);
 public sealed record EncyclopediaTreeNode(int Advance, EncyclopediaPageLink Link, bool Known,
     OwnedList<int> Prerequisites);
 
@@ -202,6 +203,19 @@ public sealed class EncyclopediaPages
                 new(work.Destination is { } destination ? [Link(EncyclopediaKind.Terrain, destination)] : [])));
             Value(timeLabel, time, work.Turns is { } turns ? Number(turns) : Label(667, "N/A"));
         }
+    }
+
+    public OwnedList<EncyclopediaUnlock> Unlocks(string id)
+    {
+        if (Find(id) is not { Kind: EncyclopediaKind.Advance, RuleSlot: int advance })
+        {
+            throw new ArgumentException("Relationships require an advance topic", nameof(id));
+        }
+
+        return new(EncyclopediaRuleFacts.Advance(context.Rules, advance).Allows.Select(item =>
+            new EncyclopediaUnlock(item.Target.Kind, Link(item.Target.Kind, item.Target.Slot),
+                item.Target.Kind == EncyclopediaKind.Advance ? known.Contains(item.Target.Slot) : null,
+                item.OtherPrerequisite is int other ? Link(EncyclopediaKind.Advance, other) : null)));
     }
 
     public OwnedList<EncyclopediaTreeNode> PrepareTree(string id)

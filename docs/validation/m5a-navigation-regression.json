@@ -1,0 +1,57 @@
+{
+  "build/m5a/edia4/desktop-encyclopedia-ui": {
+    "identitySha256": "66bd3c22ab0655ee1296e35eeeb45ab52487fcc767fd5e7f1d1a14c97a847667",
+    "result": {
+      "passed": true,
+      "checks": 254,
+      "classicAndNative": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "0e782d438953b4f17e6fb49c8e6a9de16f5bdcd8e50ee2ae5730fd2ccf8fba28",
+      "OpenCiv2.MapProbe": "7edf25549a9c8c1aef0cb33eae7ef4efc6a87458f78922eb16b3df4e2a23ce15"
+    }
+  },
+  "build/m5a/edia4/desktop-advisors": {
+    "identitySha256": "2a65a2b012d5a1c332de63a6191dcf245c82fb9f9746a75894d9fc72312e200e",
+    "result": {
+      "passed": true,
+      "checks": 1449,
+      "councilVideo": false
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "0e782d438953b4f17e6fb49c8e6a9de16f5bdcd8e50ee2ae5730fd2ccf8fba28",
+      "OpenCiv2.MapProbe": "7edf25549a9c8c1aef0cb33eae7ef4efc6a87458f78922eb16b3df4e2a23ce15",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  },
+  "build/m5a/edia4/desktop-bindings": {
+    "identitySha256": "ab9df224110c2d519ea44bbb30f2dfddffa9c633a9ef3764eec4846951fb7eb5",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "0e782d438953b4f17e6fb49c8e6a9de16f5bdcd8e50ee2ae5730fd2ccf8fba28",
+      "OpenCiv2.MapProbe": "7edf25549a9c8c1aef0cb33eae7ef4efc6a87458f78922eb16b3df4e2a23ce15"
+    }
+  }
+}

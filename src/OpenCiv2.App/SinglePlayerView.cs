@@ -5,6 +5,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using OpenCiv2.App.Map;
 using OpenCiv2.Base;
@@ -397,6 +398,14 @@ internal sealed partial class SinglePlayerView : UserControl
             else
             {
                 Refresh();
+            }
+        };
+        map.TerrainHelpRequested += point =>
+        {
+            if (boundPlayer is not null && map.IsEffectivelyEnabled && !owner.Busy && map.Scene?.InRegion(point) == true &&
+                Settings?.TerrainHelp(boundPlayer, point) is { } slot)
+            {
+                OpenEncyclopedia(null, null, terrainSlot: slot);
             }
         };
         map.DropCancelled += () => presentation.ParadropUnit = null;
@@ -1038,7 +1047,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
     private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
     private void OpenEncyclopediaReference(DialogIdentity identity, EncyclopediaSubject subject) => OpenEncyclopedia(identity, subject);
-    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null)
+    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null, int? terrainSlot = null)
     {
         panel.Refresh();
         bool reference = interaction is not null && subject is not null && CurrentReference(interaction, subject);
@@ -1062,13 +1071,13 @@ internal sealed partial class SinglePlayerView : UserControl
             {
                 encyclopediaObserver = pages.Observer;
                 encyclopediaRevision = panel.View.Map?.Revision ?? panel.View.Units?.Observation.Revision;
-                string? topic = subject is null ? null : pages.Link(subject.Kind switch
+                string? topic = terrainSlot is int terrain ? pages.Link(EncyclopediaKind.Terrain, terrain).TopicId : subject is null ? null : pages.Link(subject.Kind switch
                 {
                     EncyclopediaSubjectKind.Advance => OpenCiv2.Formats.Content.EncyclopediaKind.Advance,
                     EncyclopediaSubjectKind.Unit => OpenCiv2.Formats.Content.EncyclopediaKind.Unit,
                     _ => subject.Slot >= 39 ? OpenCiv2.Formats.Content.EncyclopediaKind.Wonder : OpenCiv2.Formats.Content.EncyclopediaKind.Improvement
                 }, subject.Slot).TopicId;
-                if (subject is not null && topic is null)
+                if ((subject is not null || terrainSlot is not null) && topic is null)
                 { encyclopedia.Reset("No Civilopedia entry is available for this subject."); }
                 else
                 { encyclopedia.Open(pages, topic, category); }
@@ -1396,6 +1405,7 @@ internal sealed partial class SinglePlayerView : UserControl
             turnStatus.Clear();
         }
 
+        map.SetNavigation(options is not null && !desk.IsVisible && !gameMenu.IsOpen && !pauseForControl && !finder.IsVisible && !optionPanel.IsVisible);
         map.SetActor(options?.MovementMode == MovementMode.MoveUnits && !desk.IsVisible && !gameMenu.IsOpen && !pauseForControl &&
             play is { CanAct: true, ActiveUnit: { } currentActor } &&
             play.Units.FirstOrDefault(u => u.Unit.Slot == currentActor.Slot && u.Unit.Token == currentActor.Token) is { MovesLeft: > 0 } acting
@@ -1507,6 +1517,11 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopediaOpen = encyclopedia.IsVisible,
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,
         encyclopediaTree = encyclopedia.TreeVisible,
+        encyclopediaControls = boundPlayer is not null && encyclopedia.IsVisible ? encyclopedia.Controls.ToDictionary(x => x.Key, x => Box(x.Value)) : null,
+        encyclopediaLinks = boundPlayer is not null && encyclopedia.IsVisible ? encyclopedia.GetLogicalDescendants().OfType<Button>()
+            .Where(b => b.IsEffectivelyVisible && AutomationProperties.GetAutomationId(b) is string id &&
+                (id.StartsWith("encyclopedia.link.", StringComparison.Ordinal) || id.StartsWith("encyclopedia.branch.", StringComparison.Ordinal)))
+            .Select(b => new { id = AutomationProperties.GetAutomationId(b), bounds = Box(b) }).ToArray() : null,
         advisorsOpen = advisors.IsVisible,
         advisorPrepared = advisors.IsVisible && advisors.Report is not null,
         advisorKind = advisors.IsVisible ? (AdvisorKind?)advisors.Kind : null,

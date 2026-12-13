@@ -60,6 +60,7 @@ internal static class DesktopEncyclopediaViewChecks
             rules.Advances[0] = rules.Advances[0] with { Prerequisites = new([(AdvanceReference)1, (AdvanceReference)1]) };
             rules.Advances[1] = rules.Advances[1] with { Prerequisites = new([(AdvanceReference)0, AdvanceReference.None]) };
             rules.Units[0] = rules.Units[0] with { Prerequisite = AdvanceReference.None };
+            rules.Units[1] = rules.Units[1] with { Prerequisite = (AdvanceReference)1 };
             foreach (int item in new[] { 1, 39 }) { rules.Improvements[item] = rules.Improvements[item] with { Prerequisite = AdvanceReference.None }; }
             var presentation = new SinglePlayerDesktopPresentation();
             using var painter = new MapPainter(atlas, fonts);
@@ -107,6 +108,19 @@ internal static class DesktopEncyclopediaViewChecks
             Require(browser.GetLogicalDescendants().OfType<Button>().Count(b => AutomationProperties.GetAutomationId(b)?.StartsWith("encyclopedia.link.", StringComparison.Ordinal) == true) >= 5,
                 "cyclic graph retains duplicate prerequisite links without recursion");
             Capture((native ? "native" : "classic") + "-technology.png", 1100, 850);
+            var branches = browser.GetLogicalDescendants().OfType<Button>()
+                .Where(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.branch." + first).ToArray();
+            Require(branches.Length == 2, "cyclic advance is both a prerequisite and successor");
+            foreach (int side in new[] { 0, 1 })
+            {
+                var button = browser.GetLogicalDescendants().OfType<Button>()
+                    .Where(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.branch." + first).ElementAt(side);
+                Click(button);
+                Require(browser.TreeVisible && browser.Page!.Topic.Id == first, "follow the selected prerequisite or successor");
+                Require(browser.GetLogicalDescendants().OfType<Button>().Count(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.branch." + second) == 3,
+                    "both repeated prerequisite nodes and the successor keep their edges");
+                Click((Button)browser.Controls["back"]);
+            }
             var firstLink = browser.GetLogicalDescendants().OfType<Button>().First(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link." + first);
             Click(firstLink); Require(browser.Page!.Topic.Id == first && !browser.TreeVisible, "technology link targets the actual topic");
             Click((Button)browser.Controls["back"]); Require(browser.TreeVisible && browser.Page!.Topic.Id == second, "history restores relationship view");
@@ -123,6 +137,18 @@ internal static class DesktopEncyclopediaViewChecks
             Require(!browser.IsVisible && !browser.HasBook && browser.Page is null, "Close releases the current book");
             DesktopMenuInput.Invoke(open); Require(browser.HasBook && !browser.Controls["back"].IsEnabled && !browser.Controls["forward"].IsEnabled,
                 "reopening prepares a new book without the old history");
+            var subset = new EncyclopediaPages(owner.PrepareEncyclopedia()!,
+                [new("root", EncyclopediaKind.Advance, 1, ""), new("unlock", EncyclopediaKind.Unit, 1, "")],
+                _ => new(null, new([]), null, new([])));
+            browser.Open(subset, "root");
+            Click((Button)browser.Controls["tree"]);
+            Require(browser.TreeVisible && !browser.GetLogicalDescendants().OfType<Button>().Any(b =>
+                AutomationProperties.GetAutomationId(b)?.StartsWith("encyclopedia.branch.", StringComparison.Ordinal) == true),
+                "omitted advances retain their names without a navigable destination");
+            Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link.unlock"));
+            Require(browser.Page!.Topic.Id == "unlock" && !browser.TreeVisible, "unlock links use the rule slot");
+            Click((Button)browser.Controls["back"]);
+            Require(browser.Page!.Topic.Id == "root" && browser.TreeVisible, "return from a unit to its unlocking advance");
             browser.Open(new(owner.PrepareEncyclopedia()!, [new("broken", EncyclopediaKind.Unit, 0, "")],
                 _ => throw new InvalidDataException("Unavailable authored detail")));
             Require(browser.HasBook && browser.Page is null && search.IsEnabled && category.IsEnabled,

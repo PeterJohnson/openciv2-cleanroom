@@ -21,6 +21,7 @@ public interface ILocalOptions
     LocalOptions? ReadOptions(IPlayerClient player);
     bool ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music);
     OwnedList<CityLocation> FindCities(IPlayerClient player);
+    int? TerrainHelp(IPlayerClient player, MapPoint point);
 }
 
 public sealed partial class SinglePlayerGame : ILocalOptions
@@ -29,6 +30,8 @@ public sealed partial class SinglePlayerGame : ILocalOptions
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    int? ILocalOptions.TerrainHelp(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? session.TerrainHelp(player.Identity.Observer, point) : null;
     OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
         MayConfigure(player) ? session.FindCities(player.Identity.Observer) : new([]);
 }
@@ -39,12 +42,30 @@ public sealed partial class HotseatGame : ILocalOptions
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    int? ILocalOptions.TerrainHelp(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? session.TerrainHelp(player.Identity.Observer, point) : null;
     OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
         MayConfigure(player) ? session.FindCities(player.Identity.Observer) : new([]);
 }
 
 public abstract partial class LocalGameplaySession
 {
+    // P01 §7. Check occupancy in the owner. The displayed map may
+    // withhold current occupants, even when the terrain is explored.
+    internal int? TerrainHelp(CivilizationSlot observer, MapPoint point)
+    {
+        var map = runtime.World.Map;
+        if (!map.Geometry.InBounds(point) || map.CityOrUnitOwner(point) is not null ||
+            !map.IsRevealedTo(point, observer.Value) && !presentation.UnrestrictedReports())
+        {
+            return null;
+        }
+
+        var terrain = map.TileAt(point).Terrain;
+        int special = terrain == Terrain.Grassland ? Geometry.GrasslandShield(point) ? 1 : 0 : map.SpecialResource(point);
+        return (int)terrain + 11 * special;
+    }
+
     internal OwnedList<CityLocation> FindCities(CivilizationSlot observer)
     {
         var world = runtime.World;

@@ -1,0 +1,280 @@
+[
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture800-nav4.json",
+    "sha256": "ab1ec285ea083ea155fbeb1787f1edf5d5992adbeaffcd404dbff81e52f55241",
+    "sdk": "11.0.101",
+    "build": "a0271db8ae2090f185ad16cee0f7046cdf71948ea387ebce7c2cf7f45c15709d",
+    "driver": "3abf21ad9dc17e3f770a472dbe85837c995b6823da03268cfaae858c8c33365a",
+    "checks": [
+      "edge-scroll-modal-stop",
+      "terrain-double-click",
+      "tree-explore-back",
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 800,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ],
+        "dropRange": null,
+        "hint": null
+      },
+      "sha256": "eb93c3c693ae94cf31d21dada0921145c49ad3e4e719b99fb094ea290b02c604"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 2
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    },
+    "terrain": {
+      "name": "terrain-double-click",
+      "topic": "classic:4:13",
+      "target": {
+        "X": 67,
+        "Y": 15
+      },
+      "sha256": "253fc34304349b55b528667fd5959c91b5edf3405d4e2500766887ff613f12c1"
+    },
+    "tree": {
+      "name": "tree-explore-back",
+      "root": "classic:0:0",
+      "branch": "classic:0:66",
+      "sha256": "2daf11e2cbd08aac61746de4d4d4a4056a75c1b0d1b581288af052b995741a64"
+    },
+    "scroll": {
+      "name": "edge-scroll-modal-stop",
+      "before": {
+        "X": -2467.5,
+        "Y": -33,
+        "Zoom": 1.25
+      },
+      "after": {
+        "X": -2491.5,
+        "Y": -33,
+        "Zoom": 1.25
+      }
+    }
+  },
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture1200-nav4.json",
+    "sha256": "24de5aa9fb798adcccdbac829f964ad5243bf6292c996e83a73a4764cc0e8900",
+    "sdk": "11.0.101",
+    "build": "a0271db8ae2090f185ad16cee0f7046cdf71948ea387ebce7c2cf7f45c15709d",
+    "driver": "3abf21ad9dc17e3f770a472dbe85837c995b6823da03268cfaae858c8c33365a",
+    "checks": [
+      "edge-scroll-modal-stop",
+      "terrain-double-click",
+      "tree-explore-back",
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 1200,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ],
+        "dropRange": null,
+        "hint": null
+      },
+      "sha256": "6a6b04f37d9c148686691b223ef2e038ed88cf73b3db9b8c04a59848d21454be"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 2
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    },
+    "terrain": {
+      "name": "terrain-double-click",
+      "topic": "classic:4:13",
+      "target": {
+        "X": 67,
+        "Y": 15
+      },
+      "sha256": "2299a057bc80998d45c30de78c2ceadcd6c033a8feab0ae7f62147e8d4ed5b9d"
+    },
+    "tree": {
+      "name": "tree-explore-back",
+      "root": "classic:0:0",
+      "branch": "classic:0:66",
+      "sha256": "a2e69c62b489918d1228e24ca9852df7f3219e78d97d2ecb326096d91e8d20f4"
+    },
+    "scroll": {
+      "name": "edge-scroll-modal-stop",
+      "before": {
+        "X": -2304,
+        "Y": 92,
+        "Zoom": 1.25
+      },
+      "after": {
+        "X": -2340,
+        "Y": 92,
+        "Zoom": 1.25
+      }
+    }
+  }
+]
