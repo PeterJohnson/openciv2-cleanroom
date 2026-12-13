@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regnotice7/desktop-advisors": {
+    "identitySha256": "c375f0c8a2240a0587ab2d090a9de29574cbfbf72b81e19b359151bd8b4c2ead",
+    "result": {
+      "passed": true,
+      "checks": 1553,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "bae17127d32291eacc9132cf89c88a1702503eb3b4cf1eaa045cfae770a16fd7",
+      "OpenCiv2.MapProbe": "c69406aa57372e06e2e7837913d0df6ea8c14647c872dfaf380d178f9bfd4564",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regnotice7/desktop-bindings": {
+    "identitySha256": "5f51d18412de6de20f9fcd88c54dce0dfa839fb2ada035d6313e181bea418f27",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "bae17127d32291eacc9132cf89c88a1702503eb3b4cf1eaa045cfae770a16fd7",
+      "OpenCiv2.MapProbe": "c69406aa57372e06e2e7837913d0df6ea8c14647c872dfaf380d178f9bfd4564"
+    }
+  },
+  "build/m5a/ship-regnotice7/desktop-hotseat-owner": {
+    "identitySha256": "8343b46ec314138069ede175b8c999d928abc09722f2661376f47ecdd1d2781a",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "bae17127d32291eacc9132cf89c88a1702503eb3b4cf1eaa045cfae770a16fd7",
+      "OpenCiv2.MapProbe": "c69406aa57372e06e2e7837913d0df6ea8c14647c872dfaf380d178f9bfd4564"
+    }
+  }
+}

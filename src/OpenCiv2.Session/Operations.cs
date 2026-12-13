@@ -60,6 +60,7 @@ public sealed record OperationContext(
     public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("This operation has no player actor"); init => PlayerActor = value; }
     public ScenarioIdentity? Scenario { get; init; }
     public Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; init; }
+    internal CityNoticeScope? NoticeSource { get; init; }
     public Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; init; }
     public Func<TurnNoticeTextKind, TurnNoticeTextValues, string>? TurnNoticeText { get; init; }
     public Func<GovernmentTextKind, GovernmentTextValues, GovernmentPromptText>? GovernmentText { get; init; }

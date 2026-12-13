@@ -3,6 +3,30 @@ using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Presentation-only links for issued notices. Never resolve a city from
+/// authored prose or assume a restored history entry still identifies a live city.</summary>
+public sealed record CityNoticeLink(CityTarget Target)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PlayerNotice, CityNoticeLink> links = new();
+    internal static void Attach(PlayerNotice notice, CityTarget target) => links.Add(notice, new(target));
+    public static CityTarget? Read(PlayerNotice notice) => links.TryGetValue(notice, out var link) ? link.Target : null;
+}
+
+/// <summary>Shared by copies of an operation context for one Resume call. Keep
+/// the existing notification callback (including host wrappers) authoritative.</summary>
+internal sealed class CityNoticeScope
+{
+    internal CityTarget? Target { get; private set; }
+    internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget city)
+    {
+        var previous = Target;
+        Target = city;
+        try
+        { notify(recipient, message); }
+        finally { Target = previous; }
+    }
+}
+
 internal sealed record PlayerNoticeState(ulong Next, ulong Omitted, OwnedList<PlayerNotice> Items);
 
 /// <summary>Session presentation history, not saved gameplay. A bounded private snapshot survives
@@ -12,10 +36,15 @@ internal sealed class PlayerNoticeHistory
     internal const int Capacity = 64;
     private readonly Queue<PlayerNotice> items = new();
     private ulong next = 1, omitted;
-    internal void Add(int turn, string text)
+    internal void Add(int turn, string text, CityTarget? target = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var notice = new PlayerNotice(next, turn, text);
+        if (target is { } city)
+        {
+            CityNoticeLink.Attach(notice, city);
+        }
+
         next = checked(next + 1);
         if (items.Count == Capacity)
         { items.Dequeue(); ++omitted; }

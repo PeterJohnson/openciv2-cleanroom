@@ -1,0 +1,232 @@
+[
+  {
+    "path": "build/m5a/cargovisit800-6/receipt.json",
+    "sha256": "72723f2479001747513aa7e023a9b1b8c1c1e6a709295334ffdff156ae4314d3",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "65a9c8a08b29afbf718619d7c233eb494de5a3698be96d71b55a415e319abc3c",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "25e7708554553b528dfb509aa29169e70e85e56426c4710978de24c1c890d873",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "089bce54853d918dbd9a0e5bb5a9d83f537b117ec4f0c26994177831719d30c2",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "f0ef7dc2741b87d2d1c47f51907d4c5bed64e2d671d9b4096041d1b6bd73086c",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "7159e45ccd9c533656cbb8ee184571b2d45d4644357ba443805369742015b740",
+        "size": "800x600"
+      },
+      {
+        "name": "visit",
+        "sha256": "bf8b738703cb3cf0448d32ab6b748b8f3abc84664836e289c9e5be9e84c1dda2",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "f0da53e54c44ac9772951da5953a8a2996ce3d9b7c1a512d68ab2e2ceca6a4e2",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  },
+  {
+    "path": "build/m5a/cargovisit1200-6/receipt.json",
+    "sha256": "186c1d0e81d89ae0d3b326c729d46e7cba5e086db09a5fe9b9b0626fad89d1dc",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "756b2605ea45572940388b4620e0fd3fd5ff405cf4cb8bebd7f318b485765030",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "6873eae04ffd5a5f5c2ca8bf5ae8ac7766ff1e7e806566819ac2b62ff6cc7cdc",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "adc45dac9d4805a0cabf2a01b74af22ab8a24a4ac1500e256e692fe5f6164426",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "1531194150733ef3c32fb49cfb77ef062266c4ee9da1b62ce5d87dd370f63ffd",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "7de572b87f5f67279eb8f07eda2123cb85d9552f00219b5ddfec58bfb18a9df2",
+        "size": "1200x850"
+      },
+      {
+        "name": "visit",
+        "sha256": "998b2bd02eda6b2184c583b7ad4f5f5762fe5c4d07811f65dc622cf49977b286",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "aa6f1bcb907b8262c0edd706b480d095f15e72f23827c6376c4adc1a9cae760b",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  },
+  {
+    "path": "build/m5a/cargodisabled800-6/receipt.json",
+    "sha256": "c981bb7612b50bd6c131e0e39235413bcd2cef4e9126b5b599289c08ac0240e4",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "7569c696024ca7f51c7f692c6a3d1c3d19bb4b2b6d6c54aeb5d649a8c83b43dd",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "25e7708554553b528dfb509aa29169e70e85e56426c4710978de24c1c890d873",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "089bce54853d918dbd9a0e5bb5a9d83f537b117ec4f0c26994177831719d30c2",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "2625fe6c4b95c77fa797d3a5375ee46865359b3e3681cea9af37b778e5dd36f2",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "2cdb238bc3960b63f5ed317ca6dd2bd56870fd91e77342038dfb409fcd181b82",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "a3331a7a742c4a328228328cb2e9809428092089779451e83acaf0be3ea40f19",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  },
+  {
+    "path": "build/m5a/cargodisabled1200-6/receipt.json",
+    "sha256": "ae0aa3919d6b51fadd292037829d467673220b6777bd711ca6c452d842933f08",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "4c341a340b9c7d8f2a7d9bf49ee372f7bbec73a2ce33f4dd6d0653f088a89803",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "6873eae04ffd5a5f5c2ca8bf5ae8ac7766ff1e7e806566819ac2b62ff6cc7cdc",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "adc45dac9d4805a0cabf2a01b74af22ab8a24a4ac1500e256e692fe5f6164426",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "26ef122d8247792327eedd0fa6eebde31bc782bbacf7aea2a26372e2cb4d3412",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "3dfc127633d92b4533d24e1e6e027a3e3dca9e8cbafdfdf111b66a6428532711",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "c5e6cfce8ec9417138456b21c0c79a940cd780238be0cbb8d8a30b5d4a0c1b18",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  },
+  {
+    "path": "build/m5a/cargoempty800-6/receipt.json",
+    "sha256": "0dc18e7e30957f942a51df332c299156be8733d9dbc9fefc4af1258fb10155e8",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "1b809161097d95feadb36a896f2452349a73f78841f16acdfb94e6cb5bd7301b",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "01dbe660a3a1e33b4b7111d8d45fb7cfe775c7efea7113ef0c2e6fb648b1574d",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "2f1742a83e713089a3c8a5f53ae64f682d8045a5ef061a36cb2e05c26cdad036",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "f0ef7dc2741b87d2d1c47f51907d4c5bed64e2d671d9b4096041d1b6bd73086c",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "f0ef7dc2741b87d2d1c47f51907d4c5bed64e2d671d9b4096041d1b6bd73086c",
+        "size": "800x600"
+      },
+      {
+        "name": "visit",
+        "sha256": "bf8b738703cb3cf0448d32ab6b748b8f3abc84664836e289c9e5be9e84c1dda2",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "4d70743968458e3b7e67b4f5b2d0ea4111041a93cb6aef4715a89506f4929772",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  },
+  {
+    "path": "build/m5a/cargoempty1200-6/receipt.json",
+    "sha256": "b944a95d553ba197f6022ba2b483a64db1af7cfabb6ada7fe8b8fb51262e7357",
+    "driver": "3ebdcc06936232dba7f969c9cf8119cf7c520fd9f638aacd4083cd18bdc293d3",
+    "fixture": "e1e44f00195b2ef5e644ee93eb0f6b55018a9c59b4e7d92ba58a3765e19f33fe",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "c042f197685882741fd3be037ab4bc8a5e53e385e1448df3196c2ea45c1aa8e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "ec76558c23870471d4015325ff6148f051bb921ebc4822308e47dccfe657d66a",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "1531194150733ef3c32fb49cfb77ef062266c4ee9da1b62ce5d87dd370f63ffd",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "1531194150733ef3c32fb49cfb77ef062266c4ee9da1b62ce5d87dd370f63ffd",
+        "size": "1200x850"
+      },
+      {
+        "name": "visit",
+        "sha256": "998b2bd02eda6b2184c583b7ad4f5f5762fe5c4d07811f65dc622cf49977b286",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "aa6f1bcb907b8262c0edd706b480d095f15e72f23827c6376c4adc1a9cae760b",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e75033d4baffcf4e5dfd29b2d02eb146b082c4d1792a87b2edf8d7fff8917665"
+  }
+]

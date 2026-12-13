@@ -41,7 +41,7 @@ internal static partial class DesktopAdvisorChecks
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-        Directory.CreateDirectory(output); int checks = ClassicMenuActions(atlas, fonts, output) + NativeMenuActions(atlas, fonts, output) + StockRulesActions(atlas, fonts, output) + NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
+        Directory.CreateDirectory(output); int checks = NativeCityNoticeActions(atlas, fonts, output) + ClassicMenuActions(atlas, fonts, output) + NativeMenuActions(atlas, fonts, output) + StockRulesActions(atlas, fonts, output) + NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
         string referenceRoot = Path.Combine(Path.GetTempPath(), "oc2-foreign-reference-" + Guid.NewGuid().ToString("N"));
         ClassicGameplayResources referenceResources;
@@ -71,7 +71,6 @@ internal static partial class DesktopAdvisorChecks
         checks += EndingFallbackActions(atlas, fonts, output);
         checks += NativeThroneActions(atlas, fonts, output);
         checks += NativeTutorialActions(atlas, fonts);
-        checks += NativeCityNoticeActions(atlas, fonts);
         checks += NativeTurnNoticeActions(atlas, fonts);
         checks += NativeGovernmentActions(atlas, fonts, output);
         checks += NativeRateActions(atlas, fonts, output);

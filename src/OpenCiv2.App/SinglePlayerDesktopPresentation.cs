@@ -55,6 +55,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void ClearWonderMovies() => wonderMovies.Clear();
     public MapPoint Cursor { get; set; }
     public CityTarget? SelectedCity { get; set; }
+    public CityTarget? ZoomCity { get; set; }
     public CityTarget? PendingCity { get; set; }
     public UnitSlot? ParadropUnit { get; set; }
     internal ShipArtwork ShipArt { get; init; } = new();
@@ -72,7 +73,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearWonderMovies();
         ClearMovement();
         Cursor = default;
-        SelectedCity = PendingCity = null;
+        ZoomCity = SelectedCity = PendingCity = null;
         ParadropUnit = null;
         PendingShip = null;
         SelectedUnit = null;
@@ -88,6 +89,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearMovement();
         Cursor = state.Cursor;
         SelectedCity = state.SelectedCity;
+        ZoomCity = null;
         PendingCity = state.PendingCity;
         ParadropUnit = state.ParadropUnit;
         PendingShip = state.PendingShip;
@@ -118,7 +120,13 @@ public sealed class SinglePlayerDesktopPresentation
             enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks));
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
-            (city, zoom) => { if (zoom || SelectedCity == city) { PendingCity = city; } },
+            (city, zoom) =>
+            {
+                if (zoom)
+                { PendingCity = ZoomCity = city; }
+                else if (SelectedCity == city && ZoomCity is null)
+                { PendingCity = city; }
+            },
             owner => PendingShip = owner, wonder =>
             {
                 if (!SuppressWonders)
@@ -129,7 +137,7 @@ public sealed class SinglePlayerDesktopPresentation
                 }
             }),
             new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>
-            { if (SelectedCity?.Slot == city) { SelectedCity = null; PendingCity = null; } }),
+            { if (SelectedCity?.Slot == city) { SelectedCity = null; } if (PendingCity?.Slot == city) { PendingCity = ZoomCity = null; } }),
             effects.Turns.Civilization((_, _) => null) with
             {
                 TakeLaunch = owner =>

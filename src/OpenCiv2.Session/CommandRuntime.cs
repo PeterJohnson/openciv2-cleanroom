@@ -470,6 +470,7 @@ public sealed partial class SessionRuntime
                     throw new InvalidOperationException("Missing continuation");
                 }
 
+                var source = new CityNoticeScope();
                 var context = new OperationContext(
                     state.World,
                     state.Process,
@@ -491,10 +492,10 @@ public sealed partial class SessionRuntime
                         ArgumentException.ThrowIfNullOrWhiteSpace(text);
                         if (!state.Notices.TryGetValue(recipient, out var history))
                         { state.Notices.Add(recipient, history = new()); }
-                        history.Add(state.World.Globals.Turn, text);
+                        history.Add(state.World.Globals.Turn, text, source.Target);
                         state.Publish();
                     })
-                { Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText, GovernmentText = state.LocalGameplay?.GovernmentText, RateText = state.LocalGameplay?.RateText, ResearchText = state.LocalGameplay?.ResearchText, ForeignText = state.LocalGameplay?.ForeignText, AudienceText = state.LocalGameplay?.AudienceText, DiplomacyText = state.LocalGameplay?.DiplomacyText, MovementText = state.LocalGameplay?.MovementText, UnitActionText = state.LocalGameplay?.UnitActionText, ProductionText = state.LocalGameplay?.ProductionText, SpaceshipText = state.LocalGameplay?.SpaceshipText, ResearchInformationText = state.LocalGameplay?.ResearchInformationText };
+                { NoticeSource = source, Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText, GovernmentText = state.LocalGameplay?.GovernmentText, RateText = state.LocalGameplay?.RateText, ResearchText = state.LocalGameplay?.ResearchText, ForeignText = state.LocalGameplay?.ForeignText, AudienceText = state.LocalGameplay?.AudienceText, DiplomacyText = state.LocalGameplay?.DiplomacyText, MovementText = state.LocalGameplay?.MovementText, UnitActionText = state.LocalGameplay?.UnitActionText, ProductionText = state.LocalGameplay?.ProductionText, SpaceshipText = state.LocalGameplay?.SpaceshipText, ResearchInformationText = state.LocalGameplay?.ResearchInformationText };
                 step = record.Continuation.Resume(context, work.Input);
             }
             catch (RuleHookException hookError)

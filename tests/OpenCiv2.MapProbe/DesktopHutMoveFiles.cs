@@ -49,7 +49,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -64,6 +64,26 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (cargo is not null)
+            {
+                FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.MessageOptions.ZoomToCity = cargo == "disabled";
+                    ref var city = ref world.Entities.Cities.At(game.Player.OwnCities().Records.Single().Slot);
+                    city.Name = "Juniper";
+                    city.ShieldBox = 2000;
+                    city.Production = 2;
+                    var units = runtime.Process.Rules.Definitions.Units;
+                    units[2] = units[2] with { Role = OpenCiv2.Core.Rules.RuleRole.Trade, Prerequisite = (OpenCiv2.Core.Rules.AdvanceReference)(-1) };
+                    city.Supplies[0] = (sbyte)(cargo == "empty" ? -1 : 1);
+                    city.Supplies[1] = -2;
+                    city.Supplies[2] = -3;
+                    Write(game, runtime, null);
+                });
+                return;
             }
             if (ship is "recall" or "destroy")
             {

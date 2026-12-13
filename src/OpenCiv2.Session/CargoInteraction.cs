@@ -6,6 +6,18 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Live C07 layout metadata. Keep authored labels independent of desktop controls.</summary>
+public sealed record CargoDisplay(string Title, bool Paired)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InteractionSpec, CargoDisplay> displays = new();
+    internal static InteractionSpec Bind(InteractionSpec spec, string title, bool paired = false)
+    {
+        displays.Add(spec, new(title, paired));
+        return spec;
+    }
+    public static CargoDisplay? Read(InteractionSpec spec) => displays.TryGetValue(spec, out var value) ? value : null;
+}
+
 internal static class CargoInteraction
 {
     internal static ResearchReply? Reply(CargoDecision pending, OperationInput input)
@@ -20,6 +32,11 @@ internal static class CargoInteraction
             return null;
         }
 
+        if (pending is CargoConfirmation && choice == 2)
+        {
+            return new(0, 1);
+        }
+
         return pending is CargoMenu && choice >= 4 ? new(choice - 4, 1) : new(choice);
     }
 
@@ -29,13 +46,18 @@ internal static class CargoInteraction
         {
             var options = new OwnedList<InteractionOption>(menu.Options.Select(o => new InteractionOption(o.Slot, ProductionText.Read(context, ProductionTextKind.CargoLoad, "Load " + o.Name, new(Name: o.Name))))
                 .Concat(menu.Options.Select(o => new InteractionOption(o.Slot + 4, ProductionText.Read(context, ProductionTextKind.CargoReportLabel, "Report: " + o.Name, new(Name: o.Name))))));
-            return new(ProductionText.Read(context, ProductionTextKind.CargoMenu, $"Choose cargo in {menu.CityName}.", new(City: menu.CityName)), recipient(menu.Owner), new CommandValue.City(menu.City), new(options.Select(o => o.Value)))
-            { Options = options };
+            return CargoDisplay.Bind(new(ProductionText.Read(context, ProductionTextKind.CargoMenu, $"Choose cargo in {menu.CityName}.", new(City: menu.CityName)), recipient(menu.Owner), new CommandValue.City(menu.City), new(options.Select(o => o.Value)))
+            { Options = options }, $"Cargo at {menu.CityName}", true);
         }
         if (pending is CargoConfirmation confirmation)
         {
-            return new(ProductionText.Read(context, ProductionTextKind.CargoConfirm, $"Load {confirmation.Name}?", new(Name: confirmation.Name)), recipient(confirmation.Owner), null, new([0, 1]))
-            { Options = new([new(0, ProductionText.Read(context, ProductionTextKind.CargoLoadConfirm, "Load cargo")), new(1, ProductionText.Read(context, ProductionTextKind.CargoAgain, "Choose again"))]) };
+            List<InteractionOption> actions = [
+                new(0, ProductionText.Read(context, ProductionTextKind.CargoLoadConfirm, "Load cargo")),
+                new(1, ProductionText.Read(context, ProductionTextKind.CargoAgain, "Choose again"))];
+            if (!context.World.Globals.MessageOptions.ZoomToCity)
+            { actions.Add(new(2, "Load cargo and zoom to city")); }
+            return CargoDisplay.Bind(new(ProductionText.Read(context, ProductionTextKind.CargoConfirm, $"Load {confirmation.Name}?", new(Name: confirmation.Name)), recipient(confirmation.Owner), null, new(actions.Select(a => a.Value)))
+            { Options = new(actions) }, "Confirm cargo");
         }
         if (pending is CargoReport report)
         {
@@ -54,8 +76,8 @@ internal static class CargoInteraction
                 text = ProductionText.Bound(text);
             }
 
-            return new(text, recipient(report.Owner), null, new([0]))
-            { Options = new([new(0, ProductionText.Read(context, ProductionTextKind.CargoBack, "Back to cargo"))]) };
+            return CargoDisplay.Bind(new(text, recipient(report.Owner), null, new([0]))
+            { Options = new([new(0, ProductionText.Read(context, ProductionTextKind.CargoBack, "Back to cargo"))]) }, $"Trade report · {report.Name}");
         }
         throw new InvalidOperationException("Unknown cargo decision");
     }

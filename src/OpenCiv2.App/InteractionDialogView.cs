@@ -265,6 +265,15 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            var cargo = CargoDisplay.Read(view.Spec);
+            if (cargo is not null)
+            {
+                title.Text = cargo.Title;
+                if (cargo.Paired)
+                {
+                    card.MinWidth = card.MaxWidth = 550;
+                }
+            }
             if (view.Spec.CityReport is { } visit)
             {
                 card.MinWidth = card.MaxWidth = 640;
@@ -416,7 +425,21 @@ internal sealed class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (assembly is not null)
+                if (cargo is { Paired: true })
+                {
+                    // C07 reserves 0–3 for loads and 4–7 for their matching reports.
+                    if (value < 4)
+                    {
+                        continue;
+                    }
+
+                    var pair = new Grid { ColumnDefinitions = new("*,*"), ColumnSpacing = 8 };
+                    pair.Children.Add(buttons[value - 4]);
+                    Grid.SetColumn(button, 1);
+                    pair.Children.Add(button);
+                    choices.Children.Add(pair);
+                }
+                else if (assembly is not null)
                 {
                     choices.Children.Add(SpaceshipView.PartRow(assembly[value], button));
                 }

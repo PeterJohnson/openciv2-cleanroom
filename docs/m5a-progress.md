@@ -763,6 +763,37 @@ in M6. Hotseat framing was reviewed on the private prompt and handoff,
 including the high-contrast Cancel loading button. Extended live hotseat
 review and the menu route sweep remain open.
 
+## City notifications and cargo
+
+The first restored notification check selected a historical completion from
+before the save. A second, distinct production at Juniper now tests new
+publication after restoration. [Desktop probes](validation/m5a-notice-regression.json)
+toggle improvement reports and city zoom independently, check authored text
+exactly once or suppressed, open the live city and return to the log. Repaint
+left the world and both random streams unchanged. Old history without a live
+target stays readable. A superseded button submitted nothing. The inspected
+1000×800 capture was `build/m5a/ship-regnotice7/notice-visit.png`
+(SHA-256 `9c991152ffb47cdce02ecea2751362a462cf71df560dd57fb90f74abd439c252`).
+
+[Six production X11 runs](validation/m5a-cargo.json) at 800×600 and
+1200×850 checked paired cargo and report choices, a demand and supply
+list, Food with no other available supply, Choose again and the final load.
+The zoom action survived the intervening research decision, opened Juniper
+and returned to play one turn later. With zoom suppressed the mandatory
+cargo choice remained and ordinary confirmation returned to play. Early
+runs stalled at research and then used pre-layout Close bounds. The recorded
+runs answer the decision and use the settled button. These are cleanroom
+fixtures with synthetic rule names and no independent classic observation.
+
+The first native pass failed F04.city-presentation-famine-maintenance
+because the new publication path bypassed a wrapped notification failure.
+The corrected version uses the same callback for both kinds of notice.
+All five F04 city-presentation cases and all 3,324 native cases passed
+(`build/m5a/notice3-native.json`, SHA-256
+`cfab9a366043a118ec8b75a2528e4f1ec856e39468d2d7fd74dd775e765ee7ab`). A stale build rejected after formatting was excluded.
+The final desktop build passed 1,553 advisor checks, two private handoffs
+and restored hotseat authentication and expiry.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -789,7 +820,7 @@ review and the menu route sweep remain open.
 | HS05 | Leave hotseat · N04 §7 | open | — |
 | OP01 | Game Options · P05/F06 | checked | [Options and privacy](#options-and-privacy) |
 | OP02 | Graphic Options · P05/F06 | open | — |
-| OP03 | City Report Options · P05/F06 | open | [Options and privacy](#options-and-privacy) |
+| OP03 | City Report Options · P05/F06 | desktop checked | [Options and privacy](#options-and-privacy), [notification and zoom](#city-notifications-and-cargo) |
 | OP04 | Multiplayer Options · N01/N04 | checked | [Options and privacy](#options-and-privacy) |
 | OP05 | Game Profile · P05/N04 | checked | [Options and privacy](#options-and-privacy) |
 | OP06 | Turn timer · N01/N03/N04 | checked | [Options and privacy](#options-and-privacy) |
@@ -830,7 +861,7 @@ review and the menu route sweep remain open.
 | CI14 | City capture or revolt · C09/V01/V03 | open | — |
 | CI15 | Capital threatened · C09/V01 | open | — |
 | CI16 | Turn news · F04/V01/W05 | open | — |
-| TR01 | Produce caravan or freight · C07 | open | — |
+| TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo) |
 | TR02 | Caravan city entry · U02/C07 | open | — |
 | TR03 | Commodity search · P07 §7/C07 | open | — |
 | AD01 | City Status · P07 §3 | open | — |

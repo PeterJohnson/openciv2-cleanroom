@@ -47,7 +47,11 @@ internal sealed partial class SinglePlayerView : UserControl
     private TerrainWorkChoices? terrainWork;
     private CityProductionChoices? productionChoices;
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock notices = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel noticeRows = new() { Spacing = 4 };
+    private string noticeLog = "";
+    private PlayerNotice? newestNotice;
+    private ulong? noticeRevision;
+    private ClientIdentity? returnToLog;
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox input = new() { PlaceholderText = "Enter a game command", IsUndoEnabled = false };
     internal bool GameClosed => owner is SinglePlayerDesktopGame { Game.GameClosed: true };
@@ -284,7 +288,7 @@ internal sealed partial class SinglePlayerView : UserControl
             Button("find.center", "Center", ()=>CenterCity()), Button("find.open","Open city",()=>CenterCity(true)), Button("find.cancel", "Cancel", CloseFinder) }
         });
         tools.Children.Add(new TextBlock { Text = "Recent messages", FontWeight = FontWeight.Bold });
-        tools.Children.Add(new ScrollViewer { Content = notices, MaxHeight = 156 });
+        tools.Children.Add(new ScrollViewer { Content = noticeRows, MaxHeight = 210 });
         tools.Children.Add(new TextBlock { Text = "Your cities" });
         tools.Children.Add(cities);
         tools.Children.Add(Button("inspect-city", "Open selected city", () =>
@@ -601,7 +605,9 @@ internal sealed partial class SinglePlayerView : UserControl
             units.ItemsSource = cities.ItemsSource = commands.ItemsSource = null;
             CloseFinder();
             ClearConsole();
-            status.Text = selection.Text = message.Text = notices.Text = help.Text = automationStatus.Text = "";
+            status.Text = selection.Text = message.Text = help.Text = automationStatus.Text = "";
+            returnToLog = null;
+            ClearNotices();
             terrainWork = null;
             productionChoices = null;
             foreach (var job in LocalPlayCommands.WorkJobs)
@@ -653,7 +659,7 @@ internal sealed partial class SinglePlayerView : UserControl
         Refresh();
     }
     internal void CloseCityForTimer()
-    { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
+    { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.ZoomCity = presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
@@ -822,6 +828,7 @@ internal sealed partial class SinglePlayerView : UserControl
             presentation.Cursor = live.Position;
             map.Select(new(live.Position, MapPickKind.Unit));
             map.Recenter(live.Position);
+            returnToLog = null;
             CloseCity();
             map.Focus();
             if (action == "locate")
@@ -863,6 +870,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private void OpenCity()
     {
         ConcealAdvisors();
+        returnToLog = null;
         cityOpen = true;
         PrepareCity();
     }
@@ -890,9 +898,16 @@ internal sealed partial class SinglePlayerView : UserControl
     }
     private void CloseCity()
     {
+        var origin = returnToLog;
+        returnToLog = null;
         cityOpen = false;
         cityManagement.Close();
         Refresh();
+        if (origin is not null && origin == panel.View.Identity && boundPlayer is not null && ReferenceEquals(boundPlayer, owner.Player))
+        {
+            OpenTools();
+            return;
+        }
         if (map.IsEffectivelyEnabled)
         {
             map.Focus();
@@ -1283,10 +1298,28 @@ internal sealed partial class SinglePlayerView : UserControl
             cityDirty = true;
             cityOpen = false;
             cityManagement.Close();
-            presentation.PendingCity = null;
+            presentation.ZoomCity = presentation.PendingCity = null;
         }
         if (resumeView && play is { CanAct: true } && presentation.PendingCity is { } city)
-        { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
+        {
+            bool zoom = presentation.ZoomCity == city;
+            presentation.ZoomCity = presentation.PendingCity = null;
+            if (panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == city.Slot && c.Token == city.Token) is { } live)
+            {
+                presentation.SelectedCity = city;
+                if (zoom)
+                {
+                    presentation.Cursor = live.Position;
+                    map.Select(new(live.Position, MapPickKind.City));
+                    map.Recenter(live.Position);
+                    OpenCity();
+                }
+                else
+                {
+                    PrepareCity();
+                }
+            }
+        }
         else if (resumeView && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
             && (cityDirty || owner.Player?.ObserveCity(selectedCity) is null)
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
@@ -1463,7 +1496,7 @@ internal sealed partial class SinglePlayerView : UserControl
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
-        notices.Text = string.Join('\n', view.Notices?.Items.Reverse().Select(notice => notice.Text) ?? []);
+        RefreshNotices(view.Notices);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
         var report = prepared?.City;
         cityReport.Show(cityDirty ? null : report, icons);
@@ -1620,7 +1653,7 @@ internal sealed partial class SinglePlayerView : UserControl
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
-        log = boundPlayer is not null && tools.IsVisible ? notices.Text : null,
+        log = boundPlayer is not null && tools.IsVisible ? noticeLog : null,
         turnOptions = boundPlayer is not null && Settings?.ReadOptions(boundPlayer) is { } liveOptions ?
             new { liveOptions.Game.Wait, liveOptions.EndOfTurn, liveOptions.ResumeMovement } : null,
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
