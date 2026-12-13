@@ -1201,12 +1201,63 @@ origin report. These amounts describe the fixture only. The 202 focused
 U01, U02 and C07 cases and [binding checks](validation/m5a-deliveries-regression.json)
 also passed.
 
+## Local multiplayer and resource boundaries
+
+[Title and menu input](validation/m5a-local-menu.json) used bundled content
+at both sizes. Opened Hotseat, inspected the local-only explanation and
+five enabled setup routes, returned to the title and started a single-player
+game. The first driver could not locate Chat because its observation omitted
+items without delegates. The next driver refused to click a disabled row.
+The retest inspected its disabled flag, sent a pointer press and release at
+its visible bounds, escaped from the still-open menu and pressed Ctrl+C.
+No dialog, command or observation change followed. The 27 subsequent report
+visits at each size checked continued input.
+
+[Bundled checks](validation/m5a-local-modes.json) exercised both modes
+through the desktop view (194 entry, 134 resume, 52 autosave). Checked
+Chat's disabled menu item and routed Ctrl+C without changing the observer
+or opening a dialog. These are local results only. The following route
+review covers the seven NW rows in the [inventory](m5a-dialogs.md#network-screens).
+
+- NW01–02. The title exposes only local setup. No provider, host, remote
+  join, game transfer or lobby controls. Join in a running hotseat game
+  enters N04 via HotseatGame.BeginJoin.
+- NW03–04. Local handoff and timers use the [private gate](#options-and-privacy).
+  LocalOptions applies permitted hotseat preferences without a proposal,
+  peer vote or simultaneous-turn waiting screen.
+- NW05. Advisors 507 is disabled. The chat-history flags in the hotseat
+  preference transaction do not start a conversation or intercept.
+- NW06. F3 and local diplomatic contacts use the [audience](#incoming-contacts)
+  operations. DiplomaticContact has no peer parley transport or network
+  offer screen. Local human contacts do not establish network availability.
+- NW07. Exit hotseat, Retire and Quit have local owners. No session host
+  can be transferred and no peer reconnect action is offered. HS05 still
+  needs its own confirmation and outcome checks.
+
+Reviewed the [indexed XR names](testing/m5a-dialog-index.md) against desktop
+entry points, menu routes and literal callers in src. Scope below applies to
+this build. It does not establish the intent of an unknown historical caller.
+
+- XR01. N04 §9 leaves e-mail setup dormant. ClassicSaveMenu still handles
+  EMAILSAVED under GameMode.Email and ClassicGameFiles retains .EML. The
+  title and local join choices never select that mode.
+- XR02. No modem, legacy daemon, physical disc or old memory advisory
+  provider in the local launcher. See [content recovery](#title-and-setup)
+  and [audio availability](#music) for the supported failure paths.
+- XR03. No separate map analysis, reseeding or map-output executable here.
+  No direct caller for those indexed GAME names was found. Shared world
+  setup, premade inputs and in-game editor warnings remain in ST03–05 and ED11.
+- XR04. Found no desktop consumer of the indexed DEBUG diagnostics or
+  INSERTHERE. [Ending scenes](#arrival-loss-and-endings) use actual results.
+- XR05. TutorialTextKind enumerates the fourteen informational topics.
+  There is no END topic. A section marker cannot request a tutorial.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
 | --- | --- | --- | --- |
 | ST01 | Launch, return to title · F05/P10 | open | [Baseline](#baseline) launcher failed. [Retest](#title-and-setup) |
-| ST02 | Select multiplayer · N01/N04 | open | — |
+| ST02 | Select multiplayer · N01/N04 | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | ST03 | Choose a world · F05/W02 | open | [Baseline](#baseline) choice failed. [Retest](#title-and-setup) |
 | ST04 | Customize a world · F05/W02 | open | [Title and setup](#title-and-setup), partial |
 | ST05 | Start on a premade map · F05/F06 | open | — |
@@ -1357,18 +1408,18 @@ also passed.
 | ED21 | Action details · S03 §11 | open | — |
 | ED22 | Shared graphics and sound tools · S04 §§9–12 | open | — |
 | ED23 | Contextual cheat actions and warnings · S03/P05 | open | — |
-| NW01 | Network entry and discovery · N01 §§2–5 | open | Positive peer case in M6. Check local denial. |
-| NW02 | Lobby, connection and joining · N01 §§6–10 | open | Positive peer case in M6. Check local denial. |
-| NW03 | Waiting and turn transition · N02/N03 | open | Positive peer case in M6. Check local denial. |
-| NW04 | Timer and rules proposals · N01/N03 | open | Positive peer case in M6. Check local denial. |
-| NW05 | Chat and interception · P07/V06 | open | Positive peer case in M6. Check local denial. |
-| NW06 | Human audience and parley · P07/V05 | open | Positive peer case in M6. Check local denial. |
-| NW07 | Leave, loss and host transfer · N01 §§11–13 | open | Positive peer case in M6. Check local denial. |
-| XR01 | Dormant e-mail branches · N04 §9 | open | E-mail play outside profile. Check absence and retained formats. |
-| XR02 | Optional providers and legacy host errors · X01/N01/P10 | open | Check supported failures and unavailable providers. |
-| XR03 | Companion map editor candidates · P05/F05 | open | Companion executable outside profile. Trace shared pickers. |
-| XR04 | Unconfirmed diagnostics or placeholders · P04 | open | Trace live callers before exclusion. |
-| XR05 | Tutorial boundary · P04 | open | Check tutorial marker exclusion. |
+| NW01 | Network entry and discovery · N01 §§2–5 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW02 | Lobby, connection and joining · N01 §§6–10 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW03 | Waiting and turn transition · N02/N03 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW04 | Timer and rules proposals · N01/N03 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW05 | Chat and interception · P07/V06 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW06 | Human audience and parley · P07/V05 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| NW07 | Leave, loss and host transfer · N01 §§11–13 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| XR01 | Dormant e-mail branches · N04 §9 | outside local profile | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| XR02 | Optional providers and legacy host errors · X01/N01/P10 | outside local profile | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| XR03 | Companion map editor candidates · P05/F05 | outside local profile | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| XR04 | Unconfirmed diagnostics or placeholders · P04 | outside local profile | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| XR05 | Tutorial boundary · P04 | outside local profile | [Local routes](#local-multiplayer-and-resource-boundaries). |
 
 ## Command routes
 
@@ -1430,7 +1481,7 @@ the specification does not remove the menu test.
 | 470 | MP02 | w | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
-| 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
+| 507 | NW05 | Ctrl+C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
 | 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 502 | AD02 | F2 | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |

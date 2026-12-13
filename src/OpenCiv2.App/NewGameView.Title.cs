@@ -165,7 +165,7 @@ internal sealed partial class NewGameView
 
     private void HotseatPage()
     {
-        Reset("Hotseat", "Share this computer. Each player will take a private turn.");
+        Reset("Local multiplayer", "Hotseat players take private turns on this computer. Network play is unavailable.");
         Button("hotseat-new", "Start a New Game", () => NewWorld(false, true));
         Button("hotseat-custom", "Customize World", () => NewWorld(true, true));
         Button("hotseat-map", "Premade World", () => FilePage("map", true));

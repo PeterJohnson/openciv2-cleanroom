@@ -176,6 +176,12 @@ def main():
             capture('title')
             for key in ('start', 'custom', 'map', 'play-scenario', 'load-game', 'local', 'settings', 'tools', 'quit'):
                 assert control(key)['enabled']
+            click('local')
+            for key in ('hotseat-new','hotseat-custom','hotseat-map','hotseat-scenario','hotseat-load','home'):
+                assert control(key)['enabled']
+            capture('multiplayer')
+            click('home')
+            control('start')
             if phase == 'preview':
                 click('settings')
                 click('graphics')
@@ -244,6 +250,23 @@ def main():
                     driver.click(window,state['choices']['0'])
                     state=wait(lambda s:s['play']['CanAct'])
                 assert not state.get('prompt')
+                chat='single-player.menu/classic.ADVISORS/507'
+                assert not state['menu'][chat][-1]['enabled']
+                blocked=driver.play_command(window,wait,chat,open_only=True)
+                box=blocked['menu'][chat][-1]['bounds']
+                assert not box['enabled']
+                capture('chat-menu',popup=True)
+                driver.move(window,box['x']+box['width']/2,box['y']+box['height']/2)
+                driver.button(1,1)
+                driver.button(1,0)
+                wait(lambda s:s['menu'][chat][0]['open'] and not s.get('prompt'))
+                driver.key('Escape')
+                wait(lambda s:not s['menu'][chat][0]['open'])
+                driver.chord('Control_L','c')
+                capture('chat-denied')
+                checked=wait(lambda s:(s.get('play') or {}).get('CanAct'))
+                assert not checked.get('prompt') and checked.get('command')==state.get('command')
+                assert checked['play']['Observation']==state['play']['Observation']
                 if args.view:
                     exercise_view(driver, window, wait, capture, root, phase, state)
                     return

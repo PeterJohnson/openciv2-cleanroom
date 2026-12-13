@@ -579,10 +579,11 @@ internal sealed partial class SinglePlayerView
             if (item.Tag is string command)
             {
                 paths.TryAdd(command, path);
-                if (AutomationProperties.GetAutomationId(item) is { } id)
-                {
-                    paths.TryAdd(id, path);
-                }
+            }
+            // Disabled entries such as local Chat have an ID but no command delegate.
+            if (item.Items.Count == 0 && AutomationProperties.GetAutomationId(item) is { } id)
+            {
+                paths.TryAdd(id, path);
             }
 
             foreach (var child in item.Items.OfType<MenuItem>())

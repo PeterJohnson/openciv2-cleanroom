@@ -305,6 +305,14 @@ internal static class DesktopBundledContentChecks
                 Require(groups.Select(group => AutomationProperties.GetAutomationId(group)!.Split('.')[^1] + " " +
                     string.Join(" ", group.Items.Select(i => i is Separator ? "-" : AutomationProperties.GetAutomationId((MenuItem)i!)!.Split('/')[^1])))
                     .SequenceEqual(menuOrder), "bundled P05 menu groups, separators, fixed and session commands");
+                var chat = groups.SelectMany(g => g.Items.OfType<MenuItem>()).Single(m =>
+                    AutomationProperties.GetAutomationId(m) == "single-player.menu/classic.ADVISORS/507");
+                Require(!chat.IsEnabled, "Chat is unavailable in local play");
+                var observer = owner.Player!;
+                var beforeChat = observer.ObserveSinglePlayer()!.Observation;
+                EnterCity(view, KeyModifiers.Control, Key.C);
+                Require(!dialog.IsVisible && ReferenceEquals(owner.Player, observer) &&
+                    observer.ObserveSinglePlayer()!.Observation == beforeChat, "Ctrl+C does not submit a command or change local control");
                 Snapshot("map");
                 Click(Find(view, "single-player.advisors")); Tick();
                 var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
