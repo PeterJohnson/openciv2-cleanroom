@@ -1,8 +1,10 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using OpenCiv2.Contracts;
@@ -16,7 +18,7 @@ internal sealed partial class AdvisorView : UserControl
     internal enum ReportAction { ResearchGoals, CommoditySearch }
     internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null,
         EncyclopediaSubject? Reference = null, MapPoint? Location = null, DemographicRow? MetricRow = null,
-        TopCityRow? Top = null, int Rank = 0, int? Era = null);
+        TopCityRow? Top = null, int Rank = 0, int? Era = null, CityStatusRow? Status = null, CityAttitudeRow? Mood = null, TradeCityRow? TradeCity = null, TradeBuildingRow? Building = null);
     private readonly RuleIconSource icons;
     private readonly Action<AdvisorKind> prepare;
     private readonly Action<CityTarget> city;
@@ -70,13 +72,14 @@ internal sealed partial class AdvisorView : UserControl
         Grid.SetColumn(sort, 1);
         var headingBar = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8, Children = { heading, status } };
         Grid.SetColumn(status, 1);
-        var top = new StackPanel { Spacing = 3, Margin = new(10, 5, 10, 0), Children = { toolbar, headingBar, summary, filters } };
+        var top = new StackPanel { Spacing = 3, Margin = new(10, 5, 10, 0), Children = { toolbar, headingBar, summary, filters, columns } };
         scroll = new() { Content = rows, Margin = new(10, 6), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Register("scroll", scroll);
         Grid.SetRow(scroll, 1);
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { top, scroll } };
         category.SelectionChanged += (_, _) => { if (!updating && category.SelectedIndex >= 0) { prepare((AdvisorKind)category.SelectedIndex); } };
-        search.TextChanged += (_, _) => Filter();
+        // TextChanged can arrive after the saved scroll position is restored.
+        search.PropertyChanged += (_, change) => { if (change.Property == TextBox.TextProperty) { Filter(); } };
         sort.SelectionChanged += (_, _) => Filter();
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { close(); e.Handled = true; } };
         DetachedFromVisualTree += (_, _) => Conceal();
@@ -95,6 +98,66 @@ internal sealed partial class AdvisorView : UserControl
         AdvisorKind.Casualties => "Casualty history",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
+    internal sealed record Bookmark(AdvisorKind Kind, string Query, int Sort, Vector Offset, CityTarget? City);
+    internal Bookmark SavePosition(CityTarget? target = null) => new(Kind, search.Text ?? "", sort.SelectedIndex, scroll.Offset, target);
+    internal void RestorePosition(Bookmark saved)
+    {
+        if (Report is not { } report || saved.Kind != Kind)
+        {
+            return;
+        }
+
+        updating = true;
+        search.Text = saved.Query;
+        sort.SelectedIndex = saved.Sort;
+        updating = false;
+        Filter();
+        if (saved.City is null)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (!ReferenceEquals(report, Report) || !IsEffectivelyVisible)
+                {
+                    return;
+                }
+
+                scroll.Offset = saved.Offset;
+                actions.Children.OfType<Button>().FirstOrDefault()?.Focus();
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+            return;
+        }
+        // A rename or a changed yield can remove the selected row from a search.
+        if (!VisibleRows.Any(row => row.City == saved.City) && preparedRows.Any(row => row.City == saved.City))
+        {
+            updating = true;
+            search.Clear();
+            updating = false;
+            Filter();
+        }
+        var row = VisibleRows.FirstOrDefault(r => r.City == saved.City);
+        if (row is null)
+        {
+            return;
+        }
+
+        var open = rows.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "advisors.city." + row.Key);
+        if (open is null)
+        {
+            return;
+        }
+
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(report, Report) || !open.IsEffectivelyVisible || !open.IsEffectivelyEnabled)
+            {
+                return;
+            }
+
+            scroll.Offset = saved.Offset;
+            open.Focus();
+            open.BringIntoView();
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
     internal void Pending(AdvisorKind kind)
     {
         Clear();
@@ -123,6 +186,12 @@ internal sealed partial class AdvisorView : UserControl
         var h = report.Heading;
         heading.Text = $"{h.RulerTitle} {h.Ruler} · {h.Civilization} · {h.Government} · {h.DateText ?? Number(h.Year)}";
         (summary.Text, preparedRows) = Describe(report);
+        if (Kind is AdvisorKind.CityStatus or AdvisorKind.Attitudes or AdvisorKind.Trade)
+        {
+            columns.Child = DomesticLine(null);
+            columns.IsVisible = true;
+            sameNames.UnionWith(preparedRows.Where(row => row.City is not null).GroupBy(row => row.Name, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1).Select(group => group.Key));
+        }
         if (report is ScienceAdvisorReport)
         {
             AddAction("research-goals", "Research goals…", ReportAction.ResearchGoals);
@@ -139,11 +208,12 @@ internal sealed partial class AdvisorView : UserControl
         {
             var button = new Button { Content = caption };
             AutomationProperties.SetAutomationId(button, "advisors." + id);
-            button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { reportAction(action); } };
+            button.Click += (_, _) => { if (ReferenceEquals(Report, report) && actions.Children.Contains(button)) { reportAction(action); } };
             actions.Children.Add(button);
             actions.IsVisible = true;
         }
     }
+    internal void Explain(string message) => status.Text = message;
     internal void Unavailable(string message)
     { Clear(); status.Text = message; Controls["refresh"].IsEnabled = category.IsEnabled = true; }
     internal void PreparationAvailable(bool ready)
@@ -164,6 +234,9 @@ internal sealed partial class AdvisorView : UserControl
     }
     private void Clear()
     {
+        sameNames.Clear();
+        columns.Child = null;
+        columns.IsVisible = false;
         Report = null;
         preparedRows = [];
         VisibleRows = [];
@@ -208,6 +281,11 @@ internal sealed partial class AdvisorView : UserControl
         foreach (var row in VisibleRows)
         {
             var paper = index++ % 2 == 0 ? Brush.Parse("#E8DABF") : Brush.Parse("#FFFAED");
+            if (columns.IsVisible)
+            {
+                rows.Children.Add(new Border { Child = DomesticLine(row), Background = paper, Padding = new(8, 4, 22, 4) });
+                continue;
+            }
             if (row.MetricRow is { } metric)
             {
                 var line = MetricLine(metric);

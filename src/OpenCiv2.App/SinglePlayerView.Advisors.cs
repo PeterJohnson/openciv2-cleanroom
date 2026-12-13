@@ -7,6 +7,10 @@ namespace OpenCiv2.App;
 internal sealed partial class SinglePlayerView
 {
     private readonly AdvisorView advisors;
+    private (ClientIdentity? Observer, AdvisorView.Bookmark Position)? returnToAdvisor;
+    private AdvisorView.Bookmark? restoreReportRow;
+    private (ClientIdentity? Observer, CommandId Id, TradeAdvisorReport Report, AdvisorView.Bookmark Bookmark)? tradeReturn;
+    private bool searched;
     private CommandId? advisorCommand;
     private ClientIdentity? advisorObserver;
     private ulong? advisorRevision;
@@ -28,6 +32,12 @@ internal sealed partial class SinglePlayerView
         if (encyclopedia.IsVisible && encyclopediaInteraction is null && owner.Ready && !owner.Stopped && boundPlayer is not null
             && encyclopediaObserver == panel.View.Identity && encyclopediaRevision == CurrentAdvisorRevision)
         { return !owner.Busy; }
+        if (tradeReturn is { } search && search.Observer == panel.View.Identity)
+        {
+            try
+            { return boundPlayer?.Result(search.Id)?.Status.Terminal() == true; }
+            catch (AccessException) { ConcealAdvisors(); return false; }
+        }
         if (!advisors.IsVisible)
         { return false; }
         // Keep the report at its command boundary instead of immediately advancing
@@ -40,6 +50,9 @@ internal sealed partial class SinglePlayerView
 
     private void ConcealAdvisors()
     {
+        returnToAdvisor = null;
+        restoreReportRow = null;
+        tradeReturn = null;
         advisors.Conceal();
         advisorCommand = null;
         advisorObserver = null;
@@ -69,6 +82,38 @@ internal sealed partial class SinglePlayerView
         { advisors.Unavailable("Unable to prepare report: " + panel.View.Command?.Code); }
         Refresh();
     }
+    private void ResumeTrade()
+    {
+        if (tradeReturn is not { } saved)
+        {
+            return;
+        }
+
+        if (boundPlayer is null || !ReferenceEquals(boundPlayer, owner.Player) || panel.View.Identity != saved.Observer
+            || pauseForControl || editor?.IsVisible == true || owner.Stopped || panel.View.Command is not { } command || command.Correlation.Command != saved.Id)
+        { tradeReturn = null; return; }
+        searched |= command.Interaction is not null;
+        if (!command.Status.Terminal())
+        {
+            return;
+        }
+
+        tradeReturn = null;
+        if (command.Status != CommandStatus.Completed || panel.View.SinglePlayer?.CanAct != true)
+        {
+            return;
+        }
+        // C07 is informational. Reuse the originating snapshot without issuing
+        // another city calculation or running custom maintenance hooks twice.
+        advisorObserver = saved.Observer;
+        advisorRevision = CurrentAdvisorRevision;
+        advisors.Show(saved.Report);
+        advisors.RestorePosition(saved.Bookmark);
+        if (!searched)
+        {
+            advisors.Explain("Supply search requires knowledge of Trade.");
+        }
+    }
     private void CompleteAdvisor()
     {
         if (advisorCommand is not { } id)
@@ -86,6 +131,11 @@ internal sealed partial class SinglePlayerView
             if (prepared is null)
             { advisors.Unavailable("The game has changed. Refresh to prepare a current report."); return; }
             advisors.Show(prepared.Report);
+            if (restoreReportRow is { } bookmark)
+            {
+                restoreReportRow = null;
+                advisors.RestorePosition(bookmark);
+            }
             advisorRevision = CurrentAdvisorRevision;
         }
         catch (Exception error)
@@ -108,8 +158,14 @@ internal sealed partial class SinglePlayerView
         if (advisors.Report is null || panel.View.SinglePlayer?.CanAct != true
             || panel.View.Cities?.Records.Any(c => c.Slot == target.Slot && c.Token == target.Token) != true)
         { return; }
+        var origin = advisors.SavePosition(target);
+        var observer = panel.View.Identity;
         presentation.SelectedCity = target;
         OpenCity();
+        if (cityOpen && observer == panel.View.Identity)
+        {
+            returnToAdvisor = (observer, origin);
+        }
     }
     private void LocateAdvisorCasualty(MapPoint position)
     {
@@ -152,7 +208,16 @@ internal sealed partial class SinglePlayerView
             return;
         }
 
+        var report = advisors.Report as TradeAdvisorReport;
+        var position = advisors.SavePosition();
         ConcealAdvisors();
-        Submit(command);
+        if (report is null)
+        { Submit(command); return; }
+        if (panel.Submit(new(command, new([]))) && panel.View.Command is { } request)
+        {
+            tradeReturn = (panel.View.Identity, request.Correlation.Command, report, position);
+            searched = false;
+        }
+        Refresh();
     }
 }

@@ -1,0 +1,112 @@
+[
+  {
+    "path": "build/m5a/cargotrade800-5/receipt.json",
+    "sha256": "ac599a53cca4d7be595cfb12883eeb15a068fee603ad8a8f193ef4e23897ef60",
+    "driver": "14e38aa330ee8c43f1fea4afadd560373949154bc38724c33fce112af561e80b",
+    "fixture": "f496651d6c5ac194a9f19b9a3f0e974c34537b4206ec0d271518773af72855b2",
+    "checks": [
+      {
+        "name": "trade",
+        "sha256": "4c933818ed27130f08b50a75e8414c0050d0cfa99cc6a8ff6f0db76c710e634b",
+        "size": "800x600"
+      },
+      {
+        "name": "commodity",
+        "sha256": "4b051b685fb1670544cb60576d8a8d5d7bd9c4f443d07cf6b46c91bc1ebb71be",
+        "size": "800x600"
+      },
+      {
+        "name": "matches",
+        "sha256": "90d88eb6c15836a9132db4232da1b4d1b81b0c4fa6c0940393bea4538e1f395c",
+        "size": "800x600"
+      },
+      {
+        "name": "no-match",
+        "sha256": "bd15ae288d8b81fa951a71bf154ce0697f2cde29780e49c0072f28e2d5b7b1d2",
+        "size": "800x600"
+      },
+      {
+        "name": "restored",
+        "sha256": "a7723bfe18b5c23b4e4062d214a0f1fac4416a0f05eafc58ff9bbfd44411efcb",
+        "size": "800x600"
+      },
+      {
+        "name": "map",
+        "sha256": "6e0eefd5281ec52a788c46af93323ee719450905b263db9aeab9b9290ff2cf8d",
+        "size": "800x600"
+      },
+      {
+        "name": "unrest",
+        "sha256": "4ca4d0a3f1aa6c74e3b1b3df13321d3c8687ee78eafe6121959e0ceecc39d76d",
+        "size": "800x600"
+      },
+      {
+        "name": "specialist",
+        "sha256": "a5d9143aaa1bdd4ee7da7f4928c011adaf0d42031743f0424eab3306e2f2c7d5",
+        "size": "800x600"
+      },
+      {
+        "name": "changed",
+        "sha256": "65f969992ec8b19cca66f0f39516b59736853ea0bcbb985e6f46aa140cef89ef",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5d2b5cc14013819084872744e2c5be219ca70fb69c7f944f9dcd6aec753a5e94"
+  },
+  {
+    "path": "build/m5a/cargotrade1200-5/receipt.json",
+    "sha256": "65228d9099c480923c66ec45e31fc38f3facae142c235c8fcec9585e617a0dd9",
+    "driver": "14e38aa330ee8c43f1fea4afadd560373949154bc38724c33fce112af561e80b",
+    "fixture": "83d9eb3a08d542eba608f04f804c679f30218c9b8a4c46d2d31e052b1c9a136f",
+    "checks": [
+      {
+        "name": "trade",
+        "sha256": "c74204cffbc7269bd819e9ae7febbdc02c0b39649544ba22df49b2fa7979abb9",
+        "size": "1200x850"
+      },
+      {
+        "name": "commodity",
+        "sha256": "5fe3601103b39687b1620e09a8a05626d1bf19d7d93d9a6834964a4e0f8ac119",
+        "size": "1200x850"
+      },
+      {
+        "name": "matches",
+        "sha256": "94989264e35df967ce6a46a95f56a279beadd5a98a152f5723cce58d8f54a88e",
+        "size": "1200x850"
+      },
+      {
+        "name": "no-match",
+        "sha256": "d2dc8b011be0aecac72dfaa500b09a9964147aa7c12f6a4114f903ec8571ff03",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored",
+        "sha256": "5c5f77aff3ce29594d9b923524d2fe037d2bb05d4ccee4a3468478464ea856cc",
+        "size": "1200x850"
+      },
+      {
+        "name": "map",
+        "sha256": "f2793c8cbf08b9325714e1422e5641e84a197f6c24f3f4ba6ba887583112ccef",
+        "size": "1200x850"
+      },
+      {
+        "name": "unrest",
+        "sha256": "f83202c3a872ec0c3d86c9696b9869bdd64d536cff7c4f440a3ccd7b240f70c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "specialist",
+        "sha256": "4af91ef7075b160dfcd5e6cf9291402cfe81d430d5ef15f49dcc64c8cb0dbe98",
+        "size": "1200x850"
+      },
+      {
+        "name": "changed",
+        "sha256": "33b136b2450f8e683c274c4dbe3d1a649019df1beda61d1c25161a8372892c9b",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5d2b5cc14013819084872744e2c5be219ca70fb69c7f944f9dcd6aec753a5e94"
+  }
+]

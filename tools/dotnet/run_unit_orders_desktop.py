@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--cargo', choices=('visit','empty','disabled'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -655,7 +655,61 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.cargo:
+            if args.cargo=='trade':
+                driver.key('F5')
+                trade=wait(lambda s:s.get('advisorPrepared') and s.get('supplySearch'))
+                capture('trade')
+                driver.click(window,read()['supplySearch'])
+                def see_goods():
+                    wait(lambda s:s.get('prompt')=='Search commodities' and (s.get('choices',{}).get('1') or {}).get('height',0)>0)
+                def pick(key):
+                    time.sleep(.25)
+                    driver.click(window,read()['choices'][str(key)])
+                see_goods()
+                capture('commodity')
+                pick(1)
+                found=wait(lambda s:'supply and demand' in (s.get('prompt') or ''))
+                assert 'Supplies' in found['prompt'] and 'Demands' in found['prompt'] and 'Juniper' in found['prompt']
+                capture('matches')
+                pick(next(k for k in found['choices'] if k!='-1'))
+                see_goods()
+                pick(2)
+                wait(lambda s:'No known cities' in (s.get('prompt') or ''))
+                capture('no-match')
+                pick(0)
+                see_goods()
+                driver.key('Escape')
+                restored=wait(lambda s:s.get('advisorPrepared') and s.get('supplySearch'))
+                assert restored['advisorRows']==trade['advisorRows']
+                capture('restored')
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen') and s.get('play') and s['play']['CanAct'])
+                capture('map')
+                driver.key('F4')
+                moods=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==1)
+                row=next(r for r in moods['advisorRows'] if r['Name']=='Juniper')
+                assert 'Unhappy' in row['Detail']
+                capture('unrest')
+                driver.click(window,read()['advisorCities']['advisors.city.'+row['Key']])
+                opened=wait(lambda s:s.get('cityOpen') and s.get('city') and s['cityControls'].get('tile.20'))
+                assert opened['city']['City']['Disorder']
+                def work(index):
+                    time.sleep(.3)
+                    driver.click(window,read()['cityControls']['tile.'+str(index)])
+                work(20)
+                ready=wait(lambda s:s.get('cityOpen') and s.get('city') and any(t['Index']!=20 and t['Worked'] for t in s['city']['City']['Tiles']))
+                assignment=next(t for t in ready['city']['City']['Tiles'] if t['Index']!=20 and t['Worked'])
+                work(assignment['Index'])
+                wait(lambda s:s.get('city') and not s['city']['City']['Tiles'][assignment['Index']]['Worked'] and s['city']['City']['Citizens']['Specialists'])
+                capture('specialist')
+                driver.click(window,read()['cityControls']['close'])
+                updated=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==1)
+                changed=next(r for r in updated['advisorRows'] if r['Key']==row['Key'])
+                assert changed!=row and 'entertainers' in changed['Detail']
+                capture('changed')
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen') and s.get('play') and s['play']['CanAct'])
+            elif args.cargo:
                 def choice(value):
                     time.sleep(.25)
                     driver.click(window, read()['choices'][str(value)])

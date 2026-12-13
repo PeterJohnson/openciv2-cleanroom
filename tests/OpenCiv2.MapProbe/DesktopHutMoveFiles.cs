@@ -81,6 +81,15 @@ internal static class DesktopHutMoveFiles
                     city.Supplies[0] = (sbyte)(cargo == "empty" ? -1 : 1);
                     city.Supplies[1] = -2;
                     city.Supplies[2] = -3;
+                    if (cargo == "trade")
+                    {
+                        ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
+                        civ.Advances = civ.Advances.With(OpenCiv2.Core.Rules.AdvanceIds.Trade);
+                        city.Demands[0] = 1;
+                        city.Flags.Disorder = true;
+                        city.Size = 5;
+                        city.Unhappy = 2;
+                    }
                     Write(game, runtime, null);
                 });
                 return;

@@ -135,7 +135,11 @@ internal static partial class DesktopAdvisorChecks
                 "informational goal cancellation preserves research and knowledge");
 
             Open(AdvisorKind.Trade); cursor = owner.Player!.SubmissionCursor;
-            Click(Find(report, "advisors.supply-search")); view.Tick(false);
+            var totals = (TradeAdvisorReport)report.Report!;
+            Require(totals.Tax == totals.Cities.Sum(c => c.Tax ?? 0) && totals.Science == totals.Cities.Sum(c => c.Science ?? 0)
+                && totals.Upkeep == totals.Buildings.Sum(b => b.Upkeep), "tax, science and maintenance match the published rows");
+            var originalSearch = Find(report, "advisors.supply-search");
+            Click(originalSearch); view.Tick(false);
             Require(!report.IsVisible && dialog.Prompt == "Search commodities" && dialog.Choices.Count == 17
                 && owner.Player.SubmissionCursor == cursor + 1, "trade opens the existing private commodity chooser once");
             Click(dialog.Choices[0]); view.Tick(false);
@@ -143,11 +147,14 @@ internal static partial class DesktopAdvisorChecks
             Click(dialog.Choices.First(p => p.Key != -1).Value); view.Tick(false);
             Require(dialog.Prompt == "Search commodities", "commodity report returns to the retained chooser");
             Click(dialog.Choices[-1]); view.Tick(false);
+            Require(report.IsVisible && report.Report is TradeAdvisorReport && owner.Player.SubmissionCursor == cursor + 1, "search returns to trade without a second preparation");
+            Click(originalSearch);
+            Require(owner.Player.SubmissionCursor == cursor + 1, "retired search button cannot submit against the restored report");
             civilization.Advances = civilization.Advances.With(AdvanceIds.Trade, false);
             Open(AdvisorKind.Trade); cursor = owner.Player!.SubmissionCursor;
             Click(Find(report, "advisors.supply-search")); view.Tick(false);
-            Require(!dialog.IsVisible && !report.IsVisible && owner.Player.SubmissionCursor == cursor + 1,
-                "missing Trade follows the mechanic's unavailable path without fabricating a chooser");
+            Require(!dialog.IsVisible && report.IsVisible && report.Report is TradeAdvisorReport && owner.Player.SubmissionCursor == cursor + 1,
+                $"missing Trade follows the unavailable path without a chooser. Owner={owner.GetType().Name} Dialog={dialog.IsVisible} visible={report.IsVisible} kind={report.Report?.Kind} before={cursor} after={owner.Player.SubmissionCursor}");
 
             if (owner is HotseatDesktopGame hotseat)
             {

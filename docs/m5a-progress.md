@@ -794,6 +794,32 @@ All five F04 city-presentation cases and all 3,324 native cases passed
 The final desktop build passed 1,553 advisor checks, two private handoffs
 and restored hotseat authentication and expiry.
 
+## Domestic advisors
+
+[Loaded desktop runs](validation/m5a-domestic.json) passed 51 checks each
+at 800×600 and 1200×850. F4, F1 and F5 opened aligned city reports.
+Selecting Managed City, assigning an entertainer and changing Phalanx to
+Settlers returned to updated rows with the correct mood, specialists,
+art and shield costs. Selling, buying, finding the city and saving still
+worked. The resulting SAVs matched byte for byte. A trial run rejected
+during a concurrent source edit was excluded.
+
+[Native fixture runs](validation/m5a-trade.json) at both sizes exercised a
+city in civil disorder. Opening Juniper from F4 and removing a worker
+updated the citizen groups on return. Supply search showed the local
+supply and demand together and only the disclosed foreign demand, then
+an empty result, retry and return to Trade. An unnamed foreign city
+initially produced an invalid choice. It now has a nonempty fallback
+label. Search results use the original disclosed roster.
+
+[Desktop regressions](validation/m5a-domestic-regression.json) check
+matching totals, duplicate names, private handoffs and the bottom of a
+50-city descending filtered list after a production edit. A missing Trade
+advance originally let the input loop progress an extra command. The
+search now holds its completion boundary, explains the prerequisite and
+restores the report without repeating its calculations. 95 focused C07
+and P07 cases passed locally. This is cleanroom integration evidence.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -863,13 +889,13 @@ and restored hotseat authentication and expiry.
 | CI16 | Turn news · F04/V01/W05 | open | — |
 | TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo) |
 | TR02 | Caravan city entry · U02/C07 | open | — |
-| TR03 | Commodity search · P07 §7/C07 | open | — |
-| AD01 | City Status · P07 §3 | open | — |
+| TR03 | Commodity search · P07 §7/C07 | desktop checked | [Domestic advisors](#domestic-advisors) |
+| AD01 | City Status · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD02 | Defense Minister · P07 §6 | open | — |
 | AD03 | Foreign Minister · P07 §10 | open | — |
 | AD04 | Embassy and intelligence · P07 §9 | open | — |
-| AD05 | Attitude Advisor · P07 §3 | open | — |
-| AD06 | Trade Advisor · P07 §7 | open | — |
+| AD05 | Attitude Advisor · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
+| AD06 | Trade Advisor · P07 §7 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD07 | Science Advisor · P07 §8 | open | — |
 | AD08 | Casualties · P07 §13 | open | — |
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
@@ -1025,11 +1051,11 @@ the specification does not remove the menu test.
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
 | 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
-| 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus). |
+| 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 502 | AD02 | F2 | open | [Bundled routes](#bundled-menus). |
 | 503 | AD03 | F3 | open | — |
-| 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus). |
-| 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus). |
+| 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
+| 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 506 | AD07 | F6 | open | [Bundled routes](#bundled-menus). |
 | 508 | AD08 | Ctrl+D | open | [Bundled routes](#bundled-menus). |
 | 601 | WR01 | F7 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |

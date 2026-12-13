@@ -829,6 +829,7 @@ internal sealed partial class SinglePlayerView : UserControl
             map.Select(new(live.Position, MapPickKind.Unit));
             map.Recenter(live.Position);
             returnToLog = null;
+            returnToAdvisor = null;
             CloseCity();
             map.Focus();
             if (action == "locate")
@@ -902,6 +903,23 @@ internal sealed partial class SinglePlayerView : UserControl
         returnToLog = null;
         cityOpen = false;
         cityManagement.Close();
+        var reportOrigin = returnToAdvisor;
+        returnToAdvisor = null;
+        if (reportOrigin is { } saved && boundPlayer is not null && ReferenceEquals(boundPlayer, owner.Player)
+            && saved.Observer == panel.View.Identity && panel.View.SinglePlayer?.CanAct == true)
+        {
+            restoreReportRow = saved.Position;
+            OpenAdvisor(saved.Position.Kind);
+            if (advisorCommand is null)
+            {
+                restoreReportRow = null;
+            }
+
+            if (advisors.IsVisible)
+            {
+                return;
+            }
+        }
         Refresh();
         if (origin is not null && origin == panel.View.Identity && boundPlayer is not null && ReferenceEquals(boundPlayer, owner.Player))
         {
@@ -1270,6 +1288,7 @@ internal sealed partial class SinglePlayerView : UserControl
             feedback = "";
             editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
         }
+        ResumeTrade();
         CompleteAdvisor();
         // An automatic turn segment replaces the current receipt. Keep the
         // settled order observable for this binding across that transition.
@@ -1676,6 +1695,11 @@ internal sealed partial class SinglePlayerView : UserControl
         advisorsOpen = advisors.IsVisible,
         advisorRows = boundPlayer is not null && advisors.IsVisible && advisors.Report is not null
             ? advisors.VisibleRows.Select(row => new { row.Key, row.Name, row.Detail, row.Era, row.Rank }).ToArray() : null,
+        supplySearch = advisors.IsVisible && boundPlayer is not null && advisors.GetLogicalDescendants().OfType<Button>()
+            .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "advisors.supply-search") is { } searchAction ? Box(searchAction) : null,
+        advisorCities = advisors.IsVisible && boundPlayer is not null ? advisors.GetLogicalDescendants().OfType<Button>()
+            .Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("advisors.city.", StringComparison.Ordinal) == true)
+            .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
         advisorPrepared = advisors.IsVisible && advisors.Report is not null,
         advisorKind = advisors.IsVisible ? (AdvisorKind?)advisors.Kind : null,
         editorOpen = editor?.IsVisible == true,

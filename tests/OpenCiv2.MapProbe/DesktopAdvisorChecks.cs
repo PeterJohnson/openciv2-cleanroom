@@ -43,6 +43,7 @@ internal static partial class DesktopAdvisorChecks
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output); int checks = NativeCityNoticeActions(atlas, fonts, output) + ClassicMenuActions(atlas, fonts, output) + NativeMenuActions(atlas, fonts, output) + StockRulesActions(atlas, fonts, output) + NativeProductionTextActions(atlas, fonts, output) + NativeUnitActionTextActions(atlas, fonts, output) + ProductionAdviceActions(atlas, fonts, output) + NativeCityContentActions(atlas, fonts, output);
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
+        Presentation();
         string referenceRoot = Path.Combine(Path.GetTempPath(), "oc2-foreign-reference-" + Guid.NewGuid().ToString("N"));
         ClassicGameplayResources referenceResources;
         Directory.CreateDirectory(referenceRoot);
@@ -91,7 +92,6 @@ internal static partial class DesktopAdvisorChecks
         checks += HeraldActions(atlas, fonts, output);
         foreach (int profile in new[] { 0, 1 })
             foreach (bool accepted in new[] { false, true }) RestoredHotseatForeign(profile, accepted);
-        Presentation();
         Hotseat();
         File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks, councilVideo = Environment.GetEnvironmentVariable("OC2_TEST_COUNCIL_VIDEO") is not null }));
         File.WriteAllText(Path.Combine(output, "desktop-advisors.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
@@ -525,6 +525,25 @@ internal static partial class DesktopAdvisorChecks
                 && report.VisibleRows[1].Art == new RuleIllustration(RuleIllustrationKind.Building, 39), "signed yields/costs and custom production retain exact values");
             ((ComboBox)report.Controls["sort"]).SelectedIndex = 2;
             Click(Find(report, "advisors.city.city.2.22")); Require(opened == second && requests == 0, "same-name sorted city uses slot and token");
+            // A fresh report after a production edit must not jump back to the top.
+            var many = Enumerable.Range(1, 50).Select(i => new CityStatusRow(
+                new(new((ushort)i), new(11)), $"Town {i:D2}", 1, 2, 3, 4, "Guard", 5, 10)).ToArray();
+            report.Show(new CityStatusReport(heading, new(many)));
+            var search = (TextBox)report.Controls["search"];
+            var list = (ScrollViewer)report.Controls["scroll"];
+            search.Text = "Town"; Dispatcher.UIThread.RunJobs();
+            list.Offset = new(0, list.Extent.Height - list.Viewport.Height);
+            Dispatcher.UIThread.RunJobs();
+            var bookmark = report.SavePosition(many[0].City);
+            Require(bookmark.Offset.Y > 0 && report.VisibleRows[^1].Name == "Town 01", "scrolled descending status list reaches first slot");
+            report.Conceal();
+            many[0] = many[0] with { ProductionName = "Scout" };
+            report.Show(new CityStatusReport(heading, new(many)));
+            report.RestorePosition(bookmark);
+            Dispatcher.UIThread.RunJobs();
+            Require(Math.Abs(bookmark.Offset.Y - list.Offset.Y) < 2 && search.Text == "Town"
+                && report.VisibleRows[^1].Detail.Contains("Scout") && requests == 0, "fresh status row retains search, ordering and scroll");
+            report.Conceal();
             report.Show(new TradeAdvisorReport(heading, new([new(first, "Disorder", true, null, null)]), new([new(1, "Palace", 2, 6)]), -3, 4, 6, 20));
             Require(report.VisibleRows.Single(r => r.City is not null).Detail.Contains("Tax: Unavailable · Science: Unavailable"), "disorder never invents zero income");
             report.Show(new ScienceAdvisorReport(heading, 2, "Custom research", 50, 10, 0, null,

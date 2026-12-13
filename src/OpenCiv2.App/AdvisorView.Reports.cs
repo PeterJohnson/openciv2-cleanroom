@@ -18,10 +18,10 @@ internal sealed partial class AdvisorView
             case CityStatusReport r:
                 return ("City resources and production.", r.Cities.Select(c => new Row(CityKey(c.City), c.Name,
                     $"Food {Number(c.Food)} · Shields {Number(c.Shields)} · Trade {Number(c.Trade)}\nProduction: {c.ProductionName} · {Number(c.ShieldStock)}/{Number(c.ShieldCost)} shields",
-                    Production(c.Production), c.City)).ToArray());
+                    Production(c.Production), c.City, Status: c)).ToArray());
             case CityAttitudesReport r:
                 return ("City mood and specialists.", r.Cities.Select(c => new Row(CityKey(c.City), c.Name, Mood(c),
-                    City: c.Owner == r.Heading.Actor ? c.City : null)).ToArray());
+                    City: c.Owner == r.Heading.Actor ? c.City : null, Mood: c)).ToArray());
             case TopCitiesReport r:
                 return ("Leading cities in report rank order.", r.Cities.Select((c, i) => new Row(CityKey(c.City.City), c.City.Name,
                     $"Rank {i + 1} · Score {Number(c.Score)} · {c.Names?.Civilization ?? $"Civilization {c.City.Owner.Value}"}\n{Mood(c.City)}\nWonders: {string.Join(", ", (c.Names?.Wonders ?? new(c.Wonders.Select(w => $"Wonder {w + 1}"))).DefaultIfEmpty("None"))}",
@@ -42,9 +42,9 @@ internal sealed partial class AdvisorView
             case TradeAdvisorReport r:
                 return ($"Tax {Number(r.Tax)} · Science {Number(r.Science)} · Upkeep {Number(r.Upkeep)} · Estimated research turns {Number(r.ResearchTurns)}",
                     r.Cities.Select(c => new Row(CityKey(c.City), c.Name,
-                        $"{(c.Disorder ? "Civil disorder · " : "")}Tax: {Optional(c.Tax)} · Science: {Optional(c.Science)}", City: c.City))
+                        $"{(c.Disorder ? "Civil disorder · " : "")}Tax: {Optional(c.Tax)} · Science: {Optional(c.Science)}", City: c.City, TradeCity: c))
                     .Concat(r.Buildings.Select(b => new Row("building." + b.Building, b.Name,
-                        $"Buildings {Number(b.Count)} · Upkeep {Number(b.Upkeep)}", new(RuleIllustrationKind.Building, b.Building)))).ToArray());
+                        $"Buildings {Number(b.Count)} · Upkeep {Number(b.Upkeep)}", new(RuleIllustrationKind.Building, b.Building), Building: b))).ToArray());
             case ScienceAdvisorReport r:
                 return ($"Research: {r.ResearchName ?? "None"} · {Number(r.Progress)}/{Number(r.Cost)} science\nScience per turn: {Number(r.Science)} · Estimated turns: {Optional(r.ResearchTurns)}",
                     r.Advances.Select(a => new Row("advance." + a.Advance, a.Name, a.FirstDiscoverer ? "First discovered by your civilization." : "Known to your civilization.",

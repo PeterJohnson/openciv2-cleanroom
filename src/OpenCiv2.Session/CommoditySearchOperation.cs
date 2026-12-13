@@ -42,6 +42,7 @@ public sealed class CommoditySearchOperation(int? viewer = null, ParticipantId? 
                 var who = recipient ?? context.Actor.Participant;
                 List<InteractionOption> options = [];
                 string text;
+                string? intro = null;
                 if (pending is CommoditySearchMenu menu)
                 {
                     text = "Search commodities";
@@ -57,10 +58,18 @@ public sealed class CommoditySearchOperation(int? viewer = null, ParticipantId? 
                     }
                     else
                     {
-                        text += string.Join("\n", report.Cities.Select(row => $"{row.Name} ({(row.Adjective is null ? "" : row.Adjective + ", ")}{row.Size}): "
+                        text += string.Join("\n", report.Cities.Select(row => $"{TradeDisplay.CityLabel(row)} ({(row.Adjective is null ? "" : row.Adjective + ", ")}{row.Size}): "
                             + (row.Demand ? "Demands " : "Supplies ") + report.Name));
                         text += "\nSelect a listed city to return to commodity search.";
-                        options.AddRange(report.Cities.DistinctBy(row => row.City.Slot).Select(row => new InteractionOption(row.City.Slot.Value, row.Name)));
+                        intro = $"{report.Name} supply and demand. Select a city to search again.";
+                        foreach (var group in report.Cities.GroupBy(row => row.City.Slot))
+                        {
+                            var row = group.First();
+                            var name = TradeDisplay.CityLabel(row);
+                            string role = string.Join(" · ", group.Select(entry => entry.Demand ? "Demands" : "Supplies"));
+                            var whoOwns = row.Adjective is { } adjective ? adjective + " · " : "";
+                            options.Add(new(row.City.Slot.Value, name, $"{whoOwns}Size {row.Size} · {role}"));
+                        }
                     }
                 }
                 else
@@ -69,7 +78,8 @@ public sealed class CommoditySearchOperation(int? viewer = null, ParticipantId? 
                 }
 
                 options.Add(new(-1, "Close search"));
-                prompt = new(text, who, null, new(options.Select(o => o.Value))) { Options = new(options) };
+                prompt = TradeDisplay.Bind(new(text, who, null, new(options.Select(o => o.Value))) { Options = new(options) },
+                    pending is CommoditySearchMenu ? "Supply search" : "Trade partners", goods: pending is CommoditySearchMenu, intro: intro);
                 context.Publish();
             }
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);

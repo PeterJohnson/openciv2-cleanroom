@@ -10,7 +10,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
-if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "visit" or "empty" or "disabled")
+if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "visit" or "empty" or "disabled" or "trade")
 {
     DesktopHutMoveFiles.Create(cargoPath, cargo: cargoType);
     return;

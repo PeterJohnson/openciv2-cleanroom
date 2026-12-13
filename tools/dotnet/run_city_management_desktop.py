@@ -27,6 +27,7 @@ def main():
     parser.add_argument('--assets', type=Path)
     parser.add_argument('--fonts', type=Path)
     parser.add_argument('--previews', action='store_true')
+    parser.add_argument('--domestic',action='store_true')
     parser.add_argument('--reports', action='store_true')
     parser.add_argument('--council', action='store_true')
     parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
@@ -334,6 +335,30 @@ def main():
             checked('close-discards-draft', lambda s: report(s).get('Name') == initial_name)
             enter('name', 'Managed City', 'cityControls'); city_click('rename')
             checked('rename-publishes-fresh-report', lambda s: report(s).get('Name') == 'Managed City' and report(s)['City'] == target)
+            def visit(key,kind,name):
+                city_click('close')
+                if key!='F4':
+                    wait(lambda s:s.get('advisorPrepared'))
+                    driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen') and not s.get('cityOpen'))
+                driver.key(key)
+                first=wait(lambda s:s.get('advisorPrepared') and s.get('advisorKind')==kind and s.get('advisorCities'))
+                capture(name)
+                row=next(r for r in first['advisorRows'] if r['Name']=='Managed City')
+                click('advisors.city.'+row['Key'],'advisorCities')
+                wait(lambda s:ready(s) and report(s)['City']==target)
+                def return_to_row():
+                    city_click('close')
+                    second=wait(lambda s:s.get('advisorPrepared') and s.get('advisorKind')==kind and s.get('advisorCities'))
+                    restored=next(r for r in second['advisorRows'] if r['Key']==row['Key'])
+                    assert first['command']['Correlation']!=second['command']['Correlation']
+                    checks.append(dict(name=name+'-return',before=row,after=restored))
+                    capture(name+'-return')
+                    click('advisors.city.'+row['Key'],'advisorCities')
+                    wait(lambda s:ready(s) and report(s)['City']==target)
+                    return restored
+                return return_to_row
+            if args.domestic: attitudes=visit('F4',1,'attitudes')
             city_click('tile.20')
             state = wait(ready); time.sleep(.2); state = read()
             tile = next(t for t in report(state)['Tiles'] if t['Index'] != 20 and t['Worked'])
@@ -354,8 +379,12 @@ def main():
             checked('tax-collector-to-scientist', lambda s: report(s)['Citizens']['Specialists'][0] == 3)
             city_click('citizen.' + str(citizen))
             checked('scientist-to-entertainer', lambda s: report(s)['Citizens']['Specialists'][0] == 1)
+            if args.domestic:
+                assert 'entertainers' in attitudes()['Detail']
             city_click('tile.' + str(tile['Index']))
             checked('specialist-returns-to-tile', lambda s: len(report(s)['Citizens']['Specialists']) == specialists)
+            if args.domestic:
+                overview=visit('F1',0,'city-status')
             city_click('production-tab')
             for mode, key in [(1, 'UnitsOnly'), (2, 'ImprovementsOnly'), (0, None)]:
                 city_click('automate.' + str(mode))
@@ -370,6 +399,12 @@ def main():
             state = wait(lambda s: ready(s) or spec(s) and spec(s)['Prompt'].startswith('Change '))
             if spec(state): reply(1)
             checked('manual-production-choice', lambda s: report(s)['Production']['Item'] == 0 and not report(s)['Production']['Automated'])
+            if args.domestic:
+                product=report(read())['Production']['Name']
+                assert product in overview()['Detail']
+                trade=visit('F5',5,'trade')
+                trade()
+                city_click('production-tab')
             gold = read()['play']['Gold']
             city_click('sell.4'); wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Sell ')); reply(0)
             checked('sale-decline-preserves-improvement', lambda s: s['play']['Gold'] == gold and any(f['Item'] == 4 for f in report(s)['Facilities']))
@@ -388,6 +423,10 @@ def main():
             assert read()['play']['Observation']['Revision'] == before, 'Painting unexpectedly scheduled a command'
             checks.append({'name': 'idle-report-is-pure', 'revision': before})
             city_click('close'); wait(lambda s: not s.get('cityOpen'))
+            if args.domestic:
+                wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==5)
+                driver.key('Escape')
+                before=wait(lambda s:not s['advisorsOpen'])['play']['Observation']['Revision']
             driver.chord('Shift_L', 'c')
             wait(lambda s: s.get('findResults'))
             enter('find.search', 'zzzz')

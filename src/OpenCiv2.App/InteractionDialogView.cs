@@ -265,10 +265,20 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
-            var cargo = CargoDisplay.Read(view.Spec);
+            var cargo = TradeDisplay.Read(view.Spec);
             if (cargo is not null)
             {
                 title.Text = cargo.Title;
+                if (cargo.Goods)
+                {
+                    card.MinWidth = card.MaxWidth = 680;
+                }
+
+                if (cargo.Intro is not null)
+                {
+                    card.MinWidth = 460;
+                }
+
                 if (cargo.Paired)
                 {
                     card.MinWidth = card.MaxWidth = 550;
@@ -384,6 +394,8 @@ internal sealed class InteractionDialogView : UserControl
             // Capture this interaction's identity in every handler, including cancellation.
             IEnumerable<int> ordered = view.Spec.Options.Count == 0
                 ? view.Spec.Choices.OrderBy(value => value == 1 ? 0 : 1) : view.Spec.Choices;
+            Grid? goods = null;
+            int goodCount = 0;
             foreach (int value in ordered)
             {
                 RuleIllustration? illustration = null;
@@ -425,7 +437,17 @@ internal sealed class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (cargo is { Paired: true })
+                if (cargo is { Goods: true } && value >= 0)
+                {
+                    if (goodCount % 3 == 0)
+                    {
+                        goods = new Grid { ColumnDefinitions = new("*,*,*"), ColumnSpacing = 6 };
+                        choices.Children.Add(goods);
+                    }
+                    Grid.SetColumn(button, goodCount++ % 3);
+                    goods!.Children.Add(button);
+                }
+                else if (cargo is { Paired: true })
                 {
                     // C07 reserves 0–3 for loads and 4–7 for their matching reports.
                     if (value < 4)
@@ -498,7 +520,7 @@ internal sealed class InteractionDialogView : UserControl
         }
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
-            ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? view.Spec.Prompt;
+            ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? TradeDisplay.Read(view.Spec)?.Intro ?? view.Spec.Prompt;
         if (view.Spec.Ending is not null)
         {
             prompt.IsVisible = false;

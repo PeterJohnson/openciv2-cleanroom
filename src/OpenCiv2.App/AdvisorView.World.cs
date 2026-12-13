@@ -56,6 +56,26 @@ internal sealed partial class AdvisorView
             Height = 47,
             Child = new CityPanorama.Landscape(city.Size) { Width = 960, Height = 455, ClipToBounds = true }
         });
+        details.Children.Add(CitizenSymbols(city));
+        var wonders = new WrapPanel();
+        for (int i = 0; i < top.Wonders.Count; i++)
+        {
+            int wonder = top.Wonders[i];
+            string label = top.Names?.Wonders[i] ?? $"Wonder {wonder + 1}";
+            var icon = new RuleIllustrationView(icons, new(RuleIllustrationKind.Building, wonder + 39), label);
+            ToolTip.SetTip(icon, label);
+            wonders.Children.Add(icon);
+            wonders.Children.Add(new TextBlock { Text = label, Margin = new(2, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+        }
+        if (wonders.Children.Count > 0)
+        {
+            details.Children.Add(wonders);
+        }
+
+        return portrait;
+    }
+    private static WrapPanel CitizenSymbols(CityAttitudeRow city)
+    {
         var symbols = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         foreach (var (count, mood, name) in new[] { (city.Happy, 1, "happy"), (city.Ordinary, 0, "ordinary"), (city.Unhappy, -1, "unhappy") })
         {
@@ -74,24 +94,13 @@ internal sealed partial class AdvisorView
         foreach (var group in city.Specialists.GroupBy(x => x))
         {
             string role = group.Key switch { 1 => "entertainers", 2 => "tax collectors", 3 => "scientists", _ => "specialists" };
+            if (group.Count() == 1)
+            {
+                role = role[..^1];
+            }
+
             symbols.Children.Add(Text($"{group.Count()} {role}  "));
         }
-        details.Children.Add(symbols);
-        var wonders = new WrapPanel();
-        for (int i = 0; i < top.Wonders.Count; i++)
-        {
-            int wonder = top.Wonders[i];
-            string label = top.Names?.Wonders[i] ?? $"Wonder {wonder + 1}";
-            var icon = new RuleIllustrationView(icons, new(RuleIllustrationKind.Building, wonder + 39), label);
-            ToolTip.SetTip(icon, label);
-            wonders.Children.Add(icon);
-            wonders.Children.Add(new TextBlock { Text = label, Margin = new(2, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-        }
-        if (wonders.Children.Count > 0)
-        {
-            details.Children.Add(wonders);
-        }
-
-        return portrait;
+        return symbols;
     }
 }
