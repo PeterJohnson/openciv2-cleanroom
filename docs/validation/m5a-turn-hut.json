@@ -1,0 +1,26 @@
+{
+  "scope": "single-player land move / hut scroll / Monarchy government choice",
+  "passed": true,
+  "worldAndRandomStateEqual": true,
+  "driver": "33e3109ce256f832c0a0685130eaca790d5ce98cdc48db35d859d958c34433be",
+  "saves": {
+    "initial.oc2save": "c9550939df3d75849e4555a5ee6f258ac71d3d072c81fea460de560a659f2ad1",
+    "restarted/completed.oc2save": "8d5df2b3bcc17d78444c947519765344b9ab5109d72f105bf40744305d41ef63",
+    "restarted/pending.oc2save": "db25af98f5d24a34ab36195425624b2ee16dbcc7b6451e754bf41b3b4ff9fe30",
+    "restarted/Single-Loaded.oc2save": "8d5df2b3bcc17d78444c947519765344b9ab5109d72f105bf40744305d41ef63",
+    "uninterrupted/completed.oc2save": "8d5df2b3bcc17d78444c947519765344b9ab5109d72f105bf40744305d41ef63",
+    "uninterrupted/pending.oc2save": "db25af98f5d24a34ab36195425624b2ee16dbcc7b6451e754bf41b3b4ff9fe30",
+    "uninterrupted/Single-Loaded.oc2save": "8d5df2b3bcc17d78444c947519765344b9ab5109d72f105bf40744305d41ef63",
+    "stopped/pending.oc2save": "db25af98f5d24a34ab36195425624b2ee16dbcc7b6451e754bf41b3b4ff9fe30",
+    "stopped/Single-Loaded.oc2save": "db25af98f5d24a34ab36195425624b2ee16dbcc7b6451e754bf41b3b4ff9fe30"
+  },
+  "receipt": "build/m5a/turn-hut2/receipt.json",
+  "sha256": "4c01b91068520e190722a5a6af80d29b0b3932379f94f71ff93bcc49978a5a92",
+  "processes": 3,
+  "build": "3221950cdd0a3d79fe0e6faea09ce215009f6b6914cfb782aed68c75bc5759c8",
+  "captures": {
+    "uninterrupted": "2bdd25795d7f2058a2cb40c5ce07626d4efdb155a021408a7bff2c8ce0d3fa59",
+    "stopped": "8f826844c477981b2ff5ad3f59bdb6611580c9d3cb615be6b38487b474785f8d",
+    "restarted": "96ed5169b63bba91bda0bf74cd28ba1eb1de4f24fab59f86ee0796d30054c48d"
+  }
+}

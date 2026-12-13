@@ -68,6 +68,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name):
+                if driver.play_surface(window, read, wait, name): return
                 state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled') and s['controls'][name]['height'] > 0)
                 driver.click(window, state['controls'][name])
 
@@ -119,7 +120,7 @@ def main():
                             and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
 
             click('new-game'); load(scenario); pending = scenario_prompt()
-            assert not pending['ready'] and not pending['controls']['save']['enabled']
+            assert not pending['ready'] and not pending['commandState']['save']['enabled']
             assert len(pending['play']['Units']) == len(first['play']['Units']) + 1
             subprocess.run(['import', '-window', str(window), str(args.output) + '.pending.png'], check=True, timeout=10)
             click('cancel-load'); wait(lambda s: s.get('kind') == 'new-game-setup')

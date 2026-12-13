@@ -106,6 +106,7 @@ def main():
             subprocess.run(['import', '-window', str(window), str(args.output) + '.map.png'], check=True, timeout=10)
 
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 previous = None; since = time.monotonic()
                 def stable(state):
                     nonlocal previous, since
@@ -129,7 +130,14 @@ def main():
 
             def send(text):
                 state = read(); previous = command_id(state)
-                enter(state['controls']['input'], text); driver.key('Return')
+                if not state.get('controls', {}).get('input'):
+                    if not state.get('controls', {}).get('console'):
+                        click('tools')
+                        state = wait(lambda s: s.get('controls',{}).get('console'))
+                    if not state.get('controls', {}).get('input'): click('console')
+                    state = wait(lambda s: s.get('controls', {}).get('input'))
+                click('input')  # Wait for the expanded tools panel to finish layout.
+                driver.chord('Control_L', 'a'); type_text(text); driver.key('Return')
                 return wait(lambda s: command_id(s) != previous)
 
             def spec(state): return ((state.get('command') or {}).get('Interaction') or {}).get('Spec')
@@ -153,6 +161,7 @@ def main():
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
             if args.resume:
+                driver.advanced_setup(wait, click)
                 for name, value in [('directory', str(content_directory)), ('load-path', str(selected_save)), ('seed', '99'),
                                     *([('gameplay-path', str(selected_rules))] if selected_rules else [])]:
                     enter(read()['controls'][name], value)
@@ -178,9 +187,8 @@ def main():
                     checks.append({'name': 'configured-terrain-denial', 'state': state})
                     driver.click(window, {**state['controls']['console'], 'height': 44})
                     wait(lambda s: s['controls']['console']['height'] < 80)
-                    click('work-menu')
-                    state = wait(lambda s: (s.get('controls', {}).get('work.4') or {}).get('height', 0) > 0)
-                    assert state['controls']['work.4']['enabled'] and not state['controls']['work.10']['enabled']
+                    state = driver.play_command(window, wait, 'work.4', open_only=True)
+                    assert state['commandState']['work.4']['enabled'] and not state['commandState']['work.10']['enabled']
                     subprocess.run(['import', '-window', str(window), str(args.output) + '.work-menu.png'], check=True, timeout=10)
                     click('work.4')
                     state = wait(lambda s: (s.get('command') or {}).get('Status') == 3 and s['play']['Units'][0]['Unit']['Orders'] == 4)
@@ -251,7 +259,7 @@ def main():
 
             if args.until_end:
                 checks.append({'name': 'initial-settled-save', **save_turn('initial')})
-                click('console')
+                if read().get('controls', {}).get('desk.close'): click('desk.close')
             for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
                 if args.until_end:

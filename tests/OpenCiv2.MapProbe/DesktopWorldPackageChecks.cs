@@ -273,13 +273,14 @@ internal static class DesktopWorldPackageChecks
         File.WriteAllText(Path.Combine(output, result + ".identity.json"), ApplicationIdentity.Read(typeof(DesktopWorldPackageChecks).Assembly, typeof(OpenCiv2.FoundationCases.FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         window.Close(); Console.WriteLine($"Current-world package {result}: {checks.Count} checks passed.");
     }
-    private static Control Find(Control root, string id) => root.GetLogicalDescendants().OfType<Control>()
+    private static Control Find(Control root, string id) => DesktopMenuInput.Find(root, id) ?? root.GetLogicalDescendants().OfType<Control>()
         .First(c => AutomationProperties.GetAutomationId(c) == id);
     private static void Click(Control control)
     {
+        if (control is MenuItem item && item.IsEnabled) { DesktopMenuInput.Invoke(item); return; }
         if (!control.IsEffectivelyVisible || !control.IsEffectivelyEnabled) throw new InvalidOperationException("Unavailable control " + AutomationProperties.GetAutomationId(control));
         control.BringIntoView(); Dispatcher.UIThread.RunJobs();
-        ((Button)control).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+        DesktopMenuInput.Invoke(control);
     }
     private static void Until(Func<bool> done, Action? advance = null)
     {

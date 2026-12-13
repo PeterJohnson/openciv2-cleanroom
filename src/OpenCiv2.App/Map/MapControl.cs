@@ -243,8 +243,13 @@ internal sealed class MapControl : Control
                 ReleasePointer();
             }
         };
-        SizeChanged += (_, _) =>
+        SizeChanged += (_, e) =>
         {
+            if (PlayInput && scene is not null && e.PreviousSize.Width > 0 && e.PreviousSize.Height > 0)
+            {
+                ChangeCamera(camera.Pan((Bounds.Width - e.PreviousSize.Width) / 2,
+                    (Bounds.Height - e.PreviousSize.Height) / 2, scene.Map, Bounds.Width, Bounds.Height));
+            }
             ClampToViewport();
             TrackIfNeeded();
         };
@@ -254,6 +259,8 @@ internal sealed class MapControl : Control
 
     public event Action<MapPick?>? SelectionChanged;
     public event Action? OrderRequested;
+    public bool PlayInput { get; init; }
+    public event Action<MapPoint>? InspectionRequested;
     public MapCamera Camera => camera;
     public MapScene? Scene => scene;
     internal (double IndexMs, long IndexAllocatedBytes, MapPainter.BindingTiming Renderer) LastBindingWork { get; private set; }
@@ -412,6 +419,18 @@ internal sealed class MapControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (PlayInput && scene is not null && pointer is null && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
+        {
+            var at = e.GetPosition(this);
+            e.Handled = true;
+            if (scene.Pick(camera, at.X, at.Y, terrainOnly: true) is { } tile)
+            {
+                Focus();
+                InspectionRequested?.Invoke(tile.Position);
+            }
+            return;
+        }
+
         if (scene is null || pointer is not null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
@@ -526,6 +545,14 @@ internal sealed class MapControl : Control
     {
         base.OnKeyDown(e);
         if (scene is null)
+        {
+            return;
+        }
+
+        // Gameplay directions and Enter belong to the player controller. The gallery
+        // and standalone map retain their camera shortcuts.
+        if (PlayInput && e.KeyModifiers == KeyModifiers.None &&
+            e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown or Key.Enter)
         {
             return;
         }
@@ -663,6 +690,16 @@ internal sealed class MapControl : Control
     {
         if (!display.FollowActive || scene is not { } known || known.Annotations.ActiveUnit is not UnitTarget target ||
             known.Locate(target) is not { } point || !known.InRegion(point) || Bounds.Width <= 0 || Bounds.Height <= 0)
+        {
+            return;
+        }
+
+        Reveal(point);
+    }
+
+    internal void Reveal(MapPoint point)
+    {
+        if (scene is not { } known || !known.Contains(point) || !known.InRegion(point))
         {
             return;
         }

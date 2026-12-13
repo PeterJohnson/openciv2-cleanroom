@@ -218,9 +218,9 @@ internal static partial class DesktopAdvisorChecks
             var category = (ComboBox)report.Controls["category"];
             var search = (TextBox)report.Controls["search"];
             var sort = (ComboBox)report.Controls["sort"];
-            var open = Find(view, "single-player.advisors");
+            void OpenAdvisors() => Click(Find(view, "single-player.advisors"));
             ulong cursor = game.Player.SubmissionCursor;
-            Click(open);
+            OpenAdvisors();
             Require(report.IsVisible && report.Report is null && game.Player.SubmissionCursor == cursor + 1,
                 mode + " opens exactly one preparation before showing data");
             category.SelectedIndex = (int)AdvisorKind.Military;
@@ -270,9 +270,9 @@ internal static partial class DesktopAdvisorChecks
             Require(!report.IsVisible && report.Report is null && presentation.SelectedCity == new CityTarget(city.Slot, city.Token)
                 && presentation.CityOpen, "current city button prepares exact owned city and conceals report");
             view.CloseCityForTimer(); view.Activate();
-            Click(open); Click((Button)report.Controls["close"]); view.Tick(false);
+            OpenAdvisors(); Click((Button)report.Controls["close"]); view.Tick(false);
             Require(!report.IsVisible && report.Report is null, "closing pending preparation does not reopen on completion");
-            Click(open);
+            OpenAdvisors();
             using (var snapshot = JsonDocument.Parse(view.Snapshot()))
             {
                 var command = new CommandId(snapshot.RootElement.GetProperty("command").GetProperty("Correlation").GetProperty("Command").GetProperty("Value").GetUInt64());
@@ -288,7 +288,7 @@ internal static partial class DesktopAdvisorChecks
                 "presentation hold permits another controller's pending command and clears the stale report");
             game.RetireCommand(external.Correlation.Command);
             Click((Button)report.Controls["close"]);
-            Click(open); Complete();
+            OpenAdvisors(); Complete();
             Click(Find(view, "single-player.editor")); Require(!report.IsVisible && report.Report is null, "editor entry clears private report");
             var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single(); Click((Button)editor.Controls["close"]);
             int counterpart = Enumerable.Range(1, 7).First(c => c != actor && runtime.World.Globals.CivsAlive.Contains(c));
@@ -391,7 +391,7 @@ internal static partial class DesktopAdvisorChecks
             // Publish real C01 mutations while the report is open, as another controller can do.
             for (int pass = 0; pass < 2; ++pass)
             {
-                Click(open); Complete();
+                OpenAdvisors(); Complete();
                 Click(Find(report, $"advisors.city.city.{city.Slot.Value}.{city.Token.Value}"));
                 view.Tick(false);
                 var delayed = Find(view, "city-management.refresh");
@@ -421,7 +421,7 @@ internal static partial class DesktopAdvisorChecks
                     runtime.Publish(); view.Tick();
                 }
             }
-            Click(open); Complete(); window.Close();
+            OpenAdvisors(); Complete(); window.Close();
             Require(report.Report is null && report.VisibleRows.Count == 0 && !report.IsVisible, "detaching discards private rows");
 
             void Complete()
@@ -492,13 +492,13 @@ internal static partial class DesktopAdvisorChecks
                 "unused", _ => throw new InvalidOperationException("No file transaction"), () => { });
             var view = new SinglePlayerView(owner, presentation, painter, false);
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs();
-            var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single(); var open = Find(view, "single-player.advisors");
-            Click(open); Require(!report.IsVisible && report.Report is null, "authentication gate cannot open advisor content");
+            var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+            Require(DesktopMenuInput.Find(view, "single-player.advisors") is null && !report.IsVisible && report.Report is null, "authentication gate cannot open advisor content");
             var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
             Require(!menu.IsEffectivelyVisible, "hotseat menu is concealed before authentication");
             owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled();
             var outgoingSave = ((MenuItem)menu.Items[0]!).Items.OfType<MenuItem>().First();
-            Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+            Click(Find(view, "single-player.advisors")); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 1, "authenticated report belongs to restored seat: " + ((TextBlock)report.Controls["status"]).Text);
             var retained = report.Report; ulong cursor = owner.Player!.SubmissionCursor;
             for (int i = 0; i < 5; ++i) view.Tick(false);
@@ -515,7 +515,7 @@ internal static partial class DesktopAdvisorChecks
             menu.Open(); ulong incomingCursor = owner.Player!.SubmissionCursor;
             ClickMenuItem(outgoingSave); menu.Close();
             Require(owner.Player.SubmissionCursor == incomingCursor, "outgoing menu controls cannot use a fresh authenticated seat");
-            Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+            Click(Find(view, "single-player.advisors")); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 2, "incoming seat prepares its own report");
             Click((Button)report.Controls["close"]);
             fixture.TargetRuntime.World.Civilizations[2].Treaties[1].Contact = true;
@@ -557,6 +557,6 @@ internal static partial class DesktopAdvisorChecks
             owner.Dispose(); Require(report.Report is null && !report.IsVisible && !foreign.IsVisible, "disposal clears active private reports"); window.Close();
         }
     }
-    private static Button Find(Control root, string id) => root.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == id);
-    private static void Click(Button button) { button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
+    private static Control Find(Control root, string id) => (Control?)root.GetLogicalDescendants().OfType<Button>().SingleOrDefault(b => AutomationProperties.GetAutomationId(b) == id) ?? DesktopMenuInput.Require(root, id);
+    private static void Click(Control button) => DesktopMenuInput.Invoke(button);
 }

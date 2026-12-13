@@ -46,7 +46,7 @@ internal static partial class DesktopEditorChecks
                 var before = rules.Snapshot(); var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 Click("begin");
                 Click("images"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["images.close"].IsEffectivelyVisible, "game view wires rule image import"); Click("images.close"); Require(!game.Editor.Status.Available && !scope.IsEnabled, "open rules hold other operations");
-                Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "save control disabled");
+                Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "save control disabled");
                 Require(((ComboBox)panel.Controls["technology"]).ItemCount == 100, "all 100 technology rows offered");
                 Require(Text("usage").Contains(before.Units[0].Identity.Name, StringComparison.Ordinal), "live unit dependency shown");
                 Set("name", "Draft rename"); Set("ai", "bad"); Click("stage");

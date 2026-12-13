@@ -66,6 +66,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
                 def stable(s):
                     nonlocal last, since

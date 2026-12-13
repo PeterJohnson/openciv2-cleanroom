@@ -27,7 +27,7 @@ internal static partial class DesktopEditorChecks
                 var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
                 var window = new Window { Width = 1050, Height = 900, Content = view };
                 window.Show(); Dispatcher.UIThread.RunJobs();
-                Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor"));
+                DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
                 var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                 ((ComboBox)editor.Controls["scope"]).SelectedIndex = 3;
                 Require(editor.Controls["scenario.operation"].IsEffectivelyVisible, "scenario parameters use the real editor scope");

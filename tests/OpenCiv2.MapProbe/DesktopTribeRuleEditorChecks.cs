@@ -53,7 +53,7 @@ internal static partial class DesktopEditorChecks
                 var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 Click("begin");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled && editor.ContentSessionOpen, "tribe session holds other operations");
-                Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "tribe session disables saving");
+                Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "tribe session disables saving");
                 Require(Combo("tribe").ItemCount == 21 && Combo("government").ItemCount == 7 && Combo("commodity").ItemCount == 16, "tribe editor offers all rows");
                 Require(Combo("city-style").ItemCount == 4 && Combo("attack").ItemCount == 3 && Combo("expansion").ItemCount == 3 && Combo("civilization").ItemCount == 3, "all nominal tribe values offered");
                 Select("tribe", 0); Select("city-style", 3); Select("attack", 2); Select("expansion", 0); Select("civilization", 1);

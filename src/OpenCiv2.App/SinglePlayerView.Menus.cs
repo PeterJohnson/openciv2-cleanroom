@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -84,6 +85,11 @@ internal sealed partial class SinglePlayerView
         ++menuGeneration;
         menuLoaded = false;
         gameMenu.Items.Clear();
+        foreach (var leaf in menuLeaves)
+        {
+            ToolTip.SetIsOpen(leaf.Item, false);
+            ToolTip.SetTip(leaf.Item, null);
+        }
         menuLeaves.Clear();
         menuError.Text = "";
     }
@@ -96,6 +102,7 @@ internal sealed partial class SinglePlayerView
         if (!menuLoaded)
         {
             menuLoaded = true;
+            bool localFallback = false;
             try
             {
                 var native = owner.ReadMenuContent();
@@ -109,7 +116,6 @@ internal sealed partial class SinglePlayerView
                 else if (owner.ReadClassicMenuContent() is { } classic)
                 {
                     var mapped = new HashSet<string>(StringComparer.Ordinal);
-                    int unsupported = 0;
                     var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
                         new(group.Items.Select((entry, index) =>
                         {
@@ -121,8 +127,6 @@ internal sealed partial class SinglePlayerView
                             if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
                                 && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null)
                             { mapped.Add(control); }
-                            else if (control is null && entry.Command != 0)
-                            { ++unsupported; }
                             return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
                                 entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
                                 control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
@@ -133,14 +137,13 @@ internal sealed partial class SinglePlayerView
                         new MenuGroup("group.additional", "More", new(additional.Select(group =>
                             new MenuEntry(group.Id, MenuEntryKind.Submenu, null, group.Label, group.Items))))
                     }));
-                    menuError.Text = (classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ". ")
-                        + (unsupported == 0 ? "" : "Some classic menu commands are not yet supported and are disabled.");
+                    menuError.Text = classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ".";
                 }
                 else
                 { groups = new(DefaultMenuGroups(new HashSet<string>(StringComparer.Ordinal))); }
                 foreach (var group in groups)
                 {
-                    var item = new MenuItem { Header = MenuCaption(classicCommands.Count > 0, group.Label) };
+                    var item = new MenuItem { Header = MenuCaption(classicCommands.Count > 0, group.Label), Padding = new(6, 4) };
                     AutomationProperties.SetAutomationId(item, "single-player.menu/" + group.Id);
                     AddMenuItems(item, group.Items, group.Id, classicCommands);
                     gameMenu.Items.Add(item);
@@ -150,7 +153,29 @@ internal sealed partial class SinglePlayerView
             {
                 gameMenu.Items.Clear();
                 menuLeaves.Clear();
+                localFallback = error is ContentException;
                 menuError.Text = "Menu content unavailable: " + error.Message;
+            }
+            if (gameMenu.Items.Count > 0 || localFallback)
+            {
+                // Installed and authored menus keep their own labels and ordering. Offer
+                // local controls absent from that menu without changing the authored schema.
+                var listed = menuLeaves.Select(leaf => leaf.Control).ToHashSet(StringComparer.Ordinal);
+                var remaining = gameCommands.Where(pair => !listed.Contains(pair.Key))
+                    .GroupBy(pair => pair.Value.Group).ToArray();
+                if (remaining.Length != 0)
+                {
+                    var extra = new MenuItem { Header = new TextBlock { Text = localFallback ? "Local commands (menu unavailable)" : "Local" } };
+                    AutomationProperties.SetAutomationId(extra, "single-player.menu/local");
+                    foreach (var set in remaining)
+                    {
+                        var category = new MenuItem { Header = new TextBlock { Text = set.Key.ToString() } };
+                        AddMenuItems(category, new(set.Select(pair => new MenuEntry(pair.Key, MenuEntryKind.Action,
+                            DesktopMenuActions.Identity(pair.Key), pair.Value.Label, OwnedList<MenuEntry>.Empty))), "local", new Dictionary<(string, string), int>());
+                        extra.Items.Add(category);
+                    }
+                    gameMenu.Items.Add(extra);
+                }
             }
         }
         foreach (var leaf in menuLeaves)
@@ -158,6 +183,11 @@ internal sealed partial class SinglePlayerView
             bool exists = gameCommands.TryGetValue(leaf.Control, out var command);
             leaf.Item.IsVisible = exists && command!.Visible;
             leaf.Item.IsEnabled = leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
+            if (command?.Group == CommandGroup.Terrain)
+            {
+                ToolTip.SetTip(leaf.Item, command.Hint ?? command.Label);
+                ToolTip.SetShowOnDisabled(leaf.Item, true);
+            }
             if (command?.Checked is { } mark)
             {
                 leaf.Item.ToggleType = MenuItemToggleType.CheckBox;
@@ -270,6 +300,7 @@ internal sealed partial class SinglePlayerView
             else
             {
                 string control = entry.Action!["desktop.".Length..];
+                item.Tag = control;
                 ulong generation = menuGeneration;
                 classicCommands.TryGetValue((group, entry.Id), out int command);
                 var (route, available) = CommandRoute(command, control);
@@ -301,6 +332,62 @@ internal sealed partial class SinglePlayerView
         return (route, available);
     }
 
+    // Read-only native input probe. Popup roots are separate native windows.
+    private object? MenuBounds(MenuItem item)
+    {
+        if (!item.IsEffectivelyVisible || TopLevel.GetTopLevel(item) is null ||
+            item.Bounds.Width <= 0 || item.Bounds.Height <= 0 || TopLevel.GetTopLevel(this) is not { } root)
+        {
+            return null;
+        }
+
+        var origin = this.PointToScreen(default);
+        var point = item.PointToScreen(default);
+        return new
+        {
+            x = (point.X - origin.X) / root.RenderScaling,
+            y = (point.Y - origin.Y) / root.RenderScaling,
+            width = item.Bounds.Width,
+            height = item.Bounds.Height,
+            enabled = item.IsEffectivelyEnabled
+        };
+    }
+
+    private object? MenuSnapshot()
+    {
+        if (!menuBar.IsEffectivelyVisible || boundPlayer is null || !ReferenceEquals(owner.Player, boundPlayer))
+        {
+            return null;
+        }
+
+        var paths = new Dictionary<string, object[]>();
+        void Visit(MenuItem item, object[] parents, bool visible)
+        {
+            if (!item.IsVisible)
+            {
+                return;
+            }
+
+            object[] path = [..parents,new { id = AutomationProperties.GetAutomationId(item), open = item.IsSubMenuOpen,
+                bounds = visible ? MenuBounds(item) : null, enabled = item.IsEnabled }];
+            if (item.Tag is string command)
+            {
+                paths.TryAdd(command, path);
+            }
+
+            foreach (var child in item.Items.OfType<MenuItem>())
+            {
+                Visit(child, path, visible && item.IsSubMenuOpen);
+            }
+        }
+        foreach (var top in gameMenu.Items.OfType<MenuItem>())
+        {
+            Visit(top, [], true);
+        }
+
+        return paths;
+    }
+
     private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available)
     {
         if (generation != menuGeneration)
@@ -323,6 +410,11 @@ internal sealed partial class SinglePlayerView
         }
 
         gameMenu.Close();
+        if (desk.IsVisible)
+        {
+            CloseDesk();
+        }
+
         (route ?? command.Execute)();
         Refresh();
     }

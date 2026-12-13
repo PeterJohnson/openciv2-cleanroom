@@ -84,7 +84,7 @@ internal static class DesktopEncyclopediaArtChecks
             window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();
             byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
             var gameplay = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
-            Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
+            DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.encyclopedia"));
             var book = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
             Select(EncyclopediaKind.Advance, 0);
             Require(Blue(Art().Single()) == 39, "advance art uses current category and epoch, with accepted ICONS precedence");

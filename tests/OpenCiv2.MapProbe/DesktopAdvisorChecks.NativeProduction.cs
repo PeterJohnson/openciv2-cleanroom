@@ -42,7 +42,7 @@ internal static partial class DesktopAdvisorChecks
                 {
                     if (attempt == 1)
                     {
-                        Click(ButtonIn(view, "single-player.city.manage")); Tick(view);
+                        DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.city.manage")); Tick(view);
                         view.GetLogicalDescendants().OfType<TabItem>().Distinct().Single(t => AutomationProperties.GetAutomationId(t) == "city-management.production-tab").IsSelected = true;
                         Dispatcher.UIThread.RunJobs();
                     }
@@ -58,7 +58,7 @@ internal static partial class DesktopAdvisorChecks
                     var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                     Require(dialog.IsVisible && dialog.Prompt == "production.purchase café %STRING0 ^ | name=Native Guard | price=105 | treasury=1000", "purchase shows the selected native quote");
                     Require(dialog.Model!.Spec.Options!.Single(o => o.Value == 1).Label == "production.buy café %STRING0 ^", "native purchase label retains response one");
-                    Require(!ButtonIn(view, "single-player.save").IsEnabled && !game.CanCaptureNativeScenarioOwner, "pending purchase remains explicitly unsaveable");
+                    Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled && !game.CanCaptureNativeScenarioOwner, "pending purchase remains explicitly unsaveable");
                     var state = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
                     for (int i = 0; i < 3; ++i) view.Tick(false);
                     Require(state.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && random == runtime.GameplayRandom.Capture() && cosmetic == runtime.PresentationRandom.Capture(), "quote repaint cannot repeat calculations or charge gold");
@@ -74,8 +74,8 @@ internal static partial class DesktopAdvisorChecks
                 Require(game.Player.OwnUnits().Records.Count == units, "buying shields does not prematurely create a unit");
                 Require(game.Player.SubmissionCursor == cursor + 3, "two purchases and one explicit city preparation submit once each");
                 Require(session!.View.Command!.Committed.Count(e => e.Name == "city.production_bought") == 1, "accepted transaction publishes one purchase effect");
-                Require(ButtonIn(view, "single-player.save").IsEnabled, "settled purchase enables Save");
-                Click(ButtonIn(view, "single-player.save")); Require(saves == 1, "desktop Save writes the purchased state");
+                Require(DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "settled purchase enables Save");
+                DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.save")); Require(saves == 1, "desktop Save writes the purchased state");
                 FoundationSuite.WithRestoredNativeOwnerState(NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path)), (restored, target) =>
                 {
                     var nextPresentation = new SinglePlayerDesktopPresentation();

@@ -67,7 +67,9 @@ internal sealed partial class SinglePlayerView
         optionPanel.Children.Add(actions);
         confirm.Click += (_, _) => { if (optionPanel.Children.Contains(actions)) { Accept(); } };
         cancel.Click += (_, _) => { if (optionPanel.Children.Contains(actions)) { CloseOptions(); } };
+        deskHeading.Text = exit ? "Leave hotseat" : "Cheat mode";
         optionPanel.IsVisible = true;
+        UpdateDesk();
         optionPanel.BringIntoView();
     }
 
@@ -75,6 +77,7 @@ internal sealed partial class SinglePlayerView
     {
         optionPanel.Children.Clear();
         optionPanel.IsVisible = false;
+        UpdateDesk();
     }
 
     private void ToggleGrid()
@@ -161,7 +164,18 @@ internal sealed partial class SinglePlayerView
         AutomationProperties.SetAutomationId(cancel, "options.cancel");
         var actions = new WrapPanel { Children = { apply, cancel } };
         optionPanel.Children.Add(actions);
+        deskHeading.Text = group switch
+        {
+            OptionGroup.Game => "Game options",
+            OptionGroup.Graphics => "Graphics options",
+            OptionGroup.Multiplayer => "Hotseat options",
+            _ => "City report options"
+        };
+        apply.Background = DesktopTheme.Gold;
+        apply.Foreground = DesktopTheme.Ink;
+        actions.Margin = new(0, 8, 0, 0);
         optionPanel.IsVisible = true;
+        UpdateDesk();
         optionPanel.BringIntoView();
         bool Current() => ReferenceEquals(boundPlayer, player) && optionPanel.Children.Contains(actions);
         cancel.Click += (_, _) => { if (Current()) { CloseOptions(); } };

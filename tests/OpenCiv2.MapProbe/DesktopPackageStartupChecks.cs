@@ -242,7 +242,7 @@ internal static class DesktopPackageStartupChecks
         File.WriteAllText(Path.Combine(output, resume ? "resume.json" : "entry.json"), JsonSerializer.Serialize(new { checks, passed = true }));
         Console.WriteLine($"Desktop package {(resume ? "resume" : "entry")} checks passed: {checks}");
     }
-    private static Control? TryFind(Control root, string id) => root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
+    private static Control? TryFind(Control root, string id) => DesktopMenuInput.Find(root, id) ?? root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
     private static Control Find(Control root, string id) => TryFind(root, id) ?? throw new InvalidOperationException("Missing control " + id);
-    private static void Click(Control control) { ((Button)control).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
+    private static void Click(Control control) { DesktopMenuInput.Invoke(control); }
 }

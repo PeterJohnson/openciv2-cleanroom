@@ -1,0 +1,120 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using OpenCiv2.App.Map;
+using OpenCiv2.Contracts;
+using OpenCiv2.MapRendering;
+
+namespace OpenCiv2.App;
+
+/// <summary>Status at the current player's published revision. No secondary camera input or city preparation.</summary>
+internal sealed class TurnStatus : Grid
+{
+    private readonly MapControl map;
+    private readonly RuleIconSource icons;
+    private readonly TextBlock ruler = Heading();
+    private readonly TextBlock economy = Detail();
+    private readonly TextBlock research = Detail();
+    private readonly TextBlock mode = Heading();
+    private readonly TextBlock subject = Detail();
+    private readonly TextBlock terrain = Detail();
+    private readonly ProgressBar progress = new() { Height = 9, Foreground = DesktopTheme.Highlight, Background = Brush.Parse("#CCBF9D") };
+    private readonly RuleIconControl art = new() { Width = 56, Height = 42 };
+    private readonly MapOverview overview;
+
+    private static TextBlock Heading() => new()
+    {
+        FontSize = 15,
+        FontFamily = DesktopTheme.Display,
+        FontWeight = FontWeight.Bold,
+        Background = DesktopTheme.Highlight,
+        Foreground = DesktopTheme.Cream,
+        Padding = new(6, 3),
+        TextTrimming = TextTrimming.CharacterEllipsis
+    };
+    private static TextBlock Detail() => new()
+    {
+        FontSize = 13,
+        Foreground = DesktopTheme.Ink,
+        TextWrapping = TextWrapping.Wrap,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        Margin = new(6, 3)
+    };
+
+    internal TurnStatus(MapControl map, MapPainter painter, RuleIconSource icons)
+    {
+        this.map = map;
+        this.icons = icons;
+        RowDefinitions = new("1*,Auto,1.35*");
+        RowSpacing = 4;
+        Background = DesktopTheme.Ink;
+        overview = new(map, painter) { MinHeight = 96, MaxHeight = 245 };
+        AutomationProperties.SetName(overview, "World overview");
+        AutomationProperties.SetAutomationId(overview, "single-player.overview");
+        Children.Add(overview);
+        var empire = new StackPanel { Background = DesktopTheme.Cream, Children = { ruler, economy, research, progress } };
+        CityOverview.Place(this, empire, 0, 1);
+        var objectRow = new DockPanel { Children = { art, subject } };
+        DockPanel.SetDock(art, Dock.Left);
+        var location = new Grid { RowDefinitions = new("Auto,Auto,*"), Background = DesktopTheme.Cream };
+        location.Children.Add(mode);
+        CityOverview.Place(location, objectRow, 0, 1);
+        CityOverview.Place(location, terrain, 0, 2);
+        CityOverview.Place(this, location, 0, 2);
+    }
+
+    internal void Clear()
+    {
+        ruler.Text = economy.Text = research.Text = mode.Text = subject.Text = terrain.Text = "";
+        art.Show(null, "");
+        art.IsVisible = false;
+        progress.Value = 0;
+        progress.Maximum = 1;
+        foreach (var item in new[] { ruler, subject, terrain, research })
+        { ToolTip.SetIsOpen(item, false); ToolTip.SetTip(item, null); }
+    }
+
+    internal void Show(SinglePlayerObservation play, LiveRecords<OwnCity>? cities, MapPoint cursor, UnitTarget? target, MovementMode movement, CityProductionChoices? choices, string timer)
+    {
+        ruler.Text = play.Civilization + " · " + Math.Abs(play.Year) + (play.Year < 0 ? " BC" : " AD");
+        ToolTip.SetTip(ruler, $"{play.RulerTitle} {play.Ruler} · {play.Civilization}");
+        long people = cities?.Records.Sum(c => c.Size <= 0 ? 10000L : 5000L * c.Size * (c.Size + 1)) ?? 0;
+        economy.Text = $"Turn {play.Turn}   ·   {play.Government.Name}\n{people:N0} people   ·   {play.Gold} gold\nTax {play.Rates.Tax * 10}%   Lux {play.Rates.Luxury * 10}%   Sci {play.Rates.Science * 10}%"
+            + (timer.Length == 0 ? "" : "\n" + timer);
+        var study = play.Research;
+        research.Text = study.Name is null ? "No research" : $"{study.Name}   {study.Progress}/{study.Cost}";
+        research.MaxLines = 2;
+        ToolTip.SetTip(research, research.Text);
+        progress.Maximum = Math.Max(1, study.Cost);
+        progress.Value = Math.Max(0, study.Progress);
+        var own = target is { } id ? play.Units.FirstOrDefault(u => u.Unit.Position == cursor && u.Unit.Slot == id.Slot && u.Unit.Token == id.Token) : null;
+        var pick = map.Selection is { } at && at.Position == cursor ? at : new MapPick(cursor, MapPickKind.Tile);
+        var scene = map.Scene;
+        terrain.Text = scene is null ? "" : MapInspection.Describe(scene, new(cursor, MapPickKind.Tile));
+        var name = scene is null || pick.Kind == MapPickKind.Tile ? "" : MapInspection.Describe(scene, pick, target);
+        mode.Text = $"{(play.CommandPending ? "Resolving" : movement == MovementMode.View ? "View" : play.ActiveUnit is null ? "No active unit" : "Orders")}  ·  {cursor.X}, {cursor.Y}";
+        art.IsVisible = false;
+        if (own is not null && pick.Kind != MapPickKind.City)
+        {
+            art.Show(icons.Unit(own.Unit.Type.Value), own.Name);
+            art.IsVisible = true;
+            name = $"{own.Name}{(own.Veteran ? " ★" : "")}\nHP {own.HitPoints}/{own.MaximumHitPoints}  Moves {own.MovesLeft}\n{own.Unit.Orders} · {play.Civilization}";
+        }
+        else if (pick.Kind == MapPickKind.City && cities?.Records.FirstOrDefault(c => c.Position == cursor) is { } city)
+        {
+            int build = city.Production;
+            art.Show(build >= 0 ? icons.Unit(build) : icons.Building(-build), city.Name);
+            art.IsVisible = true;
+            var item = choices?.City == new CityTarget(city.Slot, city.Token)
+                ? choices.Options.FirstOrDefault(o => o.Id == build)?.Name ?? choices.Unavailable.FirstOrDefault(o => o.Id == build)?.Name : null;
+            name = $"{city.Name}  ·  Size {city.Size}\n{item ?? "Production"}\n{city.ShieldBox} {(city.ShieldBox == 1 ? "shield" : "shields")}";
+        }
+        subject.MaxLines = 4;
+        subject.Text = name;
+        subject.IsVisible = name.Length != 0;
+        ToolTip.SetTip(subject, name);
+        ToolTip.SetTip(terrain, terrain.Text);
+    }
+}

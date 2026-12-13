@@ -120,6 +120,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 previous = None; since = time.monotonic()
                 def stable(state):
                     nonlocal previous, since
@@ -351,7 +352,7 @@ def main():
                 state = wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Civilization score'))
                 note('task-owned-score-interaction', state)
                 click('script.pause'); state = wait(task_is('Paused'))
-                assert spec(state) and state['controls']['script.cancel']['enabled']
+                assert spec(state) and state['commandState']['script.cancel']['enabled']
                 note('pause-with-visible-interaction', state)
                 click('script.cancel'); state = wait(lambda s: task(s).get('Status') == 'Cancelled' and not spec(s) and s['play']['CanAct'])
                 note('cancel-unwinds-interaction', state)

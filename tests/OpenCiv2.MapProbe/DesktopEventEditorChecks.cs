@@ -37,7 +37,7 @@ internal static partial class DesktopEditorChecks
             Require(port.KnownCityName("rome") && !port.KnownCityName("Rom") && !port.KnownCityName("Unknown"), "CITY uses full trimmed lines, not prefix/live-city lookup: " + port.Inspect()!.Files);
             int original = runtime.World.Events.Collection.Count; string cwd = Directory.GetCurrentDirectory();
             Click("begin"); Require(!game.Editor.Status.Available && !editor.Controls["scope"].IsEnabled, "event session holds gameplay and scope switching");
-            Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "save button disabled during event session");
+            Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "save command disabled during event session");
             Select("trigger-kind", 2); Click("add-trigger"); Set("turn", "19"); Click("discard");
             Require(runtime.World.Events.Collection.Count == original, "cancelled unsubmitted trigger does not change events");
             // All nine trigger forms submit real drafts, with unknown-city acceptance explicit.

@@ -84,6 +84,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name):
+                if driver.play_surface(window, read, wait, name): return
                 previous = None; stable_since = time.monotonic()
                 def settled(state):
                     nonlocal previous, stable_since

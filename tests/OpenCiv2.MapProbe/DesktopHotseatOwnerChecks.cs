@@ -128,13 +128,13 @@ internal static class DesktopHotseatOwnerChecks
         Snapshot("restored-player.png");
         Require(map.LastDraw is not null, "authenticated map is actually rendered");
         owner.MarkInstalled();
-        Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
+        DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.encyclopedia"));
         Require(encyclopediaView.IsVisible && encyclopediaView.HasBook && encyclopediaReads == 2,
             "authenticated hotseat opens Civilopedia while the native timer continues");
         if (throneTimer)
         {
             Click((Button)encyclopediaView.Controls["close"]);
-            Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.throne"));
+            DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.throne"));
             Require(throneView.IsVisible && throneView.Presentation?.Observer == owner.Player.Identity && !encyclopediaView.HasBook,
                 "authenticated throne opens without stopping the native timer");
         }
@@ -151,7 +151,7 @@ internal static class DesktopHotseatOwnerChecks
         view.Activate();
         using (var observed = JsonDocument.Parse(view.Snapshot()))
         {
-            Require(owner.CanSave && !observed.RootElement.GetProperty("controls").GetProperty("password").GetProperty("enabled").GetBoolean(),
+            Require(owner.CanSave && !observed.RootElement.GetProperty("commandState").GetProperty("password").GetProperty("enabled").GetBoolean(),
                 "native capture after expiry does not authorize a password change");
         }
         for (int i = 0; i < 100000 && !(owner.CanSave && owner.Player!.Identity.Observer.Value == 2); ++i)
@@ -171,7 +171,7 @@ internal static class DesktopHotseatOwnerChecks
         Require(presentation.ParadropUnit is null && presentation.PendingShip is null && !presentation.CityDirty,
             "subsequent handoff clears the restored player's pending private actions");
         Snapshot("next-player.png");
-        Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
+        DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.encyclopedia"));
         Require(encyclopediaView.HasBook && encyclopediaReads == 4 && !encyclopediaView.Controls["back"].IsEnabled,
             "incoming seat opens its own book without outgoing history");
         owner.Dispose(); Require(released == 1 && !fixture.TargetRuntime.Active, "desktop owner releases the candidate once");

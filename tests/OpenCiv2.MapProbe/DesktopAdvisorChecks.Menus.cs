@@ -55,9 +55,8 @@ internal static partial class DesktopAdvisorChecks
             var units = view.GetLogicalDescendants().OfType<ComboBox>().Single(c => AutomationProperties.GetAutomationId(c) == "single-player.units");
             units.SelectedIndex = game.Player.OwnUnits().Records.ToList().FindIndex(u => u.Type.Value == 0);
             for (int i = 0; i < 10; ++i) view.Tick(false);
-            var button = Find(view, "single-player." + SinglePlayerSession.Found);
-            Require(button.IsEnabled, "native scenario settler offers founding");
-            button.BringIntoView(); Dispatcher.UIThread.RunJobs();
+            Require(!view.GetLogicalDescendants().OfType<Button>().Any(b => AutomationProperties.GetAutomationId(b) == "single-player." + SinglePlayerSession.Found),
+                "founding has no legacy order button");
             var bar = view.GetLogicalDescendants().OfType<Menu>().Single();
             Require(((TextBlock)((MenuItem)bar.Items[0]!).Header!).Text == "_Authored menus café %STRING0 ^", "menu labels preserve literal underscores, Unicode and classic-looking tokens");
             var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var beforeRandom = runtime.GameplayRandom.Capture();
@@ -73,10 +72,7 @@ internal static partial class DesktopAdvisorChecks
             var popup = TopLevel.GetTopLevel(found) ?? throw new InvalidOperationException("Menu popup is not attached");
             using (var bitmap = new RenderTargetBitmap(new((int)Math.Ceiling(popup.Bounds.Width), (int)Math.Ceiling(popup.Bounds.Height)), new(96, 96)))
             { bitmap.Render(popup); bitmap.Save(Path.Combine(output, "native-menu-orders.png"), PngBitmapEncoderOptions.Default); }
-            button.IsVisible = false;
-            button.Content = "Live settlement label"; view.Tick(false); view.Tick(false);
-            Require(((TextBlock)found.Header!).Text == "Native city.found café_ ^", "a changed button cannot override an authored command caption");
-            Require(!button.IsVisible && found.IsEnabled && found.IsVisible, "button visibility cannot remove the menu route");
+            Require(found.IsEnabled && found.IsVisible, "authored founding works without a button");
             ClickMenuItem(found); ClickMenuItem(found);
             for (int i = 0; i < 100; ++i) view.Tick(false);
             view.Tick(false); Dispatcher.UIThread.RunJobs();
@@ -155,8 +151,13 @@ internal static partial class DesktopAdvisorChecks
             try
             {
                 view.Activate(); Dispatcher.UIThread.RunJobs();
-                Require(view.GetLogicalDescendants().OfType<Menu>().Single().Items.Count == 0, "invalid selected menus do not fall back to stock menus");
-                Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.StartsWith("Menu content unavailable:", StringComparison.Ordinal) == true), "invalid selected content has a visible diagnostic");
+                var recovery = view.GetLogicalDescendants().OfType<Menu>().Single().Items.Cast<MenuItem>().Single();
+                Require(AutomationProperties.GetAutomationId(recovery) == "single-player.menu/local"
+                    && recovery.GetLogicalDescendants().OfType<MenuItem>().Where(i => i.Items.Count == 0)
+                        .All(i => AutomationProperties.GetAutomationId(i)?.StartsWith("single-player.menu/local/", StringComparison.Ordinal) == true)
+                    && DesktopMenuInput.Require(view, "single-player.city.found").IsEnabled,
+                    "invalid content exposes only local controls and never substitutes the stock tree");
+                Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.StartsWith("Menu content unavailable:", StringComparison.Ordinal) == true), "invalid selected content has a visible diagnostic");
             }
             finally { window.Close(); }
         });

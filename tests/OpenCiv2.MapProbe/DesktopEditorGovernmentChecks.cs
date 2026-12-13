@@ -36,7 +36,7 @@ internal static partial class DesktopEditorChecks
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
                     var before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                     var random = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
-                    Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor"));
+                    DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
                     var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                     ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
                     var panel = editor.GetLogicalDescendants().OfType<CivilizationEditorPanel>().Single();
@@ -153,7 +153,7 @@ internal static partial class DesktopEditorChecks
                     var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
                     var window = new Window { Width = 1000, Height = 750, Content = view };
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
-                    Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor"));
+                    DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
                     var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                     ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
                     var panel = editor.GetLogicalDescendants().OfType<CivilizationEditorPanel>().Single();

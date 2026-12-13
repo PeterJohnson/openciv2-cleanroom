@@ -127,7 +127,7 @@ internal static class DesktopBindingChecks
         {
             int incoming = outgoing == 1 ? 2 : 1;
             string secret = "Seat " + outgoing + " secret";
-            var workControl = Find<Control>(view, "single-player.work." + LocalPlayCommands.WorkJobs[0].Id);
+            var workControl = DesktopMenuInput.Require(view, "single-player.work." + LocalPlayCommands.WorkJobs[0].Id);
             var task = new TaskAdapter(secret + " task detail");
             host.Automation = task;
             Require(ReferenceEquals(task, view.AttachAutomation(null)), "task attached through owner");

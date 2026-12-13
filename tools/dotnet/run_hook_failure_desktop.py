@@ -72,6 +72,7 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError('Hook failure desktop timeout: ' + json.dumps(read()))
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 previous = None; since = time.monotonic()
                 def stable(state):
                     nonlocal previous, since
@@ -93,11 +94,10 @@ def main():
             expected = f"Rule hook '{hook['id']}' at '{hook['site']}': {failure_code}"
             if query:
                 state = wait(lambda s: s.get('message') == expected)
-                click('work-menu')
-                state = wait(lambda s: (s.get('controls', {}).get('work.4') or {}).get('height', 0) > 0)
-                assert state['terrainWork'] is None and not state['controls']['work.4']['enabled']
+                state = driver.play_command(window, wait, 'work.4', open_only=True)
+                assert state['terrainWork'] is None and not state['commandState']['work.4']['enabled']
                 checks.append({'name': 'safe-pure-query-failure', 'state': state})
-                click('work-menu')
+                driver.key('Escape')
                 unit = next(u['Unit'] for u in state['play']['Units'] if u['Unit']['Type']['Value'] == 0)
                 click('console'); send(f"unit.work unit={unit['Slot']['Value']}:{unit['Token']['Value']} job=4")
             else:

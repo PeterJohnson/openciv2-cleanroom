@@ -104,6 +104,7 @@ end
             driver.wait_placement(window)
 
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
                 def stable(s):
                     nonlocal last, since
@@ -286,7 +287,7 @@ end
                     click('load'); choose('resume-hotseat-scripts', 0); cold_password = True
                     playable('Script One'); restored_pause = task('Paused', 'Script One', 'returned:Script One')
                     assert restored_pause['automation']['Detail'] == 'seat.lua'
-                    assert restored_pause['play']['Rates']['Tax'] == 4 and restored_pause['controls']['save']['enabled']
+                    assert restored_pause['play']['Rates']['Tax'] == 4 and restored_pause['commandState']['save']['enabled']
                     checks.append({'name': 'cold-load-without-source-retains-current-pause-and-rates'})
                     click(save_control); native_repeat = storage / 'Hotseat-Loaded.oc2save'
                     wait(lambda s: s.get('message') == 'Saved to ' + str(native_repeat))
@@ -317,7 +318,7 @@ end
                 playable('Script Two'); restored = task('Cancelled' if args.steps else 'Ready', 'Script Two')
                 wait(lambda s: all(not Path('/proc', pid).exists() for pid in workers))
                 assert restored['automation']['Detail'] == 'seat.lua' and restored['automation']['CanStart']
-                assert restored['controls']['save']['enabled']
+                assert restored['commandState']['save']['enabled']
                 time.sleep(.3)  # Observation publication precedes the compositor's final paint.
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.restored.png'], check=True, timeout=10)
                 checks.append({'name': 'replacement-stops-old-workers-and-starts-no-tasks'})

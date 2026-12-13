@@ -95,10 +95,11 @@ internal static class DesktopHotseatContinuationChecks
         var view = new SinglePlayerView(owner, presentation, painter, false, cancelLoad: () => { });
         var window = new Window { Width = 1200, Height = 850, Content = view };
         window.Show(); Dispatcher.UIThread.RunJobs();
-        Control? Find(string id) => view.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
+        Control? Find(string id) => DesktopMenuInput.Find(view, id) ?? view.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
         void Tick() { for (int i = 0; i < 10; ++i) { view.Tick(); Dispatcher.UIThread.RunJobs(); } }
         void Click(string id)
         {
+            if (Find(id) is MenuItem { IsEnabled: true, IsVisible: true } item) { DesktopMenuInput.Invoke(item); Tick(); return; }
             if (Find(id) is not Button { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } button)
                 throw new InvalidOperationException("Unavailable control " + id);
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Tick();

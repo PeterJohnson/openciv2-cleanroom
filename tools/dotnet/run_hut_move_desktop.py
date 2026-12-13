@@ -99,6 +99,7 @@ def main():
                     raise RuntimeError('Missing owned application window')
                 driver.wait_placement(window)
                 def click(control):
+                    if driver.play_surface(window, read, wait, control): return
                     state = wait(lambda s: (s.get('controls', {}).get(control) or {}).get('enabled'))
                     driver.click(window, state['controls'][control])
                 if scenario:
@@ -120,11 +121,11 @@ def main():
                         if scenario:
                             event = wait(lambda s: s.get('prompt') == 'Capture event applied'
                                          and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
-                            assert not event['controls']['save']['enabled']
+                            assert not event['commandState']['save']['enabled']
                             driver.click(window, event['choices']['0'])
                 pending = wait(lambda s: (s.get('prompt') or '').startswith(heading)
                                and (s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
-                assert pending['controls']['save']['enabled']
+                assert pending['commandState']['save']['enabled']
                 save_as(folder / 'pending.oc2save')
                 subprocess.run(['import', '-window', str(window), str(folder / 'pending.png')], check=True, timeout=10)
                 checks.append({'name': name, 'pid': process.pid, 'pending': pending})

@@ -1,0 +1,31 @@
+{
+  "scope": "new-game",
+  "topology": "cylindrical",
+  "maximumRounds": 4,
+  "ended": false,
+  "receipt": "build/m5a/turn-generated2.json",
+  "sha256": "f0daba88bdb9f6259123030a6e03a58077344adc395c66a6f00a1bd878ac65de",
+  "build": "0cd2d2440c9991030467bc6d0106d50f241199822c6ed91d5ef130bdacf3cd66",
+  "driver": "97c7a281ae1f9c4f6c6c64ad47c1c7cece8c42cce78ede5b6f2fa7a3ca7117a4",
+  "checks": [
+    "generated-human-entry",
+    "retained-city-information",
+    "selected-rule-identity",
+    "explicit-city-preparation",
+    "human-ai-round-1",
+    "human-ai-round-2",
+    "human-ai-round-3",
+    "human-ai-round-4",
+    "settled-classic-save",
+    "native-close"
+  ],
+  "save": {
+    "name": "settled-classic-save",
+    "sha256": "c9b01e275078165a01bc85a3d6a7e356444ff5b974f8bf07558bf28242189f52",
+    "bytes": 43427
+  },
+  "captures": {
+    ".map.png": "3ab5aa06c6d45742a90e6967317eb45106fa2fc08fbb8b0550403baccee05921",
+    ".png": "b66988aa7b4acf54a06dc51087b2dea8a8ee3c1ec2f7824f47c2723345062190"
+  }
+}

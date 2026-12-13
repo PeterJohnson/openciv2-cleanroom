@@ -74,8 +74,8 @@ internal static partial class DesktopEditorChecks
             int width = 1200, height = 850;
             window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout();
             var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
-            var open = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor");
-            Click(open);
+            void OpenEditor() => DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
+            OpenEditor();
             Require(editor.IsVisible && editor.Inspection is null && !game.Editor.Status.Enabled, "explicit editor opens without enabling or revealing objects");
             ClickEditor("mode"); Snapshot("confirm.png");
             ClickEditor("decline");
@@ -129,7 +129,7 @@ internal static partial class DesktopEditorChecks
             Snapshot("unit-applied.png");
             ClickEditor("close");
             presentation.Cursor = city.Position;
-            Click(open);
+            OpenEditor();
             objects.SelectedIndex = editor.Inspection!.Units.Count;
             Choose("Set shield stock"); ((TextBox)editor.Controls["value"]).Text = "31"; ClickEditor("apply");
             Require(runtime.World.Entities.Cities.At(city.Slot).ShieldBox == 31, "city shield draft commits through its mutation owner");
@@ -138,7 +138,7 @@ internal static partial class DesktopEditorChecks
             Choose("Set city size"); ((TextBox)editor.Controls["value"]).Text = "9";
             Snapshot("city-draft.png"); ClickEditor("close");
             Require(runtime.World.Entities.Cities.At(city.Slot).Size != 9, "closing editor discards an unaccepted city draft");
-            Click(open); objects.SelectedIndex = editor.Inspection!.Units.Count;
+            OpenEditor(); objects.SelectedIndex = editor.Inspection!.Units.Count;
             Choose("Set shield stock"); ((TextBox)editor.Controls["value"]).Text = "72";
             var oldOwner = runtime.World.Entities.Cities.At(city.Slot).Owner;
             runtime.World.Entities.Cities.At(city.Slot).Owner = new(2);
@@ -231,7 +231,7 @@ internal static partial class DesktopEditorChecks
             ClickEditor("close");
             Require(runtime.World.Civilizations[selectedSlot].Gold == 111 && civilizations.Inspection is null,
                 "closing clears civilization observations and discards the draft");
-            Click(open); civPicker.SelectedIndex = 0;
+            OpenEditor(); civPicker.SelectedIndex = 0;
             ((TextBox)editor.Controls["civilization.value"]).Text = "65540"; ClickEditor("civilization.apply");
             Require(runtime.World.Globals.Turn == 4, "world date control accepts a turn and stores its narrowed value");
             Snapshot("civilization-turn-applied.png");
@@ -257,7 +257,7 @@ internal static partial class DesktopEditorChecks
             ClickEditor("technology.cancel-draft"); ClickEditor("close");
             Require(technology.Inspection is null && technologyDraft.AsSpan().SequenceEqual(NativeWorldRecordCodec.Encode(runtime.World)),
                 "technology selection, resizing, cancelling and closing have no world effects");
-            Click(open);
+            OpenEditor();
             technologyCiv.SelectedIndex = game.Editor.InspectCivilizations()!.Civilizations.ToList().FindIndex(c => c.Slot == human);
             advances.SelectedIndex = technology.Inspection!.Advances.ToList().FindIndex(a => a.Advance == AdvanceIds.Gunpowder);
             var technologyRevision = technology.Inspection.Revision;

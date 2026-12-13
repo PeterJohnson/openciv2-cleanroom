@@ -39,7 +39,7 @@ internal static partial class DesktopEditorChecks
                     var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
                     var window = new Window { Width = 1200, Height = 850, Content = view };
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
-                    Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor"));
+                    DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
                     var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                     ((ComboBox)editor.Controls["scope"]).SelectedIndex = 2;
                     ((ComboBox)editor.Controls["technology.civilization"]).SelectedIndex =

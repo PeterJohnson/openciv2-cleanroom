@@ -72,11 +72,99 @@ internal sealed partial class SinglePlayerView : UserControl
     private CommandId? displayedHookFailure;
     private readonly Control main;
     private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
+    private UnitTarget? lastActive;
     private ulong? revision;
     private bool updating;
     private bool exportingWorld;
     private bool pauseForControl;
     private bool suppressDialogMovies;
+    private readonly TurnStatus turnStatus;
+    private readonly Grid playfield = new() { ColumnDefinitions = new("*,230"), RowDefinitions = new("*,Auto"), Background = DesktopTheme.Ink };
+    private readonly TextBlock deskHeading = new()
+    {
+        Background = DesktopTheme.Highlight,
+        Foreground = DesktopTheme.Cream,
+        FontFamily = DesktopTheme.Display,
+        FontWeight = FontWeight.Bold,
+        FontSize = 19,
+        Padding = new(8, 5),
+        Margin = new(0, 0, 0, 6)
+    };
+    private readonly Border desk = new() { IsVisible = false };
+    private readonly StackPanel tools = new() { Spacing = 8, IsVisible = false };
+    private readonly TextBlock turnMessage = new()
+    {
+        MaxLines = 1,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        Foreground = DesktopTheme.Cream,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new(8, 0)
+    };
+
+    private void UpdateDesk()
+    {
+        bool wasOpen = desk.IsVisible;
+        if (tools.IsVisible)
+        {
+            deskHeading.Text = "Messages and tools";
+        }
+
+        if (finder.IsVisible)
+        {
+            deskHeading.Text = "Find city";
+        }
+
+        desk.IsVisible = tools.IsVisible || finder.IsVisible || optionPanel.IsVisible;
+        playfield.IsEnabled = !desk.IsVisible;
+        if (!wasOpen && desk.IsVisible)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (!desk.IsEffectivelyVisible || desk.IsKeyboardFocusWithin)
+                {
+                    return;
+                }
+
+                if (finder.IsVisible)
+                {
+                    knownCities.Focus();
+                }
+                else if (tools.IsVisible)
+                {
+                    cities.Focus();
+                }
+                else
+                {
+                    optionPanel.Children.FirstOrDefault(c => c.Focusable && c.IsEffectivelyEnabled)?.Focus();
+                }
+            });
+        }
+        if (wasOpen && !desk.IsVisible && map.IsEffectivelyVisible && map.IsEffectivelyEnabled)
+        {
+            map.Focus();
+        }
+    }
+
+    private void CloseDesk()
+    {
+        tools.IsVisible = false;
+        CloseOptions();
+        CloseFinder();
+    }
+
+    private void OpenTools()
+    {
+        if (!main.IsEffectivelyEnabled || boundPlayer is null)
+        {
+            return;
+        }
+
+        tools.IsVisible = true;
+        CloseFinder();
+        CloseOptions();
+        cities.Focus();
+    }
+
     private readonly Func<Task<string?>>? chooseScenarioPath;
     private readonly Func<string, CoreSaveStatus>? exportScenario;
     private readonly Func<Task<string?>>? chooseMapPath;
@@ -109,7 +197,7 @@ internal sealed partial class SinglePlayerView : UserControl
         this.presentation = presentation;
         wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie);
         panel.Bind(boundPlayer = owner.Player);
-        map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
+        map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true };
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
             council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null,
@@ -129,19 +217,6 @@ internal sealed partial class SinglePlayerView : UserControl
         AutomationProperties.SetAutomationId(units, "single-player.units");
         AutomationProperties.SetAutomationId(cities, "single-player.cities");
         RegisterCommands(newGame);
-        var workMenu = new Expander { Header = "Terrain work", Content = CommandButtons(CommandGroup.Terrain), HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetAutomationId(workMenu, "single-player.work-menu");
-        controls.Add("work-menu", workMenu);
-        var actions = new StackPanel
-        {
-            Spacing = 8,
-            Children =
-            {
-                CommandButton("end"), CommandButtons(CommandGroup.Movement), workMenu, CommandButtons(CommandGroup.Orders),
-                CommandButtons(CommandGroup.Reports),
-                CommandButtons(CommandGroup.Production)
-            }
-        };
         var console = new Expander
         {
             Header = "Command console",
@@ -168,7 +243,7 @@ internal sealed partial class SinglePlayerView : UserControl
         controls.Add("console", console);
         controls.Add("input", input);
         controls.Add("cities", cities);
-        var mapTools = CommandButtons(CommandGroup.Map);
+
         AutomationProperties.SetAutomationId(knownCities, "single-player.find.locations");
         AutomationProperties.SetName(knownCities, "Known city");
         finder.Children.Add(knownCities);
@@ -177,45 +252,69 @@ internal sealed partial class SinglePlayerView : UserControl
             Children = {
             Button("find.center", "Center", CenterCity), Button("find.cancel", "Cancel", CloseFinder) }
         });
-        var sidebar = new StackPanel
+        tools.Children.Add(new TextBlock { Text = "Your cities" });
+        tools.Children.Add(cities);
+        tools.Children.Add(Button("inspect-city", "Open selected city", () =>
         {
-            Spacing = 10,
-            Margin = new(12),
-            Children =
-        { status, new TextBlock { Text = "Units" }, units, CommandButton("locate"), new TextBlock { Text = "Cities" }, cities,
-            new WrapPanel { Children = { CommandButton("city.manage"), CommandButton("find") } },
-            finder, selection, console, actions,
-            new Expander { Header = "Map view", Content = mapTools },
-            new WrapPanel { Children = { CommandButton("options.game"), CommandButton("options.graphics"), CommandButton("options.messages") } },
-            optionPanel, message, cityReport,
-            new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
-        };
-        var fileActions = new WrapPanel { Children = { CommandButton("save") } };
+            if (!tools.IsEffectivelyVisible || !gameCommands["city.manage"].Enabled)
+            {
+                return;
+            }
+
+            CloseDesk();
+            gameCommands["city.manage"].Execute();
+        }));
+        tools.Children.Add(new TextBlock { Text = "Your units" });
+        tools.Children.Add(units);
+        tools.Children.Add(console);
+        tools.Children.Add(new TextBlock { Text = "Recent messages", FontWeight = FontWeight.Bold });
+        tools.Children.Add(notices);
         if (owner.Music is { } playback)
         {
             music = new(playback);
-            fileActions.Children.Add(music);
+            tools.Children.Add(music);
             controls.Add("music.toggle", music.Toggle);
             controls.Add("music.next", music.NextTrack);
         }
-        foreach (var id in new[] { "save-native", "join", "password", "new-game", "editor", "cancel-control-pause" })
-        {
-            if (gameCommands.ContainsKey(id))
-            {
-                fileActions.Children.Add(CommandButton(id));
-            }
-        }
-        foreach (var id in new[] { "exit-hotseat", "toggle-mode", "profile", "timer", "options.multiplayer" })
-        {
-            if (gameCommands.ContainsKey(id))
-            {
-                sidebar.Children.Add(CommandButton(id));
-            }
-        }
-        main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
-        var scroll = new ScrollViewer { Content = sidebar };
-        Grid.SetColumn(scroll, 1);
-        ((Grid)main).Children.Add(scroll);
+
+        tools.Children.Add(status);
+        tools.Children.Add(selection);
+        tools.Children.Add(cityReport);
+        var leave = Button("desk.close", "Back to map", CloseDesk);
+        DockPanel.SetDock(leave, Dock.Bottom);
+        DockPanel.SetDock(deskHeading, Dock.Top);
+        leave.Background = DesktopTheme.Gold;
+        leave.Foreground = DesktopTheme.Ink;
+        leave.HorizontalAlignment = HorizontalAlignment.Right;
+        leave.Bind(IsVisibleProperty, tools.GetObservable(IsVisibleProperty));
+        desk.Background = DesktopTheme.Cream;
+        desk.BorderBrush = DesktopTheme.Gold;
+        desk.BorderThickness = new(3);
+        desk.Padding = new(12);
+        desk.Margin = new(18);
+        desk.MaxWidth = 530;
+        desk.VerticalAlignment = VerticalAlignment.Center;
+        desk.Child = new DockPanel { Children = { deskHeading, leave, new ScrollViewer { Content = new StackPanel { Children = { tools, finder, optionPanel } } } } };
+        Avalonia.Input.KeyboardNavigation.SetTabNavigation(desk, Avalonia.Input.KeyboardNavigationMode.Cycle);
+        desk.KeyDown += (_, e) => { if (!e.Handled && e.Key == Key.Escape) { CloseDesk(); e.Handled = true; } };
+        turnStatus = new(map, painter, icons);
+        playfield.SizeChanged += (_, _) => playfield.ColumnDefinitions[1].Width = new(Math.Clamp(playfield.Bounds.Width * .24, 215, 300));
+        playfield.Children.Add(map);
+        CityOverview.Place(playfield, turnStatus, 1, 0);
+        var end = CommandButton("end");
+        end.HorizontalAlignment = HorizontalAlignment.Stretch;
+        end.HorizontalContentAlignment = HorizontalAlignment.Center;
+        end.Background = DesktopTheme.Gold;
+        end.Foreground = DesktopTheme.Ink;
+        end.FontWeight = FontWeight.Bold;
+        CityOverview.Place(playfield, end, 1, 1);
+        var recent = Button("tools", "Log & tools", OpenTools);
+        recent.Background = DesktopTheme.Highlight;
+        recent.Foreground = DesktopTheme.Cream;
+        DockPanel.SetDock(recent, Dock.Left);
+        var strip = new DockPanel { Children = { recent, turnMessage } };
+        CityOverview.Place(playfield, strip, 0, 1);
+        main = new Grid { Children = { playfield, desk } };
         automationBar.Children.Add(CommandButton("script.start"));
         automationBar.Children.Add(CommandButton("script.pause"));
         automationBar.Children.Add(CommandButton("script.cancel"));
@@ -240,7 +339,9 @@ internal sealed partial class SinglePlayerView : UserControl
         if (owner is HotseatDesktopGame hotseat)
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
         Grid.SetRow(body, 1);
-        var toolbar = new StackPanel { Children = { fileActions, automationBar, scenarioAutomationBar } };
+        tools.Children.Add(automationBar);
+        tools.Children.Add(scenarioAutomationBar);
+        var toolbar = new StackPanel();
         AttachGameMenu(toolbar);
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
         if (cancelLoad is not null)
@@ -258,6 +359,7 @@ internal sealed partial class SinglePlayerView : UserControl
         {
             if (updating || panel.View.Units is not { } records || units.SelectedIndex < 0 || units.SelectedIndex >= records.Records.Count)
             { return; }
+            CloseDesk();
             var selected = records.Records[units.SelectedIndex];
             unit = new(selected.Slot, selected.Token);
             presentation.Cursor = selected.Position;
@@ -269,6 +371,7 @@ internal sealed partial class SinglePlayerView : UserControl
         {
             if (updating || panel.View.Cities is not { } records || cities.SelectedIndex < 0 || cities.SelectedIndex >= records.Records.Count)
             { return; }
+            CloseDesk();
             var selected = records.Records[cities.SelectedIndex];
             presentation.SelectedCity = new(selected.Slot, selected.Token);
             presentation.Cursor = selected.Position;
@@ -277,6 +380,25 @@ internal sealed partial class SinglePlayerView : UserControl
             OpenCity();
         };
         map.SelectionChanged += Pick;
+        map.InspectionRequested += point =>
+        {
+            if (boundPlayer is null || !main.IsEffectivelyEnabled || desk.IsVisible ||
+                panel.View.SinglePlayer?.CanAct != true || map.Scene?.InRegion(point) != true)
+            {
+                return;
+            }
+
+            Inspect(point);
+            map.Recenter(point);
+            if (Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits)
+            {
+                ChangeMapMode(false);
+            }
+            else
+            {
+                Refresh();
+            }
+        };
         map.DirectionRequested += (target, direction) =>
         {
             if (boundPlayer is { } player && MouseMover(Settings?.ReadOptions(player)) == target)
@@ -350,7 +472,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
             }
         };
-        map.OrderRequested += PrepareCity;
+
         if (owner is HotseatDesktopGame local)
         { local.Attach(this); }
         Refresh();
@@ -431,6 +553,7 @@ internal sealed partial class SinglePlayerView : UserControl
             }
             feedback = "";
             displayedHookFailure = null;
+            lastActive = null;
             revision = null;
             positioned = false;
             cityReport.Show(null);
@@ -441,6 +564,11 @@ internal sealed partial class SinglePlayerView : UserControl
             ConcealAdvisors();
             ConcealWonderMovies();
             main.IsVisible = false;
+            CloseDesk();
+            turnStatus.Clear();
+            turnMessage.Text = "";
+            ToolTip.SetIsOpen(turnMessage, false);
+            ToolTip.SetTip(turnMessage, null);
             map.Conceal();
             dialog.Conceal(map);
             automationBar.IsVisible = false;
@@ -540,7 +668,8 @@ internal sealed partial class SinglePlayerView : UserControl
         knownCities.ItemsSource = locations.Select(c => $"{c.Name} ({c.Position.X}, {c.Position.Y})").ToArray();
         knownCities.SelectedIndex = 0;
         finder.IsVisible = true;
-        knownCities.BringIntoView();
+        UpdateDesk();
+        knownCities.Focus();
     }
     private void CloseFinder()
     {
@@ -548,6 +677,7 @@ internal sealed partial class SinglePlayerView : UserControl
         knownCities.ItemsSource = null;
         locations = [];
         finder.IsVisible = false;
+        UpdateDesk();
     }
     private void CenterCity()
     {
@@ -661,6 +791,10 @@ internal sealed partial class SinglePlayerView : UserControl
         cityOpen = false;
         cityManagement.Close();
         Refresh();
+        if (map.IsEffectivelyEnabled)
+        {
+            map.Focus();
+        }
     }
 
     private UnitTarget? MouseMover(LocalOptions? options) =>
@@ -668,6 +802,22 @@ internal sealed partial class SinglePlayerView : UserControl
         && panel.View.SinglePlayer is { CanAct: true, ActiveUnit: { } active }
         && options is { MovementMode: MovementMode.MoveUnits, Game.MouseGoTo: true }
         ? active : null;
+
+    private void Inspect(MapPoint point)
+    {
+        var scene = map.Scene;
+        if (scene is null || !scene.Contains(point) || !scene.InRegion(point))
+        {
+            return;
+        }
+
+        presentation.Cursor = point;
+        var kind = map.Display.Bare ? MapPickKind.Tile
+            : scene.PermitsPick(new(point, MapPickKind.City)) ? MapPickKind.City
+            : scene.ShowsUnit(point) ? MapPickKind.Unit : MapPickKind.Tile;
+        map.Select(new(point, kind));
+        map.Reveal(point);
+    }
 
     private void Pick(MapPick? pick)
     {
@@ -1085,12 +1235,27 @@ internal sealed partial class SinglePlayerView : UserControl
                 map.Recenter(location);
             }
         }
+        if (play is { CanAct: true, ActiveUnit: { } nextActive } && nextActive != lastActive && (positioned || !presentation.Restored) &&
+            Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits &&
+            map.Scene?.Locate(nextActive) is { } nextPosition && !cityOpen && !desk.IsVisible)
+        {
+            unit = nextActive;
+            presentation.Cursor = nextPosition;
+            map.Select(new(nextPosition, MapPickKind.Unit));
+            map.Reveal(nextPosition);
+        }
+        if (play?.CanAct == true)
+        {
+            lastActive = play.ActiveUnit;
+        }
+
         if (!positioned && owner.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
         {
             MapPoint? center = presentation.Restored ? presentation.Cursor
+                : play?.ActiveUnit is { } initial && map.Scene?.Locate(initial) is { } activePoint ? activePoint
                 : play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
             if (center is { } point)
-            { presentation.Cursor = point; map.Recenter(point); positioned = true; }
+            { Inspect(point); map.Recenter(point); positioned = true; }
         }
         if (view.Units?.Observation.Revision != revision)
         {
@@ -1149,14 +1314,41 @@ internal sealed partial class SinglePlayerView : UserControl
             view.Command?.Interaction is not null ? presentation.SelectedCity : null);
         bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         main.IsEnabled = worldAvailable;
+        if (!worldAvailable)
+        {
+            tools.IsVisible = false;
+        }
+
         var options = worldAvailable && !owner.Stopped ? Settings?.ReadOptions(boundPlayer) : null;
         RefreshCommands(options, worldAvailable);
+        controls["inspect-city"].IsEnabled = gameCommands["city.manage"].Enabled;
         if (options is null && optionPanel.IsVisible)
         { CloseOptions(); }
         if (options is not null && map.Display.Grid != options.Grid)
         { map.Display = map.Display with { Grid = options.Grid }; }
         if (finder.IsVisible && (!gameCommands["find"].Enabled || finderRevision != map.Scene!.Map.Revision))
         { CloseFinder(); }
+        UpdateDesk();
+        if (play is not null)
+        {
+            var inspected = productionChoices;
+            if (map.Selection is { Kind: MapPickKind.City } pick &&
+                view.Cities?.Records.FirstOrDefault(c => c.Position == pick.Position) is { } city &&
+                inspected?.City != new CityTarget(city.Slot, city.Token))
+            {
+                inspected = Observe(() => owner.Player?.ObserveProductionChoices(new(city.Slot, city.Token)));
+            }
+
+            turnStatus.Show(play, view.Cities, presentation.Cursor, unit, options?.MovementMode ?? MovementMode.View, inspected, (owner as HotseatDesktopGame)?.TimerText ?? "");
+        }
+        else
+        {
+            turnStatus.Clear();
+        }
+
+        turnMessage.Text = !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
+            ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
+        ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (!wasOpen && cityManagement.IsVisible && cityManagement.IsEnabled)
         {
@@ -1262,6 +1454,15 @@ internal sealed partial class SinglePlayerView : UserControl
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
         cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
+        menu = MenuSnapshot(),
+        commandState = gameCommands.ToDictionary(pair => pair.Key, pair => new
+        {
+            enabled = boundPlayer is not null && pair.Value.Enabled,
+            visible = boundPlayer is not null && pair.Value.Visible
+        }),
+        optionsOpen = optionPanel.IsEffectivelyVisible,
+        mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
+        worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         textInput = Box(dialog.TextEditor)

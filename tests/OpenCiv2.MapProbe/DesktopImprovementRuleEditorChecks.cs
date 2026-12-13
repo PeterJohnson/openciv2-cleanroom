@@ -46,7 +46,7 @@ internal static partial class DesktopEditorChecks
                 Click("begin");
                 Click("images"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["images.close"].IsEffectivelyVisible, "game view wires rule image import"); Click("images.close");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled, "improvement session holds other operations");
-                Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "improvement session disables saving");
+                Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "improvement session disables saving");
                 Require(Combo("improvement").ItemCount == 67 && Combo("improvement").SelectedIndex == 1, "all rows offered with row1 initially selected");
                 Require(Combo("prerequisite").ItemCount == 102 && Combo("expiry").ItemCount == 102, "all technology references offered");
                 Require(!panel.Controls["expiry-field"].IsVisible, "ordinary improvement hides expiry");

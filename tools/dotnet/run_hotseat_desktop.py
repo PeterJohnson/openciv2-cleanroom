@@ -102,6 +102,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name, group='controls'):
+                if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
                 def stable(s):
                     nonlocal last, since
@@ -301,7 +302,7 @@ def main():
                     checks.append({'name': 'private-load-password-rejection', 'state': rejected})
                 secret_reply(secrets['Seat Two'])
                 decision = wait(lambda s: load_message in (((s.get('command') or {}).get('Interaction') or {}).get('Spec') or {}).get('Prompt', ''))
-                assert not decision['ready'] and not decision['controls']['save']['enabled']
+                assert not decision['ready'] and not decision['commandState']['save']['enabled']
                 assert 'Hidden One' not in json.dumps(decision)
                 return decision
 
@@ -536,7 +537,7 @@ def main():
                     assert initial[3]['Consumed'] == [True, False]
                     click('end'); wait(lambda s: not (s.get('play') or {}).get('CanAct'))
                 pending = pending_event(advance=args.turn_event == 'next-round')
-                assert pending['controls']['save']['enabled'] and not pending['play']['CanAct']
+                assert pending['commandState']['save']['enabled'] and not pending['play']['CanAct']
                 if args.scenario_scripts: assert pending['automation']['Status'] == task_status
                 image = save_event('Hotseat-Scenario.oc2save', 'pending'); captured = checkpoint(image, b'OC2HOT06')
                 assert captured[3]['Consumed'] == [True, False]
@@ -772,7 +773,7 @@ def main():
                 recording_active = args.replay_resume
                 secret_reply(secrets['Scenario One'])
                 restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get(scenario_key) or {}).get('Status') == 'Paused')
-                assert restored['controls']['save']['enabled']
+                assert restored['commandState']['save']['enabled']
                 if args.scenario_rules:
                     assert process.pid != original_pid
                     assert checkpoint_parts(save_rules('Hotseat-Loaded.oc2save', 'restored-pending')) == pending_rules
@@ -849,16 +850,6 @@ def main():
                 if args.timed_replay:
                     # Keep the actual private report open. Only the native timer
                     # may release this view hold and end the current human turn.
-                    # This fixed 1200x850 probe window needs the sidebar scrolled
-                    # before the report button's observed bounds are clickable.
-                    for _ in range(20):
-                        controls = read()['controls']; box = controls['advisors']
-                        if 0 <= box['y'] and box['y'] + box['height'] <= 800: break
-                        anchor = controls['end']
-                        driver.move(window, anchor['x'] + anchor['width'] / 2, max(100, min(700, anchor['y'])))
-                        driver.button(5, 1); driver.button(5, 0)
-                        wait(lambda s: s['controls']['advisors']['y'] < box['y'])
-                    else: raise RuntimeError('Advisor button did not scroll into the viewport')
                     click('advisors')
                     report = wait(lambda s: s.get('advisorPrepared') and (s.get('command') or {}).get('Status') == 3)
                     assert report['play']['Ruler'] == 'Scenario Two' and report[scenario_key]['Status'] == 'Completed'
@@ -967,7 +958,7 @@ def main():
                 load(native)
                 gate = wait(lambda s: s.get('kind') == 'hotseat' and 'Pass the computer to Scenario Two' == s.get('handoff'))
                 assert not gate['ready'] and gate['play'] is None and not gate['mapDrawn']
-                assert not gate['controls']['save']['enabled']
+                assert not gate['commandState']['save']['enabled']
                 click('cancel-load')
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
                 click('return'); playable('Scenario Two')

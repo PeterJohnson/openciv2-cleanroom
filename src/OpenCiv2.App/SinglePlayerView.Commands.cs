@@ -252,11 +252,4 @@ internal sealed partial class SinglePlayerView
         });
     }
 
-    private WrapPanel CommandButtons(CommandGroup group)
-    {
-        var panel = new WrapPanel();
-        foreach (var pair in gameCommands.Where(pair => pair.Value.Group == group))
-        { panel.Children.Add(CommandButton(pair.Key)); }
-        return panel;
-    }
 }

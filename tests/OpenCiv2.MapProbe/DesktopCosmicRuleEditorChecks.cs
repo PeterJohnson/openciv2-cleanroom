@@ -43,7 +43,7 @@ internal static partial class DesktopEditorChecks
                 Click("begin"); Require(!port.Inspect()!.Open && game.Editor.Status.Available && Text("feedback").Contains("DEBUG/EDITCOSMIC", StringComparison.Ordinal), "missing descriptions release hold and allow retry");
                 Descriptions(22); Click("begin");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled && editor.ContentSessionOpen, "cosmic session holds operations");
-                Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "cosmic session disables saving");
+                Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "cosmic session disables saving");
                 Require(port.Inspect()!.Files!.Home == home && port.Inspect()!.Files!.Scenario == home, "selected content home retained independently of save directory");
                 var selector = (ComboBox)panel.Controls["parameter"]; Require(selector.ItemCount == 22, "all descriptions offered");
                 for (int i = 0; i < 22; ++i)

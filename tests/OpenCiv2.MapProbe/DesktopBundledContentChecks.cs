@@ -553,7 +553,7 @@ internal static class DesktopBundledContentChecks
         File.WriteAllText(Path.Combine(output, autosave ? "autosave.identity.json" : resume ? "resume.identity.json" : "entry.identity.json"), ApplicationIdentity.Read(typeof(DesktopBundledContentChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         Console.WriteLine($"Bundled desktop {(autosave ? "autosave" : resume ? "cold resume" : "entry")} passed: {checks}");
     }
-    private static Control? TryFind(Control root, string id) => root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
+    private static Control? TryFind(Control root, string id) => DesktopMenuInput.Find(root, id) ?? root.GetLogicalDescendants().OfType<Control>().SingleOrDefault(c => AutomationProperties.GetAutomationId(c) == id);
     private static Control Find(Control root, string id) => TryFind(root, id) ?? throw new InvalidOperationException("Missing control " + id);
-    private static void Click(Control control) { ((Button)control).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
+    private static void Click(Control control) { DesktopMenuInput.Invoke(control); }
 }

@@ -1,0 +1,112 @@
+{
+  "build/m5a/turn-final/desktop-hotseat-owner": {
+    "identitySha256": "bbac91e4d865a7589f51ae9a2c86824e1b33b3435c90f848bc9294840981e20b",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0"
+    }
+  },
+  "build/m5a/turn-final/entry": {
+    "identitySha256": "1d460a68d4dff5244afc9bb0d1cfd93b50814188fa576df34028746ffa9a95fe",
+    "result": {
+      "checks": 165,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  },
+  "build/m5a/turn-final/resume": {
+    "identitySha256": "1d460a68d4dff5244afc9bb0d1cfd93b50814188fa576df34028746ffa9a95fe",
+    "result": {
+      "checks": 106,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  },
+  "build/m5a/turn-final/autosave": {
+    "identitySha256": "1d460a68d4dff5244afc9bb0d1cfd93b50814188fa576df34028746ffa9a95fe",
+    "result": {
+      "checks": 44,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  },
+  "build/m5a/turn-final/desktop-bindings": {
+    "identitySha256": "8c8a4672e3b79a37334d22addb8d4a552fe7817c0e69a2f253d9f9bd9f3db9d1",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0"
+    }
+  },
+  "build/m5a/turn-final/desktop-advisors": {
+    "identitySha256": "1d460a68d4dff5244afc9bb0d1cfd93b50814188fa576df34028746ffa9a95fe",
+    "result": {
+      "passed": true,
+      "checks": 1449,
+      "councilVideo": false
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ff313c9314c0dd2f7909e6a422014c4ea084a8d382275ddb2ccd3162f54230d3",
+      "OpenCiv2.MapProbe": "03467dd38ba36412cf261cbedd1f1c4cea904c97390a4ac3c9adcb71439478d0",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  },
+  "build/m5a/turn-editor-retest/desktop-editor": {
+    "identitySha256": "134b2e77e902834533c46ef63cac603fb6c30c5722251213ec2d25c382ec8017",
+    "resultSha256": "edf7eb16a4af8bb925a6a12dec6ba4d66289c37dc80c252dcb9becd6b91dd8d9",
+    "result": {
+      "passed": true,
+      "checks": 4735
+    },
+    "sdk": "11.0.101",
+    "build": "f469a6c1fe3f2a42e6cedd8a09d9829bb9949c02412c7ee521c2462df818ee81"
+  }
+}

@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using OpenCiv2.Contracts;
+using OpenCiv2.MapRendering;
 
 namespace OpenCiv2.App;
 
@@ -48,10 +49,15 @@ internal sealed partial class SinglePlayerView
     {
         if (e.Handled || !IsEffectivelyVisible || !main.IsVisible || !main.IsEffectivelyEnabled
             || !owner.Ready || owner.Stopped || owner.Busy || boundPlayer is null || pauseForControl
-            || gameMenu.IsOpen || finder.IsVisible || optionPanel.IsVisible || dialog.IsVisible || hotseatGate?.IsVisible == true
+            || gameMenu.IsOpen || desk.IsVisible || finder.IsVisible || optionPanel.IsVisible || dialog.IsVisible || hotseatGate?.IsVisible == true
             || e.Source is TextBox or ComboBox || input.IsKeyboardFocusWithin
             || e.Source is Control source && source != sender && source != this && !this.IsVisualAncestorOf(source))
         { return; }
+
+        if (e.KeyModifiers == KeyModifiers.None && HandlePlayKey(e))
+        {
+            return;
+        }
 
         int command = ShortcutCommand(e);
         string? control = command switch
@@ -75,6 +81,61 @@ internal sealed partial class SinglePlayerView
         DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext());
     }
 
+    private bool HandlePlayKey(KeyEventArgs e)
+    {
+        if (boundPlayer is null || panel.View.SinglePlayer is not { CanAct: true } play ||
+            Settings?.ReadOptions(boundPlayer) is not { } options || map.Scene is not { } scene)
+        {
+            return false;
+        }
+
+        int direction = e.Key switch
+        {
+            Key.PageUp or Key.NumPad9 => 0,
+            Key.Right or Key.NumPad6 => 1,
+            Key.PageDown or Key.NumPad3 => 2,
+            Key.Down or Key.NumPad2 => 3,
+            Key.End or Key.NumPad1 => 4,
+            Key.Left or Key.NumPad4 => 5,
+            Key.Home or Key.NumPad7 => 6,
+            Key.Up or Key.NumPad8 => 7,
+            _ => -1
+        };
+        bool moving = options.MovementMode == MovementMode.MoveUnits;
+        if (direction < 0 && e.Key != Key.Enter && (moving || e.Key != Key.Space))
+        {
+            return false;
+        }
+
+        e.Handled = true;
+        if (!heldShortcuts.Add(e.Key))
+        {
+            return true;
+        }
+
+        if (direction >= 0)
+        {
+            if (moving)
+            {
+                if (play.ActiveUnit is { } actor && actor == unit)
+                {
+                    DispatchCommand("move." + direction, menuGeneration, null, null, CurrentMenuContext());
+                }
+            }
+            else if (scene.Neighbor(presentation.Cursor, direction) is { } point)
+            {
+                Inspect(point);
+                Refresh();
+            }
+        }
+        else if (scene.PermitsPick(new(presentation.Cursor, MapPickKind.City)))
+        {
+            Pick(new(presentation.Cursor, MapPickKind.City));
+        }
+
+        return true;
+    }
+
     // P05 §8 determines commands independently of localized MENU hint text.
     private int ShortcutCommand(KeyEventArgs e)
     {
@@ -83,6 +144,7 @@ internal sealed partial class SinglePlayerView
             return e.Key switch
             {
                 Key.D => 0x508,
+                Key.E => 0x103,
                 Key.F when owner is SinglePlayerDesktopGame => 0x801,
                 Key.G => 0x327,
                 Key.L when owner is SinglePlayerDesktopGame => 0x120,

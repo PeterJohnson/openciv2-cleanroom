@@ -39,8 +39,7 @@ internal static partial class DesktopHotseatReplayChecks
         Require(!owner.ReplayTimerSuspended && owner.ReplayTimerState.CallbackPending && owner.ReplayTimerState.Seconds == 2,
             "resume retains countdown and schedules a fresh callback");
         var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
-        view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.advisors")
-            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.advisors"));
         for (int i = 0; i < 100 && report.Report is null; ++i) { view.Tick(); }
         Require(report.IsVisible && report.Report is not null, "timer replay starts with an actual prepared private report");
         var prepared = owner.Player!.ObserveAdvisor(AdvisorKind.CityStatus);

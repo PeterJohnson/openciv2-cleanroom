@@ -71,6 +71,7 @@ def main():
             driver.wait_placement(window)
 
             def click(name):
+                if driver.play_surface(window, read, wait, name): return
                 state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled') and s['controls'][name]['height'] > 0)
                 driver.click(window, state['controls'][name])
 

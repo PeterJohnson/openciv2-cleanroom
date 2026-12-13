@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
-| M5a-04 | Map, status and orders | open | Turn layout |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). Targeting, effects and progression remain. |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -64,7 +64,7 @@ hashes the assembly entry in its adjacent local identity file as sorted compact 
   capability and verify enabled Save before invoking it. The government fixture
   owns its own scenario continuation. These tests qualify the named fixtures
   only. The rerun passed 1,450 checks without council video.
-- Still open under M5a-04/06: run with legacy buttons never created, compare
+- The [turn layout](#turn-layout) removes the old command banks. Still compare
   all entries against the independent checklist, and exercise the final
   visible menus and keyboard paths in both local modes.
 
@@ -171,6 +171,57 @@ and verify an illustration on each offered production option. There were
   Unit actions, long production lists, changing owners and mature-city
   comparisons remain open.
 
+## Turn layout
+
+Compared with the [turn screen requirements](m5a-desktop.md#turn-screen),
+the old map lost space to a scrolling panel and repeated buttons. The new
+map occupies the left pane through to the message strip. The right pane
+keeps the overview, empire, selected subject and End turn in view. Log &
+tools opens the roster, console, music and history separately. Invalid
+native menus report the content error and offer explicitly labeled local
+controls. The invalid catalog supplies no actions. Missing classic sections
+remain diagnosed.
+
+Use the [city driver](../tools/dotnet/run_city_management_desktop.py) with
+the City input fixture and sizes above. Check the absence of the movement,
+founding, city, work and save banks. Open City Report Options with Ctrl+E,
+dismiss it with Escape, then open Game Options by pointer through the native
+popup and dismiss it. Right-click the central city to inspect without opening
+it. Right and Left in View must return to the starting square without changing
+the gameplay revision. Enter opens the owned city. After management, close
+the city and save with Ctrl+S.
+
+The [desktop receipts](validation/m5a-turn-input.json) record 35 checks
+each at 1200×850 and 800×600, then 36 at 800×600 with 150% scaling.
+Reviewed the map images at all three sizes. The city's Phalanx and one
+stored shield appear alongside terrain, treasury and Alphabet. The extra
+space below the inspected square and technical feature names still need
+polish. An earlier fractional run was rejected because driver sources
+changed mid-run. Only the clean rerun counts.
+
+- [Production input](validation/m5a-turn-generated.json) with installed
+  content and the generated cylindrical owner reached naming via the
+  command console, prepared the city, completed four human/AI rounds and
+  wrote a settled classic save. The first typing attempt raced console
+  expansion. The driver now waits for stable bounds. The naming capture
+  caught a transition, so it cannot establish the finished prompt layout.
+  This functional exercise does not qualify as a playthrough.
+- [Hut decision](validation/m5a-turn-hut.json) used the MapProbe hut
+  fixture and real Move and Save menus. Three processes compared the
+  uninterrupted and resumed Monarchy choice, including world and random
+  state equality. This fixture has a missing classic GAME section and
+  exercised the supplemental menu with a visible diagnostic.
+- [Desktop regressions](validation/m5a-turn-regression.json) passed 165
+  bundled startup, 106 cold resume, 44 autosave and 1,449 advisor checks.
+  The Found command now has no backing button. The obsolete relabeling
+  check was removed, while the authored caption and stale route checks
+  remain. Two binding handoffs rejected stale interaction. Authentication
+  initially let unit follow overwrite the restored cursor. The corrected
+  owner preserved its saved view, expired the clock and reached seat two.
+  The editor rerun passed 4,735 checks after resolving the current menu again
+  when a control transfer invalidated the old one.
+  These Linux cleanroom runs supply no original-game observations.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -204,7 +255,7 @@ and verify an illustration on each offered production option. There were
 | OP07 | Pick Music · P10 | open | — |
 | OP08 | Find City · P05/W03 | open | — |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
-| MP01 | View menu, map and minimap · P01/P02 | failed | [Baseline](#baseline) map |
+| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. Minimap and layers open. |
 | MP02 | Orders and end turn · F04/U04/W04 | open | — |
 | MP03 | Select from stack · U04 | open | — |
 | MP04 | Goto City · U04 | open | — |
@@ -350,11 +401,11 @@ the specification does not remove the menu test.
 | --- | --- | --- | --- | --- |
 | 101 | OP01 | Ctrl+O | open | — |
 | 102 | OP02 | Ctrl+P | open | — |
-| 103 | OP03 | Ctrl+E | open | Check Ctrl+E independently of menu. |
+| 103 | OP03 | Ctrl+E | open | [Turn layout](#turn-layout) Ctrl+E. Check menu and mnemonic. |
 | 104 | OP04 | Ctrl+Y | open | — |
 | 105 | OP05 | — | open | — |
 | 106 | OP07 | — | open | — |
-| 110 | ST13 | Ctrl+S, S | open | — |
+| 110 | ST13 | Ctrl+S, S | open | [Turn layout](#turn-layout) Ctrl+S. Check S and menu. |
 | 120 | ST12 | Ctrl+L | open | — |
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |

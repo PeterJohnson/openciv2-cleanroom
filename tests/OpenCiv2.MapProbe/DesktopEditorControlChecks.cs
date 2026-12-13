@@ -32,8 +32,8 @@ internal static partial class DesktopEditorChecks
                 window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout();
                 var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
                 var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
-                var open = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor");
-                Click(open); ((ComboBox)editor.Controls["scope"]).SelectedIndex = 7;
+                void OpenEditor() => DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
+                OpenEditor(); ((ComboBox)editor.Controls["scope"]).SelectedIndex = 7;
                 var panel = editor.GetLogicalDescendants().OfType<ControlEditorPanel>().Single();
                 var action = (ComboBox)editor.Controls["control.action"];
                 var choice = (ComboBox)editor.Controls["control.choice"];
@@ -108,15 +108,15 @@ internal static partial class DesktopEditorChecks
                 Require(panel.Inspection is null, "closing the editor clears its control draft");
                 view.Tick();
                 Require(!game.Editor.Status.ControlAvailable, "desktop queues the accepted No Human advance");
-                var cancelPause = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.cancel-control-pause");
-                Click(open); Click(cancelPause);
-                Require(!cancelPause.IsVisible && !editor.IsVisible && !game.Editor.Status.ControlAvailable,
+                MenuItem CancelPause() => DesktopMenuInput.Require(view, "single-player.cancel-control-pause");
+                OpenEditor(); DesktopMenuInput.Invoke(CancelPause());
+                Require(!CancelPause().IsVisible && !editor.IsVisible && !game.Editor.Status.ControlAvailable,
                     "cancelling a pause leaves the accepted advance intact");
-                Click(open);
+                OpenEditor();
                 int ticks = task.Ticks;
                 for (int i = 0; i < 1000 && !editor.IsVisible; ++i) { view.Tick(); }
                 Require(editor.IsVisible && !game.NeedsInput && !game.Editor.Status.Available && game.Editor.Status.ControlAvailable
-                    && task.Ticks == ticks && !cancelPause.IsVisible,
+                    && task.Ticks == ticks && !CancelPause().IsVisible,
                     "requested control pause finishes the all-AI round without ticking scripts or manufacturing human input");
                 Require(!editor.Controls["scope"].IsEnabled && ((ComboBox)editor.Controls["scope"]).SelectedIndex == 7,
                     "completed-round pause exposes only human control and map view");
@@ -164,16 +164,16 @@ internal static partial class DesktopEditorChecks
                     var saved = NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
                     FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) => Returned(restored.Game, target));
                 }
-                Click(open); ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
+                OpenEditor(); ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
                 var civilizations = editor.GetLogicalDescendants().OfType<CivilizationEditorPanel>().Single();
                 ((ComboBox)editor.Controls["civilization.civilization"]).SelectedIndex =
                     civilizations.Inspection!.Civilizations.ToList().FindIndex(c => c.Slot == returning) + 1;
                 Click((Button)editor.Controls["civilization.government"]); view.Tick();
                 Require(dialog.IsVisible, "returned human can issue a real private government command");
-                Click((Button)editor.Controls["close"]); Click(open);
+                Click((Button)editor.Controls["close"]); OpenEditor();
                 var pendingWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 for (int i = 0; i < 5; ++i) { view.Tick(); }
-                Require(dialog.IsVisible && !editor.IsVisible && cancelPause.IsVisible
+                Require(dialog.IsVisible && !editor.IsVisible && CancelPause().IsVisible
                     && pendingWorld.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
                     "control pause waits for an open private question without answering or cancelling it");
                 Click(dialog.Cancel); view.Tick();

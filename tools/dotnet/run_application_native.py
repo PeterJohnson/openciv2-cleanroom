@@ -163,6 +163,39 @@ class X11:
         self.button(1, 1)
         self.button(1, 0)
 
+    def play_command(self, window, wait, name, scale=1, *, open_only=False):
+        """Follow the visible menu path using real popup input. No direct dispatch."""
+        def entry(s, index):
+            path = (s.get('menu') or {}).get(name, [])
+            return path[index] if index < len(path) else {}
+        state = wait(lambda s: (s.get('menu') or {}).get(name))
+        count = len(state['menu'][name])
+        for index in range(count):
+            state = wait(lambda s: (entry(s, index).get('bounds') or {}).get('height', 0) > 0)
+            item = entry(state, index)
+            if item['open']: continue
+            box = item['bounds']
+            if open_only and index == count-1: return state
+            if not box['enabled']: raise RuntimeError(f'Disabled menu command {name} at {item["id"]}')
+            self.move(window, scale * (box['x'] + box['width']/2), scale * (box['y'] + box['height']/2))
+            if index == 0 or index == count-1:
+                self.button(1, 1)
+                self.button(1, 0)
+            if index < count-1: wait(lambda s: entry(s, index).get('open'))
+
+    def play_surface(self, window, read, wait, name):
+        """Reach a game command through its visible menu or open the tools panel."""
+        state = read()
+        if not state.get('menu'): return False
+        controls = state.get('controls', {})
+        if name in ('cities', 'units', 'console', 'input') and not controls.get(name):
+            self.click(window, controls['tools'])
+            wait(lambda s: (s.get('controls', {}).get('console') or {}).get('height', 0) > 0)
+        if name in state['menu'] and not controls.get(name):
+            self.play_command(window, wait, name)
+            return True
+        return False
+
     def close_window(self, window):
         event = Event(); event.message = ClientMessage(33, 0, 1, self.display, window, self.x.XInternAtom(self.display, b'WM_PROTOCOLS', 0), 32,
             (C.c_long * 5)(self.x.XInternAtom(self.display, b'WM_DELETE_WINDOW', 0), 0, 0, 0, 0))

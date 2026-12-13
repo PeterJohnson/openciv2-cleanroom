@@ -56,7 +56,7 @@ internal static partial class DesktopEditorChecks
                 Click("begin");
                 Click("images"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["images.close"].IsEffectivelyVisible, "game view wires rule image import"); Click("images.close");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled && editor.ContentSessionOpen, "terrain session holds other operations");
-                Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "terrain session disables saving");
+                Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "terrain session disables saving");
                 Require(Combo("terrain").ItemCount == 31 && Combo("terrain").SelectedIndex == 0, "terrain picker offers 31 rows from row0");
                 Require(Combo("terrain").Items.Cast<string>().SequenceEqual(Enumerable.Range(0, 33).Where(i => i is not (13 or 24))
                     .Select(i => $"{i + 1}. Terrain {i}" + (i < 11 ? "" : " (resource)"))), "picker omits exactly rows13 and24");

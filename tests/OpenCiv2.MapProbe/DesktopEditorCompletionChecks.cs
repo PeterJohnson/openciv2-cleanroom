@@ -34,7 +34,7 @@ internal static partial class DesktopEditorChecks
                         window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
                         var before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                         var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
-                        Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor"));
+                        DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.editor"));
                         var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                         ((ComboBox)editor.Controls["scope"]).SelectedIndex = 2;
                         ((ComboBox)editor.Controls["technology.civilization"]).SelectedIndex =

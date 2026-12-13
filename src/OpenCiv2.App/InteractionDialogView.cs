@@ -122,7 +122,7 @@ internal sealed class InteractionDialogView : UserControl
 
                 args.Handled = true;
             };
-            body.Children.Add(entry);
+            body.Children.Add(new Expander { Header = "Command console", Content = entry });
         }
         KeyboardNavigation.SetTabNavigation(body, KeyboardNavigationMode.Cycle);
         scroll.Content = body;

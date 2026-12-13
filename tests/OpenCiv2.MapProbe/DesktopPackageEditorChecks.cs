@@ -332,8 +332,8 @@ internal static partial class DesktopPackageEditorChecks
         Console.WriteLine($"Desktop package {(open ? "open" : "editor")} checks passed: {checks}");
     }
     private static JsonObject Descriptor(string path, byte[] bytes) => new() { ["path"] = path, ["sha256"] = ContentIdentity.Sha256(bytes) };
-    private static Control Find(Control root, string id) => root.GetLogicalDescendants().OfType<Control>().Single(c => AutomationProperties.GetAutomationId(c) == id);
-    private static void Click(Control control) { Dispatcher.UIThread.RunJobs(); ((Button)control).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
+    private static Control Find(Control root, string id) => DesktopMenuInput.Find(root, id) ?? root.GetLogicalDescendants().OfType<Control>().Single(c => AutomationProperties.GetAutomationId(c) == id);
+    private static void Click(Control control) { Dispatcher.UIThread.RunJobs(); DesktopMenuInput.Invoke(control); }
     private static void Until(Func<bool> ready)
     {
         var end = DateTime.UtcNow.AddSeconds(40);

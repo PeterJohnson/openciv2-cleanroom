@@ -124,10 +124,38 @@ def main():
             if args.scale != 1: capture('title')
             enter('directory', str(args.content.resolve())); enter('load-path', str(fixture.resolve())); click('load')
             state = wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
-            if args.scale != 1: capture('map')
-            # Select the first own city through the real combo box (the command console is unused).
-            # Its bounds are part of the read-only native observation.
-            click('cities'); driver.key('Down'); driver.key('Return')
+            state = wait(lambda s: s.get('mapDrawn') and (s.get('worldMap') or {}).get('width',0) > 0)
+            surface = state['worldMap']
+            assert surface['width'] > args.width * .64 and surface['height'] > height * .78
+            assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
+            capture('map')
+            checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            driver.chord('Control_L', 'e')
+            wait(lambda s: s.get('optionsOpen'))
+            capture('report-options')
+            driver.key('Escape')
+            wait(lambda s: not s.get('optionsOpen'))
+            driver.play_command(window, wait, 'options.game', args.scale)
+            wait(lambda s: s.get('optionsOpen'))
+            driver.key('Escape')
+            wait(lambda s: not s.get('optionsOpen'))
+            checks.append({'name': 'city-report-key-and-game-menu-return'})
+            # Right-click an owned city to inspect, move the cursor and return to it.
+            # The starting city is centered in the authored, stationary fixture.
+            driver.move(window, (surface['x'] + surface['width']/2)*args.scale,
+                        (surface['y'] + surface['height']/2)*args.scale)
+            driver.button(3,1)
+            driver.button(3,0)
+            state = wait(lambda s: s.get('mode') == 'View' and s.get('play',{}).get('CanAct') and not s.get('cityOpen'))
+            cursor = state['cursor']
+            previous = state['play']['Observation']['Revision']
+            driver.key('Right')
+            wait(lambda s: s['cursor'] != cursor)
+            driver.key('Left')
+            state = wait(lambda s: s['cursor'] == cursor)
+            assert state['play']['Observation']['Revision'] == previous
+            checks.append({'name': 'view-directions-without-move', 'revision': previous, 'cursor': cursor})
+            driver.key('Return')
             state = checked('owned-city-open', lambda s: report(s).get('Size') == 5)
             capture('overview')
             tiles = [box for name, box in state['cityControls'].items() if name.startswith('tile.') and box]
@@ -158,7 +186,7 @@ def main():
             assert report(state)['City'] == target and state['play']['Observation']['Revision'] == before
             checks.append({'name': 'illustration-close-preserves-city', 'revision': before})
             enter('name', 'Discarded Draft', 'cityControls'); city_click('close')
-            wait(lambda s: not s.get('cityOpen')); click('city.manage')
+            wait(lambda s: not s.get('cityOpen')); driver.key('Return')
             wait(ready); city_click('rename')
             checked('close-discards-draft', lambda s: report(s).get('Name') == initial_name)
             enter('name', 'Managed City', 'cityControls'); city_click('rename')
@@ -216,7 +244,7 @@ def main():
             before = read()['play']['Observation']['Revision']; time.sleep(.4)
             assert read()['play']['Observation']['Revision'] == before, 'Painting unexpectedly scheduled a command'
             checks.append({'name': 'idle-report-is-pure', 'revision': before})
-            city_click('close'); click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+            city_click('close'); wait(lambda s: not s.get('cityOpen')); driver.chord('Control_L','s'); wait(lambda s: s.get('message', '').startswith('Saved to '))
             saved = root / 'storage' / 'Loaded.SAV'; Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
             checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved)})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)

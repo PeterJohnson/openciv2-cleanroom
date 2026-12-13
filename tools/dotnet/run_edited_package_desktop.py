@@ -76,6 +76,7 @@ def main():
                 time.sleep(.03)
             raise RuntimeError('Desktop condition timed out: ' + json.dumps(read()))
         def click(name):
+            if driver.play_surface(window, read, wait, name): return
             state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled')
                          and s['controls'][name]['height'] > 0)
             box = state['controls'][name]; stable = time.monotonic()
@@ -120,7 +121,7 @@ def main():
         def task(state): return state.get('scenarioAutomation') or state.get('automation') or {}
         def branch():
             return wait(lambda s: (interaction(s) or {}).get('Spec', {}).get('Prompt') == 'Edited package branch'
-                        and (s.get('choices', {}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
+                        and (s.get('choices', {}).get('0') or {}).get('enabled') and s['commandState']['save']['enabled'])
         def save(name, target):
             path = storage / name
             def stamp():
@@ -140,7 +141,7 @@ def main():
             driver.click(window, state['choices'][str(choice)])
             wait(lambda s: (interaction(s) or {}).get('Id') != prompt_id)
         def completed():
-            return wait(lambda s: task(s).get('Status') == 'Completed' and s['controls']['save']['enabled'])
+            return wait(lambda s: task(s).get('Status') == 'Completed' and s['commandState']['save']['enabled'])
         def replay(trace, expected_world):
             result = Path(str(trace) + '.world')
             subprocess.run(['dotnet', str(args.adapter), '--replay', str(trace), '--output', str(result)],
@@ -166,7 +167,7 @@ def main():
                 assert consent
             launch('recovery-reference')
             start_package(False)
-            baseline = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['controls']['save']['enabled'])
+            baseline = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['commandState']['save']['enabled'])
             base_gold = baseline['play']['Gold']; close()
             first_trace = launch('uninterrupted')
             start_package(True)
@@ -219,7 +220,7 @@ def main():
             accepted_trace = launch('accepted', root / 'accepted.oc2save')
             wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'] == 'resume-scenario-scripts')
             click('accept')
-            accepted = wait(lambda s: s.get('ready') and task(s).get('Paused') and s['controls']['save']['enabled'])
+            accepted = wait(lambda s: s.get('ready') and task(s).get('Paused') and s['commandState']['save']['enabled'])
             checked('cold-accepted-response-not-reasked', interaction(accepted) is None and accepted['play']['Gold'] == gold)
             accepted_reload = save('Single-Loaded.oc2save', 'restored-accepted.oc2save')
             checked('cold-accepted-exact-state', grant_checkpoint_state(accepted_image, b'OC2OWN01') ==
@@ -255,7 +256,7 @@ def main():
             wait_trace = launch('turn-wait', root / 'pending.oc2save')
             wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'] == 'resume-scenario-scripts')
             click('accept'); branch(); answer(1); click('script.pause')
-            waiting = wait(lambda s: task(s).get('Status') == 'Waiting for next turn' and s['controls']['save']['enabled'])
+            waiting = wait(lambda s: task(s).get('Status') == 'Waiting for next turn' and s['commandState']['save']['enabled'])
             checked('stay-waits-without-reward', waiting['play']['Gold'] == gold)
             save('Single-Loaded.oc2save', 'turn-wait.oc2save')
             result = advance_subscription()

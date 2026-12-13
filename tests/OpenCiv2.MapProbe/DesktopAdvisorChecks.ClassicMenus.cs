@@ -250,8 +250,7 @@ internal static partial class DesktopAdvisorChecks
                     nextMap.Select(null, notify: true);
                     Require(restored.Game.Player.SubmissionCursor == priorMove && restored.Game.Player.OwnUnits().Records.First() == mover,
                         "inspection and cancellation neither activate nor move");
-                    var move = nextView.GetLogicalDescendants().OfType<Button>().Single(b =>
-                        AutomationProperties.GetAutomationId(b) == "single-player.move." + destination.index);
+                    var move = DesktopMenuInput.Require(nextView, "single-player.move." + destination.index);
                     Require(move.IsEffectivelyEnabled, "direction enabled for restored unit");
                     Require(((ILocalOptions)restored.Game).ReadOptions(restored.Game.Player) is
                     { Game.MouseGoTo: true, Game.EnterClosesCity: false, MovementMode: MovementMode.MoveUnits },
