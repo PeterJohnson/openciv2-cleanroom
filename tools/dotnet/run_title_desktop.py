@@ -164,6 +164,28 @@ def main():
                     driver.click(window,opened['menu'][path][0]['bounds'])
                     state=wait(lambda s:not s['menu'][path][0]['open'])
                     assert state['play']['CanAct']
+                driver.play_command(window,wait,'single-player.menu/classic.GAME/106')
+                music = wait(lambda s:s.get('playlist'))['playlist']
+                assert len(music['tracks']) > 1
+                revision = state['play']['Observation']['Revision']
+                wait(lambda s:(s.get('playlist') or {}).get('focus') in ('ListBox','ListBoxItem'))
+                capture('music-initial')
+                driver.key('End')
+                capture('music-last')
+                driver.key('Return')
+                chosen = wait(lambda s:(s.get('playlist') or {}).get('selected') == music['tracks'][-1])
+                capture('music')
+                driver.key('Tab')
+                driver.key('Tab')
+                driver.key('space')
+                wait(lambda s:(s.get('playlist') or {}).get('enabled') is False)
+                capture('music-stop')
+                driver.key('space')
+                wait(lambda s:(s.get('playlist') or {}).get('enabled') is True)
+                driver.key('Escape')
+                state=wait(lambda s:not s.get('optionsOpen') and (s.get('play') or {}).get('CanAct'))
+                assert not state.get('playlist') and state['play']['Observation']['Revision']==revision
+                (root/f'{phase}-music.json').write_text(json.dumps(dict(initial=music,chosen=chosen['playlist'],stopped=True,resumed=True,revision=revision),indent=2)+'\n')
                 for command,key,kind,mnemonic in destinations:
                     section='ADVISORS' if command[0]=='5' else 'WORLD'
                     path=f'single-player.menu/classic.{section}/{command}'

@@ -26,6 +26,7 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
         Func<int, CancellationToken, Task<MediaResult>> play)
     {
         this.tracks = tracks.ToArray();
+        Tracks = Array.AsReadOnly(this.tracks);
         this.play = play;
         selected = tracks.Length == 0 ? -1 : tracks[0].Track;
     }
@@ -77,12 +78,27 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
             Refresh(active);
         }
     }
-    internal void Play(int track)
+    public IReadOnlyList<(int Number, string Title)> Tracks { get; }
+    public int SelectedTrack { get { lock (sync) { return selected; } } }
+    private int? requested;
+    public int? ScenarioTrack { get { lock (sync) { return requested; } } }
+    internal void Play(int track) => Select(track, true);
+    public void SelectTrack(int track) => Select(track, false);
+    private void Select(int track, bool scenario)
     {
         lock (sync)
         {
             if (disposed)
             { return; }
+            if (scenario)
+            {
+                requested = track;
+            }
+            else
+            {
+                enabled = true;
+            }
+
             selected = track;
             completed = failed = false;
             Stop();

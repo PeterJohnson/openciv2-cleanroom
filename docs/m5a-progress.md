@@ -721,6 +721,24 @@ and action, both compact captures show output, stores, production and Close.
 An interrupted earlier probe is excluded. Bundled save, resume and autosave
 and private handoff checks passed. These are cleanroom observations.
 
+## Music
+
+[Game → Pick Music](validation/m5a-music.json) used X11 input at both
+sizes in newly generated bundled games. End selected track 12 from 2.
+Enter requested playback. Tab, Space, Stop and Play exercised the buttons
+before Escape returned to the same gameplay revision. The earlier runs
+exposed lost focus after native popup dismissal and after Stop disabled the
+focused control. The final captures show the last track, unavailable audio
+diagnostic and stopped state. The virtual desktop had no working sound
+output. A transient playing message records a request, not audible output.
+Each run continued into 27 report routes.
+
+[Controlled output](validation/m5a-music-regression.json) checks switching,
+cancellation, unavailable explicit scenario track 99, manual recovery,
+preference gating, foreground interruption, hotseat authentication and
+unchanged gameplay and cosmetic random streams. Bundled tracks 2 and 12
+decoded to a silent sink. Speaker review remains part of play review.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -751,7 +769,7 @@ and private handoff checks passed. These are cleanroom observations.
 | OP04 | Multiplayer Options · N01/N04 | open | — |
 | OP05 | Game Profile · P05/N04 | open | — |
 | OP06 | Turn timer · N01/N03/N04 | open | — |
-| OP07 | Pick Music · P10 | open | — |
+| OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). Minimap, flat bounds and layers open. |
@@ -903,7 +921,7 @@ the specification does not remove the menu test.
 | 103 | OP03 | Ctrl+E | open | [Turn layout](#turn-layout) Ctrl+E. Check menu and mnemonic. |
 | 104 | OP04 | Ctrl+Y | open | — |
 | 105 | OP05 | — | open | — |
-| 106 | OP07 | — | open | — |
+| 106 | OP07 | — | open | [Music](#music) menu. Mnemonic sweep pending. |
 | 110 | ST13 | Ctrl+S, S | open | [Save destinations](#save-destinations). |
 | 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
 | 130 | HS04 | Ctrl+J | open | — |

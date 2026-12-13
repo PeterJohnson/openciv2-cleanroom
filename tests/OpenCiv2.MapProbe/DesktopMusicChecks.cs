@@ -123,20 +123,42 @@ internal static class DesktopMusicChecks
             Click(controls.Toggle); Pump(() => starts == 2);
             Click(controls.NextTrack); Pump(() => starts == 3 && stops == 2);
             Require(controls.Status.Text!.Contains("Second"), "actual game next control replaces the selected song");
+            DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.music.pick"));
+            Dispatcher.UIThread.RunJobs();
+            var tracks = view.GetLogicalDescendants().OfType<ListBox>().Single(list => AutomationProperties.GetAutomationId(list) == "music.tracks");
+            Button MusicButton(string id) => view.GetLogicalDescendants().OfType<Button>().Single(button => AutomationProperties.GetAutomationId(button) == "music." + id);
+            Require(tracks.ItemCount == 2 && tracks.SelectedIndex == 1, "Pick music follows the active track");
+            tracks.SelectedIndex = 0;
+            Require(music.SelectedTrack == 3, "browsing does not interrupt playback");
+            Click(MusicButton("play")); Pump(() => starts == 4 && stops == 3);
+            Require(music.SelectedTrack == 2 && music.ScenarioTrack is null, "Play switches tracks without inventing a scenario request");
+            Click(MusicButton("stop")); Pump(() => stops == 4);
+            Require(!music.Enabled && !MusicButton("skip").IsEnabled, "Stop persists until Play");
+            music.Play(99);
+            view.Activate();
+            Require(tracks.ItemCount == 3 && tracks.SelectedIndex == 0 && tracks.Items[0]!.ToString()!.Contains("unavailable"), "missing requested track stays distinct from the stock list");
+            Click(MusicButton("play")); view.Activate();
+            Require(starts == 4 && music.Status.Contains("99"), "selecting a missing scenario track cannot substitute a stock track");
+            tracks.SelectedIndex = 2;
+            Click(MusicButton("play")); Pump(() => starts == 5);
+            var done = MusicButton("close");
+            Click(done);
+            Click(done);
+            Require(tracks.Parent is null && music.SelectedTrack == 3 && music.ScenarioTrack == 99, "Done removes private controls and leaves the chosen song playing");
             Require(world.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && random == runtime.GameplayRandom.Capture()
                 && cosmetic == runtime.PresentationRandom.Capture() && cursor == game.Player.SubmissionCursor,
                 "music controls leave complete world/process, both RNG streams and command cursor unchanged");
             using (var bitmap = new RenderTargetBitmap(new(1200, 850), new(96, 96)))
             { view.Measure(new(1200, 850)); view.Arrange(new(0, 0, 1200, 850)); view.UpdateLayout(); bitmap.Render(view); bitmap.Save(Path.Combine(output, "music-controls.png"), PngBitmapEncoderOptions.Default); }
-            window.Content = new TextBlock { Text = "New / load game" }; Pump(() => stops == 3);
+            window.Content = new TextBlock { Text = "New / load game" }; Pump(() => stops == 5);
             Require(music.Status == "Music paused.", "leaving the actual game view stops playback");
-            window.Content = view; view.Activate(); Pump(() => starts == 4);
+            window.Content = view; view.Activate(); Pump(() => starts == 6);
             Require(music.Status.Contains("Second"), "returning to the game resumes its selected song");
             runtime.World.Globals.GameOptions.Music = false;
-            view.Activate(); Pump(() => stops == 4);
+            view.Activate(); Pump(() => stops == 6);
             Require(music.Status == "Music disabled by game options.", "F03 game music preference gates automatic playback");
-            runtime.World.Globals.GameOptions.Music = true; view.Activate(); Pump(() => starts == 5);
-            window.Close(); Pump(() => stops == 5);
+            runtime.World.Globals.GameOptions.Music = true; view.Activate(); Pump(() => starts == 7);
+            window.Close(); Pump(() => stops == 7);
             Require(music.Status == "Music paused.", "closing the actual game window cancels music");
         });
         FoundationSuite.WithDesktopHeraldOwner(true, (game, runtime, command) =>

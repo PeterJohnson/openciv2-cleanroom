@@ -186,7 +186,12 @@ Classic menus expose the same actions through View and Orders.
 Open **Kingdom → Find city** with **Shift+C**. Type part of a name or
 coordinates, then press **Enter** to center or **Ctrl+Enter** to open your
 city. After scoring you can inspect foreign cities here, without taking
-control. **Escape** cancels without moving the map. Classic Pick Music opens the media library when available.
+control. **Escape** cancels without moving the map. Use **Game → Pick Music** to browse tracks without changing playback.
+**Play** or **Enter** requests the selection. **Stop** silences the playlist
+until you resume it. **Done** or **Escape** leaves playback as chosen.
+The game’s Music option still takes precedence. Unavailable scenario tracks
+are identified in the list. The separate Media library remains available
+when installed.
 
 With the map focused, press **F1** for City Status, **Ctrl+G** to toggle the
 grid, or **V** to switch between viewing and moving. In **Move pieces**,

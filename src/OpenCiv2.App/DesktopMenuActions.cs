@@ -42,7 +42,7 @@ internal static class DesktopMenuActions
         0x103 => "options.messages",
         0x104 => "options.multiplayer",
         0x105 => "profile",
-        0x106 => "media",
+        0x106 => "music.pick",
         0x110 => "save",
         0x120 => "load-game",
         0x130 => "join",

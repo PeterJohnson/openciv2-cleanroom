@@ -1542,6 +1542,7 @@ internal sealed partial class SinglePlayerView : UserControl
         dialog.IsEnabled = !encyclopedia.IsVisible;
         music?.Refresh(TopLevel.GetTopLevel(this) is not null && owner.Ready && !owner.Stopped
             && !dialog.PlayingMedia && !wonderMovie.Playing && !credits.IsVisible && !SeamApp.PreviewingMedia);
+        refreshPlaylist?.Invoke();
         RefreshGameMenu();
     }
     private void RebindEditorPlayer()
@@ -1649,6 +1650,8 @@ internal sealed partial class SinglePlayerView : UserControl
         }),
         savePicker = saveLayer.IsVisible ? new { message = saveMessage, controls = saveControls.ToDictionary(x => x.Key, x => Box(x.Value)) } : null,
         findResults = finder.IsEffectivelyVisible ? knownCities.Items.Cast<string>().ToArray() : null,
+        playlist = refreshPlaylist is not null && optionPanel.IsEffectivelyVisible && boundPlayer is not null && owner.Music is { } playerMusic ?
+            new { focus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement()?.GetType().Name, selected = playerMusic.SelectedTrack, enabled = playerMusic.Enabled, status = playerMusic.Status, tracks = playerMusic.Tracks.Select(t => t.Number).ToArray() } : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,

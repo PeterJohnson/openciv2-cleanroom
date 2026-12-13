@@ -1,0 +1,157 @@
+{
+  "build/m5a/musicbund5/entry": {
+    "identitySha256": "c2567877c5bec9795b03ffbbe7ad2afb3bc0a7efac8ccf935f01fd343a8e28e2",
+    "result": {
+      "checks": 180,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/musicbund5/resume": {
+    "identitySha256": "c2567877c5bec9795b03ffbbe7ad2afb3bc0a7efac8ccf935f01fd343a8e28e2",
+    "result": {
+      "checks": 125,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/musicbund5/autosave": {
+    "identitySha256": "c2567877c5bec9795b03ffbbe7ad2afb3bc0a7efac8ccf935f01fd343a8e28e2",
+    "result": {
+      "checks": 52,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regmusic5/desktop-bindings": {
+    "identitySha256": "6d2e75f5587c051c0beaaea6822d277c15fd23f87e53f7da0a3e41b7696276f1",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1"
+    }
+  },
+  "build/m5a/ship-regmusic5/desktop-hotseat-owner": {
+    "identitySha256": "c93e12ed2623673fa3b2a5f7dbb009c05cc5b7fba861aca8a216e077cfeb0c2e",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1"
+    }
+  },
+  "build/m5a/ship-regmusic5/music": {
+    "identitySha256": "c2567877c5bec9795b03ffbbe7ad2afb3bc0a7efac8ccf935f01fd343a8e28e2",
+    "result": {
+      "passed": true,
+      "checks": [
+        "candidate scenario requests remain silent until installation",
+        "explicit scenario selection overrides stock start",
+        "replacement cancels and waits for device release",
+        "late old completion cannot replace the current selection",
+        "completed music advances the stock playlist",
+        "concealment cancels playback immediately",
+        "concealed refresh cannot restart music",
+        "missing explicit track reports without substitution",
+        "unavailable scenario request does not fall back on refresh",
+        "device failure does not retry every frame",
+        "explicit unmute retries a failed device",
+        "disposing the owner cancels its device",
+        "disposed owner cannot restart after late completion",
+        "synchronous silent output is reported truthfully",
+        "silent output cannot spin through a playlist",
+        "decoder exception becomes a presentation diagnostic",
+        "actual game mute control stops playback",
+        "actual game next control replaces the selected song",
+        "Pick music follows the active track",
+        "browsing does not interrupt playback",
+        "Play switches tracks without inventing a scenario request",
+        "Stop persists until Play",
+        "missing requested track stays distinct from the stock list",
+        "selecting a missing scenario track cannot substitute a stock track",
+        "Done removes private controls and leaves the chosen song playing",
+        "music controls leave complete world/process, both RNG streams and command cursor unchanged",
+        "leaving the actual game view stops playback",
+        "returning to the game resumes its selected song",
+        "F03 game music preference gates automatic playback",
+        "closing the actual game window cancels music",
+        "foreground diplomatic movie takes priority over background music",
+        "skipping a movie resumes music while retaining the real private text choice",
+        "foreground replay cancels background music again",
+        "restored hotseat cannot reveal a requested track before authentication",
+        "wrong password cannot activate scenario music",
+        "authenticated hotseat starts its selected music",
+        "hotseat disposal clears music at its private-view barrier",
+        "pinned stock track 2 decodes through the production path with truthful silent output",
+        "pinned stock track 12 decodes through the production path with truthful silent output"
+      ],
+      "audio": "controlled output; pinned Ogg decode"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regmusic6/desktop-advisors": {
+    "identitySha256": "c2567877c5bec9795b03ffbbe7ad2afb3bc0a7efac8ccf935f01fd343a8e28e2",
+    "result": {
+      "passed": true,
+      "checks": 1534,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.MapProbe": "2892fbb5a0e2cc36cc3d6ace5e3a03a062a90a1d6a30799a96076d7bfd0dcba1",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  }
+}

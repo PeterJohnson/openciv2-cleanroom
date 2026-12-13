@@ -75,6 +75,7 @@ internal sealed partial class SinglePlayerView
 
     private void CloseOptions()
     {
+        refreshPlaylist = null;
         optionPanel.Children.Clear();
         optionPanel.IsVisible = false;
         UpdateDesk();

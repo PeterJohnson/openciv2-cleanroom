@@ -1,0 +1,617 @@
+{
+  "driver": "f75d4bde8a252c9996577de6891127d59c0daff2b3f981db992f29bddf0e3237",
+  "800": {
+    "directory": "build/m5a/title-menusmusic800-5",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-invalid-size.png": "b9a778c32ac7222368350439395ee3d33a01ab04dcc691a7e1f4e6c2ddbb434b",
+      "small-size.png": "26660d131003d581f86354c16e357e55027e15242d031d01750010a85fbaa1f4",
+      "small-parameter.Climate.png": "a8f42b101691e7e3c32aa99359c6ef08934c09ec95a4458c4765a155ab831c7f",
+      "small-parameter.Age.png": "0ffe7351245a40121929730faf4e3a06d21800f1477a45ad17d8bbf205ab4b74",
+      "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+      "small-style.png": "5ddcc4bc34dff1e1ecc7c9f48e1a31792594da1ecf0cae0e4a92be2ab8e16b9f",
+      "small-introduction.png": "d411a01133ec0c4ae593915446b0a6b8cf200bece14be06729e04246e9cba377",
+      "small-first-turn.png": "0fe5aa9c8b621606c82f6a3194b86866bd16f78f271d8bfe903ebd615a956a94",
+      "small-menu-game.png": "88143397cb347af9ff5945d9b731a76a1b4c6a8c8843ee3a1054ce9fbe41f433",
+      "small-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+      "small-menu-view.png": "dd8c2adb54f469052718e82c4384b9d10b948f962f48202adc8b3b0ca4bc9db2",
+      "small-menu-orders.png": "903cd6e5707289c07dc60d1773300aebf299748a418bd4202edd002d896cd81a",
+      "small-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+      "small-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+      "small-menu-cheat.png": "e34257eb800ba736c5815de05490a6ef0e0af3c8fccfdbc5635bf7266edb56c4",
+      "small-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+      "small-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+      "small-music-initial.png": "ab820353e8d02e03a54ecec59fb62e165a66b0f1e2e82881645d99807edb321b",
+      "small-music-last.png": "b4ab5e96a38d6d0d335ad1cd76b2f7ecd3b71afe537072a655125d1bc48c3f3e",
+      "small-music.png": "b4ab5e96a38d6d0d335ad1cd76b2f7ecd3b71afe537072a655125d1bc48c3f3e",
+      "small-music-stop.png": "44ee6b1d3dd18df7187ece3b574fc15b5ffc28646e75fb8bced87ca14238a885",
+      "small-report-501.png": "59c8d2d10d61b375fa6b1234fde85b84c0110e5c4e89949935ace12db07ee1eb",
+      "small-report-502.png": "a83a7b07b48316ca1e38a23b77d67c857178c52e7131f74f8bf34e5d28f84afd",
+      "small-report-504.png": "31b0e6071ace8379a27cda0435e1115a1c29a71d0c0e9b4a76c0320e07ca0f3d",
+      "small-report-505.png": "f7bf3b8da5e573e55ebac8d580bea6bb5fa75d4e24d63be050f6f8dadac384cc",
+      "small-report-506.png": "c6d94b3cd461d1f21908c23f8108c9f8176611b92edefef030a060d483d4a5a9",
+      "small-report-508.png": "537ae3415f138f4b597beb73131abc50ff596aaf3daa9873d5b61f281c357538",
+      "small-report-601.png": "7569925c7ca7af2b704e9d9fa9350e368477c0d1e8503a479e7cf661760a9fc3",
+      "small-report-602.png": "5138ffd7cc459849d5a40024a31bb0974d00f9b3fbff71b21086c23c8067e196",
+      "small-report-605.png": "b709382e9fd9bc860970b68766ea2e6ab085c22aba7cbe17b3fadc044e6d635b"
+    }
+  },
+  "small": {
+    "identitySha256": "fd9b1e117675c5f073a263bd89a3d37216188f207a4b7dfc232a65a9b4e43c29",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    },
+    "visits": [
+      {
+        "command": "501",
+        "route": "menu",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "key",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "mnemonic",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "502",
+        "route": "menu",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "key",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "mnemonic",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "504",
+        "route": "menu",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "key",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "mnemonic",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "menu",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "key",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "mnemonic",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "menu",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 2
+      },
+      {
+        "command": "506",
+        "route": "key",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 2
+      },
+      {
+        "command": "506",
+        "route": "mnemonic",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 2
+      },
+      {
+        "command": "508",
+        "route": "menu",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "key",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "mnemonic",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "menu",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "key",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "mnemonic",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "menu",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "key",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "mnemonic",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "605",
+        "route": "menu",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "key",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "mnemonic",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      }
+    ],
+    "music": {
+      "initial": {
+        "focus": "ListBoxItem",
+        "selected": 2,
+        "enabled": true,
+        "status": "Music unavailable.",
+        "tracks": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "chosen": {
+        "focus": "ListBoxItem",
+        "selected": 12,
+        "enabled": true,
+        "status": "Playing \u201cMusic track 12\u201d\u2026",
+        "tracks": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "stopped": true,
+      "resumed": true,
+      "revision": 48
+    }
+  },
+  "1200": {
+    "directory": "build/m5a/title-menusmusic1200-5",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-invalid-size.png": "3016b8659872c241339417eac2ab11df874960e94f12817ac63facb2fa58b2df",
+      "normal-size.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556",
+      "normal-parameter.Climate.png": "c632d9ae40242a74c0220135c2f773762b18069f571e8b2e31485ed2e8fc090c",
+      "normal-parameter.Age.png": "b67a284a1010d8cb2409994bf01409db2d27dd3c5cc34e15d4dc21c54e0f0053",
+      "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+      "normal-style.png": "c565bfb1713f9c393eac42647521c1563e66061fbb597b82a43916518cfed132",
+      "normal-introduction.png": "68e51948ae60231ca59ea255bd0c652df6965080e068c8e7e2c53cf0ace45634",
+      "normal-first-turn.png": "458a99f3ac9f3970bfa9cd42879e9d7433bcc7b116f3751689216483ce6f91f7",
+      "normal-menu-game.png": "88143397cb347af9ff5945d9b731a76a1b4c6a8c8843ee3a1054ce9fbe41f433",
+      "normal-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+      "normal-menu-view.png": "dd8c2adb54f469052718e82c4384b9d10b948f962f48202adc8b3b0ca4bc9db2",
+      "normal-menu-orders.png": "843a8358e37d8688ae1b9316f2aa5f38019b01d39da4226776b25ce66dfe8b46",
+      "normal-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+      "normal-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+      "normal-menu-cheat.png": "e34257eb800ba736c5815de05490a6ef0e0af3c8fccfdbc5635bf7266edb56c4",
+      "normal-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+      "normal-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+      "normal-music-initial.png": "2d81b1564f2cf81d662f94dc68636d080aabf1c02de1f8158d4fa3bef0f3fd68",
+      "normal-music-last.png": "49dc38c893d60610789eae66c4b864fc753c8b7a19711bfea4206b4e9aa19f6b",
+      "normal-music.png": "49dc38c893d60610789eae66c4b864fc753c8b7a19711bfea4206b4e9aa19f6b",
+      "normal-music-stop.png": "bdbe5c5c61e761fb4e1e17376a7a0ee1fc3d2efeaca23897664bc91a9380783e",
+      "normal-report-501.png": "f26c96add4f7891e32c0eb98d46167ffef7b71d5869737cf28d38401d5241bca",
+      "normal-report-502.png": "bfec685b601d1e9589a7ab639c745f4a4e8cd32e19c93e96b013b1c35f8ec99e",
+      "normal-report-504.png": "e1b153f7cc6768ddb688a3f8ade96371d235af7c38c0d97c5575971c48480cc6",
+      "normal-report-505.png": "992b687ccc88c20b0ecfe44dbde47399607e07df4fbc09b0aa292ca58f734866",
+      "normal-report-506.png": "c5d60813e85cf4aed76a889c49be898bbfcbe45ae76a90b97ca5d7eb1ef02b1d",
+      "normal-report-508.png": "5b856971c6fdb1c4aa5a216d33cc1cc768772feafc8b4551696fcae8ed7acf5b",
+      "normal-report-601.png": "9da983d214f494a97bdb1051baef2deb9a0f8215594be2f4aea2983da77c22a0",
+      "normal-report-602.png": "5e08a00887af559e73f86359e730b9b95e7c23a6b0034928ff716cc6625db66d",
+      "normal-report-605.png": "53c3ab6200d2ba67be771cd8f3574be7668a6f3559cbd7865dac56b3d182d00a"
+    }
+  },
+  "normal": {
+    "identitySha256": "fd9b1e117675c5f073a263bd89a3d37216188f207a4b7dfc232a65a9b4e43c29",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "203f03aa9fa0691295127c0c89bb23b0494e9d64c01415988572d5cf622ac34c",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    },
+    "visits": [
+      {
+        "command": "501",
+        "route": "menu",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "key",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "mnemonic",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "502",
+        "route": "menu",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "key",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "mnemonic",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "504",
+        "route": "menu",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "key",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "mnemonic",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "menu",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "key",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "mnemonic",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "menu",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "506",
+        "route": "key",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "506",
+        "route": "mnemonic",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "508",
+        "route": "menu",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "key",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "mnemonic",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "menu",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "key",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "mnemonic",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "menu",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "key",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "mnemonic",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "605",
+        "route": "menu",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "key",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "mnemonic",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      }
+    ],
+    "music": {
+      "initial": {
+        "focus": "ListBoxItem",
+        "selected": 2,
+        "enabled": true,
+        "status": "Music unavailable.",
+        "tracks": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "chosen": {
+        "focus": "ListBoxItem",
+        "selected": 12,
+        "enabled": true,
+        "status": "Playing \u201cMusic track 12\u201d\u2026",
+        "tracks": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "stopped": true,
+      "resumed": true,
+      "revision": 39
+    }
+  }
+}

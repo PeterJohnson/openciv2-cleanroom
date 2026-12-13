@@ -59,6 +59,7 @@ internal sealed partial class SinglePlayerView
             (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
         { Register(CommandGroup.Reports, name, title, () => Submit(name)); }
         Register(CommandGroup.Reports, "throne", "Throne room…", OpenThrone);
+        Register(CommandGroup.Reports, "music.pick", "Pick music…", PickMusic);
         if (SeamApp.StockMedia is not null)
         { Register(CommandGroup.Reports, "media", "Media…", () => SeamApp.ShowMedia(this)); }
         Register(CommandGroup.Reports, "credits", "About…", OpenCredits);
