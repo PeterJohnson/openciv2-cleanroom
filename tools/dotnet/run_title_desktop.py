@@ -11,8 +11,96 @@ import time
 from run_application_native import X11
 
 
+def exercise_view(driver, window, wait, capture, root, phase, start):
+    path = 'single-player.menu/classic.VIEW/'
+    events = []
+
+    def check(command, route, condition):
+        state = wait(condition)
+        assert state['play']['Units'] == start['play']['Units']
+        events.append(dict(command=command, route=route, camera=state['camera'], cursor=state['cursor'],
+                           mode=state['mode'], terrain=state['terrainOnly'], grid=state['gridShown']))
+        return state
+
+    def centered(s):
+        camera, tile, bounds = s['camera'], s['cursor'], s['worldMap']
+        return abs(camera['X'] + 32*camera['Zoom']*tile['X'] - bounds['width']/2) <= 1 and (
+            abs(camera['Y'] + 16*camera['Zoom']*tile['Y'] - bounds['height']/2) <= 1)
+
+    assert start['mode'] == 'MoveUnits'
+    for route in ('key', 'menu', 'mnemonic'):
+        def issue(command, shortcut, mnemonic):
+            if route == 'menu':
+                driver.play_command(window, wait, path+command)
+            elif route == 'mnemonic':
+                driver.chord('Alt_L','v')
+                wait(lambda s:s['menu'][path+command][0]['open'])
+                driver.key(mnemonic)
+            elif '+' in shortcut:
+                driver.chord(*shortcut.split('+'))
+            else:
+                driver.key(shortcut)
+
+        issue('302', 'v', 'v')
+        view = check('302', route, lambda s:s.get('mode')=='View')
+        driver.key('Right')
+        wait(lambda s:s['cursor']!=view['cursor'])
+        issue('340', 'c', 'c')
+        check('340', route, centered)
+        issue('301', 'v', 'm')
+        move = check('301', route, lambda s:s.get('mode')=='MoveUnits' and centered(s))
+        active = next(r['Unit'] for r in move['play']['Units'] if r['Unit']['Slot']==move['play']['ActiveUnit']['Slot'])
+        assert move['cursor']==active['Position']
+        box=move['worldMap']
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        driver.move(window,x,y)
+        driver.button(1,1)
+        driver.move(window,x+48,y)
+        driver.button(1,0)
+        wait(lambda s:not centered(s))
+        issue('340','c','c')
+        check('340',route,centered)
+        for command, shortcut, mnemonic, zoom in [
+                ('321','Shift_L+z','s',1), ('310','z','i',1.25), ('311','x','o',1),
+                ('320','Control_L+z','x',3), ('322','Shift_L+x','e',.625),
+                ('324','Control_L+x','n',.25), ('321','Shift_L+z','s',1)]:
+            issue(command,shortcut,mnemonic)
+            check(command,route,lambda s:abs(s['camera']['Zoom']-zoom)<.001 and (command!='321' or centered(s)))
+            if route=='key' and command in ('320','322','324'):
+                capture('zoom-'+command)
+        for grid in (not start['gridShown'],start['gridShown']):
+            issue('327','Control_L+g','g')
+            check('327',route,lambda s:s['gridShown']==grid and s['menu'][path+'327'][-1]['marked']==grid)
+            events[-1]['preferences'] = hashlib.sha256((root/'storage'/'CIV2.DAT').read_bytes()).hexdigest()
+            if grid:
+                capture('grid-'+route)
+        assert events[-1]['preferences']!=events[-2]['preferences']
+        issue('330','t','t')
+        held=check('330',route,lambda s:s['terrainOnly'] and not s['worldMap']['enabled'])
+        capture('terrain-'+route)
+        driver.key('Right')
+        driver.key('F1')
+        time.sleep(.25)
+        still=wait(lambda s:s['terrainOnly'])
+        assert not still.get('advisorsOpen') and still['cursor']==held['cursor']
+        if route=='menu':
+            driver.click(window,still['controls']['terrain.close'])
+        else:
+            driver.key('Escape')
+        ordinary=wait(lambda s:not s['terrainOnly'] and s['worldMap']['enabled'])
+        assert ordinary['camera']==held['camera'] and ordinary['play']['Units']==start['play']['Units']
+        capture('restored-'+route)
+        if route!='key':
+            driver.click(window,ordinary['controls']['tools'])
+            wait(lambda s:s.get('log') is not None)
+            issue('328',None,'a')
+            check('328',route,lambda s:not s['menu'][path+'328'][0]['open'] and s.get('log') is None and centered(s))
+    (root/f'{phase}-view.json').write_text(json.dumps(events,indent=2)+'\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--view', action='store_true', help='Exercise map commands at the --reports size.')
     parser.add_argument('--reports', type=int, choices=(800, 1200), help='Run a focused bundled report and menu pass at the selected width.')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--assets', type=Path, required=True)
@@ -156,6 +244,9 @@ def main():
                     driver.click(window,state['choices']['0'])
                     state=wait(lambda s:s['play']['CanAct'])
                 assert not state.get('prompt')
+                if args.view:
+                    exercise_view(driver, window, wait, capture, root, phase, state)
+                    return
                 for group, item in [('GAME','101'),('KINGDOM','201'),('VIEW','310'),('ORDERS','490'),
                                     ('ADVISORS','501'),('WORLD','601'),('CHEAT','701'),('EDITOR','801'),('PEDIA','901')]:
                     path=f'single-player.menu/classic.{group}/{item}'

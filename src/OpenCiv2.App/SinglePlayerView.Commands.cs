@@ -75,12 +75,12 @@ internal sealed partial class SinglePlayerView
         Register(CommandGroup.Map, "map.in", "Zoom in", () => map.Preset(map.Camera.Zoom * 1.25));
         Register(CommandGroup.Map, "map.out", "Zoom out", () => map.Preset(map.Camera.Zoom / 1.25));
         Register(CommandGroup.Map, "map.max", "Maximum", () => map.Preset(3));
-        Register(CommandGroup.Map, "map.standard", "Standard", () => map.Preset(1));
+        Register(CommandGroup.Map, "map.standard", "Standard", () => map.Recenter(presentation.Cursor, 1));
         Register(CommandGroup.Map, "map.medium", "Medium", () => map.Preset(0.625));
         Register(CommandGroup.Map, "map.min", "Minimum", () => map.Preset(0.25));
         Register(CommandGroup.Map, "map.grid", "Toggle grid", ToggleGrid);
-        Register(CommandGroup.Map, "map.bare", "Toggle bare terrain", () => map.Display = map.Display with { Bare = !map.Display.Bare });
-        Register(CommandGroup.Map, "map.center", "Center on cursor", () => map.Recenter(presentation.Cursor));
+        Register(CommandGroup.Map, "map.bare", "Show hidden terrain", ShowTerrain);
+        Register(CommandGroup.Map, "map.center", "Center map", CenterMap);
         Register(CommandGroup.World, "locate", "Center on selected unit", Locate);
         Register(CommandGroup.World, "city.manage", "Manage selected city…", OpenCity);
         Register(CommandGroup.World, "find", "Find city…", FindCity);

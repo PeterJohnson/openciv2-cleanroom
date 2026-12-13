@@ -1086,6 +1086,25 @@ the log. No private agent fate appeared there. Play resumed each time.
 desertion and third-party exclusion. Local agents-focused.log SHA-256
 `70cf0524806e80d221a94f515b392d01d7e726775cbc0d47e8065efa2116e975`. Cleanroom integration evidence only.
 
+## View menu and temporary terrain
+
+[Bundled desktop X11](validation/m5a-view.json), single-player generated
+worlds at both sizes. Each run recorded 44 actions across all 12 entries.
+Used menu clicks and Alt+V mnemonics for every entry, plus all listed
+shortcuts. Moved the inspection cursor, centered it, resumed Move Pieces,
+dragged away and centered the active unit. Compared live camera positions
+and zoom after each change. Grid changed the check and saved preferences.
+Arrange Windows closed Log & tools. No unit record changed.
+
+The earlier toggle stayed bare until reselected and lacked lowercase t.
+Retested the temporary display, including blocked arrows and F1, Escape
+and pointer dismissal. Compared the terrain and restored frames at the
+same camera. Unknown areas stayed obscured. [Desktop regression](validation/m5a-view-regression.json)
+passed 1,579 advisor checks on a separate run after exit 143 in the
+combined job. It exercises the classic menu, redraw, unchanged simulation and random
+stream, held Ctrl+G and private seat transitions. Separate extended
+play and reference comparisons remain outstanding.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1119,7 +1138,7 @@ desertion and third-party exclusion. Local agents-focused.log SHA-256
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
-| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). Minimap, flat bounds and layers open. |
+| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). Minimap and flat bounds remain. |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
 | MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |
@@ -1281,18 +1300,18 @@ the specification does not remove the menu test.
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
 | 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |
 | 220 | GV02 | R | open | — |
-| 301 | MP01 | v from View | open | — |
-| 302 | MP01 | v from Move | open | — |
-| 310 | MP01 | z | open | — |
-| 311 | MP01 | x | open | — |
-| 320 | MP01 | Ctrl+Z | open | — |
-| 321 | MP01 | Z | open | — |
-| 322 | MP01 | X | open | — |
-| 324 | MP01 | Ctrl+X | open | — |
-| 327 | MP01 | Ctrl+G | open | — |
-| 328 | MP01 | — | open | — |
-| 330 | MP01 | t | open | — |
-| 340 | MP01 | c in View | open | — |
+| 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 302 | MP01 | v from Move | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 310 | MP01 | z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 311 | MP01 | x | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 320 | MP01 | Ctrl+Z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 321 | MP01 | Z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 322 | MP01 | X | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 324 | MP01 | Ctrl+X | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 327 | MP01 | Ctrl+G | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 328 | MP01 | — | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 330 | MP01 | t | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 340 | MP01 | c in View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 401 | MP07 | b | open | [Order menu context](#order-menu-context). |
 | 410 | MP08 | r | open | [Order menu context](#order-menu-context). |
 | 411 | MP08 | i | open | — |

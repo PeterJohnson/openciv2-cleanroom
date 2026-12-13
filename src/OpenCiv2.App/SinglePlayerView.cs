@@ -384,7 +384,27 @@ internal sealed partial class SinglePlayerView : UserControl
             gate.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) { toolbar.IsVisible = !gate.IsVisible; } };
         }
         playLayer = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
-        Content = new Grid { Children = { playLayer, saveLayer } };
+        var restore = Button("terrain.close", "Return to map", DismissTerrain);
+        restore.Background = DesktopTheme.Gold;
+        restore.Foreground = DesktopTheme.Ink;
+        restore.FontWeight = FontWeight.Bold;
+        DockPanel.SetDock(restore, Dock.Right);
+        terrainLayer.Child = new DockPanel
+        {
+            Background = DesktopTheme.Ink,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Children =
+            {
+                restore,
+                new TextBlock
+                {
+                    Text = "Hidden terrain   ·   Units and cities hidden   ·   Esc to return",
+                    Foreground = DesktopTheme.Cream, VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new(12, 6), TextWrapping = TextWrapping.Wrap
+                }
+            }
+        };
+        Content = new Grid { Children = { playLayer, terrainLayer, saveLayer } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
@@ -589,6 +609,7 @@ internal sealed partial class SinglePlayerView : UserControl
             }
             catch (AccessException) { }
         }
+        ClearTerrain();
         music?.Refresh(false);
         CloseOptions();
         boundPlayer = null;
@@ -889,6 +910,57 @@ internal sealed partial class SinglePlayerView : UserControl
         returnToLog = null;
         cityOpen = true;
         PrepareCity();
+    }
+    // P05 §7 is a temporary inspection. Never change the observer or persist a bare map.
+    private readonly Border terrainLayer = new() { IsVisible = false, Background = Brushes.Transparent };
+    private void ShowTerrain()
+    {
+        if (!playLayer.IsEffectivelyEnabled || saveLayer.IsVisible || map.Scene is null || !main.IsEnabled || boundPlayer is null)
+        {
+            return;
+        }
+
+        map.CancelGesture();
+        map.Display = map.Display with { Bare = true };
+        terrainLayer.IsVisible = true;
+        playLayer.IsEnabled = false;
+        controls["terrain.close"].Focus();
+    }
+    private void ClearTerrain()
+    {
+        if (!terrainLayer.IsVisible)
+        {
+            return;
+        }
+
+        terrainLayer.IsVisible = false;
+        map.Display = map.Display with { Bare = false };
+        playLayer.IsEnabled = !saveLayer.IsVisible;
+    }
+    private void DismissTerrain()
+    {
+        if (!terrainLayer.IsVisible)
+        {
+            return;
+        }
+
+        ClearTerrain();
+        Refresh();
+        if (main.IsEffectivelyEnabled)
+        {
+            map.Focus();
+        }
+    }
+    private void CenterMap()
+    {
+        var point = presentation.Cursor;
+        if (boundPlayer is { } player && Settings?.ReadOptions(player)?.MovementMode == MovementMode.MoveUnits &&
+            panel.View.SinglePlayer?.ActiveUnit is { } active && map.Scene?.Locate(active) is { } position)
+        {
+            point = position;
+        }
+
+        map.Recenter(point);
     }
     private void ArrangeMap()
     {
@@ -1545,6 +1617,11 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons, report is null ? null : owner.Player?.ObserveCityDetails(report.City),
             view.Command?.Interaction is not null ? presentation.SelectedCity : null);
         bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        if (!worldAvailable || owner.Stopped || hotseatGate?.IsVisible == true)
+        {
+            ClearTerrain();
+        }
+
         main.IsEnabled = worldAvailable;
         if (!worldAvailable)
         {
@@ -1630,6 +1707,7 @@ internal sealed partial class SinglePlayerView : UserControl
         // S03 changes control within the retained turn. Clear controller-owned displays,
         // not the cursor or the session's input continuation as at a hotseat handoff.
         presentation.ClearMovement();
+        ClearTerrain();
         automation?.PlayerControlChanged();
         ConcealGameMenu();
         boundPlayer = current;
@@ -1758,6 +1836,8 @@ internal sealed partial class SinglePlayerView : UserControl
         wonderChoice = boundPlayer is not null && optionPanel.IsEffectivelyVisible ? optionPanel.GetLogicalDescendants().OfType<Button>().Where(b => AutomationProperties.GetAutomationId(b) == "wonder.play").Select(b => Box(b)).FirstOrDefault() : null,
         mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
         targeting = boundPlayer is null ? null : map.TargetSnapshot,
+        terrainOnly = boundPlayer is not null && map.Display.Bare,
+        gridShown = boundPlayer is not null && map.Display.Grid,
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),

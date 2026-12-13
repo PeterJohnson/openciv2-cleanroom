@@ -140,7 +140,9 @@ internal static partial class DesktopAdvisorChecks
                 {
                     ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x327));
                     ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x330));
-                    Require(map.Display.Grid == shown && map.Display.Bare == shown, "classic VIEW toggles display layers");
+                    Require(map.Display.Grid == shown && map.Display.Bare && !map.IsEffectivelyEnabled, "classic VIEW holds terrain until dismissed");
+                    Click(Find(view, "single-player.terrain.close"));
+                    Require(!map.Display.Bare && map.IsEffectivelyEnabled && map.Display.Grid == shown, "terrain dismissal restores the ordinary map and retains grid");
                 }
                 ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x340));
                 Require(game.Player.SubmissionCursor == cursor && before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))

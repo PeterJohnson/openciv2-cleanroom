@@ -1,0 +1,1499 @@
+{
+  "driver": "14664785b994f727e2d0341ff52cfbb8e4f6d200b747b89d889441e994772017",
+  "800": {
+    "directory": "build/m5a/title-menusview800-9",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-invalid-size.png": "b9a778c32ac7222368350439395ee3d33a01ab04dcc691a7e1f4e6c2ddbb434b",
+      "small-size.png": "26660d131003d581f86354c16e357e55027e15242d031d01750010a85fbaa1f4",
+      "small-parameter.Climate.png": "a8f42b101691e7e3c32aa99359c6ef08934c09ec95a4458c4765a155ab831c7f",
+      "small-parameter.Age.png": "0ffe7351245a40121929730faf4e3a06d21800f1477a45ad17d8bbf205ab4b74",
+      "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+      "small-style.png": "5ddcc4bc34dff1e1ecc7c9f48e1a31792594da1ecf0cae0e4a92be2ab8e16b9f",
+      "small-introduction.png": "ad5c081623845bb88aea53c6566bd8cc3a360b91a10862588d3af628dbc166de",
+      "small-first-turn.png": "a38734390635d5e2d2658843b6a368a3417005f40082279230b67d0d43e7f9bb",
+      "small-zoom-320.png": "0aa79036efaafc9d51aec5693ef7d126f127d31c12f46f39c7be06c836cca668",
+      "small-zoom-322.png": "2b327b0a25a14c33650a8ea4d785d1cf2da9f836e84995013b38706c74bef42d",
+      "small-zoom-324.png": "c136750af26f2338866c59ce8a64331ca6022f2c6cf3dbd6c41cc828f786f1ce",
+      "small-grid-key.png": "bef9962c4543fe43ffb39cfce0b43ed194092a4dab5d74b002287214b0c6edc7",
+      "small-terrain-key.png": "922e904a576010e6155d04a8cf6a100508e6faa27ba2fd1c3dffae10cc6b10fa",
+      "small-restored-key.png": "f7474469a895f9b231a3e356e2b694a1dd9cff7b3344439c051b963a2d314934",
+      "small-grid-menu.png": "2b3cfc42b2caf63655c803b4096f76c61dc081d3a325b56e5716f4577cc3965a",
+      "small-terrain-menu.png": "922e904a576010e6155d04a8cf6a100508e6faa27ba2fd1c3dffae10cc6b10fa",
+      "small-restored-menu.png": "ba3758c3edc774a1179771c24a3723d3a30f482aca1eb2e9508a3c54e84c323a",
+      "small-grid-mnemonic.png": "5afb071792cfebcae80a3ef4062e4709d8563e8aaa0132081487fabedfae828f",
+      "small-terrain-mnemonic.png": "922e904a576010e6155d04a8cf6a100508e6faa27ba2fd1c3dffae10cc6b10fa",
+      "small-restored-mnemonic.png": "f7474469a895f9b231a3e356e2b694a1dd9cff7b3344439c051b963a2d314934"
+    }
+  },
+  "small": {
+    "identitySha256": "a3e705296753b25238a65fe30e9a787582ae4fed08de195abf4cf5757d136938",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "89f8c2f6b30f953d4717f25e0e4aae63660a87f919d7df68dc84d20f1df6f218",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    },
+    "visits": [
+      {
+        "command": "302",
+        "route": "key",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "key",
+        "camera": {
+          "X": -667.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 24,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "key",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "key",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "key",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "key",
+        "camera": {
+          "X": -1819.5,
+          "Y": -2325,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "key",
+        "camera": {
+          "X": -147.5,
+          "Y": -273,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "key",
+        "camera": {
+          "X": 116.5,
+          "Y": 51,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "key",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "302",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "menu",
+        "camera": {
+          "X": -475.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 24,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "menu",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "menu",
+        "camera": {
+          "X": -1819.5,
+          "Y": -2325,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "menu",
+        "camera": {
+          "X": -147.5,
+          "Y": -273,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "menu",
+        "camera": {
+          "X": 116.5,
+          "Y": 51,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "328",
+        "route": "menu",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "302",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "mnemonic",
+        "camera": {
+          "X": -475.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 24,
+          "Y": 54
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "mnemonic",
+        "camera": {
+          "X": -587.5,
+          "Y": -813,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "mnemonic",
+        "camera": {
+          "X": -1819.5,
+          "Y": -2325,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "mnemonic",
+        "camera": {
+          "X": -147.5,
+          "Y": -273,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "mnemonic",
+        "camera": {
+          "X": 116.5,
+          "Y": 51,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "328",
+        "route": "mnemonic",
+        "camera": {
+          "X": -411.5,
+          "Y": -597,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 22,
+          "Y": 54
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      }
+    ]
+  },
+  "1200": {
+    "directory": "build/m5a/title-menusview1200-9",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-invalid-size.png": "3016b8659872c241339417eac2ab11df874960e94f12817ac63facb2fa58b2df",
+      "normal-size.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556",
+      "normal-parameter.Climate.png": "c632d9ae40242a74c0220135c2f773762b18069f571e8b2e31485ed2e8fc090c",
+      "normal-parameter.Age.png": "b67a284a1010d8cb2409994bf01409db2d27dd3c5cc34e15d4dc21c54e0f0053",
+      "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+      "normal-style.png": "c565bfb1713f9c393eac42647521c1563e66061fbb597b82a43916518cfed132",
+      "normal-introduction.png": "a9178ad98b4ef6856b7c2002722706f937dd84df4070ac8716ad18cdcc8e7776",
+      "normal-first-turn.png": "2d506eb1ee601297ee4e09ab6077d3d4fa7e647170d2bff23a5627add3a4d703",
+      "normal-zoom-320.png": "a83b776a63ec149c9ae8b2fa61e014871254814bf33a16d8715c9bd609e3b42a",
+      "normal-zoom-322.png": "7ea28a7ea475559759c63ee666d316a3473fa1a1e54a50b0a4249158f42c669d",
+      "normal-zoom-324.png": "15cb93cd7afdc432352322822337f07fb2d7b5f1402de420ef1076ab53e72b31",
+      "normal-grid-key.png": "59548111081a090d23edb1a28c366945e4e3cb1263ae616a6db0d3292da05a7a",
+      "normal-terrain-key.png": "bcc14667f7b05ffcbeb6c39fcfaf146862ef41b0779183aec2f9bd77d5ee93ad",
+      "normal-restored-key.png": "32a2d33871d660e09486bdf8064db11e97dda17e4bac70d561528d071a582219",
+      "normal-grid-menu.png": "0301660086b832c97932ab2597190f7111b8e9799e8de3208da5551041bb7aae",
+      "normal-terrain-menu.png": "bcc14667f7b05ffcbeb6c39fcfaf146862ef41b0779183aec2f9bd77d5ee93ad",
+      "normal-restored-menu.png": "e5cba35108dceb6fa6917f63907bbb774ab9ce612be965230680cc2c8439982b",
+      "normal-grid-mnemonic.png": "48b6a3d1504c66038ee8bc4fd8a94cba732b45768dad30d61dfd3ba593492ea4",
+      "normal-terrain-mnemonic.png": "bcc14667f7b05ffcbeb6c39fcfaf146862ef41b0779183aec2f9bd77d5ee93ad",
+      "normal-restored-mnemonic.png": "5eb9c2aa0e3c86aed736655f3979f765b7835dbab0dc6e54e2e657cd92c19ec4"
+    }
+  },
+  "normal": {
+    "identitySha256": "a3e705296753b25238a65fe30e9a787582ae4fed08de195abf4cf5757d136938",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "89f8c2f6b30f953d4717f25e0e4aae63660a87f919d7df68dc84d20f1df6f218",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    },
+    "visits": [
+      {
+        "command": "302",
+        "route": "key",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "key",
+        "camera": {
+          "X": -1024,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 37,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "key",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "key",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "key",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "key",
+        "camera": {
+          "X": -2904,
+          "Y": -1960,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "key",
+        "camera": {
+          "X": -244,
+          "Y": -98,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "key",
+        "camera": {
+          "X": 176,
+          "Y": 196,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "key",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "302",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "menu",
+        "camera": {
+          "X": -728,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 37,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "menu",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "menu",
+        "camera": {
+          "X": -2904,
+          "Y": -1960,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "menu",
+        "camera": {
+          "X": -244,
+          "Y": -98,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "menu",
+        "camera": {
+          "X": 176,
+          "Y": 196,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "328",
+        "route": "menu",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "302",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "mnemonic",
+        "camera": {
+          "X": -728,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 37,
+          "Y": 49
+        },
+        "mode": "View",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "301",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "340",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "310",
+        "route": "mnemonic",
+        "camera": {
+          "X": -944,
+          "Y": -588,
+          "Zoom": 1.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "311",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "320",
+        "route": "mnemonic",
+        "camera": {
+          "X": -2904,
+          "Y": -1960,
+          "Zoom": 3
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "322",
+        "route": "mnemonic",
+        "camera": {
+          "X": -244,
+          "Y": -98,
+          "Zoom": 0.625
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "324",
+        "route": "mnemonic",
+        "camera": {
+          "X": 176,
+          "Y": 196,
+          "Zoom": 0.25
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "321",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      },
+      {
+        "command": "327",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": true,
+        "preferences": "fa11d2fef5ce2c69079025ba6f270d8eedc2f5aba130a5a2514c2f1c4caa8de3"
+      },
+      {
+        "command": "327",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false,
+        "preferences": "7f5216a51f84c7cefbd4e790c141ea86e3b82a479f235ff6c494fd3201aa4dc4"
+      },
+      {
+        "command": "330",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": null,
+        "terrain": true,
+        "grid": false
+      },
+      {
+        "command": "328",
+        "route": "mnemonic",
+        "camera": {
+          "X": -664,
+          "Y": -392,
+          "Zoom": 1
+        },
+        "cursor": {
+          "X": 35,
+          "Y": 49
+        },
+        "mode": "MoveUnits",
+        "terrain": false,
+        "grid": false
+      }
+    ]
+  }
+}

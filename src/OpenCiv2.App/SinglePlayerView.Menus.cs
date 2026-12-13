@@ -575,7 +575,7 @@ internal sealed partial class SinglePlayerView
             }
 
             object[] path = [..parents,new { id = AutomationProperties.GetAutomationId(item), open = item.IsSubMenuOpen,
-                bounds = visible ? MenuBounds(item) : null, enabled = item.IsEnabled }];
+                bounds = visible ? MenuBounds(item) : null, enabled = item.IsEnabled, marked = item.IsChecked }];
             if (item.Tag is string command)
             {
                 paths.TryAdd(command, path);

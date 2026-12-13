@@ -48,6 +48,15 @@ internal sealed partial class SinglePlayerView
 
     private void GameKeyDown(object? sender, KeyEventArgs e)
     {
+        if (terrainLayer.IsEffectivelyVisible)
+        {
+            if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+            {
+                DismissTerrain();
+            }
+            e.Handled = true;
+            return;
+        }
         if (saveLayer.IsVisible)
         {
             return;
@@ -90,7 +99,6 @@ internal sealed partial class SinglePlayerView
         string? control = command switch
         {
             0 when e.KeyModifiers == KeyModifiers.Control && e.Key == Key.H && owner is HotseatDesktopGame => "exit-hotseat",
-            0 when e.KeyModifiers == KeyModifiers.None && e.Key == Key.C && e.KeySymbol != "C" => "locate",
             _ => PlayControl(command)
         };
         if (control is null || !gameCommands.ContainsKey(control))
@@ -297,7 +305,9 @@ internal sealed partial class SinglePlayerView
                 return 0x310;
             case Key.A:
                 return 0x468;
-            case Key.C when !moving:
+            case Key.T:
+                return 0x330;
+            case Key.C:
                 return 0x340;
         }
         if (!moving || panel.View.SinglePlayer is not { CanAct: true, ActiveUnit: { } active } play || unit != active)
