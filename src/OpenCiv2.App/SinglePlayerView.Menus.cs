@@ -30,7 +30,7 @@ internal sealed partial class SinglePlayerView
     private ulong menuGeneration;
     private MenuContext? menuContext;
     private CommandId? previewCouncil;
-    private bool councilShift;
+    private bool menuShift;
     private bool menuCancelledDrop;
 
     private void AttachGameMenu(StackPanel toolbar)
@@ -67,7 +67,7 @@ internal sealed partial class SinglePlayerView
         AttachGameShortcuts();
         gameMenu.AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel);
         gameMenu.Opened += (_, _) => CaptureContext();
-        gameMenu.Closed += (_, _) => { menuContext = null; menuCancelledDrop = false; councilShift = false; };
+        gameMenu.Closed += (_, _) => { menuContext = null; menuCancelledDrop = false; menuShift = false; };
     }
 
     private void OnMenuKey(object? sender, KeyEventArgs e)
@@ -320,12 +320,12 @@ internal sealed partial class SinglePlayerView
                 classicCommands.TryGetValue((group, entry.Id), out int command);
                 var (route, available) = CommandRoute(command, control);
                 menuLeaves.Add(new(control, item, gameCommands.GetValueOrDefault(control)?.Label, available));
-                if (control == LocalGameplaySession.Council)
+                if (control == LocalGameplaySession.Council || command is 0x601 or 0x602 or 0x603 or 0x605 or 0x606)
                 {
-                    item.AddHandler(PointerReleasedEvent, (_, e) => councilShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
-                    item.AddHandler(KeyDownEvent, (_, e) => councilShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+                    item.AddHandler(PointerReleasedEvent, (_, e) => menuShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+                    item.AddHandler(KeyDownEvent, (_, e) => menuShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
                 }
-                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available, councilShift); councilShift = false; };
+                item.Click += (_, e) => { e.Handled = true; DispatchMenu(command, control, generation, route, available, menuShift); menuShift = false; };
             }
             parent.Items.Add(item);
         }
@@ -393,6 +393,10 @@ internal sealed partial class SinglePlayerView
             if (item.Tag is string command)
             {
                 paths.TryAdd(command, path);
+                if (AutomationProperties.GetAutomationId(item) is { } id)
+                {
+                    paths.TryAdd(id, path);
+                }
             }
 
             foreach (var child in item.Items.OfType<MenuItem>())
@@ -408,7 +412,7 @@ internal sealed partial class SinglePlayerView
         return paths;
     }
 
-    private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available, bool shifted)
+    private void DispatchMenu(int command, string control, ulong generation, Action? route, Func<bool>? available, bool shifted)
     {
         if (generation != menuGeneration)
         {
@@ -417,7 +421,24 @@ internal sealed partial class SinglePlayerView
 
         var acceptedContext = menuContext;
         menuContext = null;
+        if (shifted && owner is SinglePlayerDesktopGame local && local.Editor.Status.Enabled)
+        {
+            // Only mouse/keyboard menu activation samples Shift here. Accelerator
+            // dispatch retains its own Shift+function-key editor mappings.
+            route = command switch
+            {
+                0x601 => () => ChooseWonderMovie(local),
+                0x602 => () => Preview(WorldPreview.Defeat),
+                0x603 => () => Preview(WorldPreview.Conquest),
+                0x605 => () => Preview(WorldPreview.RivalArrival),
+                0x606 => () => Preview(WorldPreview.Arrival),
+                _ => route
+            };
+        }
         DispatchCommand(control, generation, route, available, acceptedContext, shifted);
+
+        void Preview(WorldPreview ending) => Submit(LocalGameplaySession.PreviewEnding,
+            new NamedValue("ending", new CommandValue.Integer((int)ending)));
     }
 
     private void DispatchCommand(string control, ulong generation, Action? route, Func<bool>? available, MenuContext? acceptedContext, bool shifted = false)

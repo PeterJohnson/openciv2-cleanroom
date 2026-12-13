@@ -38,6 +38,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly Border scores = new() { IsVisible = false };
     private readonly Border conquest = new() { IsVisible = false };
     private readonly Viewbox finale = new() { IsVisible = false, MaxHeight = 172 };
+    private readonly ScrollViewer endingCaption = new() { IsVisible = false, MaxHeight = 100, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
     private readonly TextBlock target = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private readonly Dictionary<int, DialogChoiceButton> buttons = [];
@@ -114,7 +115,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, endingCaption, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -214,6 +215,8 @@ internal sealed class InteractionDialogView : UserControl
             bench.IsVisible = false;
             throneAward = false;
             displayed = null;
+            endingCaption.Content = null;
+            endingCaption.IsVisible = false;
             title.Text = prompt.Text = target.Text = "";
             history.Show(null);
             city.Show(null);
@@ -302,6 +305,8 @@ internal sealed class InteractionDialogView : UserControl
             conquest.IsVisible = false;
             finale.Child = null;
             finale.IsVisible = false;
+            endingCaption.IsVisible = false;
+            endingCaption.Content = null;
             if (view.Spec.Ending is { } outcome)
             {
                 title.Text = outcome switch
@@ -457,7 +462,13 @@ internal sealed class InteractionDialogView : UserControl
             ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? view.Spec.Prompt;
         if (view.Spec.Ending is not null)
         {
-            prompt.IsVisible = !string.IsNullOrEmpty(prompt.Text);
+            prompt.IsVisible = false;
+            if (opening)
+            {
+                endingCaption.Content = new TextBlock { Text = prompt.Text, TextWrapping = TextWrapping.Wrap, FontSize = 16, LineHeight = 20 };
+                endingCaption.Offset = default;
+                endingCaption.IsVisible = !string.IsNullOrEmpty(prompt.Text);
+            }
         }
 
         bench.IsEnabled = !view.Submitted;

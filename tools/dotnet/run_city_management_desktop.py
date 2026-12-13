@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--assets', type=Path)
     parser.add_argument('--fonts', type=Path)
+    parser.add_argument('--previews', action='store_true')
     parser.add_argument('--reports', action='store_true')
     parser.add_argument('--council', action='store_true')
     parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
@@ -132,6 +133,79 @@ def main():
             assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
             capture('map')
             checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            if args.previews:
+                def menu(command,shift=True):
+                    path = next(name for name in read()['menu'] if name.endswith('/'+command))
+                    state = driver.play_command(window,wait,path,args.scale,open_only=True)
+                    box = state['menu'][path][-1]['bounds']
+                    assert box['enabled'],path
+                    driver.move(window,args.scale*(box['x']+box['width']/2),args.scale*(box['y']+box['height']/2))
+                    key = driver.x.XKeysymToKeycode(driver.display,driver.x.XStringToKeysym(b'Shift_L'))
+                    if shift:
+                        driver.input.XTestFakeKeyEvent(driver.display,key,1,0)
+                        driver.x.XFlush(driver.display)
+                        time.sleep(.12)
+                    try:
+                        driver.button(1,1)
+                        driver.button(1,0)
+                    finally:
+                        if shift:
+                            time.sleep(.15)
+                            driver.input.XTestFakeKeyEvent(driver.display,key,0,0)
+                            driver.x.XFlush(driver.display)
+
+                def back():
+                    wait(lambda s: not s.get('prompt') and not s.get('editorOpen') and not s.get('optionsOpen')
+                         and not s.get('wonderContinue') and (s.get('play') or {}).get('CanAct'))
+                menu('602')
+                wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==2)
+                capture('ordinary')
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen') and (s.get('play') or {}).get('CanAct'))
+                menu('701',False)
+                click('confirm','editorControls')
+                wait(lambda s:not (s.get('editorControls',{}).get('confirm') or {}).get('height'))
+                click('close','editorControls')
+                back()
+                baseline=read()['play']
+                for command,kind in [('602',0),('603',3),('605',2),('606',1)]:
+                    menu(command)
+                    step=wait(lambda s:spec(s) and spec(s).get('Ending') is not None)
+                    assert spec(step)['Ending']==kind and step['play']['Turn']==state['play']['Turn']
+                    if command in ('605','606'):
+                        assert ('Japanese spaceship' if command=='605' else 'Roman spaceship') in step['prompt']
+                    if command=='603':
+                        assert 'No recorded conquests' in step['prompt']
+                    capture('preview-'+command)
+                    checks.append(dict(name='selector-'+command,ending=kind,prompt=step['prompt'][:180]))
+                    reply(0)
+                    back()
+                menu('601')
+                wait(lambda s:(s.get('wonderChoice') or {}).get('height'))
+                capture('chooser')
+                driver.key('Escape')
+                back()
+                menu('601')
+                wait(lambda s:(s.get('wonderChoice') or {}).get('height'))
+                driver.click(window,read()['wonderChoice'])
+                wait(lambda s:s.get('wonderPlaying')==0)
+                capture('movie')
+                driver.click(window,read()['wonderContinue'])
+                back()
+                after=read()['play']
+                for field in ['Turn','ActiveUnit','Units','Gold']:
+                    assert baseline[field]==after[field],field
+                checks.append(dict(name='unchanged-turn-units-gold'))
+                menu('500')
+                meeting=wait(lambda s:(s.get('prompt') or '').startswith('High Council'))
+                capture('shift-council')
+                assert 'council.preview.show' in (read().get('councilControls') or {})
+                click('council.preview.show','councilControls')
+                capture('opinion-preview')
+                assert read()['command']==meeting['command']
+                click('council.preview.reset','councilControls')
+                reply(5 if len(meeting['choices'])==6 else 0)
+                back()
             if args.reports:
                 for key,kind,name in [('F7',7,'wonders'),('F8',2,'rankings'),('F11',8,'demographics')]:
                     driver.key(key)

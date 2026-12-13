@@ -560,7 +560,7 @@ The retest has one rank per city and preserves the owner-only city button.
 [Advisor controls](validation/m5a-world-regression.json) include classic
 and native prepared reports with a custom named wonder and a destroyed
 wonder in separate eras. The sparse input exercises numbered era
-fallbacks. For the named era and cityless variants see [Historian and report variants](#historian-and-report-variants). Shift previews and independent play review remain separate.
+fallbacks. For the named era and cityless variants see [Historian and report variants](#historian-and-report-variants). See [Shift menu previews](#shift-menu-previews). Independent play review remains separate.
 
 ## Historian and report variants
 
@@ -593,6 +593,25 @@ An intermediate build raced the formatter and failed source identity
 validation on ScoreView. Both window runs above used a fresh build after
 that edit. The native run checked the same behavior before final whitespace
 formatting. No stale window receipt was accepted.
+
+## Shift menu previews
+
+[Desktop captures and checks](validation/m5a-previews.json) cover 50 checks
+each at 800×600 and 1200×850 on a loaded single-player game. Shift-click
+602 first gave the ordinary report. After confirming 701, Shift-click
+602 played the defeat movie, 603 showed an empty conquest record, 605
+showed Japanese arrival and 606 Roman arrival. We cancelled 601, reopened
+it and played the Pyramids movie. Shift-click 500 reached council preview
+and actual advice. Play returned to city management with the same turn,
+active units and treasury. Saves matched across sizes. These previews
+invoke presentation only. The first conquest trial rejected missing
+history. Previews now omit classic text requiring absent history or
+advances and long ending captions scroll. Two runs that overlapped a
+probe rebuild failed identity checks and were discarded.
+
+[Regression results](validation/m5a-previews-regression.json) include
+3,324 native cases, endings, advisors, bindings and private owner checks.
+This is cleanroom integration evidence.
 
 ## Dialogs
 
@@ -824,7 +843,7 @@ the specification does not remove the menu test.
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
-| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. Shift-click review open. |
+| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
 | 501 | AD01 | F1 | open | — |
 | 502 | AD02 | F2 | open | — |
 | 503 | AD03 | F3 | open | — |

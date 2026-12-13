@@ -1579,6 +1579,9 @@ internal sealed partial class SinglePlayerView : UserControl
             visible = boundPlayer is not null && pair.Value.Visible
         }),
         optionsOpen = optionPanel.IsEffectivelyVisible,
+        wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
+        wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,
+        wonderChoice = boundPlayer is not null && optionPanel.IsEffectivelyVisible ? optionPanel.GetLogicalDescendants().OfType<Button>().Where(b => AutomationProperties.GetAutomationId(b) == "wonder.play").Select(b => Box(b)).FirstOrDefault() : null,
         mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
         targeting = boundPlayer is null ? null : map.TargetSnapshot,
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,

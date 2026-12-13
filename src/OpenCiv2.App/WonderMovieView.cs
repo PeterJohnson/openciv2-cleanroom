@@ -58,12 +58,13 @@ internal sealed class WonderMovieView : Border
         Continue.Click += (_, _) => { var notice = Notice; Conceal(); if (notice is not null) { completed(notice); } };
         DetachedFromVisualTree += (_, _) => Conceal();
     }
-    internal void Open(WonderMovieNotice notice, WonderMovieMedia? media)
+    internal void Open(WonderMovieNotice notice, WonderMovieMedia? media, bool preview = false)
     {
         Conceal();
         Notice = notice;
         IsVisible = true;
-        title.Text = notice.Name + " completed";
+        title.Text = preview ? notice.Name : notice.Name + " completed";
+        Continue.Focus();
         Frames = 0;
         if (media is null || player is null)
         { status.Text = "Video unavailable."; return; }

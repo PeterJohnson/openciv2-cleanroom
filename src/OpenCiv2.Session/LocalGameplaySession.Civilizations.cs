@@ -56,6 +56,7 @@ public abstract partial class LocalGameplaySession
         // expose the single-player close-game operation through a hotseat binding.
         if (runtime.World.Globals.Multiplayer == GameMode.SinglePlayer)
         {
+            RegisterPreview();
             Register(Retire, "Retire after reviewing the game reports.", [], [], (_, _) => new RetireGameOperation(true, hall, Reports));
             Register(Quit, "Quit the current game after confirmation.", [], [], (_, _) => new RetireGameOperation(false, hall, Reports));
         }

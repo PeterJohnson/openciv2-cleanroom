@@ -1,0 +1,1198 @@
+[
+  {
+    "path": "build/m5a/previews800-5.json",
+    "sha256": "e8290a9f9d7b56f1ba685302d1cc866e076c9c903698c39be8da05f8cad68b35",
+    "sdk": "11.0.101",
+    "platform": "ubuntu.26.04-x64",
+    "build": "19651b575fe1697f295ab1905a0f07650bb7672714bbf89742bda83dd38e698e",
+    "compiled": "2aa2b93e1615f8d818ed214add05df11be1ad5ea756ba3f8f2711b1b4a696051",
+    "inputs": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "m4-load-generated.json.SAV": "e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58",
+      "package.json": "ad7f870f3cb5ce0b36e152a834e3bda4bfac507f522f1ab2202405142a0e1b76",
+      "atlas-hd.pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "LICENSE": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+    "driver": "9d49fbba745b4e469799e0157552bf392ca24b228b721ad339f04ade9dfb346c",
+    "checks": [
+      {
+        "name": "map",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "3677b1d8894310b2cd4469c341ef3d060c4b19b028f4f8f814d7d905d0454428"
+      },
+      {
+        "name": "map-dominates-turn-screen",
+        "map": {
+          "x": 0,
+          "y": 32,
+          "width": 585,
+          "height": 534,
+          "enabled": true
+        }
+      },
+      {
+        "name": "ordinary",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "c0e5d82ce163653a5bb7de11117bb0808a7fd01285bd3ff642558f670b690267"
+      },
+      {
+        "name": "preview-602",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "f9b100d9ae33afa172dc83b8685a087cb0fdce4e30e08946b0c77f5a0f42f75e"
+      },
+      {
+        "name": "selector-602",
+        "ending": 0,
+        "prompt": "Defeat\nCaesar \u00b7 Romans\nKnown advance: Advanced Flight\n\nCenturies later, archeologists discover the remains of your ancient civilization.  \n\nEvidence of thriving towns, advanced fli"
+      },
+      {
+        "name": "preview-603",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "defd4421f2a03ba127058e80c39df1e136b923f4ffe2b3b2c4b07772a0f7813e"
+      },
+      {
+        "name": "selector-603",
+        "ending": 3,
+        "prompt": "Conquered civilizations\nNo recorded conquests.\nNo additional narrative is available."
+      },
+      {
+        "name": "preview-605",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "f7ec61dc046f19a2e350c0b1846e1451f8aca07118dc5fd2e4a795b9dbb2bf9b"
+      },
+      {
+        "name": "selector-605",
+        "ending": 2,
+        "prompt": "Another civilization reaches Alpha Centauri\nJapanese spaceship\nLaunched 0 A.D.\nPopulation 0\nArrival 0 A.D.\nCaesar\n\nIn the year 0 A.D. voyagers from the planet Earth set forth on a "
+      },
+      {
+        "name": "preview-606",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "5436f1376b670fd1393d8d52273795ab19eef33a451391d418d40a3b7c0c225a"
+      },
+      {
+        "name": "selector-606",
+        "ending": 1,
+        "prompt": "Arrival at Alpha Centauri\nRoman spaceship\nLaunched 3850 B.C.\nPopulation 0\nArrival 3850 B.C.\nCaesar\n\nIn the year 3850 B.C. voyagers from the planet Earth set forth on a journey of c"
+      },
+      {
+        "name": "chooser",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "eb4d4392c71aeaee15ef856cffdb5d279c5d3ff6726b3acc88ccb7ac52a1f421"
+      },
+      {
+        "name": "movie",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "1003c0efa662d1daad921731df4a50ddb9dbb5a53ec9a16649ad5cbbd3c305d6"
+      },
+      {
+        "name": "unchanged-turn-units-gold"
+      },
+      {
+        "name": "shift-council",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "053821783a9b62b0f84031a260d751976b6cd72a6b7fe4fae43e339f34a0b598"
+      },
+      {
+        "name": "opinion-preview",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "0bedc3502725f29d90bb3cb3c5ec3ede7aaa0bf1b57e4487ba031a1cdb85adbc"
+      },
+      {
+        "name": "report-options",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "90e1fcb5655fec298b24808f059684b7d4007e992cb7f33f4886929a4ebed25b"
+      },
+      {
+        "name": "city-report-key-and-game-menu-return"
+      },
+      {
+        "name": "view-directions-without-move",
+        "revision": 16,
+        "cursor": {
+          "X": 69,
+          "Y": 15
+        }
+      },
+      {
+        "name": "view-enter-clears-wait"
+      },
+      {
+        "name": "owned-city-open",
+        "revision": 17,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "overview",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "3e561e5de6569649c4dacabf8303eeb3f7406fab7e360f7d48c7eb6c2a43e7e4"
+      },
+      {
+        "name": "outside-radius-ignored",
+        "tiles": 21
+      },
+      {
+        "name": "happiness",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "e9d173bd5fa626e36d1b05f4f52a90ad6d0ee98bc415312fa3727a4e30356fea"
+      },
+      {
+        "name": "support-map",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "27f18dccc2173a2ff9e0c05a1046d2dc1a109af13d75105aac5f3285345452ae"
+      },
+      {
+        "name": "units",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "5272681a1e497a4a0ba854d7d7ebc1048b951a1e202452faa7b85d0e17672235"
+      },
+      {
+        "name": "illustration",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "282068b99598ea7213f9cf5e9f864079545c198fcd96503a4c6c43abe349e5e1"
+      },
+      {
+        "name": "illustration-close-preserves-city",
+        "revision": 17
+      },
+      {
+        "name": "close-discards-draft",
+        "revision": 21,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "rename-publishes-fresh-report",
+        "revision": 24,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "worker-becomes-specialist",
+        "revision": 30,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "91bda1066ce56a88802b8ac3a3d9f0d24b490ae124914b28557025571d815fd2"
+      },
+      {
+        "name": "keyboard-return-to-labor",
+        "revision": 33,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "keyboard-remove-worker",
+        "revision": 36,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "entertainer-to-tax-collector",
+        "revision": 39,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "tax-collector-to-scientist",
+        "revision": 42,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          3
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "scientist-to-entertainer",
+        "revision": 45,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist-returns-to-tile",
+        "revision": 48,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-1",
+        "revision": 55,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-2",
+        "revision": 62,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Barracks",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-0",
+        "revision": 69,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-options",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "cf6231530227947bbf31195c7e4521f298933b46d1aeb7997c8f5658cb19660f"
+      },
+      {
+        "name": "manual-production-choice",
+        "revision": 77,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-decline-preserves-improvement",
+        "revision": 81,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-confirm-and-per-turn-limit",
+        "revision": 87,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-decline-preserves-funds-and-stock",
+        "revision": 91,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-confirm-uses-real-treasury-and-stock",
+        "revision": 97,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "idle-report-is-pure",
+        "revision": 97
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "1e9b360565e74d041dd5bf6f8ce100b56a9d2205b8e637dc8ac98c53cc7c839c"
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/previews1200-5.json",
+    "sha256": "319b72ea07a7f56ef9b9ad282b2237a52fd86368cd2af05eb0be3405e8b20ef4",
+    "sdk": "11.0.101",
+    "platform": "ubuntu.26.04-x64",
+    "build": "19651b575fe1697f295ab1905a0f07650bb7672714bbf89742bda83dd38e698e",
+    "compiled": "2aa2b93e1615f8d818ed214add05df11be1ad5ea756ba3f8f2711b1b4a696051",
+    "inputs": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "m4-load-generated.json.SAV": "e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58",
+      "package.json": "ad7f870f3cb5ce0b36e152a834e3bda4bfac507f522f1ab2202405142a0e1b76",
+      "atlas-hd.pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "LICENSE": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+    "driver": "9d49fbba745b4e469799e0157552bf392ca24b228b721ad339f04ade9dfb346c",
+    "checks": [
+      {
+        "name": "map",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "e9401f2dd3671739e22d9dce93d82e4a30773e6dcc48da9e8462ae500f30e99f"
+      },
+      {
+        "name": "map-dominates-turn-screen",
+        "map": {
+          "x": 0,
+          "y": 32,
+          "width": 912,
+          "height": 784,
+          "enabled": true
+        }
+      },
+      {
+        "name": "ordinary",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "106955c4b6524272eb8e4c61006d701eb202dd569f8ed3ad5b3268a13441e180"
+      },
+      {
+        "name": "preview-602",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "213bc7234b4a28e77b8bf35d17c2919408bcf989b904f070c8d4495c86fe8d82"
+      },
+      {
+        "name": "selector-602",
+        "ending": 0,
+        "prompt": "Defeat\nCaesar \u00b7 Romans\nKnown advance: Advanced Flight\n\nCenturies later, archeologists discover the remains of your ancient civilization.  \n\nEvidence of thriving towns, advanced fli"
+      },
+      {
+        "name": "preview-603",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "e0b088a60ea4a11b3735c756093a7823dc63ac4d5ad0316431bb61ddf32fc8a9"
+      },
+      {
+        "name": "selector-603",
+        "ending": 3,
+        "prompt": "Conquered civilizations\nNo recorded conquests.\nNo additional narrative is available."
+      },
+      {
+        "name": "preview-605",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "38a7d8a38bbb6b6ec1626063cd5e8d93894f34af3f417926e21e3c27f9923be1"
+      },
+      {
+        "name": "selector-605",
+        "ending": 2,
+        "prompt": "Another civilization reaches Alpha Centauri\nJapanese spaceship\nLaunched 0 A.D.\nPopulation 0\nArrival 0 A.D.\nCaesar\n\nIn the year 0 A.D. voyagers from the planet Earth set forth on a "
+      },
+      {
+        "name": "preview-606",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "fc0cf6f7bdda6d93de04aa57ac11e0cdf8329ab61a2a39eb415538b150da46fb"
+      },
+      {
+        "name": "selector-606",
+        "ending": 1,
+        "prompt": "Arrival at Alpha Centauri\nRoman spaceship\nLaunched 3850 B.C.\nPopulation 0\nArrival 3850 B.C.\nCaesar\n\nIn the year 3850 B.C. voyagers from the planet Earth set forth on a journey of c"
+      },
+      {
+        "name": "chooser",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "ac93d32ee8a942fa0ebcd5e62b1b15feea14485c0bb17df3bb1b06820a7f1225"
+      },
+      {
+        "name": "movie",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "96063669a81175fac5174c939dfda4615ace1d7a8bf6de5ed3847e00b180d8a5"
+      },
+      {
+        "name": "unchanged-turn-units-gold"
+      },
+      {
+        "name": "shift-council",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "a16a72cad47c8ad10f70c432a0548ff96b568be5ef701f760755a32beab27488"
+      },
+      {
+        "name": "opinion-preview",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "aaf1b483245a381c0d3dfbdf25d115e75002aa757afa240a2d90e04a1e05175d"
+      },
+      {
+        "name": "report-options",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "2b9ef08bcb560b55c1b6c59f7b202efd5031482199371f9dc74581b5c9be56c1"
+      },
+      {
+        "name": "city-report-key-and-game-menu-return"
+      },
+      {
+        "name": "view-directions-without-move",
+        "revision": 16,
+        "cursor": {
+          "X": 69,
+          "Y": 15
+        }
+      },
+      {
+        "name": "view-enter-clears-wait"
+      },
+      {
+        "name": "owned-city-open",
+        "revision": 17,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "overview",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "473831d20e2cc98f6d204c56ae7d12aa7cba281e5f7afda56e08e0dbac9e2c7f"
+      },
+      {
+        "name": "outside-radius-ignored",
+        "tiles": 21
+      },
+      {
+        "name": "happiness",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "58a0b3588f8130141caf42e5f8f34c54c62f4d1cdaa627862b853381d27cb8ef"
+      },
+      {
+        "name": "support-map",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "98312a0c8e6000777364a82bdbe48c6e49979802a63bfa1620c38d61e2dd149f"
+      },
+      {
+        "name": "units",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "06cf5435ae9e96a44507b2ac65276847f94053ba0fa491bf82866ddbbe55b057"
+      },
+      {
+        "name": "illustration",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "6679b2b77dd87f6b84595689668198b7bbaf95112f64a500faa0dd239bc79c91"
+      },
+      {
+        "name": "illustration-close-preserves-city",
+        "revision": 17
+      },
+      {
+        "name": "close-discards-draft",
+        "revision": 21,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "rename-publishes-fresh-report",
+        "revision": 24,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "worker-becomes-specialist",
+        "revision": 30,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "2d142aa21b1a898579d7bdd7571176e3e828f21345b88048e43a9c62f166bfd4"
+      },
+      {
+        "name": "keyboard-return-to-labor",
+        "revision": 33,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "keyboard-remove-worker",
+        "revision": 36,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "entertainer-to-tax-collector",
+        "revision": 39,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "tax-collector-to-scientist",
+        "revision": 42,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          3
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "scientist-to-entertainer",
+        "revision": 45,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist-returns-to-tile",
+        "revision": 48,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-1",
+        "revision": 55,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-2",
+        "revision": 62,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Barracks",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-0",
+        "revision": 69,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-options",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "b2d2c789f2c99c45737cbcb864e29bee97c8029c1856c3b57bfeac4208b705b7"
+      },
+      {
+        "name": "manual-production-choice",
+        "revision": 77,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-decline-preserves-improvement",
+        "revision": 81,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-confirm-and-per-turn-limit",
+        "revision": 87,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-decline-preserves-funds-and-stock",
+        "revision": 91,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-confirm-uses-real-treasury-and-stock",
+        "revision": 97,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "idle-report-is-pure",
+        "revision": 97
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "1e9b360565e74d041dd5bf6f8ce100b56a9d2205b8e637dc8ac98c53cc7c839c"
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  }
+]
