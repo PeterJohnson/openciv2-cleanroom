@@ -679,10 +679,12 @@ internal sealed partial class SinglePlayerView : UserControl
         finally { updating = false; }
     }
 
-    internal void BindPlayer()
+    private bool followSeatActivation;
+    internal void BindPlayer(bool followActivation = false)
     {
         if (boundPlayer is not null)
         { throw new InvalidOperationException("Conceal the previous binding before attaching another seat"); }
+        followSeatActivation = followActivation;
         suppressDialogMovies = false;
         boundPlayer = owner.Player ?? throw new InvalidOperationException("The incoming player is not authenticated");
         panel.Bind(boundPlayer);
@@ -1550,8 +1552,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 }
             }
         }
-        if (play is { CanAct: true, ActiveUnit: { } nextActive } && nextActive != lastActive && (positioned || !presentation.Restored) &&
-            Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits &&
+        if (play is { CanAct: true, ActiveUnit: { } nextActive } && nextActive != lastActive && (positioned || !presentation.Restored || followSeatActivation) &&
+            (owner is HotseatDesktopGame local ? local.MovingUnits : Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits) &&
             map.Scene?.Locate(nextActive) is { } nextPosition && !cityOpen && !desk.IsVisible)
         {
             unit = nextActive;
@@ -1561,6 +1563,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         if (play?.CanAct == true)
         {
+            followSeatActivation = false;
             lastActive = play.ActiveUnit;
         }
 
@@ -1756,6 +1759,7 @@ internal sealed partial class SinglePlayerView : UserControl
         {
             kind = "hotseat",
             handoff = gate.Title,
+            handoffFocused = gate.IsKeyboardFocusWithin,
             handoffText = gate.Detail,
             handoffControls = gate.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
             ready = owner.Ready,
@@ -1770,6 +1774,7 @@ internal sealed partial class SinglePlayerView : UserControl
     {
         kind = owner is HotseatDesktopGame ? "hotseat" : "generated-single-player",
         handoff = hotseatGate?.IsVisible == true ? hotseatGate.Title : null,
+        handoffFocused = hotseatGate?.IsKeyboardFocusWithin == true,
         handoffText = hotseatGate?.IsVisible == true ? hotseatGate.Detail : null,
         handoffControls = hotseatGate?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         ready = owner.Ready,

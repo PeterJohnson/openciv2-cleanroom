@@ -1436,8 +1436,54 @@ production effects. Local SHA-256 receipts under `build/m5a` follow.
 - `campaign-task-native.json` — `4f33e2922ab5ed1f52aa0ca57df0e831e3c75a5072af7bfd2166dd465d05e8ca`
 - `campaign-task-browser.json` — `c3280683cb0152603c6bd25e3917fb2d911ec6ce0489e0fdf268bad7f25505cc`
 
-Follow up the inherited cursor after cityless handoffs and the missing
-source label on mounted package briefings.
+The inherited cursor is covered below. Follow up the missing source label
+on mounted package briefings.
+
+## Private turns
+
+[Production input and window captures](validation/m5a-roster-inputs.json)
+cover 800×600 and 1200×850. Run `tools/dotnet/run_hotseat_desktop.py`
+under isolated X11 with `--review-width` and the local text fixture. Use
+`--roster join`, `capacity` or `premade` with a bundled single-player
+`--wrong-mode-save`. The last uses the cleanroom F05 map via `--world-map`
+and pinned graphics. Omit the roster arguments for the timed two-seat run.
+The interrupted 800 run was repeated. [Premade receipts](validation/m5a-roster-maps.json)
+use a local copy byte-identical to the committed driver. The first two
+premade trials at each size sent the next click before the restored menu
+was stable. Waiting for the map to draw and the layout to settle fixed
+both runs. The other receipts predate that driver wait.
+
+- HS01. Start ordinary, customized seven-seat and premade worlds. Check
+  count limits, distinct tribe colors and recovery from a long name. Load
+  refuses the single-player file without changing its bytes. Return to the
+  existing seat with its units and turn intact.
+- HS03. The first trial showed an unnamed Roman computer turn and an empty
+  view at (0,0). Reading the options dialog's state during authentication
+  was too early. Use the authenticated owner's movement mode. After N04
+  retains the logical coordinates for a cityless introduction, follow the
+  first active unit in Move. The two generated positions are (60,8) and
+  (43,39). Saved inspection positions use the restore path. Check private
+  focus, labeled barbarian and human turns, failed password, expiry, two
+  handoffs, interrupted load, authenticated resume and a consumed event.
+- HS04 and 130–131. Cancel and retry Join. Accept a new name, confirm the
+  roster and saved leader, return from no-AI and full-game notices and
+  cancel password changes. Check the actual Game menu, Alt+G mnemonics and
+  shortcuts. 101, 103–105 use the same routes where defined. Inspect the
+  settings, return without applying and compare the original turn and units.
+- 132. The first trial tried to change the timer as a non-host. Verify that
+  refusal, then use the restored host for all three routes. Cancel each
+  chooser with 30 seconds configured. The wrong-mode driver originally
+  expected Back instead of the failure screen's direct Return to Game.
+
+[Regression receipts](validation/m5a-roster-controls.json) include
+202/138/56 bundled checks, private bindings, real timer callbacks, music
+gating with controlled output and timed replay. After suspension the
+replay test now refreshes the menu before opening City Status. An earlier
+run with a stale assembly is excluded. Both solution format checks, Release
+builds and 346 focused N03/N04/F04/U04 checks passed. The 14 scripted seat
+checks repeated with cold resume (`scriptseat-r9.json`, SHA-256
+`3ae5237975ec002770eec3215e1fe695debcaf8c227c06a1e6be77e59884b9c9`). Live listening
+and unassisted play remain separate. No classic password qualification.
 
 ## Dialogs
 
@@ -1458,17 +1504,17 @@ source label on mounted package briefings.
 | ST13 | Save game · F06 | open | [Save destinations](#save-destinations). |
 | ST14 | Graphics, audio or resource failure · P03/P10 | desktop checked | [Graphics recovery](#title-and-setup) and [optional movie](#opening-movie). Physical audio review pending. |
 | ST15 | Scenario side selection · S01 §§4–7 | desktop checked | [Scenario and seat setup](#scenario-and-seat-setup).  |
-| HS01 | Start hotseat · N04 §§2–3 | open | [Scenario and seat setup](#scenario-and-seat-setup). New and restored. Check custom and premade rosters. |
+| HS01 | Start hotseat · N04 §§2–3 | desktop checked | [Private turns](#private-turns). |
 | HS02 | Set, change or verify password · N04 | desktop checked | [Scenario and seat setup](#scenario-and-seat-setup).  |
-| HS03 | Pass control · N04 §§4–5 | open | [Scenario and seat setup](#scenario-and-seat-setup). Focus, AI wait and audible cues remain. |
-| HS04 | Join during play · N04 §6 | open | — |
+| HS03 | Pass control · N04 §§4–5 | desktop checked | [Private turns](#private-turns). |
+| HS04 | Join during play · N04 §6 | desktop checked | [Private turns](#private-turns). |
 | HS05 | Leave hotseat · N04 §7 | desktop checked | [Local departures](#local-departures). |
-| OP01 | Game Options · P05/F06 | checked | [Options and privacy](#options-and-privacy) |
+| OP01 | Game Options · P05/F06 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP02 | Graphic Options · P05/F06 | desktop checked | [Graphic Options](#graphic-options). |
 | OP03 | City Report Options · P05/F06 | desktop checked | [Options and privacy](#options-and-privacy), [notification and zoom](#city-notifications-and-cargo) |
-| OP04 | Multiplayer Options · N01/N04 | checked | [Options and privacy](#options-and-privacy) |
-| OP05 | Game Profile · P05/N04 | checked | [Options and privacy](#options-and-privacy) |
-| OP06 | Turn timer · N01/N03/N04 | checked | [Options and privacy](#options-and-privacy) |
+| OP04 | Multiplayer Options · N01/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
+| OP05 | Game Profile · P05/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
+| OP06 | Turn timer · N01/N03/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
@@ -1616,17 +1662,17 @@ the specification does not remove the menu test.
 
 | ID | Dialog | Expected shortcut | Status | Evidence or scope |
 | --- | --- | --- | --- | --- |
-| 101 | OP01 | Ctrl+O | open | [Options and privacy](#options-and-privacy) |
+| 101 | OP01 | Ctrl+O | desktop checked | [Private turns](#private-turns). |
 | 102 | OP02 | Ctrl+P | desktop checked | [Graphic Options](#graphic-options). |
-| 103 | OP03 | Ctrl+E | open | [Turn layout](#turn-layout) Ctrl+E. Check menu and mnemonic. |
-| 104 | OP04 | Ctrl+Y | open | [Options and privacy](#options-and-privacy) |
-| 105 | OP05 | — | open | [Options and privacy](#options-and-privacy) |
+| 103 | OP03 | Ctrl+E | desktop checked | [Private turns](#private-turns). |
+| 104 | OP04 | Ctrl+Y | desktop checked | [Private turns](#private-turns). |
+| 105 | OP05 | — | desktop checked | [Private turns](#private-turns). |
 | 106 | OP07 | — | open | [Music](#music) menu. Mnemonic sweep pending. |
 | 110 | ST13 | Ctrl+S, S | open | [Save destinations](#save-destinations). |
 | 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
-| 130 | HS04 | Ctrl+J | open | — |
-| 131 | HS02 | Ctrl+W | open | — |
-| 132 | OP06 | Ctrl+T | open | [Options and privacy](#options-and-privacy) |
+| 130 | HS04 | Ctrl+J | desktop checked | [Private turns](#private-turns). |
+| 131 | HS02 | Ctrl+W | desktop checked | [Private turns](#private-turns). |
+| 132 | OP06 | Ctrl+T | desktop checked | [Private turns](#private-turns). |
 | 1f0 | EN01 | Ctrl+R | desktop checked | [Local departures](#local-departures). |
 | 1f1 | EN02 | Ctrl+Q | desktop checked | [Local departures](#local-departures). |
 | 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |

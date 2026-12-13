@@ -38,6 +38,8 @@ internal static partial class DesktopHotseatReplayChecks
         owner.Resume();
         Require(!owner.ReplayTimerSuspended && owner.ReplayTimerState.CallbackPending && owner.ReplayTimerState.Seconds == 2,
             "resume retains countdown and schedules a fresh callback");
+        // Refresh the resumed menu on the UI thread before invoking City Status.
+        view.Tick(false); Dispatcher.UIThread.RunJobs();
         var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
         DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player.advisors"));
         for (int i = 0; i < 100 && report.Report is null; ++i) { view.Tick(); }

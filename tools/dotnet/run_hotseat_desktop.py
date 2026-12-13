@@ -26,6 +26,9 @@ import write_identity as identity
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
+    parser.add_argument('--roster', choices=['join','capacity','premade'])
+    parser.add_argument('--wrong-mode-save', type=Path)
+    parser.add_argument('--world-map', type=Path)
     parser.add_argument('--review-width', type=int, choices=[800, 1200])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
@@ -40,6 +43,11 @@ def main():
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.roster and (not args.review_width or args.custom_scenario or args.native_save):
+        parser.error('--roster requires --review-width and the classic setup profile')
+    if bool(args.roster) != bool(args.wrong_mode_save):
+        parser.error('--wrong-mode-save requires a single-player native fixture for each --roster run')
+    if (args.roster == 'premade') != bool(args.world_map): parser.error('--world-map is required only with --roster premade')
     if args.native_scenario and (not args.custom_scenario or not args.native_save):
         parser.error('--native-scenario requires --custom-scenario and --native-save')
     if args.scenario_scripts and not args.native_scenario:
@@ -152,29 +160,57 @@ def main():
                 driver.select_setup_option(click, state['prompt'], index)
                 click('accept')
 
-            enter('directory', str(data)); enter('seed', '99'); click('hotseat'); click('start')
-            question('size'); click('back')
-            question('hotseat-world'); capture('world-retry')
-            click('cancel-setup')
-            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
-            checks.append({'name': 'cancelled-hotseat-candidate'})
-            driver.advanced_setup(wait, click)
-            click('start'); choose('size', 0); choose('difficulty', 2); choose('opponents', 4)
+            enter('directory', str(data)); enter('seed', '99')
+            capacity = args.roster == 'capacity'
+            if args.roster:
+                click('home'); click('local')
+                if args.world_map:
+                    click('hotseat-map')
+                    click('load-path'); driver.chord('Control_L', 'a'); type_text(str(args.world_map.resolve()))
+                    click('premade')
+                    choose('map-pattern', 1); choose('map-starts', 1)
+                else:
+                    click('hotseat-custom' if capacity else 'hotseat-new')
+                    choose('size', 2 if capacity else 0)
+                    if capacity:
+                        for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
+                            choose('parameter.' + parameter, 1)
+            else:
+                click('hotseat'); click('start')
+                question('size'); click('back')
+                question('hotseat-world'); capture('world-retry')
+                click('cancel-setup')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+                checks.append({'name': 'cancelled-hotseat-candidate'})
+                driver.advanced_setup(wait, click)
+                click('start'); choose('size', 0)
+            choose('difficulty', 2); choose('opponents', 0 if capacity else 4)
             choose('barbarians', 0); choose('rules', 0)
             state = question('hotseat-options')
             assert not state['controls']['chat']['enabled'] and not state['controls']['simultaneous']['enabled']
-            click('accept'); choose('hotseat-timer', 1)
+            if args.roster and not next(c['Value'] for c in state['prompt']['Checks'] if c['Id'] == 'open'):
+                click('open')
+            click('accept'); choose('hotseat-timer', 0 if args.roster else 1)
             state = question('hotseat-count')
-            assert sorted(int(row['Label']) for row in state['prompt']['Options']) == [2, 3]
+            counts = sorted(int(row['Label']) for row in state['prompt']['Options'])
+            assert counts == list(range(2, 8 if capacity else 4))
             capture('seat-count')
-            two = next(row['Id'] for row in state['prompt']['Options'] if row['Label'] == '2')
-            choose('hotseat-count', two)
+            count = 7 if capacity else 2
+            choose('hotseat-count', next(row['Id'] for row in state['prompt']['Options'] if int(row['Label']) == count))
             tribes = []
-            for name in ('Seat One', 'Seat Two'):
+            for index, word in enumerate(('One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven')[:count]):
                 choose('gender', 0); state = question('hotseat-tribe')
-                tribe = state['prompt']['Options'][0]['Id']; assert tribe not in tribes; tribes.append(tribe)
-                choose('hotseat-tribe', tribe); question('names'); enter('leader', name); click('accept'); choose('style', 0)
-            checks.append({'name': 'two-player-roster', 'tribes': tribes})
+                assert all(option['Id'] % 7 not in {t % 7 for t in tribes} for option in state['prompt']['Options'])
+                if args.roster: capture('tribe-' + word)
+                tribe = state['prompt']['Options'][0]['Id']
+                tribes.append(tribe)
+                choose('hotseat-tribe', tribe); question('names')
+                if args.roster and index == 1:
+                    enter('leader', 'abcdefghijklmnopqrstuvwx'); click('accept')
+                    wait(lambda s: '23 characters' in s.get('message', ''))
+                    capture('invalid-roster')
+                enter('leader', 'Seat ' + word); click('accept'); choose('style', 0)
+            checks.append({'name': 'two-player-roster' if count == 2 else 'full-roster', 'tribes': tribes})
             secrets = {'Seat One': 'SeatSecretOne', 'Seat Two': 'SeatSecretTwo'}
             password_handoff_checked = False
             password_captured = False
@@ -221,6 +257,12 @@ def main():
                                   or (s.get('play') or {}).get('CanAct') and (name is None or s['play']['Ruler'] == name)
                                   or ((s.get('command') or {}).get('Interaction') and s.get('choices'))))
                     if state.get('handoff'):
+                        if state['handoff'].startswith(('Pass the computer', 'Computer turn')):
+                            assert state['handoffText'].startswith('Turn ')
+                            assert ':  of the' not in state['handoff']
+                            wait(lambda s: s.get('handoffFocused'))
+                            tag = 'computer-turn' if state['handoff'].startswith('Computer') else 'pass'
+                            if not any(c['name'] == tag for c in checks): capture(tag)
                         assert state['play'] is None and state['cities'] is None and state['command'] is None
                         assert state['cursor'] is None and not state['mapDrawn']
                         if 'ended' in state['handoff']: raise RuntimeError(state['handoffText'])
@@ -252,7 +294,124 @@ def main():
                     wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id'])
                 raise RuntimeError('Hotseat startup exceeded its decision budget')
 
+            def active_cursor(state):
+                assert state['play']['ActiveUnit']
+                assert state['cursor'] == state['play']['Units'][0]['Unit']['Position'], state['cursor']
+
             first = playable('Seat One')
+            active_cursor(first)
+            if args.roster:
+                def private(fragment):
+                    state = wait(lambda s: fragment in (s.get('handoffText') or ''))
+                    assert not state.get('play') and not state.get('cities') and not state.get('mapDrawn')
+                    return state
+
+                def proceed():
+                    click('continue', 'handoffControls')
+
+                def restored():
+                    state = playable('Seat One')
+                    # Allow the restored map and menu to finish layout after re-binding.
+                    wait(lambda s: s.get("mapDrawn") and not s.get("handoff"))
+                    time.sleep(.65)
+                    assert state['play']['Turn'] == first['play']['Turn']
+                    assert state['play']['Units'] == first['play']['Units']
+                    return state
+
+                assert not first['commandState']['timer']['enabled']
+                driver.chord('Control_L', 't')
+                time.sleep(.35)
+                assert not read().get('handoff')
+                restored()
+                checks.append({'name': 'non-host-timer-denied'})
+                capture('entered')
+                source = args.wrong_mode_save.resolve()
+                digest = identity.sha(source)
+                click('new-game')
+                wait(lambda s: s.get('kind') == 'new-game-setup')
+                click('local'); click('hotseat-load')
+                click('load-path'); driver.chord('Control_L', 'a'); type_text(str(source))
+                click('load')
+                wait(lambda s: not s.get('busy') and 'single-player save' in s.get('message', ''))
+                assert digest == identity.sha(source)
+                capture('wrong-mode')
+                checks.append({'name': 'refused-single-save', 'fixture': digest})
+                click('return')
+                restored()
+                for route in ('shortcut', 'menu', 'mnemonic'):
+                    if route == 'menu':
+                        driver.play_command(window, wait, 'single-player.menu/classic.GAME/131')
+                    elif route == 'shortcut':
+                        driver.chord('Control_L', 'w')
+                    else:
+                        driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('w')
+                    private('new password')
+                    click('cancel', 'handoffControls')
+                    restored()
+                    checks.append({'name': 'cancel-password-' + route})
+                driver.chord('Control_L', 'j')
+                if not capacity:
+                    private('available civilization')
+                    capture('candidates')
+                    click('cancel', 'handoffControls')
+                    restored()
+                    driver.play_command(window, wait, 'single-player.menu/classic.GAME/130')
+                    private('available civilization')
+                    proceed()
+                    wait(lambda s: s.get('handoff') and 'available civilization' not in s.get('handoffText',''))
+                    capture('name')
+                    click('join', 'handoffControls')
+                    driver.chord('Control_L', 'a'); type_text('Joined Leader')
+                    proceed()
+                    private('gender')
+                    capture('gender')
+                    proceed()
+                    private('joined the game')
+                    capture('welcome')
+                    proceed()
+                    restored()
+                    driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('j')
+                notice = private('already has 7 players' if capacity else 'No computer civilizations remain')
+                capture('capacity' if capacity else 'no-ai')
+                proceed()
+                restored()
+                # Exercise each route against the same private binding. The
+                # number of fields distinguishes these from the profile sheet.
+                for code, mnemonic, shortcut, fields in (
+                    ('101', 'o', 'o', 11), ('103', 'c', 'e', 11),
+                    ('104', 'm', 'y', 4), ('105', 'f', None, 0)
+                ):
+                    for route in ('menu', 'mnemonic', 'shortcut'):
+                        if route == 'menu':
+                            driver.play_command(window, wait, 'single-player.menu/classic.GAME/' + code)
+                        elif route == 'mnemonic':
+                            driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key(mnemonic)
+                        elif shortcut:
+                            driver.chord('Control_L', shortcut)
+                        else:
+                            continue
+                        state = wait(lambda s: s.get('optionsOpen'))
+                        values = state.get('optionFields') or {}
+                        assert sum(key.startswith('options.field.') for key in values) == fields
+                        capture('game-' + code + '-' + route)
+                        driver.key('Escape')
+                        wait(lambda s: not s.get('optionsOpen'))
+                        restored()
+                        checks.append({'name': code + '-' + route})
+                click('save')
+                saved = storage / 'Generated.HOT'
+                wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
+                if not capacity: assert b'Joined Leader\x00' in saved.read_bytes()
+                checks.append({'name': 'after-join', 'notice': notice['handoffText'], 'save': identity.sha(saved)})
+                build = json.loads(Path(str(observation) + '.identity.json').read_text())
+                compiled = validate(build)
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                for path,digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True,
+                    'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
+                    'map': identity.sha(args.world_map) if args.world_map else None, 'reportingInputs': reporting,
+                    'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+                return
             set_password('Seat One')
             click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'].lower())
             password_prompt('Incorrect password'); click('continue', 'handoffControls')
@@ -277,6 +436,7 @@ def main():
             if not settled.get('handoff'): click('end')
             wait(lambda s: s.get('handoff'))
             second = playable('Seat Two')
+            active_cursor(second)
             set_password('Seat Two')
             assert 'Hidden One' not in json.dumps(second)
             checks.append({'name': 'second-player-private-view', 'state': second})
@@ -357,6 +517,21 @@ def main():
             load(resumed_file); resumed = playable('Seat Two', forbidden_prompt=load_message)
             assert resumed['ready'] and resumed['play']['Turn'] == loaded['play']['Turn']
             checks.append({'name': 'consumed-hot-load-event-not-repeated', 'state': resumed})
+            if args.review_width:
+                assert resumed['commandState']['timer']['enabled']
+                for route in ('shortcut', 'menu', 'mnemonic'):
+                    if route == 'menu':
+                        driver.play_command(window, wait, 'single-player.menu/classic.GAME/132')
+                    elif route == 'shortcut':
+                        driver.chord('Control_L', 't')
+                    else:
+                        driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('t')
+                    state = wait(lambda s: s.get('handoff') == 'Turn timer' and s.get('handoffFocused'))
+                    assert '30 seconds' in state['handoffText'], state['handoffText']
+                    capture('timer-' + route)
+                    click('cancel', 'handoffControls')
+                    wait(lambda s: not s.get('handoff'))
+                    assert playable('Seat Two')['play']['Turn'] == resumed['play']['Turn']
             # Start scenario has a separate F06/S01/count/selection candidate.
             # Author it over our protected HOT, retaining both saved passwords.
             entry_dir = root / 'entry'; entry_dir.mkdir(); entry = entry_dir / 'start.SCN'
@@ -956,6 +1131,7 @@ def main():
                 assert work[4]['Rejection'] is None
                 assert work[10]['Rejection']['RuleIdentity'] == ('airbase-gate' if args.custom_scenario == 'hooks' else 'advance.refrigeration')
                 checks.append({'name': 'scenario-custom-terrain-eligibility', 'state': started})
+            if args.review_width: time.sleep(.4)
             subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-play.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
             scenario_save = storage / ('Hotseat-Scenario.oc2save' if rules else 'Scenario.HOT'); assert scenario_save.is_file()

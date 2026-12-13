@@ -97,12 +97,18 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             secret = join.Phase == HotseatJoinPhase.Password;
             if (join.Options is { } choices)
             {
+                title = $"Join hotseat game  ·  Player {choices.Count(c => !c.Enabled) + 1}";
                 selection = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
                 foreach (var civ in choices)
                 {
                     selection.Items.Add(new ComboBoxItem
                     {
-                        Content = $"{civ.Plural} — {civ.Leader} ({civ.Cities} cities, {civ.Military} units)",
+                        Content = new TextBlock
+                        {
+                            Text = $"{civ.Plural} — {civ.Leader}  ·  Cities {civ.Cities}  ·  Military {civ.Military}",
+                            TextWrapping = TextWrapping.Wrap,
+                            MaxWidth = 390
+                        },
                         IsEnabled = civ.Enabled
                     });
                     if (civ.Enabled && selection.SelectedIndex < 0)
@@ -167,6 +173,8 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
                 : secret ? "Enter this player's password." : turn.Human ? "Continue when this player is ready." : "Continue to resolve this civilization's turn.";
             respond = (accepted, text) => owner.Answer(turn, accepted, text);
         }
+        if (current is HotseatPrivateAccess or HotseatRoundHandoff)
+        { detail = $"Turn {owner.TurnNumber}  ·  {detail}"; }
         body.Children.Add(new TextBlock { Text = title, FontSize = 24, FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold, Foreground = DesktopTheme.Ink, TextWrapping = TextWrapping.Wrap });
         Detail = detail;
         var message = new TextBlock { Text = detail, Foreground = DesktopTheme.Ink, FontSize = 16, TextWrapping = TextWrapping.Wrap };

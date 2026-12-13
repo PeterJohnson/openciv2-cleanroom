@@ -232,9 +232,13 @@ public sealed class HotseatDesktopGame : IDesktopGame
             yield return (PlayerName(i), human ? "Human" : "Computer", current == i);
         }
     }
+    // The authenticated seat can receive its first activation before CanSave
+    // admits the options dialog. Movement mode is already live at that point.
+    internal bool MovingUnits => Player is not null && runtime.World.MovementMode == MovementMode.MoveUnits;
+    internal int TurnNumber => runtime.World.Globals.Turn;
     internal int TurnLimitSeconds => runtime.World.Multiplayer.Saved.TurnTimeLimit / 1000;
     internal string TimerText => Player is not null && timer.Shown ? $"Time remaining: {timer.Seconds} seconds" : "";
-    internal string PlayerName(int civilization) => CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization)
+    internal string PlayerName(int civilization) => civilization == 0 ? "Barbarians" : CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization)
         + " of the " + CivilizationText.Plural(runtime.World, runtime.Process.Rules, civilization);
 
     private HotseatDesktopGame(HotseatGame game, SessionRuntime runtime, SinglePlayerDesktopPresentation presentation,
@@ -449,8 +453,12 @@ public sealed class HotseatDesktopGame : IDesktopGame
         automation?.Conceal();
         attached.Conceal();
     }
+    private bool firstMoveAfterIntroduction;
     private void Apply(HotseatHandoffResult result)
     {
+        // N04 retains the logical cursor through a cityless introduction.
+        // Once the new player can act, Move follows the first activation.
+        firstMoveAfterIntroduction = result.CenterAndCursor is null;
         concealedCursor = result.CenterAndCursor ?? concealedCursor;
         presentation.Restore(presentation.Capture() with { Cursor = concealedCursor });
         if (result.RemainingSeconds is { } seconds)
@@ -461,12 +469,14 @@ public sealed class HotseatDesktopGame : IDesktopGame
     {
         if (Player is not null && concealed)
         {
+            bool followActivation = firstMoveAfterIntroduction && restoredView is null;
+            firstMoveAfterIntroduction = false;
             if (restoredView is { } saved)
             { presentation.Restore(saved); restoredView = null; }
             else
             { presentation.Restore(presentation.Capture() with { Cursor = concealedCursor }); }
             concealed = false;
-            view!.BindPlayer();
+            view!.BindPlayer(followActivation);
             automation?.BindPlayer();
             view.BindAutomation(automation);
         }
