@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Query;
@@ -141,6 +142,22 @@ public sealed class EncyclopediaPages
                 Value(130, "Hit points", Number(unit.HitPoints));
                 Value(131, "Firepower", Number(unit.Firepower));
                 Value(129, "Movement rate", Number(unit.Movement));
+                break;
+            case EncyclopediaKind.Government:
+                int advanceId = GovernmentChanges.RequiredAdvance(item);
+                Requires(advanceId < 0 ? [] : [advanceId]);
+                if (advanceId >= 0)
+                {
+                    if (item == (int)Government.Fundamentalism && !rules.Advances[advanceId].Enabled)
+                    { rows.Add(new("Availability", "Disabled by the current rules.", new([]))); }
+                    else
+                    { rows.Add(new("Alternative", "", new([Link(EncyclopediaKind.Wonder, 39 + WonderIds.StatueOfLiberty)]))); }
+                }
+                var titles = rules.Governments[item].Titles;
+                string names = string.Join(" / ", new[] { RuleText.Display(titles.Male), RuleText.Display(titles.Female) }.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct());
+                if (names.Length > 0)
+                { rows.Add(new("Default titles", names, new([]))); }
+                rows.Add(new("Maximum rate", Number(10 * CivilizationRates.Maximum((Government)item)) + "% per category", new([])));
                 break;
             case EncyclopediaKind.Terrain:
                 var terrain = EncyclopediaRuleFacts.Terrain(rules, item);

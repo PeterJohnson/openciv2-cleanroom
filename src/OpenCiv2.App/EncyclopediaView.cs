@@ -23,7 +23,14 @@ internal sealed partial class EncyclopediaView : UserControl
     { public override string ToString() => Name; }
     private sealed record TopicChoice(EncyclopediaPageTopic Topic)
     { public override string ToString() => Topic.Name; }
-    private sealed record Location(string Id, bool Tree);
+    private sealed class Location(string id, bool tree)
+    {
+        internal string Id => id;
+        internal bool Tree => tree;
+        internal Vector Offset;
+        internal int Category;
+        internal string Search = "";
+    }
     private readonly ComboBox category = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBox search = new() { PlaceholderText = "Search topics", IsUndoEnabled = false };
     private readonly ListBox topics = new();
@@ -94,8 +101,9 @@ internal sealed partial class EncyclopediaView : UserControl
         var filter = new StackPanel { Spacing = 4, Margin = new(5), Children = { category, search } };
         var list = new Grid { RowDefinitions = new("Auto,*"), Children = { filter, topics } };
         Grid.SetRow(topics, 1);
-        scroll = new() { Content = detail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        scroll = new() { Focusable = true, Content = detail, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         var index = new Border { BorderBrush = DesktopTheme.Gold, BorderThickness = new(2), Child = list };
+        Register("article", scroll);
         var paper = new Border
         {
             BorderBrush = DesktopTheme.Gold,
@@ -222,27 +230,87 @@ internal sealed partial class EncyclopediaView : UserControl
                 .Select(t => new TopicChoice(t)).ToArray() ?? [];
             topics.ItemsSource = choices;
             topics.SelectedItem = choices.FirstOrDefault(c => c.Topic.Id == Page?.Topic.Id);
+            if (topics.SelectedItem is { } selected)
+            {
+                topics.ScrollIntoView(selected);
+                RememberFilter();
+            }
         }
         finally { updating = false; }
     }
     private void Navigate(string id, bool tree = false)
     {
-        if (!Prepare(new(id, tree)))
+        if (position >= 0 && history[position].Id == id && history[position].Tree == tree)
         { return; }
-        var location = new Location(id, tree);
-        if (position < 0 || history[position] != location)
+        if (position >= 0)
         {
-            history.RemoveRange(position + 1, history.Count - position - 1);
-            history.Add(location);
-            position = history.Count - 1;
+            history[position].Offset = scroll.Offset;
         }
+
+        var location = new Location(id, tree);
+        if (!Prepare(location))
+        {
+            return;
+        }
+
+        history.RemoveRange(position + 1, history.Count - position - 1);
+        history.Add(location);
+        position = history.Count - 1;
+        RememberFilter();
         UpdateButtons();
+        if (position > 0 && !IsKeyboardFocusWithin)
+        { scroll.Focus(); }
     }
     private void Move(int delta)
     {
         int next = position + delta;
-        if (next >= 0 && next < history.Count && Prepare(history[next]))
-        { position = next; UpdateButtons(); }
+        if (position < 0 || next < 0 || next >= history.Count)
+        {
+            return;
+        }
+
+        history[position].Offset = scroll.Offset;
+        var destination = history[next];
+        if (!Prepare(destination))
+        {
+            return;
+        }
+
+        position = next;
+        updating = true;
+        try
+        {
+            category.SelectedIndex = destination.Category;
+            search.Text = destination.Search;
+        }
+        finally { updating = false; }
+        Filter();
+        UpdateButtons();
+        // The navigation button may have just disabled itself, leaving
+        // Escape and page scrolling without a keyboard target.
+        scroll.Focus();
+        // The old extent may be shorter than the restored article. Wait for
+        // layout, and ignore a callback from a closed or superseded page.
+        if (destination.Offset != default)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (position == next && ReferenceEquals(history[position], destination))
+                {
+                    scroll.Offset = destination.Offset;
+                }
+            }, DispatcherPriority.Loaded);
+        }
+    }
+    private void RememberFilter()
+    {
+        if (position < 0 || history[position].Id != Page?.Topic.Id)
+        {
+            return;
+        }
+
+        history[position].Category = category.SelectedIndex;
+        history[position].Search = search.Text ?? "";
     }
     private bool Prepare(Location location)
     {

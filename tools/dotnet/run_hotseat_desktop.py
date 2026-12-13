@@ -68,7 +68,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     if args.city_review:
-        leaves.update({"menu.txt","units.gif","terrain1.gif","terrain2.gif","icons.gif","improve.gif"})
+        leaves.update({"describe.txt", "pedia.txt", "menu.txt","units.gif","terrain1.gif","terrain2.gif","icons.gif","improve.gif"})
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
     entrypoint = next(Path(arg).resolve() for arg in args.adapter if arg.endswith('.dll') and Path(arg).is_file())
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
@@ -504,6 +504,26 @@ def main():
                 options = wait(lambda s: s.get("prompt") and s.get("focusedReply") == 3)
                 capture("options")
                 assert "2" in options["choices"] and "3" in options["choices"]
+                for item, kind in ((3, 3), (-2, 1), (-41, 2)):
+                    def help_box(s):
+                        return (s.get("productHelp") or {}).get(str(item)) or {}
+
+                    box = help_box(wait(lambda s: help_box(s).get("height", 0) > 0))
+                    if box["y"] + box["height"] > height - 40:
+                        driver.move(window, box["x"] - 70, height - 130)
+                        driver.button(5, 1)
+                        driver.button(5, 0)
+                        wait(lambda s: help_box(s).get("y", height) < box["y"])
+                    click(str(item), "productHelp")
+                    article = wait(lambda s: s.get("encyclopediaSelection"))
+                    selected = article["encyclopediaSelection"]
+                    assert selected["Kind"] == kind and selected["RuleSlot"] == abs(item)
+                    assert selected["description"] and selected["selected"] >= 0
+                    capture("help-" + str(kind))
+                    driver.key("Escape")
+                    returned = wait(lambda s: not s.get("encyclopediaOpen") and s.get("focusedReply") == item)
+                    assert returned["command"] == options["command"]
+                    checks.append(dict(name="caller", topic=article["encyclopediaTopic"], view=selected, reply=item))
                 click("2", "choices")
                 changed = wait(lambda s: ready(s) and report(s)["Production"]["Item"] == 2)
                 assert report(changed)["Production"]["Stock"] == original["Production"]["Stock"]

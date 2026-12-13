@@ -2065,6 +2065,30 @@ from the live hotseat review.
 bindings, hotseat, advisors and bundled startup, resume and autosave.
 All 3,324 native cases passed.
 
+## Article navigation
+
+[Desktop runs](validation/m5a-book.json) extend the [Civilopedia](#civilopedia)
+checks at both sizes. In generated play, use `--gesture-width` with
+`--civilopedia` in `run_generated_desktop.py`. Open all seven installed
+categories, follow a related link where present and return. Search for
+Monarchy and check its government terms. The first Back test left Escape
+without a keyboard target when Back disabled itself. The article now takes
+focus. Both runs continued through a round and produced identical saves.
+
+In `run_hotseat_desktop.py --city-review` at both review widths, open Help
+for Phalanx, Barracks and Colossus. Check the illustrated page, authored
+description, rule identity, original production question and focused reply
+after Escape. Continue through the private handoff and completed production.
+The installed descriptions and art stay local.
+
+[Regression checks](validation/m5a-book-controls.json) include a replacement
+unit and its advance, Monarchy and Democracy, alternate access via the Statue
+of Liberty, duplicate concept names and Back to a scrolled article. The
+research fixture now checks editor state before enabling it. The 275
+Civilopedia checks, 1,587 advisor checks, owner and binding probes, bundled
+startup, resume and autosave and all 3,324 native cases passed. These are
+cleanroom desktop checks. The independent play comparison remains open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2183,13 +2207,13 @@ All 3,324 native cases passed.
 | ES06 | Unit mission · V06 §9 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
 | ES07 | Agent result · V06 §2 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
 | ES08 | Incident and scandal · V06 §11 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
-| HL01 | Civilopedia and contextual help · P04/P08 | open | [Civilopedia](#civilopedia). |
-| HL02 | Advances and technology tree · P08 §§12–13 | open | [Civilopedia](#civilopedia). |
-| HL03 | Improvements and wonders · P08 §11 | open | [Civilopedia](#civilopedia). |
-| HL04 | Units · P08 §11 | open | [Civilopedia](#civilopedia). |
-| HL05 | Governments · P08 | open | [Civilopedia](#civilopedia). |
-| HL06 | Terrain and resources · P08 §10 | open | [Civilopedia](#civilopedia). |
-| HL07 | Concepts · P08 | open | [Civilopedia](#civilopedia). |
+| HL01 | Civilopedia and contextual help · P04/P08 | desktop checked | [Article navigation](#article-navigation). |
+| HL02 | Advances and technology tree · P08 §§12–13 | desktop checked | [Article navigation](#article-navigation). |
+| HL03 | Improvements and wonders · P08 §11 | desktop checked | [Article navigation](#article-navigation). |
+| HL04 | Units · P08 §11 | desktop checked | [Article navigation](#article-navigation). |
+| HL05 | Governments · P08 | desktop checked | [Article navigation](#article-navigation). |
+| HL06 | Terrain and resources · P08 §10 | desktop checked | [Article navigation](#article-navigation). |
+| HL07 | Concepts · P08 | desktop checked | [Article navigation](#article-navigation). |
 | HL08 | Tutorial and contextual hints · P04/P05/F04 | open | — |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
@@ -2334,11 +2358,11 @@ the specification does not remove the menu test.
 | 807 | ED17 | Ctrl+Shift+6 | open | — |
 | 808 | ED18 | Ctrl+Shift+7 | open | — |
 | 809 | ED19 | Ctrl+Shift+8 | open | — |
-| 901 | HL02 | — | open | [Civilopedia](#civilopedia). |
-| 903 | HL03 | — | open | — |
-| 905 | HL03 | — | open | — |
-| 907 | HL04 | — | open | — |
-| 909 | HL05 | — | open | — |
-| 90b | HL06 | — | open | — |
-| 90d | HL07 | — | open | — |
+| 901 | HL02 | — | desktop checked | [Article navigation](#article-navigation). |
+| 903 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |
+| 905 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |
+| 907 | HL04 | — | desktop checked | [Article navigation](#article-navigation). |
+| 909 | HL05 | — | desktop checked | [Article navigation](#article-navigation). |
+| 90b | HL06 | — | desktop checked | [Article navigation](#article-navigation). |
+| 90d | HL07 | — | desktop checked | [Article navigation](#article-navigation). |
 | 9f0 | HL10 | — | open | — |

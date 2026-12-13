@@ -60,7 +60,7 @@ internal static class DesktopEncyclopediaViewChecks
             rules.Advances[0] = rules.Advances[0] with { Prerequisites = new([(AdvanceReference)1, (AdvanceReference)1]) };
             rules.Advances[1] = rules.Advances[1] with { Prerequisites = new([(AdvanceReference)0, AdvanceReference.None]) };
             rules.Units[0] = rules.Units[0] with { Prerequisite = AdvanceReference.None };
-            rules.Units[1] = rules.Units[1] with { Prerequisite = (AdvanceReference)1 };
+            rules.Units[1] = rules.Units[1] with { Identity = rules.Units[1].Identity with { Name = "Survey crew" }, Prerequisite = (AdvanceReference)1 };
             foreach (int item in new[] { 1, 39 }) { rules.Improvements[item] = rules.Improvements[item] with { Prerequisite = AdvanceReference.None }; }
             var presentation = new SinglePlayerDesktopPresentation();
             using var painter = new MapPainter(atlas, fonts);
@@ -137,6 +137,46 @@ internal static class DesktopEncyclopediaViewChecks
             Require(!browser.IsVisible && !browser.HasBook && browser.Page is null, "Close releases the current book");
             DesktopMenuInput.Invoke(open); Require(browser.HasBook && !browser.Controls["back"].IsEnabled && !browser.Controls["forward"].IsEnabled,
                 "reopening prepares a new book without the old history");
+            var articles = new EncyclopediaPages(owner.PrepareEncyclopedia()!,
+                [new("north", EncyclopediaKind.Concept,null,"Markets"),new("south",EncyclopediaKind.Concept,null,"Markets"),
+                 new("glossary",EncyclopediaKind.Concept,null,"Trade")],
+                t => t.Id == "north" ? new(string.Join("\n", Enumerable.Range(1, 90).Select(i => "Market district " + i)), new([]), null, new([new("Trade", "glossary")])) :
+                new(t.Id == "south" ? "Second district" : null, new([]), null, new([])));
+            browser.Open(articles, "north", EncyclopediaKind.Concept);
+            search.Text = "market";
+            Layout();
+            var article = (ScrollViewer)browser.Controls["article"];
+            article.ScrollToEnd();
+            Layout();
+            var bottom = article.Offset;
+            Require(bottom.Y > 500, "long concept can scroll to its links");
+            Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link.glossary"));
+            Layout();
+            Require(browser.Page!.Topic.Id == "glossary" && article.Offset.Y == 0 && string.IsNullOrEmpty(search.Text) &&
+                browser.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text == "No description is available for this topic."), "unavailable entry opens at top with fallback");
+            Click((Button)browser.Controls["back"]);
+            Layout();
+            Require(browser.Page!.Topic.Id == "north" && search.Text == "market" && browser.VisibleTopics.Count == 2 && topics.SelectedIndex == 0
+                && Math.Abs(article.Offset.Y - bottom.Y) < 1, "Back restores a long filtered topic at its previous offset");
+            topics.SelectedIndex = 1; Layout();
+            Require(browser.Page!.Topic.Id == "south" && browser.Page.Description == "Second district" && article.Offset.Y == 0
+                && !browser.Controls["forward"].IsEnabled, "duplicate name selected independently clears the forward branch");
+            var systems = new EncyclopediaPages(owner.PrepareEncyclopedia()!,
+                [new("democracy",EncyclopediaKind.Government,(int)Government.Democracy,""),
+                new("monarchy",EncyclopediaKind.Government,(int)Government.Monarchy,""),
+                new("monarchy-rule",EncyclopediaKind.Advance,AdvanceIds.Monarchy,""),
+                new("liberty",EncyclopediaKind.Wonder,39+WonderIds.StatueOfLiberty,"")],
+                t => new("About " + t.Id, new([]), null, new([])));
+            browser.Open(systems, "monarchy", EncyclopediaKind.Government);
+            Require(browser.Page!.Rows.Any(r => r.Value == "70% per category") && browser.Page.Rows.Any(r => r.Links.Any(l => l.TopicId == "liberty")) &&
+                browser.Page.Description == "About monarchy", "monarchy terms and active wonder alternative");
+            Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link.monarchy-rule"));
+            Require(browser.Page!.Topic.Id == "monarchy-rule", "government link uses rule identity");
+            Click((Button)browser.Controls["back"]);
+            Require(browser.SelectedCategory == EncyclopediaKind.Government && browser.Page!.Topic.Id == "monarchy", "return to the original government category and system");
+            topics.SelectedIndex = browser.VisibleTopics.ToList().FindIndex(t => t.Id == "democracy");
+            Layout();
+            Require(browser.Page!.Rows.Any(r => r.Value == "100% per category") && browser.Page.Description == "About democracy", "government comparison changes rule facts and description");
             var subset = new EncyclopediaPages(owner.PrepareEncyclopedia()!,
                 [new("root", EncyclopediaKind.Advance, 1, ""), new("unlock", EncyclopediaKind.Unit, 1, "")],
                 _ => new(null, new([]), null, new([])));
@@ -146,7 +186,12 @@ internal static class DesktopEncyclopediaViewChecks
                 AutomationProperties.GetAutomationId(b)?.StartsWith("encyclopedia.branch.", StringComparison.Ordinal) == true),
                 "omitted advances retain their names without a navigable destination");
             Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link.unlock"));
-            Require(browser.Page!.Topic.Id == "unlock" && !browser.TreeVisible, "unlock links use the rule slot");
+            Require(browser.Page!.Topic.Id == "unlock" && browser.Page.Topic.Name == "Survey crew" && !browser.TreeVisible, "unlock links use the replacement unit and rule slot");
+            Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link.root"));
+            Require(browser.Page!.Topic.Id == "root" && !browser.TreeVisible, "unit prerequisite goes to its exact technology");
+            Click((Button)browser.Controls["back"]);
+            Require(browser.Page!.Topic.Id == "unlock" && browser.Page.Topic.RuleSlot == 1 && browser.Page.Topic.Kind == EncyclopediaKind.Unit,
+                "return to the same replacement unit");
             Click((Button)browser.Controls["back"]);
             Require(browser.Page!.Topic.Id == "root" && browser.TreeVisible, "return from a unit to its unlocking advance");
             browser.Open(new(owner.PrepareEncyclopedia()!, [new("broken", EncyclopediaKind.Unit, 0, "")],
@@ -178,7 +223,9 @@ internal static class DesktopEncyclopediaViewChecks
             DesktopMenuInput.Invoke(throneOpen); Require(throne.IsVisible, "throne reopens after editor closes");
             Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "revision advances while throne is open");
             view.Activate(); Require(!throne.IsVisible && throne.Presentation is null, "changed revision discards throne snapshot");
-            Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "restore editor mode for the following research fixture");
+            if (!game.Editor.Status.Enabled)
+            { Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "restore editor mode for the following research fixture"); }
+            Require(game.Editor.Status.Available && game.Editor.Status.Enabled, "research editor ready: " + game.Editor.Status);
             // Use a real private Help continuation with both native and classic content providers.
             var observer = game.Player.Identity.Observer;
             runtime.World.Globals.Turn = 0;

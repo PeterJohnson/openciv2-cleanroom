@@ -1,0 +1,590 @@
+[
+  {
+    "path": "build/m5a/gesture800-book5.json",
+    "sha256": "69d9a94a17f936deb06968afa2e31472ff23fbe730b819a16340de3858c3ae60",
+    "sdk": "11.0.101",
+    "build": "c8c06cb0c7dc83969a7092c3211b507a2167d198b5f7b4dece148062db0255af",
+    "inputs": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "checks": [
+      {
+        "name": "category-901",
+        "topic": "classic:0:0",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 0,
+          "Name": "Advanced Flight",
+          "category": 0,
+          "offset": 0,
+          "selected": 0,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "814020acf47364cbe725cedb2b724420f62b99eefb56138802e4f05b84d7d908"
+      },
+      {
+        "name": "category-903",
+        "topic": "classic:1:38",
+        "view": {
+          "Kind": 1,
+          "RuleSlot": 38,
+          "Name": "(Capitalization)",
+          "category": 1,
+          "offset": 0,
+          "selected": 0,
+          "count": 38,
+          "description": true
+        },
+        "sha256": "1198d3a0f4179b3abc81eb3cb26a8c5e509f6c1be6cac27185e35e3166631ee3"
+      },
+      {
+        "name": "related-903",
+        "topic": "classic:0:19",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 19,
+          "Name": "The Corporation",
+          "category": 0,
+          "offset": 0,
+          "selected": 79,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "d7596c50e824c1be04e2f5a7e913f9b4a85ec01e3ca7cc4c002316e4fd3d3643"
+      },
+      {
+        "name": "category-905",
+        "topic": "classic:2:56",
+        "view": {
+          "Kind": 2,
+          "RuleSlot": 56,
+          "Name": "Adam Smith's Trading Co.",
+          "category": 2,
+          "offset": 0,
+          "selected": 0,
+          "count": 28,
+          "description": true
+        },
+        "sha256": "0bcb967e4bf80e2402c7183b7bb7f855108779bb1b0f89c5df7060d6d7fbcbce"
+      },
+      {
+        "name": "related-905",
+        "topic": "classic:0:22",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 22,
+          "Name": "Economics",
+          "category": 0,
+          "offset": 0,
+          "selected": 21,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "05aaf017464034940e1b48bdcd0220271adb2f882dd5e3bfbf2df924a8cc72e5"
+      },
+      {
+        "name": "category-907",
+        "topic": "classic:3:39",
+        "view": {
+          "Kind": 3,
+          "RuleSlot": 39,
+          "Name": "AEGIS Cruiser",
+          "category": 3,
+          "offset": 0,
+          "selected": 0,
+          "count": 51,
+          "description": true
+        },
+        "sha256": "0aa991cb5219eef468806ed14b5a4f1e7c896f363c6729155751263ed4dae268"
+      },
+      {
+        "name": "related-907",
+        "topic": "classic:0:73",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 73,
+          "Name": "Rocketry",
+          "category": 0,
+          "offset": 0,
+          "selected": 70,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "dd71d7a95b66ab5a12b9a33ce7a3b3564c977cf280baa2b9c95e274a6288e05e"
+      },
+      {
+        "name": "category-909",
+        "topic": "classic:5:0",
+        "view": {
+          "Kind": 5,
+          "RuleSlot": 0,
+          "Name": "Anarchy",
+          "category": 5,
+          "offset": 0,
+          "selected": 0,
+          "count": 7,
+          "description": true
+        },
+        "sha256": "a92c0bdf48fc0ce2dbf94fb7740db727f6cc61f74fe05780d4d75b03bfd64fed"
+      },
+      {
+        "name": "monarchy",
+        "topic": "classic:5:2",
+        "view": {
+          "Kind": 5,
+          "RuleSlot": 2,
+          "Name": "Monarchy",
+          "category": 5,
+          "offset": 0,
+          "selected": 0,
+          "count": 1,
+          "description": true
+        },
+        "sha256": "95b327e49a6741b7fcde87babb79e3d1533455413c6aca84d85691d3a3bbfac8"
+      },
+      {
+        "name": "related-909",
+        "topic": "classic:0:54",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 54,
+          "Name": "Monarchy",
+          "category": 0,
+          "offset": 0,
+          "selected": 0,
+          "count": 1,
+          "description": true
+        },
+        "sha256": "b9b4d8fb0e41231cd450e7b488ef9d78051e712c06a8c80d3e5ff84e65684539"
+      },
+      {
+        "name": "category-90b",
+        "topic": "classic:4:12",
+        "view": {
+          "Kind": 4,
+          "RuleSlot": 12,
+          "Name": "Buffalo",
+          "category": 4,
+          "offset": 0,
+          "selected": 0,
+          "count": 32,
+          "description": true
+        },
+        "sha256": "4844f240a4f54a024ccd7d3be742c545166505805a6b0a741092d6671ef62cb4"
+      },
+      {
+        "name": "related-90b",
+        "topic": "classic:4:1",
+        "view": {
+          "Kind": 4,
+          "RuleSlot": 1,
+          "Name": "Plains",
+          "category": 4,
+          "offset": 0,
+          "selected": 24,
+          "count": 32,
+          "description": true
+        },
+        "sha256": "7e7c1a1dc56ea1229334656df0b631e55748f8043478213312334d1b50574199"
+      },
+      {
+        "name": "category-90d",
+        "topic": "classic:6:22",
+        "view": {
+          "Kind": 6,
+          "RuleSlot": null,
+          "Name": "Airbases",
+          "category": 6,
+          "offset": 0,
+          "selected": 0,
+          "count": 25,
+          "description": true
+        },
+        "sha256": "0e41f970589f9f1d57ae1f432b4fcfc65a19a768bfd6808030f6873fd728333c"
+      },
+      {
+        "name": "terrain-double-click",
+        "topic": "classic:4:13",
+        "target": {
+          "X": 67,
+          "Y": 15
+        },
+        "sha256": "e55b3d3f96b58d00b499bb9fa1934a5da9bc775aa9276bc51c0906aaca9379c3"
+      },
+      {
+        "name": "tree-explore-back",
+        "root": "classic:0:0",
+        "branch": "classic:0:66",
+        "sha256": "191ae0d84088cb120fce600e0c26f3475edfd552c18a2e4d79bbb9fae3790449"
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+        "bytes": 43339
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/local800-citybook5.json",
+    "sha256": "5bc7f29e4f7929e090b1ff36147f6190f03c5f2ecdf6448dd20d7067e9b752d9",
+    "sdk": "11.0.101",
+    "build": "c8c06cb0c7dc83969a7092c3211b507a2167d198b5f7b4dece148062db0255af",
+    "inputs": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "checks": [
+      {
+        "name": "help-3",
+        "capture": "2069448481897a15b5758b462cc656b6035ad51352cd3a629ef6230e59752905"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:3:3",
+        "view": {
+          "Kind": 3,
+          "RuleSlot": 3,
+          "Name": "Phalanx",
+          "category": null,
+          "offset": 0,
+          "selected": 181,
+          "count": 270,
+          "description": true
+        },
+        "reply": 3
+      },
+      {
+        "name": "help-1",
+        "capture": "3d6865b810c20490da38f161cd987e871fc7d20d1efdfaa32a35384c13574739"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:1:2",
+        "view": {
+          "Kind": 1,
+          "RuleSlot": 2,
+          "Name": "Barracks",
+          "category": null,
+          "offset": 0,
+          "selected": 21,
+          "count": 270,
+          "description": true
+        },
+        "reply": -2
+      },
+      {
+        "name": "help-2",
+        "capture": "14110427a93f234e9d28688a60abe26d4e7408eb22b3eef03ce4820c9a9686fb"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:2:41",
+        "view": {
+          "Kind": 2,
+          "RuleSlot": 41,
+          "Name": "Colossus",
+          "category": null,
+          "offset": 0,
+          "selected": 44,
+          "count": 270,
+          "description": true
+        },
+        "reply": -41
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/gesture1200-book5.json",
+    "sha256": "c794b282fe9092f147e9858e1ac99cd9509f50efd69634acf7adbc870c3970aa",
+    "sdk": "11.0.101",
+    "build": "c8c06cb0c7dc83969a7092c3211b507a2167d198b5f7b4dece148062db0255af",
+    "inputs": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "checks": [
+      {
+        "name": "category-901",
+        "topic": "classic:0:0",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 0,
+          "Name": "Advanced Flight",
+          "category": 0,
+          "offset": 0,
+          "selected": 0,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "814020acf47364cbe725cedb2b724420f62b99eefb56138802e4f05b84d7d908"
+      },
+      {
+        "name": "category-903",
+        "topic": "classic:1:38",
+        "view": {
+          "Kind": 1,
+          "RuleSlot": 38,
+          "Name": "(Capitalization)",
+          "category": 1,
+          "offset": 0,
+          "selected": 0,
+          "count": 38,
+          "description": true
+        },
+        "sha256": "1198d3a0f4179b3abc81eb3cb26a8c5e509f6c1be6cac27185e35e3166631ee3"
+      },
+      {
+        "name": "related-903",
+        "topic": "classic:0:19",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 19,
+          "Name": "The Corporation",
+          "category": 0,
+          "offset": 0,
+          "selected": 79,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "d7596c50e824c1be04e2f5a7e913f9b4a85ec01e3ca7cc4c002316e4fd3d3643"
+      },
+      {
+        "name": "category-905",
+        "topic": "classic:2:56",
+        "view": {
+          "Kind": 2,
+          "RuleSlot": 56,
+          "Name": "Adam Smith's Trading Co.",
+          "category": 2,
+          "offset": 0,
+          "selected": 0,
+          "count": 28,
+          "description": true
+        },
+        "sha256": "0bcb967e4bf80e2402c7183b7bb7f855108779bb1b0f89c5df7060d6d7fbcbce"
+      },
+      {
+        "name": "related-905",
+        "topic": "classic:0:22",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 22,
+          "Name": "Economics",
+          "category": 0,
+          "offset": 0,
+          "selected": 21,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "05aaf017464034940e1b48bdcd0220271adb2f882dd5e3bfbf2df924a8cc72e5"
+      },
+      {
+        "name": "category-907",
+        "topic": "classic:3:39",
+        "view": {
+          "Kind": 3,
+          "RuleSlot": 39,
+          "Name": "AEGIS Cruiser",
+          "category": 3,
+          "offset": 0,
+          "selected": 0,
+          "count": 51,
+          "description": true
+        },
+        "sha256": "0aa991cb5219eef468806ed14b5a4f1e7c896f363c6729155751263ed4dae268"
+      },
+      {
+        "name": "related-907",
+        "topic": "classic:0:73",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 73,
+          "Name": "Rocketry",
+          "category": 0,
+          "offset": 0,
+          "selected": 70,
+          "count": 89,
+          "description": true
+        },
+        "sha256": "dd71d7a95b66ab5a12b9a33ce7a3b3564c977cf280baa2b9c95e274a6288e05e"
+      },
+      {
+        "name": "category-909",
+        "topic": "classic:5:0",
+        "view": {
+          "Kind": 5,
+          "RuleSlot": 0,
+          "Name": "Anarchy",
+          "category": 5,
+          "offset": 0,
+          "selected": 0,
+          "count": 7,
+          "description": true
+        },
+        "sha256": "a92c0bdf48fc0ce2dbf94fb7740db727f6cc61f74fe05780d4d75b03bfd64fed"
+      },
+      {
+        "name": "monarchy",
+        "topic": "classic:5:2",
+        "view": {
+          "Kind": 5,
+          "RuleSlot": 2,
+          "Name": "Monarchy",
+          "category": 5,
+          "offset": 0,
+          "selected": 0,
+          "count": 1,
+          "description": true
+        },
+        "sha256": "95b327e49a6741b7fcde87babb79e3d1533455413c6aca84d85691d3a3bbfac8"
+      },
+      {
+        "name": "related-909",
+        "topic": "classic:0:54",
+        "view": {
+          "Kind": 0,
+          "RuleSlot": 54,
+          "Name": "Monarchy",
+          "category": 0,
+          "offset": 0,
+          "selected": 0,
+          "count": 1,
+          "description": true
+        },
+        "sha256": "b9b4d8fb0e41231cd450e7b488ef9d78051e712c06a8c80d3e5ff84e65684539"
+      },
+      {
+        "name": "category-90b",
+        "topic": "classic:4:12",
+        "view": {
+          "Kind": 4,
+          "RuleSlot": 12,
+          "Name": "Buffalo",
+          "category": 4,
+          "offset": 0,
+          "selected": 0,
+          "count": 32,
+          "description": true
+        },
+        "sha256": "4844f240a4f54a024ccd7d3be742c545166505805a6b0a741092d6671ef62cb4"
+      },
+      {
+        "name": "related-90b",
+        "topic": "classic:4:1",
+        "view": {
+          "Kind": 4,
+          "RuleSlot": 1,
+          "Name": "Plains",
+          "category": 4,
+          "offset": 0,
+          "selected": 24,
+          "count": 32,
+          "description": true
+        },
+        "sha256": "7e7c1a1dc56ea1229334656df0b631e55748f8043478213312334d1b50574199"
+      },
+      {
+        "name": "category-90d",
+        "topic": "classic:6:22",
+        "view": {
+          "Kind": 6,
+          "RuleSlot": null,
+          "Name": "Airbases",
+          "category": 6,
+          "offset": 0,
+          "selected": 0,
+          "count": 25,
+          "description": true
+        },
+        "sha256": "0e41f970589f9f1d57ae1f432b4fcfc65a19a768bfd6808030f6873fd728333c"
+      },
+      {
+        "name": "terrain-double-click",
+        "topic": "classic:4:13",
+        "target": {
+          "X": 67,
+          "Y": 15
+        },
+        "sha256": "7979da72ff537b44485c11ae61cd133f36c53afaece549fe22845b94dc945206"
+      },
+      {
+        "name": "tree-explore-back",
+        "root": "classic:0:0",
+        "branch": "classic:0:66",
+        "sha256": "3e60e527267a984ce1ad4f6360ec635ccddbf54411a9fe2da56e83e21f410ed9"
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+        "bytes": 43339
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/local1200-citybook5.json",
+    "sha256": "bb87e15218dde26450f1ff1f84d425ad246047fecd37d6b484299d07897d6429",
+    "sdk": "11.0.101",
+    "build": "c8c06cb0c7dc83969a7092c3211b507a2167d198b5f7b4dece148062db0255af",
+    "inputs": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "checks": [
+      {
+        "name": "help-3",
+        "capture": "1bca0044c1ea7ac0b6b6fbe2942283a3b95de86f8b2d1ea3fe874053562bff81"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:3:3",
+        "view": {
+          "Kind": 3,
+          "RuleSlot": 3,
+          "Name": "Phalanx",
+          "category": null,
+          "offset": 0,
+          "selected": 181,
+          "count": 270,
+          "description": true
+        },
+        "reply": 3
+      },
+      {
+        "name": "help-1",
+        "capture": "828b1fe45f07fb64c4a24b6ea11b1f2b71257e99c2629ccfe85ddd8bdf1de99e"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:1:2",
+        "view": {
+          "Kind": 1,
+          "RuleSlot": 2,
+          "Name": "Barracks",
+          "category": null,
+          "offset": 0,
+          "selected": 21,
+          "count": 270,
+          "description": true
+        },
+        "reply": -2
+      },
+      {
+        "name": "help-2",
+        "capture": "26dd28309f089bd40eec8e2670fb15c174a8c182d3d810a863f92c239a4691e7"
+      },
+      {
+        "name": "caller",
+        "topic": "classic:2:41",
+        "view": {
+          "Kind": 2,
+          "RuleSlot": 41,
+          "Name": "Colossus",
+          "category": null,
+          "offset": 0,
+          "selected": 44,
+          "count": 270,
+          "description": true
+        },
+        "reply": -41
+      }
+    ]
+  }
+]

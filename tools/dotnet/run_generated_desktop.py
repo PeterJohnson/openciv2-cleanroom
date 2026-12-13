@@ -65,6 +65,57 @@ def check_overview(driver, window, wait, read, args, checks):
     assert restored['play']['Units']==start['play']['Units']
 
 
+def check_book(driver, window, wait, read, args, checks):
+    def record(name, state):
+        time.sleep(0.25)
+        path = Path(str(args.output) + "." + name + ".png")
+        subprocess.run(["import", "-window", str(window), str(path)], check=True, timeout=10)
+        checks.append(
+            dict(
+                name=name,
+                topic=state["encyclopediaTopic"],
+                view=state["encyclopediaSelection"],
+                sha256=identity.sha(path),
+            )
+        )
+        assert state["encyclopediaSelection"]["selected"] >= 0
+
+    def search(query):
+        driver.chord("Control_L", "f")
+        driver.chord("Control_L", "a")
+        for key in query:
+            driver.key(key)
+        state = wait(lambda s: s["encyclopediaSelection"]["count"] == 1)
+        box = state["encyclopediaControls"]["topics"]
+        driver.click(window, dict(box, height=30))
+        return wait(
+            lambda s: query in s["encyclopediaSelection"]["Name"].lower()
+            and s["encyclopediaSelection"]["selected"] == 0
+        )
+
+    for code, kind in zip(("901", "903", "905", "907", "909", "90b", "90d"), (0, 1, 2, 3, 5, 4, 6)):
+        driver.play_command(window, wait, "single-player.menu/classic.PEDIA/" + code)
+        page = wait(lambda s: s.get("encyclopediaSelection") and s["encyclopediaSelection"]["selected"] >= 0)
+        assert page["encyclopediaSelection"]["Kind"] == page["encyclopediaSelection"]["category"] == kind
+        record("category-" + code, page)
+        if code == "909":
+            page = search("monarchy")
+            assert page["encyclopediaSelection"]["RuleSlot"] == 2
+            record("monarchy", page)
+        if code in ("903", "905", "907", "909", "90b"):
+            link = page["encyclopediaLinks"][0]
+            driver.click(window, link["bounds"])
+            target = link["id"].removeprefix("encyclopedia.link.")
+            shown = wait(lambda s: s["encyclopediaTopic"] == target)
+            record("related-" + code, shown)
+            driver.click(window, read()["encyclopediaControls"]["back"])
+            restored = wait(lambda s: s["encyclopediaTopic"] == page["encyclopediaTopic"])
+            assert restored["encyclopediaSelection"]["count"] == page["encyclopediaSelection"]["count"]
+            assert restored["encyclopediaSelection"]["selected"] == page["encyclopediaSelection"]["selected"]
+        driver.key("Escape")
+        wait(lambda s: not s.get("encyclopediaOpen"))
+
+
 def check_targeting(driver, window, wait, read, width, output, checks):
     """Use the seed-99 settler on the cylindrical map. No direct event dispatch."""
     height = 600 if width == 800 else 850
@@ -220,6 +271,7 @@ def check_targeting(driver, window, wait, read, width, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
+    parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -236,6 +288,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.civilopedia and not args.gesture_width:
+        parser.error('--civilopedia requires --gesture-width')
     if args.overview_width and (args.gesture_width or args.resume or args.gameplay or args.terrain_work):
         parser.error('Overview checks use the stock seed-99 opening')
     if args.gesture_width and (args.resume or args.terrain_work or args.gameplay or args.topology != 'cylindrical'):
@@ -255,6 +309,8 @@ def main():
     if args.until_end: saves.mkdir(exist_ok=False)
     # Only these selected data files are eligible inputs; never enumerate/capture executables.
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
+    if args.civilopedia:
+        leaves.update({'describe.txt', 'pedia.txt', 'menu.txt', 'units.gif', 'icons.gif', 'improve.gif', 'terrain1.gif', 'terrain2.gif'})
     def selected_content():
         return {str(path.resolve()): identity.sha(path) for path in args.content.iterdir()
                 if path.is_file() and path.name.lower() in leaves}
@@ -366,6 +422,8 @@ def main():
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
             if args.gesture_width:
+                if args.civilopedia:
+                    check_book(driver, window, wait, read, args, checks)
                 check_targeting(driver, window, wait, read, args.gesture_width, args.output, checks)
                 state = read()
             elif args.resume:

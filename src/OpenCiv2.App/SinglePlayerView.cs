@@ -1982,6 +1982,18 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopediaReference = encyclopedia.RuleReference,
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,
         encyclopediaTree = encyclopedia.TreeVisible,
+        encyclopediaSelection = boundPlayer is not null && encyclopedia.IsVisible && encyclopedia.Page is { } article
+            ? new
+            {
+                article.Topic.Kind,
+                article.Topic.RuleSlot,
+                article.Topic.Name,
+                category = encyclopedia.SelectedCategory,
+                offset = ((ScrollViewer)encyclopedia.Controls["article"]).Offset.Y,
+                selected = ((ListBox)encyclopedia.Controls["topics"]).SelectedIndex,
+                count = encyclopedia.VisibleTopics.Count,
+                description = article.Description is not null
+            } : null,
         encyclopediaControls = boundPlayer is not null && encyclopedia.IsVisible ? encyclopedia.Controls.ToDictionary(x => x.Key, x => Box(x.Value)) : null,
         encyclopediaLinks = boundPlayer is not null && encyclopedia.IsVisible ? encyclopedia.GetLogicalDescendants().OfType<Button>()
             .Where(b => b.IsEffectivelyVisible && AutomationProperties.GetAutomationId(b) is string id &&

@@ -22,18 +22,20 @@ public sealed class GovernmentChanges(GameState world, RuleState rules, StackOpe
 
     public int MaximumRate(int owner) => CivilizationRates.Maximum(world, owner);
 
+    public static int RequiredAdvance(int government) => government switch
+    {
+        (int)Government.Monarchy => AdvanceIds.Monarchy,
+        (int)Government.Communism => AdvanceIds.Communism,
+        (int)Government.Fundamentalism => AdvanceIds.Fundamentalism,
+        (int)Government.Republic => AdvanceIds.Republic,
+        (int)Government.Democracy => AdvanceIds.Democracy,
+        _ => -1
+    };
+
     public bool Available(int owner, int government)
     {
         bool liberty = Wonder(owner, WonderIds.StatueOfLiberty);
-        int advance = government switch
-        {
-            (int)Government.Monarchy => AdvanceIds.Monarchy,
-            (int)Government.Communism => AdvanceIds.Communism,
-            (int)Government.Fundamentalism => AdvanceIds.Fundamentalism,
-            (int)Government.Republic => AdvanceIds.Republic,
-            (int)Government.Democracy => AdvanceIds.Democracy,
-            _ => -1
-        };
+        int advance = RequiredAdvance(government);
         if (advance < 0)
         {
             return true;
