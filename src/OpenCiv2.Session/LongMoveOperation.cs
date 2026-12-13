@@ -36,6 +36,6 @@ public sealed class LongMoveOperation(LongMove.Operation operation, Func<int, Pa
 internal static class LongMoveInteraction
 {
     internal static InteractionSpec Prompt(OperationContext context, LongMoveQuestion question, ParticipantId recipient) =>
-        new(MovementText.Read(context, MovementTextKind.StopMovement, "Stop this unit's automated movement?"), recipient, new CommandValue.Unit(question.Unit), new([0, 1]))
-        { Options = new([new(0, MovementText.Read(context, MovementTextKind.Continue, "Continue")), new(1, MovementText.Read(context, MovementTextKind.Stop, "Stop"))]) };
+        MovementQuestionDisplay.Attach(context, question.Unit, false, new InteractionSpec(MovementText.Read(context, MovementTextKind.StopMovement, "Stop this unit's automated movement?"), recipient, new CommandValue.Unit(question.Unit), new([0, 1]))
+        { Options = new([new(0, MovementText.Read(context, MovementTextKind.Continue, "Continue")), new(1, MovementText.Read(context, MovementTextKind.Stop, "Stop"))]) });
 }

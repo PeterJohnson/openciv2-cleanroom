@@ -870,7 +870,8 @@ internal static class DesktopHutMoveFiles
                     }
                     if (order != "last")
                     {
-                        var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
+                        var second = create.Create(settler.Type, game.Player.Identity.Observer,
+                            order == "wreck" ? new MapPoint(settler.Position.X + 4, settler.Position.Y) : settler.Position)
                             ?? throw new InvalidOperationException("A second settler is required");
                         ref var added = ref world.Entities.Units.At(second);
                         added.Flags.Veteran = true;
@@ -953,6 +954,72 @@ internal static class DesktopHutMoveFiles
                             MapKnowledge.Explore(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, from);
+                        }
+                        if (order is "zone" or "ford" or "fuel" or "wreck" or "partial" or "fighter" or "amphibious" or "pacifist" or "tired" or "keepgoing" or "halt")
+                        {
+                            var to = new MapPoint(from.X + (order == "wreck" ? -2 : 2), from.Y);
+                            ref var actor = ref world.Entities.Units.At(settler.Slot);
+                            world.Map.TileAt(to).Terrain = order == "ford" ? Terrain.Ocean : Terrain.Grassland;
+                            world.Map.TileAt(to).Region = site.Region;
+                            world.Map.TileAt(to).Features = default;
+                            definitions.Terrain[(int)Terrain.Grassland] = definitions.Terrain[(int)Terrain.Grassland] with
+                            { MovementCost = (byte)(order == "partial" ? 10 : 1) };
+                            world.Globals.GameOptions.Tutorial = false;
+                            world.Globals.GameOptions.MouseGoTo = true;
+                            if (order is "keepgoing" or "halt")
+                            {
+                                actor.AuxiliaryTimer = 47;
+                                definitions.Units[0] = definitions.Units[0] with { Movement = 6 };
+                                MapKnowledge.Explore(world, observer.Value, destination);
+                                MapKnowledge.Remember(world, observer.Value, destination);
+                            }
+                            if (order is "partial" or "tired") actor.MovesUsed = 2;
+                            if (order is "zone" or "fighter" or "amphibious" or "pacifist" or "tired")
+                            {
+                                int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
+                                var post = order == "zone" ? new MapPoint(from.X + 1, from.Y - 1) : to;
+                                world.Map.TileAt(post).Terrain = Terrain.Grassland;
+                                definitions.Units[2] = definitions.Units[0] with
+                                { Identity = definitions.Units[2].Identity, Role = RuleRole.Attack, Attack = 2, Defense = 1, Firepower = 1 };
+                                if (order == "fighter") definitions.Units[2] = definitions.Units[2] with { Domain = RuleDomain.Air, Range = 2 };
+                                if (order == "amphibious") world.Map.TileAt(from).Terrain = Terrain.Ocean;
+                                if (order is "tired" or "fighter" or "amphibious") definitions.Units[0] = definitions.Units[0] with { Role = RuleRole.Attack, Attack = 8, Firepower = 1 };
+                                world.Civilizations[observer.Value].Treaties[rival] = world.Civilizations[rival].Treaties[observer.Value] =
+                                    new() { Contact = true, War = true };
+                                var guard = create.Create(new(2), new((byte)rival), post) ?? throw new InvalidOperationException("No guard");
+                                MapKnowledge.Explore(world, observer.Value, post);
+                                MapKnowledge.MarkUnitSeen(world, guard, observer.Value);
+                            }
+                            if (order is "fuel" or "wreck")
+                            {
+                                bool shipLoss = order == "wreck";
+                                int type = shipLoss ? 32 : 27;
+                                definitions.Units[type] = definitions.Units[0] with
+                                {
+                                    Identity = definitions.Units[type].Identity,
+                                    Movement = 3,
+                                    Range = (byte)(shipLoss ? 0 : 1),
+                                    Domain = shipLoss ? RuleDomain.Sea : RuleDomain.Air,
+                                    Role = RuleRole.Attack,
+                                    Attack = 1,
+                                    Abilities = new() { CoastBound = shipLoss }
+                                };
+                                world.Civilizations[observer.Value].UnitsActive[0]--;
+                                world.Civilizations[observer.Value].UnitsActive[type]++;
+                                actor.Type = new((byte)type);
+                                if (shipLoss)
+                                {
+                                    definitions.Cosmic = definitions.Cosmic with { TriremeLossDenominator = 1 };
+                                    world.Civilizations[observer.Value].Advances = default;
+                                    world.Civilizations[observer.Value].NumAdvances = 0;
+                                    for (int dx = -2; dx <= 2; dx++)
+                                        for (int dy = -2; dy <= 2; dy++)
+                                            if ((dx + dy) % 2 == 0) world.Map.TileAt(new(to.X + dx, to.Y + dy)).Terrain = Terrain.Ocean;
+                                    MapKnowledge.Remember(world, observer.Value, from);
+                                }
+                            }
+                            MapKnowledge.Explore(world, observer.Value, to);
+                            MapKnowledge.Remember(world, observer.Value, to);
                         }
                         if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced" or "declinespecial" or "shield" or "special")
                         {

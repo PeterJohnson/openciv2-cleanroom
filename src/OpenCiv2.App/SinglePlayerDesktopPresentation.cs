@@ -14,6 +14,7 @@ public sealed class SinglePlayerDesktopPresentation
     private readonly Queue<WonderMovieNotice> wonderMovies = new();
     // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
     internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
+    internal (int Observer, string Reason)? Interruption { get; set; }
     internal (int Observer, UnitSoundEffect Effect)? Sound { get; set; }
     internal Func<string, OwnedList<byte>?>? Wave { get; private set; }
     internal sealed record Incident(int Observer, MapPoint Target, BattleDisplay? Battle);
@@ -61,6 +62,7 @@ public sealed class SinglePlayerDesktopPresentation
     internal void ClearMovement()
     {
         ClearSlide();
+        Interruption = null;
         Sound = null;
         battles.Clear();
         pendingPause = activePause = null;
@@ -135,7 +137,7 @@ public sealed class SinglePlayerDesktopPresentation
             unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot,
             slide: move => Slide = (Viewer(), move, world.Globals.GameOptions.FastSlide ? 80 : 200),
             enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks), battle: battle => RememberBattle(new(battle.Observer, battle.Target, battle)),
-            specialImpact: (observer, tile) => RememberBattle(new(observer, tile, null)), sound: (observer, effect) => Sound = (observer, effect));
+            specialImpact: (observer, tile) => RememberBattle(new(observer, tile, null)), sound: (observer, effect) => Sound = (observer, effect), interruption: (observer, text) => Interruption = (observer, text));
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
             (city, zoom) =>

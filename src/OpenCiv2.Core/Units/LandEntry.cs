@@ -21,6 +21,7 @@ public interface ILandEntryEffects
 {
     void Sound(LandEntrySound sound);
     void ZoneTutorial(int recipient);
+    void ZoneBlocked(UnitSlot mover, MapPoint destination) { }
     void PrepareEntry(LandEntryAnimation animation);
     void AnimateEntry(LandEntryAnimation animation);
     void Redraw(MapPoint point);
@@ -111,7 +112,10 @@ public sealed class LandEntry(GameState world, RuleState ruleState, StackOperati
             && SpatialControl.InEnemyZone(world, step.To, owner) is not null && !sourceOcean && !Rule(movement.Unit).Abilities.IgnoreZonesOfControl)
         {
             if (movement.LocalHuman && movement.Options.Prompt)
-            { operation.Present(() => effects.Sound(LandEntrySound.ZoneDenied)); }
+            {
+                operation.Present(() => effects.ZoneBlocked(original, step.To));
+                operation.Present(() => effects.Sound(LandEntrySound.ZoneDenied));
+            }
             if (movement.LocalHuman && world.Globals.GameOptions.Tutorial)
             { effects.ZoneTutorial(world.Multiplayer.LocalHuman); }
             MapKnowledge.RevealAdjacentUnits(world, stacks, owner, step.To);

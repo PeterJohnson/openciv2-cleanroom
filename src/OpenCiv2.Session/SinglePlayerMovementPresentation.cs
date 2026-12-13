@@ -39,6 +39,27 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public Action<int>? EnemyPause { get; init; }
     public Action<MovementSlide>? Movement { get; init; }
     public void PauseEnemyMovement(int ticks) => EnemyPause?.Invoke(ticks);
+    public Action<int, string>? Interruption { get; init; }
+    private void Blocked(UnitSlot mover, MapPoint target, string reason)
+    {
+        if (Interruption is null)
+        {
+            return;
+        }
+
+        var world = Current.World;
+        ref var actor = ref world.Entities.Units.At(mover);
+        if (actor.Owner.Value != viewer() || actor.Owner.Value != world.Multiplayer.LocalHuman)
+        {
+            return;
+        }
+
+        string name = OpenCiv2.Core.Rules.RuleText.Display(Current.Process.Rules.Definitions.Units[actor.Type.Value].Identity.Name);
+        Interruption(actor.Owner.Value, $"{name} · Tile {target.X}, {target.Y} · {reason}");
+    }
+    public void ZoneBlocked(UnitSlot mover, MapPoint destination) => Blocked(mover, destination, "Enemy zone of control blocks this move.");
+    public void CannotBoard(UnitSlot mover, MapPoint target) => Blocked(mover, target, "No friendly transport with room to board.");
+    public void Exhausted(UnitSlot mover, MapPoint target) => Blocked(mover, target, "Not enough movement left this turn.");
     public void Sound(LandEntrySound sound) { }
     public void Sound(CaravanSound sound) { }
     public void Sound(MovementLossSound sound) { }

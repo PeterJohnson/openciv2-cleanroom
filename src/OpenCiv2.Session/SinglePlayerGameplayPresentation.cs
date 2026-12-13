@@ -24,7 +24,7 @@ public sealed class SinglePlayerGameplayPresentation
     public SinglePlayerGameplayPresentation(Func<OperationContext> current, Func<int> viewer,
         Func<int, int> secondaryColor, Action<UnitSlot> targetParadrop, Action suppressWonders,
         Func<CitySlot?>? selectedCity = null, int researchNoticeMode = 0,
-        Action<MovementSlide>? slide = null, Action<int>? enemyPause = null, Action<BattleDisplay>? battle = null, Action<int, MapPoint>? specialImpact = null, Action<int, UnitSoundEffect>? sound = null)
+        Action<MovementSlide>? slide = null, Action<int>? enemyPause = null, Action<BattleDisplay>? battle = null, Action<int, MapPoint>? specialImpact = null, Action<int, UnitSoundEffect>? sound = null, Action<int, string>? interruption = null)
     {
         this.current = current;
         this.viewer = viewer;
@@ -35,7 +35,7 @@ public sealed class SinglePlayerGameplayPresentation
         var lifecycle = new SinglePlayerLifecyclePresentation(current, viewer);
         var combat = new SinglePlayerCombatPresentation(current, viewer, secondaryColor, targetParadrop) { Battle = battle, SpecialImpact = specialImpact, PlayCue = sound };
         var missions = new SinglePlayerMissionPresentation(current, viewer);
-        var movement = new SinglePlayerMovementPresentation(current, viewer) { Movement = slide, EnemyPause = enemyPause };
+        var movement = new SinglePlayerMovementPresentation(current, viewer) { Movement = slide, EnemyPause = enemyPause, Interruption = interruption };
         Effects = new(Research, Research, emissary, diplomacy.Effects(Research), lifecycle.Effects,
             combat.Effects, missions.Effects, movement.Effects, movement, lifecycle.Deletion,
             Government, Upgrade, Production, Airlift, suppressWonders);

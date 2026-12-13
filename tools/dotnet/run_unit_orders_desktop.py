@@ -217,6 +217,62 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_stop(driver,window,wait,read,capture,checks,variant):
+    before=wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
+    active=before['play']['ActiveUnit']
+    def actor(s):
+        return next((u['Unit'] for u in s['play']['Units'] if u['Unit']['Slot']==active['Slot']),None)
+    def free(s):
+        return (s.get('play') or {}).get('CanAct') and not s.get('prompt')
+    start=actor(before)['Position']
+    capture('start')
+    if variant in ('keepgoing','halt'):
+        box=before['worldMap']
+        driver.move(window,box['x']+box['width']/2+128*before['camera']['Zoom'],box['y']+box['height']/2)
+        key=driver.x.XKeysymToKeycode(driver.display,driver.x.XStringToKeysym(b'Shift_L'))
+        driver.input.XTestFakeKeyEvent(driver.display,key,1,0)
+        driver.button(1,1)
+        driver.input.XTestFakeKeyEvent(driver.display,key,0,0)
+        driver.x.XFlush(driver.display)
+        driver.button(1,0)
+        wait(lambda s:s.get('targeting'))
+        driver.button(1,1)
+        driver.button(1,0)
+        ask=wait(lambda s:'automated movement' in (s.get('prompt') or '') and s.get('focusedReply')==1)
+        capture('long')
+        assert '26, 20' in ask['visiblePrompt']
+        driver.click(window,read()['choices']['1' if variant=='halt' else '0'])
+        result=wait(lambda s:free(s) and actor(s)['Position']!=start)
+        assert (actor(result)['Orders']==11)==(variant=='keepgoing')
+        assert actor(result)['Position']=={'X':24,'Y':20} and result['play']['ActiveUnit']==active
+    else:
+        driver.key('Left' if variant=='wreck' else 'Right')
+        if variant=='tired':
+            for accept in (False,True):
+                ask=wait(lambda s:'movement remaining' in (s.get('visiblePrompt') or '') and s.get('focusedReply')==1)
+                assert 'Tile 22, 20' in ask['visiblePrompt']
+                capture('tired-'+str(accept))
+                if not accept:
+                    driver.key('Escape')
+                    assert actor(wait(free))['Position']==start
+                    driver.key('Right')
+                else:
+                    driver.click(window,read()['choices']['0'])
+            result=wait(lambda s:free(s) and s.get('battles'))
+            assert actor(result) and result['play']['ActiveUnit']!=active
+        else:
+            expected={'fighter':'fighter','amphibious':'amphibious','zone':'zone of control','pacifist':'cannot attack','ford':'transport','partial':'not enough movement','fuel':'fuel','wreck':'lost at sea'}[variant]
+            result=wait(lambda s:free(s) and expected in (s.get('strip') or '').lower())
+            if variant in ('fuel','wreck'):
+                assert actor(result) is None
+            else:
+                assert actor(result)['Position']==start
+            next_unit=result['play']['ActiveUnit']
+            assert next_unit and (next_unit!=active)==(variant in ('fuel','wreck','partial'))
+    capture('result')
+    checks.append(dict(name=variant,actor=actor(result),nextUnit=result['play']['ActiveUnit'],message=result.get('strip')))
+
+
 def check_encounter(driver, window, wait, read, capture, checks, variant, root, probe):
     start = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
     active = start['play']['ActiveUnit']
@@ -1180,6 +1236,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--stop',choices=['fighter','amphibious','zone','ford','partial','pacifist','fuel','wreck','tired','keepgoing','halt'])
     variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
@@ -1190,12 +1247,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -1278,7 +1335,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.encounter:
+            if args.stop:
+                check_stop(driver,window,wait,read,capture,checks,args.stop)
+            elif args.encounter:
                 check_encounter(driver, window, wait, read, capture, checks, args.encounter, root, args.probe)
             elif args.market:
                 check_market(driver, window, wait, read, capture, checks, args.market)

@@ -22,6 +22,8 @@ public abstract record MovementDecision
 public interface IMovementDispatcherEffects
 {
     void StopBlinking();
+    void CannotBoard(UnitSlot mover, MapPoint target) { }
+    void Exhausted(UnitSlot mover, MapPoint target) { }
     void NotOnMap(int recipient, UnitTarget unit);
 }
 
@@ -173,7 +175,15 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                     {
                         movement.Unit = original;
                         if (step.DestinationOwner != owner || stacks.SpareTransportCapacity(target?.Value ?? -1, rules) <= 0)
-                        { Stop(0); yield break; }
+                        {
+                            if (movement.LocalHuman && movement.Options.Prompt)
+                            {
+                                operation.Present(() => effects.CannotBoard(original, to));
+                            }
+
+                            Stop(0);
+                            yield break;
+                        }
                         boarding = true;
                     }
                     if (target is { } foreign && unchecked((sbyte)Unit(foreign).Owner.Value) != owner)
@@ -230,7 +240,16 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                 {
                     var charged = services.Charge.Apply(movement.Unit, step, movement.Options, movement.LocalHuman, iterationCall + "/charge");
                     if (!charged.Proceed)
-                    { Stop(charged.ReturnValue); yield break; }
+                    {
+                        if (movement.LocalHuman && movement.Options.Prompt &&
+                            charged.Outcome is MovementChargeOutcome.NoMovement or MovementChargeOutcome.PartialFailure)
+                        {
+                            operation.Present(() => effects.Exhausted(original, to));
+                        }
+
+                        Stop(charged.ReturnValue);
+                        yield break;
+                    }
                     var moved = services.Relocation.Apply(movement.Unit, step, originOcean, charged.Cost, inputs.Viewers with { Unanimated = 0 });
                     operation.Report(moved.PresentationFailures);
                     hut = moved.HasHut;

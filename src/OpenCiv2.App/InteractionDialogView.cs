@@ -720,6 +720,12 @@ internal sealed partial class InteractionDialogView : UserControl
                 (warning ? "" : "\nBoth airports will be used for this turn.");
             initialReply = buttons.GetValueOrDefault(warning ? 0 : -1);
         }
+        if (MovementQuestionDisplay.Read(view.Spec) is { } movement)
+        {
+            title.Text = movement.Fatigue ? "Reduced attack strength" : "Long move";
+            prompt.Text = movement.Actor + "\n" + prompt.Text;
+            initialReply = buttons.GetValueOrDefault(1);
+        }
         if (AttackDisplay.Read(view.Spec) is { } hostility)
         {
             title.Text = hostility.SpecialTarget is { } tile ? $"Nuclear attack · Tile {tile.X}, {tile.Y}" : "Hostile action";
@@ -783,7 +789,7 @@ internal sealed partial class InteractionDialogView : UserControl
         city.Show(view.Spec.CityReport, icons, overview: true);
         // A mission identifies a foreign target through the authorized prompt, outside our unit roster.
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
-            && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : MissionDisplay.Read(view.Spec) is null ? DescribeTarget(view.Spec.Target) : "";
+            && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : MissionDisplay.Read(view.Spec) is null && MovementQuestionDisplay.Read(view.Spec) is null ? DescribeTarget(view.Spec.Target) : "";
         if (view.Spec.CityReport is not null && view.Spec.Prompt == "City: " + view.Spec.CityReport.Name)
         {
             prompt.IsVisible = false;
@@ -802,7 +808,7 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        bool hasDecline = AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
+        bool hasDecline = MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
             AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
         Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;

@@ -1776,6 +1776,27 @@ audio entries and checked two movies. The silent media UI passed 19
 checks and P10, S04, U06 and U07 passed 328 focused cases. All 3,324 native cases passed. Playback
 through speakers and subjective sound quality remain unverified.
 
+## Movement interruptions
+
+[Twenty-two X11 runs](validation/m5a-interruptions.json) at 800×600
+and 1200×850 cover blocked zones, water without transport, insufficient
+movement on expensive ground, noncombat units, fighters, amphibious
+restrictions, fatigue, fuel exhaustion, ship loss and both long move
+answers. The brief local refusal includes the attempted tile and unit.
+The log retains the existing authored attack and loss messages.
+
+Right Arrow reaches the reduced-strength question twice, first escaping
+and then accepting combat. Shift-click and confirm starts the route.
+Both long move answers leave the same unit at the intermediate tile,
+with the Go To order retained only on Continue. Cancel and Stop receive
+initial focus. Loss removes the actor and passes focus to the survivor.
+The checks use synthetic native starts and real desktop input.
+
+[Control runs](validation/m5a-stops-controls.json) cover rebinding,
+hotseat, advisors and bundled saves. The U02, U04–06 and W03 selection
+passed 349 cases. Both generated gesture runs passed 14 checks apiece.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1821,7 +1842,7 @@ through speakers and subjective sound quality remain unverified.
 | MP10 | Transport and landfall · U05 | desktop checked | [Transport](#transport). |
 | MP11 | Paradrop · U05 | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
 | MP12 | Airlift · U05 | desktop checked | [Transport](#transport). |
-| MP13 | Movement interruption · U02/U05 | open | — |
+| MP13 | Movement interruption · U02/U05 | desktop checked | [Movement interruptions](#movement-interruptions). |
 | MP14 | Border encounter · U02/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP15 | Hostile action · U06/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP16 | Battle, special attack and result · U06/U07 | desktop checked | [Battle feedback](#battle-feedback). |

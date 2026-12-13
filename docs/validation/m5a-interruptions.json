@@ -1,0 +1,1168 @@
+[
+  {
+    "path": "build/m5a/stopfighter800-4/receipt.json",
+    "sha256": "2bcd22982ab257e8ec357a9671a91a0028a801cbe7355b1344fc210553f9d925",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "cc5f288317433fbcc7d41ace41e9be7034331bf8d87addb2485115f524452aeb",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "0542897d1454a1aa7104dd002ad876f2321a2c41c4a9d8462673fd51aefcd6f5",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "20f6578c84737813c39e67c8b3d018b15b00923474887a92aaa60fc3c1b208c8",
+        "size": "800x600"
+      },
+      {
+        "name": "fighter",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 cannot make this attack. A fighter is required."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopfighter1200-4/receipt.json",
+    "sha256": "6518f8474b93e748e036e871739d8362cf6ae8a4dd4ec3420d405e486ff509a6",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "670d998a753e6ae70e074c1a66a9f5a24df5945ac871a278e1e3b333e6d263b7",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "e4129b9d646dde011eacdf12d779560d7f079dcc616d601c60fe26e5762b72dc",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "d2e2f580cf77dfb41470f605a1118f47aacb505000e68485aa4571a48351c0bc",
+        "size": "1200x850"
+      },
+      {
+        "name": "fighter",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 cannot make this attack. A fighter is required."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopamphibious800-4/receipt.json",
+    "sha256": "a58179a555568ead5d8548f3f95311addb102cf9a5d5344f1ad81bea2d567ee9",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "260ecfca41745ccd433dac141a5fc7940ace90019be089e478f86e0f223dd391",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "249076b246f0aa99db11f70d12c8f870f0203df1cfc5bcc85dd6849e68be5413",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "20d034e09c0c652b517739e94806d392840166479aab3a0a989a2b1acc6e8c6d",
+        "size": "800x600"
+      },
+      {
+        "name": "amphibious",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 needs amphibious attack capability to attack from the sea."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopamphibious1200-4/receipt.json",
+    "sha256": "05e4492370cd7c09d5d9c00d05dd49b57d598f2f572dd2a54228ac3d84f5d555",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "ed78fa15785111dfb3843bf679f3a6e04a79107ec579f49411679060c3024d1e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "d07dc2841f9d1cb8b19cd068b278eafd0877999d792ab2c605c2ed9e3b636250",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "f6dbc1b57a13207076a060d0cef0bec452f59dff7f97a872c18ee91a7f6eed4e",
+        "size": "1200x850"
+      },
+      {
+        "name": "amphibious",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 needs amphibious attack capability to attack from the sea."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopzone800-4/receipt.json",
+    "sha256": "61daaed374e60e1ce31e61cc0defd34384f2061e4455680303c1391088bb8327",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "931c8b0ac081f34279b1798b196f01fd6e22ab02fa707c6e76019e103b3fb649",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "e3ef5123c6e0e7367f5ef1dd409248265e020708171e4b1a45a96f5cc5abd262",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "78ec5b91565dd217124458376080525da19ec4c02f9e36aba5577de80af7d5d1",
+        "size": "800x600"
+      },
+      {
+        "name": "zone",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 Enemy zone of control blocks this move."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopzone1200-4/receipt.json",
+    "sha256": "ca9ef14fe3f5b1f2279430a4a442c7ff2769892ed29c0fe1ac43ba0b163f08e8",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "bdaf980971d16a794dabd65a3ac641079399a1d9cc5d56242716fe4a937b2f47",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "fa230ee50dd33f147d4376ad28aea4249e881514c0a0d17804ac283484d82da3",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "af86946c53f254201db176574b32ce93192c5c6b03570530c2f06724a6a61c1b",
+        "size": "1200x850"
+      },
+      {
+        "name": "zone",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 Enemy zone of control blocks this move."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopford800-4/receipt.json",
+    "sha256": "39124085abc44a925cb841e51a505f1e38485a6afffb577de50a9ea63e40c85d",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "328f8f520a256173266c52e8e2fb45c4a93e9fbeced931cde87158d3f662f872",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dea50ccf61e7e5d51772983181d4f01d13cab53dfbd397adccdce8d42111b3e8",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "d516a48b4a97f073434f45c1a2175ff5a714e4b796b55ec2656ab831833b272b",
+        "size": "800x600"
+      },
+      {
+        "name": "ford",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 No friendly transport with room to board."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopford1200-4/receipt.json",
+    "sha256": "b31b131a95e96873d2fbea2c19dfa9f2b5112d7113cd9d1e556ce45cb2b09ebc",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "150cdb378b813229ce9896ee2c6dc86230e9341789420d489a107b5ab3b7ef68",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "6fc9d42a09a9425ba8fe6bad977f665314e8d5527f08e6c35d6264d5694f2704",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "75c7fadf1c8d0221c3f6c5f88d619f38203bf8da84d427bc0147c5b4c6f7332d",
+        "size": "1200x850"
+      },
+      {
+        "name": "ford",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 No friendly transport with room to board."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoppartial800-4/receipt.json",
+    "sha256": "4b8088760c4830ce60b4b7c128afbc2d41883efa01224e0cc64866e79543a745",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "5a58cb6b0055bb7a06d939d3f6280ce056d9dfef248ad1689ae8522b671ca08c",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "6c7dfd97a9990fbf3d86c6b28785875dae06a5011340f66637677f534a9d8802",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "16138d15d789867b353f642c48a1e5f805dbd33bd03d59c53144fb1e45e24735",
+        "size": "800x600"
+      },
+      {
+        "name": "partial",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 Not enough movement left this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoppartial1200-4/receipt.json",
+    "sha256": "198006180741b7d8398c18062551892aaa0735b591c754d3338ce75d567b2fee",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "ba19d007a62e7eba4b2458caf276b5eb526d0af1211fae2a1f13dc932df44619",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "43f824dd8c03332e1daacf05f2ef7c76fb8e29022b61b1112515294f79a90855",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "547510eccecebf666bdf2e3ee3ec84bbbe45eb270cf6e1686e2cc80e1b58446f",
+        "size": "1200x850"
+      },
+      {
+        "name": "partial",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Unit 0 \u00b7 Tile 24, 20 \u00b7 Not enough movement left this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoppacifist800-4/receipt.json",
+    "sha256": "0e655b04b518fc682cdbef9ab8c3aef4a6d7379bc3264edddf930404aa6e7d9a",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "a5cb29278097ae2b3c7cde0740912867ffdfafa390e6db5c2968dcfd73c20263",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "f264f176f29232b0fc29cdea2e3ae8d22b419f879caf67f28b3a89da9d320ce5",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "9a705567e6c59719abedd8a3000ab9e25be1b0742503beddd015df625fee083c",
+        "size": "800x600"
+      },
+      {
+        "name": "pacifist",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 cannot attack another unit."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoppacifist1200-4/receipt.json",
+    "sha256": "1246466bfaca8ab028cbe3b586eb0a658b42559ac600042102cf7119ebef160c",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "cdd84a113e2dcfdb4df664e3ff2809717a45ff84777239b3989793524e91cdd7",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "bd0c3dd8b303fcd6618ec731966f62f4d54c94f0bf44e18cb083ef1c652b114b",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "0ca3435a1a92a3639eca262300391663bea1e05f3216acbe82e6cb0ed34b9dac",
+        "size": "1200x850"
+      },
+      {
+        "name": "pacifist",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 0 cannot attack another unit."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopfuel800-4/receipt.json",
+    "sha256": "49422898782e833989200ebc6e2845e046ed1222c31289567a71c6b79eec6c0b",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "778092a0cb9da441eef6400dcf3956260e423fecde390ba89396c8cbff55ba89",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1b6c1d4243fb22b71b970476d3b7d267ba4c773fee2d34c327d1d51ae586ed01",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "b865a579104e1cd75dd574bbc1370d0e53fc7cafa8ce513c45c19acae289a77f",
+        "size": "800x600"
+      },
+      {
+        "name": "fuel",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 27 ran out of fuel and was lost."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopfuel1200-4/receipt.json",
+    "sha256": "2d8adda394758c8f592ebd6574a5368e2b224d1b22380d0cbe85d5cb454421d5",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "c49bb3be658ff9c1d49b951236110135e200269edce6c8fdcf275931a2320316",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "62a1960b7aa283a80e60cc0a11b242d4e8a90b2368a07f17085ee36bc43f03cf",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "327250b0430ca13df63f501ae2b5206a5e71ef30785171e7d7ac1f9c6e57295f",
+        "size": "1200x850"
+      },
+      {
+        "name": "fuel",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 27 ran out of fuel and was lost."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopwreck800-4/receipt.json",
+    "sha256": "e1b406181b646b08826a10ba972788aa80550651dbc1090aae4bab316ae70f67",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "528d4593bb83b2bb1a76beff3738c7f2755957070980c9dad881cde0056e04a2",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "afce6b32e64eaa8e8554cdb3a72827ea222dd3810cffe13594e2a4bb8213b2ea",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "f8df8b6a00558faaa93a8fc7e961c7447c177be924cf3c4f56ef85fc9924f3d7",
+        "size": "800x600"
+      },
+      {
+        "name": "wreck",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 32 was lost at sea."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopwreck1200-4/receipt.json",
+    "sha256": "02162cc88c450a1834d025dee45d067ef726f7c6f2c1533c231bf9ef2d19c6d7",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "9cc86a4d3c7a2ec90f915e0d141aa16956db32f799dd6ba3a56ecf78f7e8159d",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "514d069864066d1b0a48610287f2bf4eecf642741fe2de9fbfaee7ae13dedc2a",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "fce09873c1a46be3294c7a1d092de0dc115c0e32fa81b15798a23bad043608ca",
+        "size": "1200x850"
+      },
+      {
+        "name": "wreck",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Your Unit 32 was lost at sea."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoptired800-4/receipt.json",
+    "sha256": "5ffeb9a7965c232cc6ebcdafa9badc18b40e4edeab7dabf7a570ccffc4f02c6b",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "b3f452ca7d9e6d8c045c442f050966c2ff40edc307e3cf2ed350b6d01399c631",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "c87ae88020532c0d3d83bf9d8a9927ccd66a5f4a7daf8706c474d40d7167520a",
+        "size": "800x600"
+      },
+      {
+        "name": "tired-False",
+        "sha256": "e78c720affea288ca6fc6f92e4f0ce392285e8a4d80b44126cbb4d424af6275c",
+        "size": "800x600"
+      },
+      {
+        "name": "tired-True",
+        "sha256": "e78c720affea288ca6fc6f92e4f0ce392285e8a4d80b44126cbb4d424af6275c",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "39df965131ac5863640e8d92b19e79dc8da1488074a90e1e9a1b2bf415816731",
+        "size": "800x600"
+      },
+      {
+        "name": "tired",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 5,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stoptired1200-4/receipt.json",
+    "sha256": "370a559dbc80f3494eb569353c2ee2961551c42a46d73edebb5199deb079845c",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "eebd22f0b66045822e7fd07bbbf5b8dd50aa813505a1877184c5dea34957e480",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "263a318e1a84f05dc0b2efc748fa266dbcabf2a8b3944af39fcd14d36ef76e57",
+        "size": "1200x850"
+      },
+      {
+        "name": "tired-False",
+        "sha256": "a5e5090c1cec04a64b4891fd8c572e2cceebc392d29c82ec565a93c815440b32",
+        "size": "1200x850"
+      },
+      {
+        "name": "tired-True",
+        "sha256": "a5e5090c1cec04a64b4891fd8c572e2cceebc392d29c82ec565a93c815440b32",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "fefce10543257908d35df62d522aa340f7a12e6af78c795b2aeeb0d4e368c191",
+        "size": "1200x850"
+      },
+      {
+        "name": "tired",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 5,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopkeepgoing800-4/receipt.json",
+    "sha256": "c6bbfe446f675d7be3cf9591c43960c27b873ec6e30bf1bcbc981a980c374ad2",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "83c183bde5e832e3586942ce0f252f993374f05f263735e11e7f63b39b7dd742",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "99594b7d0576836981b70da8b4c2b4d228d9efcc1dbd831106aa02b70b76442f",
+        "size": "800x600"
+      },
+      {
+        "name": "long",
+        "sha256": "6a7546d718338ded234b7d91da392ebddeba05e832cadf683c4bdb250911c3ef",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "654f479b5a69252675c1df6aa9be18b5350567fd83c15b330348340e56402da3",
+        "size": "800x600"
+      },
+      {
+        "name": "keepgoing",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stopkeepgoing1200-4/receipt.json",
+    "sha256": "4de653a956e469389a6c1aef1d2c002e1eb3b57dc39c73dafbe28fed80b59d8f",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "f0b32274ff209e54886b0b300640617e48835061b64415c21b5525796daf3f15",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "da9762fbdedccbb0bad1362e55ffdb9eafe4b86550b569250e74fcfb7811bcaf",
+        "size": "1200x850"
+      },
+      {
+        "name": "long",
+        "sha256": "9e8ed2f0577ec8802063e9a02f88c4c21ba7fcc8997c16586667f7440d1d9708",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "9d313d9f147a6c1b1961688a52ef32b4f5742031d15b35a54eab1f3300c6e806",
+        "size": "1200x850"
+      },
+      {
+        "name": "keepgoing",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stophalt800-4/receipt.json",
+    "sha256": "b303ab36e49c5b7aa7f77fbbaec4f80011f6d495d8d5b5e5dbb89f7fb8c2c5a8",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "12372f06c7e070d5a49b5fa9ad68f9e3bf13cdc40366fc1cf2cd27ace62cba3a",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "31572609ff913e6f46a3b03623763ec75859cb4f6fbde2952a14689fa340c940",
+        "size": "800x600"
+      },
+      {
+        "name": "long",
+        "sha256": "6a7546d718338ded234b7d91da392ebddeba05e832cadf683c4bdb250911c3ef",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "2c6a686eba1a6d6763dab899188570ac96d150b603daff1b2102332f240f4896",
+        "size": "800x600"
+      },
+      {
+        "name": "halt",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  },
+  {
+    "path": "build/m5a/stophalt1200-4/receipt.json",
+    "sha256": "c46873bf8f3a7473bff6a1e7f8f1fb0495f8d76517d3a4437315df4712a4670e",
+    "driver": "ed18a200e5451d1b3bdd64570aaa28bc7e8051d87842fb679d845e454aae3459",
+    "fixture": "e3907e555be0c185aace4f3a48f66cfa652ef4e161acd6ab3c0169538319c0e2",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "da9762fbdedccbb0bad1362e55ffdb9eafe4b86550b569250e74fcfb7811bcaf",
+        "size": "1200x850"
+      },
+      {
+        "name": "long",
+        "sha256": "9e8ed2f0577ec8802063e9a02f88c4c21ba7fcc8997c16586667f7440d1d9708",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "f291c2b92d5e8d0beaf4283a9df9a089b2650a7b4ef57386e969564873ba9f2d",
+        "size": "1200x850"
+      },
+      {
+        "name": "halt",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "message": "Ready for orders"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2f7009d2d3437cd4531d9e2023bbc2f0ef7eff8a55b34d8ab3f36cd89a4cf92b"
+  }
+]

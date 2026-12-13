@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 
@@ -64,9 +65,9 @@ internal static class ForeignUnitInteraction
             ForeignUnitDecision.Expel expel => ExpulsionDisplay.Attach(context, expel.Offer, new InteractionSpec(MovementText.Read(context, MovementTextKind.ExpelPrompt, $"Expel the {expel.Offer.VictimAdjective} {expel.Offer.TargetName}?", new(Adjective: expel.Offer.VictimAdjective, Unit: expel.Offer.TargetName)),
                 recipient(expel.Offer.Actor), null, new([0, 1, 2]))
             { Options = new([new(0, MovementText.Read(context, MovementTextKind.Expel, "Expel")), new(1, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(2, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) }),
-            ForeignUnitDecision.Fatigue fatigue => new InteractionSpec(MovementText.Read(context, MovementTextKind.Fatigue, $"Attack with {fatigue.Choice.MovementLeft} of {fatigue.Choice.RoadMultiplier} movement remaining?", new(Number: MovementText.Number(fatigue.Choice.MovementLeft), Remaining: MovementText.Number(fatigue.Choice.RoadMultiplier))),
+            ForeignUnitDecision.Fatigue fatigue => MovementQuestionDisplay.Attach(context, fatigue.Choice.Mover, true, new InteractionSpec(MovementText.Read(context, MovementTextKind.Fatigue, $"Attack with {fatigue.Choice.MovementLeft} of {fatigue.Choice.RoadMultiplier} movement remaining?", new(Number: MovementText.Number(fatigue.Choice.MovementLeft), Remaining: MovementText.Number(fatigue.Choice.RoadMultiplier))),
                 recipient(fatigue.Choice.Actor), null, new([0, 1]))
-            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(1, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) },
+            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(1, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) }),
             ForeignUnitDecision.Combat child => CombatInteraction.Prompt(context, child.Decision, recipient, intelligence, city, ref intelligenceWindow, ref cityWindow),
             _ => throw new InvalidOperationException("Unknown foreign-unit decision")
         };
@@ -90,6 +91,37 @@ public sealed record ExpulsionDisplay(string Territory, string Treaty)
             entries.Add(spec, new($"Near {world.Entities.Cities.At(nearest).Name} · Tile {tile.X}, {tile.Y}",
                 treaty.Peace ? "Peace" : "Cease-fire"));
         }
+        return spec;
+    }
+}
+
+
+public sealed record MovementQuestionDisplay(string Actor, bool Fatigue)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, MovementQuestionDisplay> entries = new();
+    public static MovementQuestionDisplay? Read(InteractionSpec spec) => entries.TryGetValue(spec, out var display) ? display : null;
+    internal static InteractionSpec Attach(OperationContext context, UnitTarget target, bool fatigue, InteractionSpec spec)
+    {
+        var pool = context.World.Entities.Units;
+        if (!pool.Live(target.Slot))
+        {
+            return spec;
+        }
+
+        ref var actor = ref pool.At(target.Slot);
+        if (actor.Token != target.Token || actor.Owner.Value != context.World.Multiplayer.LocalHuman)
+        {
+            return spec;
+        }
+
+        string name = RuleText.Display(context.Process.Rules.Definitions.Units[actor.Type.Value].Identity.Name);
+        string label = $"{name} · Tile {actor.Position.X}, {actor.Position.Y}";
+        if (!fatigue && actor.Orders == UnitOrder.GoTo)
+        {
+            label += $" → {actor.Destination.X}, {actor.Destination.Y}";
+        }
+
+        entries.Add(spec, new(label, fatigue));
         return spec;
     }
 }

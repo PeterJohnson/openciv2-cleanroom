@@ -1671,6 +1671,14 @@ internal sealed partial class SinglePlayerView : UserControl
             command.Allowed = option is { Rejection: null };
             command.Label = option?.Name ?? job.Name;
         }
+        if (presentation.Interruption is { } stop)
+        {
+            presentation.Interruption = null;
+            if (boundPlayer.Identity.Observer.Value == stop.Observer && !reboundMap)
+            {
+                feedback = stop.Reason;
+            }
+        }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code switch
             {
