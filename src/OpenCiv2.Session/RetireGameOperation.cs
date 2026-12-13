@@ -21,8 +21,7 @@ public sealed class RetireGameOperation(bool retire, HallOfFame hall, GameReport
             if (!asked || input.Kind != OperationInputKind.Choice || input.Choice is null)
             {
                 asked = true;
-                return new(CommandStatus.AwaitingInteraction, Interaction: new(retire ? "Retire from this game?" : "Quit this game?", null, null, new([0, 1]))
-                { Options = new([new(0, "Keep playing"), new(1, retire ? "Retire" : "Quit game")]) });
+                return new(CommandStatus.AwaitingInteraction, Interaction: DepartureDisplay.Confirm(retire));
             }
             confirmed = true;
             if (retire)

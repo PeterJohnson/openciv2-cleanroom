@@ -635,6 +635,11 @@ internal sealed partial class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
             ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? TradeDisplay.Read(view.Spec)?.Intro ?? view.Spec.Prompt;
+        if (DepartureDisplay.Read(view.Spec) is { } departure)
+        {
+            prompt.Text += "\n\n" + departure.Consequences;
+            initialReply = buttons.GetValueOrDefault(0);
+        }
         if (view.Spec.Ending is not null)
         {
             prompt.IsVisible = false;

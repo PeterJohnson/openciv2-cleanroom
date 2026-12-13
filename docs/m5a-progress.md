@@ -1231,8 +1231,7 @@ review covers the seven NW rows in the [inventory](m5a-dialogs.md#network-screen
   operations. DiplomaticContact has no peer parley transport or network
   offer screen. Local human contacts do not establish network availability.
 - NW07. Exit hotseat, Retire and Quit have local owners. No session host
-  can be transferred and no peer reconnect action is offered. HS05 still
-  needs its own confirmation and outcome checks.
+  can be transferred and no peer reconnect action is offered. See [local departures](#local-departures).
 
 Reviewed the [indexed XR names](testing/m5a-dialog-index.md) against desktop
 entry points, menu routes and literal callers in src. Scope below applies to
@@ -1271,6 +1270,24 @@ both local modes. The 51 focused F03 cases passed. F03 assigns mouse go-to,
 enemy movement, pauses and slide speed to [Game Options](#options-and-privacy).
 The six graphic switches do not change those settings.
 
+## Local departures
+
+HS05 and Game 1f0–1f2. [Six X11 runs](validation/m5a-departure.json)
+loaded the synthetic two-seat Hotseat-Loaded save from the
+[Graphic Options runs](validation/m5a-graphic-modes.json) through the title
+screen. At both sizes Ctrl+R/Q/H then Enter kept Caesar playing. Alt+G
+then R/Q/H then Escape did too. Checked the player, turn, units, treasury,
+government and research after each cancellation. Confirmed by mouse through
+the Game menu. Quit reached Hammurabi's private password screen directly.
+Retire showed power, score, rating and Hall of Fame before that handoff.
+No map, play or command was disclosed there. Exit hotseat closed the process.
+Inspected confirmations, reports and handoff captures. These are local
+cleanroom runs. Main window close is a separate EN02 path.
+
+Both format checks, Release build, 120 focused N04/V08 cases and
+[bundled startup, resume and autosave](validation/m5a-departure-modes.json)
+(200, 138 and 56 checks) passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1294,7 +1311,7 @@ The six graphic switches do not change those settings.
 | HS02 | Set, change or verify password · N04 | open | [Options and privacy](#options-and-privacy) |
 | HS03 | Pass control · N04 §§4–5 | open | [Options and privacy](#options-and-privacy) |
 | HS04 | Join during play · N04 §6 | open | — |
-| HS05 | Leave hotseat · N04 §7 | open | — |
+| HS05 | Leave hotseat · N04 §7 | desktop checked | [Local departures](#local-departures). |
 | OP01 | Game Options · P05/F06 | checked | [Options and privacy](#options-and-privacy) |
 | OP02 | Graphic Options · P05/F06 | desktop checked | [Graphic Options](#graphic-options). |
 | OP03 | City Report Options · P05/F06 | desktop checked | [Options and privacy](#options-and-privacy), [notification and zoom](#city-notifications-and-cargo) |
@@ -1400,7 +1417,7 @@ The six graphic switches do not change those settings.
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
-| EN02 | Quit or close · V08/N04 | open | [Scores and retirement](#scores-and-retirement). Hotseat and window close still open. |
+| EN02 | Quit or close · V08/N04 | open | [Scores and retirement](#scores-and-retirement). [Local departures](#local-departures). Window close still open. |
 | EN03 | Space victory or rival arrival · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN04 | Defeat or conquest · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN05 | Scenario conclusion and continued play · S01/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
@@ -1459,9 +1476,9 @@ the specification does not remove the menu test.
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |
 | 132 | OP06 | Ctrl+T | open | [Options and privacy](#options-and-privacy) |
-| 1f0 | EN01 | Ctrl+R | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
-| 1f1 | EN02 | Ctrl+Q | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
-| 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
+| 1f0 | EN01 | Ctrl+R | desktop checked | [Local departures](#local-departures). |
+| 1f1 | EN02 | Ctrl+Q | desktop checked | [Local departures](#local-departures). |
+| 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |
 | 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
 | 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |

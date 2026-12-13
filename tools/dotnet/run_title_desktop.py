@@ -106,7 +106,11 @@ def main():
     parser.add_argument('--assets', type=Path, required=True)
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('desktop', nargs='+')
+    parser.add_argument('--seat-save', type=Path, help='Hotseat-Loaded.oc2save from bundled-resume with the synthetic seat password.')
+    parser.add_argument('--departure', choices=('exit', 'quit', 'retire'))
     args = parser.parse_args()
+    if args.departure and not (args.seat_save and args.reports):
+        parser.error('--departure needs --seat-save and --reports')
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
     store = root / 'storage'
@@ -180,6 +184,73 @@ def main():
             for key in ('hotseat-new','hotseat-custom','hotseat-map','hotseat-scenario','hotseat-load','home'):
                 assert control(key)['enabled']
             capture('multiplayer')
+            if args.departure:
+                save = root / 'resume.oc2save'
+                save.write_bytes(args.seat_save.read_bytes())
+                click('hotseat-load')
+                enter('load-path', str(save.resolve()))
+                click('load')
+                for _ in range(10):
+                    state = wait(lambda s: s.get('kind') == 'hotseat' and (
+                        (s.get('handoffControls') or {}).get('continue') or
+                        (s.get('play') or {}).get('CanAct') or s.get('choices')))
+                    if state.get('handoff'):
+                        assert not state.get('play') and not state['mapDrawn']
+                        controls = state['handoffControls']
+                        if controls.get('password'):
+                            driver.click(window, controls['password'])
+                            for char in 'BundledFixture':
+                                if char.isupper(): driver.chord('Shift_L', char.lower())
+                                else: driver.key(char)
+                        driver.click(window, controls['continue'])
+                        wait(lambda s: s.get('handoff') != state['handoff'])
+                    elif state.get('choices'):
+                        assert list(state['choices']) == ['0'], state['prompt']
+                        driver.click(window, state['choices']['0'])
+                        wait(lambda s: s.get('prompt') != state['prompt'])
+                    else:
+                        break
+                else:
+                    raise RuntimeError('Could not reach the active seat')
+                player = state['play']['Ruler']
+                key, code = {'exit': ('h', '1f2'), 'quit': ('q', '1f1'), 'retire': ('r', '1f0')}[args.departure]
+                for route in ('shortcut', 'mnemonic', 'menu'):
+                    if route == 'menu':
+                        driver.play_command(window, wait, 'single-player.menu/classic.GAME/' + code)
+                    elif route == 'mnemonic':
+                        driver.chord('Alt_L', 'g')
+                        time.sleep(.3)
+                        driver.key(key)
+                    else:
+                        driver.chord('Control_L', key)
+                    if key == 'h':
+                        actions = wait(lambda s: (s.get('optionFields') or {}).get('hotseat.confirm'))['optionFields']
+                        accept = actions['hotseat.confirm']['box']
+                    else:
+                        dialog = wait(lambda s: (s.get('choices') or {}).get('1'))
+                        assert dialog['prompt'] == ('Quit this game?' if key == 'q' else 'Retire from this game?')
+                        accept = dialog['choices']['1']
+                    capture(args.departure + '-' + route)
+                    if route != 'menu':
+                        driver.key('Return' if route == 'shortcut' else 'Escape')
+                        back = wait(lambda s: not s.get('prompt') and not s.get('optionsOpen') and (s.get('play') or {}).get('CanAct'))
+                        unchanged = ('LocalPlayer', 'Turn', 'Units', 'Gold', 'Government', 'Research')
+                        assert back['play']['Ruler'] == player and all(back['play'][k] == state['play'][k] for k in unchanged)
+                        continue
+                    driver.click(window, accept)
+                    if key == 'h':
+                        assert process.wait(timeout=10) == 0
+                    else:
+                        if key == 'r':
+                            for title in ('Power history', 'Civilization score', 'Civilization rating', 'Hall of Fame'):
+                                report = wait(lambda s: (s.get('prompt') or '').startswith(title) and (s.get('choices') or {}).get('0'))
+                                capture(title.replace(' ', '-'))
+                                driver.click(window, report['choices']['0'])
+                        departed = wait(lambda s: s.get('handoff') and 'Hammurabi' in s['handoff'])
+                        capture('after-departure')
+                        assert not departed.get('play') and not departed.get('mapDrawn') and not departed.get('command')
+                        assert player == 'Caesar'
+                return
             click('home')
             control('start')
             if phase == 'preview':

@@ -36,8 +36,7 @@ public sealed class HotseatDepartureOperation(bool retire, HallOfFame hall, Civi
                     {
                         asked = true;
                         return new(CommandStatus.AwaitingInteraction,
-                            Interaction: new(retire ? "Retire from this game?" : "Quit this game?", null, null, new([0, 1]))
-                            { Options = new([new(0, "Keep playing"), new(1, retire ? "Retire" : "Quit game")]) });
+                            Interaction: DepartureDisplay.Confirm(retire, world.Multiplayer.HotseatParticipants.Count));
                     }
                     if (retire)
                     { child = new EndGameReports(hall, services); }

@@ -1,0 +1,124 @@
+{
+  "driver": "ed237d3d3697b179451cb50fcc2bff7d62e7119dc4092f1ed848c37f4006f1fd",
+  "fixture": "1b1efd529c8c0a1c780dd346727b83f5e91c7b71434d9efe59f3c6a4cefb8519",
+  "800exit": {
+    "directory": "build/m5a/title-menusdepartexit800-4",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-exit-shortcut.png": "206fb6fd20378ac4d338e943c6315c9c63135a351d8c9fb4fc976c3cff09e695",
+      "small-exit-mnemonic.png": "206fb6fd20378ac4d338e943c6315c9c63135a351d8c9fb4fc976c3cff09e695",
+      "small-exit-menu.png": "206fb6fd20378ac4d338e943c6315c9c63135a351d8c9fb4fc976c3cff09e695"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "800quit": {
+    "directory": "build/m5a/title-menusdepartquit800-4",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-quit-shortcut.png": "3a59672ba457199b082b45fa2418498bc60eb5a673b90a96fd65dee5ed3fad04",
+      "small-quit-mnemonic.png": "3a59672ba457199b082b45fa2418498bc60eb5a673b90a96fd65dee5ed3fad04",
+      "small-quit-menu.png": "20898bb236350e99705b15b3b55808f567ad9ce6bdcc62e44aa4d306272d14ee",
+      "small-after-departure.png": "b7a1c9a8bf58b0eeccfea3b96f9fecac43fb3fa334d078cd6d38919d4184d304"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "800retire": {
+    "directory": "build/m5a/title-menusdepartretire800-4",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-retire-shortcut.png": "0901aae56e5e35611d0526799f1ef00bd82b68ba52f32dd124e83a2cc3559d18",
+      "small-retire-mnemonic.png": "0901aae56e5e35611d0526799f1ef00bd82b68ba52f32dd124e83a2cc3559d18",
+      "small-retire-menu.png": "36dbca44c8cfca6ba7059895cefe016abf6f9a5425dba7c7cef4bb276e158a08",
+      "small-Power-history.png": "287df83a84685c9c5131c42379618b29485cb7136ade0eb46336d4d0f96fb349",
+      "small-Civilization-score.png": "acaaa6d8e6016183e7b065ad9e7f4675f16066616bb3c62f0f035599f40cfbd7",
+      "small-Civilization-rating.png": "af530dca117a55e52692099b700651ea4da9800b86af1efbdb63dedf4465f313",
+      "small-Hall-of-Fame.png": "978263b6a264e0bda494df265cf76e0b271098779cda6a89b04ef5c3afc5ddb1",
+      "small-after-departure.png": "b7a1c9a8bf58b0eeccfea3b96f9fecac43fb3fa334d078cd6d38919d4184d304"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "1200exit": {
+    "directory": "build/m5a/title-menusdepartexit1200-4",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-exit-shortcut.png": "b9254d17e518bf7d75ab0f3c8dea33cb724d42e2a2ec17a55a950fa375d1eeee",
+      "normal-exit-mnemonic.png": "b9254d17e518bf7d75ab0f3c8dea33cb724d42e2a2ec17a55a950fa375d1eeee",
+      "normal-exit-menu.png": "b9254d17e518bf7d75ab0f3c8dea33cb724d42e2a2ec17a55a950fa375d1eeee"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "1200quit": {
+    "directory": "build/m5a/title-menusdepartquit1200-4",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-quit-shortcut.png": "d5133e695fca5d380f2bc7e19832fd3b65ea08245323d6df2ae634b24aa9331f",
+      "normal-quit-mnemonic.png": "d5133e695fca5d380f2bc7e19832fd3b65ea08245323d6df2ae634b24aa9331f",
+      "normal-quit-menu.png": "40a861b4d5c2f8e7fe2c15be977eee746771bd5fbb7406e4ace0d2cc075db565",
+      "normal-after-departure.png": "6e02efed78bf730447d424ef39a3fddf9ce8fb759e1ab8209a793ee970ce8c4d"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "1200retire": {
+    "directory": "build/m5a/title-menusdepartretire1200-4",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-retire-shortcut.png": "4d5d16a2e99da544abad13453c058a5c5c21b48ebe5225c5f88b670a86e7828d",
+      "normal-retire-mnemonic.png": "4d5d16a2e99da544abad13453c058a5c5c21b48ebe5225c5f88b670a86e7828d",
+      "normal-retire-menu.png": "f8021dcc1b6544c444cc8c68b0c0290b58ed0b27646480ad0b97452a71a61e89",
+      "normal-Power-history.png": "23c7d09a1549cbfec7d0ab47708febe158aa1455975497412b1b1d40d72a019a",
+      "normal-Civilization-score.png": "fc8bbbdb11cc3edc057f267623cd57191ad4fe48b07ccb634c93d27786cad702",
+      "normal-Civilization-rating.png": "f8c7ac09391a96f488428a896af8fa5f58c176fa589f0331e769e1e61ee90238",
+      "normal-Hall-of-Fame.png": "f65c0c3126899e97672b50ebf886c9d68efcfff1a2cb3e120322afa71a5c6fed",
+      "normal-after-departure.png": "6e02efed78bf730447d424ef39a3fddf9ce8fb759e1ab8209a793ee970ce8c4d"
+    },
+    "identitySha256": "d1b07d443a3faa09bbdd1d9d2b38f5147ef16c3f5114308825c36b481126773c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "bab371a2a4cb5226fec58300e50a60a526c8c9b31245f6f23890c02ec7070d17",
+      "OpenCiv2.App": "e9181b90e48fcbe14178b8d1247205b3bf4940ea87d7e99e4226a84871acca8f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  }
+}

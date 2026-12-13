@@ -58,7 +58,7 @@ internal sealed partial class SinglePlayerView
         }
         if (status is { Enabled: true } or { EverCheated: true })
         { Accept(); return; }
-        var confirm = new Button { Content = exit ? "Quit game" : "Enable cheat mode" };
+        var confirm = new Button { Content = exit ? "Quit for everyone" : "Enable cheat mode" };
         var cancel = new Button { Content = "Cancel" };
         AutomationProperties.SetAutomationId(confirm, "hotseat.confirm");
         AutomationProperties.SetAutomationId(cancel, "hotseat.decline");
@@ -71,6 +71,11 @@ internal sealed partial class SinglePlayerView
         optionPanel.IsVisible = true;
         UpdateDesk();
         optionPanel.BringIntoView();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (cancel.IsEffectivelyVisible && optionPanel.Children.Contains(actions))
+            { cancel.Focus(); }
+        });
     }
 
     private void CloseOptions()
