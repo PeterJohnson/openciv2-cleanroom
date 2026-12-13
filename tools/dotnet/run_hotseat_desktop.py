@@ -29,6 +29,7 @@ def main():
     parser.add_argument('--roster', choices=['join','capacity','premade'])
     parser.add_argument('--wrong-mode-save', type=Path)
     parser.add_argument('--world-map', type=Path)
+    parser.add_argument('--city-review', action='store_true')
     parser.add_argument('--review-width', type=int, choices=[800, 1200])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
@@ -43,6 +44,8 @@ def main():
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.city_review and (not args.review_width or args.roster or args.custom_scenario or args.native_save):
+        parser.error('--city-review needs the ordinary two-player review layout')
     if args.roster and (not args.review_width or args.custom_scenario or args.native_save):
         parser.error('--roster requires --review-width and the classic setup profile')
     if bool(args.roster) != bool(args.wrong_mode_save):
@@ -64,6 +67,8 @@ def main():
         parser.error('--turn-event requires --native-scenario without --joint-tasks')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
+    if args.city_review:
+        leaves.update({"menu.txt","units.gif","terrain1.gif","terrain2.gif","icons.gif","improve.gif"})
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
     entrypoint = next(Path(arg).resolve() for arg in args.adapter if arg.endswith('.dll') and Path(arg).is_file())
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
@@ -190,7 +195,7 @@ def main():
             assert not state['controls']['chat']['enabled'] and not state['controls']['simultaneous']['enabled']
             if args.roster and not next(c['Value'] for c in state['prompt']['Checks'] if c['Id'] == 'open'):
                 click('open')
-            click('accept'); choose('hotseat-timer', 0 if args.roster else 1)
+            click('accept'); choose('hotseat-timer', 0 if args.roster or args.city_review else 1)
             state = question('hotseat-count')
             counts = sorted(int(row['Label']) for row in state['prompt']['Options'])
             assert counts == list(range(2, 8 if capacity else 4))
@@ -298,8 +303,22 @@ def main():
                 assert state['play']['ActiveUnit']
                 assert state['cursor'] == state['play']['Units'][0]['Unit']['Position'], state['cursor']
 
+            def finish_review():
+                build = json.loads(Path(str(observation) + '.identity.json').read_text())
+                compiled = validate(build)
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                for path,digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True,
+                    'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
+                    'map': identity.sha(args.world_map) if args.world_map else None, 'reportingInputs': reporting,
+                    'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+
             first = playable('Seat One')
             active_cursor(first)
+            if args.city_review:
+                # The handoff can settle before the full atlas and menu are drawn.
+                wait(lambda s: s.get('mapDrawn') and (s.get('commandState', {}).get('password') or {}).get('enabled'))
+                capture('authenticated-map')
             if args.roster:
                 def private(fragment):
                     state = wait(lambda s: fragment in (s.get('handoffText') or ''))
@@ -403,14 +422,7 @@ def main():
                 wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
                 if not capacity: assert b'Joined Leader\x00' in saved.read_bytes()
                 checks.append({'name': 'after-join', 'notice': notice['handoffText'], 'save': identity.sha(saved)})
-                build = json.loads(Path(str(observation) + '.identity.json').read_text())
-                compiled = validate(build)
-                driver.close_window(window); assert process.wait(timeout=10) == 0
-                for path,digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
-                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True,
-                    'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
-                    'map': identity.sha(args.world_map) if args.world_map else None, 'reportingInputs': reporting,
-                    'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+                finish_review()
                 return
             set_password('Seat One')
             click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'].lower())
@@ -437,6 +449,150 @@ def main():
             wait(lambda s: s.get('handoff'))
             second = playable('Seat Two')
             active_cursor(second)
+            if args.city_review:
+                assert "Hidden One" not in json.dumps(second) and not second.get("cityOpen")
+                capture("other-seat")
+                click("end")
+                returned = playable("Seat One")
+                assert any(c["Name"] == "Hidden One" for c in returned["cities"]["Records"])
+                driver.chord("Shift_L", "c")
+                wait(lambda s: s.get("findResults"))
+                click("find.open")
+                shown = wait(lambda s: s.get("cityOpen") and (s.get("cityControls", {}).get("tile.20") or {}).get("enabled"))
+                capture("owner-city")
+
+                def report(s):
+                    return (s.get("city") or {}).get("City") or {}
+
+                def action(key):
+                    click(key, "cityControls")
+
+                def ready(s):
+                    return s.get("cityOpen") and not s.get("prompt") and (s["cityControls"].get("close") or {}).get("enabled")
+
+                original = report(shown)
+
+                def worked(city):
+                    return [t["Index"] for t in city["Tiles"] if t["Worked"]]
+
+                assert original["Name"] == "Hidden One" and worked(original) == [15, 20]
+                assert not wait(lambda s: s["cityControls"].get("sell.1"))["cityControls"]["sell.1"]["enabled"]
+                action("tile.15")
+                free = wait(lambda s: ready(s) and worked(report(s)) == [20])
+                assert len(report(free)["Citizens"]["Specialists"]) == 1
+                capture("specialist")
+                action("tile.3")
+                moved = wait(lambda s: ready(s) and worked(report(s)) == [3, 20])
+                assert not report(moved)["Citizens"]["Specialists"]
+                capture("reassigned")
+                for detail in ["happiness", "support-map", "production-tab", "information", "units"]:
+                    action(detail)
+                    page = wait(lambda s: s.get("cityDetail") == detail)
+                    assert worked(report(page)) == [3, 20]
+                    capture(detail)
+                action("local.0")
+                wait(lambda s: s["cityControls"].get("order.cancel"))
+                capture("orders")
+                action("order.cancel")
+                wait(lambda s: ready(s) and not s["cityControls"].get("order.cancel"))
+                action("view")
+                wait(lambda s: s.get("panorama"))
+                capture("panorama")
+                driver.key("Escape")
+                wait(lambda s: ready(s) and not s.get("panorama"))
+                action("production")
+                options = wait(lambda s: s.get("prompt") and s.get("focusedReply") == 3)
+                capture("options")
+                assert "2" in options["choices"] and "3" in options["choices"]
+                click("2", "choices")
+                changed = wait(lambda s: ready(s) and report(s)["Production"]["Item"] == 2)
+                assert report(changed)["Production"]["Stock"] == original["Production"]["Stock"]
+                action("buy")
+                question = wait(lambda s: s.get("prompt") and s.get("focusedReply") == 0)
+                assert set(question["choices"]) == {"0"} and "16" in question["prompt"]
+                capture("purchase")
+                click("0", "choices")
+                settled = wait(ready)
+                assert report(settled)["Production"] == report(changed)["Production"]
+                action("close")
+                wait(lambda s: not s.get("cityOpen") and s["play"]["CanAct"])
+                click("end")
+                gate = wait(lambda s: s.get("handoff"))
+                assert (
+                    not gate["mapDrawn"]
+                    and not gate.get("city")
+                    and not gate.get("cities")
+                    and "Hidden One" not in json.dumps(gate)
+                )
+                other = playable("Seat Two")
+                assert "Hidden One" not in json.dumps(other) and not other.get("cityOpen")
+                capture("second-private")
+                click("end")
+                again = playable("Seat One")
+                assert again["play"]["ActiveUnit"]
+                driver.chord("Shift_L", "c")
+                wait(lambda s: s.get("findResults"))
+                click("find.open")
+                reopened = wait(lambda s: ready(s) and report(s).get("Name") == "Hidden One")
+                assert report(reopened)["Production"]["Item"] == 2 and worked(report(reopened)) == [3, 20]
+                capture("return")
+                checks.append(dict(name="management", before=original, after=report(settled), restored=report(reopened)))
+
+                action("close")
+                wait(lambda s: not s.get("cityOpen") and s.get("play", {}).get("CanAct"))
+
+                def rotate():
+                    state = wait(lambda s: s.get("handoff") or (s.get("play") or {}).get("CanAct"))
+                    if not state.get("handoff"):
+                        click("end")
+                        wait(lambda s: s.get("handoff"))
+                    next_seat = playable("Seat Two")
+                    assert all(name not in json.dumps(next_seat) for name in ("Hidden One", "Hidden Two"))
+                    click("end")
+                    return playable("Seat One")
+
+                for i in (1, 2):
+                    before = wait(lambda s: s.get("mode") == "MoveUnits" and (s.get("play") or {}).get("CanAct"))
+                    driver.key("Next")
+                    wait(
+                        lambda s: s.get("handoff")
+                        or s.get("command") != before.get("command")
+                        and (s.get("play") or {}).get("CanAct")
+                    )
+                    owner = rotate()
+                    assert any(
+                        u["Unit"]["Type"]["Value"] == 0 and u["Unit"]["Position"] == {"X": 60 + i, "Y": 8 + i}
+                        for u in owner["play"]["Units"]
+                    ), owner["play"]["Units"]
+                click("city.found")
+                entry = wait(lambda s: s.get("textInput") and (s.get("command") or {}).get("Interaction"))
+                driver.click(window, entry["textInput"])
+                driver.chord("Control_L", "a")
+                type_text("Hidden Two")
+                click("0", "choices")
+                wait(lambda s: "Hidden Two" in (s.get("prompt") or "") and s.get("choices", {}).get("0"))
+                click("0", "choices")
+                owner = rotate()
+                assert len(owner["cities"]["Records"]) == 2
+                assert sum(u["Unit"]["Type"]["Value"] == 2 for u in owner["play"]["Units"]) == 1
+                capture("production-complete")
+                driver.chord("Shift_L", "c")
+                wait(lambda s: len(s.get("findResults") or []) == 2)
+                click("find.open")
+                initial = report(wait(ready))
+                action("next")
+                next_city = report(wait(lambda s: ready(s) and report(s)["Name"] != initial["Name"]))
+                assert {initial["Name"], next_city["Name"]} == {"Hidden One", "Hidden Two"}
+                assert initial["Owner"] == next_city["Owner"] and initial["City"] != next_city["City"]
+                capture("next-city")
+                action("previous")
+                wait(lambda s: ready(s) and report(s)["City"] == initial["City"])
+                capture("previous-city")
+                checks.append(dict(name="cycle", cities=owner["cities"]["Records"]))
+                action("close")
+                wait(lambda s: not s.get("cityOpen") and (s.get("play") or {}).get("CanAct"))
+                finish_review()
+                return
             set_password('Seat Two')
             assert 'Hidden One' not in json.dumps(second)
             checks.append({'name': 'second-player-private-view', 'state': second})

@@ -195,11 +195,15 @@ public sealed class SinglePlayerCityTurns
         { try { action(); } catch (Exception error) when (error is not OutOfMemoryException) { Remember("city_turn_presentation_failed"); } }
         private void PublishProduction(OperationContext context, CityProductionResult result)
         {
-            CityTarget target = new(city, World.Entities.Cities.At(city).Token);
+            // Hotseat upkeep belongs to the round, not an individual command.
+            // Its production event is routed separately to the owning seat.
+            var actor = context.PlayerActor?.Civilization;
+            ref readonly var current = ref World.Entities.Cities.At(city);
+            CityTarget target = new(city, current.Token);
             if (result.Unit is { Outcome: UnitProductionOutcome.Completed, Unit: { } unit })
             {
-                if (context.Actor.Civilization.Value == World.Entities.Cities.At(city).Owner.Value
-                    && context.Actor.Civilization == World.Entities.Units.At(unit.Slot).Owner)
+                if (actor == current.Owner
+                    && actor == World.Entities.Units.At(unit.Slot).Owner)
                 { context.Effect("unit.produced", new([new("unit", new CommandValue.Unit(unit)), new("city", new CommandValue.City(target))])); }
                 else
                 { context.Publish(); }
@@ -207,7 +211,7 @@ public sealed class SinglePlayerCityTurns
             }
             else if (result.Unit?.Outcome == UnitProductionOutcome.CreationFailed)
             {
-                if (context.Actor.Civilization.Value == World.Entities.Cities.At(city).Owner.Value)
+                if (actor == current.Owner)
                 { context.Effect("city.production_spent", new([new("city", new CommandValue.City(target))])); }
                 else
                 { context.Publish(); }

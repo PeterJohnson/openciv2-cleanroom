@@ -1,0 +1,2648 @@
+[
+  {
+    "path": "build/m5a/local800-city9.json",
+    "sha256": "c8a967d62607cd21354b95a89eb096ce27729f152ff03e68ca628ca3b610c808",
+    "build": "cf5cf9f24acba5b3e4207dc94a429303646113fd14fae0951b79239f181703dd",
+    "sdk": "11.0.101",
+    "driver": "ec4a591ce3e2a8b05efd9dd39d74c9dd56909c48fe98fd53870b6878da0b7062",
+    "content": "ec2a8d672105fd660beb10c5b0f935a4da2f5396fade6722898a102d4fe90a3b",
+    "checks": [
+      {
+        "name": "world-retry",
+        "capture": "fd89d2329b86af03b4922d5a45ca860065edf13058c7ce38ef78eb6522e4464e"
+      },
+      {
+        "name": "cancelled-hotseat-candidate"
+      },
+      {
+        "name": "seat-count",
+        "capture": "d0f645deacf69c2b40d8990e80e80c32deb926e467db2b5be9a8f6769fba11a5"
+      },
+      {
+        "name": "two-player-roster"
+      },
+      {
+        "name": "computer-turn",
+        "capture": "d016054d37c9307eea89ca8cf4fc5ec1124390727490cc8e62481580d829ee61"
+      },
+      {
+        "name": "pass",
+        "capture": "edcd2c7caa3da5f2c3befede08d7e10590aa85393fae75682a76e1a7815e5708"
+      },
+      {
+        "name": "authenticated-map",
+        "capture": "6daf3dc71f5ad19c18a5a6a9c7e6b0d0d5aced604a842e9e2b84a8987c75fb0c"
+      },
+      {
+        "name": "mismatch-Seat-One",
+        "capture": "e07c4bdb3870f519592393bf43d81548f21c4b65f5866e3e21c6881b5171b23d"
+      },
+      {
+        "name": "password-set-seat-one"
+      },
+      {
+        "name": "incorrect-old-password-and-cancelled-change"
+      },
+      {
+        "name": "first-authenticated-player"
+      },
+      {
+        "name": "other-seat",
+        "capture": "7d097531f2badc2e8dcb7bb9ecd05a05aa249e076ce4e6326d9063c21bb93e67"
+      },
+      {
+        "name": "owner-city",
+        "capture": "bc4f0fd06b35c8a2667950ccb1085081f8c528aee804e43a574d760dcddc80e9"
+      },
+      {
+        "name": "specialist",
+        "capture": "cea4093c3f775966a4bc487a5c507fd7fc240690260eed4f05a7c231335db5a4"
+      },
+      {
+        "name": "reassigned",
+        "capture": "f28cc0c5decc1252f7fb15724e9d1dedc58705da410caf0e57c149f8784e88f7"
+      },
+      {
+        "name": "happiness",
+        "capture": "41eb11c3ede0409144c29c9983dd1268a612359b3ce0f1d4313177d70452d262"
+      },
+      {
+        "name": "support-map",
+        "capture": "b6aef6ae321e732aeefcbf857681ba898513b68e09fc44f3468ae14d32188375"
+      },
+      {
+        "name": "production-tab",
+        "capture": "1959ae4c47c7eee90ad61bc7c3dc0af76bb8a04a7c25436c12c66905d2c4cc82"
+      },
+      {
+        "name": "information",
+        "capture": "d937ab080459a969fe26da857e4726881698e47608617f0e564071bc768f7cc3"
+      },
+      {
+        "name": "units",
+        "capture": "d0d8cff5fdb2eaf13b140385f0ca550e72e03c24108d00c0fd34824b905f6cb7"
+      },
+      {
+        "name": "orders",
+        "capture": "d19cb459fdf0b1b3e7abee66300248a2b41bd7d0c5f28174689e39e5e62b5c51"
+      },
+      {
+        "name": "panorama",
+        "capture": "e8d62c4fc19bd5513fbd89ce9908ad203ebd718448702ee436257dbaa1009f82"
+      },
+      {
+        "name": "options",
+        "capture": "c8dceda1bcc53ec02cfddabdb18d30a21e07d4e2b29f6b90a0f8081ecd028a6c"
+      },
+      {
+        "name": "purchase",
+        "capture": "d1feecbc3aa86171560b74244ab7c45793c079569daa30c759650c13ecf1f9d5"
+      },
+      {
+        "name": "second-private",
+        "capture": "5710bab2051b221b2aa8d19b3b3d7d797e8abcc5968af89ae8eaf1f6ff45b88d"
+      },
+      {
+        "name": "return",
+        "capture": "451e88d4d71c1c05d2a23e775ec699c93b9999064eee0519c8d79a2886f2be63"
+      },
+      {
+        "name": "management",
+        "before": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 2,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 3,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -17
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 3,
+            "Name": "Phalanx",
+            "Stock": 3,
+            "Cost": 20,
+            "Turns": 6,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        },
+        "after": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 2,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 2,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -18
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Warriors",
+            "Stock": 3,
+            "Cost": 10,
+            "Turns": 4,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        },
+        "restored": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 4,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 2,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -18
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Warriors",
+            "Stock": 5,
+            "Cost": 10,
+            "Turns": 3,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        }
+      },
+      {
+        "name": "production-complete",
+        "capture": "d4af575bdca02cc59bd3c97ce87be1afac4deb88e71ac530c7ca4781a30ab05d"
+      },
+      {
+        "name": "next-city",
+        "capture": "9b80ac4880dbea2f0dbe440fc4a5d6d8b531d1ccc035c6f4baf5a316eb8afd18"
+      },
+      {
+        "name": "previous-city",
+        "capture": "4182a9ede1649e736f3af4f5cb7cd32d79c04b286fb0ae838abb282e50e5b80c"
+      },
+      {
+        "name": "cycle",
+        "cities": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 60,
+              "Y": 8
+            },
+            "Name": "Hidden One",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 62,
+              "Y": 10
+            },
+            "Name": "Hidden Two",
+            "Size": 1,
+            "Production": 3,
+            "FoodBox": 2,
+            "ShieldBox": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/local1200-city9.json",
+    "sha256": "d882d08a8afdd0edc213e75897e32ed53e532136587737b09f998d9b2c1cf064",
+    "build": "cf5cf9f24acba5b3e4207dc94a429303646113fd14fae0951b79239f181703dd",
+    "sdk": "11.0.101",
+    "driver": "ec4a591ce3e2a8b05efd9dd39d74c9dd56909c48fe98fd53870b6878da0b7062",
+    "content": "ec2a8d672105fd660beb10c5b0f935a4da2f5396fade6722898a102d4fe90a3b",
+    "checks": [
+      {
+        "name": "world-retry",
+        "capture": "d8fd866a2a0d9efd598e5d1eb10f4cf005a6248fb13ca1244ff6f78969804d0e"
+      },
+      {
+        "name": "cancelled-hotseat-candidate"
+      },
+      {
+        "name": "seat-count",
+        "capture": "486050654eeb1d4641ae33145dfc8a1b568db8a0787c8df76978c42942407366"
+      },
+      {
+        "name": "two-player-roster"
+      },
+      {
+        "name": "computer-turn",
+        "capture": "817cf581d07bbcc6f0933e8597856130c185aceb7184be443062faf61653c9a4"
+      },
+      {
+        "name": "pass",
+        "capture": "1739ccb0fcdb964c950ae983b516169f5c2f3d3f0b23e61ac73741c17aefd8ab"
+      },
+      {
+        "name": "authenticated-map",
+        "capture": "b74e5efa65e960f6d5322d679bfb33827b1d8d21385b1a3e5d18126d672fadca"
+      },
+      {
+        "name": "mismatch-Seat-One",
+        "capture": "9e165453ee37481716024a256d2b1a215e9e695eaf6104ec7080dc37debdc985"
+      },
+      {
+        "name": "password-set-seat-one"
+      },
+      {
+        "name": "incorrect-old-password-and-cancelled-change"
+      },
+      {
+        "name": "first-authenticated-player"
+      },
+      {
+        "name": "other-seat",
+        "capture": "d303bf77e4122da3f6be8bf9157fe27ad5926e7d6560ed59001bd5ebb6faf24b"
+      },
+      {
+        "name": "owner-city",
+        "capture": "747fa3e29e24b5a488ba12edc18235ef57e1afb02183a666740f1165f7f02273"
+      },
+      {
+        "name": "specialist",
+        "capture": "4ad0ed16a6b46eb8f0521f754c2871703b19de42671a5f1fbeb32d63a2ecdf80"
+      },
+      {
+        "name": "reassigned",
+        "capture": "f98ca67dee0555be440d084bc5b2129e21acf881a9a82c1e1a42ee7c0c8b6dad"
+      },
+      {
+        "name": "happiness",
+        "capture": "45d3248825de7eae76aa30ab309c0e7e25bcece6f000d4d00a7cb0e6564d0106"
+      },
+      {
+        "name": "support-map",
+        "capture": "4356614c4d832307f92392095578325c422ab8c63915cdf84e3086af45f5381f"
+      },
+      {
+        "name": "production-tab",
+        "capture": "3d71f056132870dc0c403331c0b0a5865605e891500e1678507ebecff78250b8"
+      },
+      {
+        "name": "information",
+        "capture": "61266fd3fe744a9c528be9d0862a649359de6c38278ac751197900fd9a56403e"
+      },
+      {
+        "name": "units",
+        "capture": "4eabfbafdaa8bb7f5adbcfd888af65914a328a4c37e9b03ebdb5821219b7bc4a"
+      },
+      {
+        "name": "orders",
+        "capture": "4c213923c9015f6ad1591f279c839c0777af2226e0237f295a0d58e5877e3831"
+      },
+      {
+        "name": "panorama",
+        "capture": "74e527a121b59f201a6be5909a6d68efd8282eb08bbd822c9e167b08e1712dc3"
+      },
+      {
+        "name": "options",
+        "capture": "66c30c3cb00267bda27fc598d85b980030b698555a45d0f815334d43190056c6"
+      },
+      {
+        "name": "purchase",
+        "capture": "bfc6e92b7173ece1c84912553f03fa1427b9bc6c888cef71bba2e7524c1256e7"
+      },
+      {
+        "name": "second-private",
+        "capture": "cf65199650abc0c5ec724924ca01e7e665dbbc610c8a6c011ad2ddbdac6b0c72"
+      },
+      {
+        "name": "return",
+        "capture": "321abfe794122d1f459aac1d42100a02c87786c9afeb656e38517ffa11374453"
+      },
+      {
+        "name": "management",
+        "before": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 2,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 3,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -17
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 3,
+            "Name": "Phalanx",
+            "Stock": 3,
+            "Cost": 20,
+            "Turns": 6,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        },
+        "after": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 2,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 2,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -18
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Warriors",
+            "Stock": 3,
+            "Cost": 10,
+            "Turns": 4,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        },
+        "restored": {
+          "City": {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 1
+          },
+          "Name": "Hidden One",
+          "Position": {
+            "X": 60,
+            "Y": 8
+          },
+          "Size": 1,
+          "FoodStock": 4,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 2,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 1,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 1,
+            "Tax": 0,
+            "Pollution": -18
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Warriors",
+            "Stock": 5,
+            "Cost": 10,
+            "Turns": 3,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 61,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 62,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 61,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 60,
+                "Y": 10
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 59,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 58,
+                "Y": 8
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 59,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 60,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 62,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 62,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 58,
+                "Y": 10
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 58,
+                "Y": 6
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 61,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 63,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 0,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 63,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 61,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 59,
+                "Y": 11
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 1,
+              "Trade": 0
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 57,
+                "Y": 9
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 57,
+                "Y": 7
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 0
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 59,
+                "Y": 5
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 0,
+              "Trade": 2
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 60,
+                "Y": 8
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "Palace",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [
+            {
+              "Target": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                }
+              },
+              "Type": {
+                "Value": 0
+              },
+              "Owner": {
+                "Value": 1
+              },
+              "Name": "Settlers",
+              "Owned": {
+                "Slot": {
+                  "Value": 3
+                },
+                "Token": {
+                  "Value": 4,
+                  "Occupied": true
+                },
+                "Position": {
+                  "X": 60,
+                  "Y": 8
+                },
+                "Type": {
+                  "Value": 0
+                },
+                "MovesUsed": 0,
+                "Damage": 0,
+                "Orders": -1,
+                "Home": null
+              }
+            }
+          ],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "Hides",
+            "Wool",
+            "Beads",
+            "Cloth",
+            "Salt",
+            "Coal",
+            "Copper",
+            "Dye",
+            "Wine",
+            "Silk",
+            "Silver",
+            "Spice",
+            "Gems",
+            "Gold",
+            "Oil",
+            "Uranium"
+          ]
+        }
+      },
+      {
+        "name": "production-complete",
+        "capture": "ee23e3c09a0a4be50789d5f2eb3843c84362ec8288e1fc4bab1237cfa2e63093"
+      },
+      {
+        "name": "next-city",
+        "capture": "e0bc2f2858cc4756abbeb97687b326f6d35a99cca54bdee9c8c5b69210bcbf25"
+      },
+      {
+        "name": "previous-city",
+        "capture": "983e0c673d3c72651b77cafc975236849eaab479781286a69e9a2e6093323c16"
+      },
+      {
+        "name": "cycle",
+        "cities": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 60,
+              "Y": 8
+            },
+            "Name": "Hidden One",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 62,
+              "Y": 10
+            },
+            "Name": "Hidden Two",
+            "Size": 1,
+            "Production": 3,
+            "FoodBox": 2,
+            "ShieldBox": 3
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. Verify city actions across hotseat handoffs. |
+| M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -2032,6 +2032,38 @@ The synthetic launch fixture retains an earlier blank founding name.
 [Control checks](validation/m5a-weather-controls.json) cover binding,
 hotseat, advisors, bundled startup, resume and autosave. W05, F04, V01
 and C04 passed 242 focused cases. All 3,324 native cases passed.
+
+## Hotseat city management
+
+[Two generated games](validation/m5a-seat-city.json) used seed 99, two
+human players, an unlimited timer and the [city review driver](testing/README.md)
+at 800×600 and 1200×850. These are automated desktop inputs, separate
+from the live hotseat review.
+
+- After authentication, open Hidden One through Find City. Release worker
+  15, inspect the specialist, assign tile 3, then visit Happiness, Map,
+  Automation, Info and Units. Cancel the settler orders, inspect City View
+  and check that the palace cannot be sold.
+- Change Phalanx to Warriors, keeping three shields. A purchase costing
+  16 gold was unavailable with an empty treasury. Check the concealed handoff
+  and second seat. Return with the first player's password, verify the new
+  assignment and production, move the remaining settler twice and found
+  Hidden Two. Verify one Warriors unit and cycle both cities before closing.
+- The first check ran before the palace control was arranged. Waiting for
+  the control fixed that test. Both initial extended runs then ended with
+  `operation_exception`. A diagnostic repeat timed out capturing a window.
+  The next traced the failure to command effects when unit production
+  finished during a round with no player actor. Both corrected runs
+  reached city cycling. A concurrent build invalidated the first corrected
+  runs' artifact hashes. The linked runs repeat the sequence against stable
+  builds with explicit graphics and font packages. One 1200 run timed out
+  opening the password menu. The repeated pair waits for the authenticated
+  map to finish drawing before the menu check. The round publishes the change and the owning
+  seat still receives its separate production event.
+
+[Control checks](validation/m5a-seat-controls.json) covered desktop
+bindings, hotseat, advisors and bundled startup, resume and autosave.
+All 3,324 native cases passed.
 
 ## Dialogs
 

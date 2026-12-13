@@ -4295,6 +4295,16 @@ tests old-password mismatch and cancellation, checks that a failed handoff stays
 concealed, authenticates the returning player, and clears a password. Observation
 receipts exclude entered secrets. It does not qualify original-game interchange,
 native checkpoints or player automation.
+
+For the separate two-city hotseat regression, add `--city-review --review-width 800`
+before `--adapter`. Repeat at 1200 with a new output path. Use a 1600×1050
+virtual screen and the classic text inputs. Pass explicit `--assets` and `--fonts` paths
+after the desktop DLL to select full graphics and fonts. This route sets
+an unlimited turn timer, founds a city, changes workers and production,
+checks private handoffs and continues through unit completion and a second
+city. It exits after cycling cities. Run the default route separately for
+timer and save coverage.
+
 Run the ordinary setup driver and native seat-binding probe as shared-control
 regressions.
 
