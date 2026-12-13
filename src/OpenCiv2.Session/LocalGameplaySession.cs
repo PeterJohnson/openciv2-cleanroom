@@ -130,9 +130,15 @@ public abstract partial class LocalGameplaySession : IDisposable
                     return null;
                 }
 
+                bool automatic = owner < 0;
+                if (automatic)
+                {
+                    owner = -owner;
+                }
+
                 active = true;
-                return new SpaceshipStatusOperation(owner, owner == world.Multiplayer.LocalHuman, _ => Cities.Spaceship,
-                    null, content.Values.Spaceship, content.Values.Calendar, previous, () => active = false);
+                return new SpaceshipStatusOperation(owner, !automatic && owner == world.Multiplayer.LocalHuman, _ => Cities.Spaceship,
+                    null, content.Values.Spaceship, content.Values.Calendar, previous, () => active = false, automatic);
             }
             presentation = presentation with { Civilization = presentation.Civilization with { ShipWindow = OpenShip } };
         }

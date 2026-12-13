@@ -34,8 +34,22 @@ public abstract partial class LocalGameplaySession
         Register(Hall, "View recorded Hall of Fame games.", [], [new("rank")], (_, _) => new HallOfFameOperation(hall));
         runtime.RegisterCommand(new(CouncilDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => CouncilCommand()));
         runtime.RegisterCommand(new(ForeignDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => ForeignCommand()));
-        Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (_, _) =>
-            new SpaceshipSelectionOperation(_ => Cities.Spaceship, presentation.Civilization.ShipWindow, content.Values.Spaceship, content.Values.Calendar));
+        Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (context, _) =>
+        {
+            var effects = presentation.Civilization;
+            // Older desktop saves can still carry a pending negative launch request.
+            if (effects.TakeLaunch is { } take)
+            {
+                for (int owner = 0; owner < EntityLimits.Civilizations; owner++)
+                {
+                    if (take(owner))
+                    {
+                        return effects.ShipWindow(-owner, SpaceshipUpkeep.Capture(context.World, owner)) ?? new SuppressedShip();
+                    }
+                }
+            }
+            return new SpaceshipSelectionOperation(_ => Cities.Spaceship, effects.ShipWindow, content.Values.Spaceship, content.Values.Calendar);
+        });
         Register(Commodities, "Search known commodity supply and demand after discovering Trade.", [], [],
             (context, _) => new CommoditySearchOperation(context.Actor.Civilization.Value, context.Actor.Participant));
         // V08's multiplayer departure has a distinct roster/elimination tail. Do not

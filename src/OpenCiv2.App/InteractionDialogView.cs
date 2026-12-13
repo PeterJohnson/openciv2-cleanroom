@@ -278,9 +278,9 @@ internal sealed class InteractionDialogView : UserControl
                 card.MaxWidth = 900;
                 title.Text = display.Title;
             }
-            else if (view.Spec.SpaceshipLaunch is not null)
+            else if (view.Spec.SpaceshipLaunch is { } launchOwner)
             {
-                title.Text = "Launch requested";
+                title.Text = launchOwner == view.Identity.Client.Observer ? "Launch requested" : "Rival spaceship launched";
             }
 
             if (meeting)

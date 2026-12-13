@@ -1220,7 +1220,15 @@ internal sealed partial class SinglePlayerView : UserControl
             Issue(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(selectedCity))])));
         }
         else if (resumeView && play is { CanAct: true } && presentation.PendingShip is not null)
-        { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
+        {
+            // Preserve older view state through authentication. Only a backed
+            // negative launch or slot zero enters the automatic window.
+            if (presentation.PendingShip is > 0 or <= -EntityLimits.Civilizations)
+            {
+                presentation.PendingShip = null;
+            }
+            Submit(SinglePlayerSession.Spaceship);
+        }
         else if (!paused && (resumeView || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
             && (!play.InputRequired || !play.PlayerPhase ||
                 !cityOpen && !desk.IsVisible && !gameMenu.IsOpen && !encyclopedia.IsVisible && !finder.IsVisible &&

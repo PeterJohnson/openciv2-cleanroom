@@ -459,6 +459,27 @@ to play. [Regression checks](validation/m5a-parts-regression.json) cover the
 launch controls, advisors, handoffs and private expiry. These tests use the
 authored profile's placeholder names for rules and advances.
 
+### Automatic launch
+
+[Eight desktop runs](validation/m5a-auto-launch.json) cover `--ship automatic`,
+`pending`, `solo` and `solar` at both widths. An initial attempt had more
+modules than the AI limit. The final authored rival builds its missing
+solar array during city processing. Its existing launch mutation leads
+directly to the private presentation and then its own read-only report.
+No manual launch effect fires. Continue, answer research and inspect again
+to verify the same ship and arrival. A separate fixture resumes a negative
+request retained in the native desktop view. The local and production
+controls still launch once or install one part respectively.
+
+One driver saw outgoing buttons after the interaction ended. It now waits
+for a current interaction identity. An early range check changed private
+saved inputs during restoration. Validation now occurs at dispatch.
+[Regression results](validation/m5a-auto-launch-regression.json) include
+authentication, expiry, handoffs and the launch video checks. The latter
+interrupt playback with Skip, reject a late frame, replay and continue
+during playback without a second launch. Synthetic media qualifies control
+flow only. Independent comparison remains open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -556,7 +577,7 @@ authored profile's placeholder names for rules and advances.
 | SP01 | World → Spaceships or F12 · P05/V07 §7 | open | [Spaceships](#spaceships). Classic menu route remains. |
 | SP02 | Build or add a part · C06/V07 §§4–5 | desktop checked | [Assembly](#city-production-and-assembly). Independent visual comparison pending. |
 | SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
-| SP04 | Launch and return · V07 §§6–7/P10 | open | [Spaceships](#spaceships). Automatic rival launch and interruption remain. |
+| SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | open | — |
 | DP01 | Emissary and audience · V05 §§2,6 | open | — |

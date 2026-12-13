@@ -13,7 +13,10 @@ namespace OpenCiv2.Session;
 public sealed record SinglePlayerCivilizationTurnEffects(IRelationReviewEffects Relations,
     Action<int, int> WarEnded, Action RefreshStatus, Action<MapPoint> RecoveryRedraw,
     Func<int, OwnedList<short>, ISpaceshipWindowOperation?> ShipWindow,
-    Action<OperationContext, int>? Autosave = null);
+    Action<OperationContext, int>? Autosave = null)
+{
+    public Func<int, bool>? TakeLaunch { get; init; }
+}
 
 /// <summary>F04 §6 complete local civilization upkeep over actual shared gameplay services.
 /// The round scheduler admits the owner; upkeep does not add a human/alive eligibility test
@@ -124,11 +127,19 @@ public sealed class SinglePlayerCivilizationTurns
                             child = services.cities.Begin(owner, recipient, intelligence, call + "/cities");
                             break;
                         case 1:
+                            // V07 already launched the rival in C06. Drain the request while
+                            // this owner still holds upkeep, before another civilization acts.
+                            if (services.effects.TakeLaunch?.Invoke(owner) == true)
+                            {
+                                child = services.effects.ShipWindow(-owner, ship!.BeforeParts);
+                            }
+                            break;
+                        case 2:
                             child = new CivilizationPostCityOperation(owner, startGold, services.diplomacy, services.assessment,
                                 services.gameplay.Lifecycle.Incidents, services.preferences, services.choices, recipient, intelligence,
                                 call + "/politics", call + "/assessment");
                             break;
-                        case 2:
+                        case 3:
                             if (ship!.NeedsPresentation())
                             {
                                 child = new SpaceshipPresentationOperation(owner, ship.BeforeParts, _ => services.cities.Spaceship,

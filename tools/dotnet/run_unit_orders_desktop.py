@@ -34,12 +34,48 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
         assert ship['CanLaunch'] == ('1' in question['choices'])
         return ship
 
+    if variant in ('automatic','pending'):
+        if variant == 'automatic':
+            driver.click(window, initial['controls']['end'])
+        seen = False
+        ship = None
+        previous = None
+        for _ in range(10):
+            step = wait(lambda s: s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None, previous)
+                        or (s.get('play') or {}).get('CanAct') and s['play']['Turn'] > initial['play']['Turn'])
+            if not step.get('choices'):
+                break
+            previous = step['command']['Interaction']['Id']
+            if step['prompt'] == 'Choose the next advance.':
+                wait(lambda s: (s.get('choices',{}).get('0') or {}).get('height',0)>0)
+            elif step.get('spaceship'):
+                ship = step['spaceship']['Ship']
+                assert seen and ship['Civilization'] == rival != actor
+                assert ship['Launched'] and not ship['CanLaunch'] and set(step['choices']) == {'0'}
+                assert not any(e['Name']=='spaceship.launched' for e in step['command']['Committed'])
+                capture('rival-flight')
+            else:
+                rival = step['command']['Interaction']['Spec']['SpaceshipLaunch']['Value']
+                assert rival != actor and not seen
+                seen = True
+                capture('rival-launch')
+            choose(0)
+            if variant == 'pending' and ship:
+                break
+        assert seen and ship and ship['Launched']
+        settled()
+        chooser()
+        assert inspect(rival) == ship
+        choose(0)
+        settled()
+        checks.append(dict(name='rival-reopened',flight=ship))
+        return
     builds = ['first','engine','fuel','habitat','life','solar','maxed']
     if variant in builds:
         part = builds.index(variant)
         driver.click(window, initial['controls']['end'])
         def question(previous=None):
-            return wait(lambda s: s.get('choices') and s['command']['Interaction']['Id'] != previous)
+            return wait(lambda s: s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None, previous))
         def research(step):
             if step['prompt'] != 'Choose the next advance.':
                 return step
@@ -303,7 +339,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed'))
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))

@@ -130,7 +130,19 @@ public sealed class SinglePlayerDesktopPresentation
             }),
             new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>
             { if (SelectedCity?.Slot == city) { SelectedCity = null; PendingCity = null; } }),
-            effects.Turns.Civilization((_, _) => null),
+            effects.Turns.Civilization((_, _) => null) with
+            {
+                TakeLaunch = owner =>
+                {
+                    if (PendingShip != -owner)
+                    {
+                        return false;
+                    }
+
+                    PendingShip = null;
+                    return true;
+                }
+            },
             effects.Turns.Rounds(() => { }, _ => { },
                 _ => { }, () => { }, _ => { }, () => { }),
             () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut)

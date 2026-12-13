@@ -1,0 +1,520 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-automatic9/receipt.json",
+      "sha256": "d30f31109b99ab398050727837b52ea625c3891acaf8529f7e35dfa880ba0d3f",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "4fabbf050157959782d21d040d49786b3a2a73df870708063be4f0c30e1c8cbd",
+      "checks": [
+        {
+          "name": "rival-launch",
+          "sha256": "392b6b74841b08b2c6ed76afb12cecb4dc5f13ded827554dd213fc4bb6eb1cd5",
+          "size": "800x600"
+        },
+        {
+          "name": "rival-flight",
+          "sha256": "0f3f4e946c15e4da57bde24b198310ec49c9122aa5ac0f3259d37ce264e93184",
+          "size": "800x600"
+        },
+        {
+          "name": "rival-reopened",
+          "flight": {
+            "Civilization": 1,
+            "Parts": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": false,
+            "Population": 1,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 151,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3900,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship800-pending9/receipt.json",
+      "sha256": "36bd5b1358c6f435d61fe4fd0b5ac85f11c4b8e92bc7e6ceeced645f9b334e29",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "ac3310713d313ea46bc70b6d199a549f9e0e98513915e8d26ea72f8bd733bd3d",
+      "checks": [
+        {
+          "name": "rival-launch",
+          "sha256": "9cf09c0966098859bc166a68cca013be23be96b5b19222a3dd69386d5174e173",
+          "size": "800x600"
+        },
+        {
+          "name": "rival-flight",
+          "sha256": "31ddc58398b3a61a20bf23247f147fb55b609a6f9ef2c8151e3de7681440445e",
+          "size": "800x600"
+        },
+        {
+          "name": "rival-reopened",
+          "flight": {
+            "Civilization": 1,
+            "Parts": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": false,
+            "Population": 1,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 151,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3980,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship800-solo9/receipt.json",
+      "sha256": "8869174fbbaafb4e75271accddc52960e1bf76db2b452688d89c8b1aac5e661c",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "7928e59761b4e8389379946dc5ae0991fbd246fde27ad9f31a372f59e650002c",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "ec9560a5b5531125c721602aeffbaced4c9663630322ec0b9b478a52d90966fe",
+          "size": "800x600"
+        },
+        {
+          "name": "ready",
+          "sha256": "11e04f5a4bbc4bb2d8e00f8d4fad8db6dad3304db1d50f07e90903bbef158acd",
+          "size": "800x600"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "04bbf19ebd540e918f54c256c4cf0affec6170f09e8d9fb5d4ed4b721e7d411b",
+          "size": "800x600"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "95e2402a343eb4b2263e82916b21a8a0a0c6fe1e0329acde15d74c09f9dd1b03",
+          "size": "800x600"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3950,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3950,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "e2b4fb83e4cb57fd3223465e048ba9c6c2aff8dcf77a67e900a47000523c0347"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship800-solar9/receipt.json",
+      "sha256": "b3ad72a41516ec95ac041ecb21f4ee6e60075523de6e6538c28747076c4d7672",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "e8a7db0e3c716a612b6e1b184a55d3bc49ef13d7575a902fc20e4ddc04cfc616",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "2f9abb2dd67ea3eb20f2c16792bb220b6a54b3efde27048ff4ec9c04a73e5047",
+          "size": "800x600"
+        },
+        {
+          "name": "reselect",
+          "sha256": "796c1f05e8e6d2ee678c3d848fc73566ea4113ad955bb965cff4a73256e5549f",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "9ac1d20aab45272ed23656fc457381b2ede7d41b037a85a2a2433dcd95dfdccb",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            3
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship1200-automatic9/receipt.json",
+      "sha256": "b1550d59d1745643940a23c81449545d4ef407a871d029ebae9bf0a2d185fa8d",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "217d83ba81ca2fe76c5119ee7e27644a6cabbb203d75c5d4c5ef3b38cc9355c0",
+      "checks": [
+        {
+          "name": "rival-launch",
+          "sha256": "7324ab224c9239558ed4a6c7c2e1e9fc5fd6014f002e1aa0da43b68e472b8d6d",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival-flight",
+          "sha256": "d8434aceb9195fe2d97bf2b996f43f106429a2b88ac724aa246dda8c11046139",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival-reopened",
+          "flight": {
+            "Civilization": 1,
+            "Parts": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": false,
+            "Population": 1,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 151,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3900,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship1200-pending9/receipt.json",
+      "sha256": "e31b3f263a982def47db22eee97e9e1c453675f2c10f68e40600b781067f0490",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "e9e6dc045ee33864ad00c81930368b40d8eee37e49f340f6f28f51205e8debb7",
+      "checks": [
+        {
+          "name": "rival-launch",
+          "sha256": "b56ac0a8d05809c880a503565981b3c98136b39b637ff6cc3197c6cd8ad51b32",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival-flight",
+          "sha256": "de6653c88a66a2b73a5d55539e3addd210b00fabbe9ec1470ab29838a8ff0585",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival-reopened",
+          "flight": {
+            "Civilization": 1,
+            "Parts": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": false,
+            "Population": 1,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 151,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3980,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship1200-solo9/receipt.json",
+      "sha256": "db20546c52c6121a9f1fdc2f42669b5b94cc25454b578089ba20a91d56a79050",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "5e762298ab40e8cc35e631671288d8b76415245b5e590b658023092311ce9237",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "0c25b65779f00fabd16d965d3344d1d9b68812e68f66fc31aca4f389dd5317fc",
+          "size": "1200x850"
+        },
+        {
+          "name": "ready",
+          "sha256": "c8e760a84ccd4af05421b4c38f17b7975324d7310b754ef69ffa10541bb55c61",
+          "size": "1200x850"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "be563ecb5c335d68e7c64820e674a883c8c0cbae90c4bcb50100fbedd7270a1b",
+          "size": "1200x850"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "590b0a43881e6d263ee7b2a9eef9a78c9a90c2183c234d91e79ff2d51dab352c",
+          "size": "1200x850"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3950,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3950,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "44e7aafe162c736a6343dc019272694a405028c2eb69580afd129d1c65ba4252"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    },
+    {
+      "path": "build/m5a/ship1200-solar9/receipt.json",
+      "sha256": "429cb0e08717dd6069a564c0bf36eaf3a23a5457b2ca1875641c71c036ff7bea",
+      "driver": "981f8b6a907a66a5697166d7fe13ec30ed72d187fc94c10a024b90f54486cae7",
+      "fixture": "8a4f97d7dff23214791c0073f059296eb5919468b8e5e55f98b90d5f41f405a0",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "150bce8482540a5b6235cbd29a7d6d246f037d2f712f9274253c0375a09ca84b",
+          "size": "1200x850"
+        },
+        {
+          "name": "reselect",
+          "sha256": "865f0675eccba14b2697d0dfbacfb0f00dad3bc6c46df3a22132165add8e3e01",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "d95e91d4b4c31c7a43501f1facbe3b62467a70b581e08b756cf16e2f69201ae2",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            3
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "df4657b7d5c72e19a0e214d6aaacd43bfb26ee09bfac8e5a1a36e6deabda260a"
+    }
+  ],
+  "native": {
+    "cases": 3324,
+    "path": "build/m5a/auto-native.json",
+    "sha256": "c751dcaa4763bb10a1776ce046825e7d7bb03d04e10ee42fc51171f93b8dfbb8",
+    "assembly": "594e1579115e89fd61f6df57ac395a2019717662989ccd779bb9d1478a6d182d"
+  }
+}

@@ -57,6 +57,7 @@ internal static class DesktopHutMoveFiles
             {
                 var resources = ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
                 var view = new SinglePlayerDesktopPresentation { Cursor = unit is { } active ? runtime.World.Entities.Units.At(active.Slot).Position : game.Player.OwnCities().Records.First().Position }.Capture() with { SelectedUnit = unit };
+                if (ship == "pending") view = view with { PendingShip = -Enumerable.Range(1, 7).First(i => i != runtime.World.Multiplayer.LocalHuman) };
                 var saved = new DesktopSinglePlayerSave(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty);
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
@@ -84,6 +85,38 @@ internal static class DesktopHutMoveFiles
                             for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = 0;
                         }
                         else if (subtype < 6) owner.SpaceshipParts[subtype]--;
+                    }
+                    if (ship == "pending")
+                    {
+                        int rival = Enumerable.Range(1, 7).First(i => i != actor);
+                        ref var owner = ref world.Civilizations[rival];
+                        owner.SpaceshipFlags.Exists = owner.SpaceshipFlags.Launched = true;
+                        owner.SpaceshipArrivalYear = checked((short)(world.Globals.Year + 20));
+                        for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = i < 3 ? world.Civilizations[actor].SpaceshipParts[i] : (short)1;
+                    }
+                    if (ship == "automatic")
+                    {
+                        int rival = Enumerable.Range(1, 7).First(i => i != actor && world.Globals.CivsAlive.Contains(i));
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                            () => throw new InvalidOperationException("City fixture full"));
+                        var home = game.Player.OwnCities().Records.Single().Position;
+                        var target = new MapPoint(home.X + 6, home.Y);
+                        ref var site = ref world.Map.TileAt(target);
+                        site.Terrain = Terrain.Grassland;
+                        site.Region = world.Map.TileAt(home).Region;
+                        var slot = towns.Create(new((byte)rival), target) ?? throw new InvalidOperationException("No rival city");
+                        ref var city = ref world.Entities.Cities.At(slot);
+                        city.Name = "Orchard";
+                        city.ShieldBox = 2000;
+                        city.Production = -37;
+                        ref var owner = ref world.Civilizations[rival];
+                        owner.SpaceshipFlags.Exists = true;
+                        for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = world.Civilizations[actor].SpaceshipParts[i];
+                        owner.SpaceshipParts[3] = owner.SpaceshipParts[4] = 1;
+                        owner.SpaceshipParts[5] = 0;
+                        var rules = runtime.Process.Rules.Definitions;
+                        rules.Improvements[37] = rules.Improvements[37] with { Prerequisite = (OpenCiv2.Core.Rules.AdvanceReference)(-1) };
                     }
                     if (ship == "empty") world.Civilizations[actor].SpaceshipFlags = default;
                     if (ship == "fleet")

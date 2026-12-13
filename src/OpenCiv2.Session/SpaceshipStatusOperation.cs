@@ -10,7 +10,7 @@ namespace OpenCiv2.Session;
 /// result uses live shared success and does not revalidate launch eligibility.</summary>
 public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
     Func<OperationContext, SpaceshipConstruction> construction, ParticipantId? recipient = null,
-    SpaceshipValues? values = null, CalendarValues? calendar = null, OwnedList<short>? graphicalParts = null, Action? release = null) : ISpaceshipWindowOperation
+    SpaceshipValues? values = null, CalendarValues? calendar = null, OwnedList<short>? graphicalParts = null, Action? release = null, bool automatic = false) : ISpaceshipWindowOperation
 {
     public bool Opened => graphicalParts is not null;
     private InteractionSpec? prompt;
@@ -31,15 +31,23 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
             {
                 if (input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout)
                 {
-                    construction(context).Launch(owner);
-                    context.Effect("spaceship.launched", new([new("civilization", new CommandValue.Integer(owner))]));
+                    if (!automatic)
+                    {
+                        construction(context).Launch(owner);
+                        context.Effect("spaceship.launched", new([new("civilization", new CommandValue.Integer(owner))]));
+                    }
                     if (!Opened || input.Kind == OperationInputKind.Timeout)
                     {
                         return completed = new();
                     }
 
                     launching = false;
-                    Report = null;
+                    prompt = null;
+                    if (!automatic)
+                    {
+                        Report = null;
+                    }
+
                     input = new();
                 }
                 else
@@ -47,11 +55,24 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                     return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
                 }
             }
-            if (Report is null)
+            if (prompt is null)
             {
-                Report = SpaceshipReport.Prepare(context.World, context.Process.Rules.Definitions,
+                // AI launches are already committed. Play once and keep the original
+                // prepared report across the movie, without calling Launch again.
+                bool showLaunch = automatic && Report is null;
+                if (showLaunch && !context.World.Civilizations[owner].SpaceshipFlags.Launched)
+                {
+                    return completed = new();
+                }
+
+                Report ??= SpaceshipReport.Prepare(context.World, context.Process.Rules.Definitions,
                     values ?? GameplayContent.Builtin.Values.Spaceship, calendar ?? GameplayContent.Builtin.Values.Calendar,
                     owner, allowLaunch);
+                if (showLaunch)
+                {
+                    return Movie(context);
+                }
+
                 var options = new List<InteractionOption> { new(0, SpaceshipText.Read(context, SpaceshipTextKind.CloseReport, "Close report")) };
                 if (Report.CanLaunch)
                 { options.Add(new(1, SpaceshipText.Read(context, SpaceshipTextKind.LaunchSpaceship, "Launch spaceship"))); }
@@ -71,14 +92,7 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
             {
                 if (confirming || Opened)
                 {
-                    launching = true;
-                    prompt = new(SpaceshipText.Read(context, SpaceshipTextKind.Launching, $"Launching the {OutcomeText.Adjective(context, owner)} spaceship", new(Adjective: OutcomeText.Adjective(context, owner))), recipient,
-                        null, new([0]), Cancellable: false)
-                    {
-                        Options = new([new(0, SpaceshipText.Read(context, SpaceshipTextKind.Continue, "Continue"))]),
-                        SpaceshipLaunch = new((byte)owner)
-                    };
-                    return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+                    return Movie(context);
                 }
                 // Session validates normal offered choices. A trusted custom modal's extra result
                 // may be any nonzero value, even when callbacks changed the report's eligibility.
@@ -91,6 +105,18 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
         }
         catch { faulted = true; context.Publish(); throw; }
+    }
+
+    private OperationStep Movie(OperationContext context)
+    {
+        launching = true;
+        prompt = new(SpaceshipText.Read(context, SpaceshipTextKind.Launching, $"Launching the {OutcomeText.Adjective(context, owner)} spaceship", new(Adjective: OutcomeText.Adjective(context, owner))), recipient,
+                        null, new([0]), Cancellable: false)
+        {
+            Options = new([new(0, SpaceshipText.Read(context, SpaceshipTextKind.Continue, "Continue"))]),
+            SpaceshipLaunch = new((byte)owner)
+        };
+        return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
     }
 
     private static string Text(OperationContext context, SpaceshipReport report)
