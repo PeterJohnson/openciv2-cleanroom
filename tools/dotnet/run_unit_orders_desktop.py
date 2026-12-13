@@ -217,6 +217,53 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_market(driver, window, wait, read, capture, checks, variant):
+    start = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
+    driver.key('v')
+    state = wait(lambda s:s.get('mode')=='View' and s['play']['CanAct'])
+    before = state['command']
+    active = start['play']['ActiveUnit']
+    box=state['worldMap']
+    x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    target={'X':18,'Y':20}
+    capture('view')
+    driver.move(window,x-2*64*state['camera']['Zoom'],y)
+    driver.button(1,1)
+    driver.button(1,0)
+    if variant=='ownvisit':
+        opened=wait(lambda s:s.get('cityOpen') and (s.get('cityControls',{}).get('close') or {}).get('enabled'))
+        capture('managed')
+        driver.click(window,read()['cityControls']['close'])
+    elif variant=='investigated':
+        visit=wait(lambda s:'Hillside' in (s.get('prompt') or '') and s.get('choices'))
+        assert visit['command']['Interaction']['Spec']['CityReport']['Name']=='Hillside'
+        assert not visit.get('cityOpen') and '0' in visit['choices']
+        capture('investigated')
+        driver.click(window,read()['choices']['0'])
+    elif variant=='market':
+        shown=wait(lambda s:s.get('market'))
+        assert shown['market']['name']=='Hillside' and 'Pears (unavailable)' in shown['market']['demand']
+        assert 'Apples' in shown['market']['demand'] and 'Melons' in shown['market']['demand']
+        assert not shown.get('cityOpen') and not shown.get('prompt') and shown['command']==before
+        capture('demand')
+        driver.key('Escape')
+        wait(lambda s:not s.get('optionsOpen'))
+        driver.key('Return')
+        again=wait(lambda s:s.get('market') and s['optionFields'].get('options.city.close'))
+        driver.click(window,again['optionFields']['options.city.close']['box'])
+    else:
+        assert any(u['Unit']['Position']==target for u in state['play']['Units'])
+        blocked=wait(lambda s:s.get('cursor')==target)
+        time.sleep(.4)
+        blocked=read()
+        assert not any(blocked.get(k) for k in ('market','prompt','cityOpen','optionsOpen'))
+        assert blocked['camera']==state['camera'] and blocked['command']==before
+        capture('blocked')
+    closed=wait(lambda s:not any(s.get(k) for k in ('optionsOpen','cityOpen','prompt')) and s['play']['CanAct'])
+    assert closed['play']['ActiveUnit']==active and closed['play']['Units']==state['play']['Units']
+    checks.append(dict(name=variant,unit=active,cursor=closed['cursor']))
+
+
 def check_site(driver, window, wait, read, capture, checks, variant):
     before = wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits' and s.get('terrainWork'))
     active = before['play']['ActiveUnit']
@@ -998,6 +1045,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
@@ -1006,12 +1054,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -1094,7 +1142,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.landing:
+            if args.market:
+                check_market(driver, window, wait, read, capture, checks, args.market)
+            elif args.landing:
                 check_landing(driver, window, wait, read, capture, checks, args.landing, args.route)
             elif args.lift:
                 check_lift(driver, window, wait, read, capture, checks, args.lift, root, args.probe)

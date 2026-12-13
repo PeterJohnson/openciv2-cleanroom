@@ -13,9 +13,10 @@ public abstract partial class LocalGameplaySession
 
     public const string InspectScoredCity = "city.inspect.scored";
 
-    // P05 Find City allows a private visit after scoring. Never publish it as
-    // an owned report or let its target authorize ordinary city commands.
-    private sealed class ScoredVisit(SinglePlayerGameplay game, ParticipantId seat, CityTarget target) : IContinuation
+    public const string InspectMapCity = "city.inspect.map";
+    // P05 and P01 have different entry gates. Neither visit is published as
+    // an owned report. Neither target authorizes ordinary city commands.
+    private sealed class ForeignVisit(SinglePlayerGameplay game, ParticipantId seat, CityTarget target) : IContinuation
     {
         private InteractionSpec? question;
         public OperationStep Resume(OperationContext context, OperationInput input)
@@ -49,7 +50,25 @@ public abstract partial class LocalGameplaySession
         runtime.RegisterCommand(new(new(1, InspectScoredCity, "Visit a foreign city after scoring.", AccessClass.Player,
             new([new("city", ValueKind.City)]), new([])), (actor, request, _) => new(InspectionAdmission(actor, request)),
             request => new Scoped(this, context => InspectionAdmission(context.Actor, request),
-                context => new ScoredVisit(Gameplay, recipient(context.Actor.Civilization.Value), CityArgument(request)), true, consumesInput: false)));
+                context => new ForeignVisit(Gameplay, recipient(context.Actor.Civilization.Value), CityArgument(request)), true, consumesInput: false)));
+
+        string? MapAdmission(CommandActor actor, CommandRequest request)
+        {
+            if (PlayerAdmission(actor) is { } error)
+            {
+                return error;
+            }
+
+            var target = CityArgument(request);
+            var cities = runtime.World.Entities.Cities;
+            return cities.Live(target.Slot) && cities.At(target.Slot).Token == target.Token &&
+                InspectMap(actor.Civilization, cities.At(target.Slot).Position)?.Visit == target
+                ? null : "city_not_available";
+        }
+        runtime.RegisterCommand(new(new(1, InspectMapCity, "Visit an authorized foreign city from the map.", AccessClass.Player,
+            new([new("city", ValueKind.City)]), new([])), (actor, request, _) => new(MapAdmission(actor, request)),
+            request => new Scoped(this, context => MapAdmission(context.Actor, request),
+                context => new ForeignVisit(Gameplay, recipient(context.Actor.Civilization.Value), CityArgument(request)), true, consumesInput: false)));
 
         Register(Production, "Choose an eligible production item for an owned city.", PlayerProductionAction.Set, "type");
         Register(ChooseProduction, "Open the full production list with retained switching confirmation.", PlayerProductionAction.Choose);

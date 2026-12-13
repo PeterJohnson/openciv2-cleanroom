@@ -1086,6 +1086,44 @@ internal sealed partial class SinglePlayerView : UserControl
             new("inspect", new CommandValue.Integer(inspect ? 1 : 0)));
     }
 
+    private void InspectForeignCity(MapCityClick access, MapPoint point)
+    {
+        if (access.Visit is { } city)
+        {
+            Submit(LocalGameplaySession.InspectMapCity, new NamedValue("city", new CommandValue.City(city)));
+            return;
+        }
+        if (access.Information is not { } brief)
+        {
+            return;
+        }
+
+        deskHeading.Text = brief.Name;
+        var picture = new RuleIconControl { Width = 112, Height = 84 };
+        if (map.Scene?.Objects(point).City?.Details?.Appearance.Value is { } appearance)
+        {
+            picture.Show(icons.City(appearance), brief.Name);
+        }
+
+        var details = new StackPanel { Spacing = 6 };
+        details.Children.Add(new TextBlock { Text = brief.Owner, FontWeight = FontWeight.Bold, FontSize = 18, TextWrapping = TextWrapping.Wrap });
+        details.Children.Add(new TextBlock { Text = $"Tile {point.X}, {point.Y}" });
+        var heading = new Grid { ColumnDefinitions = new("Auto,*"), Margin = new(0, 10) };
+        CityOverview.Place(heading, picture, 0, 0);
+        CityOverview.Place(heading, details, 1, 0);
+        optionPanel.Children.Add(heading);
+        optionPanel.Children.Add(new TextBlock { Text = "Demand", FontWeight = FontWeight.Bold });
+        var demand = new TextBlock { Text = brief.Demand.Count == 0 ? "None listed" : string.Join("   ·   ", brief.Demand), TextWrapping = TextWrapping.Wrap };
+        AutomationProperties.SetAutomationId(demand, "city.demand");
+        optionPanel.Children.Add(demand);
+        var back = new Button { Content = "Back to map", Background = DesktopTheme.Gold, Margin = new(0, 12, 0, 0) };
+        AutomationProperties.SetAutomationId(back, "options.city.close");
+        back.Click += (_, _) => { if (optionPanel.Children.Contains(back)) { CloseOptions(); } };
+        optionPanel.Children.Add(back);
+        optionPanel.IsVisible = true;
+        UpdateDesk();
+    }
+
     private void Pick(MapPick? pick)
     {
         if (pick is not { } selected)
@@ -1093,6 +1131,11 @@ internal sealed partial class SinglePlayerView : UserControl
         presentation.Cursor = selected.Position;
         if (selected.Kind == MapPickKind.City && panel.View.Cities?.Records.FirstOrDefault(city => city.Position == selected.Position) is { } city)
         { presentation.SelectedCity = new(city.Slot, city.Token); OpenCity(); }
+        else if (boundPlayer is { } player && Settings?.InspectMap(player, selected.Position) is { } access)
+        {
+            map.Select(new(selected.Position, map.Scene?.PermitsPick(new(selected.Position, MapPickKind.City)) == true ? MapPickKind.City : MapPickKind.Tile));
+            InspectForeignCity(access, selected.Position);
+        }
         else if (selected.Kind == MapPickKind.Unit)
         {
             map.Recenter(selected.Position);
@@ -1882,6 +1925,9 @@ internal sealed partial class SinglePlayerView : UserControl
         optionFields = boundPlayer is not null && optionPanel.IsEffectivelyVisible ?
             optionPanel.GetLogicalDescendants().OfType<Control>().Where(c => AutomationProperties.GetAutomationId(c)?.StartsWith("options.", StringComparison.Ordinal) == true || AutomationProperties.GetAutomationId(c) is "hotseat.confirm" or "hotseat.decline")
                 .ToDictionary(c => AutomationProperties.GetAutomationId(c)!, c => new { box = Box(c), value = (c as CheckBox)?.IsChecked }) : null,
+        market = boundPlayer is not null && optionPanel.IsEffectivelyVisible &&
+            optionPanel.Children.OfType<TextBlock>().FirstOrDefault(t => AutomationProperties.GetAutomationId(t) == "city.demand") is { } marketDemand
+            ? new { name = deskHeading.Text, demand = marketDemand.Text } : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,

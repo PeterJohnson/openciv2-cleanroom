@@ -10,6 +10,8 @@ namespace OpenCiv2.Session;
 public sealed record SaveDetails(string FileStem, string Date, Difficulty Difficulty);
 public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
 public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name, bool Inspect = false);
+public sealed record TradeCityInfo(string Name, string Owner, OwnedList<string> Demand);
+public sealed record MapCityClick(CityTarget? Visit, TradeCityInfo? Information);
 public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
 {
     public bool ShipsAllowed { get; init; }
@@ -28,6 +30,7 @@ public interface ILocalOptions
     bool ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music);
     OwnedList<CityLocation> FindCities(IPlayerClient player);
     int? TerrainHelp(IPlayerClient player, MapPoint point);
+    MapCityClick? InspectMap(IPlayerClient player, MapPoint point);
 }
 
 public sealed partial class SinglePlayerGame : ILocalOptions
@@ -38,6 +41,8 @@ public sealed partial class SinglePlayerGame : ILocalOptions
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    MapCityClick? ILocalOptions.InspectMap(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? session.InspectMap(player.Identity.Observer, point) : null;
     int? ILocalOptions.TerrainHelp(IPlayerClient player, MapPoint point) =>
         MayConfigure(player) ? session.TerrainHelp(player.Identity.Observer, point) : null;
     OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
@@ -52,6 +57,8 @@ public sealed partial class HotseatGame : ILocalOptions
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    MapCityClick? ILocalOptions.InspectMap(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? session.InspectMap(player.Identity.Observer, point) : null;
     int? ILocalOptions.TerrainHelp(IPlayerClient player, MapPoint point) =>
         MayConfigure(player) ? session.TerrainHelp(player.Identity.Observer, point) : null;
     OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
@@ -101,6 +108,55 @@ public abstract partial class LocalGameplaySession
         var terrain = map.TileAt(point).Terrain;
         int special = terrain == Terrain.Grassland ? Geometry.GrasslandShield(point) ? 1 : 0 : map.SpecialResource(point);
         return (int)terrain + 11 * special;
+    }
+
+    // P01 §7. Consume the tile even when no interface may be shown. Never return
+    // a target or a name from the blocked case, or refresh the city's economy.
+    internal MapCityClick? InspectMap(CivilizationSlot observer, MapPoint position)
+    {
+        var world = runtime.World;
+        if (!world.Map.Geometry.InBounds(position) || CityQueries.At(world, position) is not { } slot)
+        {
+            return null;
+        }
+
+        ref var city = ref world.Entities.Cities.At(slot);
+        if (city.Owner == observer)
+        {
+            return null;
+        }
+
+        var target = new CityTarget(slot, city.Token);
+        if (world.Globals.Status.Scored || presentation.UnrestrictedReports() || city.Flags.Investigated)
+        {
+            return new(target, null);
+        }
+
+        var rules = runtime.Process.Rules;
+        if (!CivilizationKnowledge.KnowsAdvance(world.Civilizations, observer.Value, AdvanceIds.Trade) ||
+            !world.Map.IsRevealedTo(position, observer.Value) ||
+            !(city.KnownTo.Contains(observer.Value) || world.Globals.Status.HasScenario && world.Scenario.Flags.WholeMapReveal))
+        {
+            return new(null, null);
+        }
+
+        var demands = new List<string>();
+        for (int i = 0; i < CityLimits.TradeRoutes; ++i)
+        {
+            int signed = city.Demands[i];
+            int index = Math.Abs(signed);
+            if (index >= rules.Definitions.Commodities.Length)
+            {
+                continue;
+            }
+
+            string name = rules.Definitions.Commodities[index].Name;
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                demands.Add(name + (signed < 0 ? " (unavailable)" : ""));
+            }
+        }
+        return new(null, new(city.Name, CivilizationText.Plural(world, rules, city.Owner.Value), new(demands)));
     }
 
     internal OwnedList<CityLocation> FindCities(CivilizationSlot observer)

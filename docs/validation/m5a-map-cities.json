@@ -1,0 +1,362 @@
+[
+  {
+    "path": "build/m5a/marketmarket800-4/receipt.json",
+    "sha256": "60ff84224a745447d156fe5406c72a68e2b2363f7c917a787e735a520d06d321",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "7ac68bec83af2e3c77bfd32bc175b9cd17d42f54d6673b1d4cf00685bc4f3a90",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "6258a47116aaae9dec10c2b564d6844c7be17ebde75f4b552178b6e098cd88f8",
+        "size": "800x600"
+      },
+      {
+        "name": "demand",
+        "sha256": "861f956a41d3f71f10081afd8729f199438017d974a470c0e2574df3e2e8ecb6",
+        "size": "800x600"
+      },
+      {
+        "name": "market",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketmarket1200-4/receipt.json",
+    "sha256": "daf46b65c1580f4b6e863f8096716ecbb37936d234072e51787b008202bd2a45",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "dc1346fb939f02b56923ce6c13af53c2d348715a5c521962b8cc2ac7cbc6752f",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "c47fd4b8536cdf38ea6139c0e008fa73665c62fb67df30a0dceb8289cdd7fbad",
+        "size": "1200x850"
+      },
+      {
+        "name": "demand",
+        "sha256": "946fb6c0e30d6c0a54bbf27f401a950a5cbf1a4986418d63448c0cba5e353624",
+        "size": "1200x850"
+      },
+      {
+        "name": "market",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketunseen800-4/receipt.json",
+    "sha256": "b7a339237d71526d22a8178869f9717c76f617e02480d1cc4163f51e8caa6130",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "d2daea6e1d190fa18e84e3e1843cc1901cb807850bd2bff260e1e34d9a8f12d2",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "34ea7c3da593f90b694c6b99ac55fed1a548ac1fea477cf24f4c11fe40c3e488",
+        "size": "800x600"
+      },
+      {
+        "name": "blocked",
+        "sha256": "acc39dae6d25666c38d9893fae37d05bd0ba11165773f08494a4fa769f2b23fb",
+        "size": "800x600"
+      },
+      {
+        "name": "unseen",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketunseen1200-4/receipt.json",
+    "sha256": "4d03e34bac3ffec94f07328a4d3f087242d4e55dc3d9f144bca814ede01a8b99",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "23ef52f6c444543fc7bc02b4ef210e31e350889cf2619c440dc4e7c44ff5a6cb",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "3001db8d891ddb68ac1444d26756de8cf4a0f68928fe7b89484bec71bf9222af",
+        "size": "1200x850"
+      },
+      {
+        "name": "blocked",
+        "sha256": "98ec0af9ad3e8d20232f13942f5e1cd97dba0ac04297a7fdca85ea7291000e37",
+        "size": "1200x850"
+      },
+      {
+        "name": "unseen",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketnotrade800-4/receipt.json",
+    "sha256": "e01b652b5127b46be2eb6907775f8dd1f493e1a8c0429d56035627e4bcfc71e3",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "2fa99722c11d3eb27f2f0a800da4aacafb8b61b40f48a4dbb93cfac6cf9c4a86",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "864e4550f88b901e8de0923cabb54d95942ea3a9bec26def9ecdc3bafbc52d53",
+        "size": "800x600"
+      },
+      {
+        "name": "blocked",
+        "sha256": "4b50f41c66f033e9d46caf4e48afa451fbd7c9f05fb44edb78d406631df2b0c0",
+        "size": "800x600"
+      },
+      {
+        "name": "notrade",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketnotrade1200-4/receipt.json",
+    "sha256": "7ec8e9b64a8cd7808f83e215ee0c9be1b5a72836c0adda7f44edeb594896c6a7",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "2f88af9ca941d536fe124a6b4f6a84b99ffbe420cf7c73fed84129f7b8ea3477",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "2d1e0c8ced7b711fd4e08de7690ac47afebd95597defe3c3902f22fe15a76ede",
+        "size": "1200x850"
+      },
+      {
+        "name": "blocked",
+        "sha256": "f7683f507b1d6e0450720bda97e60e86531a518dd94907bae60ddf1d857073df",
+        "size": "1200x850"
+      },
+      {
+        "name": "notrade",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketinvestigated800-4/receipt.json",
+    "sha256": "c4925cb3ae3bd4003254fbecb64dd4d38032770b589c04c4a09e9f0c67fe7a10",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "49c36d1e2bca7d5c8306ad3917814b8b3261be7e81ddd48606314ea2f9808865",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "864e4550f88b901e8de0923cabb54d95942ea3a9bec26def9ecdc3bafbc52d53",
+        "size": "800x600"
+      },
+      {
+        "name": "investigated",
+        "sha256": "75b1e36726f8ad22da43f979c3ac664253b0bec78420319164f6d58a1ceba463",
+        "size": "800x600"
+      },
+      {
+        "name": "investigated",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketinvestigated1200-4/receipt.json",
+    "sha256": "136f3591a1b350632bc6609a0725126a3b48b21c70b149f12b0ac5e2da8d4713",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "6b841df656aa017312b5ac40749693c713e23b5bdad114252341dd5fb116b92d",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "c47fd4b8536cdf38ea6139c0e008fa73665c62fb67df30a0dceb8289cdd7fbad",
+        "size": "1200x850"
+      },
+      {
+        "name": "investigated",
+        "sha256": "7a8943172a36de1e43ba37bd917665b61403689e67455e5bd6f872e37e929f1b",
+        "size": "1200x850"
+      },
+      {
+        "name": "investigated",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketownvisit800-4/receipt.json",
+    "sha256": "1a2fed609f3ea5c88cfe99078ab9f9695774253073544f663b7ec851766a7b3f",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "de30de9163a2a78a31464423cd128478706c57f435ad421b06e2d34a265d0236",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "3472cefd110510bd835d3017012b49b3bed219705d0c5a35df408afd3b0b94dd",
+        "size": "800x600"
+      },
+      {
+        "name": "managed",
+        "sha256": "2918daf8ad939b2788a4518d75a699cfdd406acb1c4eb7a33cbb86629e32dac6",
+        "size": "800x600"
+      },
+      {
+        "name": "ownvisit",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  },
+  {
+    "path": "build/m5a/marketownvisit1200-4/receipt.json",
+    "sha256": "c40464a27c4bce7adb8d703e523a7b826dc0dc87573dbe299399c434b12e307e",
+    "driver": "472146b36b6b173149f961db27a8456b7e3b010463de6fe67e71e91a17bb4f2f",
+    "fixture": "a1789d15d2997260580d0096f1063f646bad5e912c1b08a52157cf5bcab74a4a",
+    "checks": [
+      {
+        "name": "view",
+        "sha256": "207cd1bf1175485a961a34c303d448f2f6dcb403ff43303482df80031b91df47",
+        "size": "1200x850"
+      },
+      {
+        "name": "managed",
+        "sha256": "61dd6af261727b217272cbb47552ac988c4a2193e5c62425fb4532070be31853",
+        "size": "1200x850"
+      },
+      {
+        "name": "ownvisit",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "cursor": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "fee32bde9fe6a7355a8b9d089cf70e92dddee390911e44d147c87b8d6b673adf"
+  }
+]

@@ -943,6 +943,38 @@ internal static class DesktopHutMoveFiles
                             MapKnowledge.Remember(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, from);
                         }
+                        if (order is "market" or "unseen" or "notrade" or "investigated" or "ownvisit")
+                        {
+                            int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
+                            var cityOwner = order == "ownvisit" ? observer : new CivilizationSlot((byte)rival);
+                            var position = new MapPoint(from.X - x, from.Y);
+                            ref var land = ref world.Map.TileAt(position);
+                            land.Terrain = Terrain.Grassland;
+                            land.Owner = cityOwner.Value;
+                            // Deliberate overlap to exercise the P01 early return over an
+                            // otherwise selectable local unit in a loaded position.
+                            if (order is "notrade" or "unseen")
+                            {
+                                _ = create.Create(settler.Type, observer, position) ?? throw new InvalidOperationException("No underlying unit");
+                                land.Owner = cityOwner.Value;
+                            }
+                            var port = towns.Create(cityOwner, position) ?? throw new InvalidOperationException("No trade city");
+                            ref var visited = ref world.Entities.Cities.At(port);
+                            visited.Name = "Hillside";
+                            visited.Flags.Investigated = order == "investigated";
+                            visited.Demands[0] = 1;
+                            visited.Demands[1] = -2;
+                            visited.Demands[2] = 3;
+                            definitions.Commodities[1] = new("commodity.1", "Apples");
+                            definitions.Commodities[2] = new("commodity.2", "Pears");
+                            definitions.Commodities[3] = new("commodity.3", "Melons");
+                            bool trade = order is "market" or "unseen";
+                            world.Civilizations[observer.Value].Advances = trade ? default(AdvanceSet).With(AdvanceIds.Trade) : default;
+                            world.Civilizations[observer.Value].NumAdvances = (byte)(trade ? 1 : 0);
+                            MapKnowledge.Explore(world, observer.Value, position);
+                            MapKnowledge.Remember(world, observer.Value, position);
+                            if (order != "unseen") MapKnowledge.RevealCity(world, observer.Value, port);
+                        }
                         if (order is "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity")
                         {
                             // CityCreation sets the site flag. Populate the W01 owner that

@@ -1675,6 +1675,24 @@ handoff, binding, advisors and bundled saves. Generated-game gestures
 passed 14 checks per size. U02, U04, U05 and W03 passed 247 focused cases.
 All 3,324 native cases passed.
 
+## Foreign city inspection
+
+The ten [MP18 desktop runs](validation/m5a-map-cities.json) use View mode
+at 800×600 and 1200×850. The two blocked cases deliberately place a
+selectable local unit at Hillside. Without Trade or without the observer's
+city knowledge, the click consumes the selection without changing the
+active unit, issuing an order or centering the camera. The latter fixture
+has a remembered tile, not an unexplored square. With Trade and knowledge,
+the compact view shows the owner, location and three commodities, one
+unavailable. Check both Back and Escape. An investigated city opens a
+read-only report through the session, with permission and identity checked
+again on submission. An owned city opens management.
+
+[Desktop controls](validation/m5a-market-controls.json) cover advisors,
+binding, hotseat and bundled saves. The two generated gesture runs passed
+14 checks each and the city runs passed 43 each. The focused P01, P06,
+W03 and C07 selection passed 61 checks. All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1725,7 +1743,7 @@ All 3,324 native cases passed.
 | MP15 | Hostile action · U06/V04 | open | — |
 | MP16 | Battle, special attack and result · U06/U07 | open | — |
 | MP17 | Village, landing or uprising · W06/U02 | open | — |
-| MP18 | Inspect foreign city · P01 §7/P06 | open | — |
+| MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |
 | CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |
 | CI02 | City View · P06 §9 | open | [City input](#city-input) |
 | CI03 | Rename · C01/P06 | open | [City input](#city-input) |
