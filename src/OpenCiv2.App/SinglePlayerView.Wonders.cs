@@ -67,7 +67,7 @@ internal sealed partial class SinglePlayerView
 
         wonderObserver = null;
         if (notice.ShowHelp)
-        { wonderHelp = true; OpenEncyclopedia(null, new(EncyclopediaSubjectKind.Improvement, notice.Wonder + 39), wonderFacts: notice.Description); }
+        { wonderHelp = true; OpenEncyclopedia(null, new(EncyclopediaSubjectKind.Improvement, notice.Wonder + 39), fallbackFacts: notice.Description); }
         else
         {
             Refresh();

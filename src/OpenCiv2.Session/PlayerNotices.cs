@@ -7,6 +7,7 @@ namespace OpenCiv2.Session;
 /// zoom. Old save histories retain their original text without guessed details.</summary>
 public sealed record CityTurnDisplay(int? Item, string Caption, bool ReviewProduction)
 {
+    public bool ExplainDisorder { get; init; }
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PlayerNotice, CityTurnDisplay> entries = new();
     internal void Attach(PlayerNotice notice) => entries.Add(notice, this);
     public static CityTurnDisplay? Read(PlayerNotice notice) => entries.TryGetValue(notice, out var value) ? value : null;
@@ -46,6 +47,16 @@ public sealed record SiteNoticeLink(MapPoint Point)
 /// the existing notification callback (including host wrappers) authoritative.</summary>
 internal sealed class CityNoticeScope
 {
+    internal TutorialGuide? Guide { get; private set; }
+    internal void PublishGuide(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, TutorialGuide guide)
+    {
+        var previous = Guide;
+        Guide = guide;
+        try
+        { notify(recipient, message); }
+        finally { Guide = previous; }
+    }
+
     internal MapPoint? Site { get; private set; }
     internal void PublishSite(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, MapPoint point)
     {
@@ -93,10 +104,11 @@ internal sealed class PlayerNoticeHistory
     internal const int Capacity = 64;
     private readonly Queue<PlayerNotice> items = new();
     private ulong next = 1, omitted;
-    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null, MapPoint? site = null, CityTurnDisplay? details = null)
+    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null, MapPoint? site = null, CityTurnDisplay? details = null, TutorialGuide? guide = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var notice = new PlayerNotice(next, turn, text);
+        guide?.Attach(notice);
         advance?.Attach(notice);
         details?.Attach(notice);
         if (site is { } point)

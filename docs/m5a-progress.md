@@ -2107,6 +2107,44 @@ checks cover the previous unillustrated checkpoint format and reject a
 mismatched article. All 3,324 native cases and 1,591 advisor checks passed.
 This covers turn-start hints only.
 
+## Contextual tips
+
+[Desktop receipts](validation/m5a-hint.json) include these real window
+exercises at 800×600 and 1200×850. The inputs are bundled content or
+authored local fixtures. They do not establish original-game observations.
+
+* `run_title_desktop.py --tutorial --reports WIDTH` follows first move,
+  B, name, city confirmation and first production. Read Granary, return
+  to the same player state and dismiss. Generated positions vary. A start
+  that runs out of units may ask for research before returning to the map.
+* `run_unit_orders_desktop.py --cargo mining` checks a worker near Juniper
+  on custom hills with movement cost one. Mining and Roads arrive in order.
+  `military` and `caravan` check newly produced units. Read the exact unit
+  and dismiss with the button or Escape without changing the play snapshot.
+  Early runs exposed empty Help with a sparse catalog and Escape clearing
+  map selection before tip dismissal. Current rules fill absent articles.
+* `--foreign republic` selects Republic, settles rates, checks the tutorial
+  subject and dismisses it without changing the accepted result. The first
+  driver clicked an unarranged button. It now waits for a live hit area.
+* `--cargo teach` opens guidance alongside the research choice, then
+  reviews the disorder notice. Follow both steps back to Happiness in
+  the same city and return to the log. `persistent` checks Escape during
+  prolonged disorder at Prince with Tutorial off. `king` and `riot` cover
+  suppression at King and on first disorder with Tutorial off.
+
+A bundled regression caught the first tip hiding “End of turn” after the
+last settler founded a city. The status now shows both the wait and the
+dismissal key. Drop and go-to instructions take priority while targeting.
+
+[Owner and UI checks](validation/m5a-hint-controls.json) complement the
+3,324 passing native cases, including U04 active-cycle tests for tied and superior nearby sites, expansion,
+irrigation, the worker repeat gate and damage thresholds under autoplay.
+Tutorial art and actions are private to the recipient. Dismissed tips do
+not execute orders. Live notices carry links, while older history retains
+only its text. P06's foreign-owner CITYSTUFF branch requires a foreign
+management window. The local client only opens owned management windows.
+Foreign intelligence and capture reports remain separate.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2232,7 +2270,7 @@ This covers turn-start hints only.
 | HL05 | Governments · P08 | desktop checked | [Article navigation](#article-navigation). |
 | HL06 | Terrain and resources · P08 §10 | desktop checked | [Article navigation](#article-navigation). |
 | HL07 | Concepts · P08 | desktop checked | [Article navigation](#article-navigation). |
-| HL08 | Tutorial and contextual hints · P04/P05/F04 | open | [Turn guidance](#turn-guidance). Activation, production, government, research, trade and disorder remain. |
+| HL08 | Tutorial and contextual hints · P04/P05/F04 | desktop checked | [Turn guidance](#turn-guidance) and [contextual tips](#contextual-tips). |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |

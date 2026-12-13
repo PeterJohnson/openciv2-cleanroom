@@ -47,8 +47,78 @@ public static partial class FoundationSuite
             Equal((byte)(order == UnitOrder.Fortifying ? 0 : 6), f.Data.Unit(0).MovesUsed); f.Consumed();
         }
     }
+    private static void ActiveCycleAdvice()
+    {
+        var f = new ActiveFixture();
+        var world = f.World;
+        var rules = f.Data.Rules;
+        world.PlayerPhaseActive = world.TurnLoopActive = true;
+        world.Multiplayer.LocalHuman = 1;
+        world.Globals.HumanPlayers = CivilizationSet.Only(1);
+        world.Globals.GameOptions.Tutorial = true;
+        ref var worker = ref f.Data.Unit(0);
+        worker.Type = new(0);
+        worker.Orders = UnitOrder.None;
+        world.Civilizations[1].UnitsActive[0] = 1;
+        var hints = new List<UnitHint>();
+        var cycle = new ActiveUnitCycle(world, rules, f.Execute.Orders, f.Active, hints.Add);
+        void Activate(params UnitHintKind[] expected)
+        {
+            hints.Clear();
+            using var operation = cycle.Begin(f.Choose.Starts, f.Execute.Move.Inputs, "guide");
+            var prompt = operation.Resume();
+            Equal(true, prompt is ActiveUnitDecision.PlayerInput);
+            Equal(prompt, operation.Resume());
+            Equal(0, operation.PresentationFailures.Count);
+            Equal(string.Join(",", expected), string.Join(",", hints.Select(h => h.Kind)));
+        }
+
+        ref var tile = ref world.Map.TileAt(worker.Position);
+        tile.Fertility = 11;
+        ref var neighbor = ref world.Map.TileAt(new(20, 12));
+        neighbor.Fertility = 12;
+        Activate();
+        neighbor.Fertility = 11;
+        Activate(UnitHintKind.BuildCity);
+        Activate();
+        tile.Fertility = 0;
+        world.Globals.Turn = 25;
+        Activate(UnitHintKind.Expansion);
+        Equal((short)25, world.Civilizations[1].LastCityTurn);
+        world.Globals.Turn++;
+        f.Choose.City(new(20, 12));
+        rules.Terrain[(int)Terrain.Hills] = rules.Terrain[(int)Terrain.Grassland];
+        tile.Terrain = Terrain.Hills;
+        Activate(UnitHintKind.Mining, UnitHintKind.Road);
+        Equal("Haven0", hints[0].City);
+        Activate();
+        world.Globals.Turn++;
+        tile.Terrain = Terrain.Grassland;
+        tile.River = true;
+        world.Civilizations[1].Government = Government.Monarchy;
+        Activate(UnitHintKind.Irrigation);
+        worker.Type = new(4);
+        rules.Units[4] = rules.Units[4] with { HitPoints = 30 };
+        worker.Damage = 5;
+        world.Globals.GameOptions.Tutorial = false;
+        Activate();
+        Equal(false, world.Globals.ShownEventFlags.SecondaryDamage);
+        world.Globals.GameOptions.Tutorial = true;
+        Activate(UnitHintKind.Damage);
+        Activate();
+        Equal(false, world.Globals.ShownEventFlags.Damage);
+        worker.Damage = 10;
+        world.Multiplayer.Saved.AutoplayActive = true;
+        Activate();
+        Equal(true, world.Globals.ShownEventFlags.Damage);
+        world.Multiplayer.Saved.AutoplayActive = false;
+        Activate();
+        f.Consumed();
+    }
+
     private static void ActiveCycleInputAndCapturedActor()
     {
+        ActiveCycleAdvice();
         var f = new ActiveFixture(); f.Data.Unit(0).Orders = UnitOrder.None; f.Data.AddUnit(1, 1, 4, new(4, 4));
         using var op = BeginActiveCycle(f); var input = op.Resume(); Equal(true, input is ActiveUnitDecision.PlayerInput);
         Equal(input, op.Resume()); Equal(true, op.WaitedForInput); Equal(false, op.Completed); Equal(0, f.Execute.Effects.Count);

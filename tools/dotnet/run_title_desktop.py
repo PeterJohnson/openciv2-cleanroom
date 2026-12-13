@@ -100,6 +100,7 @@ def exercise_view(driver, window, wait, capture, root, phase, start):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--tutorial', action='store_true', help='Follow the first move through founding and first production advice.')
     parser.add_argument('--view', action='store_true', help='Exercise map commands at the --reports size.')
     parser.add_argument('--reports', type=int, choices=(800, 1200), help='Run a focused bundled report and menu pass at the selected width.')
     parser.add_argument('--output', type=Path, required=True)
@@ -111,6 +112,8 @@ def main():
     parser.add_argument('--opening', choices=('key', 'click', 'finish', 'invalid', 'absent'))
     parser.add_argument('--world', choices=('selected', 'random'))
     args = parser.parse_args()
+    if args.tutorial and (not args.reports or args.departure or args.world or args.opening or args.view):
+        parser.error('--tutorial requires a separate --reports run')
     if args.world and (not args.reports or args.departure or args.opening):
         parser.error('--world requires --reports and an independent launch')
     if args.opening and (not args.reports or args.departure):
@@ -496,6 +499,46 @@ def main():
                         capture('first-move-return')
                     driver.click(window,state['choices']['0'])
                 assert not state.get('prompt')
+                if args.tutorial:
+                    def guide_visible(s):
+                        return ((s.get('tutorialGuide') or {}).get('dismiss') or {}).get('height', 0) > 0
+
+                    time.sleep(.3)
+                    state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+                    if guide_visible(state):
+                        capture('settler')
+                        driver.click(window, state['tutorialGuide']['dismiss'])
+                        wait(lambda s: not s.get('tutorialGuide'))
+                    driver.key('b')
+                    question = wait(lambda s: s.get('textInput') and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
+                    capture('naming')
+                    driver.click(window, question['choices']['0'])
+                    review = wait(lambda s: not s.get('textInput') and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
+                    capture('founded')
+                    driver.click(window, review['choices']['0'])
+                    # A one-settler start can advance to research immediately.
+                    settled = wait(lambda s: guide_visible(s) or s.get('researchGuide') and s.get('focusedReply') is not None)
+                    if settled.get('researchGuide'):
+                        capture('first-research')
+                        advance = settled['focusedReply']
+                        assert 0 <= advance < 100
+                        driver.click(window, settled['choices'][str(advance)])
+                        settled = wait(guide_visible)
+                    tip = settled['tutorialGuide']
+                    assert tip['subject']['Kind'] == 2 and tip['subject']['Slot'] == 3, tip
+                    capture('production-tip')
+                    driver.click(window, tip['help'])
+                    article = wait(lambda s: s.get('encyclopediaSelection'))
+                    page = article['encyclopediaSelection']
+                    assert page['Kind'] == 1 and page['RuleSlot'] == 3
+                    capture('production-granary')
+                    driver.key('Escape')
+                    restored = wait(lambda s: not s.get('encyclopediaOpen') and guide_visible(s))
+                    assert restored['play'] == settled['play'] and restored['tutorialGuide']['Sequence'] == tip['Sequence']
+                    driver.click(window, restored['tutorialGuide']['dismiss'])
+                    wait(lambda s: (s.get('tutorialGuide') or {}).get('Sequence') != tip['Sequence'] and s['play']['CanAct'])
+                    capture('production-return')
+                    return
                 if args.departure == 'single':
                     close_game(state['play']['Ruler'])
                     return

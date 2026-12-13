@@ -25,7 +25,7 @@ if (args is ["--desktop-research-fixture", string researchFile, ..] && (args.Len
     DesktopHutMoveFiles.Create(researchFile, science: true, future: args.Length == 3);
     return;
 }
-if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "heat" or "climate" or "smog" or "disaster" or "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended" or "abandon" or "withdraw" or "rival" or "near" or "monument" or "expired" or "lostwonder" or "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "lasttown" or "visit" or "empty" or "disabled" or "trade")
+if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "mining" or "military" or "caravan" or "teach" or "persistent" or "king" or "heat" or "climate" or "smog" or "disaster" or "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended" or "abandon" or "withdraw" or "rival" or "near" or "monument" or "expired" or "lostwonder" or "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "lasttown" or "visit" or "empty" or "disabled" or "trade")
 {
     DesktopHutMoveFiles.Create(cargoPath, cargo: cargoType);
     return;

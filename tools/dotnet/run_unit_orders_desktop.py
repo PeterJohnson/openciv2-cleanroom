@@ -337,6 +337,9 @@ def check_capture(driver, window, start, wait, read, capture, checks, variant):
 
 
 def check_city_news(driver, window, start, wait, read, capture, checks, variant):
+    review_kind = variant
+    if variant in ("teach", "persistent", "king"):
+        variant = "riot"
     if variant in ("heat", "climate", "smog", "disaster"):
         driver.click(window, read()["controls"]["tools"])
         pre = wait(lambda s: s.get("environment"))
@@ -389,6 +392,9 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
         prior = current["command"]["Interaction"]["Id"]
         checks.append(dict(name="decision", text=current["prompt"]))
         capture("prompt" + str(i))
+        if review_kind == "teach" and current["prompt"] == "Choose the next advance.":
+            assert read()["researchGuide"]
+            checks.append(dict(name="first-research"))
         reply = "1" if variant == "abandon" and "Abandon Juniper" in current["prompt"] else "0"
         if "Abandon Juniper" in current["prompt"]:
             assert read()["focusedReply"] == 0
@@ -397,6 +403,38 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
                 continue
         driver.click(window, read()["choices"][reply])
     assert not current.get("prompt")
+    if review_kind in ("mining", "military", "caravan"):
+        expected = {"mining": ["mine", "road"], "military": ["military"], "caravan": ["trade unit"]}[review_kind]
+        for index, text in enumerate(expected):
+            guide = wait(lambda s: ((s.get("tutorialGuide") or {}).get("help") or {}).get("height", 0) > 0)
+            tip = guide["tutorialGuide"]
+            assert text in tip["Text"].lower(), tip
+            slot = 0 if review_kind == "mining" else 2
+            assert tip["subject"]["Slot"] == slot
+            capture("hint" + str(index))
+            driver.click(window, tip["help"])
+            article = wait(lambda s: s.get("encyclopediaOpen"))
+            page = article["encyclopediaSelection"]
+            if page:
+                assert page["Kind"] == 3 and page["RuleSlot"] == slot
+            else:
+                assert f"Unit {slot}" in article["encyclopediaReference"], article["encyclopediaReference"]
+            capture("reading" + str(index))
+            driver.key("Escape")
+            restored = wait(lambda s: not s.get("encyclopediaOpen") and s.get("tutorialGuide"))
+            assert restored["tutorialGuide"]["Sequence"] == tip["Sequence"] and restored["play"] == guide["play"]
+            if index:
+                driver.key("Escape")
+            else:
+                driver.click(window, restored["tutorialGuide"]["dismiss"])
+            wait(lambda s: (s.get("tutorialGuide") or {}).get("Sequence") != tip["Sequence"])
+            checks.append(dict(name="unit-guide", tip=tip["Text"], slot=slot, page=page))
+        assert not read().get("tutorialGuide")
+        capture("resume")
+        return
+    if review_kind == "teach":
+        assert any(c["name"] == "first-research" for c in checks)
+        assert not read().get("tutorialGuide")
     capture("settled")
     driver.click(window, read()["controls"]["tools"])
     shown = wait(lambda s: s.get("log") is not None)
@@ -526,7 +564,29 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
                 and not s.get("prompt")
             )
 
+        if review_kind in ("teach", "persistent"):
+            def button(s):
+                return (s.get("cityControls") or {}).get("guide-next") or {}
+
+            offer = wait(lambda s: button(s).get("enabled") and button(s).get("height", 0) > 0)
+            capture("disorder-offer")
+            if review_kind == "persistent":
+                driver.key("Escape")
+            else:
+                driver.click(window, button(offer))
+                wait(lambda s: s.get("cityDetail") == "happiness" and button(s).get("height", 0) > 0)
+                capture("disorder-faces")
+                driver.click(window, button(read()))
+                wait(lambda s: "guide-close" not in s["cityControls"] and button(s).get("height", 0) > 0)
+                capture("disorder-work")
+                driver.click(window, button(read()))
+            wait(lambda s: not button(s))
+            checks.append(dict(name="disorder-guide", mode=review_kind))
+
         review = wait(prepared)
+        assert "guide-next" not in review["cityControls"]
+        if review_kind == "teach":
+            assert review["cityDetail"] == "happiness"
         capture("review")
         report = review["city"]["City"]
         prod = report["Production"]
@@ -2282,11 +2342,11 @@ def main():
     incidents=('clemency','scandal','terror','rupture')
     espionage=incidents+('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
     deliveries=('freight','donate','shipfood','continue','domestic','export','hometown')
-    governments=('revolt','newrule','monarch','statusquo','graphics')
+    governments=('revolt','newrule','republic','monarch','statusquo','graphics')
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle','spoils','recapture','partisans','palaceai','evacuate','stay','friend','partner','schism'))
     variants.add_argument('--research',choices=('normal','future'))
-    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -2540,21 +2600,31 @@ def main():
                         opened()
                         reply(0)
                     else:
-                        assert set(first['choices'])=={'1','2'}
+                        selected = 5 if args.foreign == 'republic' else 2
+                        assert set(first['choices']) == {'1', str(selected)}
                         capture('select')
                         driver.key('Tab')
                         driver.key('space')
                         capture('help')
                         driver.key('space')
                         capture('return')
-                        reply(2)
+                        reply(selected)
                         rates=wait(lambda s:s.get('rateDraft'))['rateDraft']
-                        assert rates['Draft']['Cap']==7
+                        assert rates['Draft']['Cap'] == (8 if selected == 5 else 7)
                         capture('rates')
                         reply(1)
                 result=done()['play']
                 if args.foreign in ('statusquo','graphics'):
                     assert result['Government']==before
+                elif args.foreign=='republic':
+                    assert result['Government']['Id'] == 5
+                    guide = wait(lambda s: ((s.get('tutorialGuide') or {}).get('dismiss') or {}).get('height', 0) > 0)
+                    assert guide['tutorialGuide']['subject']['Slot'] == 71
+                    capture('republic')
+                    driver.click(window, read()['tutorialGuide']['dismiss'])
+                    wait(lambda s: not s.get('tutorialGuide'))
+                    assert done()['play'] == result
+                    checks.append(dict(name='government-guide', government=result['Government']))
                 elif args.foreign=='newrule':
                     assert result['CanRevolt'] and result['Government']!=before
                 else:
@@ -3537,7 +3607,7 @@ def main():
                 checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
                 driver.key('Escape')
                 wait(lambda s:not s.get('advisorsOpen'))
-            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
+            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
                 check_city_news(driver,window,start,wait,read,capture,checks,args.cargo)
             elif args.cargo=='trade':
                 driver.key('F5')

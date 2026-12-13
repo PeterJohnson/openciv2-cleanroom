@@ -277,6 +277,7 @@ internal sealed partial class MapControl : Control
     public event Action<MapPick?>? SelectionChanged;
     public event Action? OrderRequested;
     public bool PlayInput { get; init; }
+    internal Func<bool>? DismissGuide { get; init; }
     public event Action<MapPoint>? InspectionRequested;
     public MapCamera Camera => camera;
     public MapScene? Scene => scene;
@@ -708,6 +709,8 @@ internal sealed partial class MapControl : Control
                     break;
                 }
 
+                if (PlayInput && e.KeyModifiers == KeyModifiers.None && DismissGuide?.Invoke() == true)
+                { break; }
                 ReleasePointer();
                 Select(null, notify: true);
                 Hover(null);

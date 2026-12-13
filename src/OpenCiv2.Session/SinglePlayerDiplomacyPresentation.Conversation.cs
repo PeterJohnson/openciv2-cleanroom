@@ -46,6 +46,13 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             int category = DiplomaticAttitudes.Category(Current.World.Diplomacy.Attitude);
             text += AudienceText.Read(Current, AudienceTextKind.Attitude, $" Attitude: {RuleText.Display(Current.Process.Rules.Definitions.DiplomaticAttitudes[category].Name)}.", new(Attitude: RuleText.Display(Current.Process.Rules.Definitions.DiplomaticAttitudes[category].Name)));
         }
-        Tell(notice.Recipient, Current.AudienceText is null ? text : AudienceText.Bound(text));
+        string message = Current.AudienceText is null ? text : AudienceText.Bound(text);
+        if (notice.Kind == ConversationNoticeKind.SchismTutorial)
+        {
+            new TutorialGuide("Civil war", new(OpenCiv2.Contracts.EncyclopediaSubjectKind.Improvement, BuildingIds.Palace))
+                .Publish(Current, notice.Recipient, Current.DiplomacyText is null ? message : DiplomacyText.Bound(message));
+        }
+        else
+        { Tell(notice.Recipient, message); }
     }
 }

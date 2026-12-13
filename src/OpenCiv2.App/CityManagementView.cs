@@ -12,7 +12,7 @@ namespace OpenCiv2.App;
 
 /// <summary>P06 owned-city controls over an explicitly prepared report. Each callback
 /// captures the report's stable target; rendering never prepares or mutates a city.</summary>
-internal sealed class CityManagementView : Border
+internal sealed partial class CityManagementView : Border
 {
     private readonly MapControl? map;
     private readonly Action<CityTarget, UnitTarget, string>? unitAction;
@@ -150,6 +150,7 @@ internal sealed class CityManagementView : Border
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
         { Controls.Remove(key); }
         actions.Children.Clear();
+        EndGuide();
         Dismiss();
         actions.Children.Add(Make("previous", "Previous", () => cycle?.Invoke(report.City, false)));
         actions.Children.Add(Make("next", "Next", () => cycle?.Invoke(report.City, true)));
@@ -551,6 +552,13 @@ internal sealed class CityManagementView : Border
             }, Avalonia.Threading.DispatcherPriority.Loaded);
         }
 
+        if (guideRequest == report.City)
+        {
+            guideRequest = null;
+            if (report.Disorder)
+            { ExplainDisorder(report, 0); }
+        }
+
         void Tab(string id, string label, Control content)
         {
             var tab = new TabItem { Header = new TextBlock { Text = label, FontWeight = FontWeight.Bold, FontSize = 14 }, Padding = new(6, 2), Content = id == "support-map" ? content : new ScrollViewer { Content = content } };
@@ -564,6 +572,8 @@ internal sealed class CityManagementView : Border
 
     public void Close()
     {
+        guideRequest = null;
+        EndGuide();
         exit.Content = "Close city";
         ToolTip.SetTip(exit, null);
         SetAdvice(null);
@@ -607,7 +617,7 @@ internal sealed class CityManagementView : Border
         ulong rendered = generation;
         button.Click += (_, _) =>
         {
-            if (!IsVisible || !IsEffectivelyEnabled || Viewing || !button.IsEnabled ||
+            if (!IsVisible || !IsEffectivelyEnabled || Viewing || Guiding || !button.IsEnabled ||
                 id != "close" && (rendered != generation || !body.IsEnabled))
             {
                 return;

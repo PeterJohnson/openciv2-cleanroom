@@ -246,6 +246,8 @@ internal sealed partial class SinglePlayerView
                     map.Select(new(live.Position, MapPickKind.City));
                     map.Recenter(live.Position);
                     presentation.SelectedCity = target;
+                    if (news?.ExplainDisorder == true)
+                    { cityManagement.RequestGuide(target); }
                     OpenCity();
                     if (cityOpen)
                     {

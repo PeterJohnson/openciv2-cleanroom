@@ -58,7 +58,7 @@ internal static class DesktopHutMoveFiles
         "pretext" or "pardon" or "disavow" or "forgive" or
         "clemency" or "scandal" or "terror" or "rupture" or
         "freight" or "donate" or "shipfood" or "continue" or "domestic" or "export" or "hometown" or
-        "revolt" or "newrule" or "monarch" or "statusquo" or "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
+        "revolt" or "newrule" or "republic" or "monarch" or "statusquo" or "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
         or "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget"
         or "majorback" or "exposed" or "unknownagent" or "intercepted"
         or "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke"
@@ -144,14 +144,21 @@ internal static class DesktopHutMoveFiles
                             }
                         }
                     }
-                    if (foreignReport is "revolt" or "newrule" or "monarch" or "statusquo")
+                    if (foreignReport is "revolt" or "newrule" or "republic" or "monarch" or "statusquo")
                     {
                         us.Government = Government.Despotism;
                         if (foreignReport == "revolt") world.Globals.Turn = 99;
-                        us.Flags.GovernmentChanged = foreignReport == "newrule";
+                        us.Flags.GovernmentChanged = foreignReport is "newrule" or "republic";
                         if (us.Flags.GovernmentChanged)
                         {
-                            us.Advances = default(AdvanceSet).With(AdvanceIds.Monarchy);
+                            if (foreignReport == "republic")
+                            {
+                                world.Globals.GameOptions.Tutorial = true;
+                                world.Globals.ShownEventFlags.Government = false;
+                                us.TaxRate = 9;
+                                us.ScienceRate = 1;
+                            }
+                            us.Advances = default(AdvanceSet).With(foreignReport == "republic" ? AdvanceIds.Republic : AdvanceIds.Monarchy);
                             us.NumAdvances = 1;
                         }
                         them.Advances = default(AdvanceSet).With(AdvanceIds.Monarchy);
@@ -716,6 +723,8 @@ internal static class DesktopHutMoveFiles
             }
             if (cargo is not null)
             {
+                string review = cargo;
+                if (review is "teach" or "persistent" or "king") { cargo = "riot"; }
                 FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
                 {
                     var world = runtime.World;
@@ -829,6 +838,12 @@ internal static class DesktopHutMoveFiles
                         civ.TaxRate = 3;
                         city.Flags.Celebrating = cargo == "ended";
                         city.Flags.Disorder = cargo is "calm" or "revolt";
+                        if (cargo == "riot")
+                        {
+                            world.Globals.GameOptions.Tutorial = review == "teach";
+                            city.Flags.SecondDisorderTurn = city.Flags.Disorder = review is "persistent" or "king";
+                            if (review == "king") { world.Globals.Difficulty = Difficulty.King; }
+                        }
                         city.FoodBox = (short)(cargo == "limit" ? 500 : cargo == "famine" ? -1 : 12);
                         city.Size = (sbyte)(cargo switch { "smog" or "disaster" or "riot" or "revolt" => 12, "limit" => 6, "festival" => 4, "famine" => 3, _ => 2 });
                         city.WorkedTiles = new CityWorkSet().With(20, true);
@@ -900,6 +915,36 @@ internal static class DesktopHutMoveFiles
                         BuildingQueries.SetBuilding(world, slot, BuildingIds.Aqueduct, false);
                         BuildingQueries.SetBuilding(world, slot, BuildingIds.Temple, cargo == "upkeep");
                         rules.Improvements[BuildingIds.Temple] = rules.Improvements[BuildingIds.Temple] with { Upkeep = 20, CostRows = 4 };
+                    }
+                    if (cargo is "mining" or "military" or "caravan")
+                    {
+                        world.Globals.GameOptions.Throne = false;
+                        world.Globals.GameOptions.Tutorial = true;
+                        ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
+                        civ.LastCityTurn = world.Globals.Turn;
+                        if (cargo == "military")
+                        {
+                            units[2] = units[2] with { Role = RuleRole.Defend };
+                        }
+                        if (cargo == "mining")
+                        {
+                            city.ShieldBox = 0;
+                            var point = new MapPoint(city.Position.X + 2, city.Position.Y);
+                            ref var tile = ref world.Map.TileAt(point);
+                            tile.Terrain = Terrain.Hills;
+                            tile.River = false;
+                            tile.Features = default;
+                            tile.Fertility = 0;
+                            tile.Claimant = 0;
+                            var rules = runtime.Process.Rules.Definitions;
+                            rules.Terrain[(int)Terrain.Hills] = rules.Terrain[(int)Terrain.Grassland] with { MovementCost = 1 };
+                            units[0] = units[0] with { Role = RuleRole.Settle };
+                            var create = new UnitCreation(world, runtime.Process, new StackOperations(world, new(100000, 128)), new StackEffects());
+                            var worker = create.Create(new(0), game.Player.Identity.Observer, point) ?? throw new InvalidOperationException("No worker");
+                            world.Entities.Units.At(worker).Orders = UnitOrder.None;
+                            MapKnowledge.Explore(world, world.Multiplayer.LocalHuman, point);
+                            MapKnowledge.Remember(world, world.Multiplayer.LocalHuman, point);
+                        }
                     }
                     if (cargo == "trade")
                     {

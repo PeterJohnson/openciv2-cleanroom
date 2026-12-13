@@ -163,6 +163,11 @@ When **Tutorial** is enabled, the first move and later turn tips offer
 **Open in Civilopedia…**. Escape returns from the article to the tip.
 Choose **Continue** or press Escape again to resume.
 
+Worker and unit tips appear over the lower map. Read **Civilopedia…** or
+dismiss the tip with Escape. Cancel a targeting gesture first. When several
+tips apply, dismiss one to read the next. In a city review, **Show me** on
+a disorder warning opens Happiness. **Skip** or Escape leaves the city open.
+
 Open a category in **Civilopedia** and press Ctrl+F to search. Select a
 topic, then follow the links in its article. **Back** and **Forward** restore
 your place, including the topic filter and article scroll position. Escape

@@ -96,6 +96,13 @@ internal sealed partial class SinglePlayerView
             e.Handled = true;
             return;
         }
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && guidePanel.IsEffectivelyVisible)
+        {
+            if (heldShortcuts.Add(e.Key))
+            { DismissGuide(); }
+            e.Handled = true;
+            return;
+        }
         if (e.KeyModifiers == KeyModifiers.None && HandlePlayKey(e))
         {
             return;

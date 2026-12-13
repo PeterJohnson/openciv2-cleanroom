@@ -49,7 +49,13 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
                 if (record.Token == city.Token && record.Owner.Value == recipient)
                 { facts = $"At report · Size {record.Size} · Food stored {record.FoodBox}" + (review ? "" : $" · Shields stored {record.ShieldBox}"); }
             }
-            source.Publish(notify, new((byte)recipient), message, World.Globals.MessageOptions.ZoomToCity ? null : target, new(item, facts, review), site);
+            source.Publish(notify, new((byte)recipient), message, World.Globals.MessageOptions.ZoomToCity ? null : target, new(item, facts, review)
+            {
+                ExplainDisorder = kind is CityNoticeTextKind.Disorder or CityNoticeTextKind.Revolt &&
+                    target is { } affected && World.Multiplayer.LocalHuman == recipient && !World.Multiplayer.Saved.AutoplayActive &&
+                    (World.Globals.GameOptions.Tutorial || World.Globals.Difficulty < Difficulty.King &&
+                        World.Entities.Cities.At(affected.Slot).Flags.SecondDisorderTurn)
+            }, site);
         }
         else
         { notify(new((byte)recipient), message); }

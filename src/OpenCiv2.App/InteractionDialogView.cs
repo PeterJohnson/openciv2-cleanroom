@@ -902,6 +902,23 @@ internal sealed partial class InteractionDialogView : UserControl
 
     private void ShowResearch(ResearchDisplay list)
     {
+        // Keep introductory guidance beside the live choice and its own Help
+        // actions, including a return from one of those articles.
+        if (list.IsChooser && session.View.SinglePlayer is { } play &&
+            session.View.Notices?.Items.LastOrDefault(n => n.Turn == play.Turn && TutorialGuide.Read(n) is { ResearchChoice: true }) is { } notice)
+        {
+            var row = new DockPanel { Background = DesktopTheme.Cream };
+            if (icons is not null && TutorialGuide.Read(notice)?.Illustration is { } library)
+            {
+                var image = new RuleIllustrationView(icons, library, "Research") { Margin = new(8, 0) };
+                DockPanel.SetDock(image, Dock.Left);
+                row.Children.Add(image);
+            }
+            row.Children.Add(new TextBlock { Text = notice.Text, Foreground = DesktopTheme.Ink, Margin = new(6), TextWrapping = TextWrapping.Wrap });
+            AutomationProperties.SetAutomationId(row, "guide.research");
+            choices.Children.Add(row);
+        }
+
         if (list.Advice is { } advice)
         {
             choices.Children.Add(new Border

@@ -17,7 +17,22 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
     ISettlerPopulationEffects, IHumanMovementPhaseEffects, IUnitPlayerOrderEffects, IDisbandEffects, IPlayerAirliftEffects
 {
     private OperationContext Current => current();
-    public SinglePlayerUnitExecutionEffects Effects => new(this, this, this, this, this, this, Publish);
+    public SinglePlayerUnitExecutionEffects Effects => new(this, this, this, this, this, this, Publish, ShowGuide);
+    private void ShowGuide(UnitHint hint)
+    {
+        var (heading, message) = hint.Kind switch
+        {
+            UnitHintKind.BuildCity => ("Choosing a site", "This area has good prospects for a city. Check the surrounding food and production, then use Build City to settle here."),
+            UnitHintKind.Expansion => ("Growing your empire", "Consider founding another city. Look for food, production and room to expand."),
+            UnitHintKind.Mining => ("Mining", $"Build a mine on these hills to improve production when {hint.City} works this tile."),
+            UnitHintKind.Irrigation => ("Irrigation", $"There’s water nearby. Irrigate this land to raise the food supply for {hint.City}."),
+            UnitHintKind.Road => ("Roads", $"Roads speed up movement near {hint.City}. Choose Build Road to begin work."),
+            UnitHintKind.Damage => ("Recovering strength", "This unit is damaged. Rest it for a turn to recover hit points. A friendly city can help it recover faster."),
+            _ => throw new ArgumentOutOfRangeException(nameof(hint))
+        };
+        new TutorialGuide(heading, new(EncyclopediaSubjectKind.Unit, hint.Type.Value),
+            hint.Kind is UnitHintKind.Damage or UnitHintKind.Expansion ? null : hint.Point).Publish(Current, hint.Owner, message);
+    }
     public CitySlot? CityToRefresh => selectedCity();
     public CitySlot? DisplayedCity => selectedCity();
     public void RefreshHome(CitySlot? city) => Publish();
@@ -90,7 +105,8 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
         _ => throw new ArgumentOutOfRangeException(nameof(problem))
     });
     public void Founded(FoundedCity city) => Tell(city.Owner, UnitActionText.Read(Current, UnitActionTextKind.Founded, $"Founded {city.Name} in year {city.Year}.", new(City: city.Name, Year: UnitActionText.Number(city.Year))));
-    public void FirstProduction(int owner, CitySlot city) => Tell(owner,
+    public void FirstProduction(int owner, CitySlot city) =>
+        new TutorialGuide("City production", new(EncyclopediaSubjectKind.Improvement, BuildingIds.Granary)).Publish(Current, owner,
         UnitActionText.Read(Current, UnitActionTextKind.FirstProduction, $"Choose what to produce in {Current.World.Entities.Cities.At(city).Name} using the city window.", new(City: Current.World.Entities.Cities.At(city).Name)));
     public void Landing(BarbarianLandingNotice notice) => SiteNoticeLink.Publish(Current, notice.Observer, notice.Position,
         UnitActionText.Read(Current, UnitActionTextKind.BarbarianLanding, $"Barbarians are landing near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).", new(City: notice.CityName, X: UnitActionText.Number(notice.Position.X), Y: UnitActionText.Number(notice.Position.Y))));

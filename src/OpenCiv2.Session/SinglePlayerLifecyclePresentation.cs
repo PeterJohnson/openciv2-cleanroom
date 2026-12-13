@@ -62,7 +62,14 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
     public void SynchronizeLoss(MapPoint? redraw) => throw Network();
     private void SynchronizeDeletion(MapPoint position, CitySlot? home) => throw Network();
 
-    public void Notice(UnitCreationNotice notice) => Tell(notice switch
+    public void Notice(UnitCreationNotice notice) => Tell(CreationText(notice));
+    public void Tutorial(UnitCreationNotice notice, UnitType type)
+    {
+        string name = RuleText.Display(Current.Process.Rules.Definitions.Units[type.Value].Identity.Name);
+        new TutorialGuide(name, new(EncyclopediaSubjectKind.Unit, type.Value)).Publish(Current, viewer(), CreationText(notice));
+    }
+
+    private string CreationText(UnitCreationNotice notice) => notice switch
     {
         UnitCreationNotice.TooManyUnits => UnitActionText.Read(Current, UnitActionTextKind.CreationTooManyUnits, "No free unit capacity remains. The new unit could not be created."),
         UnitCreationNotice.Ships => UnitActionText.Read(Current, UnitActionTextKind.CreationShips, "A naval unit is ready. Select it to inspect its movement and orders."),
@@ -71,7 +78,7 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
         UnitCreationNotice.FirstMilitary => UnitActionText.Read(Current, UnitActionTextKind.CreationFirstMilitary, "Your first military unit is ready. Select it to inspect its movement and orders."),
         UnitCreationNotice.SecondMilitary => UnitActionText.Read(Current, UnitActionTextKind.CreationSecondMilitary, "Your second military unit is ready. Select a unit to give it orders."),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+    };
     public void Notice(SpyNotice notice)
     {
         string unit = RuleText.Display(Current.Process.Rules.Definitions.Units[notice.Type.Value].Identity.Name);

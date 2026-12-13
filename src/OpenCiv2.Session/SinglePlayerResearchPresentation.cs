@@ -81,7 +81,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public void FirstCivilization(int civilization)
     {
         Record(civilization, "research.first_civilization");
-        Tell(civilization, TutorialText.Read(Current, TutorialTextKind.FirstResearch,
+        new TutorialGuide("Research", new(EncyclopediaSubjectKind.Improvement, BuildingIds.Library)) { ResearchChoice = true }.Publish(Current, civilization, TutorialText.Read(Current, TutorialTextKind.FirstResearch,
             "Choose an advance to direct your civilization's research."));
     }
     public void Advice(ResearchAdvice advice)
@@ -184,7 +184,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
             _ => throw new ArgumentOutOfRangeException(nameof(tutorial))
         };
         string details = ResearchReference.Text(Current, ResearchTopic.Advance, advance);
-        Tell(civilization, TutorialText.Read(Current, kind, "Research guide: " + details, new(Advance(advance), details)));
+        new TutorialGuide(Advance(advance), new(EncyclopediaSubjectKind.Advance, advance)).Publish(Current, civilization, TutorialText.Read(Current, kind, "Research guide: " + details, new(Advance(advance), details)));
     }
     private static InvalidOperationException Retained() => new("Player research decisions require their retained operation");
     public int ConfirmGovernment(ResearchGovernmentChoice choice) => throw Retained();

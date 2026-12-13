@@ -73,6 +73,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void ClearWonderMovies() => wonderMovies.Clear();
     public MapPoint Cursor { get; set; }
     public CityTarget? SelectedCity { get; set; }
+    internal CityTarget? DisorderVisit { get; private set; }
     public CityTarget? ZoomCity { get; set; }
     public CityTarget? PendingCity { get; set; }
     public UnitSlot? ParadropUnit { get; set; }
@@ -91,7 +92,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearWonderMovies();
         ClearMovement();
         Cursor = default;
-        ZoomCity = SelectedCity = PendingCity = null;
+        DisorderVisit = ZoomCity = SelectedCity = PendingCity = null;
         ParadropUnit = null;
         PendingShip = null;
         SelectedUnit = null;
@@ -143,7 +144,13 @@ public sealed class SinglePlayerDesktopPresentation
             (city, zoom) =>
             {
                 if (zoom)
-                { PendingCity = ZoomCity = city; }
+                {
+                    PendingCity = ZoomCity = city;
+                    ref var data = ref world.Entities.Cities.At(city.Slot);
+                    DisorderVisit = data.Token == city.Token && data.Owner.Value == Viewer() && !world.Multiplayer.Saved.AutoplayActive &&
+                        (world.Globals.GameOptions.Tutorial && data.Flags.Disorder ||
+                        data.Flags.LongDisorder && world.Globals.Difficulty < Difficulty.King) ? city : null;
+                }
                 else if (SelectedCity == city && ZoomCity is null)
                 { PendingCity = city; }
             },

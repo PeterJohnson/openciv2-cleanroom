@@ -9,7 +9,7 @@ namespace OpenCiv2.Session;
 
 public sealed record SinglePlayerUnitExecutionEffects(ITerrainWorkEffects Work, ICityFoundingEffects Founding,
     IBarbarianOrderEffects Barbarians, IBarbarianRansomEffects Ransom, ISettlerPopulationEffects Population,
-    IHumanMovementPhaseEffects Human, Action RedrawCursor);
+    IHumanMovementPhaseEffects Human, Action RedrawCursor, Action<UnitHint>? Guide = null);
 
 /// <summary>U03/U04/W04/W06 and A03–A07 execution over the shared local gameplay graph.
 /// All tactical and execution children are actual services. The host supplies authored ransom
@@ -66,7 +66,7 @@ public sealed class SinglePlayerUnitExecution
             new(world, rules, stacks, combat.Strength, combat.Preparation, gameplay.Missions.Units, random)));
         Orders = new(world, rules, Fortification, Work, Goto, gameplay.Movement.Dispatcher);
         Automated = new(world, rules, Tactics, Orders);
-        Active = new(world, rules, Orders, Automated);
+        Active = new(world, rules, Orders, Automated, effects.Guide);
         Human = new(world, rules, gameplay.Selection, gameplay.Focus, Active, effects.Human);
         Ai = new(world, rules, stacks, Automated, effects.RedrawCursor);
     }

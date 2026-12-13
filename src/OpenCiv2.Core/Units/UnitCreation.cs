@@ -13,6 +13,7 @@ public interface IUnitCreationEffects
     void RevealSurroundings(int slot, bool allowContact);
 
     void Notice(UnitCreationNotice notice);
+    void Tutorial(UnitCreationNotice notice, UnitType type) => Notice(notice);
 
     void SynchronizeCreation();
 }
@@ -175,7 +176,7 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
             {
                 if (!world.Globals.ShownEventFlags.Ships)
                 {
-                    Tutorial(UnitCreationNotice.Ships);
+                    Tutorial(UnitCreationNotice.Ships, type);
                     world.Globals.ShownEventFlags.Ships = true;
                 }
             }
@@ -183,7 +184,7 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
             {
                 if (!world.Globals.ShownEventFlags.Aircraft)
                 {
-                    Tutorial(UnitCreationNotice.Aircraft);
+                    Tutorial(UnitCreationNotice.Aircraft, type);
                     world.Globals.ShownEventFlags.Aircraft = true;
                 }
             }
@@ -191,7 +192,7 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
             {
                 if (!world.Globals.ShownEventFlags.Caravan)
                 {
-                    Tutorial(UnitCreationNotice.Caravan);
+                    Tutorial(UnitCreationNotice.Caravan, type);
                     world.Globals.ShownEventFlags.Caravan = true;
                 }
             }
@@ -199,11 +200,11 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
             {
                 if (world.Civilizations[owner.Value].MilitaryCount == 1)
                 {
-                    effects.Notice(UnitCreationNotice.FirstMilitary);
+                    effects.Tutorial(UnitCreationNotice.FirstMilitary, type);
                 }
                 if (world.Civilizations[owner.Value].MilitaryCount == 2)
                 {
-                    effects.Notice(UnitCreationNotice.SecondMilitary);
+                    effects.Tutorial(UnitCreationNotice.SecondMilitary, type);
                 }
             }
         }
@@ -213,11 +214,11 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
         }
     }
 
-    private void Tutorial(UnitCreationNotice notice)
+    private void Tutorial(UnitCreationNotice notice, UnitType type)
     {
         if (world.Globals.GameOptions.Tutorial)
         {
-            effects.Notice(notice);
+            effects.Tutorial(notice, type);
         }
     }
 }

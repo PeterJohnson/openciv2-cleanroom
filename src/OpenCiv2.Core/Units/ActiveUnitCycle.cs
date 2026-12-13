@@ -27,8 +27,9 @@ public abstract record ActiveUnitReply
 /// Real U04/A04 children retain decisions. PlayerInput releases the host's command lane until an
 /// ordered input has been handled; a child dialog alone does not count as player input.
 /// Native blink/music/message-pump procedures are presentation policy. U04 reads live carrying capacity.</summary>
-public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrderExecution orders, AutomatedOrders automated)
+public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrderExecution orders, AutomatedOrders automated, Action<UnitHint>? guide = null)
 {
+    private readonly ActiveUnitAdvice advice = new(world, rules);
     private GameState World => world;
     public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) =>
         new(this, starts, inputs, call);
@@ -126,7 +127,15 @@ public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrder
     {
         int bound = saved?.Bound ?? world.Entities.Units.End, iteration = saved?.Iteration ?? 0;
         if (saved is null)
-        { op.Actor = world.Globals.ActiveUnit; }
+        {
+            advice.Check(hint =>
+            {
+                try
+                { guide?.Invoke(hint); }
+                catch (Exception problem) { op.Report([problem]); }
+            });
+            op.Actor = world.Globals.ActiveUnit;
+        }
         else
         {
             // Continue after the saved PlayerInput yield. Orders/focus before it are

@@ -211,7 +211,7 @@ internal sealed partial class SinglePlayerView : UserControl
         this.presentation = presentation;
         wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie, icons);
         panel.Bind(boundPlayer = owner.Player);
-        map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true };
+        map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true, DismissGuide = DismissGuide };
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
             preview: identity => owner is SinglePlayerDesktopGame local && local.Player?.Identity == identity.Client && previewCouncil == identity.Command.Command ? local.Game.PreviewCouncil(identity.Command.Command, identity.Interaction) : null,
@@ -339,6 +339,7 @@ internal sealed partial class SinglePlayerView : UserControl
         turnStatus = new(map, painter, icons);
         playfield.SizeChanged += (_, _) => playfield.ColumnDefinitions[1].Width = new(Math.Clamp(playfield.Bounds.Width * .24, 215, 300));
         playfield.Children.Add(map);
+        playfield.Children.Add(guidePanel);
         CityOverview.Place(playfield, turnStatus, 1, 0);
         var end = CommandButton("end");
         end.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -515,6 +516,12 @@ internal sealed partial class SinglePlayerView : UserControl
                 return;
             }
 
+            if (cityManagement.Guiding)
+            {
+                if (key.Key == Key.Escape)
+                { cityManagement.EndGuide(); key.Handled = true; }
+                return;
+            }
             if (cityManagement.Viewing)
             {
                 key.Handled = cityManagement.ViewKey(key.Key);
@@ -669,6 +676,7 @@ internal sealed partial class SinglePlayerView : UserControl
             StopSound();
             reports.Clear();
             ClearNotices();
+            ClearGuide();
             terrainWork = null;
             productionChoices = null;
             foreach (var job in LocalPlayCommands.WorkJobs)
@@ -1354,7 +1362,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
     private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
     private void OpenEncyclopediaReference(DialogIdentity identity, EncyclopediaSubject subject) => OpenEncyclopedia(identity, subject);
-    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null, int? terrainSlot = null, string? wonderFacts = null)
+    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null, int? terrainSlot = null, string? fallbackFacts = null)
     {
         panel.Refresh();
         bool reference = interaction is not null && subject is not null && CurrentReference(interaction, subject);
@@ -1374,7 +1382,8 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopediaInteraction = interaction;
         encyclopediaSubject = subject;
         string? ruleDetails = interaction is not null && subject?.Kind == EncyclopediaSubjectKind.Advance
-            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : product ?? wonderFacts ?? (wonderHelp ? encyclopedia.RuleReference : null);
+            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : product ?? fallbackFacts ?? (wonderHelp ? encyclopedia.RuleReference :
+                guideNotice is not null && TutorialGuide.Read(guideNotice) is { } guide && guide.Subject == subject ? guide.Reference : null);
         try
         {
             var pages = owner.PrepareEncyclopediaPages();
@@ -1535,6 +1544,8 @@ internal sealed partial class SinglePlayerView : UserControl
                     presentation.Cursor = live.Position;
                     map.Select(new(live.Position, MapPickKind.City));
                     map.Recenter(live.Position);
+                    if (presentation.DisorderVisit == city)
+                    { cityManagement.RequestGuide(city); }
                     cityManagement.BeginTurnVisit();
                     OpenCity();
                 }
@@ -1783,6 +1794,8 @@ internal sealed partial class SinglePlayerView : UserControl
         if (finder.IsVisible && (!gameCommands["find"].Enabled || finderRevision != map.Scene!.Map.Revision))
         { CloseFinder(); }
         UpdateDesk();
+        UpdateGuide(view.Notices, options?.Game.Tutorial == true && play?.CanAct == true && !desk.IsVisible &&
+            !map.Targeting && !map.Dropping && !owner.Busy && !pauseForControl);
         if (play is not null)
         {
             var inspected = productionChoices;
@@ -1815,6 +1828,7 @@ internal sealed partial class SinglePlayerView : UserControl
         turnMessage.Text = map.Dropping ? map.TargetHint
             : map.Targeting ? "Go to — click a destination or press Esc to cancel"
             : !string.IsNullOrEmpty(message.Text) ? message.Text
+            : guidePanel.IsVisible ? (waiting ? "End of turn  ·  " : "") + "Esc  ·  Dismiss tip"
             : waiting ? "End of turn  ·  " + (view.Notices?.Items.LastOrDefault()?.Text ?? "Review your cities or finish the turn")
             : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
@@ -1855,6 +1869,7 @@ internal sealed partial class SinglePlayerView : UserControl
         StopSound();
         reports.Clear();
         ClearNotices();
+        ClearGuide();
         ClearTerrain();
         automation?.PlayerControlChanged();
         ConcealGameMenu();
@@ -2059,6 +2074,17 @@ internal sealed partial class SinglePlayerView : UserControl
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
         overview = boundPlayer is not null && map.Scene is { } currentMap
             ? new { bounds = Box(turnStatus.Overview), currentMap.Map.Width, currentMap.Map.Height, currentMap.Map.Flat } : null,
+        researchGuide = boundPlayer is not null && dialog.IsVisible &&
+            dialog.GetLogicalDescendants().OfType<DockPanel>().Any(p => AutomationProperties.GetAutomationId(p) == "guide.research" && p.IsEffectivelyVisible),
+        tutorialGuide = boundPlayer is not null && guidePanel.IsEffectivelyVisible && guideNotice is { } shown &&
+            guideHelp is not null && guideDismiss is not null ? new
+            {
+                shown.Sequence,
+                shown.Text,
+                subject = TutorialGuide.Read(shown)?.Subject,
+                help = Box(guideHelp),
+                dismiss = Box(guideDismiss)
+            } : null,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         councilPage = boundPlayer is not null && dialog.Council is { } council ? new { council.Chapter, council.Caption } : null,

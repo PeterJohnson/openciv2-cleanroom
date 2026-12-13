@@ -85,6 +85,11 @@ public sealed partial class GovernmentSelectionOperation(int owner, ParticipantI
         if (selected > 4 && context.World.Globals.GameOptions.Tutorial && !context.World.Globals.ShownEventFlags.Government)
         {
             context.Effect("civilization.government.tutorial", Values(context, owner));
+            if (context.Notify is not null)
+            {
+                new TutorialGuide(Name(context, selected), new(EncyclopediaSubjectKind.Advance, GovernmentChanges.RequiredAdvance(selected)))
+                    .Publish(context, owner, "Review tax rates and happiness after changing government. Units away from home may cause unrest.");
+            }
             context.World.Globals.ShownEventFlags.Government = true;
         }
         return new(child.Status == CommandStatus.Failed ? CommandStatus.Failed : CommandStatus.Completed,

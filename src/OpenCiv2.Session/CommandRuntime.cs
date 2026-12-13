@@ -492,7 +492,7 @@ public sealed partial class SessionRuntime
                         ArgumentException.ThrowIfNullOrWhiteSpace(text);
                         if (!state.Notices.TryGetValue(recipient, out var history))
                         { state.Notices.Add(recipient, history = new()); }
-                        history.Add(state.World.Globals.Turn, text, source.Target, source.Advance, source.Site, source.Details);
+                        history.Add(state.World.Globals.Turn, text, source.Target, source.Advance, source.Site, source.Details, source.Guide);
                         state.Publish();
                     })
                 { NoticeSource = source, Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText, GovernmentText = state.LocalGameplay?.GovernmentText, RateText = state.LocalGameplay?.RateText, ResearchText = state.LocalGameplay?.ResearchText, ForeignText = state.LocalGameplay?.ForeignText, AudienceText = state.LocalGameplay?.AudienceText, DiplomacyText = state.LocalGameplay?.DiplomacyText, MovementText = state.LocalGameplay?.MovementText, UnitActionText = state.LocalGameplay?.UnitActionText, ProductionText = state.LocalGameplay?.ProductionText, SpaceshipText = state.LocalGameplay?.SpaceshipText, ResearchInformationText = state.LocalGameplay?.ResearchInformationText };

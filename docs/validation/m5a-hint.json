@@ -1,0 +1,713 @@
+[
+  {
+    "path": "build/m5a/guide800-8",
+    "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+    "sdk": "11.0.101",
+    "titleDriver": "8bb25acafb690dab5ebdec28a0cc3f0655267296a1150f4c918eedc03ab523f3",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-invalid-size.png": "3edbc1404634ff3de688bcebe02f36cee792dbd72e8669b7ac622469c4361d47",
+      "small-size.png": "c5f3b93b64c8f05a67c62e073680627a49540733c1422e556f7e5c193e09a016",
+      "small-parameter.Climate.png": "538397080fdecea613f91fde9ea23f9711f4077fc01b1165352f78af267ff8ab",
+      "small-parameter.Age.png": "235040eddb394668f166a070ed1ec7afa8c43d83e6b8f1b67e4636d6debb465c",
+      "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+      "small-style.png": "a248300a56408c63f5d8afb850d5363905203c317cc896adf8ff5ca921732044",
+      "small-introduction.png": "3b4e42c20f74f9e06d38667f4770bae30c944f7b8c41ec41b54fd9d119816aa3",
+      "small-first-turn.png": "ba85de01f6b2cfb9c4db9af503eecd6999bd45834738924b2847fea5afa67c7b",
+      "small-opening-1.png": "ba85de01f6b2cfb9c4db9af503eecd6999bd45834738924b2847fea5afa67c7b",
+      "small-first-move-help.png": "50a8c612940030db6527f1eff3e25105c743f229dcf2c682199d8c757ac93fd4",
+      "small-first-move-return.png": "c1a49776974ff93a98c18a728fbf9ee7c20d290ab16e5117b2acca7eff1bd342",
+      "small-settler.png": "0ccfb4d6545e56cfce48e5420ec8e0eef22e47fda42cbc32ee81f5aace49b4c0",
+      "small-naming.png": "337dd9613b435b77a56e1520e0fb52eace20110a11037e794b8bb3c3a47e92af",
+      "small-founded.png": "815dcd96a6f7e4092f73667f7366abfd86d4b7d658c5afc4c7886c1d76528ef9",
+      "small-production-tip.png": "d5b3f5d0cc3a4ca0334ddf5b49418bbf3ff369d034d20fbce4fa586ee8dc96bc",
+      "small-production-granary.png": "86c7c99fd28f63bf7c4cc3e5e960ee8cbd93d8747607b01eb130e93f492b8b03",
+      "small-production-return.png": "9a88c2ca410d4ded47bd71d355e14f8140117e114fe479e2861d753c44893b46"
+    },
+    "driver": "6ec352744193df1c07edeabea090333a13160bfe0da7a1785be5ad0d22a7394a",
+    "runs": {
+      "teach": {
+        "path": "build/m5a/hintteach800-8",
+        "receipt": "10791c271235cc0531a9c08dfb83773cd697d22c5b2404741f9afbd79ea566ea",
+        "fixture": "a568be517d9214718cf0baa334ed9358aafb829f64278474824f884f5012bf39",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "33ceb2cc2b3059a72400da3709bc6c881ef6ec48a5622c64d39d4ca53216c569",
+            "size": "800x600"
+          },
+          {
+            "name": "first-research"
+          },
+          {
+            "name": "disorder-offer",
+            "sha256": "fd79d46944a56e475036a544b3ec3eb06ed00b24ab24843644dfa48f054b051f",
+            "size": "800x600"
+          },
+          {
+            "name": "disorder-faces",
+            "sha256": "b7734b143650aa5f7291ae806f7ae725f9649ef96f099f45a3e0262e89ad0ebc",
+            "size": "800x600"
+          },
+          {
+            "name": "disorder-work",
+            "sha256": "bc5b1dceed7c50c389b65e191681788c200d8c02533f2a75aa3e724f017e9211",
+            "size": "800x600"
+          },
+          {
+            "name": "disorder-guide",
+            "mode": "teach"
+          },
+          {
+            "name": "review",
+            "sha256": "628302b21ef269c678ee1194118c27cc6b3f6914aeae0863097fbe4e0b242f42",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "mining": {
+        "path": "build/m5a/hintmining800-8",
+        "receipt": "31280846d3bf8370efa23b352b9388516205a22322d9cc4a89931416efb80885",
+        "fixture": "cebea539445fb624e931232b485f8b95ad49d833061c24904a49c14bc8494bb3",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "85fbc25acb6ec70d414e6402796bc1765956cd5c30a6e406302d8550db09b03d",
+            "size": "800x600"
+          },
+          {
+            "name": "hint0",
+            "sha256": "059792c276d5fb039099702bb2165e297a407dc38d6867ea25f6bc84e87f521d",
+            "size": "800x600"
+          },
+          {
+            "name": "reading0",
+            "sha256": "3bd07dcd063d623a920686d5c6a3128f7a223a227ac43088d8d35e12f65a0ab6",
+            "size": "800x600"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Build a mine on these hills to improve production when Juniper works this tile.",
+            "slot": 0,
+            "page": null
+          },
+          {
+            "name": "hint1",
+            "sha256": "ebbb0c38e10568c948ad8963481a5fb4e5643f2d8f957ac30ad6f006ea813d3c",
+            "size": "800x600"
+          },
+          {
+            "name": "reading1",
+            "sha256": "3bd07dcd063d623a920686d5c6a3128f7a223a227ac43088d8d35e12f65a0ab6",
+            "size": "800x600"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Roads speed up movement near Juniper. Choose Build Road to begin work.",
+            "slot": 0,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "9b2c99c4fdc40fea475c3ced192ae54acd42ef5a84322c1826cab1b3f2980664",
+            "size": "800x600"
+          }
+        ]
+      },
+      "military": {
+        "path": "build/m5a/hintmilitary800-8",
+        "receipt": "61448b95c7487b14538600cf6892eada7e902c7141ab498e828ddb0017ffc86d",
+        "fixture": "5ab7d9a60f51ad1636a2cafabe63cb2f20c5a45ad24151d910c74c88e648a9ba",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "85fbc25acb6ec70d414e6402796bc1765956cd5c30a6e406302d8550db09b03d",
+            "size": "800x600"
+          },
+          {
+            "name": "hint0",
+            "sha256": "dac02e855d5c53168e9b7a1308ef39d0403d2e4cbd660e98949401bf1176fb82",
+            "size": "800x600"
+          },
+          {
+            "name": "reading0",
+            "sha256": "78f257f8c671109c2acff683feb23d5ce5258eaaa063ef10ffa4aadfa0bf9f75",
+            "size": "800x600"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Your first military unit is ready. Select it to inspect its movement and orders.",
+            "slot": 2,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "8b4a69d8f326289b384ff2ff2958fa90b4e220fcc8b6106e6ef3ff8602caf2a4",
+            "size": "800x600"
+          }
+        ]
+      },
+      "caravan": {
+        "path": "build/m5a/hintcaravan800-8",
+        "receipt": "b1e8c354a341384c810d66786c18288496aec756d29e001749f50c1173807f1f",
+        "fixture": "2bc2614a07fc772145091fcb8df5c83286070637b9742cd10c0aba355b99b582",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "6f4c65278f114992355482a6e934846802cc36b211a8bc3e53ced27bb552ca0e",
+            "size": "800x600"
+          },
+          {
+            "name": "hint0",
+            "sha256": "68d521e6be54c1f5b3ca260e980829f66ac45495599902b8216d352516667bae",
+            "size": "800x600"
+          },
+          {
+            "name": "reading0",
+            "sha256": "78f257f8c671109c2acff683feb23d5ce5258eaaa063ef10ffa4aadfa0bf9f75",
+            "size": "800x600"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "A trade unit is ready. It can travel to a city to deliver its cargo.",
+            "slot": 2,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "8b4a69d8f326289b384ff2ff2958fa90b4e220fcc8b6106e6ef3ff8602caf2a4",
+            "size": "800x600"
+          }
+        ]
+      },
+      "republic": {
+        "path": "build/m5a/hintrepublic800-8",
+        "receipt": "660571e7d0dc80a03bb075777383b682eefd9a13ac674edb3dd72356f9fafe34",
+        "fixture": "a32da222a28f9b1f7b80170e8a705ee73be3a3d62c8250de55cfcfa872781c3a",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "republic",
+            "sha256": "068505df9fdc1034f039e1d6f6f3c97f551d3bdea6a976ef65facbff05f1bf74",
+            "size": "800x600"
+          },
+          {
+            "name": "government-guide",
+            "government": {
+              "Id": 5,
+              "Name": "governments 5"
+            }
+          }
+        ]
+      },
+      "persistent": {
+        "path": "build/m5a/hintpersistent800-8",
+        "receipt": "4330870025f6b820a40e740b8a9ee5d641b7b74a56d7bcb7031c0c2f7745a4e6",
+        "fixture": "f049b9dbe9515320bb3e5640cddabec5e91be3a2a64d44ccdef13678d7c32c3b",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+            "size": "800x600"
+          },
+          {
+            "name": "disorder-offer",
+            "sha256": "fd79d46944a56e475036a544b3ec3eb06ed00b24ab24843644dfa48f054b051f",
+            "size": "800x600"
+          },
+          {
+            "name": "disorder-guide",
+            "mode": "persistent"
+          },
+          {
+            "name": "review",
+            "sha256": "ecc605eb8157d98ca51bfc2ab735a71e5ac0117b77fd44b3a3efa7a08d1379c8",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "king": {
+        "path": "build/m5a/hintking800-8",
+        "receipt": "715a7a2fae9b64b704a81fe529dabafa177436e7d07df7cdb78a74db0e185199",
+        "fixture": "1c5962d11b7369a071a17153320e2b085e34dd9afe2bf20151315e5803ebadda",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "sha256": "afaf31c987fe50543f9a71632c655dec03b2feccaf8e21e539ef98b091e9c003",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "riot": {
+        "path": "build/m5a/hintriot800-8",
+        "receipt": "b48dc0716eb75a8233f9488ec0d981777204c6769f5646e345723ba33bb6612c",
+        "fixture": "7fcb30837bed3e10fdc2b30a6bfffd347d929601fd4bc107cbc8d9925d6a6ec5",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "sha256": "ecc605eb8157d98ca51bfc2ab735a71e5ac0117b77fd44b3a3efa7a08d1379c8",
+            "size": "800x600"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      }
+    }
+  },
+  {
+    "path": "build/m5a/guide1200-8",
+    "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+    "sdk": "11.0.101",
+    "titleDriver": "8bb25acafb690dab5ebdec28a0cc3f0655267296a1150f4c918eedc03ab523f3",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-invalid-size.png": "a93bace40369492109b2c8cd0bafb3dd4dacac033c3f6f3ce655bd7b7e5350e0",
+      "normal-size.png": "df994f0311b3b8fa4f0db44ad4cc173b7368c459658feacb05e4d73cc65d19a7",
+      "normal-parameter.Climate.png": "0f236684bfb7c74e1b09b75cccf30ee56a6c52853d23b03bc829bfa41b925f3a",
+      "normal-parameter.Age.png": "e7d868edeb80a910d3994f485759deb133fba73a66d7cdc66d53561f89f53521",
+      "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+      "normal-style.png": "997c09e8e31e2adba3cfc27aae3d16b2a923d3b527e23117550f47caa52a8c69",
+      "normal-introduction.png": "510a662bcf4c91fa8dba4e5ffb85dd26d33b478b549dc52b34a87af8d4f75120",
+      "normal-first-turn.png": "96fefead835c2da6404103125bf3dff9bbdd2d05a46f030744f191fc1bac20d3",
+      "normal-opening-1.png": "96fefead835c2da6404103125bf3dff9bbdd2d05a46f030744f191fc1bac20d3",
+      "normal-first-move-help.png": "a27cb510620ccea5fb43dab02abba3bd27bb706b1341eba0873c76b630f675ea",
+      "normal-first-move-return.png": "e085265cd380ed024e597f19f37d5f6465f64d020dab440fdeca655ecd3667e0",
+      "normal-settler.png": "1fc1cf32605e8180fe28049f5e42a1b51b8f42ff68169f720912129c5780709f",
+      "normal-naming.png": "36dba523048e59b3a3e8adb7514787a0eeb404b660032795a3b6db532c8f7f2e",
+      "normal-founded.png": "8a702d997156928f784d76bc57537afb141ddca14c1efcbdf97752562c349a37",
+      "normal-first-research.png": "6d953a94f0a1c0653f48b82e80bfcd22458757af7ca68fc872cc589b31f022f3",
+      "normal-production-tip.png": "032827a9a712e8fb6ba28b73ef5d1abea8ad07c7b021771e1f9148915a2fd48e",
+      "normal-production-granary.png": "a237da95187fb914748ab19864a9361970f6648a418c7dab2cda0f490dae616c",
+      "normal-production-return.png": "130aa722418d6ad848dd16bff3c5d1973b6e9f45ac49371e9a5fdd36f4aa686a"
+    },
+    "driver": "6ec352744193df1c07edeabea090333a13160bfe0da7a1785be5ad0d22a7394a",
+    "runs": {
+      "teach": {
+        "path": "build/m5a/hintteach1200-8",
+        "receipt": "25c418165e28c8c2ed3c3a4b63ec16ee3ae4ad2281860f3c850fbc70341a224e",
+        "fixture": "5823d11cbdb79889c4f335b57c637d69fcae89f8ecb84e4f9203c8e5e96b2031",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "acdbab481658af6eb0f2df643885f88b61a0589dbef6178a09efab0d95d33631",
+            "size": "1200x850"
+          },
+          {
+            "name": "first-research"
+          },
+          {
+            "name": "disorder-offer",
+            "sha256": "d4034510b6ce461b589c559fc20fefed0b550f95e0d5971b1f9279d2a0c4db47",
+            "size": "1200x850"
+          },
+          {
+            "name": "disorder-faces",
+            "sha256": "040f7dcb9de903d06278dbd87a1aec025869ed8786e91ccc6e43d4df4cbfe74a",
+            "size": "1200x850"
+          },
+          {
+            "name": "disorder-work",
+            "sha256": "5d3bee76791cd0bf0075759c32df19a2b2f463eab1424dce99d64ad87336cb83",
+            "size": "1200x850"
+          },
+          {
+            "name": "disorder-guide",
+            "mode": "teach"
+          },
+          {
+            "name": "review",
+            "sha256": "ce9d69fb2a37cc0ea623dbe0ae8e86f3ad3c3a68c58193acea439cd738d12e42",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "mining": {
+        "path": "build/m5a/hintmining1200-8",
+        "receipt": "0b53f9925908a72557d47de9c6aed486b48a9ba6277b1c96ab541e536f8bcb06",
+        "fixture": "47e98c187f8a51a9bd1551da99af0db469e468e736c094198d280247b45889b8",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "475259163cac0708af43c50781860a5b6e93abfced92e5801e533f3f5252ba8a",
+            "size": "1200x850"
+          },
+          {
+            "name": "hint0",
+            "sha256": "944ec5ace8281b9344d2c7f5c0b396e8df72ca31f970338970ec79d959425d18",
+            "size": "1200x850"
+          },
+          {
+            "name": "reading0",
+            "sha256": "5977349ad29670b46d6a63a515fede9c2384ea8bd078cbe940a07171e2fe0204",
+            "size": "1200x850"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Build a mine on these hills to improve production when Juniper works this tile.",
+            "slot": 0,
+            "page": null
+          },
+          {
+            "name": "hint1",
+            "sha256": "2c524fe832f40834b890c2a02fcb6fa8a4111df8e0505b41a3da4a790a2e01d3",
+            "size": "1200x850"
+          },
+          {
+            "name": "reading1",
+            "sha256": "5977349ad29670b46d6a63a515fede9c2384ea8bd078cbe940a07171e2fe0204",
+            "size": "1200x850"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Roads speed up movement near Juniper. Choose Build Road to begin work.",
+            "slot": 0,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "dc2f9dd848c543cebdf29e5f78fd6256d9f7498f35acc2df52cba8808f64a068",
+            "size": "1200x850"
+          }
+        ]
+      },
+      "military": {
+        "path": "build/m5a/hintmilitary1200-8",
+        "receipt": "6de8e70778911ed4ecafc1e460e105eae019bf94c6fce8ab2e0296c3592d9544",
+        "fixture": "37b17963b2607d0915c130c8b46cc939353c617a766fd826e674ac7305cf0c40",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "d0762a4039fe99df4b150d92d5d1cb100c8de25b7acaecaebaec6ebe99934bc2",
+            "size": "1200x850"
+          },
+          {
+            "name": "hint0",
+            "sha256": "9799fe0dca2761945baa1894ee1b6fb6b593f109fd7287bd283407a665c9b646",
+            "size": "1200x850"
+          },
+          {
+            "name": "reading0",
+            "sha256": "d6d773727480c518c24ae75912aa2bdded651c95731b97a19e782ddaa52cc6cd",
+            "size": "1200x850"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "Your first military unit is ready. Select it to inspect its movement and orders.",
+            "slot": 2,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "993ec256c9770db1658b7793662bd6f9a10e56b00d7aa614f0a0e70de2d35da3",
+            "size": "1200x850"
+          }
+        ]
+      },
+      "caravan": {
+        "path": "build/m5a/hintcaravan1200-8",
+        "receipt": "cd9831f00bf5dee094aa5e37ead3153ccd5d6aaad1f77f7fb1906367f7e8c1c6",
+        "fixture": "0a52d095a1276b1a63cede0c674124e955161fdcc697bf0513bcddf84553fd38",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "2b46a7d31eab8f833f17495f429db36bc0438994cc8612520eb1d5df7130f72f",
+            "size": "1200x850"
+          },
+          {
+            "name": "hint0",
+            "sha256": "e2b83bd1f4c2b923e7fd09d56c4494e066771e95d54c193fb16fcca390391d66",
+            "size": "1200x850"
+          },
+          {
+            "name": "reading0",
+            "sha256": "d6d773727480c518c24ae75912aa2bdded651c95731b97a19e782ddaa52cc6cd",
+            "size": "1200x850"
+          },
+          {
+            "name": "unit-guide",
+            "tip": "A trade unit is ready. It can travel to a city to deliver its cargo.",
+            "slot": 2,
+            "page": null
+          },
+          {
+            "name": "resume",
+            "sha256": "730a236ec478804de8612c994957229925ada5a1467b6427fa2022a872d2276e",
+            "size": "1200x850"
+          }
+        ]
+      },
+      "republic": {
+        "path": "build/m5a/hintrepublic1200-8",
+        "receipt": "97ae7c6e40e080dd5a091795df35520ecc8a2b4f4e8199974c691736463c23ff",
+        "fixture": "039a41d89492e075c7fded47975be3df96100769865da1c0602035f8250716e9",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "republic",
+            "sha256": "8e7dfd5d234c1440515826e88a77c915f66fb04ad651df8bf2e30f4434fd42d2",
+            "size": "1200x850"
+          },
+          {
+            "name": "government-guide",
+            "government": {
+              "Id": 5,
+              "Name": "governments 5"
+            }
+          }
+        ]
+      },
+      "persistent": {
+        "path": "build/m5a/hintpersistent1200-8",
+        "receipt": "47782a1231e2ae9a5a62920a41b98616130025a444f40a31eb675300f9d74b4a",
+        "fixture": "91d61619f3946bf1ee2131f0e9ce17a4d6d1df55c3438ff4a5c0d5802e30a3db",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+            "size": "1200x850"
+          },
+          {
+            "name": "disorder-offer",
+            "sha256": "d4034510b6ce461b589c559fc20fefed0b550f95e0d5971b1f9279d2a0c4db47",
+            "size": "1200x850"
+          },
+          {
+            "name": "disorder-guide",
+            "mode": "persistent"
+          },
+          {
+            "name": "review",
+            "sha256": "1009e90cc7ac0a583a73e4b723737a26096de79da8f038152b476934985cf4e4",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "king": {
+        "path": "build/m5a/hintking1200-8",
+        "receipt": "34bafe97a5e50fc5217a6b8244d4bd4044cba53c508e5b7b1585d22798166a29",
+        "fixture": "68f95d8653f8e6db8438ec262da5708afbb064c8c75d73e92d58ee7e12585e5f",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "sha256": "72196ce92f848919b28dc61263e0ebec6272ad916e6b433b113a2e21f854b077",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      },
+      "riot": {
+        "path": "build/m5a/hintriot1200-8",
+        "receipt": "bca1bd96f6cda0e94d323bd200cae4a227e062397ffd9f20fe6a4fe50e4d8fd4",
+        "fixture": "a35749e1f38cbc577bfb78aac6a3bd6a848f5cb54e983aeed616a32250d0ce19",
+        "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+        "build": "9d83b5b0d0c9599cbfbab90a36fc68060c0214e44789d969b0b51537960a6703",
+        "checks": [
+          {
+            "name": "prompt0",
+            "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "sha256": "1009e90cc7ac0a583a73e4b723737a26096de79da8f038152b476934985cf4e4",
+            "size": "1200x850"
+          },
+          {
+            "name": "review",
+            "production": {
+              "Item": -38,
+              "Name": "improvements 38",
+              "Stock": 0,
+              "Cost": 100,
+              "Turns": 9,
+              "Automated": false,
+              "UnitsOnly": false,
+              "ImprovementsOnly": false
+            },
+            "facilities": [
+              1
+            ],
+            "disorder": true,
+            "celebrating": false,
+            "size": 12
+          }
+        ]
+      }
+    }
+  }
+]
