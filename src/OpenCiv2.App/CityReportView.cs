@@ -19,7 +19,7 @@ internal sealed class CityReportView : StackPanel
         AutomationProperties.SetAutomationId(this, "city-report");
         AutomationProperties.SetName(this, "City information");
     }
-    public void Show(CityManagementReport? report, RuleIconSource? icons = null)
+    public void Show(CityManagementReport? report, RuleIconSource? icons = null, bool overview = false)
     {
         if (ReferenceEquals(report, shown) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
@@ -30,6 +30,13 @@ internal sealed class CityReportView : StackPanel
         IsVisible = report is not null;
         if (report is null)
         { return; }
+        if (overview)
+        {
+            var dashboard = new Grid { ColumnDefinitions = new("2*,3*"), ColumnSpacing = 6 };
+            CityOverview.Place(dashboard, CityOverview.Balance(report), 0, 0);
+            CityOverview.Place(dashboard, CityOverview.Stocks(report, icons, new Border()), 1, 0);
+            Children.Add(dashboard);
+        }
         var r = report.Resources;
         var p = report.Production;
         var c = report.Citizens;

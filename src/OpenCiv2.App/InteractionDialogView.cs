@@ -34,6 +34,7 @@ internal sealed class InteractionDialogView : UserControl
     };
     private readonly ScrollViewer scroll = new();
     private bool throneAward;
+    private readonly StackPanel visitActions = new();
     private readonly StackPanel choices = new() { Spacing = 8 };
     private readonly Border scores = new() { IsVisible = false };
     private readonly Border conquest = new() { IsVisible = false };
@@ -141,7 +142,7 @@ internal sealed class InteractionDialogView : UserControl
             };
             body.Children.Add(new Expander { Header = "Command console", Content = entry });
         }
-        KeyboardNavigation.SetTabNavigation(body, KeyboardNavigationMode.Cycle);
+        DockPanel.SetDock(visitActions, Dock.Bottom);
         scroll.Content = body;
         DockPanel.SetDock(title, Dock.Top);
         card = new Border
@@ -155,8 +156,9 @@ internal sealed class InteractionDialogView : UserControl
             BorderBrush = Brush.Parse("#a58557"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
-            Child = new DockPanel { Children = { title, scroll } }
+            Child = new DockPanel { Children = { title, visitActions, scroll } }
         };
+        KeyboardNavigation.SetTabNavigation(card, KeyboardNavigationMode.Cycle);
         Content = new Border { Background = Brush.Parse("#b0172b33"), Child = card };
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
     }
@@ -263,6 +265,20 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            if (view.Spec.CityReport is { } visit)
+            {
+                card.MinWidth = card.MaxWidth = 640;
+                title.Text = $"{visit.Name}  ·  Size {visit.Size}  ·  City report";
+                body.Children.Remove(choices);
+                if (choices.Parent is null)
+                {
+                    visitActions.Children.Add(choices);
+                }
+            }
+            else if (visitActions.Children.Remove(choices))
+            {
+                body.Children.Insert(body.Children.IndexOf(Cancel), choices);
+            }
             // The fixed P09 envelope is part of pending native saves. Leave authored text intact.
             var award = view.Spec.Prompt.StartsWith("Throne room\n", StringComparison.Ordinal) &&
                 view.Spec.Target is CommandValue.Integer actor && actor.Value == identity.Client.Observer.Value &&
@@ -481,10 +497,15 @@ internal sealed class InteractionDialogView : UserControl
         bool showHerald = !view.Submitted && advice is null && movie is null && launchMovie is null;
         herald.Show(showHerald ? view.Identity : null, showHerald ? heraldContent?.Invoke(view.Identity) : null);
         history.Show(view.Spec.PowerHistory);
-        city.Show(view.Spec.CityReport);
+        city.Show(view.Spec.CityReport, icons, overview: true);
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
             && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : DescribeTarget(view.Spec.Target);
-        target.IsVisible = !string.IsNullOrWhiteSpace(target.Text);
+        if (view.Spec.CityReport is not null && view.Spec.Prompt == "City: " + view.Spec.CityReport.Name)
+        {
+            prompt.IsVisible = false;
+        }
+
+        target.IsVisible = view.Spec.CityReport is null && !string.IsNullOrWhiteSpace(target.Text);
         textInput.IsEnabled = !view.Submitted;
         if (Reference is not null)
         { Reference.IsEnabled = !view.Submitted; }

@@ -703,6 +703,24 @@ The earlier unrebuilt probe run after a formatting failure is excluded.
 The system folder chooser and independent usability review remain open.
 No change to protected classic HOT qualification.
 
+## Find city
+
+[Desktop runs](validation/m5a-find.json) used the existing classic input
+fixture at 800×600 and 1200×850. Each recorded 42 checks including Shift+C,
+an empty filter with disabled actions, Escape, Kingdom → Find City, a partial
+name, centering, opening with Ctrl+Enter or the button and returning to play.
+Both SAV files matched the preceding save runs byte for byte.
+
+[Desktop probes](validation/m5a-find-regression.json) include 1,534 advisor
+checks. Both profiles tested a second same-name row with distinct coordinates
+(synthetic list fixture only), transfer of the real city, centering permission,
+loss of knowledge and retry. After scoring, opening the foreign city shows
+a private, read-only visit. Its report stays outside owned-city queries.
+An early capture scrolled the heading out of view. After pinning the heading
+and action, both compact captures show output, stores, production and Close.
+An interrupted earlier probe is excluded. Bundled save, resume and autosave
+and private handoff checks passed. These are cleanroom observations.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -734,7 +752,7 @@ No change to protected classic HOT qualification.
 | OP05 | Game Profile · P05/N04 | open | — |
 | OP06 | Turn timer · N01/N03/N04 | open | — |
 | OP07 | Pick Music · P10 | open | — |
-| OP08 | Find City · P05/W03 | open | — |
+| OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). Minimap, flat bounds and layers open. |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
@@ -896,7 +914,7 @@ the specification does not remove the menu test.
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
 | 201 | GV01 | T | open | — |
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
-| 210 | OP08 | C | open | — |
+| 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |
 | 220 | GV02 | R | open | — |
 | 301 | MP01 | v from View | open | — |
 | 302 | MP01 | v from Move | open | — |

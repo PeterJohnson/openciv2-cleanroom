@@ -9,7 +9,7 @@ namespace OpenCiv2.Session;
 
 public sealed record SaveDetails(string FileStem, string Date, Difficulty Difficulty);
 public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
-public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name);
+public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name, bool Inspect = false);
 public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
 {
     public bool ShipsAllowed { get; init; }
@@ -106,7 +106,7 @@ public abstract partial class LocalGameplaySession
     internal OwnedList<CityLocation> FindCities(CivilizationSlot observer)
     {
         var world = runtime.World;
-        bool all = presentation.UnrestrictedReports() || world.Globals.Status.HasScenario && world.Scenario.Flags.WholeMapReveal;
+        bool all = world.Globals.Status.Scored || presentation.UnrestrictedReports() || world.Globals.Status.HasScenario && world.Scenario.Flags.WholeMapReveal;
         var result = new List<CityLocation>();
         var cities = world.Entities.Cities.Scanned;
         for (int i = 0; i < cities.Length; i++)
@@ -120,7 +120,7 @@ public abstract partial class LocalGameplaySession
             { name += $" ({CivilizationText.Adjective(world, runtime.Process.Rules, city.Owner.Value)})"; }
             if (world.Globals.Status.HasScenario && world.Scenario.Flags.ObjectiveVictory && CityObjectives.Value(world, slot) is > 0 and var count)
             { name += count == 1 ? " (Objective)" : $" (Objective ×{count})"; }
-            result.Add(new(city.Position, slot, city.Token, name));
+            result.Add(new(city.Position, slot, city.Token, name, city.Owner != observer && world.Globals.Status.Scored));
         }
         return new(result);
     }

@@ -28,12 +28,15 @@ public sealed class SinglePlayerWindows(Func<OperationContext> current, Func<Sin
 
     private InteractionSpec City(int actor, int owner, CityTarget target)
     {
-        var seat = recipient(actor);
-        var context = current();
+        return Visit(current(), gameplay(), recipient(actor), actor, owner, target);
+    }
+
+    internal static InteractionSpec Visit(OperationContext context, SinglePlayerGameplay game, ParticipantId seat, int actor, int owner, CityTarget target)
+    {
         var cities = context.World.Entities.Cities;
         if (!cities.Live(target.Slot) || cities.At(target.Slot).Token != target.Token || cities.At(target.Slot).Owner.Value != owner)
         { throw new InvalidOperationException("The requested city is no longer available"); }
-        var report = CityInformation.Prepare(context.World, context.Process.Rules.Definitions, gameplay(), target.Slot, actor);
+        var report = CityInformation.Prepare(context.World, context.Process.Rules.Definitions, game, target.Slot, actor);
         context.Publish();
         // Explicit investigation authorizes this private report, not map revelation or
         // publication in the ordinary owned-city query cache. Command authority is unchanged.

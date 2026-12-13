@@ -1,0 +1,116 @@
+{
+  "build/m5a/findbund3/entry": {
+    "identitySha256": "96d988c02a4e292263bea0b2ed597819533350c7f7579a69415288754afb9f73",
+    "result": {
+      "checks": 180,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af",
+      "OpenCiv2.Desktop": "c75feb976e07c00b6479e955aac37b4c4e6f8fe1eb30f7cea38b3690fefade63"
+    }
+  },
+  "build/m5a/findbund3/resume": {
+    "identitySha256": "96d988c02a4e292263bea0b2ed597819533350c7f7579a69415288754afb9f73",
+    "result": {
+      "checks": 125,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af",
+      "OpenCiv2.Desktop": "c75feb976e07c00b6479e955aac37b4c4e6f8fe1eb30f7cea38b3690fefade63"
+    }
+  },
+  "build/m5a/findbund3/autosave": {
+    "identitySha256": "96d988c02a4e292263bea0b2ed597819533350c7f7579a69415288754afb9f73",
+    "result": {
+      "checks": 52,
+      "passed": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af",
+      "OpenCiv2.Desktop": "c75feb976e07c00b6479e955aac37b4c4e6f8fe1eb30f7cea38b3690fefade63"
+    }
+  },
+  "build/m5a/ship-regfindowner3/desktop-bindings": {
+    "identitySha256": "e5e53c0328af5823b7de23e0ab4e5cb2781a1fd354b32299543062f2ed75ca3c",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af"
+    }
+  },
+  "build/m5a/ship-regfindowner3/desktop-hotseat-owner": {
+    "identitySha256": "12c5a4490f43ae76ecc3517360cfdb4c25d5e3a657620f1ff254a41161461ae7",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af"
+    }
+  },
+  "build/m5a/ship-regfind3/desktop-advisors": {
+    "identitySha256": "96d988c02a4e292263bea0b2ed597819533350c7f7579a69415288754afb9f73",
+    "result": {
+      "passed": true,
+      "checks": 1534,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5914af62672cbd9d51c915a4b12bd39ac0e3897a6a17970b7cf1db8a23d1cc0e",
+      "OpenCiv2.MapProbe": "c88f9d1f6205911ea515e4e64d508cc771d9e7c40f3d9fad0445daa13e1602af",
+      "OpenCiv2.Desktop": "c75feb976e07c00b6479e955aac37b4c4e6f8fe1eb30f7cea38b3690fefade63"
+    }
+  },
+  "classic-visit": {
+    "path": "build/m5a/ship-regfind3/classic-visit.png",
+    "sha256": "13ff1afa807bbc5268b370eece0817890483b868c719980013ba10d5358e0ce9"
+  },
+  "native-visit": {
+    "path": "build/m5a/ship-regfind3/native-visit.png",
+    "sha256": "222ffd598a7ada9081372095043165629c97f3b2d9d604c077387c0f11bf886f"
+  },
+  "native": {
+    "cases": 3324,
+    "sha256": "e495b8b7ea4e2e2b8b4c2ff9ad516319445c67bf91cf16de71989032478776b9",
+    "path": "build/m5a/find-native.json",
+    "assembly": "b57736215856d55536b7cc6c96dc53a1e5c3a2c30ed23474aee5addbbe04bdfd"
+  }
+}

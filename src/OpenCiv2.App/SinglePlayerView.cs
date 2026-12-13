@@ -57,7 +57,10 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly ComboBox commands = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly StackPanel finder = new() { IsVisible = false, Spacing = 4 };
-    private readonly ComboBox knownCities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ListBox knownCities = new() { HorizontalAlignment = HorizontalAlignment.Stretch, Height = 216 };
+    private readonly TextBox citySearch = new() { PlaceholderText = "City name or coordinates" };
+    private readonly TextBlock locationStatus = new();
+    private CityLocation[] candidates = [];
     private CityLocation[] locations = [];
     private ulong finderRevision;
     private readonly ComboBox cities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -130,7 +133,7 @@ internal sealed partial class SinglePlayerView : UserControl
 
                 if (finder.IsVisible)
                 {
-                    knownCities.Focus();
+                    citySearch.Focus();
                 }
                 else if (tools.IsVisible)
                 {
@@ -252,11 +255,33 @@ internal sealed partial class SinglePlayerView : UserControl
 
         AutomationProperties.SetAutomationId(knownCities, "single-player.find.locations");
         AutomationProperties.SetName(knownCities, "Known city");
+        AutomationProperties.SetName(citySearch, "Search known cities");
+        AutomationProperties.SetAutomationId(citySearch, "single-player.find.search");
+        controls.Add("find.search", citySearch);
+        citySearch.TextChanged += (_, _) => FilterCities();
+        knownCities.SelectionChanged += (_, _) => RefreshCityChoice();
+        finder.KeyDown += (_, e) =>
+        {
+            if (e.Handled)
+            {
+                return;
+            }
+
+            if (e.Key == Key.Escape)
+            { e.Handled = true; CloseFinder(); }
+            else if (e.Key == Key.Down && citySearch.IsKeyboardFocusWithin && locations.Length > 0)
+            { e.Handled = true; knownCities.Focus(); }
+            else if (e.Key == Key.Enter && (citySearch.IsKeyboardFocusWithin || knownCities.IsKeyboardFocusWithin))
+            { e.Handled = true; CenterCity(e.KeyModifiers == KeyModifiers.Control); }
+        };
+        finder.Children.Add(citySearch);
+        finder.Children.Add(locationStatus);
         finder.Children.Add(knownCities);
+        finder.Children.Add(new TextBlock { Text = "Enter to center  ·  Ctrl+Enter to open when available", TextWrapping = TextWrapping.Wrap });
         finder.Children.Add(new WrapPanel
         {
             Children = {
-            Button("find.center", "Center", CenterCity), Button("find.cancel", "Cancel", CloseFinder) }
+            Button("find.center", "Center", ()=>CenterCity()), Button("find.open","Open city",()=>CenterCity(true)), Button("find.cancel", "Cancel", CloseFinder) }
         });
         tools.Children.Add(new TextBlock { Text = "Recent messages", FontWeight = FontWeight.Bold });
         tools.Children.Add(new ScrollViewer { Content = notices, MaxHeight = 156 });
@@ -693,36 +718,74 @@ internal sealed partial class SinglePlayerView : UserControl
         if (!main.IsEnabled || map.Scene is not { } scene || boundPlayer is null || Settings is not { } settings)
         { return; }
         finderRevision = scene.Map.Revision;
-        locations = settings.FindCities(boundPlayer).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Slot.Value).ToArray();
-        if (locations.Length == 0)
-        { CloseFinder(); return; }
-        knownCities.ItemsSource = locations.Select(c => $"{c.Name} ({c.Position.X}, {c.Position.Y})").ToArray();
-        knownCities.SelectedIndex = 0;
+        candidates = settings.FindCities(boundPlayer).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Slot.Value).ToArray();
+        if (candidates.Length == 0)
+        { CloseFinder(); feedback = "No known cities."; return; }
         finder.IsVisible = true;
+        FilterCities();
         UpdateDesk();
-        knownCities.Focus();
+        citySearch.Focus();
+    }
+    private void FilterCities()
+    {
+        if (!finder.IsVisible)
+        {
+            return;
+        }
+
+        string text = citySearch.Text?.Trim() ?? "";
+        locations = candidates.Where(c => CityLabel(c).Contains(text, StringComparison.OrdinalIgnoreCase)).ToArray();
+        knownCities.ItemsSource = locations.Select(CityLabel).ToArray();
+        knownCities.SelectedIndex = locations.Length == 0 ? -1 : 0;
+        RefreshCityChoice();
+        static string CityLabel(CityLocation city) => $"{city.Name} ({city.Position.X}, {city.Position.Y})";
+    }
+    private CityLocation? CityChoice() => finder.IsVisible && knownCities.SelectedIndex is var index && index >= 0 && index < locations.Length ? locations[index] : null;
+    private bool CanOpenCity(CityLocation choice) => choice.Inspect || panel.View.Cities?.Records.Any(c => c.Slot == choice.Slot && c.Token == choice.Token) == true;
+    private void RefreshCityChoice()
+    {
+        if (!finder.IsVisible)
+        {
+            return;
+        }
+
+        var choice = CityChoice();
+        controls["find.center"].IsEnabled = choice is not null;
+        controls["find.open"].IsEnabled = choice is not null && CanOpenCity(choice);
+        locationStatus.Text = locations.Length == 0 ? "No cities match." : $"Matches: {locations.Length} of {candidates.Length}";
     }
     private void CloseFinder()
     {
-        knownCities.IsDropDownOpen = false;
-        knownCities.ItemsSource = null;
-        locations = [];
         finder.IsVisible = false;
+        knownCities.ItemsSource = null;
+        candidates = locations = [];
+        locationStatus.Text = "";
+        citySearch.Text = "";
         UpdateDesk();
     }
-    private void CenterCity()
+    private void CenterCity(bool open = false)
     {
-        int index = knownCities.SelectedIndex;
-        if (!finder.IsVisible || index < 0 || index >= locations.Length)
-        { return; }
-        var chosen = locations[index];
+        if (CityChoice() is not { } chosen || open && !CanOpenCity(chosen))
+        {
+            return;
+        }
+
         CloseFinder();
-        if (!main.IsEnabled || boundPlayer is null || Settings is not { } settings ||
+        if (!main.IsEnabled || boundPlayer is null || !ReferenceEquals(owner.Player, boundPlayer) || Settings is not { } settings ||
             !settings.FindCities(boundPlayer).Contains(chosen))
         { return; }
         presentation.Cursor = chosen.Position;
         map.Select(new(chosen.Position, MapPickKind.City));
         map.Recenter(chosen.Position);
+        if (open && chosen.Inspect)
+        {
+            Submit(SinglePlayerSession.InspectScoredCity, new NamedValue("city", new CommandValue.City(new(chosen.Slot, chosen.Token))));
+        }
+        else if (open)
+        {
+            presentation.SelectedCity = new(chosen.Slot, chosen.Token);
+            OpenCity();
+        }
     }
     private void Locate()
     {
@@ -1585,6 +1648,7 @@ internal sealed partial class SinglePlayerView : UserControl
             visible = boundPlayer is not null && pair.Value.Visible
         }),
         savePicker = saveLayer.IsVisible ? new { message = saveMessage, controls = saveControls.ToDictionary(x => x.Key, x => Box(x.Value)) } : null,
+        findResults = finder.IsEffectivelyVisible ? knownCities.Items.Cast<string>().ToArray() : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,

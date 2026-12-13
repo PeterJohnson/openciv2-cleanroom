@@ -183,8 +183,10 @@ Use **Map view** to zoom, center, or toggle the grid and bare terrain.
 **Arrange windows** returns to the primary map.
 **Activate** selects the unit and **Skip turn** spends its remaining movement.
 Classic menus expose the same actions through View and Orders.
-Use **Find city…** to center on a city in your map view. Cancelling keeps the
-current view. Classic Pick Music opens the media library when available.
+Open **Kingdom → Find city** with **Shift+C**. Type part of a name or
+coordinates, then press **Enter** to center or **Ctrl+Enter** to open your
+city. After scoring you can inspect foreign cities here, without taking
+control. **Escape** cancels without moving the map. Classic Pick Music opens the media library when available.
 
 With the map focused, press **F1** for City Status, **Ctrl+G** to toggle the
 grid, or **V** to switch between viewing and moving. In **Move pieces**,

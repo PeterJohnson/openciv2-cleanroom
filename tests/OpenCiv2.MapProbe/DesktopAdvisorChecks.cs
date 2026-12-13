@@ -426,6 +426,56 @@ internal static partial class DesktopAdvisorChecks
                     "stale city refresh cannot act on lost slot");
                 if (pass == 0)
                 {
+                    ref var transferred = ref world.Entities.Cities.At(city.Slot);
+                    var originalMask = transferred.KnownTo;
+                    var originalScored = world.Globals.Status.Scored;
+                    world.Globals.Status.Scored = false;
+                    transferred.KnownTo = originalMask.With(actor);
+                    runtime.Publish(); view.Tick(false);
+                    var results = view.GetLogicalDescendants().OfType<ListBox>().Single(list => AutomationProperties.GetAutomationId(list) == "single-player.find.locations");
+                    int Harbor() => results.Items.Cast<string>().ToList().FindIndex(label => label.StartsWith("Harbor (", StringComparison.Ordinal));
+                    // Temporary second row to exercise identical names without changing map occupancy.
+                    var pool = world.Entities.Cities;
+                    int end = pool.End;
+                    var extra = new CitySlot((ushort)end);
+                    var reservedCity = pool.At(extra);
+                    pool.At(extra) = transferred with { Position = new(transferred.Position.X + 2, transferred.Position.Y), Token = new(1234) };
+                    pool.SetEnd(end + 1);
+                    Click(Find(view, "single-player.find"));
+                    var duplicates = results.Items.Cast<string>().Where(label => label.StartsWith("Harbor (", StringComparison.Ordinal)).ToArray();
+                    Require(duplicates.Length == 2 && duplicates[0] != duplicates[1], "same-name cities include distinguishing locations");
+                    results.SelectedIndex = results.Items.IndexOf(duplicates[1]);
+                    Click(Find(view, "single-player.find.center"));
+                    Require(presentation.Cursor == pool.At(extra).Position, "second duplicate centers the selected location");
+                    pool.SetEnd(end);
+                    pool.At(extra) = reservedCity;
+                    Click(Find(view, "single-player.find"));
+                    results.SelectedIndex = Harbor();
+                    Require(results.SelectedIndex >= 0 && Find(view, "single-player.find.center").IsEnabled && !Find(view, "single-player.find.open").IsEnabled,
+                        mode + " known foreign city permits centering only");
+                    transferred.KnownTo = originalMask.With(actor, false);
+                    runtime.Publish(); view.Tick(false);
+                    Require(results.ItemCount == 0, "lost knowledge clears the picker");
+                    Click(Find(view, "single-player.find"));
+                    Require(Harbor() < 0, "reopening cannot reveal a forgotten city");
+                    if (results.IsVisible && results.ItemCount != 0) Click(Find(view, "single-player.find.cancel"));
+                    world.Globals.Status.Scored = true;
+                    runtime.Publish(); view.Tick(false);
+                    Click(Find(view, "single-player.find"));
+                    results.SelectedIndex = Harbor();
+                    Require(results.SelectedIndex >= 0 && Find(view, "single-player.find.open").IsEnabled, "scored game permits a private visit");
+                    Click(Find(view, "single-player.find.open")); view.Tick(false); Dispatcher.UIThread.RunJobs();
+                    Require(foreign.IsVisible && foreign.Model?.Spec.CityReport?.City == new CityTarget(city.Slot, city.Token)
+                        && game.Player.ObserveCity(new(city.Slot, city.Token)) is null && !presentation.CityOpen,
+                        mode + " inspection never publishes an owned report");
+                    Layout(800, 600);
+                    using (var bitmap = new RenderTargetBitmap(new(800, 600), new(96, 96)))
+                    { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-visit.png"), PngBitmapEncoderOptions.Default); }
+                    Click(foreign.Choices[0]); view.Tick(false);
+                    Require(!foreign.IsVisible && !presentation.CityOpen, "visit returns to the map");
+                    Layout(1100, 850);
+                    world.Globals.Status.Scored = originalScored;
+                    transferred.KnownTo = originalMask;
                     CityTransfer.Transfer(world, city.Slot, counterpart, actor);
                     runtime.Publish(); view.Tick(false);
                 }

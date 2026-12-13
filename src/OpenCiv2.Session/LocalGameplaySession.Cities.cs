@@ -11,8 +11,46 @@ public abstract partial class LocalGameplaySession
         Buy = "city.buy", Sell = "city.sell";
     public const string Worker = "city.worker", Citizen = "city.citizen", RenameCity = "city.rename", PrepareCity = "city.prepare";
 
+    public const string InspectScoredCity = "city.inspect.scored";
+
+    // P05 Find City allows a private visit after scoring. Never publish it as
+    // an owned report or let its target authorize ordinary city commands.
+    private sealed class ScoredVisit(SinglePlayerGameplay game, ParticipantId seat, CityTarget target) : IContinuation
+    {
+        private InteractionSpec? question;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (question is not null && input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout)
+            {
+                return new();
+            }
+
+            question ??= SinglePlayerWindows.Visit(context, game, seat, context.Actor.Civilization.Value,
+                context.World.Entities.Cities.At(target.Slot).Owner.Value, target);
+            return new(CommandStatus.AwaitingInteraction, Interaction: question);
+        }
+    }
+
     private void RegisterCityCommands(Func<int, ParticipantId> recipient, HallOfFame hall)
     {
+        string? InspectionAdmission(CommandActor actor, CommandRequest request)
+        {
+            if (PlayerAdmission(actor) is { } error)
+            {
+                return error;
+            }
+
+            var target = CityArgument(request);
+            var cities = runtime.World.Entities.Cities;
+            return runtime.World.Globals.Status.Scored && cities.Live(target.Slot)
+                && cities.At(target.Slot).Token == target.Token && cities.At(target.Slot).Owner != actor.Civilization
+                ? null : "city_not_available";
+        }
+        runtime.RegisterCommand(new(new(1, InspectScoredCity, "Visit a foreign city after scoring.", AccessClass.Player,
+            new([new("city", ValueKind.City)]), new([])), (actor, request, _) => new(InspectionAdmission(actor, request)),
+            request => new Scoped(this, context => InspectionAdmission(context.Actor, request),
+                context => new ScoredVisit(Gameplay, recipient(context.Actor.Civilization.Value), CityArgument(request)), true, consumesInput: false)));
+
         Register(Production, "Choose an eligible production item for an owned city.", PlayerProductionAction.Set, "type");
         Register(ChooseProduction, "Open the full production list with retained switching confirmation.", PlayerProductionAction.Choose);
         Register(Buy, "Confirm purchasing shields; completion occurs during the city turn.", PlayerProductionAction.Buy);

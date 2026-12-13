@@ -212,7 +212,7 @@ internal static class DesktopBundledContentChecks
                 Require(owner.Player.OwnCities().Records.Single().Name == "Rome", "actual founding creates Rome once");
                 var beforeFind = owner.Player.SubmissionCursor;
                 Click(Find(view, "single-player.find")); Tick();
-                var locations = (ComboBox)Find(view, "single-player.find.locations");
+                var locations = (ListBox)Find(view, "single-player.find.locations");
                 Require(locations.IsEffectivelyVisible && locations.Items.Cast<string>().Any(label => label.StartsWith("Rome (", StringComparison.Ordinal)),
                     "Find city lists the observer's newly founded city");
                 Click(Find(view, "single-player.find.cancel"));
@@ -424,7 +424,7 @@ internal static class DesktopBundledContentChecks
             if (hotseat)
             {
                 Require(owner.Player is null && !dialog.IsVisible && owner.PrepareEncyclopediaPages() is null, "End turn conceals the outgoing hotseat player and reference view");
-                Require(string.IsNullOrEmpty(draft.Text) && ((ComboBox)Find(view, "single-player.find.locations")).ItemCount == 0 && ((ComboBox)Find(view, "single-player.cities")).ItemCount == 0
+                Require(string.IsNullOrEmpty(draft.Text) && ((ListBox)Find(view, "single-player.find.locations")).ItemCount == 0 && ((ComboBox)Find(view, "single-player.cities")).ItemCount == 0
                     && view.GetLogicalDescendants().OfType<AdvisorView>().Single().Report is null, "handoff clears private drafts, cities and reports");
                 try { _ = original.Identity; throw new InvalidOperationException("Outgoing binding is still valid"); }
                 catch (AccessException) { }
