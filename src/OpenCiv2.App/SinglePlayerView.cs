@@ -399,6 +399,17 @@ internal sealed partial class SinglePlayerView : UserControl
                 Refresh();
             }
         };
+        map.GotoRequested += (target, goal) =>
+        {
+            if (boundPlayer is null || !map.IsEffectivelyEnabled || panel.View.SinglePlayer is not { CanAct: true } play
+                || play.ActiveUnit != target || Settings?.ReadOptions(boundPlayer)?.MovementMode != MovementMode.MoveUnits)
+            {
+                return;
+            }
+
+            Submit(SinglePlayerSession.Goto, new("unit", new CommandValue.Unit(target)),
+                new("x", new CommandValue.Integer(goal.X)), new("y", new CommandValue.Integer(goal.Y)));
+        };
         map.DirectionRequested += (target, direction) =>
         {
             if (boundPlayer is { } player && MouseMover(Settings?.ReadOptions(player)) == target)
@@ -1346,7 +1357,11 @@ internal sealed partial class SinglePlayerView : UserControl
             turnStatus.Clear();
         }
 
-        turnMessage.Text = !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
+        map.SetActor(options?.MovementMode == MovementMode.MoveUnits && !desk.IsVisible && !gameMenu.IsOpen && !pauseForControl &&
+            play is { CanAct: true, ActiveUnit: { } currentActor } &&
+            play.Units.FirstOrDefault(u => u.Unit.Slot == currentActor.Slot && u.Unit.Token == currentActor.Token) is { MovesLeft: > 0 } acting
+            ? (currentActor, acting.Unit.Position, acting.Domain, play.Observation.Revision) : null);
+        turnMessage.Text = map.Targeting ? "Go to — click a destination or press Esc to cancel" : !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
         ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
@@ -1462,6 +1477,8 @@ internal sealed partial class SinglePlayerView : UserControl
         }),
         optionsOpen = optionPanel.IsEffectivelyVisible,
         mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
+        targeting = boundPlayer is null ? null : map.TargetSnapshot,
+        camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),

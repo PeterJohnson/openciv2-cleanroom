@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). Targeting, effects and progression remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). Paradrop, effects and progression remain. |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -222,6 +222,32 @@ changed mid-run. Only the clean rerun counts.
   when a control transfer invalidated the old one.
   These Linux cleanroom runs supply no original-game observations.
 
+## Coordinate orders
+
+The [targeting checks](validation/m5a-targeting.json) use the generated
+driver with the seed-99 cylindrical start, full graphics, installed text,
+one round and `--gesture-width 800` or `1200`. Compare P01 §6–7 and
+U04 coordinate orders. Early release and dragging must leave the actor,
+command and revision unchanged. Hold for 400 ms, release and inspect the
+gold route from (69, 15) to (67, 15). The first run exposed Escape clearing
+the selection while leaving Goto armed. Recheck cancellation with Escape
+and with Ctrl+E after Shift-press. Repeat Shift-press, release, then click
+the target and check the position, one order completion and a stable
+command correlation before ending the turn.
+
+Both sizes passed nine checks. The reviewed captures keep the destination
+and active Settlers coordinates distinct, with the cancellation hint on the
+bottom strip. Each run saved the same classic bytes after one human/AI round.
+This exercise covers an adjacent target in ordinary play.
+The [post-change regressions](validation/m5a-targeting-regression.json) passed
+1,449 advisor checks and two private handoffs.
+
+The preview uses a U03 uniform-cost local estimate through explored terrain
+within 22 steps. Unknown or more distant destinations may have only the
+target marker. The preview cannot query the simulation or establish legality.
+The actual step goes through the existing U04 command. Goto City (440)
+remains a separate acceptance item.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -256,7 +282,7 @@ changed mid-run. Only the clean rerun counts.
 | OP08 | Find City · P05/W03 | open | — |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. Minimap and layers open. |
-| MP02 | Orders and end turn · F04/U04/W04 | open | — |
+| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). Activation and turn progression open. |
 | MP03 | Select from stack · U04 | open | — |
 | MP04 | Goto City · U04 | open | — |
 | MP05 | Home City · U04/C05 | open | — |

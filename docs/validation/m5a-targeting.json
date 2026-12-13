@@ -1,0 +1,214 @@
+[
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture800-3.json",
+    "sha256": "2e6f6ae7b33ac5ad91195bfe851a2e91ea8f87f40fcdc2a8f044b32d86c0ec4d",
+    "sdk": "11.0.101",
+    "build": "ae067fd9351fce4431fc1ad52a16bff04551a0adab063624b605ba87e9c8bf95",
+    "driver": "e60a49997522e9c077efdba4f02230ebb5c009287219de015b7003709b6c0156",
+    "checks": [
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 800,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ]
+      },
+      "sha256": "00df26f6216d68d1843fb61f56289fe87200b7bc634b765b05ffec70a0d37c7f"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 2
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    }
+  },
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture1200-3.json",
+    "sha256": "57abaea5239c2e7326119add1e7aa876246802a76afdeb99d41bb77700e75dff",
+    "sdk": "11.0.101",
+    "build": "ae067fd9351fce4431fc1ad52a16bff04551a0adab063624b605ba87e9c8bf95",
+    "driver": "e60a49997522e9c077efdba4f02230ebb5c009287219de015b7003709b6c0156",
+    "checks": [
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 1200,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ]
+      },
+      "sha256": "cc37e1f6d8dae8031bd407baa1429e4c22b6ed78bdc0e14a3ab6e4beca058394"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 2
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    }
+  }
+]

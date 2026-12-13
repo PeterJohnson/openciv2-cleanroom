@@ -42,7 +42,7 @@ internal sealed partial class SinglePlayerView
         };
     }
 
-    private void ClearShortcuts(object? sender, EventArgs e) => heldShortcuts.Clear();
+    private void ClearShortcuts(object? sender, EventArgs e) { heldShortcuts.Clear(); map.CancelGesture(); }
     private void GameKeyUp(object? sender, KeyEventArgs e) => heldShortcuts.Remove(e.Key);
 
     private void GameKeyDown(object? sender, KeyEventArgs e)
@@ -54,6 +54,12 @@ internal sealed partial class SinglePlayerView
             || e.Source is Control source && source != sender && source != this && !this.IsVisualAncestorOf(source))
         { return; }
 
+        if (e.Key == Key.Escape && map.Targeting)
+        {
+            map.CancelGesture();
+            e.Handled = true;
+            return;
+        }
         if (e.KeyModifiers == KeyModifiers.None && HandlePlayKey(e))
         {
             return;

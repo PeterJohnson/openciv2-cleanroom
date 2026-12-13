@@ -19,6 +19,7 @@ internal sealed class TurnStatus : Grid
     private readonly TextBlock research = Detail();
     private readonly TextBlock mode = Heading();
     private readonly TextBlock subject = Detail();
+    private readonly TextBlock active = Detail();
     private readonly TextBlock terrain = Detail();
     private readonly ProgressBar progress = new() { Height = 9, Foreground = DesktopTheme.Highlight, Background = Brush.Parse("#CCBF9D") };
     private readonly RuleIconControl art = new() { Width = 56, Height = 42 };
@@ -58,21 +59,24 @@ internal sealed class TurnStatus : Grid
         CityOverview.Place(this, empire, 0, 1);
         var objectRow = new DockPanel { Children = { art, subject } };
         DockPanel.SetDock(art, Dock.Left);
-        var location = new Grid { RowDefinitions = new("Auto,Auto,*"), Background = DesktopTheme.Cream };
+        var location = new Grid { RowDefinitions = new("Auto,Auto,*,Auto"), Background = DesktopTheme.Cream };
         location.Children.Add(mode);
         CityOverview.Place(location, objectRow, 0, 1);
         CityOverview.Place(location, terrain, 0, 2);
+        active.FontWeight = FontWeight.Bold;
+        active.MaxLines = 2;
+        CityOverview.Place(location, active, 0, 3);
         CityOverview.Place(this, location, 0, 2);
     }
 
     internal void Clear()
     {
-        ruler.Text = economy.Text = research.Text = mode.Text = subject.Text = terrain.Text = "";
+        active.Text = ruler.Text = economy.Text = research.Text = mode.Text = subject.Text = terrain.Text = "";
         art.Show(null, "");
         art.IsVisible = false;
         progress.Value = 0;
         progress.Maximum = 1;
-        foreach (var item in new[] { ruler, subject, terrain, research })
+        foreach (var item in new[] { ruler, subject, terrain, research, active })
         { ToolTip.SetIsOpen(item, false); ToolTip.SetTip(item, null); }
     }
 
@@ -111,6 +115,11 @@ internal sealed class TurnStatus : Grid
                 ? choices.Options.FirstOrDefault(o => o.Id == build)?.Name ?? choices.Unavailable.FirstOrDefault(o => o.Id == build)?.Name : null;
             name = $"{city.Name}  ·  Size {city.Size}\n{item ?? "Production"}\n{city.ShieldBox} {(city.ShieldBox == 1 ? "shield" : "shields")}";
         }
+        var actor = play.ActiveUnit is { } acting ? play.Units.FirstOrDefault(u => u.Unit.Slot == acting.Slot && u.Unit.Token == acting.Token) : null;
+        active.Text = actor is not null && (actor != own || pick.Kind == MapPickKind.City)
+            ? $"Active · {actor.Name} ({actor.Unit.Position.X}, {actor.Unit.Position.Y})\nHP {actor.HitPoints}/{actor.MaximumHitPoints}   Moves {actor.MovesLeft}" : "";
+        active.IsVisible = active.Text.Length > 0;
+        ToolTip.SetTip(active, active.Text);
         subject.MaxLines = 4;
         subject.Text = name;
         subject.IsVisible = name.Length != 0;

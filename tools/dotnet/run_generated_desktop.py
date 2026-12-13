@@ -6,6 +6,7 @@ integration check, not an independent observation of the original game's behavio
 Run under run_xvfb.py; never target the user's desktop.
 """
 import argparse
+import ctypes
 import json
 from pathlib import Path
 import subprocess
@@ -18,8 +19,89 @@ import write_identity as identity
 from rule_inputs import snapshot_bundle, continuation_identity
 
 
+def check_targeting(driver, window, wait, read, width, output, checks):
+    """Use the seed-99 settler on the cylindrical map. No direct event dispatch."""
+    height = 600 if width == 800 else 850
+    driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
+    driver.x.XResizeWindow(driver.display, window, width, height)
+    driver.x.XFlush(driver.display)
+    time.sleep(.7)
+    start = wait(lambda s: s.get('mode') == 'MoveUnits' and s.get('worldMap', {}).get('width', 0) > width * .65)
+    box = start['worldMap']
+    x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
+    unit = start['play']['Units'][0]['Unit']
+    assert unit['Position'] == {'X': 69, 'Y': 15}
+    revision = start['play']['Observation']['Revision']
+    step = 64 * start['camera']['Zoom']
+
+    def unchanged():
+        time.sleep(.15)
+        s = read()
+        assert not s['targeting'] and s['play']['Observation']['Revision'] == revision
+        assert s['command'] == start['command'] and s['play']['ActiveUnit'] == start['play']['ActiveUnit']
+
+    def press(shift=False):
+        key = driver.x.XKeysymToKeycode(driver.display, driver.x.XStringToKeysym(b'Shift_L'))
+        if shift: driver.input.XTestFakeKeyEvent(driver.display, key, 1, 0)
+        driver.button(1, 1)
+        if shift:
+            driver.input.XTestFakeKeyEvent(driver.display, key, 0, 0)
+            driver.x.XFlush(driver.display)
+
+    driver.move(window, x-step, y)
+    press()
+    driver.button(1, 0)
+    time.sleep(.5)
+    unchanged()
+    checks.append({'name': 'early-release'})
+    press()
+    driver.move(window, x-step+30, y)
+    time.sleep(.5)
+    driver.button(1, 0)
+    wait(lambda s: s.get('camera') != start['camera'])
+    unchanged()
+    checks.append({'name': 'drag-cancels-hold'})
+    pan = read()['camera']['X'] - start['camera']['X']
+    x += pan
+    driver.move(window, x, y)
+    press()
+    wait(lambda s: s.get('targeting'))
+    driver.button(1, 0)
+    driver.move(window, x-step, y)
+    armed = wait(lambda s: (s.get('targeting') or {}).get('destination') == {'X': 67, 'Y': 15})
+    assert armed['targeting']['preview'] == [unit['Position'], {'X': 67, 'Y': 15}]
+    capture = Path(str(output) + '.route.png')
+    time.sleep(.25)
+    subprocess.run(['import', '-window', str(window), str(capture)], check=True, timeout=10)
+    assert subprocess.check_output(['identify', '-format', '%wx%h', str(capture)]).decode() == f'{width}x{height}'
+    driver.key('Escape')
+    unchanged()
+    checks.append({'name': 'hold-preview-cancel', 'target': armed['targeting'], 'sha256': identity.sha(capture)})
+    press(True)
+    driver.button(1, 0)
+    wait(lambda s: s.get('targeting'))
+    driver.chord('Control_L', 'e')
+    wait(lambda s: s.get('optionsOpen') and not s.get('targeting'))
+    driver.key('Escape')
+    wait(lambda s: not s.get('optionsOpen'))
+    unchanged()
+    checks.append({'name': 'modal-cancels-shift-target'})
+    press(True)
+    driver.button(1, 0)
+    wait(lambda s: s.get('targeting'))
+    press()
+    driver.button(1, 0)
+    result = wait(lambda s: not s.get('targeting') and (s.get('command') or {}).get('Status') == 3)
+    assert [e['Name'] for e in result['command']['Committed']].count('unit-orders.completed') == 1
+    assert result['play']['Units'][0]['Unit']['Position'] == {'X': 67, 'Y': 15}
+    time.sleep(.45)
+    assert read()['command']['Correlation'] == result['command']['Correlation']
+    checks.append({'name': 'shift-goto', 'state': result})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--modifier-upkeep', action='store_true', help='Verify authored Barracks upkeep in the loaded modifier pilot')
@@ -35,6 +117,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.gesture_width and (args.resume or args.terrain_work or args.gameplay or args.topology != 'cylindrical'):
+        parser.error('Targeting checks require the stock seed-99 cylindrical opening')
     if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
     if args.modifier_upkeep and (not args.gameplay or not args.resume or args.terrain_work or args.until_end):
@@ -160,7 +244,10 @@ def main():
                 driver.click(window, current['choices'][str(selected)])
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
-            if args.resume:
+            if args.gesture_width:
+                check_targeting(driver, window, wait, read, args.gesture_width, args.output, checks)
+                state = read()
+            elif args.resume:
                 driver.advanced_setup(wait, click)
                 for name, value in [('directory', str(content_directory)), ('load-path', str(selected_save)), ('seed', '99'),
                                     *([('gameplay-path', str(selected_rules))] if selected_rules else [])]:

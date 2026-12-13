@@ -16,7 +16,7 @@ using SkiaSharp;
 
 namespace OpenCiv2.App.Map;
 
-internal sealed class MapControl : Control
+internal sealed partial class MapControl : Control
 {
     private const string MissingRenderer = "Skia map renderer unavailable";
     private readonly MapPainter painter;
@@ -235,9 +235,11 @@ internal sealed class MapControl : Control
         this.traceFirstDraw = traceFirstDraw;
         Focusable = true;
         ClipToBounds = true;
+        hold.Tick += (_, _) => ArmGoto();
         LostFocus += (_, _) =>
         {
             orderKeyDown = false;
+            CancelGesture();
             if (pressedDirection is not null)
             {
                 ReleasePointer();
@@ -307,6 +309,8 @@ internal sealed class MapControl : Control
 
     internal void Conceal()
     {
+        SetActor(null);
+        CancelGesture();
         SetMovementPointer(null);
         Show(null);
         ReleasePointer();
@@ -367,6 +371,7 @@ internal sealed class MapControl : Control
         }
         context.Custom(new MapDraw(painter, renderer, epoch, camera, new(Bounds.Size),
             host?.RenderScaling ?? 1, selected, display, visual, hovered, inputCode, inputAt, Drawn));
+        DrawTarget(context);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -390,6 +395,7 @@ internal sealed class MapControl : Control
         }
 
         host = null;
+        CancelGesture();
         ReleasePointer();
         painter.InvalidateFrame();
         base.OnDetachedFromVisualTree(e);
@@ -421,6 +427,7 @@ internal sealed class MapControl : Control
         base.OnPointerPressed(e);
         if (PlayInput && scene is not null && pointer is null && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
         {
+            CancelGesture();
             var at = e.GetPosition(this);
             e.Handled = true;
             if (scene.Pick(camera, at.X, at.Y, terrainOnly: true) is { } tile)
@@ -439,10 +446,21 @@ internal sealed class MapControl : Control
         Focus();
         origin = last = e.GetPosition(this);
         dragged = false;
-        zoomGesture = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+        zoomGesture = !PlayInput && (e.KeyModifiers & KeyModifiers.Shift) != 0;
         pressedDirection = e.KeyModifiers == KeyModifiers.None ? Direction(origin) : null;
         pointer = e.Pointer;
         pointer.Capture(this);
+        if (actor is not null && !Targeting)
+        {
+            if (e.KeyModifiers == KeyModifiers.Shift)
+            {
+                ArmGoto();
+            }
+            else if (e.KeyModifiers == KeyModifiers.None)
+            {
+                hold.Start();
+            }
+        }
         e.Handled = true;
     }
 
@@ -450,6 +468,12 @@ internal sealed class MapControl : Control
     {
         base.OnPointerMoved(e);
         var point = e.GetPosition(this);
+        if (Targeting)
+        {
+            Preview(point);
+            e.Handled = true;
+            return;
+        }
         if (pointer != e.Pointer)
         {
             Cursor = e.KeyModifiers == KeyModifiers.None && Direction(point) is int direction
@@ -462,6 +486,7 @@ internal sealed class MapControl : Control
             return;
         }
 
+        hold.Stop();
         dragged = true;
         Cursor = null;
         if (TraceLatency)
@@ -495,7 +520,21 @@ internal sealed class MapControl : Control
             && Math.Max(Math.Abs(point.X - origin.X), Math.Abs(point.Y - origin.Y)) < 5;
         var direction = pressedDirection;
         ReleasePointer();
-        if (pick && direction is int requested)
+        if (arming)
+        {
+            arming = false;
+        }
+        else if (Targeting)
+        {
+            var target = actor;
+            var tile = scene?.Pick(camera, point.X, point.Y, terrainOnly: true);
+            CancelGesture();
+            if (pick && target is { } current && tile is { } chosen && scene!.InRegion(chosen.Position))
+            {
+                GotoRequested?.Invoke(current.Unit, chosen.Position);
+            }
+        }
+        else if (pick && direction is int requested)
         {
             if (e.KeyModifiers == KeyModifiers.None && movement is { } active && Direction(point) == requested)
             {
@@ -517,11 +556,13 @@ internal sealed class MapControl : Control
         {
             pointer = null;
             pressedDirection = null;
+            CancelGesture();
         }
     }
 
     private void ReleasePointer()
     {
+        hold.Stop();
         pressedDirection = null;
         var captured = pointer;
         pointer = null;
@@ -609,6 +650,8 @@ internal sealed class MapControl : Control
                 Preset(0.35);
                 break;
             case Key.Escape:
+                if (PlayInput && (Targeting || pointer is not null))
+                { CancelGesture(); break; }
                 ReleasePointer();
                 Select(null, notify: true);
                 Hover(null);
@@ -726,7 +769,11 @@ internal sealed class MapControl : Control
             return;
         }
 
-        if (!dragged && pressedDirection is not null)
+        if (PlayInput && !dragged && (Targeting || pointer is not null))
+        {
+            CancelGesture();
+        }
+        else if (!dragged && pressedDirection is not null)
         {
             ReleasePointer();
         }
