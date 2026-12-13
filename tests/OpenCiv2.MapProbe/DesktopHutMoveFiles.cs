@@ -50,7 +50,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null, string? foreignReport = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -61,10 +61,51 @@ internal static class DesktopHutMoveFiles
                 var resources = ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
                 var view = new SinglePlayerDesktopPresentation { Cursor = unit is { } active ? runtime.World.Entities.Units.At(active.Slot).Position : game.Player.OwnCities().Records.First().Position }.Capture() with { SelectedUnit = unit };
                 if (ship == "pending") view = view with { PendingShip = -Enumerable.Range(1, 7).First(i => i != runtime.World.Multiplayer.LocalHuman) };
-                var saved = new DesktopSinglePlayerSave(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty);
-                File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
+                File.WriteAllBytes(path, foreignReport is not null ? DesktopNativeContentSaveCodec.Encode(new(game.CaptureNativeScenarioOwner(), view, resources)) : DesktopSinglePlayerSaveCodec.Encode(new(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty)));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (foreignReport is not null)
+            {
+                FoundationSuite.WithNativeForeignTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    int actor = game.Player.Identity.Observer.Value;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.Status.Scored = false;
+                    world.Globals.WonderCity[WonderIds.MarcoPolo] = BuildingQueries.Destroyed;
+                    if (foreignReport == "empty")
+                    {
+                        world.Globals.WonderCity[WonderIds.UnitedNations] = BuildingQueries.Unbuilt;
+                        world.Globals.Difficulty = Difficulty.Prince;
+                        world.Multiplayer.Saved.ShowHumanStarts = 0;
+                        for (int i = 1; i < 8; i++) world.Civilizations[actor].Treaties[i] = default;
+                    }
+                    if (foreignReport == "denied")
+                    {
+                        world.Civilizations[actor].Treaties[other].Embassy = false;
+                        world.Civilizations[other].Gold = 19753;
+                    }
+                    if (foreignReport == "embassy")
+                    {
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create, () => throw new InvalidOperationException("City fixture full"));
+                        var home = new MapPoint(6, 6);
+                        for (int i = 1; i <= 2; i++)
+                        {
+                            var target = new MapPoint(home.X + 4 * i, home.Y);
+                            ref var site = ref world.Map.TileAt(target);
+                            site.Terrain = Terrain.Grassland;
+                            site.Region = world.Map.TileAt(home).Region;
+                            var slot = towns.Create(new((byte)other), target) ?? throw new InvalidOperationException("No embassy city");
+                            ref var city = ref world.Entities.Cities.At(slot);
+                            city.Name = i == 1 ? "Vale" : "Pine Hill";
+                            city.Production = -39;
+                        }
+                    }
+                    var active = game.Player.OwnUnits().Records.First(); Write(game, runtime, new(active.Slot, active.Token));
+                }, negotiationVeto: foreignReport == "veto");
+                return;
             }
             if (defense == "battle")
             {

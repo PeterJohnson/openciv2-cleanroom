@@ -862,6 +862,31 @@ the columns, timeline and live loss at both sizes. [Report regressions](validati
 include sorted ring navigation, stale activation, report equivalence,
 private expiry and handoffs. These are cleanroom exercises.
 
+## Foreign Minister and intelligence
+
+[Eight F3 runs](validation/m5a-foreign.json) at both window sizes used
+authored native scenario text with deliberately long replacement strings.
+After correcting the cityless fixture's owner format and waiting for layout,
+the desktop showed rank, reputation, Help and the available leaders.
+The embassy identified Morgan and 321 gold. Selecting Pine Hill showed the
+disclosed wonder project inside the same decision. The list follows P07 §9
+and confers no city management rights. Browsing advances and returning
+preserved the prepared facts. Back from the second attitude chooser kept
+focus on that rival. Separate runs verified a hidden 19,753 treasury, no
+eligible rival and the S02 negotiation veto (PEACENOBETRAY). Inspected
+contact, intelligence, city, attitude, advance and denial captures.
+
+The first hotseat check incorrectly expected visible starts to admit the
+other seat during movement. Only the active player belongs to the live
+human mask there. [Desktop probes](validation/m5a-foreign-regression.json)
+verified that exclusion and, with an explicitly authored two-human mask,
+admission through visible starts or Chieftain. They also cover AI contact,
+directed attitudes, veto before contact, authenticated resume, city and
+advance browsing without new appraisal, and restored world and RNG equality.
+Native suite passed 3,324 cases (local foreign-native.json
+SHA-256 `e89f95e610a0701e97b46295f858c658db957ef7f2fed61be52df377f554ddbe`).
+These exercises are independent of the remaining negotiation cases.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -934,8 +959,8 @@ private expiry and handoffs. These are cleanroom exercises.
 | TR03 | Commodity search · P07 §7/C07 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD01 | City Status · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD02 | Defense Minister · P07 §6 | desktop checked | [Defense and casualties](#defense-and-casualties). |
-| AD03 | Foreign Minister · P07 §10 | open | — |
-| AD04 | Embassy and intelligence · P07 §9 | open | — |
+| AD03 | Foreign Minister · P07 §10 | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). |
+| AD04 | Embassy and intelligence · P07 §9 | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). |
 | AD05 | Attitude Advisor · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD06 | Trade Advisor · P07 §7 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD07 | Science Advisor · P07 §8 | desktop checked | [Science and research](#science-and-research). |
@@ -1095,7 +1120,7 @@ the specification does not remove the menu test.
 | 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
 | 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 502 | AD02 | F2 | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
-| 503 | AD03 | F3 | open | — |
+| 503 | AD03 | F3 | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). |
 | 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 506 | AD07 | F6 | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |

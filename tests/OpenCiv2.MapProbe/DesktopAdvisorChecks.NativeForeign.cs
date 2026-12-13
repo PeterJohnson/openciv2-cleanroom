@@ -61,6 +61,7 @@ internal static partial class DesktopAdvisorChecks
                         var resumedDialog = resumedView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                         Require(resumedDialog.IsVisible && resumedDialog.Prompt == prompt && resumedDialog.Model!.Identity == identity && resumedDialog.Model.Spec.Options!.SequenceEqual(options!),
                             "restoration preserves the private report text, choices and interaction identity");
+                        Require(veto || resumedDialog.EmbassyCities is not null || ForeignDisplay.Read(resumedDialog.Model?.Spec)?.Cities is { Count: 0 }, "restored embassy retains its presentation without reappraisal");
                         var before = NativeWorldCodec.Encode(target.World, target.Process); var random = target.GameplayRandom.Capture(); var cosmetic = target.PresentationRandom.Capture();
                         for (int i = 0; i < 3; ++i) resumedView.Tick(false);
                         Require(before.SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)) && random == target.GameplayRandom.Capture() && cosmetic == target.PresentationRandom.Capture(),

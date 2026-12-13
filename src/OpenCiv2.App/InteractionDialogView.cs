@@ -17,7 +17,7 @@ using OpenCiv2.ViewModels;
 namespace OpenCiv2.App;
 
 /// <summary>Nonblocking P04 dialog with custom drawn, accessible button hit regions.</summary>
-internal sealed class InteractionDialogView : UserControl
+internal sealed partial class InteractionDialogView : UserControl
 {
     private readonly SessionPanel session;
     private readonly RuleIconSource? icons;
@@ -173,7 +173,7 @@ internal sealed class InteractionDialogView : UserControl
     {
         if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
-            (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible || ResearchDisplay.Read(Model?.Spec) != null ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
+            (foreignFocus ?? (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible || ResearchDisplay.Read(Model?.Spec) != null ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel)).Focus();
         }
     }
 
@@ -217,6 +217,7 @@ internal sealed class InteractionDialogView : UserControl
             bench.IsVisible = false;
             throneAward = false;
             displayed = null;
+            ClearForeign();
             endingCaption.Content = null;
             endingCaption.IsVisible = false;
             title.Text = prompt.Text = target.Text = "";
@@ -265,6 +266,8 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            ClearForeign();
+            var foreign = ForeignDisplay.Read(view.Spec);
             var research = ResearchDisplay.Read(view.Spec);
             if (research is not null)
             {
@@ -429,7 +432,7 @@ internal sealed class InteractionDialogView : UserControl
                 }
 
                 bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
-                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration);
+                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: foreign is not null);
                 if (wake)
                 {
                     AutomationProperties.SetName(button, label);
@@ -443,7 +446,7 @@ internal sealed class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (research is not null)
+                if (foreign is not null || research is not null)
                 {
                     continue;
                 }
@@ -500,6 +503,10 @@ internal sealed class InteractionDialogView : UserControl
             if (research is not null)
             {
                 ShowResearch(research);
+            }
+            else if (foreign is not null)
+            {
+                ShowForeign(identity, foreign, view.Spec.Prompt);
             }
 
             if (display is not null)
@@ -579,7 +586,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {
@@ -701,6 +708,10 @@ internal sealed class InteractionDialogView : UserControl
     {
         string? text = model.View is { } view && view.Identity == identity && view.Spec.TextInput?.SubmitChoice == choice
             ? textInput.Text ?? "" : null;
+        if (model.View is { } current && current.Identity == identity && ForeignDisplay.Read(current.Spec) is { View: ForeignMinisterView.Contacts } && choice is > 0)
+        {
+            lastParty = (identity, choice.Value);
+        }
         model.Respond(session, identity, choice, text);
         if (model.View is null or { Submitted: true })
         {
@@ -733,32 +744,32 @@ internal sealed class DialogChoiceButton : Button
 {
     protected override Type StyleKeyOverride => typeof(Button);
 
-    public DialogChoiceButton(string label, string detail, RuleIconSource? icons = null, RuleIllustration? illustration = null)
+    public DialogChoiceButton(string label, string detail, RuleIconSource? icons = null, RuleIllustration? illustration = null, bool compact = false)
     {
         HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         AutomationProperties.SetName(this, label);
         AutomationProperties.SetHelpText(this, detail);
-        Template = new FuncControlTemplate<DialogChoiceButton>((owner, _) => new ChoiceSurface(owner, label, detail, icons, illustration));
+        Template = new FuncControlTemplate<DialogChoiceButton>((owner, _) => new ChoiceSurface(owner, label, detail, icons, illustration, compact));
     }
 
     private sealed class ChoiceSurface : Decorator
     {
         private readonly DialogChoiceButton owner;
 
-        public ChoiceSurface(DialogChoiceButton owner, string label, string detail, RuleIconSource? icons, RuleIllustration? illustration)
+        public ChoiceSurface(DialogChoiceButton owner, string label, string detail, RuleIconSource? icons, RuleIllustration? illustration, bool compact)
         {
             this.owner = owner;
             MinHeight = detail.Length == 0 ? 40 : 70;
             Child = new StackPanel
             {
-                Margin = new Thickness(18, 12),
+                Margin = compact ? new Thickness(9, 6) : new Thickness(18, 12),
                 Spacing = 3,
                 Children =
                 {
                     new TextBlock
                     {
-                        Text = label, FontSize = 16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap
+                        Text = label, FontSize = compact?14:16, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap
                     },
                     new TextBlock { Text = detail, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = detail.Length != 0 }
                 }

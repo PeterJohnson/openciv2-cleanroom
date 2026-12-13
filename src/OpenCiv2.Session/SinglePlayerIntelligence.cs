@@ -22,7 +22,9 @@ public sealed class SinglePlayerIntelligence(DiplomaticReports reports, Func<int
         var owner = recipient(actor);
         var report = reports.PrepareEmbassy(actor, target, call());
         publish();
-        return new(Text(report, text), owner, null, new([0])) { Options = new([new(0, ForeignText.Read(text, ForeignTextKind.Close, "Close"))]) };
+        InteractionSpec prompt = new(Text(report, text), owner, null, new([0])) { Options = new([new(0, ForeignText.Read(text, ForeignTextKind.Close, "Close"))]) };
+        ForeignDisplay.Attach(prompt, null, report);
+        return prompt;
     }
 
     /// <summary>Rendering accepts only an immutable prepared model, never live simulation.</summary>

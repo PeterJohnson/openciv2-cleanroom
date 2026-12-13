@@ -571,6 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--foreign',choices=('embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -585,12 +586,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
         variant = 'wait' if args.turn == 'auto' else 'auto'
@@ -617,7 +618,7 @@ def main():
             raise RuntimeError('Desktop timeout, inspect state.json')
 
         try:
-            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.defense or args.research or args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
+            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.foreign or args.defense or args.research or args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('Missing owned window')
             driver.wait_placement(window)
@@ -657,7 +658,70 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.defense=='battle':
+            if args.foreign:
+                def report(prefix):
+                    return wait(lambda s:(s.get('prompt') or '').startswith('foreign-report.'+prefix))
+                def answer(value):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(value)])
+                driver.key('F3')
+                initial=report('heading')
+                capture('foreign')
+                initial=read()
+                assert initial['foreignHelp'] and 'foreign-report.power' in initial['prompt'] and 'foreign-report.reputation' in initial['prompt']
+                if args.foreign=='empty':
+                    assert set(initial['choices'])=={'0','-1'}
+                    answer(-1)
+                else:
+                    other=min(int(n) for n in initial['choices'] if 0<int(n)<8)
+                    if args.foreign=='veto':
+                        answer(other+16)
+                        report('negotiation-denied')
+                        capture('veto')
+                        answer(0)
+                    elif args.foreign=='denied':
+                        assert '19753' not in initial['prompt']
+                        answer(other)
+                        assert '19753' not in report('no-intelligence')['prompt']
+                        capture('denied')
+                        answer(0)
+                        assert report('heading')['prompt']==initial['prompt']
+                        answer(-1)
+                    else:
+                        driver.click(window,read()['foreignHelp'])
+                        capture('help')
+                        driver.click(window,read()['foreignHelp'])
+                        answer(other)
+                        facts=report('intelligence-heading')
+                        capture('intelligence')
+                        assert '321' in facts['prompt'] and 'Morgan' in facts['prompt']
+                        driver.click(window,read()['embassyCities'])
+                        driver.key('End')
+                        city=wait(lambda s:'Pine Hill' in (s.get('embassyCity') or ''))
+                        capture('city')
+                        assert city['command']['Interaction']['Id']==facts['command']['Interaction']['Id']
+                        answer(3)
+                        report('known-advances')
+                        capture('advances')
+                        answer(0)
+                        assert report('intelligence-heading')['prompt']==facts['prompt']
+                        answer(0)
+                        assert report('heading')['prompt']==initial['prompt']
+                        wait(lambda s:s.get('focusedReply')==other)
+                        capture('return')
+                        second=max(int(n) for n in initial['choices'] if 0<int(n)<8)
+                        assert second!=other
+                        answer(second+8)
+                        report('attitude-prompt')
+                        capture('attitude')
+                        answer(-2)
+                        report('heading')
+                        wait(lambda s:s.get('focusedReply')==second+8)
+                        capture('second')
+                        answer(-1)
+                wait(lambda s:not s.get('prompt') and not s.get('foreignHelp'))
+                checks.append(dict(name='foreign-return',variant=args.foreign))
+            elif args.defense=='battle':
                 driver.key('F2')
                 initial=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==3)
                 assert any(row['Key']=='unit.22' and 'Owned 1' in row['Detail'] for row in initial['advisorRows'])

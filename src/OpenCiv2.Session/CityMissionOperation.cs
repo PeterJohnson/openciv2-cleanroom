@@ -99,7 +99,7 @@ internal static class CityMissionInteraction
                 return ResearchGrantInteraction.Prompt(context, grant.Decision, recipient,
                     intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow);
             case CityEspionageDecision.Visit request:
-                return visitPrompt ??= visit(request.Request) with { Recipient = recipient(request.Request.Actor) };
+                return visitPrompt ??= ForeignDisplay.ForRecipient(visit(request.Request), recipient(request.Request.Actor));
             case CityEspionageDecision.Lifecycle incident:
                 return LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence);
             case CityEspionageDecision.Technology technology:

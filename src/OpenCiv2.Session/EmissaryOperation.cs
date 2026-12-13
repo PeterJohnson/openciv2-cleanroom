@@ -48,7 +48,7 @@ internal static class EmissaryInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
         if (pending is EmissaryDecision.Intelligence report)
-        { return window ??= intelligence(report.Visit) with { Recipient = recipient(report.Visit.Observer) }; }
+        { return window ??= ForeignDisplay.ForRecipient(intelligence(report.Visit), recipient(report.Visit.Observer)); }
         window = null;
         var offer = ((EmissaryDecision.Receive)pending).Offer;
         List<InteractionOption> options = [new(0, AudienceText.Read(context, AudienceTextKind.Receive, "Receive emissary")), new(1, AudienceText.Read(context, AudienceTextKind.Refuse, "Refuse"))];

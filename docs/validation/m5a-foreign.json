@@ -1,0 +1,244 @@
+[
+  {
+    "path": "build/m5a/foreignembassy800-7/receipt.json",
+    "sha256": "c1ce46490df436b77abd9e260dab4e7873f11f88816b25e34d616fc5c218161d",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "e8dd6dc5cc3f6feb5d8e6dae85c14785b76c2e4456ab27b82412b8a60ffdfe4a",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "e05c96040d32d998f39731e814e32ed47ab67ccf89cd04ab6cc8db5c17e30c5c",
+        "size": "800x600"
+      },
+      {
+        "name": "help",
+        "sha256": "3e0d4b2d81f5e431fc98472c34c7c69fc84fb5781ef4bcf9428c064ebff5c2f8",
+        "size": "800x600"
+      },
+      {
+        "name": "intelligence",
+        "sha256": "57cc33dfa55d3fa913324c07566add53804b2738b29306fc55107065cb5ba8d8",
+        "size": "800x600"
+      },
+      {
+        "name": "city",
+        "sha256": "6e3b2aaa5b264655264ebedab265d812f3b08c31e07a9ad2b2f4e7917774649d",
+        "size": "800x600"
+      },
+      {
+        "name": "advances",
+        "sha256": "8c9c690b15f5568e178d1511b2b0985a61c8ee6b0dabef1b9def838c444d47f7",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "dd4f547e0d9ee3d60dc0113fc3364f5ff4f2bf125f175271f1ae6ae0dae4f093",
+        "size": "800x600"
+      },
+      {
+        "name": "attitude",
+        "sha256": "9e5c88301d75bd91c1a9df7ea3fa166894f41bc5e5eb6db2b3071f08bb5076bd",
+        "size": "800x600"
+      },
+      {
+        "name": "second",
+        "sha256": "c6b64e956df82aefd8fbd84071cf8aee286e802b79289563bd56d6757dc83440",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "embassy"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreignembassy1200-7/receipt.json",
+    "sha256": "f57e7085b02d2902e25ee3d6f396140769149cd9ee0d218951d5bf4dd3282fcd",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "aaebbe1a3eacbda526a53ca06cf5e2236bb26066d68f883b49f2c8eb15f95122",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4df043803b2533637260fa056f267565a1b3790951721ae9feeebd97288db0c",
+        "size": "1200x850"
+      },
+      {
+        "name": "help",
+        "sha256": "89e1569db56fc1048258c02c7f6efa1049cc0ec7bdd354f652be7b1996866ae9",
+        "size": "1200x850"
+      },
+      {
+        "name": "intelligence",
+        "sha256": "574441acb85c4a880a4a64deeef968271ae9ae58ea298f67266492fba259cb93",
+        "size": "1200x850"
+      },
+      {
+        "name": "city",
+        "sha256": "fd4c33fd521f9e9964cbc6b1ca645d6c52bb1c96d6ed33c582158d8266b68384",
+        "size": "1200x850"
+      },
+      {
+        "name": "advances",
+        "sha256": "b28424c7978e538170afb30d0a7f308fe11e4ad8d8dbac4df79d7cab38772118",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "3daf3f957536e33330a14f7599a7e9b4e145fc45b9845b1fc0f7277e903d452f",
+        "size": "1200x850"
+      },
+      {
+        "name": "attitude",
+        "sha256": "4e3a77907290f8306f19156ce967059c70f14e9e07aab21c5ff7c32e504b2472",
+        "size": "1200x850"
+      },
+      {
+        "name": "second",
+        "sha256": "e55f7773d432cf9c4788ba86967cfa54f73e1914da25923cf10790feb8d6e4a9",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "embassy"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreigndenied800-7/receipt.json",
+    "sha256": "47db3b9bfb41201e673a4e4b28866d5fcfdf8b31b2aca5556ead1273fd074bbe",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "7d9da9d0f86efa64fa5e638662458f0e7f2ec591fc9ae606d9e809aabffa3e2c",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "e0eaa17bda6f3d63befb030e48c8f1093f0f86fa27c22425f4f37f8b143fb55d",
+        "size": "800x600"
+      },
+      {
+        "name": "denied",
+        "sha256": "26fdd893ca8ffc70b804b9653f29b50b0f51af4fcd02dcb1970c8da79b175cb8",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "denied"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreigndenied1200-7/receipt.json",
+    "sha256": "0f2831529c8dd36bc2c6a287afbc4a0a329b7d8424aa3d163f27a5d971b51426",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "57e9a38239f6911b2d25a91df75f68e3d73eea4c876b978668603caaa20989bf",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "8fe8abf6bab6b1a0ec898edbef4e80e9261fb6bc1be8181b016b7c14a11431f5",
+        "size": "1200x850"
+      },
+      {
+        "name": "denied",
+        "sha256": "3c88bfed6d660c21b76a2b1de4abd58620441358efcb7a41e6f1b2ce00f7577f",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "denied"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreignempty800-7/receipt.json",
+    "sha256": "880733c06f33a0ad95844ffd09b0267510653572f8dc3678a022752129fad356",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "36a554b4d49d2e55ae2d77c9d74a59c37cdfd343bbef6b19f7498580049b624f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "74847114c310dc6fb29b72882cb333bcbc789eb0fe860dca2f3da2780ac7995f",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "empty"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreignempty1200-7/receipt.json",
+    "sha256": "907259b24c48289f0ea188f8c125bc101899ede8fdec73b5f9f5b3c968e75456",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "0dec9b6a25fcb61f8cc400af8316583debefa19aa1be9b00e4b12a1208d2034f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "57ceeeed476d921a5623842f9e287e0d25103219b3de85124c4cd337b07adda1",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "empty"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreignveto800-7/receipt.json",
+    "sha256": "5a6d53e404d662df9af918bc22456b87f1352de85a6fd40653d44446d229caf2",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "d12165a9e1dbf9cd1fe04ab0a937ea7904e92dbcd199c96fd621d6468657662e",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "e05c96040d32d998f39731e814e32ed47ab67ccf89cd04ab6cc8db5c17e30c5c",
+        "size": "800x600"
+      },
+      {
+        "name": "veto",
+        "sha256": "c8057d6a1ecaf3dc38fc2dc2942429bad2418755a43fbad76e4cf0b2b7904024",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "veto"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  },
+  {
+    "path": "build/m5a/foreignveto1200-7/receipt.json",
+    "sha256": "3d40248b3a1d0db6b3249b571b9193681574c3c3845cf4514a74db4051746c19",
+    "driver": "1838d4d8b2756e891df0a9d3eded910d8a98d77264efd7f1b0302202ace9809c",
+    "fixture": "1ea94b24fa69c5029de5fa624616d78d4dc477f74d971737b6eb8103fe139904",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "ca2109595cc4972f8cec80c157b69d87797312e5d06cc56dc25bb37ed80c84dc",
+        "size": "1200x850"
+      },
+      {
+        "name": "veto",
+        "sha256": "87472b286e613ded22c6467b610edf0241c6888789bb152fe2c6e6c8beab5b9a",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "veto"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5b5c456e84502f479fd31d32713eedf572e0e519c38de9ce5fb66ae8be1e5da3"
+  }
+]

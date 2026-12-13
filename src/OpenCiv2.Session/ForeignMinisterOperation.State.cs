@@ -28,6 +28,10 @@ public sealed partial class ForeignMinisterOperation
         Func<ForeignContactOperationState, ForeignContactOperation> restoreContact, ForeignMinisterOperationState saved)
     {
         ValidateState(saved);
+        ForeignDisplay.Attach(saved.Chooser, saved.Foreign, null);
+        ForeignDisplay.Attach(saved.EmbassyPrompt, null, saved.Embassy);
+        ForeignDisplay.Notice(saved.AdvancesPrompt, ForeignMinisterView.Advances);
+        ForeignDisplay.Pending(saved.Prompt, saved);
         return new(reports, contact)
         {
             view = saved.View,

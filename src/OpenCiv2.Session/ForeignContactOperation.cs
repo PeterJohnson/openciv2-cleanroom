@@ -101,6 +101,7 @@ public sealed partial class ForeignContactOperation(int actor, int target, Scena
                 {
                     denied = new(ForeignText.Read(context, ForeignTextKind.NegotiationDenied, "Scenario rules prohibit this negotiation."), recipient(actor), null, new([0]))
                     { Options = new([new(0, ForeignText.Read(context, ForeignTextKind.Close, "Close"))]) };
+                    ForeignDisplay.Notice(denied, ForeignMinisterView.Intelligence, true);
                     return new(CommandStatus.AwaitingInteraction, Interaction: denied);
                 }
             }

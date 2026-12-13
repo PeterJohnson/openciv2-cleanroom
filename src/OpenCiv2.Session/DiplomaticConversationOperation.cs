@@ -63,7 +63,7 @@ internal static class DiplomaticConversationInteraction
             case DiplomaticConversationDecision.Emissary emissary:
                 return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window);
             case DiplomaticConversationDecision.Intelligence report:
-                return window ??= intelligence(report.Visit) with { Recipient = recipient(report.Visit.Observer) };
+                return window ??= ForeignDisplay.ForRecipient(intelligence(report.Visit), recipient(report.Visit.Observer));
             case DiplomaticConversationDecision.Menu menu:
                 window = null;
                 (AudienceTextKind Kind, string Stock)[] labels = [(AudienceTextKind.End, "End audience"), (AudienceTextKind.ProposeAlliance, "Propose an alliance"), (AudienceTextKind.ProposePeace, "Propose peace"), (AudienceTextKind.RequestAid, "Request aid"),

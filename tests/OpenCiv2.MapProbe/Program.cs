@@ -10,6 +10,11 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--desktop-foreign-fixture", string foreignFile, "embassy" or "denied" or "veto" or "empty"])
+{
+    DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
+    return;
+}
 if (args is ["--desktop-defense-fixture", string defenseFile, "log" or "empty" or "battle"])
 {
     DesktopHutMoveFiles.Create(defenseFile, defense: args[2]);

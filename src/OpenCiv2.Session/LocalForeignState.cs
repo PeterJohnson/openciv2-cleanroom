@@ -61,6 +61,11 @@ public sealed partial class SessionRuntime
         { throw new InvalidDataException("Foreign report descriptor changed"); }
         var record = new CommandRecord(saved.Actor, saved.Request, definition, saved.Update)
         { Continuation = saved.Foreign is { } foreign ? state.LocalGameplay!.RestoreForeign(foreign, saved.Actor.Civilization.Value) : null };
+        // The pending update is decoded independently from its continuation.
+        if (saved.Foreign is { } report && saved.Update.Interaction is { } pending)
+        {
+            ForeignDisplay.Pending(pending.Spec, report);
+        }
         record.Effects.AddRange(saved.Update.Committed);
         return record;
     }

@@ -116,6 +116,10 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
                     }
                 }
             }
+            if (view is ForeignMinisterView.Attitude or ForeignMinisterView.Advances or ForeignMinisterView.Advance || view == ForeignMinisterView.Intelligence && embassy is null)
+            {
+                ForeignDisplay.Notice(prompt, view);
+            }
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
         }
         catch { faulted = true; meeting?.Dispose(); context.Publish(); throw; }
@@ -152,19 +156,24 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
         }
         else
         {
-            if (power < labels.Count && labels[power] is { } rank)
+            if (power < labels.Count && labels[power] is { Length: > 0 } rank)
             {
                 text += "Power: " + rank + "\n";
             }
 
-            if (reputation < labels.Count && labels[reputation] is { } standing)
+            else
+            { text += $"Power rank: {power - 227}\n"; }
+            if (reputation < labels.Count && labels[reputation] is { Length: > 0 } standing)
             {
                 text += "Reputation: " + standing + "\n";
             }
+            else
+            { text += $"Reputation level: {reputation - 220}\n"; }
         }
         text += foreign.Contacts.Count == 0 ? ForeignText.Read(context, ForeignTextKind.NoContacts, "No known foreign civilizations.")
             : string.Join('\n', foreign.Contacts.Select(row => Row(context, row)));
         chooser = prompt = Prompt(context, text, options);
+        ForeignDisplay.Attach(chooser, foreign, null);
         context.Publish();
     }
 
@@ -197,6 +206,10 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
             context.Publish();
         }
         embassyPrompt = prompt = Prompt(context, text, options);
+        if (embassy is not null)
+        {
+            ForeignDisplay.Attach(embassyPrompt, null, embassy);
+        }
     }
 
     private ForeignMinisterContact RequireContact(int civilization) => foreign?.Contacts.SingleOrDefault(row => row.Contact.Civilization == civilization)
