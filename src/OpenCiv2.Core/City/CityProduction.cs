@@ -87,6 +87,7 @@ public sealed class CityProduction
         private CityUnitProduction.Operation? unit;
         private SpaceshipConstruction.Operation? part;
         public UnitProductionDecision? UnitDecision { get; private set; }
+        public int PartMaximum(int subtype) => production.spaceValues.Parts[subtype].MaximumCount;
         public SpaceshipPartChoice? PartDecision { get; private set; }
         public bool ZoomRequested { get; private set; }
         private readonly List<Exception> failures = [];

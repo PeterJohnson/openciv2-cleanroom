@@ -10,7 +10,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
-if (args is ["--desktop-ship-fixture", string shipPath, string shipType] && shipType is "fleet" or "solo" or "disabled" or "empty")
+if (args is ["--desktop-ship-fixture", string shipPath, string shipType] && shipType is "fleet" or "solo" or "disabled" or "empty" or "first" or "engine" or "fuel" or "habitat" or "life" or "solar" or "maxed")
 {
     DesktopHutMoveFiles.Create(shipPath, ship: shipType);
     return;

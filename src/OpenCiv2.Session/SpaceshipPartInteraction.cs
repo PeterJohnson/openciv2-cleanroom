@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -5,10 +6,17 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+public sealed record SpaceshipPartMeter(int Part, int Count, int Maximum)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, OwnedList<SpaceshipPartMeter>> meters = new();
+    public static OwnedList<SpaceshipPartMeter>? Read(InteractionSpec spec) => meters.TryGetValue(spec, out var choices) ? choices : null;
+    internal static void Attach(InteractionSpec spec, OwnedList<SpaceshipPartMeter> choices) => meters.Add(spec, choices);
+}
+
 internal static class SpaceshipPartInteraction
 {
     private static readonly string[] Names = ["Structural", "Propulsion", "Fuel", "Habitation", "Life support", "Solar energy"];
-    internal static InteractionSpec Prompt(OperationContext context, SpaceshipPartChoice choice, Func<int, ParticipantId> recipient)
+    internal static InteractionSpec Prompt(OperationContext context, SpaceshipPartChoice choice, Func<int, ParticipantId> recipient, Func<int, int> maximum)
     {
         ProductionTextKind[] kinds = [ProductionTextKind.ShipStructural, ProductionTextKind.ShipPropulsion, ProductionTextKind.ShipFuel,
             ProductionTextKind.ShipHabitation, ProductionTextKind.ShipLifeSupport, ProductionTextKind.ShipSolarEnergy];
@@ -25,7 +33,9 @@ internal static class SpaceshipPartInteraction
             prompt = ProductionText.Read(context, ProductionTextKind.ShipFull, prompt + "\n" + name + " is already full. Choose another part.", new(Text: prompt, Name: name));
         }
         // V07 has no cancellation sentinel. The player prompt admits only nominal subtype replies.
-        return new(prompt, recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
+        var spec = new InteractionSpec(prompt, recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
         { Options = options };
+        SpaceshipPartMeter.Attach(spec, new(options.Select(o => new SpaceshipPartMeter(first + o.Value, counts[o.Value], maximum(first + o.Value)))));
+        return spec;
     }
 }

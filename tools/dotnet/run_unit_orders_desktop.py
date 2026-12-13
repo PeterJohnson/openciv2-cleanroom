@@ -34,6 +34,63 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
         assert ship['CanLaunch'] == ('1' in question['choices'])
         return ship
 
+    builds = ['first','engine','fuel','habitat','life','solar','maxed']
+    if variant in builds:
+        part = builds.index(variant)
+        driver.click(window, initial['controls']['end'])
+        def question(previous=None):
+            return wait(lambda s: s.get('choices') and s['command']['Interaction']['Id'] != previous)
+        def research(step):
+            if step['prompt'] != 'Choose the next advance.':
+                return step
+            wait(lambda s: (s.get('choices',{}).get('0') or {}).get('height',0)>0)
+            choose(0)
+            return None
+
+        step = research(question())
+        if part == 6:
+            wait(lambda s: s['play']['Turn'] > initial['play']['Turn'] and s['play']['CanAct'])
+            capture('maxed')
+            driver.click(window, read()['controls']['tools'])
+            log = wait(lambda s: 'Cannot add' in (s.get('log') or ''))
+            assert 'Juniper' in log['log'] and 'spaceship' in log['log']
+            capture('blocked-log')
+            checks.append(dict(name='blocked',notice=log['log'],strip=log['strip']))
+            driver.key('Escape')
+            wait(lambda s: s.get('log') is None)
+            chooser()
+            assert inspect(actor)['Parts'] == [39,8,8,4,4,4]
+            choose(0)
+            settled()
+            return
+        if part:
+            assert len(step['choices']) == (2 if part <= 2 else 3)
+            capture('select')
+            index = part - (1 if part <= 2 else 3)
+            if index:
+                choose(0)
+                step = question(step['command']['Interaction']['Id'])
+                assert 'full' in step['prompt'].lower()
+                capture('reselect')
+            choose(index)
+            step = research(question(step['command']['Interaction']['Id']))
+        if not step:
+            step = wait(lambda s: s.get('spaceship'))
+        display = step['spaceship']
+        assert display['Ship']['Civilization'] == actor
+        after = display['Ship']['Parts']
+        before = display['Previous']
+        assert [x-y for x,y in zip(after,before)] == [int(i==part) for i in range(6)]
+        capture('installed')
+        checks.append(dict(name='production', before=before, after=after))
+        choose(0)
+        settled()
+        chooser()
+        assert inspect(actor)['Parts'] == after
+        choose(0)
+        settled()
+        return
+
     if variant == 'disabled':
         assert not initial['commandState']['spaceship.view']['enabled']
         driver.key('F12')
@@ -246,7 +303,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled'))
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))

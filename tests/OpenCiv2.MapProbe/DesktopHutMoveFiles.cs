@@ -70,6 +70,21 @@ internal static class DesktopHutMoveFiles
                     world.Globals.GameOptions.Wait = true;
                     world.Globals.Rules.Bloodlust = ship == "disabled";
                     int actor = world.Multiplayer.LocalHuman;
+                    int subtype = Array.IndexOf(new[] { "first", "engine", "fuel", "habitat", "life", "solar", "maxed" }, ship);
+                    if (subtype >= 0)
+                    {
+                        ref var owner = ref world.Civilizations[actor];
+                        ref var city = ref world.Entities.Cities.At(game.Player.OwnCities().Records.Single().Slot);
+                        city.Name = "Juniper";
+                        city.ShieldBox = 2000;
+                        city.Production = subtype switch { 0 => -35, 1 or 2 => -36, _ => -37 };
+                        if (subtype == 0)
+                        {
+                            owner.SpaceshipFlags = default;
+                            for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = 0;
+                        }
+                        else if (subtype < 6) owner.SpaceshipParts[subtype]--;
+                    }
                     if (ship == "empty") world.Civilizations[actor].SpaceshipFlags = default;
                     if (ship == "fleet")
                     {

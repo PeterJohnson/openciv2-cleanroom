@@ -80,12 +80,41 @@ internal sealed class SpaceshipView : Grid
             space.Children.Add(line);
         }
         Caption(state, Dock.Top, DesktopTheme.Gold);
+        var additions = Enumerable.Range(0, 6).Where(i => ship.Parts[i] > display.Previous[i])
+            .Select(i => $"+{ship.Parts[i] - display.Previous[i]} {names[i]}").ToArray();
+        if (additions.Length > 0)
+        {
+            Caption("Installed   " + string.Join("   ", additions), Dock.Bottom, DesktopTheme.Gold);
+        }
         if (ship.OverCapacity)
         {
             Caption("Red parts exceed capacity and are unsupported", Dock.Bottom, Brushes.LightSalmon);
         }
 
         space.Children.Add(new Viewbox { Child = scene, Stretch = Stretch.Uniform, MaxHeight = 305 });
+    }
+
+    internal static Control PartRow(SpaceshipPartMeter meter, Button button)
+    {
+        bool full = meter.Count >= meter.Maximum;
+        string count = $"{meter.Count} / {meter.Maximum}" + (full ? "   Full" : "");
+        AutomationProperties.SetHelpText(button, count);
+        var row = new Grid { ColumnDefinitions = new("*,158"), Background = DesktopTheme.Ink };
+        var track = new Grid { Height = 12, Background = Brush.Parse("#3c495d") };
+        double filled = Math.Clamp((double)meter.Count / Math.Max(1, meter.Maximum), 0, 1);
+        track.Children.Add(new Border
+        {
+            Background = full ? Brushes.IndianRed : Brush.Parse(colors[meter.Part]),
+            Width = 130 * filled,
+            HorizontalAlignment = HorizontalAlignment.Left
+        });
+        var info = new StackPanel { Margin = new(14, 0), VerticalAlignment = VerticalAlignment.Center, Spacing = 6 };
+        info.Children.Add(new TextBlock { Text = count, Foreground = DesktopTheme.Cream, FontWeight = FontWeight.Bold });
+        info.Children.Add(track);
+        Grid.SetColumn(info, 1);
+        row.Children.Add(button);
+        row.Children.Add(info);
+        return row;
     }
 
     private sealed class ShipDiagram(SpaceshipDisplay display, ShipArtwork art) : Control

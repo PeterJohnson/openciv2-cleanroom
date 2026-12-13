@@ -257,6 +257,8 @@ internal sealed partial class SinglePlayerView : UserControl
             Children = {
             Button("find.center", "Center", CenterCity), Button("find.cancel", "Cancel", CloseFinder) }
         });
+        tools.Children.Add(new TextBlock { Text = "Recent messages", FontWeight = FontWeight.Bold });
+        tools.Children.Add(new ScrollViewer { Content = notices, MaxHeight = 156 });
         tools.Children.Add(new TextBlock { Text = "Your cities" });
         tools.Children.Add(cities);
         tools.Children.Add(Button("inspect-city", "Open selected city", () =>
@@ -272,8 +274,6 @@ internal sealed partial class SinglePlayerView : UserControl
         tools.Children.Add(new TextBlock { Text = "Your units" });
         tools.Children.Add(units);
         tools.Children.Add(console);
-        tools.Children.Add(new TextBlock { Text = "Recent messages", FontWeight = FontWeight.Bold });
-        tools.Children.Add(notices);
         if (owner.Music is { } playback)
         {
             music = new(playback);
@@ -1377,7 +1377,7 @@ internal sealed partial class SinglePlayerView : UserControl
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
-        notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
+        notices.Text = string.Join('\n', view.Notices?.Items.Reverse().Select(notice => notice.Text) ?? []);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
         var report = prepared?.City;
         cityReport.Show(cityDirty ? null : report, icons);
@@ -1437,7 +1437,7 @@ internal sealed partial class SinglePlayerView : UserControl
         turnMessage.Text = map.Dropping ? map.TargetHint
             : map.Targeting ? "Go to — click a destination or press Esc to cancel"
             : !string.IsNullOrEmpty(message.Text) ? message.Text
-            : waiting ? "End of turn  ·  Review your cities or finish the turn"
+            : waiting ? "End of turn  ·  " + (view.Notices?.Items.LastOrDefault()?.Text ?? "Review your cities or finish the turn")
             : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
         ToolTip.SetTip(turnMessage, turnMessage.Text);
@@ -1533,6 +1533,7 @@ internal sealed partial class SinglePlayerView : UserControl
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
+        log = boundPlayer is not null && tools.IsVisible ? notices.Text : null,
         turnOptions = boundPlayer is not null && Settings?.ReadOptions(boundPlayer) is { } liveOptions ?
             new { liveOptions.Game.Wait, liveOptions.EndOfTurn, liveOptions.ResumeMovement } : null,
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,

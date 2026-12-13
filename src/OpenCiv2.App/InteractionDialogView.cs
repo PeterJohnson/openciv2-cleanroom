@@ -289,6 +289,12 @@ internal sealed class InteractionDialogView : UserControl
                 card.MaxWidth = 920;
                 title.Text = view.Spec.Prompt.Split('\n')[0];
             }
+            var assembly = SpaceshipPartMeter.Read(view.Spec);
+            if (assembly is not null)
+            {
+                title.Text = "Spaceship assembly";
+                card.MinWidth = 440;
+            }
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
             textInput.Text = view.Spec.TextInput?.InitialText ?? "";
@@ -340,7 +346,11 @@ internal sealed class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (award is not null)
+                if (assembly is not null)
+                {
+                    choices.Children.Add(SpaceshipView.PartRow(assembly[value], button));
+                }
+                else if (award is not null)
                 {
                     if (value == -1)
                     {

@@ -55,7 +55,7 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
                 intelligenceWindow = null;
             }
 
-            InteractionSpec? prompt = part is not null ? SpaceshipPartInteraction.Prompt(context, part, recipient) : unit switch
+            InteractionSpec? prompt = part is not null ? SpaceshipPartInteraction.Prompt(context, part, recipient, operation.PartMaximum) : unit switch
             {
                 SettlerAbandonment abandon => new(ProductionText.Read(context, ProductionTextKind.Abandon, $"Abandon {abandon.CityName} to keep the new {abandon.UnitName}? "
                     + "Keeping the city removes the new unit without refunding its shields.", new(City: abandon.CityName, Unit: abandon.UnitName)),

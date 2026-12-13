@@ -1,0 +1,548 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-first5/receipt.json",
+      "sha256": "f0784cea24cc762f4134297a12a58b505f93060d446aff20a28e31ff4090cd1f",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "501d5cb4f21211d1c910a143747f6cd10e92539b54921be783bc71a03493ce16",
+      "checks": [
+        {
+          "name": "installed",
+          "sha256": "53cd6af44caa6d887db74d58b4a93920a7b174258784a04c90a705c277cb5628",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "after": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-engine5/receipt.json",
+      "sha256": "cca121340dc5dd12c667672153f0f3efc40574a8409e58a848711d1077c7aadb",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "36f131a0f2c9bd06887b5d8192107c03a92f6a7835cb74ebab186dbee3aeeb2e",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "68958d2121423d6be43be1baa87d178c13d34e93a172dde18a4ab3d6d352d050",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "c59c3dd66d0404f20993de3ee0fdb010b72cda197a77fe77fe9bfa84c9bb2c30",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            7,
+            8,
+            4,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-fuel5/receipt.json",
+      "sha256": "957eb054bf2e1661700565540eafb5e38356285d495dd2c6940070ab336b6b54",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "a62f83a533dc3f9063090d737c716a0f43a35e17cdd26ab1ce74872a9ce83a52",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "0b94b08da07b637e79a35e8fe06775a2d4f9154268af8fae5fda0bf9d2743fac",
+          "size": "800x600"
+        },
+        {
+          "name": "reselect",
+          "sha256": "3f963bb80e4e94eb27989f30092295b5771ba0608654ca0a31da1554d9c47b5b",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "d3a494be993dbc9e5a76166a9b06cdb6002535312c05c9bf6a0ecf7f7612f448",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            7,
+            4,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-habitat5/receipt.json",
+      "sha256": "0e42942e96441efdb6b5fa20a50d8d06ebf02d6140076b64605567b36e5ea261",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "c9639eb85a7fda69d7eace45ddc02e7b4432433586c10b3edf8d0fccfc084abb",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "a48e6bfa11df439ce9cb97f876e76e70fbd77c01ed646b9f2b8216714f03793c",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "2c5e67fd174162da5dcfda8c978b8e134c6397bb03a2e7050324b22e715bdf9d",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            3,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-life5/receipt.json",
+      "sha256": "cb15941196f931ce38325a6d30b7b974e8366100a4d4bd94041cfa8f0b9b2e2a",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "1cd13f00af995eb9fe6f6600c2e4f3d991904e1bc90aef93b67e2105f8899e8d",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "23986ef2a76fa3a65a2fc1599597ce47d45ec538b40b230622a2d9b499dcddbd",
+          "size": "800x600"
+        },
+        {
+          "name": "reselect",
+          "sha256": "5ab6601d2e754001ecd06c237f73e0bcb15689c2bbd9d0e9a91a42dad2675a4c",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "9dfe4cebeba4bee4d556fd3cb97b23c18e80a2d85bd03f9fe22b3a18f3d1d7c2",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            3,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-solar5/receipt.json",
+      "sha256": "35d82467f8da4f88568c63b138f716f1bdc63a265afcb4c2c6295f5c8a0e84a8",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "1ca8f7e9253a6ec350103b8d424a83ca786c5b3a5f7b9bbbb5e3c0a19ea56dda",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "2f9abb2dd67ea3eb20f2c16792bb220b6a54b3efde27048ff4ec9c04a73e5047",
+          "size": "800x600"
+        },
+        {
+          "name": "reselect",
+          "sha256": "796c1f05e8e6d2ee678c3d848fc73566ea4113ad955bb965cff4a73256e5549f",
+          "size": "800x600"
+        },
+        {
+          "name": "installed",
+          "sha256": "9ac1d20aab45272ed23656fc457381b2ede7d41b037a85a2a2433dcd95dfdccb",
+          "size": "800x600"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            3
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship800-maxed5/receipt.json",
+      "sha256": "bb30a0fb69eb2202051cfdf8807bfa4628e51e223882550533b1347f2ea726c1",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "9736b3bbb0ca7ab367c4d87024dc79768cf72f2c1c63e5a09c212930159685b4",
+      "checks": [
+        {
+          "name": "maxed",
+          "sha256": "67453e093e306e89d00bb44ddeea18f97c69acac1362418a519087fe0b4ffbaf",
+          "size": "800x600"
+        },
+        {
+          "name": "blocked-log",
+          "sha256": "6a6a3b6fdd64417dac76e7befafc17c137d6d9429187b4b75410d8eec45f02e8",
+          "size": "800x600"
+        },
+        {
+          "name": "blocked",
+          "notice": "Recommended research: Advance 47.\nJuniper: Cannot add improvements 37 to the spaceship.\nFounded  in year -4000.",
+          "strip": "End of turn  \u00b7  Recommended research: Advance 47."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-first5/receipt.json",
+      "sha256": "581e0b3d9bf8d688bb4ada061d97857a7b18d83957ec74c64ff0612f1a5ff9ec",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "5080edb25439d9bd9bb0ea36889e023559cb5969c57e5e1e2e3c95040b7095d3",
+      "checks": [
+        {
+          "name": "installed",
+          "sha256": "d65981226680790dd7f4ab33831d1361143156243b81a25dc128d664e96db5c0",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "after": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-engine5/receipt.json",
+      "sha256": "f343cdc2e4e45b29f3b8ecd7040885a990e8a650da16307132cdcb9a6efe54fb",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "18a79f3449e1492cdbe496c25f4e4c4c5474bf25642772c2e5f523b15ba773fc",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "b15402eb7300ac1ea0b90138aafae0a9e8377c2c168d8a4c9733d6fbe1e90c7d",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "d3f70de170ef7a95c008677d7aac51ae113a2f5cc3a3bbc19eb8108badd276d4",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            7,
+            8,
+            4,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-fuel5/receipt.json",
+      "sha256": "e4e2699507ff6ae52db4f648415b09de3112d42ffa229616624ce155c1cb84d5",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "4a8f0ed4ab1baaf4384d113908be68fe80850eb938cc1dac940de0f01dd8fc23",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "ad8febda81f48f40720737e0761275577ecef18f0d4da2da5b2c248430d5bb0d",
+          "size": "1200x850"
+        },
+        {
+          "name": "reselect",
+          "sha256": "4a0ae827a198d0df6bf974865e095e1dbec742dae9ae692e5ed3bf7d52d45999",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "9826b11f7a3cf9a8c61fca9386598ca51f300e8ad0de87311cd157a0db54b3dd",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            7,
+            4,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-habitat5/receipt.json",
+      "sha256": "b535717c423a4b491e900e31c10d0bc3e40fd52388d5c7cd6adf748bb954ad94",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "f5ce5956056a4f23116c3e14e1000f173e468dddced9829f09c251941b239657",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "f9141fa27e812bcd2d549fd3c193b233634ac7adf0c830af048a0ec810b178df",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "cd0adbe74efe349364c1b81291a76b153968bdf26ca6479df6b638b318a9640a",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            3,
+            4,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-life5/receipt.json",
+      "sha256": "eaa3e289bf83cf7a700bcfdcee3cd0889af80eb0aa348e74649c467e901f7c89",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "ca8a3730e8383b78e7fac5bae08a408c4dd0001a04c2f24044aab7dcbf81146f",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "5d24b89e7ed0bb3b5bcf1e38193c6c8953d7b5f125b1e6fc4d64f9973eaae890",
+          "size": "1200x850"
+        },
+        {
+          "name": "reselect",
+          "sha256": "bbb4c0949c17732f5b3a01224998b691e1fd14ab571a0a3ba4bf388f95c7f094",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "6dd3796257ed665cbef1cd81ae7d3435b4d975a9678317717ed0778e021ed70d",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            3,
+            4
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-solar5/receipt.json",
+      "sha256": "fd700989c7a94038fe385a14cef57ff4681c7269b9ceed52cd13c763d173b958",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "07f2d11a18a4bd7ca6b0516fd77d507559377667bde32cbe533226c518df75c7",
+      "checks": [
+        {
+          "name": "select",
+          "sha256": "150bce8482540a5b6235cbd29a7d6d246f037d2f712f9274253c0375a09ca84b",
+          "size": "1200x850"
+        },
+        {
+          "name": "reselect",
+          "sha256": "865f0675eccba14b2697d0dfbacfb0f00dad3bc6c46df3a22132165add8e3e01",
+          "size": "1200x850"
+        },
+        {
+          "name": "installed",
+          "sha256": "d95e91d4b4c31c7a43501f1facbe3b62467a70b581e08b756cf16e2f69201ae2",
+          "size": "1200x850"
+        },
+        {
+          "name": "production",
+          "before": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            3
+          ],
+          "after": [
+            39,
+            8,
+            8,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    },
+    {
+      "path": "build/m5a/ship1200-maxed5/receipt.json",
+      "sha256": "db8d787450359797a1ec6a4716663101c4f2091562850ddb2683a04bc95d17c8",
+      "driver": "2cac1d872bcbd4798a4b45ba9865888a0538ff21c2e21e2c05f4fe6f2dda7f2f",
+      "fixture": "e5aee085557b601a09b2ba25701eca9f59df31619f17beb6c22faae0164ccb24",
+      "checks": [
+        {
+          "name": "maxed",
+          "sha256": "6d7ecc0dda05e579e1c6b2a7b54e6c408232a61acc62edb96f9574e8ce413451",
+          "size": "1200x850"
+        },
+        {
+          "name": "blocked-log",
+          "sha256": "6bdef2030660a0c8d1879e7baf70851cf547cadfb665e6df41aae92328aef568",
+          "size": "1200x850"
+        },
+        {
+          "name": "blocked",
+          "notice": "Recommended research: Advance 47.\nJuniper: Cannot add improvements 37 to the spaceship.\nFounded  in year -4000.",
+          "strip": "End of turn  \u00b7  Recommended research: Advance 47."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "2270a3392c487df7d1c4ea71c02489777f066fda4770508a9c81b9b3100d67b1"
+    }
+  ],
+  "native": {
+    "cases": 3324,
+    "path": "build/m5a/parts-native.json",
+    "sha256": "7ac5eb8da7d4a2c64841e03ae2e0535b72b29105f87128d81d3f9f139d613411",
+    "assembly": "4eeb4d7cab78a3599ff492790c6d6e4b401b89b032737bc6eac772d3e68aaa4b"
+  }
+}

@@ -437,6 +437,28 @@ The complete containers differ, including their temporary resource roots.
 Passed 140 launch and 1,505 advisor checks with synthetic video, two concealed
 handoffs, private timer expiry and 3,324 native cases.
 
+### City production and assembly
+
+[Fourteen desktop runs](validation/m5a-parts.json) start from authored city
+production in ordinary native saves. At each width run `--ship first`,
+`engine`, `fuel`, `habitat`, `life`, `solar` and `maxed`. End the turn and
+choose research when asked. The initial driver assumed research always
+preceded the build. A later run overlapped formatting and correctly failed
+source validation. The recorded reruns use the actual interaction order
+and matching source hashes.
+
+The first structure creates a ship. Component and module choices show raw
+counts against the production maxima. Selecting a full subtype retains the
+warning and permits reselection. The F04 report highlights additions in
+gold, shows the installed count and returns to play. Each report differed
+from its pre-upkeep counts by exactly the selected part. Reopening via F12
+preserved the counts. The fully built ship rejected another module. The
+latest research recommendation occupied the strip, and Log & tools showed
+Juniper's earlier production failure above the city list. Escape returned
+to play. [Regression checks](validation/m5a-parts-regression.json) cover the
+launch controls, advisors, handoffs and private expiry. These tests use the
+authored profile's placeholder names for rules and advances.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -532,7 +554,7 @@ handoffs, private timer expiry and 3,324 native cases.
 | WR07 | Fame and rating · P07 §16/V08 | open | — |
 | WR08 | Hall of Fame · P07 §17/V08 | open | — |
 | SP01 | World → Spaceships or F12 · P05/V07 §7 | open | [Spaceships](#spaceships). Classic menu route remains. |
-| SP02 | Build or add a part · C06/V07 §§4–5 | open | — |
+| SP02 | Build or add a part · C06/V07 §§4–5 | desktop checked | [Assembly](#city-production-and-assembly). Independent visual comparison pending. |
 | SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
 | SP04 | Launch and return · V07 §§6–7/P10 | open | [Spaceships](#spaceships). Automatic rival launch and interruption remain. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
