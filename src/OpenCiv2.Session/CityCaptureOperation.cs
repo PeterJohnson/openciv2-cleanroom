@@ -2,9 +2,18 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
+
+/// <summary>Private, presentation-only context for the affected ruler's decision.</summary>
+public sealed record PalaceDisplay(string Adjective, int Gold)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InteractionSpec, PalaceDisplay> entries = new();
+    internal void Attach(InteractionSpec prompt) => entries.Add(prompt, this);
+    public static PalaceDisplay? Read(InteractionSpec prompt) => entries.TryGetValue(prompt, out var value) ? value : null;
+}
 
 /// <summary>Trusted C09 capture/incitement continuation, with independent victim/actor routing and a required P06 window.</summary>
 public sealed class CityCaptureOperation(CityCapture.Operation operation, Func<int, ParticipantId> recipient,
@@ -85,7 +94,11 @@ internal static class CityCaptureInteraction
                 break;
             case CityCaptureDecision.Palace palace:
                 prompt = new(MovementText.Read(context, MovementTextKind.Palace, $"Move the Palace to {palace.Choice.CityName} for {palace.Choice.Cost}?", new(City: palace.Choice.CityName, Number: MovementText.Number(palace.Choice.Cost))), recipient(palace.Choice.Owner), null, new([0, 1]))
-                { Options = new([new(0, MovementText.Read(context, MovementTextKind.Decline, "Decline")), new(1, MovementText.Read(context, MovementTextKind.MovePalace, "Move Palace"))]) };
+                {
+                    Options = new([new(0, MovementText.Read(context, MovementTextKind.Decline, "Decline")), new(1, MovementText.Read(context, MovementTextKind.MovePalace, "Move Palace"))
+                    { Illustration = new(RuleIllustrationKind.Building, BuildingIds.Palace) }])
+                };
+                new PalaceDisplay(palace.Choice.Adjective, context.World.Civilizations[palace.Choice.Owner].Gold).Attach(prompt);
                 break;
             case CityCaptureDecision.Technology technology:
                 var choice = technology.Choice;

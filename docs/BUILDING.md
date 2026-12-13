@@ -171,6 +171,11 @@ city overview shows the current totals. When you request a production visit
 during turn processing, answer pending questions first. **Proceed** returns
 to play once the visit is over.
 
+When a capital falls, a relocation offer shows the destination, price
+and treasury before the capture. **Decline** has initial focus. After
+the turn, check **Log & tools** for the result. Scroll the messages to
+find **Zoom** beside a city you still control.
+
 When you complete a wonder, **Skip** stops the movie and leaves the
 illustration on screen. If the movie is unavailable, the illustration
 appears directly. **Continue** dismisses the announcement and opens

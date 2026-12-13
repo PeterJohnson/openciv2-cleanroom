@@ -218,6 +218,124 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_capture(driver, window, start, wait, read, capture, checks, variant):
+    if variant in ("evacuate", "stay", "friend", "partner"):
+        driver.click(window, read()["controls"]["end"])
+    else:
+        driver.key("Right")
+    prompts = []
+    prior = None
+    for i in range(10):
+
+        def advanced(s):
+            question = (s.get("command") or {}).get("Interaction")
+            if not s.get("prompt"):
+                return s.get("command") != start.get("command") and (s.get("play") or {}).get("CanAct")
+            if not question or question["Id"] == prior or question["Spec"]["Prompt"] != s["prompt"]:
+                return False
+            return any(b and b["enabled"] and b["height"] > 0 for b in s["choices"].values())
+
+        step = wait(advanced)
+        if not step.get("prompt"):
+            break
+        prior = step["command"]["Interaction"]["Id"]
+        prompt = step["prompt"]
+        prompts.append(prompt)
+        if prompt.startswith("Move the Palace"):
+            assert set(step["choices"]) == {"0", "1"}
+            wait(lambda s: s.get("focusedReply") == 0)
+            assert "Reserve for 1000" in prompt
+        if prompt.startswith("Choose captured technology"):
+            assert set(step["choices"]) == (
+                {"17", "34", "100"} if variant == "partisans" else {"66", "84", "100"}
+            )
+        if prompt == "City: Ashford":
+            assert step["command"]["Interaction"]["Spec"]["CityReport"]
+        capture("decision" + str(i))
+        value = (
+            "1"
+            if step["prompt"].startswith("Attack")
+            or variant == "evacuate"
+            and step["prompt"].startswith("Move the Palace")
+            else next(iter(step["choices"]))
+        )
+        driver.click(window, read()["choices"][value])
+    capture("settled")
+    driver.click(window, read()["controls"]["tools"])
+    report = wait(lambda s: s.get("log") is not None)
+    log = report["log"]
+    news = report["cityNews"]
+    gold = report["play"]["Gold"]
+    checks.append(dict(name="result", prompts=prompts, log=log, news=news, gold=gold))
+    assert report["play"]["CanAct"]
+
+    capture("notices")
+
+    if variant in ("friend", "partner"):
+        assert (
+            "Your allies," in log
+            and ("have captured Ashford" if variant == "friend" else "have lost Ashford") in log
+        )
+        assert "Plunder" not in log and "improvements" not in log and "has been destroyed" in log
+        assert not any("Ashford" in n["Text"] and n["zoom"] for n in news)
+        driver.key("Escape")
+        wait(lambda s: not s.get("toolsOpen") and s.get("log") is None)
+        return
+    defender = variant in ("stay", "evacuate")
+    escape = variant in ("evacuate", "palaceai")
+    assert ("escaped to Reserve, spending 1000 gold" in log) == escape
+    assert sum(p.startswith("Move the Palace") for p in prompts) == int(defender)
+    assert ("Civil war has divided" in log) == (variant == "schism")
+    assert ("partisans have gathered near Ashford" in log) == (variant == "partisans")
+    assert ("recaptured Ashford" in log) == (variant == "recapture")
+    assert prompts.count("City: Ashford") == int(not defender)
+    if variant in ("spoils", "partisans"):
+        assert prompts.index("Choose captured technology") < prompts.index("City: Ashford")
+        assert ("Advance 66" if variant == "spoils" else "Advance 17") in log
+    plunder = 1680 if defender else {"palaceai": 3000, "schism": 125}.get(variant, 500)
+    assert f"Plunder: {plunder} gold" in log
+    for item in (39, 40):
+        phrase = "You " + ("lost" if defender else "captured") + f" improvements {item} in Ashford"
+        assert log.count(phrase) == 1
+        assert any(phrase in n["Text"] and n["details"]["Item"] == -item for n in news)
+    if defender:
+        assert gold == (1319 if escape else 2320)
+        assert all(not n["zoom"] for n in news if "Ashford" in n["Text"])
+        focus = "escaped to Reserve" if escape else "Reserve:"
+    else:
+        assert gold == 100 + plunder
+        assert not any(n["zoom"] for n in news if "Reserve" in n["Text"])
+        focus = "Plunder:"
+    def location(state):
+        return next(n["zoom"] for n in state["cityNews"] if focus in n["Text"])
+
+    zoom = location(read())
+    if zoom["y"] + zoom["height"] > report["controls"]["cities"]["y"] - 26:
+        driver.move(window, zoom["x"] - 50, report["controls"]["cities"]["y"] - 90)
+        driver.button(5, 1)
+        driver.button(5, 0)
+        wait(lambda s: location(s)["y"] < zoom["y"])
+        capture("scrolled")
+        zoom = location(read())
+    driver.click(window, zoom)
+    view = wait(
+        lambda s: s.get("cityOpen")
+        and s.get("city")
+        and (s["cityControls"].get("close") or {}).get("enabled")
+    )
+    city = view["city"]["City"]
+    facilities = [f["Item"] for f in city["Facilities"]]
+    assert city["Name"] == ("Reserve" if defender else "Ashford")
+    assert (1 in facilities) == (variant == "evacuate")
+    assert (39 in facilities and 40 in facilities) == (not defender)
+    checks.append(dict(name="review", city=city["Name"], facilities=facilities))
+    capture("review")
+    driver.click(window, read()["cityControls"]["close"])
+    wait(lambda s: not s.get("cityOpen") and s.get("log") == log)
+    driver.key("Escape")
+    wait(lambda s: s.get("log") is None and (s.get("play") or {}).get("CanAct"))
+
+
 def check_city_news(driver, window, start, wait, read, capture, checks, variant):
     driver.click(window, read()["controls"]["end"])
     prior = None
@@ -2117,7 +2235,7 @@ def main():
     deliveries=('freight','donate','shipfood','continue','domestic','export','hometown')
     governments=('revolt','newrule','monarch','statusquo','graphics')
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
-    variants.add_argument('--defense',choices=('log','empty','battle'))
+    variants.add_argument('--defense',choices=('log','empty','battle','spoils','recapture','partisans','palaceai','evacuate','stay','friend','partner','schism'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
@@ -3218,6 +3336,8 @@ def main():
                         answer(-1)
                 wait(lambda s:not s.get('prompt') and not s.get('foreignHelp'))
                 checks.append(dict(name='foreign-return',variant=args.foreign))
+            elif args.defense in ("spoils","recapture","partisans","palaceai","schism","evacuate","stay","friend","partner"):
+                check_capture(driver,window,start,wait,read,capture,checks,args.defense)
             elif args.defense=='battle':
                 driver.key('F2')
                 initial=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==3)

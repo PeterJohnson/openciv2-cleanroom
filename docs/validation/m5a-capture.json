@@ -1,0 +1,1840 @@
+[
+  {
+    "path": "build/m5a/takespoils800-6/receipt.json",
+    "sha256": "4f44a87911437bf2858b3b67b8df3138bd284c55f95d3979c8139147aa61559e",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "7cd986f5327cb3c503b4236524c3e573b354f02b6709337d1b4e1e54eeff7386",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "ee8c299ad2faa285b2f3b545db8454fec7fcae8624ff1d7a34545a40bd57212d",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "8deb30fe48123a453971026652fb825d180e4aa9f1b2cda5910b536d3baa2d1d",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "1f24b9f541385ceb3b03739c770a465b0914be37fa4ee2a9f1b6bfac52995beb",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Choose captured technology",
+          "City: Ashford"
+        ],
+        "log": "Advance 66\nRequires: None.\nUnlocks: improvements 10.\nThe tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 262,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "bdc19b61f6cc5f5bd029f246fee35b0eeb1217d5a9119ee517fb11c355ebc5d8",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "6eb09d3c13ac69f7ef3f81e42a7ebae59775426e1dbb66fe95b1982b5582389f",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takespoils1200-6/receipt.json",
+    "sha256": "e35f954d41faa76e01a4c118b52774f4ac4372ba1bf6f46f60a3baa5088ca6d5",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "6ab2b4055d5d271defa8dcce43b56d6236a1591a473de112d0f7ab2c3bea1f9e",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "b9b2a920ed630fc03c35e436eddd01b8c15c711f5b265a08a2b97c128262fedf",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "f4b4093bf55c86862b93200ce385890475f3383d4d6c0665c85fe3df5249dee9",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "316f64e63bbd36d7f1bced40cfe4b60b42ce7fa7794be633b2bdd2a94c22f7f3",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Choose captured technology",
+          "City: Ashford"
+        ],
+        "log": "Advance 66\nRequires: None.\nUnlocks: improvements 10.\nThe tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 292,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "b3d86fbf4037cbfde7bcf2cadcdfee8c0155737e77188f0815f7498c7417a71d",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "3a1d7424067591a5a85c21d9824ffd49b9a1005e7a573b07e42f0077ee379910",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takerecapture800-6/receipt.json",
+    "sha256": "223042958e81dad5eb7d785f01e7fb9ef9a84283014f9f32b4fcb5a84910e203",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "987cfc3fe1c6b3855ddc0d4917f7e4a22d05dd5c8889b33e2f6c4ea334779439",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "321259e16d2b516853fc6b8a236f59a31eab841f87010217d105312537b27599",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "66e2ea10915f2f70a7f33ceca116db93174d54f75bdc8aa3d32574398b195630",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have recaptured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have recaptured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 148,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "3af4cfff3694d9ce65cde1863aec61f387567c8b2c66a2caafd65d238b4e527f",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "773b029efa9c934601357d4e9fb235827a1dae49937829adef789866c147a101",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takerecapture1200-6/receipt.json",
+    "sha256": "61ab1562b60a48fd0993a26c2457d7b2d0368940086b5d78ae9ea047bc7186d2",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "86af6f3585dcca949244599fb1389e278dd1cf112b8b8472e17b3a1aec18a1a8",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "476594896991065b5d065a2035d073db8d1ac966fe8e8b10db3778c80578d8c8",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "7683fdf59ac34b40569f025ef3efae3ea0e770f5df1d04017e7e7c604a4accbd",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have recaptured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have recaptured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 206,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "2810e8ce6314a118220f58c7544df8604eb0555361bf4aa04e28161c79e4bba4",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "426e2cd41eef2b0c3fc0f66758f2e923dbd01c49d694247caec69d933e68e3e2",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepartisans800-6/receipt.json",
+    "sha256": "faf47e39c5f245fc9fb095438f30e7df43d6ce16057bd354823bdc909355130a",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "b895be080838c66011adbdb3e9cfd3167f516855fa714d7aeebf9a3462e487ca",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "f5f7dfbe27df486702dbc6ea2c48832dc105bb6748995e5d3b080157d1c17839",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "880fab494db93fa963711b31ced486be229fadbb5f66dc7e0a3243b6eda12388",
+        "size": "800x600"
+      },
+      {
+        "name": "decision2",
+        "sha256": "5ecafe88124a86589adf4067e4d92b8f4a43a5fb7016b6b94732cb42fb01b4f3",
+        "size": "800x600"
+      },
+      {
+        "name": "decision3",
+        "sha256": "ac4145c53e3253011341202494ad7aa2c526b3661f3012f55f70cacec9d6a085",
+        "size": "800x600"
+      },
+      {
+        "name": "decision4",
+        "sha256": "28c64feda76187578e958206142d784dbe565094ef61bb12d9a0ef18bfc381b3",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "432a7a37c6239d0d08541c3d6052cfc40936570beb2ffc8036c219e77620771f",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Choose captured technology",
+          "City: Ashford",
+          "Receive an emissary from Leader Leader of the tribes 14?",
+          "Accept peace with the tribes 14?",
+          "Speak with the tribes 14"
+        ],
+        "log": "Example partisans have gathered near Ashford.\nNo peace agreement was reached with the tribes 14.\nAn emissary from Leader Leader of the tribes 14 greets the tribes 3. Attitude: diplomaticAttitudes 6.\nAdvance 17\nRequires: None.\nThe tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 344,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Example partisans have gathered near Ashford.",
+            "details": {
+              "Item": 9,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "6d820e38b539e23af9d7659837e3ac54ae3f23e39f3044a92f78c73b951a49b9",
+        "size": "800x600"
+      },
+      {
+        "name": "scrolled",
+        "sha256": "36d6b6397ad151fe8913a87ad5e4121bd4d435937e6244664332cae62406b868",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "9e59d8ad415ad899a8f72bfa176cf5341ff39e3652f2ebaf18bc11e24d57e4d9",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepartisans1200-6/receipt.json",
+    "sha256": "85a853b040785d562f17f95ac80d5b83756a403012f6efe1b524785051d4d603",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "cae3c191913541be8beb963beeff697f8bbe19c0e04402557130af8f84bf36b5",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "26e520e3117618a12a9e9a28a1180801f1b308d0ab8ffe445c954a6787277122",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "280d3672be088a5e5d6cb53af57e97b949a96ce6c30563c893b53d0cf30efb08",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision2",
+        "sha256": "0053f38b864a2e9b5b199ab546beac5b50506ef193232c9143076e213125334f",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision3",
+        "sha256": "45bdbd3e60e9ddbeea1539fdb8f9cd7cfb4a290ca77930ca40b120b242cd26e3",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision4",
+        "sha256": "792c519cc2af70ac52e22b4dfe42f5a968888694e09917c37ee74424d3f4dbaa",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "0567c1d0bff31213fa651611bba2eed466b01105154d6a1fecd2e76dd7075784",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Choose captured technology",
+          "City: Ashford",
+          "Receive an emissary from Leader Leader of the tribes 14?",
+          "Accept peace with the tribes 14?",
+          "Speak with the tribes 14"
+        ],
+        "log": "Example partisans have gathered near Ashford.\nNo peace agreement was reached with the tribes 14.\nAn emissary from Leader Leader of the tribes 14 greets the tribes 3. Attitude: diplomaticAttitudes 6.\nAdvance 17\nRequires: None.\nThe tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 500 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 374,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Example partisans have gathered near Ashford.",
+            "details": {
+              "Item": 9,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          }
+        ],
+        "gold": 600
+      },
+      {
+        "name": "notices",
+        "sha256": "80316cd946f69feecd81f5041fc25d2aac50709a8606d881a74bb11eb104e068",
+        "size": "1200x850"
+      },
+      {
+        "name": "scrolled",
+        "sha256": "5f06e198acc0eef61b4788e18d3bd9dcf1cfc8134b242731567f09fcc3db1815",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "ea0160ee0073e899b000fb571157662e3efc10cbf10e3bf745ce3f0911724017",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepalaceai800-6/receipt.json",
+    "sha256": "a967cf752e63194c38c7f78dddb166257c09384dc68866aeba82acf8f8e04c72",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "3995e57e18737436a6822a67f288d48c4a12bced75dc8d3494fbd33a398cf174",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "cb8f9d7a083778b6bf0eb1a91104a7e52c5dded5aab6d2c58ff79df38b1a0d94",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "b54ccba3473ad2e2713ce6c9cf96b95b7a4a04e7741c86cfef001a16b7d7e593",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 3000 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.\nThe Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+        "news": [
+          {
+            "Text": "The Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 3000 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 148,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 3100
+      },
+      {
+        "name": "notices",
+        "sha256": "3b1d9a8f3e5fc91049931816460595fea1aedc9aca299e2e8fd0878e68d986cd",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "8a13d468c3c8ee6c4b05cc88288b59edb5015d1c306d822411796287eda4a3d4",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepalaceai1200-6/receipt.json",
+    "sha256": "9e35970a4554e1527060b3fbdae5e5b42c75f007011400c14a4c89384e33eaee",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "2679bcd4f841356b6318e9f3d433002d94cf7d17d28bedcdbdf0655a4c6fe0da",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "52be20e056951a0fe6038e819250c5f58aa4ce16b612198388a9396c6c83f58b",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "2f1246a381e7a0593f8ca3741c868ab79dd5e47f0f5b9cba286b0a259bab03ad",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 3000 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.\nThe Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+        "news": [
+          {
+            "Text": "The Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 3000 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 186,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 3100
+      },
+      {
+        "name": "notices",
+        "sha256": "6ae1afee7bb6741e8764405a5421554f1fc62a21c5979a08f2090339e45ed041",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "2b324146eace6b123d5f3d3f7197b0e4194a861a414cc0d97c468aefb1a5bffd",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takeschism800-6/receipt.json",
+    "sha256": "869ddb9d153a431ff9d5c9df84b793470586727be23a808be81fc5ae6c9b9432",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "1c8c82d30b0f6fd225458cc72c35ee50c695d89269b35925dc975376db59831e",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "9e92b2a631954751af826fd2dd4badd75ff11d921e10fd3745037710fc3c29e9",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "be514eac15f8a609c46fb999a90fbc97819414a6e7ff10d4ac8e9276e70a9688",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 125 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.\nCivil war has divided the Example civilization. The Example rebels have emerged.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 125 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 148,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 225
+      },
+      {
+        "name": "notices",
+        "sha256": "47f0d4369f3e081349ae88d813ac65ceebf8e266a33cb2167157655b68e78ee9",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "7fd66a18f7dbb5e7b92337d51ef6043dfc6206f2b10ab416f47a87d5bd8a83e5",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takeschism1200-6/receipt.json",
+    "sha256": "f4ff183e05aec41084362d3a8a877ad00db00a2009171d986c0924c06a45c515",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "9992fb30c0990e7e8989a22728b89a53346f31244b8c877c8fc5d4d378137d20",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "32f094e9dea4c1c9180e1b107047420fd16102755f842ab1993fb36b8f8a645c",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "22e27159c83075a1b94681a6397d7f7b1ccd59f64d76db6387ef25609a002a3c",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "City: Ashford"
+        ],
+        "log": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 125 gold.\nYou captured improvements 40 in Ashford.\nYou captured improvements 39 in Ashford.\nThe tribes 14 have abandoned work on improvements 41 after losing Ashford.\nCivil war has divided the Example civilization. The Example rebels have emerged.",
+        "news": [
+          {
+            "Text": "The tribes 14 have abandoned work on improvements 41 after losing Ashford.",
+            "details": {
+              "Item": -41,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 39 in Ashford.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You captured improvements 40 in Ashford.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 3 have captured Ashford from the Example civilization. Plunder: 125 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 187,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 225
+      },
+      {
+        "name": "notices",
+        "sha256": "4ae94e938c72b8b85a70c284a219629efa8c3ac9a80f4973ad5273d9f4e7d7e7",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Ashford",
+        "facilities": [
+          39,
+          40
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "8ef80f3b50ddbf856bdc9d074f31f534b38ba450e596bee1473162e6f39a7665",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takeevacuate800-6/receipt.json",
+    "sha256": "e9ff63ad7ab9911a90521ac8df558dd1ca06a9b650c8c49aede5aec7339121c9",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "02f165d645942791046e9b2ca019e09df906f262e65167ffdcfd799168266d1e",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "e72c8698a9129552800c06680b6bd53bbcbde477a1d53ca5936c53591442ae30",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "9ca38dae38b40391f8aa09333f0f154e18f09bd589152f964351a9c3b8002b5c",
+        "size": "800x600"
+      },
+      {
+        "name": "decision2",
+        "sha256": "bb34c95a929b370801836630b8cf16ce2e86bdda537eafd1feee4967225e53a2",
+        "size": "800x600"
+      },
+      {
+        "name": "decision3",
+        "sha256": "9d6d487e8543677866703f67f95847cdd0a448b97285a868533dec935aa653eb",
+        "size": "800x600"
+      },
+      {
+        "name": "decision4",
+        "sha256": "6b8c6c9677395bf5aceda51c533bcd52f50ed13a24a2d86c0e29b477ea047235",
+        "size": "800x600"
+      },
+      {
+        "name": "decision5",
+        "sha256": "5c4c80b24c705906145220d5837b1284f398cd1490e06b4a3142dde1a8f7067c",
+        "size": "800x600"
+      },
+      {
+        "name": "decision6",
+        "sha256": "f2220250177ebb4bf236f5b311ee5ee62b7ddea990ef0ff9f4d1b99ff453f3f8",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "a55a1daf3d740818d8a8de71036ffc3b5350013d6f1c7437a68e9c99dfbe9c80",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Throne room\nChoose an upgrade.",
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 14",
+          "Move the Palace to Reserve for 1000?",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 1 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 1319 gold; 40% allocated to taxes.\nForeign affairs: 1 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.\nYou lost improvements 40 in Ashford to the tribes 14.\nYou lost improvements 39 in Ashford to the tribes 14.\nThe Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+        "news": [
+          {
+            "Text": "The Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 348,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "You lost improvements 39 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You lost improvements 40 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 1319
+      },
+      {
+        "name": "notices",
+        "sha256": "89f3f96808d5f914a158edd97961b00d44d62d20b7f91ea5b06e8d8113fa26b7",
+        "size": "800x600"
+      },
+      {
+        "name": "scrolled",
+        "sha256": "b4e78de8cde37eeec4ea5e71df9490d1e83396e6ba7a4782c0e0bc0e8f40daca",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Reserve",
+        "facilities": [
+          1
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "af4de3bb8c0e453dc1fdaf740d660d68a86c60a7d7a2ad8ea9353b816922c628",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takeevacuate1200-6/receipt.json",
+    "sha256": "6ee5dd1df8c3ee56a39ad94c8c226cd6f68b207492e11c5cb60339dc7bcbc74f",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "3a3852a2ad287f2a3caf47c9612f16901d32fc7987419917b4f6239ed8197007",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "2120dd118371b90b36814b80d60b7cf447bc05ba0a0c0963193fd221e4e919f1",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "f217294953002872d53c115b5444ebc4e885bf844686e50c42c20cc84a0ed033",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision2",
+        "sha256": "064903e7b8ff74c46b317463a43f45f46995eed6974444b9872ecb354398d8e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision3",
+        "sha256": "b101bbc2652b26c94b59cb5034f3ac27eafb62b01ec3aacb7a0727ddb311a3ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision4",
+        "sha256": "e7376f07e45aa82608aa234c48bf913b3728e1afa444fa2e2c81e2b0a7fbc2e3",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision5",
+        "sha256": "a085c7a2ba5ba761af4648ed79a2bac746e86303b77e0a5ff594b7b1761d6edc",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision6",
+        "sha256": "43a992fec118ca84f022855924c3df6fbed4b46b3b5bd32c60846b101d02ac7c",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "bce2f3f84ce84ec6be3caa6f5037286a8f7adeca4495bb11b510a5682dd5a2ac",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Throne room\nChoose an upgrade.",
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 14",
+          "Move the Palace to Reserve for 1000?",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 1 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 1319 gold; 40% allocated to taxes.\nForeign affairs: 1 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.\nYou lost improvements 40 in Ashford to the tribes 14.\nYou lost improvements 39 in Ashford to the tribes 14.\nThe Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+        "news": [
+          {
+            "Text": "The Example government has escaped to Reserve, spending 1000 gold to establish its new capital.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 378,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "You lost improvements 39 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You lost improvements 40 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 207,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 1319
+      },
+      {
+        "name": "notices",
+        "sha256": "4b0bd08e1a8a343c8690ca471630c857819d73a7fc4dc8951aa41d30d77d5fad",
+        "size": "1200x850"
+      },
+      {
+        "name": "scrolled",
+        "sha256": "4398f664cf8ff21eb9ae62bf6bcc05c70d0f3e8c1ff9448f893aa3f34cd9a2c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Reserve",
+        "facilities": [
+          1
+        ]
+      },
+      {
+        "name": "review",
+        "sha256": "1518b4cbacdf587c813e0c8ea74ed9d6259f13843cd71d4b993fb188573c7f38",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takestay800-6/receipt.json",
+    "sha256": "aa81141223c50faa0adb7c65f7984c23e7d8b952fa44596c7ec96c28ac975684",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "84af1382c1f889e7313d2d8e5e130e9a54020f77acc95ef09a54b0f9456b3ead",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "e72c8698a9129552800c06680b6bd53bbcbde477a1d53ca5936c53591442ae30",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "9ca38dae38b40391f8aa09333f0f154e18f09bd589152f964351a9c3b8002b5c",
+        "size": "800x600"
+      },
+      {
+        "name": "decision2",
+        "sha256": "bb34c95a929b370801836630b8cf16ce2e86bdda537eafd1feee4967225e53a2",
+        "size": "800x600"
+      },
+      {
+        "name": "decision3",
+        "sha256": "4e8bab058760da7ec16ffb28d595e6985a6145e2c4f87e8c1e1494a3ad974256",
+        "size": "800x600"
+      },
+      {
+        "name": "decision4",
+        "sha256": "f750f23dd4ceea1955d81a8014790ce1db15085d6a2924cf04881f38f95c56d0",
+        "size": "800x600"
+      },
+      {
+        "name": "decision5",
+        "sha256": "a41a582a0e5c09fb597c708c3ee73e0301f2a9a949ecf445bbd30ed15823861b",
+        "size": "800x600"
+      },
+      {
+        "name": "decision6",
+        "sha256": "84980aeb6ce8060f22781f061ed8baf47098f1b761847bfb60777d2130d35edd",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "8d5084e252681597a6b5fd9d00f2a18f8fa08ef47b6048e2951c2552905634ff",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Throne room\nChoose an upgrade.",
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 14",
+          "Move the Palace to Reserve for 1000?",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 2320 gold; 40% allocated to taxes.\nForeign affairs: 1 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.\nYou lost improvements 40 in Ashford to the tribes 14.\nYou lost improvements 39 in Ashford to the tribes 14.",
+        "news": [
+          {
+            "Text": "You lost improvements 39 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You lost improvements 40 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 2320
+      },
+      {
+        "name": "notices",
+        "sha256": "57a0c9a898d518bcdc81bd70e2f8f98ae6006741868b2fd915b28628c5af519c",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "city": "Reserve",
+        "facilities": []
+      },
+      {
+        "name": "review",
+        "sha256": "d4927e9b9e4a7c104ecb312c10f0f7a0cae38280783a4a5f7a20e56e8eaf1566",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takestay1200-6/receipt.json",
+    "sha256": "99208ce64cdb915fd59440e8196d3d5be5833cdae62505bfa10e826ae860654c",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "5e7ec8c455525b496a443e31bc0151059dfbb2028d40d83fd4feede90bd2d409",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "2120dd118371b90b36814b80d60b7cf447bc05ba0a0c0963193fd221e4e919f1",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "f217294953002872d53c115b5444ebc4e885bf844686e50c42c20cc84a0ed033",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision2",
+        "sha256": "064903e7b8ff74c46b317463a43f45f46995eed6974444b9872ecb354398d8e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision3",
+        "sha256": "b95bd091b5ff8ab73d2cc259576cfe6cc987910481f0e30c257e7bcd8eec81b6",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision4",
+        "sha256": "48f65c8b108cbfa39d06a70f13060d0e7a4311530810b2f76b0a3bf26f2cda39",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision5",
+        "sha256": "83a4c87da28746a867015b4b48b7f609089babcce804f23a286e0ab4698fe00b",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision6",
+        "sha256": "342625f0235834dd1c9398c2e69ab1d3b744c7d5583b9a2cdeb68f5a848a1817",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "7ad92ee6d93c385f4754074013a38baed47ad80045e4e1c5523af70dd2436379",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Throne room\nChoose an upgrade.",
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 14",
+          "Move the Palace to Reserve for 1000?",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 2320 gold; 40% allocated to taxes.\nForeign affairs: 1 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.\nYou lost improvements 40 in Ashford to the tribes 14.\nYou lost improvements 39 in Ashford to the tribes 14.",
+        "news": [
+          {
+            "Text": "You lost improvements 39 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -39,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "You lost improvements 40 in Ashford to the tribes 14.",
+            "details": {
+              "Item": -40,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "The tribes 14 have captured Ashford from the Example civilization. Plunder: 1680 gold.",
+            "details": {
+              "Item": null,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 227,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 2320
+      },
+      {
+        "name": "notices",
+        "sha256": "1683c2a7ff577c7746ba552b063b160335a6e36bb0abaeef6c5fc8edcb77e3ed",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "city": "Reserve",
+        "facilities": []
+      },
+      {
+        "name": "review",
+        "sha256": "295ad70053abda6b7cbee438d18c0c703197ec1b17b5aabc747719402ff8b079",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takefriend800-6/receipt.json",
+    "sha256": "9c6219f42c22110c9ac6197b9a9bc6fa1bdf867d9a7b0c00cec0ae0bf49be5ea",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "1d3aa08dee832375926cc7b333bd76b6eec87a9d26f078615ac99405b169409a",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "ca74547ec3c11beaaa2d1247242258915a519443124aa5020ae941c62f6a5d51",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "eba03df883699b202b3801ffd67537547f488947b0e0761ac5576d4631b0c6e2",
+        "size": "800x600"
+      },
+      {
+        "name": "decision2",
+        "sha256": "9cc4163c2981ab80494ea695aef381e9f7663a3551e6f2072e8a20eca2def6ab",
+        "size": "800x600"
+      },
+      {
+        "name": "decision3",
+        "sha256": "02daf6ad5b1e3b271a7a9f55e861e728d68883fec2b41b8b22d62384eb44a78e",
+        "size": "800x600"
+      },
+      {
+        "name": "decision4",
+        "sha256": "a062e7274cafbe0f3199d6cac74bb5cd93e7770b16f976ed6115fd0ec0282b0b",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "57e4a9e6ab6a3f7fbd20842e10ea5aa20f0675387df1d82ee63fa5f1bfd8ba4e",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n3. tribes 14",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 4000 gold; 40% allocated to taxes.\nForeign affairs: 0 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe Example civilization has been destroyed by the tribes 14.\nYour allies, the tribes 14, have captured Ashford from the Example civilization.",
+        "news": [
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 4000
+      },
+      {
+        "name": "notices",
+        "sha256": "84f90af237e1bcf5e28a3ba687e60b82a97e683999ae3546c7ab4bd1d6f68390",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takefriend1200-6/receipt.json",
+    "sha256": "764a87908d11b33fa67aad01cb53d79d94f2b40ed8aa514ac865928c6a5dd743",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "46528caf2558faf564c75d62e7ce2f5dbe7b1e62eccb88703c7c6368dc3c7675",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "caa442dcb2cfbb1cfbb111302fc3f9dfc8704901fe91cbc25f36fa629305aac3",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "3952398aa4c518f50982c951d84c6c4144c0ca7106b7341d3d44868f99326c41",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision2",
+        "sha256": "9a076985f2ccbba809aae5307b99c4336d3066c4e6b3b834799b47fd147afc0e",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision3",
+        "sha256": "89f260e63a0b525de7b77213bcedb74e5f83908fa009fa8ce5c81e6413c3d7a0",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision4",
+        "sha256": "4309a6cc12322903bfdd13b53aa5902fffbdf4c2e67d7033dd50f5d1d6c665e2",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "02d25c07de7ccdd9bb4478ef43981009429f21a82867ce129b47b1fabf99af89",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n3. tribes 14",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 4000 gold; 40% allocated to taxes.\nForeign affairs: 0 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe Example civilization has been destroyed by the tribes 14.\nYour allies, the tribes 14, have captured Ashford from the Example civilization.",
+        "news": [
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 256,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 4000
+      },
+      {
+        "name": "notices",
+        "sha256": "3e9a032002c130bcec3d1de60761ff6298d8934b05e7483fe9e023e3ca02ebf1",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepartner800-6/receipt.json",
+    "sha256": "0332c4c32c725c4a5815fbf2b77c6557ce7dc1e014ea6c0b5829de291bdb79de",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "587efe156bfe86b8aa2a0ff515ffad26513fface50845bf0fae15e90860166f2",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "5ccaebeacfd7c37d5be1f80344d39b3ae00c896fd400a85c86c68f43753d5d8e",
+        "size": "800x600"
+      },
+      {
+        "name": "decision1",
+        "sha256": "eba03df883699b202b3801ffd67537547f488947b0e0761ac5576d4631b0c6e2",
+        "size": "800x600"
+      },
+      {
+        "name": "decision2",
+        "sha256": "5594b1f88745f578f293f5c7fb76a274a908631673b24029eb5515809e22f6fb",
+        "size": "800x600"
+      },
+      {
+        "name": "decision3",
+        "sha256": "02daf6ad5b1e3b271a7a9f55e861e728d68883fec2b41b8b22d62384eb44a78e",
+        "size": "800x600"
+      },
+      {
+        "name": "decision4",
+        "sha256": "a062e7274cafbe0f3199d6cac74bb5cd93e7770b16f976ed6115fd0ec0282b0b",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "4ef5f9956d3cd0004f03807978e801fc83cc15d43b1fb75a1687f761e50b7249",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 8",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 4000 gold; 40% allocated to taxes.\nForeign affairs: 0 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe Example civilization has been destroyed by the tribes 14.\nYour allies, the tribes 8, have lost Ashford to the tribes 14.",
+        "news": [
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 4000
+      },
+      {
+        "name": "notices",
+        "sha256": "3e2a38d5fee206a71f8b24f2f94bcc88c0cd93c5f92df5779cfe39279998647f",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  },
+  {
+    "path": "build/m5a/takepartner1200-6/receipt.json",
+    "sha256": "b91604c4e1d0364d0b8261a142a70b80eabe59574794d722bb9baf6cc85516ba",
+    "driver": "bc89b279ada767517441d0de05a94f51856f049532de506848a37c1035c227a9",
+    "fixture": "30441648a6f03e87c038a8d6c399031b3da15c9fdb99e0ffdc04753a9b93185f",
+    "checks": [
+      {
+        "name": "decision0",
+        "sha256": "9e294ca9f9f47fdf15fda41369ce1645b41fc3bd7c2f6636b19b541fbb896273",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision1",
+        "sha256": "3952398aa4c518f50982c951d84c6c4144c0ca7106b7341d3d44868f99326c41",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision2",
+        "sha256": "caa0bae1fa85827f51cddcc50e66c0603495f5899c910f9cf8ad5b64e4c75c58",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision3",
+        "sha256": "a8ab04fbd5a1ab898c417c1657df9a7ab7ea0305f7f145ccf6e6058b826fe56c",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision4",
+        "sha256": "4309a6cc12322903bfdd13b53aa5902fffbdf4c2e67d7033dd50f5d1d6c665e2",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "f89e8edd36db5f42ea0b91f787986009adf441cd01cd6bf1d88c4249e02ea6ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "prompts": [
+          "Historian report \u2014 Population\nLin\n1. tribes 3\n2. tribes 8",
+          "Choose the next advance.",
+          "Your civilization has reached 500,000 people.",
+          "High Council \u2014 tribes 3\n1 AD \u2014 Reserve\nConsult your advisors?",
+          "High Council\nMilitary: 0 units. Review city defenses before sending units abroad.\nScience: Advance 0; 60% allocated to science.\nTreasury: 4000 gold; 40% allocated to taxes.\nForeign affairs: 0 wars.\nDomestic affairs: 1 cities, 10 citizens, 1 cities in disorder.\nReview workers and happiness in cities with disorder."
+        ],
+        "log": "Recommended research: Advance 47.\nReserve: Civil disorder has stopped production and tax collection.\nThe Example civilization has been destroyed by the tribes 14.\nYour allies, the tribes 8, have lost Ashford to the tribes 14.",
+        "news": [
+          {
+            "Text": "Reserve: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 10 \u00b7 Food stored 2 \u00b7 Shields stored 10",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 265,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "gold": 4000
+      },
+      {
+        "name": "notices",
+        "sha256": "e2d261f8dbc20b430f351f8e26e4d9dae997e5d171f504d1504fcabe6dae092c",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "17c110883764fde78658f4b24956bf9a5316737b3daf80a1c7166249a75a261f"
+  }
+]

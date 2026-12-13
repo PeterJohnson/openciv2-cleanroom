@@ -21,12 +21,30 @@ public sealed partial class SinglePlayerCombatPresentation(
     public SinglePlayerCombatEffects Effects => new(this, this, this, this, this, this, this, this, this, this,
         Treaty, Promotion, Opening, Publish);
     public void Publish() => Current.Publish();
-    private void Tell(int recipient, string text)
+    private void Tell(int recipient, string text, CaptureNotice? capture = null, int? item = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
-        (Current.Notify ?? throw new InvalidOperationException("Combat presentation requires a scoped notice publisher"))(
-            new((byte)recipient), text);
+        var context = Current;
+        var notify = context.Notify ?? throw new InvalidOperationException("Combat presentation requires a scoped notice publisher");
+        if (capture?.Improvement is { } building)
+        { item = -building; }
+        if (capture?.Kind == CaptureNoticeKind.PalaceEscape)
+        { item = -BuildingIds.Palace; }
+        if (context.NoticeSource is { } source && (item is not null || capture?.Kind == CaptureNoticeKind.Capture))
+        {
+            CityTarget? target = null;
+            var world = context.World;
+            // Wonder announcements precede transfer. Never link a foreign city
+            // or rely on the event name to identify a later owner.
+            if (!world.Globals.MessageOptions.ZoomToCity && capture?.City is { } city && world.Entities.Cities.Live(city)
+                && world.Entities.Cities.At(city).Owner.Value == recipient
+                && (capture.Kind == CaptureNoticeKind.PalaceEscape || capture.NewOwner == recipient))
+            { target = new(city, world.Entities.Cities.At(city).Token); }
+            source.Publish(notify, new((byte)recipient), text, target, new(item, "", false));
+        }
+        else
+        { notify(new((byte)recipient), text); }
     }
     public void Redraw(MapPoint point) => Publish();
     public void Redraw(MapPoint origin, MapPoint target) => Publish();
@@ -120,7 +138,7 @@ public sealed partial class SinglePlayerCombatPresentation(
     public void Announce(ParadropAnnouncement announcement) => Tell(viewer(),
         announcement.CityName is { } city ? MovementText.Read(Current, MovementTextKind.ParadropCity, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}) near {city}.", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y), City: city)) : MovementText.Read(Current, MovementTextKind.ParadropDestination, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}).", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y))));
     public void Notice(CapturePartisansNotice notice) => Tell(viewer(),
-        MovementText.Read(Current, MovementTextKind.Partisans, $"{notice.Adjective} partisans have gathered near {notice.CityName}.", new(Adjective: notice.Adjective, City: notice.CityName)));
+        MovementText.Read(Current, MovementTextKind.Partisans, $"{notice.Adjective} partisans have gathered near {notice.CityName}.", new(Adjective: notice.Adjective, City: notice.CityName)), item: UnitTypeIds.Partisans);
     public void Notice(NuclearNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
         NuclearNoticeKind.UseWeapons => MovementText.Read(Current, MovementTextKind.NuclearUseWeapons, $"The {notice.Name} have used nuclear weapons.", new(Name: notice.Name)),

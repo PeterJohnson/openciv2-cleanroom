@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. Capture and turn news remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. Turn news remains. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1986,6 +1986,30 @@ presentation, binding, hotseat privacy and bundled startup, resume and
 autosave. C06, C08, P10 and V03 passed 172 focused cases and the full
 native suite passed 3,324 cases.
 
+## Capture and capital
+
+[18 desktop runs](validation/m5a-capture.json) used authored native starts
+at 800×600 and 1200×850. These are synthetic cleanroom encounters. The
+defensive runs advanced a turn through a rival attack. The attacking runs
+moved a unit into Ashford.
+
+- CI14 covered taking two wonders, selecting a captured advance before the
+  required city report, recapture, the partisan reaction, plunder and the
+  rival's abandoned build. The ally on either side saw the corresponding
+  outcome and the eventual elimination without private proceeds or a link
+  to the captured city. The former owner saw both losses and could only
+  revisit the surviving city. Scrolling the log and returning from Zoom
+  preserved the notices.
+- CI15 covered a 1,000 gold offer with 4,000 in the treasury. Decline had
+  initial focus. After capture and turn processing Reserve contained the
+  palace only on acceptance. The final balances were 2,320 and 1,319,
+  including upkeep. Separate attacking runs checked a rival escape and
+  the distinct civil war branch with a new rebel civilization.
+
+[Controls](validation/m5a-take-controls.json) cover binding, hotseat,
+advisors and bundled startup, resume and autosave. C09, V01, V03 and P06
+passed 201 focused checks. The native suite passed all 3,324 cases.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2050,8 +2074,8 @@ native suite passed 3,324 cases.
 | CI11 | Supplies, growth and upkeep · C03–C05 | desktop checked | [City turn review](#city-turn-review) |
 | CI12 | Order and celebration · C04/V02 | desktop checked | [City turn review](#city-turn-review) |
 | CI13 | Wonder race and completion · C06/C08/P10 | desktop checked | [Wonder races](#wonder-races). |
-| CI14 | City capture or revolt · C09/V01/V03 | open | [Partial coverage](#city-missions). |
-| CI15 | Capital threatened · C09/V01 | open | — |
+| CI14 | City capture or revolt · C09/V01/V03 | desktop checked | [Capture and capital](#capture-and-capital) and [city missions](#city-missions). |
+| CI15 | Capital threatened · C09/V01 | desktop checked | [Capture and capital](#capture-and-capital). |
 | CI16 | Turn news · F04/V01/W05 | open | — |
 | TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo)  · [Dismissal](#science-and-research) |
 | TR02 | Caravan city entry · U02/C07 | desktop checked | [Caravan arrivals](#caravan-arrivals). |

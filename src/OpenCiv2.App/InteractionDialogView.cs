@@ -769,6 +769,13 @@ internal sealed partial class InteractionDialogView : UserControl
                 (warning ? "" : "\nBoth airports will be used for this turn.");
             initialReply = buttons.GetValueOrDefault(warning ? 0 : -1);
         }
+        if (PalaceDisplay.Read(view.Spec) is { } palace)
+        {
+            title.Text = $"{palace.Adjective} capital threatened";
+            prompt.Text = $"{view.Spec.Prompt}\nTreasury: {palace.Gold} gold before capture.";
+            if (opening)
+            { initialReply = buttons.GetValueOrDefault(0); }
+        }
         if (opening && ProductionDisplay.Read(view.Spec) is { } product)
         {
             initialReply = product.Current is { } item ? buttons.GetValueOrDefault(item) ?? buttons.Values.FirstOrDefault() : buttons.GetValueOrDefault(0);
@@ -861,7 +868,7 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        bool hasDecline = ProductionDisplay.Read(view.Spec) is { Current: null } || MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
+        bool hasDecline = PalaceDisplay.Read(view.Spec) is not null || ProductionDisplay.Read(view.Spec) is { Current: null } || MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
             AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
         Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;

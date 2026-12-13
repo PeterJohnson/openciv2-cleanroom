@@ -518,6 +518,122 @@ internal static class DesktopHutMoveFiles
                 }, negotiationVeto: foreignReport == "veto");
                 return;
             }
+            if (defense is "spoils" or "recapture" or "partisans" or "palaceai" or "schism" or "evacuate" or "stay" or "friend" or "partner")
+            {
+                FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, city) =>
+                {
+                    var world = runtime.World;
+                    var rules = runtime.Process.Rules.Definitions;
+                    ref var target = ref world.Entities.Cities.At(city.Slot);
+                    var enemy = target.Owner.Value;
+                    ref var rival = ref world.Civilizations[enemy];
+                    var observer = game.Player.Identity.Observer;
+                    target.Size = 8;
+                    target.Name = "Ashford";
+                    target.Founder = defense == "recapture" ? observer : target.Owner;
+                    world.Globals.GameOptions.Wait = true;
+                    rival.Gold = 500;
+                    world.Globals.Difficulty = Difficulty.King;
+                    target.Production = -41;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        world.Globals.WonderCity[i] = (short)city.Slot.Value;
+                        rules.WonderObsolescence[i] = AdvanceReference.Never;
+                    }
+                    if (defense == "schism")
+                    {
+                        world.Globals.PowerRank[enemy] = 7;
+                        world.Globals.PowerRank[observer.Value] = 1;
+                        BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Palace, true);
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                            () => throw new InvalidOperationException("City fixture full"));
+                        var geometry = world.Map.Geometry;
+                        for (int i = 0; i < geometry.Area && world.Entities.Cities.End < 7; i++)
+                        {
+                            var site = geometry.Coordinates(i);
+                            if (site.Y < 2 || site.Y >= geometry.Height - 2 || world.Map.TileAt(site).Ocean || world.Map.CityOrUnitOwner(site) != null) continue;
+                            var slot = towns.Create(target.Owner, site) ?? throw new InvalidOperationException("No schism city");
+                            world.Entities.Cities.At(slot).Name = "Province " + i;
+                            world.Entities.Cities.At(slot).Size = 4;
+                        }
+                        rival.CityCount = 6;
+                        rival.TotalCitySize = 27;
+                    }
+                    if (defense == "palaceai")
+                    {
+                        rival.Gold = 4000;
+                        BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Palace, true);
+                        world.Entities.Cities.Storage[2].Size = 10;
+                    }
+                    world.Globals.ActiveUnit = unit.Slot;
+                    world.MovementMode = MovementMode.MoveUnits;
+                    if (defense is "spoils" or "partisans")
+                    {
+                        int[] knowledge = defense == "spoils" ? [AdvanceIds.Trade, AdvanceIds.Radio] : [AdvanceIds.GuerrillaWarfare, AdvanceIds.Conscription];
+                        foreach (var advance in knowledge)
+                        {
+                            rival.Advances = rival.Advances.With(advance);
+                            ++rival.NumAdvances;
+                            world.Globals.AdvanceKnownBy[advance] = CivilizationSet.Only(enemy);
+                        }
+                        if (defense == "partisans")
+                        {
+                            rival.Government = Government.Democracy;
+                            rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { DefenseFactor = 2 };
+                            world.Globals.PowerRank[enemy] = 7;
+                            world.Globals.PowerRank[observer.Value] = 1;
+                            world.Civilizations[observer.Value].Government = Government.Despotism;
+                            world.Civilizations[observer.Value].Reputation = 10;
+                        }
+                    }
+                    if (defense is "evacuate" or "stay" or "friend" or "partner")
+                    {
+                        ref var player = ref world.Civilizations[observer.Value];
+                        ref var armor = ref world.Entities.Units.At(unit.Slot);
+                        ref var other = ref world.Entities.Cities.Storage[2];
+                        other.Size = 10;
+                        ref var home = ref world.Entities.Cities.Storage[0];
+                        home.Owner = home.Founder = armor.Owner = target.Owner;
+                        target.Owner = target.Founder = other.Owner = other.Founder = observer;
+                        target.Production = other.Production = UnitTypeIds.Warriors;
+                        world.Map.TileAt(home.Position).Owner = world.Map.TileAt(armor.Position).Owner = enemy;
+                        world.Map.TileAt(target.Position).Owner = world.Map.TileAt(other.Position).Owner = observer.Value;
+                        rival.CityCount = 1;
+                        player.CityCount = 2;
+                        rival.TotalCitySize = home.Size;
+                        player.TotalCitySize = 18;
+                        player.Gold = 4000;
+                        rival.UnitsActive[UnitTypeIds.Armor] = 1;
+                        player.UnitsActive[UnitTypeIds.Armor] = 0;
+                        rival.MilitaryCount = 1;
+                        player.MilitaryCount = 0;
+                        rival.Treaties[observer.Value].Contact = player.Treaties[enemy].Contact = true;
+                        rival.Treaties[observer.Value].War = player.Treaties[enemy].War = true;
+                        BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Palace, true);
+                        if (defense is "friend" or "partner")
+                        {
+                            byte third = (byte)Enumerable.Range(1, 7).First(i => i != enemy && i != observer.Value);
+                            world.Globals.CivsAlive = world.Globals.CivsAlive.With(third);
+                            ref var victim = ref world.Civilizations[third];
+                            victim.CityCount = player.CityCount = 1;
+                            victim.TotalCitySize = 8;
+                            player.TotalCitySize = 10;
+                            victim.Gold = 500;
+                            target.Owner = target.Founder = new(third);
+                            world.Map.TileAt(target.Position).Owner = third;
+                            rival.Treaties[observer.Value] = player.Treaties[enemy] = default;
+                            rival.Treaties[third] = victim.Treaties[enemy] = new() { Contact = true, War = true };
+                            int ally = defense == "friend" ? enemy : third;
+                            player.Treaties[ally] = world.Civilizations[ally].Treaties[observer.Value] = new() { Contact = true, Alliance = true, Peace = true };
+                        }
+                        Write(game, runtime, null);
+                        return;
+                    }
+                    Write(game, runtime, unit);
+                });
+                return;
+            }
             if (defense == "battle")
             {
                 FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, city) =>

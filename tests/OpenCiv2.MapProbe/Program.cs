@@ -15,7 +15,7 @@ if (args is ["--desktop-foreign-fixture", string foreignFile, string foreignVari
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
     return;
 }
-if (args is ["--desktop-defense-fixture", string defenseFile, "log" or "empty" or "battle"])
+if (args is ["--desktop-defense-fixture", string defenseFile, "log" or "empty" or "battle" or "spoils" or "recapture" or "partisans" or "palaceai" or "schism" or "evacuate" or "stay" or "friend" or "partner"])
 {
     DesktopHutMoveFiles.Create(defenseFile, defense: args[2]);
     return;

@@ -22,7 +22,7 @@ public sealed partial class SinglePlayerCombatPresentation
             CaptureNoticeKind.LoserAlly => MovementText.Read(Current, MovementTextKind.CaptureLoserAlly, $"Your allies, the {notice.LoserName}, have lost {notice.CityName} to the {notice.WinnerName}.", new(Loser: notice.LoserName, City: notice.CityName, Winner: notice.WinnerName)),
             CaptureNoticeKind.General => notice.Restored ? MovementText.Read(Current, MovementTextKind.RecaptureGeneral, $"The {notice.WinnerName} have recaptured {notice.CityName} from the {notice.LoserName} civilization.", new(Winner: notice.WinnerName, City: notice.CityName, Loser: notice.LoserName)) : MovementText.Read(Current, MovementTextKind.CaptureGeneral, $"The {notice.WinnerName} have captured {notice.CityName} from the {notice.LoserName} civilization.", new(Winner: notice.WinnerName, City: notice.CityName, Loser: notice.LoserName)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        });
+        }, capture: notice);
     }
 
     public void Opening(CombatOpeningPresentation presentation)
