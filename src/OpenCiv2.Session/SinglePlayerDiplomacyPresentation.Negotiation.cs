@@ -17,7 +17,8 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             TechnologyNegotiationNoticeKind.Gift => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticeGift, $"The {notice.Counterpart.Plural}: We offer you {Technology(notice.Technology)} as a gift.", new(Name: notice.Counterpart.Plural, Advance: Technology(notice.Technology))),
             TechnologyNegotiationNoticeKind.Petty => DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyNoticePetty, $"The {notice.Counterpart.Plural}: Your proposed technology exchange is insufficient.", new(Name: notice.Counterpart.Plural)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        });
+        }, notice is { Kind: TechnologyNegotiationNoticeKind.Gift, Technology: { } gift }
+            ? AdvanceDisplay.Prepare(Current, gift.Identity, $"Gift from {notice.Counterpart.Plural}", false) : null);
     public void Notice(OpeningTreatyNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
         OpeningTreatyNoticeKind.DidNotProve => DiplomacyText.Read(Current, DiplomacyTextKind.OpeningNoticeDidNotProve, $"The {notice.Partner.Plural} are not convinced of your solidarity.", new(Name: notice.Partner.Plural)),

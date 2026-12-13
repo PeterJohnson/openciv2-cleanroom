@@ -35,6 +35,8 @@ internal sealed partial class InteractionDialogView : UserControl
     private readonly ScrollViewer scroll = new();
     private bool throneAward;
     private readonly StackPanel visitActions = new();
+    private readonly ContentControl discovery = new() { IsVisible = false };
+    private ulong previousNotice;
     private readonly StackPanel choices = new() { Spacing = 8 };
     private readonly Border scores = new() { IsVisible = false };
     private readonly Border conquest = new() { IsVisible = false };
@@ -116,7 +118,7 @@ internal sealed partial class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, endingCaption, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, endingCaption, discovery, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -169,9 +171,9 @@ internal sealed partial class InteractionDialogView : UserControl
             current is not MenuItem ? current : fallback;
     }
 
-    internal void RestoreFocus()
+    internal void RestoreFocus(bool returningFromHelp = false)
     {
-        if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
+        if (IsVisible && IsEffectivelyEnabled && (returningFromHelp || !IsKeyboardFocusWithin) && Model?.Submitted == false)
         {
             (initialReply ?? (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible || ResearchDisplay.Read(Model?.Spec) != null ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel)).Focus();
         }
@@ -187,18 +189,22 @@ internal sealed partial class InteractionDialogView : UserControl
 
     internal void RefreshArt()
     {
-        foreach (var image in choices.GetVisualDescendants().OfType<RuleIllustrationView>())
+        foreach (var image in body.GetVisualDescendants().OfType<RuleIllustrationView>())
         { image.Refresh(); }
     }
 
     public void Refresh(Control fallback)
     {
+        var prior = previousNotice;
+        previousNotice = session.View.Notices?.Items.LastOrDefault()?.Sequence ?? 0;
         model.Refresh(session.View);
         var view = model.View;
         bool wasVisible = IsVisible;
         IsVisible = view is not null;
         if (view is null)
         {
+            discovery.Content = null;
+            discovery.IsVisible = false;
             video.Show(null, null);
             herald.Show(null, null);
             ending.Show(null, null);
@@ -268,6 +274,19 @@ internal sealed partial class InteractionDialogView : UserControl
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             ClearForeign();
             var government = GovernmentDisplay.Read(view.Spec);
+            discovery.Content = null;
+            if (previousNotice > prior && session.View.Notices is { } news)
+            {
+                foreach (var item in news.Items.Reverse().TakeWhile(n => n.Sequence > prior))
+                {
+                    if (AdvanceDisplay.Read(item) is { } displayInfo)
+                    {
+                        discovery.Content = new AdvanceCard(icons, displayInfo, item, () => RestoreFocus(true));
+                        break;
+                    }
+                }
+            }
+            discovery.IsVisible = discovery.Content is not null;
             var rates = RateDisplay.Read(view.Spec);
             title.Foreground = rates?.Draft.LimitWarning == true ? Brush.Parse("#FF9880") : DesktopTheme.Gold;
             var mission = MissionDisplay.Read(view.Spec);

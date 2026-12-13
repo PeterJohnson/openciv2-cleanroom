@@ -5,6 +5,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
@@ -20,6 +21,9 @@ internal static partial class DesktopAdvisorChecks
         void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
         FoundationSuite.WithNativeResearchCompletionTextOwner((game, runtime, selected) =>
         {
+            var rules = runtime.Process.Rules.Definitions;
+            rules.Units[UnitTypeIds.Engineers] = rules.Units[UnitTypeIds.Engineers] with { Prerequisite = (AdvanceReference)54 };
+            rules.Units[2] = rules.Units[2] with { ObsoleteBy = (AdvanceReference)54 };
             string path = Path.Combine(output, "native-research-completion.oc2owner"); int saves = 0;
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
@@ -30,7 +34,7 @@ internal static partial class DesktopAdvisorChecks
                 return CoreSaveStatus.Success;
             });
             using var painter = new MapPainter(atlas, fonts);
-            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas);
             var window = new Window { Width = 1000, Height = 800, Content = view }; window.Show();
             try
             {
@@ -46,6 +50,18 @@ internal static partial class DesktopAdvisorChecks
                 string expected = game.Player.ObserveNotices()!.Items.Single(n => n.Text.StartsWith("research-information.completed", StringComparison.Ordinal)).Text;
                 Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(expected, StringComparison.Ordinal) == true), "Messages displays the authored completion notice");
                 Require(game.Player.ObserveNotices()!.Items.Any(n => n.Text.StartsWith("research-information.advice", StringComparison.Ordinal)), "the retained recommendation uses native advice");
+                var messages = game.Player.ObserveNotices()!.Items.Select(AdvanceDisplay.Read).OfType<AdvanceDisplay>().ToArray();
+                Require(messages.Any(m => m is { Subject: "Research completed", Advance: 54, Art: not null }) &&
+                    messages.Any(m => m is { Subject: "New ability", Advance: 54 }), "completion and terrain transformation share the discovered topic");
+                var card = dialog.GetLogicalDescendants().OfType<AdvanceCard>().Single();
+                Click(card.Help); Dispatcher.UIThread.RunJobs();
+                Require(card.Details.IsVisible && card.Info.Reference.Contains("Makes obsolete: ", StringComparison.Ordinal)
+                    && card.Info.Reference.Contains(RuleText.Display(rules.Units[UnitTypeIds.Engineers].Identity.Name), StringComparison.Ordinal),
+                    "discovery Help shows unlocks and obsolete units");
+                using (var bitmap = new RenderTargetBitmap(new(1000, 800), new(96, 96)))
+                { bitmap.Render(view); bitmap.Save(Path.Combine(output, "discovery.png"), PngBitmapEncoderOptions.Default); }
+                Click(card.Help);
+                Require(!card.Details.IsVisible && dialog.Prompt == "Choose the next advance.", "Help returns to the original decision");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                 Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                 Click(Find(view, "single-player.save")); Require(saves == 1, "Save retains completed research and its next choice");
@@ -55,7 +71,7 @@ internal static partial class DesktopAdvisorChecks
                     var resumedPresentation = new SinglePlayerDesktopPresentation();
                     using var resumedOwner = new SinglePlayerDesktopGame(restored.Game, () => CoreSaveStatus.Success, "unused", resumedPresentation) { FollowOnAttach = command };
                     using var resumedPainter = new MapPainter(atlas, fonts);
-                    var resumedView = new SinglePlayerView(resumedOwner, resumedPresentation, resumedPainter, false);
+                    var resumedView = new SinglePlayerView(resumedOwner, resumedPresentation, resumedPainter, false, iconAtlas: atlas);
                     var resumedWindow = new Window { Width = 1000, Height = 800, Content = resumedView }; resumedWindow.Show();
                     try
                     {

@@ -1849,6 +1849,9 @@ internal sealed partial class SinglePlayerView : UserControl
         councilControls = boundPlayer is not null && dialog.Council is { } bench ? bench.GetLogicalDescendants().OfType<Button>()
             .Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("council.", StringComparison.Ordinal) == true)
             .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
+        discoveries = boundPlayer is not null && (tools.IsVisible || dialog.IsVisible) ?
+            (dialog.IsVisible ? (Control)dialog : noticeRows).GetLogicalDescendants().OfType<AdvanceCard>()
+                .Select(c => new { c.Info.Subject, c.Info.Name, help = Box(c.Help), reference = c.Details.IsVisible ? c.Details.Text : null }).ToArray() : null,
         governmentDecision = boundPlayer is not null && dialog.IsVisible ? GovernmentDisplay.Read(dialog.Model?.Spec) : null,
         rateDraft = boundPlayer is not null && dialog.IsVisible ? RateDisplay.Read(dialog.Model?.Spec) : null,
         mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,

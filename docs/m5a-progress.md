@@ -1160,6 +1160,29 @@ The 3,324 native cases passed (local government-native.json SHA-256
 This tests the turn-driven transition, without claiming a C04 disorder
 overthrow observation or an independent original-game result.
 
+## Advances received
+
+RS03 uses the authorized notice for its subject, source and optional
+category/epoch art. The log retains separate entries for completion, abilities,
+gifts and acquisitions. The next decision can show the latest topic and
+rule help without sending another reply. Private history saved as text still
+restores as text. Illustrations and help use the original in-session rule
+snapshot and are not inferred from saved prose.
+
+[Six X11 runs](validation/m5a-advances.json) opened Help on a diplomatic
+gift and a captured advance, then returned to the same decision ID. Gift
+art stays off during the meeting. Monarchy displayed its source, illustration
+and invitation together. The first Back implementation left focus on Help
+and Return reopened it. The retest checked reply 0 had focus before keeping
+the existing government, with a separate run accepting the invitation.
+
+The [desktop probe](validation/m5a-advances-regression.json) used an authored
+completion and rule edits to enable Engineers and obsolete a unit. Inspected
+the transformation notice and expanded reference above the next topic.
+Saved while choosing, restored the pending decision and compared the
+continued world, both random streams and notices against uninterrupted
+selection. The focused V03, V05 and V06 run passed 329 cases. This is cleanroom integration evidence.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1245,7 +1268,7 @@ overthrow observation or an independent original-game result.
 | GV03 | Government selection · V02 | desktop checked | [Government changes](#government-changes). |
 | RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
 | RS02 | Research goal · V03 §6 | desktop checked | [Research paths](#science-and-research). [Mission targets](#mission-targets-and-consequences). |
-| RS03 | Advance received · V03 §§9–12 | open | — |
+| RS03 | Advance received · V03 §§9–12 | desktop checked | [Advances received](#advances-received). |
 | WR01 | Wonders of the World · P07 §11 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
 | WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |
 | WR03 | Civilization Score · P07 §15/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |

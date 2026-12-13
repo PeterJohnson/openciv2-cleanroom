@@ -18,13 +18,17 @@ public sealed partial class SinglePlayerDiplomacyPresentation(Func<OperationCont
     public SinglePlayerDiplomacyEffects Effects(IResearchChoiceEffects research) => new(
         this, this, this, this, this, this, this, this, this, this, this, research,
         Notice, Notice, Notice, Notice, Notice);
-    private void Tell(int recipient, string text)
+    private void Tell(int recipient, string text, AdvanceDisplay? display = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
         var context = Current;
         string message = context.DiplomacyText is null ? text : DiplomacyText.Bound(text);
-        (context.Notify ?? throw new InvalidOperationException("Diplomacy presentation requires a scoped notice publisher"))(new((byte)recipient), message);
+        var notify = context.Notify ?? throw new InvalidOperationException("Diplomacy presentation requires a scoped notice publisher");
+        if (display is not null && context.NoticeSource is { } source)
+        { source.PublishAdvance(notify, new((byte)recipient), message, display); }
+        else
+        { notify(new((byte)recipient), message); }
         (context.Statements ??= []).Add((recipient, message));
     }
     private string Wonder(int wonder) => RuleText.Display(Current.Process.Rules.Definitions.Improvements[39 + wonder].Identity.Name);

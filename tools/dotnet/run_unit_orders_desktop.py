@@ -663,6 +663,18 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
+            def discovery(name,subject):
+                card=next(d for d in read()['discoveries'] if subject in d['Subject'])
+                original=read()['command']['Interaction']['Id']
+                driver.click(window,card['help'])
+                opened=wait(lambda s:any(c['reference'] for c in s.get('discoveries') or []))
+                capture(name)
+                detail=next(d for d in opened['discoveries'] if d['reference'])
+                assert detail['Name'] in detail['reference']
+                checks.append(dict(name=name+'-reference',content=detail['reference'],subject=detail['Subject']))
+                driver.click(window,detail['help'])
+                wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
+                assert read()['command']['Interaction']['Id']==original
             if args.foreign in governments:
                 def reply(value):
                     time.sleep(.32)
@@ -681,6 +693,8 @@ def main():
                     invitation=opened()['governmentDecision']
                     assert invitation['Keep']==0 and invitation['Proposed']=='governments 2'
                     capture('invitation')
+                    discovery('captured-help','Acquired from Cedar Union')
+                    wait(lambda s:s.get('focusedReply')==0)
                     if args.foreign=='monarch':
                         reply(1)
                     else:
@@ -1388,6 +1402,7 @@ def main():
                             if args.foreign in ('grant','known'):
                                 notice='gift' if args.foreign=='grant' else 'unavailable'
                                 assert 'technology-notice-'+notice in reply['audience']['Statement']
+                                if args.foreign=='grant': discovery('gift-help','Gift from')
                             answer(0)
                             closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
                             driver.key('F6')

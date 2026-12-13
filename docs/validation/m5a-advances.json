@@ -1,0 +1,334 @@
+[
+  {
+    "path": "build/m5a/foreignmonarch800-13/receipt.json",
+    "sha256": "55c2c0d61c06814e1dd1b36c109c30bc251cd4ad192c5f5bca808681072a41b4",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "4275488c79325e690e94d38d3310ad499d7f62bf64fd7cdc3913c3d8af04ed2a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "8079dee077b99e9c545fd5efd86618257b2a803d5892d4c708af897145dd3fd7",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "a5419472e719d6f943bc37504d3bfad49efef6f3a0e1991766aac97bfc052ecf",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "b11497bf8c407baff0f75b2446716a7f64b24fc869d54766622ed1a3fecd9267",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  },
+  {
+    "path": "build/m5a/foreignmonarch1200-13/receipt.json",
+    "sha256": "263bf8ba533f1374a0c0e1cf33fdca66d1873f03541df6d62d9ccd66fd7f9ff8",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "9e12e39ef69179862f0cd49c265433774995191b036e717f5f8ca29203e3300f",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "1d3f8e95606eec279c580e3665c0de5e33ac62ca6393df3c39eac266dae12860",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "06241debaabb80f4c718a0d54811e844292d7067caf77969a0c3d1ca0b31c22b",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e862e7d1b4044b2267d661a4d1fb60bd79aaffcc93fe36058bf8943b380a5019",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo800-13/receipt.json",
+    "sha256": "f1103e4d56d190dedc1f38f92aadf2088d39973844f8eb8d1238f07d3344bbc7",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "0d51aee078795469a4516e253e9d0c82207d95150af96ba1e0cd3334f9a7d565",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "8079dee077b99e9c545fd5efd86618257b2a803d5892d4c708af897145dd3fd7",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "a5419472e719d6f943bc37504d3bfad49efef6f3a0e1991766aac97bfc052ecf",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "d2c1d805ee843ddd18d116e604d084d575825ef17442a275a0ded4596c046242",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo1200-13/receipt.json",
+    "sha256": "e2572604eea9e1428c5a266888173e05c55f5efc422bea929ea6ae8756440449",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "507c6c448242b9fcd180ea29a999b2a91befea0105e2ae344092c3e6fc4a32e0",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "1d3f8e95606eec279c580e3665c0de5e33ac62ca6393df3c39eac266dae12860",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "06241debaabb80f4c718a0d54811e844292d7067caf77969a0c3d1ca0b31c22b",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e25fe96139d63e9b0ca4e5c46d5f7747b620b46427570f5f9f3fd5135087971f",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  },
+  {
+    "path": "build/m5a/foreigngrant800-13/receipt.json",
+    "sha256": "4dcaebc38ac3428ab0e1655e7875660bd6ca32cb67196310863c3e0f3ca8c106",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "53b930d56a64df262843e83943835522f2f087dd7db8e7f40cf7b974f63a749f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "70fc4689b44d04afc07276487c6b2a03b946ef92b8d929e1f4537524301026bd",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "21836fcafb7b86357e3034ebe36ac4dba0453de58909537349fcc9485094d8e6",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-help",
+        "sha256": "245e5e1571d06711b249581f0caaefac8ba210115286cf391fa3b81b026448e0",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-help-reference",
+        "content": "Advance 23\nRequires: None.",
+        "subject": "Gift from Cedar Union"
+      },
+      {
+        "name": "ours",
+        "sha256": "22de65ae1f21188a5289946f24d84e80c71f538f3ed8bc172898a12004fcb56c",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "c6fb83ea4eb45ca61253fe06d546dee6a92447cfa47edb3709177860fecdd456",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.23"
+        ],
+        "other": [
+          "108",
+          "113",
+          "115",
+          "116",
+          "117",
+          "118",
+          "119",
+          "120",
+          "121",
+          "122",
+          "123",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "grant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  },
+  {
+    "path": "build/m5a/foreigngrant1200-13/receipt.json",
+    "sha256": "f0d36a2b95caa09f7126e3bfbb92232bc56cc1e44b98e6fc95ad2aa7c7eef0b8",
+    "driver": "e5602b5a2c535188655e304f7f2301b70a472fdf0454f7a53f2d73fb21cb68ac",
+    "fixture": "6e25fa36d5b9aab476875b30ca1a3b8ff8805c85b9df30cae0981d8d4115e5ea",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "0de101ef11d7e56ccd82b314cb47f3f95f8fe6665e8c4dde436e37db26a9a822",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "de40f195111f8e029a77f4789862d0cf691e903f99bbd37acf23b4efd2b2fdea",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-help",
+        "sha256": "71786092ae884c4999159407bef08449b27d22325f6418d5a4fbab6473a62639",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-help-reference",
+        "content": "Advance 23\nRequires: None.",
+        "subject": "Gift from Cedar Union"
+      },
+      {
+        "name": "ours",
+        "sha256": "2f7166e67721dd065722bcfdbe6514c8640b4d48b1a7f18cdda8dd1b44dd7698",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "f26c0369f8ff526a3d56f6ad786727fcf66931e7cb0d665575a7d4d7dde74aeb",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.23"
+        ],
+        "other": [
+          "108",
+          "113",
+          "115",
+          "116",
+          "117",
+          "118",
+          "119",
+          "120",
+          "121",
+          "122",
+          "123",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "grant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e8ebcbcc997388a6c6372ea95d4b01ddbcd7d559d158705d8f1de534c6bdfc5f"
+  }
+]

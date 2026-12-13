@@ -17,13 +17,17 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public bool DiplomacyActive => Current.World.Diplomacy.MeetingActive;
     public int NoticeMode => noticeMode;
     public CitySlot? SelectedCity => selectedCity?.Invoke();
-    private void Tell(int recipient, string text)
+    private void Tell(int recipient, string text, AdvanceDisplay? display = null)
     {
         if (recipient is < 0 or >= EntityLimits.Civilizations)
         { throw new ArgumentOutOfRangeException(nameof(recipient)); }
         if (Current.ResearchInformationText is not null && text.Length > NativeResearchInformationText.MaximumCharacters)
         { throw new InvalidDataException("Research notice exceeds the supported message bound"); }
-        (Current.Notify ?? throw new InvalidOperationException("Research presentation requires a scoped notice publisher"))(new((byte)recipient), text);
+        var notify = Current.Notify ?? throw new InvalidOperationException("Research presentation requires a scoped notice publisher");
+        if (display is not null && Current.NoticeSource is { } source)
+        { source.PublishAdvance(notify, new((byte)recipient), text, display); }
+        else
+        { notify(new((byte)recipient), text); }
     }
     private void Tell(string text) => Tell(viewer(), text);
     private void Record(int recipient, string name, params NamedValue[] values)
@@ -49,7 +53,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     {
         Record(notice.Civilization, "research.completed", new NamedValue("advance", new CommandValue.Integer(notice.Advance)));
         string name = Name(notice.Name, notice.FutureNumber);
-        Tell(notice.Civilization, Text(ResearchInformationKind.Completed, $"Research completed: {name}.", new(Name: name)));
+        Tell(notice.Civilization, Text(ResearchInformationKind.Completed, $"Research completed: {name}.", new(Name: name)), AdvanceDisplay.Prepare(Current, notice.Advance, "Research completed"));
     }
     public void Selected(int civilization, int advance) => Record(civilization, "research.selected",
         new NamedValue("advance", new CommandValue.Integer(advance)));
@@ -69,7 +73,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
         string name = Advance(notice.Advance);
         Tell(notice.Civilization, Text(kind, $"{name} enables {ability}"
             + (notice.Range is { } range ? $" with range {range}." : "."),
-            new(Name: name, Range: notice.Range is { } value ? Number(value) : null)));
+            new(Name: name, Range: notice.Range is { } value ? Number(value) : null)), AdvanceDisplay.Prepare(Current, notice.Advance, "New ability"));
     }
 
     public void FirstCivilization(int civilization)
@@ -97,7 +101,21 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     // Advice is retained in the recent-notices view; closing the choice has no separate window to close.
     public void CloseAdvice() { }
     public void Encyclopedia(ResearchTopic topic, int identity) => Tell(ResearchReference.Text(Current, topic, identity));
-    public void Encyclopedia(int advance) => Encyclopedia(ResearchTopic.Advance, advance);
+    public void Encyclopedia(int advance)
+    {
+        var recipient = viewer();
+        if (recipient is < 0 or >= EntityLimits.Civilizations)
+        {
+            throw new ArgumentOutOfRangeException(nameof(recipient));
+        }
+
+        ref var owner = ref Current.World.Civilizations[recipient];
+        int source = advance is >= 0 and < RuleLimits.Advances ? owner.AdvanceSource[advance] : 0;
+        string subject = source > 0 && source < EntityLimits.Civilizations && source != recipient
+            ? $"Acquired from {OutcomeText.Plural(Current, source)}" : "Civilopedia";
+        Tell(recipient, ResearchReference.Text(Current, ResearchTopic.Advance, advance),
+            AdvanceDisplay.Prepare(Current, advance, subject));
+    }
     public void Acquired(AdvanceAcquisitionNotice notice)
     {
         string text = notice.SourceName is { } source
@@ -110,7 +128,8 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
             string items = string.Join(", ", notice.Unlocks.Select(u => u.Name));
             text += " " + Text(ResearchInformationKind.Unlocks, $"Unlocks: {items}.", new(Items: items));
         }
-        Tell(text);
+        Tell(viewer(), text, AdvanceDisplay.Prepare(Current, notice.Advance,
+            notice.Source == 0 ? "Discovery" : "Advance acquired", notice.IncludeImage));
     }
     public void EmissaryKnowledge(int civilization, int advance)
     {

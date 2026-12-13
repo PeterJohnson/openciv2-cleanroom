@@ -36,6 +36,11 @@ internal sealed partial class SinglePlayerView
         noticeLog = string.Join('\n', history.Items.Reverse().Select(n => n.Text));
         foreach (var item in history.Items.Reverse())
         {
+            if (AdvanceDisplay.Read(item) is { } advance)
+            {
+                noticeRows.Children.Add(new AdvanceCard(icons, advance, item));
+                continue;
+            }
             var line = new DockPanel();
             if (CityNoticeLink.Read(item) is { } target &&
                panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == target.Slot && c.Token == target.Token) is { } city)

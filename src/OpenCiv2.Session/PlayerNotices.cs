@@ -16,6 +16,15 @@ public sealed record CityNoticeLink(CityTarget Target)
 /// the existing notification callback (including host wrappers) authoritative.</summary>
 internal sealed class CityNoticeScope
 {
+    internal AdvanceDisplay? Advance { get; private set; }
+    internal void PublishAdvance(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, AdvanceDisplay advance)
+    {
+        var previous = Advance;
+        Advance = advance;
+        try
+        { notify(recipient, message); }
+        finally { Advance = previous; }
+    }
     internal CityTarget? Target { get; private set; }
     internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget city)
     {
@@ -36,10 +45,11 @@ internal sealed class PlayerNoticeHistory
     internal const int Capacity = 64;
     private readonly Queue<PlayerNotice> items = new();
     private ulong next = 1, omitted;
-    internal void Add(int turn, string text, CityTarget? target = null)
+    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var notice = new PlayerNotice(next, turn, text);
+        advance?.Attach(notice);
         if (target is { } city)
         {
             CityNoticeLink.Attach(notice, city);

@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regadvances13/desktop-advisors": {
+    "identitySha256": "5ac72763a8f642013847feca2637e93ece242a374ddff6198b815fa20725eb03",
+    "result": {
+      "passed": true,
+      "checks": 1587,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "445e6b41ce95cdd955fdb9e7124590d37855b8d52295eb2f5f2970772c466235",
+      "OpenCiv2.MapProbe": "688c40ff6236cba30ee364b2c1b5f71003de1f892760dd3348d798426a1f148b",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regadvances13/desktop-bindings": {
+    "identitySha256": "b6f4d2216de001d2afc60644da9e047f5ca901c258e9da5c7cbe283d63a552af",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "445e6b41ce95cdd955fdb9e7124590d37855b8d52295eb2f5f2970772c466235",
+      "OpenCiv2.MapProbe": "688c40ff6236cba30ee364b2c1b5f71003de1f892760dd3348d798426a1f148b"
+    }
+  },
+  "build/m5a/ship-regadvances13/desktop-hotseat-owner": {
+    "identitySha256": "cbf759e6809f8e7a078b3b1b6ce2b8df7687be0ebe9b00f19624486df5aa5b55",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "445e6b41ce95cdd955fdb9e7124590d37855b8d52295eb2f5f2970772c466235",
+      "OpenCiv2.MapProbe": "688c40ff6236cba30ee364b2c1b5f71003de1f892760dd3348d798426a1f148b"
+    }
+  }
+}
