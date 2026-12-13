@@ -66,14 +66,14 @@ internal static class ResearchGoalInteraction
                     ResearchTopic.Unit => ResearchText.Read(context, ResearchTextKind.BrowseUnits, "Browse units"),
                     _ => ResearchText.Read(context, ResearchTextKind.BrowseImprovements, "Browse improvements")
                 })));
-                return new(ResearchText.Read(context, ResearchTextKind.Goal, "Choose a research goal to see the advances leading to it."), recipient(list.Civilization), null, new(options.Select(o => o.Value)))
-                { Options = new(options) };
+                return ResearchDisplay.Attach(new(ResearchText.Read(context, ResearchTextKind.Goal, "Choose a research goal to see the advances leading to it."), recipient(list.Civilization), null, new(options.Select(o => o.Value)))
+                { Options = new(options) }, list.Category switch { ResearchTopic.Advance => "Advance goals", ResearchTopic.Unit => "Unit goals", _ => "Improvement goals" });
             case ResearchGoalHelp help:
-                return new(ResearchText.Read(context, ResearchTextKind.Help, "Which subject would you like help with?"), recipient(help.Civilization), null, new([0, 1]))
-                { Options = new([new(0, help.Name) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, help.Category, help.Identity) }, new(1, help.PrerequisiteName) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, help.Prerequisite) }]) };
+                return ResearchDisplay.Attach(new(ResearchText.Read(context, ResearchTextKind.Help, "Which subject would you like help with?"), recipient(help.Civilization), null, new([0, 1]))
+                { Options = new([new(0, help.Name) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, help.Category, help.Identity) }, new(1, help.PrerequisiteName) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, help.Prerequisite) }]) }, "Prerequisite help", chooser: false);
             case ResearchEncyclopediaNotice page:
-                return new(ResearchReference.Text(context, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
-                { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Back, "Back"))]) };
+                return ResearchDisplay.Attach(new(ResearchReference.Text(context, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
+                { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Back, "Back"))]) }, "Research reference", chooser: false);
             case ResearchPathNotice path:
                 string action = path.Stealing ? "steal" : "research";
                 string names = string.Join(", ", path.Path.Select(option => ResearchText.Label(context, option)));
@@ -82,7 +82,10 @@ internal static class ResearchGoalInteraction
                 var kind = path.Stealing ? path.Path.Count == 0 ? ResearchTextKind.NoStealPath : ResearchTextKind.StealPath
                     : path.Path.Count == 0 ? ResearchTextKind.NoResearchPath : ResearchTextKind.ResearchPath;
                 string message = ResearchText.Read(context, kind, stock, new(Name: path.Name, Path: names));
-                return new(message, recipient(path.Civilization), null, new([0])) { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Continue, "Continue"))]) };
+                return ResearchDisplay.Attach(new(message, recipient(path.Civilization), null, new([0])) { Options = new([new(0, ResearchText.Read(context, ResearchTextKind.Continue, "Continue"))]) },
+                    path.Stealing ? "Advances to steal" : "Research path", chooser: false,
+                    subjects: new(path.Path.Select(option => new InteractionOption(option.Identity, ResearchText.Label(context, option))
+                    { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, option.Identity) })));
             default:
                 throw new InvalidOperationException("Unknown research goal decision");
         }

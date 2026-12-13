@@ -820,6 +820,30 @@ search now holds its completion boundary, explains the prerequisite and
 restores the report without repeating its calculations. 95 focused C07
 and P07 cases passed locally. This is cleanroom integration evidence.
 
+## Science and research
+
+[Four desktop runs](validation/m5a-research.json) at 800×600 and 1200×850
+used a restored custom technology list. F6 showed the known advances,
+categories and discovery cues without a target. Research goals opened unit
+and improvement lists and prerequisite help, then showed the route to
+Advance 12. Returning preserved the prepared science report. At turn end
+the chooser recommended Advance 47 with its unlock. Help and Goal returned
+to the same decision. Selecting Advance 12 gave 2/10 beakers and a five-turn
+estimate in F6. With ordinary advances known the fourth future level was
+offered and selected. Inspected both chooser sizes, path and active grid.
+
+The first nested Escape stopped the round and returned to the title. The
+round hosts now distinguish participant dismissal of a child question from
+stop and timeout. [Six cargo reruns](validation/m5a-cargo-dismiss.json) also
+checked that mandatory selection remains open and backing out of a report
+or confirmation returns to cargo before continuing play.
+[Advisor and privacy probes](validation/m5a-research-regression.json) passed
+1,564 advisor checks including forced research, pending native restore and
+report return, both handoffs and timed private expiry. Native suite passed
+3,324 cases (local research-native.json SHA-256
+`ba4869d95a6de0a75da53d00ef9f898fe59f2974b6d93373fc4d6eeba53dbac0`). Theft and exhausted goal paths
+still need separate desktop evidence.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -887,7 +911,7 @@ and P07 cases passed locally. This is cleanroom integration evidence.
 | CI14 | City capture or revolt · C09/V01/V03 | open | — |
 | CI15 | Capital threatened · C09/V01 | open | — |
 | CI16 | Turn news · F04/V01/W05 | open | — |
-| TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo) |
+| TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo)  · [Dismissal](#science-and-research) |
 | TR02 | Caravan city entry · U02/C07 | open | — |
 | TR03 | Commodity search · P07 §7/C07 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD01 | City Status · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
@@ -896,15 +920,15 @@ and P07 cases passed locally. This is cleanroom integration evidence.
 | AD04 | Embassy and intelligence · P07 §9 | open | — |
 | AD05 | Attitude Advisor · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD06 | Trade Advisor · P07 §7 | desktop checked | [Domestic advisors](#domestic-advisors) |
-| AD07 | Science Advisor · P07 §8 | open | — |
+| AD07 | Science Advisor · P07 §8 | desktop checked | [Science and research](#science-and-research). |
 | AD08 | Casualties · P07 §13 | open | — |
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
 | GV03 | Government selection · V02 | open | — |
-| RS01 | Choose research · V03 §§4–5 | open | — |
-| RS02 | Research goal · V03 §6 | open | — |
+| RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
+| RS02 | Research goal · V03 §6 | open | [Research paths](#science-and-research). Theft and exhausted paths remain. |
 | RS03 | Advance received · V03 §§9–12 | open | — |
 | WR01 | Wonders of the World · P07 §11 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
 | WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |
@@ -1056,7 +1080,7 @@ the specification does not remove the menu test.
 | 503 | AD03 | F3 | open | — |
 | 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
 | 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). |
-| 506 | AD07 | F6 | open | [Bundled routes](#bundled-menus). |
+| 506 | AD07 | F6 | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |
 | 508 | AD08 | Ctrl+D | open | [Bundled routes](#bundled-menus). |
 | 601 | WR01 | F7 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 602 | WR02 | F8 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |

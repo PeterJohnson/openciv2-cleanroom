@@ -9,7 +9,7 @@ internal sealed partial class SinglePlayerView
     private readonly AdvisorView advisors;
     private (ClientIdentity? Observer, AdvisorView.Bookmark Position)? returnToAdvisor;
     private AdvisorView.Bookmark? restoreReportRow;
-    private (ClientIdentity? Observer, CommandId Id, TradeAdvisorReport Report, AdvisorView.Bookmark Bookmark)? tradeReturn;
+    private (ClientIdentity? Observer, CommandId Id, AdvisorReport Report, AdvisorView.Bookmark Bookmark)? actionReturn;
     private bool searched;
     private CommandId? advisorCommand;
     private ClientIdentity? advisorObserver;
@@ -32,7 +32,7 @@ internal sealed partial class SinglePlayerView
         if (encyclopedia.IsVisible && encyclopediaInteraction is null && owner.Ready && !owner.Stopped && boundPlayer is not null
             && encyclopediaObserver == panel.View.Identity && encyclopediaRevision == CurrentAdvisorRevision)
         { return !owner.Busy; }
-        if (tradeReturn is { } search && search.Observer == panel.View.Identity)
+        if (actionReturn is { } search && search.Observer == panel.View.Identity)
         {
             try
             { return boundPlayer?.Result(search.Id)?.Status.Terminal() == true; }
@@ -52,7 +52,7 @@ internal sealed partial class SinglePlayerView
     {
         returnToAdvisor = null;
         restoreReportRow = null;
-        tradeReturn = null;
+        actionReturn = null;
         advisors.Conceal();
         advisorCommand = null;
         advisorObserver = null;
@@ -82,34 +82,34 @@ internal sealed partial class SinglePlayerView
         { advisors.Unavailable("Unable to prepare report: " + panel.View.Command?.Code); }
         Refresh();
     }
-    private void ResumeTrade()
+    private void ResumeAdvisorAction()
     {
-        if (tradeReturn is not { } saved)
+        if (actionReturn is not { } saved)
         {
             return;
         }
 
         if (boundPlayer is null || !ReferenceEquals(boundPlayer, owner.Player) || panel.View.Identity != saved.Observer
             || pauseForControl || editor?.IsVisible == true || owner.Stopped || panel.View.Command is not { } command || command.Correlation.Command != saved.Id)
-        { tradeReturn = null; return; }
+        { actionReturn = null; return; }
         searched |= command.Interaction is not null;
         if (!command.Status.Terminal())
         {
             return;
         }
 
-        tradeReturn = null;
+        actionReturn = null;
         if (command.Status != CommandStatus.Completed || panel.View.SinglePlayer?.CanAct != true)
         {
             return;
         }
-        // C07 is informational. Reuse the originating snapshot without issuing
+        // C07 and V03 goal browsing are informational. Reuse the originating snapshot without issuing
         // another city calculation or running custom maintenance hooks twice.
         advisorObserver = saved.Observer;
         advisorRevision = CurrentAdvisorRevision;
         advisors.Show(saved.Report);
         advisors.RestorePosition(saved.Bookmark);
-        if (!searched)
+        if (!searched && saved.Report is TradeAdvisorReport)
         {
             advisors.Explain("Supply search requires knowledge of Trade.");
         }
@@ -208,14 +208,14 @@ internal sealed partial class SinglePlayerView
             return;
         }
 
-        var report = advisors.Report as TradeAdvisorReport;
+        var report = advisors.Report;
         var position = advisors.SavePosition();
         ConcealAdvisors();
         if (report is null)
         { Submit(command); return; }
         if (panel.Submit(new(command, new([]))) && panel.View.Command is { } request)
         {
-            tradeReturn = (panel.View.Identity, request.Correlation.Command, report, position);
+            actionReturn = (panel.View.Identity, request.Correlation.Command, report, position);
             searched = false;
         }
         Refresh();

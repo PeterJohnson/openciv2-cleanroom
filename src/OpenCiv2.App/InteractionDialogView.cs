@@ -173,7 +173,7 @@ internal sealed class InteractionDialogView : UserControl
     {
         if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
-            (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
+            (textInput.IsVisible ? textInput : (throneAward || scores.IsVisible || vessel.IsVisible || ResearchDisplay.Read(Model?.Spec) != null ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
         }
     }
 
@@ -265,6 +265,12 @@ internal sealed class InteractionDialogView : UserControl
             card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            var research = ResearchDisplay.Read(view.Spec);
+            if (research is not null)
+            {
+                title.Text = research.Title;
+                card.MinWidth = card.MaxWidth = research.IsChooser ? 664 : 490;
+            }
             var cargo = TradeDisplay.Read(view.Spec);
             if (cargo is not null)
             {
@@ -437,6 +443,11 @@ internal sealed class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
+                if (research is not null)
+                {
+                    continue;
+                }
+
                 if (cargo is { Goods: true } && value >= 0)
                 {
                     if (goodCount % 3 == 0)
@@ -486,6 +497,11 @@ internal sealed class InteractionDialogView : UserControl
                     choices.Children.Add(row);
                 }
             }
+            if (research is not null)
+            {
+                ShowResearch(research);
+            }
+
             if (display is not null)
             {
                 choices.Children.Clear();
@@ -513,7 +529,7 @@ internal sealed class InteractionDialogView : UserControl
 
             Cancel.IsEnabled = false;
             body.Children.Remove(Cancel);
-            Cancel = new Button { Content = "Cancel command", HorizontalAlignment = HorizontalAlignment.Left };
+            Cancel = new Button { Content = research is not null ? "Back" : cargo is not null ? "Return to cargo" : "Cancel command", HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetAutomationId(Cancel, "dialog.cancel");
             Cancel.Click += (_, _) => Respond(identity, null);
             body.Children.Add(Cancel);
@@ -563,7 +579,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {
@@ -579,6 +595,86 @@ internal sealed class InteractionDialogView : UserControl
                 }
             }, DispatcherPriority.Input);
         }
+    }
+
+    private void ShowResearch(ResearchDisplay list)
+    {
+        if (list.Advice is { } advice)
+        {
+            choices.Children.Add(new Border
+            {
+                Background = DesktopTheme.Ink,
+                Padding = new(9, 6),
+                Child = new TextBlock
+                {
+                    Text = advice,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = DesktopTheme.Cream
+                }
+            });
+        }
+        if (!list.IsChooser)
+        {
+            if (list.Subjects is { Count: > 0 } advances)
+            {
+                var items = new WrapPanel();
+                foreach (var advance in advances)
+                {
+                    var chip = new StackPanel { Width = 138, Margin = new(3), Background = DesktopTheme.Gold };
+                    if (icons is not null && advance.Illustration is { } art)
+                    {
+                        chip.Children.Add(new RuleIllustrationView(icons, art, advance.Label) { HorizontalAlignment = HorizontalAlignment.Center });
+                    }
+
+                    chip.Children.Add(new TextBlock { Text = advance.Label, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new(4) });
+                    items.Children.Add(chip);
+                }
+                choices.Children.Add(new ScrollViewer { Content = items, MaxHeight = 190 });
+            }
+            foreach (var button in buttons.Values)
+            {
+                choices.Children.Add(button);
+            }
+
+            return;
+        }
+        var navigation = new Grid { ColumnSpacing = 6 };
+        var subjects = new StackPanel { Spacing = 4 };
+        foreach (var (id, button) in buttons)
+        {
+            if (id is < 0 or >= 100 and < 1000)
+            {
+                Grid.SetColumn(button, navigation.ColumnDefinitions.Count);
+                navigation.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+                navigation.Children.Add(button);
+                continue;
+            }
+            if (id >= 1000 && buttons.ContainsKey(id - 1000))
+            {
+                continue;
+            }
+
+            if (buttons.TryGetValue(1000 + id, out var help))
+            {
+                var row = new Grid { ColumnDefinitions = new("*,*"), ColumnSpacing = 6 };
+                row.Children.Add(button);
+                Grid.SetColumn(help, 1);
+                row.Children.Add(help);
+                subjects.Children.Add(row);
+            }
+            else
+            {
+                subjects.Children.Add(button);
+            }
+        }
+        if (navigation.Children.Count > 0)
+        {
+            choices.Children.Add(navigation);
+        }
+
+        var roster = new ScrollViewer { MaxHeight = 290, Content = subjects, Padding = new(0, 0, 12, 0) };
+        AutomationProperties.SetName(roster, list.Title + " choices");
+        choices.Children.Add(roster);
     }
 
     private string DescribeTarget(CommandValue? value)

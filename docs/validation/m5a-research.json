@@ -1,0 +1,206 @@
+[
+  {
+    "path": "build/m5a/researchnormal800-4/receipt.json",
+    "sha256": "f6fdfd0069af48db79dd1b62e13e98b4302827e8453bd11d07f297f5657dd8aa",
+    "driver": "045ce17359652d07de6653b799464e2ad7b43e4c83171b24965deaa65b23db21",
+    "fixture": "2b14cd42743a0b4380b03d9b8b4dd8c62ea5c5770a049c7ffb960cb080bc037f",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "353942e4758832f555ddd68372307bf44523afcd30f6ef9be9e017bb67760666",
+        "size": "800x600"
+      },
+      {
+        "name": "goals",
+        "sha256": "75957875f91f6480283728f06ca8053f9821f9ae4157555bc30cc836dd5989e1",
+        "size": "800x600"
+      },
+      {
+        "name": "unit",
+        "sha256": "dfecad225c63fcc136857a90f5ecfaa640b864e9796666dc35eeab8cb80c23e8",
+        "size": "800x600"
+      },
+      {
+        "name": "prerequisite",
+        "sha256": "a5ad067ebf9524810e2ddc23604c90e192b253fda7ac9bcc45029aa3bb6a3f8c",
+        "size": "800x600"
+      },
+      {
+        "name": "help",
+        "sha256": "086e574c3032075191c3e4a7036d1aee29064b666f8c5196a48ad6bdd88ef18e",
+        "size": "800x600"
+      },
+      {
+        "name": "improvement",
+        "sha256": "24e8ce079380f5946f63228488d64e80124f73614433a5f7ce3d8e9bb1d6d3e6",
+        "size": "800x600"
+      },
+      {
+        "name": "path",
+        "sha256": "7959686ee4c00e68477a85160aa8bcb08fac77f9e9561052bebbff050d591ac6",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "7a538f1ffb895885cf941819fb25bbbed3bb63397fce65505d6c247057ec92f8",
+        "size": "800x600"
+      },
+      {
+        "name": "choice",
+        "sha256": "ce81c9b1e8da3978814bd6957e2e68d4dd9ee9014170a0997b2a5d34c8f91fb4",
+        "size": "800x600"
+      },
+      {
+        "name": "advance-help",
+        "sha256": "35c0402e5f68c3ed2e0cc0c606f447881309cf2a465a91a88629b88a518fbe92",
+        "size": "800x600"
+      },
+      {
+        "name": "active",
+        "sha256": "0807343b2e0a7ebe9ed32909222b13db4838989b4130f979e77b57022a98a7e0",
+        "size": "800x600"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advances to research toward Advance 12: Advance 12.",
+        "advance": 12,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "3441a2896f37fe37b7df47d4ae42256ad93822ef3d03fd2f35d75bd44af96110"
+  },
+  {
+    "path": "build/m5a/researchnormal1200-4/receipt.json",
+    "sha256": "30c2389111972019d88f4430dae3cebcb9c973c72d83639e249b0343c8b52beb",
+    "driver": "045ce17359652d07de6653b799464e2ad7b43e4c83171b24965deaa65b23db21",
+    "fixture": "9ffa7371ff911695466fdcf085ed50f3aafb4a3c90c23c9f6a42ac677768907a",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "5d1fe8f64d5a5abe4bf12ddf441ff9ac793ec7aff9947f2ad88912a4d395bd73",
+        "size": "1200x850"
+      },
+      {
+        "name": "goals",
+        "sha256": "cf3bd38c6fb0a9518aed5f6b927d376b41a7478f23d3e3dec439de12e1726a69",
+        "size": "1200x850"
+      },
+      {
+        "name": "unit",
+        "sha256": "ca6f7cd8cc9cfb8432517a9c12a5328341961451eb1ad0126d27f480450e4ce0",
+        "size": "1200x850"
+      },
+      {
+        "name": "prerequisite",
+        "sha256": "5395c28bda26ef9297bc92b1bbbc27f954d84194788569daa4c96b2d197480b9",
+        "size": "1200x850"
+      },
+      {
+        "name": "help",
+        "sha256": "a862114a38edf8bb4eacee3a5bea8b2c772fea32348a81a342b36a3e257544c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "improvement",
+        "sha256": "6bf241c30e02c37e53c40e0f493e0fa25dcd29214a3e76a3929149d20f5dcb10",
+        "size": "1200x850"
+      },
+      {
+        "name": "path",
+        "sha256": "624e589347bc0544dea16cf2a8f92af6402eaa76b834255a14d105675d90b627",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "3beca04a054d460a0f1c92823f35dba05f39e393e9c5747c8b45a435ea79d651",
+        "size": "1200x850"
+      },
+      {
+        "name": "choice",
+        "sha256": "2f46c668e208924b282f8ec538b57a6e1810cd597012f96728b4b3108e3ab593",
+        "size": "1200x850"
+      },
+      {
+        "name": "advance-help",
+        "sha256": "6369a21bfa7e5e896bb45b92c423e616e7f2280ede5e2c358abddcd7e7922853",
+        "size": "1200x850"
+      },
+      {
+        "name": "active",
+        "sha256": "6e5e5c2b456f7eb07892620f6eb83132d056e8114130bc171679e7c0a69766c4",
+        "size": "1200x850"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advances to research toward Advance 12: Advance 12.",
+        "advance": 12,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "3441a2896f37fe37b7df47d4ae42256ad93822ef3d03fd2f35d75bd44af96110"
+  },
+  {
+    "path": "build/m5a/researchfuture800-4/receipt.json",
+    "sha256": "3d93ac9c09344d096d3ad9dc55d6842dabd4a603d0d190a0db433fe820ec0239",
+    "driver": "045ce17359652d07de6653b799464e2ad7b43e4c83171b24965deaa65b23db21",
+    "fixture": "67e7c9e9a1900a5809e3a9317bbfa3cd5da74d87c6a5f1c2cc5c8af09d442190",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "1899ff6d3006c7da28c914aa53b66f5283996606e3ab775d4fd300931002e0b6",
+        "size": "800x600"
+      },
+      {
+        "name": "future",
+        "sha256": "daaa94e880663b3aed2d0b4809a841c7ec23bfd0072f23700767972f23e5aaa9",
+        "size": "800x600"
+      },
+      {
+        "name": "active",
+        "sha256": "953c4868083f4747a607aa3e8916a238ac50c7b470910b875927644beba2ccf6",
+        "size": "800x600"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advance 89 4",
+        "advance": 89,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "3441a2896f37fe37b7df47d4ae42256ad93822ef3d03fd2f35d75bd44af96110"
+  },
+  {
+    "path": "build/m5a/researchfuture1200-4/receipt.json",
+    "sha256": "6e7578e0ffbd44ea1dfa5a3f285f8386da14f69f71156670f5205cc60aa3740b",
+    "driver": "045ce17359652d07de6653b799464e2ad7b43e4c83171b24965deaa65b23db21",
+    "fixture": "366ab2fc66d761c1d4daac28810e006e0729895a8933e228c2109a275c602ee9",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "58e25c065a91b2765ebebe38d2775df25f7a6101ee079bc1da44bd98878cc702",
+        "size": "1200x850"
+      },
+      {
+        "name": "future",
+        "sha256": "c39b376736a2c3984d9eb0609748623727fb382c2ff8feece02d95557451d45f",
+        "size": "1200x850"
+      },
+      {
+        "name": "active",
+        "sha256": "b93f87cf1ebffc07dffbc4b2cb7101c6e19c35d685bfd5ca8f1b4bfa16e24b85",
+        "size": "1200x850"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advance 89 4",
+        "advance": 89,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "3441a2896f37fe37b7df47d4ae42256ad93822ef3d03fd2f35d75bd44af96110"
+  }
+]

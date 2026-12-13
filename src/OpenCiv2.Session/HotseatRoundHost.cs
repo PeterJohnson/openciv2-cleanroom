@@ -66,6 +66,7 @@ public sealed partial class HotseatRoundHost : IDisposable
     private readonly Func<HutCityVisit, InteractionSpec> hut;
     private SessionActivity? pin;
     private IContinuation? child;
+    private bool dismissWithinRound;
     private HumanMovementPhaseHost? human;
     private HotseatHandoff.Operation? handoff;
     private Stage stage;
@@ -383,15 +384,21 @@ public sealed partial class HotseatRoundHost : IDisposable
         { throw new InvalidOperationException("Hotseat round belongs to its original world and process"); }
         if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         { throw new InvalidOperationException("Hotseat round requires a supported local mode"); }
-        if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+        // Back from V03/C07 belongs to the child. Explicit stop, revocation
+        // and deadline expiry still terminate the round as before.
+        if (input.Kind == OperationInputKind.Timeout || input.Kind == OperationInputKind.Cancel && (!dismissWithinRound || input.Source is null))
         { RequestStop(); }
+        dismissWithinRound = false;
         while (true)
         {
             if (child is not null)
             {
                 var result = child.Resume(context, input);
                 if (!result.Status.Terminal())
-                { return result; }
+                {
+                    dismissWithinRound = result.DismissWithinRound;
+                    return result;
+                }
                 if (result.Status == CommandStatus.Failed && failure.Length == 0)
                 { failure = result.Code; }
                 bool quit = child is HotseatTurnEntryOperation { Quit: true } or HotseatOutcomeOperation { Quit: true }

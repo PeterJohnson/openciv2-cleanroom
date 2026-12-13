@@ -571,6 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
@@ -583,12 +584,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.turn or args.drop or args.throne or args.ship or args.cargo
+    variant = args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
         variant = 'wait' if args.turn == 'auto' else 'auto'
@@ -615,7 +616,7 @@ def main():
             raise RuntimeError('Desktop timeout, inspect state.json')
 
         try:
-            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
+            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.research or args.cargo or args.ship or args.throne or s.get('mode') == 'MoveUnits'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('Missing owned window')
             driver.wait_placement(window)
@@ -655,7 +656,85 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.cargo=='trade':
+            if args.research:
+                def see(key):
+                    return wait(lambda s:(s.get('choices',{}).get(str(key)) or {}).get('height',0)>0)
+                def choose(key):
+                    time.sleep(.28)
+                    driver.click(window,read()['choices'][str(key)])
+                def science():
+                    return wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==6 and s.get('researchGoals'))
+                driver.key('F6')
+                initial=science()
+                capture('known')
+                assert initial['play']['Research']['Advance'] is None
+                if args.research=='future':
+                    driver.key('Escape')
+                    wait(lambda s:not s.get('advisorsOpen'))
+                    driver.click(window,read()['controls']['end'])
+                    future=see(89)
+                    assert set(future['choices'])=={'89','1089','100'}
+                    title=next(o['Label'] for o in future['command']['Interaction']['Spec']['Options'] if o['Value']==89)
+                    assert title.endswith(' 4'),title
+                    capture('future')
+                    subject=89
+                    choose(subject)
+                else:
+                    driver.click(window,read()['researchGoals'])
+                    see(201)
+                    capture('goals')
+                    choose(200)
+                    see(1000)
+                    capture('unit')
+                    choose(1000)
+                    wait(lambda s:set(s.get('choices',{}))=={'0','1'})
+                    capture('prerequisite')
+                    choose(1)
+                    wait(lambda s:list(s.get('choices',{}))==['0'])
+                    capture('help')
+                    choose(0)
+                    see(1000)
+                    choose(201)
+                    see(1001)
+                    capture('improvement')
+                    choose(1)
+                    path=wait(lambda s:list(s.get('choices',{}))==['0'])
+                    assert 'Advance 12' in path['prompt']
+                    capture('path')
+                    choose(0)
+                    unchanged=science()
+                    assert unchanged['advisorRows']==initial['advisorRows']
+                    assert unchanged['play']['Research']==initial['play']['Research']
+                    capture('return')
+                    driver.key('Escape')
+                    wait(lambda s:not s.get('advisorsOpen'))
+                    driver.click(window,read()['controls']['end'])
+                    pending=see(100)
+                    assert '100' in pending['choices']
+                    capture('choice')
+                    subject=next(int(k) for k in pending['choices'] if 0<=int(k)<100)
+                    choose(subject+1000)
+                    wait(lambda s:list(s.get('choices',{}))==['0'])
+                    capture('advance-help')
+                    choose(0)
+                    see(100)
+                    choose(100)
+                    see(200)
+                    driver.key('Escape')
+                    see(100)
+                    assert read()['command']['Correlation']==pending['command']['Correlation']
+                    choose(subject)
+                settled=wait(lambda s:not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                assert settled['play']['Turn']==initial['play']['Turn']+1
+                driver.key('F6')
+                active=science()
+                capture('active')
+                result=active['play']['Research']
+                assert result['Advance']==subject and result['Progress']>0,result
+                checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+            elif args.cargo=='trade':
                 driver.key('F5')
                 trade=wait(lambda s:s.get('advisorPrepared') and s.get('supplySearch'))
                 capture('trade')
@@ -724,15 +803,20 @@ def main():
                 assert ('0' in step['choices']) == (args.cargo!='empty'), step['choices']
                 assert step['choices']['3']['y']==step['choices']['7']['y']
                 capture('supplies')
+                driver.key('Escape')
+                time.sleep(.2)
+                assert read()['command']['Interaction']['Id']==step['command']['Interaction']['Id']
                 choice(7 if args.cargo=='empty' else 4)
                 wait(lambda s: list(s.get('choices',{}))==['0'])
                 capture('report')
-                choice(0)
+                if args.cargo=='visit':driver.key('Escape')
+                else:choice(0)
                 prompt(7)
                 choice(3)
                 wait(lambda s: '1' in s.get('choices',{}) and '7' not in s['choices'])
                 capture('confirm-food')
-                choice(1)
+                if args.cargo=='empty':driver.key('Escape')
+                else:choice(1)
                 prompt(7)
                 choice(3 if args.cargo=='empty' else 0)
                 confirm=wait(lambda s: '1' in s.get('choices',{}) and '7' not in s['choices'])

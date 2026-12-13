@@ -65,6 +65,7 @@ public sealed partial class SinglePlayerRoundHost : IDisposable
     private readonly Func<HutCityVisit, InteractionSpec> hut;
     private SessionActivity? pin;
     private IContinuation? child;
+    private bool dismissWithinRound;
     private HumanMovementPhaseHost? human;
     private Stage stage;
     private int nextCivilization, civilization;
@@ -298,15 +299,21 @@ public sealed partial class SinglePlayerRoundHost : IDisposable
         { throw new InvalidOperationException("The round belongs to its original world and process"); }
         if (world.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new InvalidOperationException("The round scheduler requires single-player mode"); }
-        if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+        // Back from V03/C07 belongs to the child. Explicit stop, revocation
+        // and deadline expiry still terminate the round as before.
+        if (input.Kind == OperationInputKind.Timeout || input.Kind == OperationInputKind.Cancel && (!dismissWithinRound || input.Source is null))
         { RequestStop(); }
+        dismissWithinRound = false;
         while (true)
         {
             if (child is not null)
             {
                 var result = child.Resume(context, input);
                 if (!result.Status.Terminal())
-                { return result; }
+                {
+                    dismissWithinRound = result.DismissWithinRound;
+                    return result;
+                }
                 if (result.Status == CommandStatus.Failed && failure.Length == 0)
                 { failure = result.Code; }
                 bool quit = child is SinglePlayerTurnEntryOperation { Quit: true } or PendingOutcomeOperation { Quit: true };

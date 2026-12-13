@@ -72,7 +72,7 @@ internal sealed partial class AdvisorView : UserControl
         Grid.SetColumn(sort, 1);
         var headingBar = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8, Children = { heading, status } };
         Grid.SetColumn(status, 1);
-        var top = new StackPanel { Spacing = 3, Margin = new(10, 5, 10, 0), Children = { toolbar, headingBar, summary, filters, columns } };
+        var top = new StackPanel { Spacing = 3, Margin = new(10, 5, 10, 0), Children = { toolbar, headingBar, researchMeter, summary, filters, columns } };
         scroll = new() { Content = rows, Margin = new(10, 6), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Register("scroll", scroll);
         Grid.SetRow(scroll, 1);
@@ -192,8 +192,9 @@ internal sealed partial class AdvisorView : UserControl
             columns.IsVisible = true;
             sameNames.UnionWith(preparedRows.Where(row => row.City is not null).GroupBy(row => row.Name, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1).Select(group => group.Key));
         }
-        if (report is ScienceAdvisorReport)
+        if (report is ScienceAdvisorReport science)
         {
+            ShowScience(science);
             AddAction("research-goals", "Research goals…", ReportAction.ResearchGoals);
         }
 
@@ -237,6 +238,8 @@ internal sealed partial class AdvisorView : UserControl
         sameNames.Clear();
         columns.Child = null;
         columns.IsVisible = false;
+        researchMeter.IsVisible = false;
+        researchMeter.Child = null;
         Report = null;
         preparedRows = [];
         VisibleRows = [];
@@ -277,8 +280,14 @@ internal sealed partial class AdvisorView : UserControl
             rows.Children.Add(new Border { Child = MetricLine(null), Background = DesktopTheme.Ink });
         }
 
+        IReadOnlyList<Row> cards = VisibleRows;
+        if (Report is ScienceAdvisorReport science)
+        {
+            KnownAdvances(science);
+            cards = [];
+        }
         int index = 0;
-        foreach (var row in VisibleRows)
+        foreach (var row in cards)
         {
             var paper = index++ % 2 == 0 ? Brush.Parse("#E8DABF") : Brush.Parse("#FFFAED");
             if (columns.IsVisible)

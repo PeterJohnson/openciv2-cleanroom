@@ -36,6 +36,8 @@ public sealed record OperationStep(CommandStatus Status = CommandStatus.Complete
     /// <summary>A bounded local step has more work and needs no external input. Valid only with
     /// Pending and no interaction. Queues one Proceed after already admitted work.</summary>
     public bool ReadyToContinue { get; init; }
+    /// <summary>A participant can dismiss this nested page while its enclosing round continues.</summary>
+    internal bool DismissWithinRound { get; init; }
 }
 /// <summary>
 /// Trusted services borrowed for a single continuation step.
@@ -60,6 +62,7 @@ public sealed record OperationContext(
     public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("This operation has no player actor"); init => PlayerActor = value; }
     public ScenarioIdentity? Scenario { get; init; }
     public Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; init; }
+    internal (int Actor, int Advance, string Message)? Advice { get; set; }
     internal CityNoticeScope? NoticeSource { get; init; }
     public Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; init; }
     public Func<TurnNoticeTextKind, TurnNoticeTextValues, string>? TurnNoticeText { get; init; }

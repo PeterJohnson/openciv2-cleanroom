@@ -48,7 +48,7 @@ internal static class CargoInteraction
         {
             var options = new OwnedList<InteractionOption>(menu.Options.Select(o => new InteractionOption(o.Slot, ProductionText.Read(context, ProductionTextKind.CargoLoad, "Load " + o.Name, new(Name: o.Name))))
                 .Concat(menu.Options.Select(o => new InteractionOption(o.Slot + 4, ProductionText.Read(context, ProductionTextKind.CargoReportLabel, "Report: " + o.Name, new(Name: o.Name))))));
-            return TradeDisplay.Bind(new(ProductionText.Read(context, ProductionTextKind.CargoMenu, $"Choose cargo in {menu.CityName}.", new(City: menu.CityName)), recipient(menu.Owner), new CommandValue.City(menu.City), new(options.Select(o => o.Value)))
+            return TradeDisplay.Bind(new(ProductionText.Read(context, ProductionTextKind.CargoMenu, $"Choose cargo in {menu.CityName}.", new(City: menu.CityName)), recipient(menu.Owner), new CommandValue.City(menu.City), new(options.Select(o => o.Value)), Cancellable: false)
             { Options = options }, $"Cargo at {menu.CityName}", true);
         }
         if (pending is CargoConfirmation confirmation)

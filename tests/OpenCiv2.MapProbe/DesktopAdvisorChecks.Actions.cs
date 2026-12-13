@@ -131,7 +131,7 @@ internal static partial class DesktopAdvisorChecks
             Require(!report.IsVisible && dialog.IsVisible && dialog.Prompt.StartsWith("Choose a research goal")
                 && owner.Player.SubmissionCursor == cursor + 1, "science opens the actual V03 goal command once");
             Click(dialog.Cancel); view.Tick(false);
-            Require(!dialog.IsVisible && civilization.Researching == 2 && civilization.ResearchProgress == 37 && civilization.Advances == known,
+            Require(!dialog.IsVisible && report.IsVisible && report.Report is ScienceAdvisorReport && owner.Player.SubmissionCursor == cursor + 1 && civilization.Researching == 2 && civilization.ResearchProgress == 37 && civilization.Advances == known,
                 "informational goal cancellation preserves research and knowledge");
 
             Open(AdvisorKind.Trade); cursor = owner.Player!.SubmissionCursor;

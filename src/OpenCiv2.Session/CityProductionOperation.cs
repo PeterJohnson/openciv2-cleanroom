@@ -69,7 +69,11 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
                 _ => research is null ? null : ResearchFlowInteraction.Prompt(context, research, recipient, ref intelligenceWindow, intelligence)
             };
             if (prompt is not null)
-            { context.Publish(); return new(CommandStatus.AwaitingInteraction, Interaction: prompt); }
+            {
+                context.Publish();
+                return new(CommandStatus.AwaitingInteraction, Interaction: prompt)
+                { DismissWithinRound = research is ResearchDecision.Goal || unit is UnitProductionCargo { Decision: CargoReport or CargoConfirmation } };
+            }
             if (!operation.Finished)
             { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             context.Effect("city.production.completed", OwnedList<NamedValue>.Empty);

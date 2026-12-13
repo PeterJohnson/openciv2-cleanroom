@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
@@ -49,7 +50,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -64,6 +65,39 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (science)
+            {
+                FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.GameOptions.Advice = true;
+                    var actor = world.Multiplayer.LocalHuman;
+                    ref var civ = ref world.Civilizations[actor];
+                    civ.Researching = -1;
+                    civ.ResearchProgress = 0;
+                    var rules = runtime.Process.Rules.Definitions;
+                    for (int i = 0; i < 12; i++)
+                    {
+                        civ.Advances = civ.Advances.With(i);
+                        world.Globals.FirstDiscoverer[i] = (byte)(i % 3 == 0 ? actor : 0);
+                        rules.Advances[i] = rules.Advances[i] with { Category = (AdvanceCategory)(i % 5), Epoch = (AdvanceEpoch)(i % 4) };
+                    }
+                    rules.Units[0] = rules.Units[0] with { Prerequisite = (AdvanceReference)12 };
+                    rules.Improvements[1] = rules.Improvements[1] with { Prerequisite = (AdvanceReference)12 };
+                    rules.Advances[12] = rules.Advances[12] with { Enabled = true, Prerequisites = new([AdvanceReference.None, AdvanceReference.None]) };
+                    rules.Advances[13] = rules.Advances[13] with { Enabled = true, Prerequisites = new([(AdvanceReference)12, AdvanceReference.None]) };
+                    rules.Units[1] = rules.Units[1] with { Prerequisite = (AdvanceReference)47 };
+                    if (future)
+                    {
+                        for (int i = 0; i < 100; i++) if (i != CivilizationKnowledge.FutureTechnology) civ.Advances = civ.Advances.With(i);
+                        civ.FutureTechs = 3;
+                        rules.Advances[89] = rules.Advances[89] with { Enabled = true, Prerequisites = new([AdvanceReference.None, AdvanceReference.None]) };
+                    }
+                    Write(game, runtime, null);
+                });
+                return;
             }
             if (cargo is not null)
             {

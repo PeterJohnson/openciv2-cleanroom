@@ -89,7 +89,9 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
         };
         string name = Name(advice.Name, advice.FutureNumber);
         string items = extra.Length == 0 ? "" : string.Join(", ", advice.Items.Select(option => ResearchText.Label(Current, option)));
-        Tell(Text(kind, $"Recommended research: {name}." + (extra.Length == 0 ? "" : extra + items + "."), new(Name: name, Items: items)));
+        var message = Text(kind, $"Recommended research: {name}." + (extra.Length == 0 ? "" : extra + items + "."), new(Name: name, Items: items));
+        Tell(message);
+        Current.Advice = (viewer(), advice.Recommendation, message);
     }
 
     // Advice is retained in the recent-notices view; closing the choice has no separate window to close.

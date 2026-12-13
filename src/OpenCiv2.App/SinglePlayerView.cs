@@ -1288,7 +1288,7 @@ internal sealed partial class SinglePlayerView : UserControl
             feedback = "";
             editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
         }
-        ResumeTrade();
+        ResumeAdvisorAction();
         CompleteAdvisor();
         // An automatic turn segment replaces the current receipt. Keep the
         // settled order observable for this binding across that transition.
@@ -1695,6 +1695,8 @@ internal sealed partial class SinglePlayerView : UserControl
         advisorsOpen = advisors.IsVisible,
         advisorRows = boundPlayer is not null && advisors.IsVisible && advisors.Report is not null
             ? advisors.VisibleRows.Select(row => new { row.Key, row.Name, row.Detail, row.Era, row.Rank }).ToArray() : null,
+        researchGoals = advisors.IsVisible && boundPlayer is not null && advisors.GetLogicalDescendants().OfType<Button>()
+            .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "advisors.research-goals") is { } goals ? Box(goals) : null,
         supplySearch = advisors.IsVisible && boundPlayer is not null && advisors.GetLogicalDescendants().OfType<Button>()
             .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "advisors.supply-search") is { } searchAction ? Box(searchAction) : null,
         advisorCities = advisors.IsVisible && boundPlayer is not null ? advisors.GetLogicalDescendants().OfType<Button>()
