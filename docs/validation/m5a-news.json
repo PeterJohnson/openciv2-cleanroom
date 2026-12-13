@@ -1,0 +1,3674 @@
+[
+  {
+    "path": "build/m5a/newsshortage800-11/receipt.json",
+    "sha256": "271ac0df731c294a7f7718ee7f29b977a927b3bd4f5ac4796082923e8578af82",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "e4df42e909f85c603c8fe517bfe4ce9374774c2af92232e8369eb31266779a53",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9158f73f52633acb8c81d87a70c2efec23fe592b8f4f0f0ea53778e1355a4b44",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "44768a6d7c912b6c4b8977133a702bf3e8e0e9816df366bec0d52260a7ee27c6",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "f2615c57d7579fa3072cf4c7a3553ed352ea92e653ee0622fc6c532e520e3ea7",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          2,
+          2
+        ],
+        "gold": 500,
+        "news": [
+          {
+            "Text": "Juniper: Production cannot support Unit 2; a unit must be disbanded.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 230,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Production cannot support Unit 2; a unit must be disbanded.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "e990a9aa7f33aedd9e0867524f17f076d2907b67ad475dfe4540ace022a9364a",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 100,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsshortage1200-11/receipt.json",
+    "sha256": "d7a9e44f68097a7743ba75d348d0a75ca4b4139b8b95f9209944589e493bc9b9",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "7e2958dee6dde77dad600ab50247d22ec4b36c52c5039f507fa53b8739685b1b",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "eb06b5c6e87b63140873b4561ace96e9324ff11d8b5d7945c22dab2368e80ed2",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "905a58f8c51a979c5c182e87bcc50c92b7dadac7564f7f9af763ead24ae9ce3f",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "a8f4280923015c7571c49513bb9fbea8cc5dd675ea021fff929a0a193b5445e7",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          2,
+          2
+        ],
+        "gold": 500,
+        "news": [
+          {
+            "Text": "Juniper: Production cannot support Unit 2; a unit must be disbanded.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 293,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Production cannot support Unit 2; a unit must be disbanded.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 240,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "288bb0303225c1bc36b73cbce7cffb9c1c3f98c797589b7bbb947eda11964a0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 100,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsdiplomat800-11/receipt.json",
+    "sha256": "668b2a5fda03e270ba9bdeaa5df92b44fa2eb5bd92aeedc2b5e8408523547840",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "e577f30ec5feba9561f9bd6d6882ff9751236b2a94322d04c4f69d6bc6725501",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9686ad2068e3b2f6bf64dd5980a7b3206017ba62125fb340fdcd41c4b8e8ed99",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "0e284aac589891bf80bb895bb54d9604f201fdcf34efcba1328838e3fe68dc3a",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "f90e4bd971e411a9f5394409bbe7f077765bbf2eea49d0b24b6867287a8196a8",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          2
+        ],
+        "gold": 1,
+        "news": [
+          {
+            "Text": "Juniper: Completed Unit 2.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 548,
+              "y": 170,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "43b5ff8aa29355b1b141253fcc7405bbff9833ecd97c9837aa0357c9af62ac54",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsdiplomat1200-11/receipt.json",
+    "sha256": "90e7129c0c51fe1225ac02eeb1883dbfea0bb405a40dcf446b800f773b5817cd",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "aebaf0f6371eec8445025f6ede2b9d802c9540e8a853c440b4c22f214ce59959",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "d9365f013892282842b456c7db4db7a85dc0e72b942f2af8924a98ef07edf463",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "730a236ec478804de8612c994957229925ada5a1467b6427fa2022a872d2276e",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "22faf5dd587661b15156a6f322fb33235d2ad32da9d71b01b82c76a372d53806",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          2
+        ],
+        "gold": 1,
+        "news": [
+          {
+            "Text": "Juniper: Completed Unit 2.",
+            "details": {
+              "Item": 2,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 748,
+              "y": 266,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "0d2d2782f853726ba5d9acf13e80abc6294e9e61d622230b19e114a58c5eb927",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsbuild800-11/receipt.json",
+    "sha256": "9957d94d9ebc94b268d88e61b5122d03d7dc1cb29ede19ade7efffca01bb0554",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "f852cdcd6172ae8f724210501751dc4acbcf0ba428f0e6034a699deba58356e7",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "f936db027adb0159f4018b819a4557e9d8fc19f09be1e37c4788ceb9a7609615",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "eba2f14532de10860ef734395a3f1d90b51ef6edb0e86dc7d6a5bb6af6025547",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "14498100bff252c2ac51d9c7ad2e559e069dd72f50141064a717d06c6403de53",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": -4,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Completed improvements 4.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 548,
+              "y": 170,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "8756493525c8d6241a31b5c6f6a15c01e2e8477aa7d77455b0c111d110d10b60",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -4,
+          "Name": "improvements 4",
+          "Stock": 0,
+          "Cost": 40,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      },
+      {
+        "name": "reselect",
+        "sha256": "f014a04c573bd84519b00d61d3bdbfaaff006b8c4ea137647a0d3d51c99f4bdb",
+        "size": "800x600"
+      },
+      {
+        "name": "next",
+        "sha256": "42cde31727972893587e2b4b600bcf19b9978c41bd11a9cc85477aff224059b0",
+        "size": "800x600"
+      },
+      {
+        "name": "next",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsbuild1200-11/receipt.json",
+    "sha256": "4aef20ab8959175ef4bf33b38d69ff74ac766b002903f5d7703196ff2d8af537",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "c3bedf3078f8ae2a3ec340b388449b0c225f56fb1bc7dfeff3d23407d75797f0",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "584ffd87bcb83fe33364eebc786040e17e86fb40e80fa7ba4481b0ce1917c760",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "f306426a234fff06ef93e70e9f960678dd8a9de6b06e1c48e42f43c57db888c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "b04498ff9b6c03f9882c9b9b6202b7298d378036e22071ac2ccd9169d49e711a",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": -4,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Completed improvements 4.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 748,
+              "y": 274,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "a018725697ae19d21c2bf2a53c0d9425e6e382bb21763608f01fcffb1443be95",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -4,
+          "Name": "improvements 4",
+          "Stock": 0,
+          "Cost": 40,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      },
+      {
+        "name": "reselect",
+        "sha256": "0822e6e297a538ca3bcb1f78b4ebb941b2bab166994f7c2daf7cdca680ab6394",
+        "size": "1200x850"
+      },
+      {
+        "name": "next",
+        "sha256": "ece18eb64ba5b41aac79465d90f71f1e4ebe90555a2a7c38430ee38762d6c645",
+        "size": "1200x850"
+      },
+      {
+        "name": "next",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsautomatic800-11/receipt.json",
+    "sha256": "1cf3e260a56f57414cf5531f2d450e0d2760af02aedfc0219129efbf551fc3e0",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "028bbc48bc599e0578d1b3b2a9b8c8daeaca46added50346166db46b9811d0bd",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9686ad2068e3b2f6bf64dd5980a7b3206017ba62125fb340fdcd41c4b8e8ed99",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "59e9f2ce5b4d39eeeb043b75ba4233db986c4da3f077eb9a7a02739b853ff3b8",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "04ee185b84ec31b5ebc3b66730e3a47515e0823125e0ae00629d33eef529a9eb",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Completed improvements 4.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 548,
+              "y": 170,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "f626472cd1baee808fb97744b1f6a173ffece5870be275cd91333dccf22ef9e2",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": true,
+          "UnitsOnly": true,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsautomatic1200-11/receipt.json",
+    "sha256": "207a4e9e7e9a49b07dc3e302bd3c6f1942b03c24a4df2311c7ff39d54c61c394",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "1dddb19fa045741c0159b3dbcc12fea6c404311697bd81c345d9a6a3c307c20e",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "d9365f013892282842b456c7db4db7a85dc0e72b942f2af8924a98ef07edf463",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "22c8aa80c69c428268858b3e0d1668f0c69983cc0df14df9d003687180392ea2",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "957f6d823597b978d4afcd1fd0d883f6ffe11146809854084a0a38da5c571549",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Completed improvements 4.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 748,
+              "y": 274,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "f4c1188be751ef156052eda4b100ee23b2b38645274f6e7f634603efd8b53051",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": true,
+          "UnitsOnly": true,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsrepeat800-11/receipt.json",
+    "sha256": "bdfce4f8a70d2c864cf39bdbcc824f1f0289e01e7e2eeb349584afcdeae2597e",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "fd20644e6d7af7530735612e243f2c89de6e53adc28ed07538dc48cb7e8f8165",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "f936db027adb0159f4018b819a4557e9d8fc19f09be1e37c4788ceb9a7609615",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "13871e44bea0991ed35933dd4fb5749e1e8858f98b86dd502a3864b05d5850f0",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "1b70cfe3b9669d8179af648ca65775d1f1735aa5645f6ebe061dfa235e4d445b",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": -4,
+            "FoodBox": 2,
+            "ShieldBox": 2004
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Cannot build improvements 4: it has already been built.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 548,
+              "y": 177,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "afd4cbd7c94712dc3fd0d4cfbd7fda02a98baa591f71fa9dc83751816c516f7d",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -4,
+          "Name": "improvements 4",
+          "Stock": 2004,
+          "Cost": 40,
+          "Turns": 1,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsrepeat1200-11/receipt.json",
+    "sha256": "e9ea8428cae0087f4144b33867b9105b5fef11023c63bf1376625837f43fe067",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "6a8cbb947b7dd8c3e725f75a46904fc33c7808352f05a829b8ad2e1cddc8cbec",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "e4bd6e90b7067885cd31b1afb539960a803a548b2e92af367fb1a65c6a7adc2d",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "bf57bc65beae4649cd9d351180dd9be527872ed57f8be8a8e364752858d2791f",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "009d3c067ba2713273370231420b55bcef3daac9f7acd5483eb3e30edd7b4f92",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": -4,
+            "FoodBox": 2,
+            "ShieldBox": 2004
+          }
+        },
+        "units": [],
+        "gold": 0,
+        "news": [
+          {
+            "Text": "Juniper: Cannot build improvements 4: it has already been built.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 748,
+              "y": 275,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "004513ce01a5475842b00090935a3cd00b1a9e3d19fd2f3ddcb0f577f68e43c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -4,
+          "Name": "improvements 4",
+          "Stock": 2004,
+          "Cost": 40,
+          "Turns": 1,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1,
+          4
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsobsolete800-11/receipt.json",
+    "sha256": "04cdf04e75551a2f60e80d0560c08087603dad51868e85ad1390fad31d65b499",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "8e297ac1a63e85f03f5c707b0431b1e62103a97c1d5411705703b072751b96c9",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9686ad2068e3b2f6bf64dd5980a7b3206017ba62125fb340fdcd41c4b8e8ed99",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "e3e88343c2e49307fce958573dfad8973786943bfe380a47443fae99371b9660",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "1f5d27f92a3d34014f3d6f0551175601868bb901939298f9e78f21e044696b11",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 3,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          3
+        ],
+        "gold": 1,
+        "news": [
+          {
+            "Text": "Juniper: Production has changed from Unit 2 to Unit 3.",
+            "details": {
+              "Item": 3,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 548,
+              "y": 177,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "3205bdc90170f14a2cd915d3aea569446af6e30358c1301ee5f6ffb936468d41",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 3,
+          "Name": "Unit 3",
+          "Stock": 0,
+          "Cost": 30,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsobsolete1200-11/receipt.json",
+    "sha256": "b444c4d21133f4c25ded68453b753981d033ffc7603d4e97a0f34a4ba0ca4488",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "013485c7434619616057d61602c684bf66c0e33427804ad45d058387deee482f",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "d90386bf03e851ddffc28275568213ffd29e541cb4971c4dbe9ced9dac82bf57",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "bc9f88cbb9a5f5a790b27c79672bb958aa700fbf3b4b0db5d6f9a0c33fd7159a",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "34f63c371d5b501acaa7754978361035d07422ea71a081b0ed7ce90e06f697c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 3,
+            "FoodBox": 2,
+            "ShieldBox": 0
+          }
+        },
+        "units": [
+          3
+        ],
+        "gold": 1,
+        "news": [
+          {
+            "Text": "Juniper: Production has changed from Unit 2 to Unit 3.",
+            "details": {
+              "Item": 3,
+              "Caption": "At report \u00b7 Size 1 \u00b7 Food stored 2",
+              "ReviewProduction": true
+            },
+            "zoom": {
+              "x": 748,
+              "y": 275,
+              "width": 102,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "d9355ad502b8a35bc351137892f18ae484198ef4c090dd3627b345af03864f0d",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": 3,
+          "Name": "Unit 3",
+          "Stock": 0,
+          "Cost": 30,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newslasttown800-11/receipt.json",
+    "sha256": "c3218a79ab782a1558536d6fa20ddf97e1ff1fd8d83b468130f6f9515afdd5d9",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "c935f659058b67bc981af646b54988b279deee1213cbe8b91de755765c28b97e",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "f9aa64c17ebf325255a930f9ab4953422496b7d0a1b091cefe39af4763264a53",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Abandon Juniper to keep the new Unit 2? Keeping the city removes the new unit without refunding its shields."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "3b3a898aabf0172480c0e32b2c0b307d5753948efb49a7415b3a8102b3e45d6d",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "515fd79fbb18519c0aea096453202de9a6606b334ae1fed285083fd1e37d9176",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "f77d342c0f9390a726b5c4d0f6eb9a7b8fd259fd231a4c3211a648fff75caf7f",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 7,
+            "ShieldBox": 1994
+          },
+          "Grove": {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 0,
+              "Y": 4
+            },
+            "Name": "Grove",
+            "Size": 1,
+            "Production": 0,
+            "FoodBox": 0,
+            "ShieldBox": 1
+          }
+        },
+        "units": [],
+        "gold": 1,
+        "news": [],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newslasttown1200-11/receipt.json",
+    "sha256": "c81084862df4e863718eeae9e7e5304d4d55f314d97f1b16630951b63f7f4c17",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "28136436e416f312c7a0007ea1b24533e69b3f76a0ed4924f5a5442f239a9d82",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "5cd4382a9a394a810d1a73b7c0f3488a776b940e81ea98b2c13edadafe2a8ae4",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Abandon Juniper to keep the new Unit 2? Keeping the city removes the new unit without refunding its shields."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "2d9c3321c0359f5ecc5c373c4c1102480c812950bb254b010144979945551745",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "c51769980364ad1d485a451a57932036d6bbade5b711d3184f1ce154cadf6917",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "355e557b92c0a33d205cf8d327e6bb2c29a16ef4a80689a650f215294f4e4723",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 7,
+            "ShieldBox": 1994
+          },
+          "Grove": {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 0,
+              "Y": 4
+            },
+            "Name": "Grove",
+            "Size": 1,
+            "Production": 0,
+            "FoodBox": 0,
+            "ShieldBox": 1
+          }
+        },
+        "units": [],
+        "gold": 1,
+        "news": [],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsabandon800-11/receipt.json",
+    "sha256": "06f3ec6738b5532bfe61dcd7de68e36fa996c4b1f66cd4786e030f924804f1cb",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "4fbb9e14cfb966f4a7d8a487d710c997ff591526312b7822f6dae66185314fcb",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "f9aa64c17ebf325255a930f9ab4953422496b7d0a1b091cefe39af4763264a53",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Abandon Juniper to keep the new Unit 2? Keeping the city removes the new unit without refunding its shields."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "3b3a898aabf0172480c0e32b2c0b307d5753948efb49a7415b3a8102b3e45d6d",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "89c1b3b4b16b8b3cc42f8f6f54dcb84ba196f2c65f1d9d172da39789445df817",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "d30f0aee3cc2062731a391a4bb4b6551886093131b87a779f54640f964228f07",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Grove": {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 0,
+              "Y": 4
+            },
+            "Name": "Grove",
+            "Size": 1,
+            "Production": 0,
+            "FoodBox": 0,
+            "ShieldBox": 1
+          }
+        },
+        "units": [
+          2
+        ],
+        "gold": 100,
+        "news": [
+          {
+            "Text": "Juniper: Completed Unit 2.",
+            "details": {
+              "Item": 2,
+              "Caption": "",
+              "ReviewProduction": true
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Juniper: Unable to pay upkeep for improvements 1. It was sold for 100 gold.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsabandon1200-11/receipt.json",
+    "sha256": "f0722606fbfa3ba2a39afa23a546639ee084e7de002197559d2a734970053d6f",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "119d915e149fd68397e875b314c111266b7f9d7c2d806df4c6c4e81392fdf770",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "5cd4382a9a394a810d1a73b7c0f3488a776b940e81ea98b2c13edadafe2a8ae4",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Abandon Juniper to keep the new Unit 2? Keeping the city removes the new unit without refunding its shields."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "2d9c3321c0359f5ecc5c373c4c1102480c812950bb254b010144979945551745",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "1cf024891b5cb0fe2459723d3304d46acc9b96f73e2a1d10decb2b421ba5f409",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "4751889d851b3fda653b0389eaf8f2ba9e70dca43b1ec3e64722dad299c5f66c",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Grove": {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 0,
+              "Y": 4
+            },
+            "Name": "Grove",
+            "Size": 1,
+            "Production": 0,
+            "FoodBox": 0,
+            "ShieldBox": 1
+          }
+        },
+        "units": [
+          2
+        ],
+        "gold": 100,
+        "news": [
+          {
+            "Text": "Juniper: Completed Unit 2.",
+            "details": {
+              "Item": 2,
+              "Caption": "",
+              "ReviewProduction": true
+            },
+            "zoom": null
+          },
+          {
+            "Text": "Juniper: Unable to pay upkeep for improvements 1. It was sold for 100 gold.",
+            "details": {
+              "Item": -1,
+              "Caption": "",
+              "ReviewProduction": false
+            },
+            "zoom": null
+          }
+        ],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsfamine800-11/receipt.json",
+    "sha256": "b63f676d4fa229908c3af90a33c527c1867a7762f110ad3f8cc06938ab790a61",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "eadcf140fe5e8217a485dc7c2a215ad146fb3002c3b18b16b4c23caaa728b735",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "6b54e1797222efa8c956c8d5c76d19a8916bda8e4827e597aa12594036e0b306",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "519334fb9949934bc3981632136b77ab55daa772a803e64e378a504909c20e35",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "a024a16dfbbea5d11a7fa9580d0161864ebdc20612bd5204f56d2ae16db83528",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": -3,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Food shortages cost one population.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 3 \u00b7 Food stored -1 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 169,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "520362a30a8b863a5db738472b3d40dd2b411ad551283f0b7eedfcb62a54dd61",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsfamine1200-11/receipt.json",
+    "sha256": "4f69578638d3dbd30a72a323f11b11d07efbbacb2a98930d28933b41753dde85",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "3df6c5f9ed45450491485133403a145c2af8504c120976a0f08e6897bed8d2ee",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9ec47e17fd99180b37b61f2d4eeb5280482e283ee8309b8894d3c9f5b3b05844",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "954be073fa1677cce58baf106bf4f24327483153167b64796c6cd03bcc50d6d9",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "371b096d1aff4e78d417ef57016d4b101f0d13fb65df0683c42217719562a5e9",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": -3,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Food shortages cost one population.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 3 \u00b7 Food stored -1 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 275,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "bcbe2ce8f573855334b4a22a16d95bd2665fd6ec0e4564177a3ac2c3f41d9a16",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newslimit800-11/receipt.json",
+    "sha256": "62702215ba3bbe28c2d0d5f716a11f9817cc4a04f75da770415aefc632733045",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "1d09390684e293686e011f0a557c6de8805702f9fed9bc5cfc70962ba94309c5",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "8cd2ebca85651a410a4848e23a7f9ca331c49f12e0158f75d4d336beff914bf8",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 200,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "e4860ed846ab98b7af5166ac6342e5f36220ff4cd3319b498ae4bcd74ce35075",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "c26f64ff0f33b027d98da394b255009946277e384ff12082bbaa41494a9c9fb5",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "c7b3003117017f25df1ec01a3d7abb73647c8b9e2909a53c5ef599a2315df8c1",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 6,
+            "Production": -38,
+            "FoodBox": -11,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Growth requires improvements 9.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored 0 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 207,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Food consumption exceeds production.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored -11 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 169,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "fc8a8019a0fc11748382be44e84912a19778041098fbb34f99d4bf5773976ef3",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 6
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newslimit1200-11/receipt.json",
+    "sha256": "7b58778cd2dbfa691d47729d8afaa4e2a229bc525bbf7d65416e81194f427e20",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "ea9b6b4c186e0e7e09b8427005f51ae362719ce02f7cca7705a243a1b740843a",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "19e7280ca078bfe0f29a2b23c38666bb78d96ed7ec3676e322f9a7c1053a36c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 200,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "8a1a505d72507233303893130226622fdd774bdffd051d52c2df6ece2a1fc3d8",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "560f1dc9b5e795a41b034bafe786663c458d9f027cc483b3cac8d90e320de93f",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "ee8d47b13fd8df57df52df132a57a0f92acbd246386893f3fa15cb4aeeb680db",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 6,
+            "Production": -38,
+            "FoodBox": -11,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Growth requires improvements 9.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored 0 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 293,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Food consumption exceeds production.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 6 \u00b7 Food stored -11 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 255,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "0a3db7be2d248cc164ffa18ed850862e7078c8afb48a3f05fba83df90ddb466f",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 6
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsupkeep800-11/receipt.json",
+    "sha256": "c0182fdeacbbcf89d564c390720c780c228830552aa58cbc40ab7c351e09b38f",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "1482cc40d8b90bfa62a6bcceadf7b16e5d0d463922e83e6ba7331aaba698fa6b",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "7373554ec41238407a9dd2d7ee688299147dd4d008f816d1d0d56e843944e2c3",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "d628e48780cfeb1a4abbe0bab1eb3f9b12b05ce3194585c1502fac4f488c12fa",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "70cad1ac03fea66b0416faacb89220fdeb50ccf2d5a93549cc9faaaa588ca933",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 40,
+        "news": [
+          {
+            "Text": "Juniper: Unable to pay upkeep for improvements 4. It was sold for 40 gold.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 156,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "b6b362933a93d3d988738537854a97940464f43444d40243bb0d298a610cff1d",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsupkeep1200-11/receipt.json",
+    "sha256": "38d7bfd047812453c21364bf19bf4dd118f95081a76cfbfc9abbc3ae055cb6f0",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "dc84a535ffa00c9cfb7aa3514405c8d695856e4dd7cdf98d0c31d568fa5fc41e",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "1e2c7047eea7f624b3fd60ab3c18c92be8bd25ff4c15223f1eda4a8b5a73c178",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "c5831b9192da3bb8bb25471909476c03787a56b1e77f8f2342f10e6cd7bdc137",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "ffc7930e53ee2512f0e217b2c1bd28a2141f4819879d75ac7e4009f7f01282d2",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 40,
+        "news": [
+          {
+            "Text": "Juniper: Unable to pay upkeep for improvements 4. It was sold for 40 gold.",
+            "details": {
+              "Item": -4,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 254,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "8bb9cb4293dcd205a83f5840c1176225cf9ac90440b9ffe7519fff5aae784f63",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsriot800-11/receipt.json",
+    "sha256": "57bccf782116bf95b24aa744ce432869863811e56c1269413dd2e05736e0e4cd",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "75ee3ae829ee661bba45d3b7d30713b136abfc45ab13505327d91a9f5c9e481f",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "c64a1de00ce1ddfe9ce2ca411058d57d1645b46f4bcc1f6118f9a5c79bec9426",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "42088666ac91a763abbbfc10695338ad356fd4bbbbf08d7ecdc3d6206320f086",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "115bca6e4fd20df472189e993734cfbf076a3476e7208d1c113bd1706d102b1d",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "fb5cd6009e310a9d832457735c60dc4c72764afb5b16c48b0de2fab0060a5fa3",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 499,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "ecc605eb8157d98ca51bfc2ab735a71e5ac0117b77fd44b3a3efa7a08d1379c8",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 9,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": true,
+        "celebrating": false,
+        "size": 12
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsriot1200-11/receipt.json",
+    "sha256": "eacb1bc57d7be20d13c193f78e2a618ccce1850ee1725ba8e6a025f82a54792a",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "225fb9932b3107e27849f3f252879451a84c7ab27090a1c8148e4db481c3f636",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "09573b524a558ff14b5293d921142de6647c773f7b0fc2d4e3446644894ee123",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "da8ed386cf692b7965f80d0ba9e105628bea03c4e23fab261565420f6952821b",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "7c35769fb7cef14eb08d46ac22966f7b3393c0e1854fa5038939920abae47d07",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "9f0cec5045cbd5d56dd56e15d68ca27a997dfd48783c4ae930645546501864c9",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 499,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 275,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "1009e90cc7ac0a583a73e4b723737a26096de79da8f038152b476934985cf4e4",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 9,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": true,
+        "celebrating": false,
+        "size": 12
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newscalm800-11/receipt.json",
+    "sha256": "8033ba5802167683cd32fed3bf72545157c8b8dfcf1e7285bea2adb625930f81",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "d226397022aba1bc7d74dd87a3f3f8bba3ede4eea7b8eaec3994db54c8b47691",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "6b54e1797222efa8c956c8d5c76d19a8916bda8e4827e597aa12594036e0b306",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "519334fb9949934bc3981632136b77ab55daa772a803e64e378a504909c20e35",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "7f719d5c2b479e8ca203c3e24279f1ef2d6ae6e8f122f5ad126095935ae9a062",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Order has been restored.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 169,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "596e48b33b616ab434eb9be51a2d2ce53e139770b092457193f80bab762e39d8",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newscalm1200-11/receipt.json",
+    "sha256": "742c8abbfac20a06b1a09f9a94e2ea9f7256bf33c3026fada330a6913020b027",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "772126ad9cf2b86403d7a4f5cad3fb98c6264abb5fd4f5d19f832cf8293a5e18",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9ec47e17fd99180b37b61f2d4eeb5280482e283ee8309b8894d3c9f5b3b05844",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "954be073fa1677cce58baf106bf4f24327483153167b64796c6cd03bcc50d6d9",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "fec5876d3ad00900d78a74f737bdf555be90f414e63588ff063dff99f92ab774",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: Order has been restored.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 275,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "81c7d601f283a16617d714f01c12397311cf789615996af688fbf230756cf89a",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsrevolt800-11/receipt.json",
+    "sha256": "78195d7f165ed10e6b9f2878ee88226279e97622b55de2a19b6057acb58743cf",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "8d58da3f9002324f4a546f7b6df9d80626660427ecdf5d31260d2448ebb9fa96",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "433f73470d8cdc3982e9a4038c3629c69ae5c70fef2090c7cb3cbc56903392e9",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "b1884a28bcedf186dd992662387b21be3a6d9420e6df6628bc3d4c0989543172",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "60129114261545e0e95878169b83198fa0346288a90f913e802ac0ac5abc95f1",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "77eb7cced9f985ca4e46a114b7a87c4f4719a29bbad079adc698da2210f277d9",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 500,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 230,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Continued disorder has brought down the governments 6 government.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 177,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 0,
+          "Name": "governments 0"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "90bb2e50c2d9e6eb20a4daa4b7e02553513299c363cc70e1b3311430833ed7e9",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 9,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": true,
+        "celebrating": false,
+        "size": 12
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsrevolt1200-11/receipt.json",
+    "sha256": "59c993e2a267d5c39e8957d47777e5a22341b937d3a4930d254955865247c6fa",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "ddad0a38fe039e817888fd4c6eb34f7b4899632e5891ec35c6c5f366b605df0f",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "9ed996169749a18ea235245c69dc939c2a50e4e5ae9bc39d0b73535a59db3fcc",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 700,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "2b7646e35361a5cb925cbbfd6b2ff38d336d27ee67396f18712dd85a10378918",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "bef310317a639549e401fcbbb0799bc1d497d5e3b34606e4e01588f35bd5d9c9",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "3685e2bf9ddc7d7ce546f25a107b13925772c3895148e64dacabbf2b5235828f",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 12,
+            "Production": -38,
+            "FoodBox": 27,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 500,
+        "news": [
+          {
+            "Text": "Juniper: Civil disorder has stopped production and tax collection.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 302,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          },
+          {
+            "Text": "Juniper: Continued disorder has brought down the governments 6 government.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 12 \u00b7 Food stored 27 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 249,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 0,
+          "Name": "governments 0"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "f40e9c617d79ea27a5d3de0f544e75f8052d05946b38a5e072100869c79a739a",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 9,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": true,
+        "celebrating": false,
+        "size": 12
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsfestival800-11/receipt.json",
+    "sha256": "ddc78a43064c2da62413d6d83493af419a2f7e1e359fd1f2dca2de9f256fc946",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "3d0ada32665ec31daf80a9bebec05e7587c39c3358e68e1f22b23636f6fb9068",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "4eae1b5a50bfa75a72b21e682a5a4479a199e58e012c60f1f8d45cf42122a038",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 100,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "7a5ff7853d69c62edc229e7c703edc2dcae9459bf5667ced14715701c1f1823b",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "b71d440714585c832186d6972b97bb4813090213fbaeb7c5c612d204c843da48",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "2c11425fb4e191f6d412a119fd0c4009366c25ebf25122dacc2cc92e7f423013",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 4,
+            "Production": -38,
+            "FoodBox": 19,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 505,
+        "news": [
+          {
+            "Text": "Juniper: The citizens are celebrating their ruler.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 4 \u00b7 Food stored 19 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 169,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "71bea43703f068235e5e9fedcbe1cb987a36f81a46d9da5eaeacfc847751feaa",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 17,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": true,
+        "size": 4
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsfestival1200-11/receipt.json",
+    "sha256": "22df1e1eb56fbaeed019335c89d10e67322a1fa53d77d02627792849b9f732d4",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "8bcad1449abff193be2e7aeeb1d16cb96f8d71d293a1b50f21e1286ff2872ae3",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "3852f37925b20b5d73e2741e57d3ff1b616ddfa6b2de69dd5e55969c4a0d797a",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "text": "Your civilization has reached 100,000 people."
+      },
+      {
+        "name": "prompt1",
+        "sha256": "aa24e60f9acffb7281aadada11e3b7ba9ca8a5d2a99c0816ee53752c089696c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "879bde10239412b29f3609b430a5fede79a4c8b45b94bf20f8ca1e5346b9e1f5",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "fdb237b43408206fd27e7f98489c1f333159e692b257db63e48f8df26ad051dd",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 4,
+            "Production": -38,
+            "FoodBox": 19,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 505,
+        "news": [
+          {
+            "Text": "Juniper: The citizens are celebrating their ruler.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 4 \u00b7 Food stored 19 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 275,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "e537cf2be52778664b4dc71927eed2467033c63b80e5e706774c1a990f0d1032",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 17,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": true,
+        "size": 4
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsended800-11/receipt.json",
+    "sha256": "2ce1bd0fb141cd62c85b89b92e91f5ca5448b6079bf2171f732efaf7595072c5",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "a500f59bbc921f614a3dd363a6ebe273006e20c3759eda4e2513c5ee7793cef9",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "88efc3c28ee396b1039c3316b6fa365a695e2f730cdd4e1e4a8d8ee0c7ab19d5",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "c02221ac89222087e2a6e517394a6ac9e1c61063107284be67dc050cbdd8121d",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "6d901c826d48afde81c9b0aac6da6479905ebdbe9fd42588a5c809b017c00e05",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: The celebration has ended.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 594,
+              "y": 169,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "596e48b33b616ab434eb9be51a2d2ce53e139770b092457193f80bab762e39d8",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsended1200-11/receipt.json",
+    "sha256": "928e63a8f19764a0049040df82253c639cce7be81cadce79a6b12581150cdd08",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "3cd4448c6e53abf7c00135a8e923e831c030cb5f320377001143da1b922f9629",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "a0fefda31935093147113e97fb2fc5209c254ab7771cd9b810a5a04ca61ae4be",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "d608804f29477d2b414e53b173014064335ae3078cdda83d7d881956721e58f2",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "c7839de51a4cc7d63312a49758d7d129ace0fdf77cb066e152e799a6feeeba86",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 2,
+            "Production": -38,
+            "FoodBox": 10,
+            "ShieldBox": 0
+          }
+        },
+        "units": [],
+        "gold": 502,
+        "news": [
+          {
+            "Text": "Juniper: The celebration has ended.",
+            "details": {
+              "Item": null,
+              "Caption": "At report \u00b7 Size 2 \u00b7 Food stored 10 \u00b7 Shields stored 0",
+              "ReviewProduction": false
+            },
+            "zoom": {
+              "x": 794,
+              "y": 275,
+              "width": 56,
+              "height": 30,
+              "enabled": true
+            }
+          }
+        ],
+        "government": {
+          "Id": 2,
+          "Name": "governments 2"
+        }
+      },
+      {
+        "name": "review",
+        "sha256": "81c7d601f283a16617d714f01c12397311cf789615996af688fbf230756cf89a",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "production": {
+          "Item": -38,
+          "Name": "improvements 38",
+          "Stock": 0,
+          "Cost": 100,
+          "Turns": 50,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "facilities": [
+          1
+        ],
+        "disorder": false,
+        "celebrating": false,
+        "size": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsvisit800-11/receipt.json",
+    "sha256": "55815212c757c03ef3784aff1a7cac4e3b0ba4d012e951a793adf079c1cb70a9",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "b3394115836fdcf4621a7792311df3096ae1affcafb13fff6d40c5738bc7087f",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "6f4c65278f114992355482a6e934846802cc36b211a8bc3e53ced27bb552ca0e",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "489cbb6a098750158369adf1c84e5b84881388d171399a482f3dfe8d2169fc89",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "a8ddae14295e90b98bb09cb597472c5abe61cbb60da07ca5579dbcb497f98d0e",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "5488d05cb438abf49201dc8222ab27ea1db27478c0d6fec53b667007b3c4e283",
+        "size": "800x600"
+      },
+      {
+        "name": "visit",
+        "sha256": "96b197de8dc980e78acbf269803880d4d6f7417f46d6cdb12cdf0d681269344b",
+        "size": "800x600"
+      },
+      {
+        "name": "turn-visit",
+        "turn": 3,
+        "exit": "Proceed",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "9653be98a5e3c09fb826b87f6de2bc4d1fa7d1a1c562496e19cdf993bee0b894",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsvisit1200-11/receipt.json",
+    "sha256": "24554f7483b53a0121ddef7342b78f09750ed4f81e0dddfb5291ce3341b6ed9a",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "76cb23b1ddf7a4809238011e825fa1d985383e9fbc8b758030611f5d4b923f46",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "2b46a7d31eab8f833f17495f429db36bc0438994cc8612520eb1d5df7130f72f",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "6577a12b7bc104040fffdae9faaaa8cd4b85bbadb4b7e77c5891b5bf62e9a93c",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "f5cd0791e18346edc4eaaa58a5dc6bd72bfdb091127dbcb1fd241346e514677a",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "fb0887df578cb4f2717255fb3c310af7c493ad4476a3869da725226cb61ce14c",
+        "size": "1200x850"
+      },
+      {
+        "name": "visit",
+        "sha256": "ab44efb0f302135281417cb320c8551bb4e636938c9c49f832eb1adcbfa01db5",
+        "size": "1200x850"
+      },
+      {
+        "name": "turn-visit",
+        "turn": 3,
+        "exit": "Proceed",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "6f519ecc6df1a708d9a00616e4f9250899972a69cc85916fbe47f05730f9e5cc",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsdisabled800-11/receipt.json",
+    "sha256": "134b140b7b468bc7215db95165e693a714d2e876290808087b60f709b1600150",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "cfdefe722af12122a8de1cc9412ee771e270ebe5542893492e277fecd9b38ec8",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "6f4c65278f114992355482a6e934846802cc36b211a8bc3e53ced27bb552ca0e",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "489cbb6a098750158369adf1c84e5b84881388d171399a482f3dfe8d2169fc89",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "f04bc619126573f1da89a7b50109af508d5998481dbf4354bc73772c48ee4020",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "17b9f19cfe617e1b3dd957d06d7279fe22c3ec85d5575a4993c7fd9fd4a2297f",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "8b4a69d8f326289b384ff2ff2958fa90b4e220fcc8b6106e6ef3ff8602caf2a4",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsdisabled1200-11/receipt.json",
+    "sha256": "667310888472f485d561d995ce9c348dbf08bb5ea81c33a6197e298f5d2df170",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "a056238ec5a6c65e88667c340015e00120c43dafa8a5bdfa8c7bd8ba675cc2fe",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "2b46a7d31eab8f833f17495f429db36bc0438994cc8612520eb1d5df7130f72f",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "6577a12b7bc104040fffdae9faaaa8cd4b85bbadb4b7e77c5891b5bf62e9a93c",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "894cffd0e1ca1e1a2c9bace434c5219f6b0e1d25dcee5e4298d7948dd67c7e25",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "175a5107a5e77619957788479b480d40ec81d8a9edd6fa3aab4db28903b33cd7",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "730a236ec478804de8612c994957229925ada5a1467b6427fa2022a872d2276e",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsempty800-11/receipt.json",
+    "sha256": "28874eddb9320b1e7e6b04324e60b79aa74d448a939ec8fec0c2e55115fbda72",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "2a0d0193b88d21ba5ab6cfcd5357590071e7febffecea9ca2d2fbd52b0764a4e",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "373d9024d77aed873b31cd7a48c83c0b173b59d9f11f1d3b36258a1f3453fe78",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "8eafc574421e5a0f125df8f420dd825d0e4e8dccb9db529b8093c875a408f178",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "a8ddae14295e90b98bb09cb597472c5abe61cbb60da07ca5579dbcb497f98d0e",
+        "size": "800x600"
+      },
+      {
+        "name": "load",
+        "sha256": "a8ddae14295e90b98bb09cb597472c5abe61cbb60da07ca5579dbcb497f98d0e",
+        "size": "800x600"
+      },
+      {
+        "name": "visit",
+        "sha256": "96b197de8dc980e78acbf269803880d4d6f7417f46d6cdb12cdf0d681269344b",
+        "size": "800x600"
+      },
+      {
+        "name": "turn-visit",
+        "turn": 3,
+        "exit": "Proceed",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "0f4529080372256a9c89426116cfd735eb97490d6d5ba543f1fbe46656300a25",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  },
+  {
+    "path": "build/m5a/newsempty1200-11/receipt.json",
+    "sha256": "7e998a56e515cdaaaf0dc5e221a0b8da9b8202cf4ee7d8b4594a4755e27a0fbc",
+    "driver": "cb4eb0480f731925047db3d3361137e60080b0f7b0745ae81af42d1a27334426",
+    "fixture": "2aa61d22d2bb1970519f9c6528bfa7306f7ce8d74e7a9467ccc3570294125f77",
+    "checks": [
+      {
+        "name": "supplies",
+        "sha256": "3ec28457f4f5bb63b2bbbd320d27e05ae7095e6728d73dd6c1f0a9be040e0873",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "5c688854507ccaf83198d9b9ec03246cddb281342abd0b90950eeab58743bf35",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm-food",
+        "sha256": "f5cd0791e18346edc4eaaa58a5dc6bd72bfdb091127dbcb1fd241346e514677a",
+        "size": "1200x850"
+      },
+      {
+        "name": "load",
+        "sha256": "f5cd0791e18346edc4eaaa58a5dc6bd72bfdb091127dbcb1fd241346e514677a",
+        "size": "1200x850"
+      },
+      {
+        "name": "visit",
+        "sha256": "ab44efb0f302135281417cb320c8551bb4e636938c9c49f832eb1adcbfa01db5",
+        "size": "1200x850"
+      },
+      {
+        "name": "turn-visit",
+        "turn": 3,
+        "exit": "Proceed",
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 0,
+          "Cost": 10,
+          "Turns": 3,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "a8ed05dfa2942e439449f1f892a6aa92e4bbd2a65c7bb99b43d6757f07836064",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1a942cc405cb16945da44ddc69bfccd4cee28e0103eef54f7ab97bbd9302babd"
+  }
+]

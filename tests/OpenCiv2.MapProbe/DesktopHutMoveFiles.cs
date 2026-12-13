@@ -613,6 +613,103 @@ internal static class DesktopHutMoveFiles
                     city.Supplies[0] = (sbyte)(cargo == "empty" ? -1 : 1);
                     city.Supplies[1] = -2;
                     city.Supplies[2] = -3;
+                    if (cargo is "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "abandon" or "lasttown")
+                    {
+                        var rules = runtime.Process.Rules.Definitions;
+                        var slot = game.Player.OwnCities().Records.Single().Slot;
+                        world.Globals.MessageOptions.UnitBuilt = world.Globals.MessageOptions.ImprovementBuilt = false;
+                        BuildingQueries.SetBuilding(world, slot, BuildingIds.Temple, cargo == "repeat");
+                        rules.Improvements[BuildingIds.Temple] = rules.Improvements[BuildingIds.Temple] with { Prerequisite = AdvanceReference.None, CostRows = 4 };
+                        city.Production = -BuildingIds.Temple;
+                        city.Flags.Autobuild = cargo == "automatic";
+                        city.Flags.UnitsOnlyAutomation = city.Flags.Autobuild;
+                        units[2] = units[2] with { Role = RuleRole.Defend, ObsoleteBy = AdvanceReference.Never };
+                    }
+                    if (cargo == "diplomat")
+                    {
+                        city.Production = 2;
+                        units[2] = units[2] with { Role = RuleRole.Diplomacy };
+                    }
+                    if (cargo == "obsolete")
+                    {
+                        city.Production = 2;
+                        ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
+                        civ.Advances = civ.Advances.With(AdvanceIds.Trade);
+                        units[2] = units[2] with { ObsoleteBy = (AdvanceReference)AdvanceIds.Trade };
+                        units[3] = units[3] with { Role = RuleRole.Defend, Prerequisite = (AdvanceReference)AdvanceIds.Trade, CostRows = 3 };
+                    }
+                    if (cargo is "lasttown" or "abandon")
+                    {
+                        world.Globals.Difficulty = Difficulty.Prince;
+                        city.Production = 2;
+                        city.Size = 1;
+                        city.FoodBox = 5;
+                        units[2] = units[2] with { Role = RuleRole.Settle };
+                        var stacks = new StackOperations(world, new(100000, 128));
+                        var create = new UnitCreation(world, runtime.Process, stacks, new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                            () => throw new InvalidOperationException("No spare town"));
+                        MapPoint site = new(city.Position.X == 0 ? 6 : 0, 4);
+                        world.Map.TileAt(site).Terrain = Terrain.Grassland;
+                        var other = towns.Create(game.Player.Identity.Observer, site) ?? throw new InvalidOperationException("No town");
+                        world.Entities.Cities.At(other).Name = "Grove";
+                    }
+                    if (cargo is "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended")
+                    {
+                        ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
+                        var rules = runtime.Process.Rules.Definitions;
+                        var slot = game.Player.OwnCities().Records.Single().Slot;
+                        world.Globals.Difficulty = Difficulty.Prince;
+                        world.Globals.MessageOptions.Disorder = world.Globals.MessageOptions.OrderRestored = world.Globals.MessageOptions.Celebration = false;
+                        civ.Government = cargo == "revolt" ? Government.Democracy : Government.Monarchy;
+                        civ.Gold = cargo == "upkeep" ? 0 : 500;
+                        civ.ScienceRate = 7;
+                        civ.TaxRate = 3;
+                        city.Flags.Celebrating = cargo == "ended";
+                        city.Flags.Disorder = cargo is "calm" or "revolt";
+                        city.FoodBox = (short)(cargo == "limit" ? 500 : cargo == "famine" ? -1 : 12);
+                        city.Size = (sbyte)(cargo switch { "riot" or "revolt" => 12, "limit" => 6, "festival" => 4, "famine" => 3, _ => 2 });
+                        city.WorkedTiles = new CityWorkSet().With(20, true);
+                        city.SpecialistCount = (byte)city.Size;
+                        for (int i = 0; i < city.Size; ++i)
+                            city.Specialists[i] = cargo == "festival" ? SpecialistKind.Entertainer : SpecialistKind.Scientist;
+                        city.ShieldBox = 0;
+                        city.Production = -BuildingIds.Capitalization;
+                        if (cargo is "festival" or "riot" or "revolt")
+                        {
+                            var working = new CityWorking(world, rules, new StackOperations(world, new(100000, 128)));
+                            rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { Trade = 5, Food = 3, Shields = 2 };
+                            city.SpecialistCount = 0;
+                            city.Specialists = default;
+                            if (cargo == "festival")
+                            { civ.ScienceRate = 3; civ.TaxRate = 0; }
+                            for (int i = 0; i <= 20; i++)
+                            {
+                                var point = working.TilePosition(slot, i);
+                                if (!world.Map.Geometry.InBounds(point)) continue;
+                                world.Map.TileAt(point).Terrain = Terrain.Grassland;
+                                MapKnowledge.Explore(world, world.Multiplayer.LocalHuman, point);
+                                MapKnowledge.Remember(world, world.Multiplayer.LocalHuman, point);
+                                if (i < city.Size) city.WorkedTiles = city.WorkedTiles.With(i, true);
+                            }
+                        }
+                        if (cargo == "shortage")
+                        {
+                            var stacks = new StackOperations(world, new(100000, 128));
+                            var create = new UnitCreation(world, runtime.Process, stacks, new StackEffects());
+                            units[2] = units[2] with { Role = RuleRole.Defend };
+                            rules.Cosmic = rules.Cosmic with { MonarchyFreeSupport = 0 };
+                            for (int i = 0; i < 4; ++i)
+                            {
+                                var guard = create.Create(new(2), game.Player.Identity.Observer, city.Position) ?? throw new InvalidOperationException("No guard");
+                                world.Entities.Units.At(guard).Home = slot;
+                            }
+                        }
+                        rules.Cosmic = rules.Cosmic with { AqueductSize = 6 };
+                        BuildingQueries.SetBuilding(world, slot, BuildingIds.Aqueduct, false);
+                        BuildingQueries.SetBuilding(world, slot, BuildingIds.Temple, cargo == "upkeep");
+                        rules.Improvements[BuildingIds.Temple] = rules.Improvements[BuildingIds.Temple] with { Upkeep = 20, CostRows = 4 };
+                    }
                     if (cargo == "trade")
                     {
                         ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];

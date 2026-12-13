@@ -48,6 +48,13 @@ internal sealed class CityManagementView : Border
     private CityProductionChoices? shownChoices;
     internal ProductionAdviceDisplay? Advice { get; private set; }
     private bool revealAdvice;
+    private readonly Button exit;
+    internal string ExitAction => (string)exit.Content!;
+    internal void BeginTurnVisit()
+    {
+        exit.Content = "Proceed";
+        ToolTip.SetTip(exit, "Return to play after this city review");
+    }
     internal void SetAdvice(ProductionAdviceDisplay? value)
     {
         if (ReferenceEquals(value, Advice))
@@ -91,7 +98,7 @@ internal sealed class CityManagementView : Border
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
         var header = new DockPanel();
-        var exit = Make("close", "Close city", close);
+        exit = Make("close", "Close city", close);
         DockPanel.SetDock(exit, Dock.Right);
         header.Children.Add(exit);
         DockPanel.SetDock(actions, Dock.Right);
@@ -555,7 +562,17 @@ internal sealed class CityManagementView : Border
             submit(command, report.City, key is null ? [] : [new(key, value!)]);
     }
 
-    public void Close() { SetAdvice(null); dismissOrders = null; IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
+    public void Close()
+    {
+        exit.Content = "Close city";
+        ToolTip.SetTip(exit, null);
+        SetAdvice(null);
+        dismissOrders = null;
+        IsVisible = false;
+        Dismiss();
+        shown = null;
+        restoreFocus = null;
+    }
     public void Conceal()
     {
         ++generation;

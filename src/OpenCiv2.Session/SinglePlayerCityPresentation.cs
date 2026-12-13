@@ -32,26 +32,37 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     public void DrawImprovements(CitySlot city) => Publish();
     public void CompletionSound(CitySlot city, int improvement) { }
     public void AnimateNuclear(MapPoint point) { }
-    private void Tell(int recipient, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, CityTarget? target = null)
+    private void Tell(int recipient, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, CityTarget? target = null, int? item = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
         string message = Current.CityNoticeText is { } authored ? authored(kind, values ?? new()) : text;
         var notify = Current.Notify ?? throw new InvalidOperationException("City presentation requires a scoped notice publisher");
-        if (target is { } city && Current.NoticeSource is { } source && !World.Globals.MessageOptions.ZoomToCity)
-        { source.Publish(notify, new((byte)recipient), message, city); }
+        if (Current.NoticeSource is { } source && (target is not null || item is not null))
+        {
+            bool review = kind is CityNoticeTextKind.ImprovementBuilt or CityNoticeTextKind.UnitBuilt or
+                CityNoticeTextKind.ProductionUpgraded or CityNoticeTextKind.InvalidBuild or CityNoticeTextKind.BadSpace;
+            string facts = "";
+            if (target is { } city && World.Entities.Cities.Live(city.Slot))
+            {
+                ref var record = ref World.Entities.Cities.At(city.Slot);
+                if (record.Token == city.Token && record.Owner.Value == recipient)
+                { facts = $"At report · Size {record.Size} · Food stored {record.FoodBox}" + (review ? "" : $" · Shields stored {record.ShieldBox}"); }
+            }
+            source.Publish(notify, new((byte)recipient), message, World.Globals.MessageOptions.ZoomToCity ? null : target, new(item, facts, review));
+        }
         else
         { notify(new((byte)recipient), message); }
     }
-    private void CityNotice(CitySlot city, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null)
+    private void CityNotice(CitySlot city, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null)
     {
         ref readonly var value = ref World.Entities.Cities.At(city);
-        CityNotice(new CityTarget(city, value.Token), value.Owner.Value, value.Name, text, kind, values);
+        CityNotice(new CityTarget(city, value.Token), value.Owner.Value, value.Name, text, kind, values, item);
     }
-    private void CityNotice(CityTarget target, int owner, string name, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null)
+    private void CityNotice(CityTarget target, int owner, string name, string text, CityNoticeTextKind kind, CityNoticeTextValues? values = null, int? item = null)
     {
         if (!World.Multiplayer.Saved.AutoplayActive)
-        { Tell(owner, $"{name}: {text}", kind, (values ?? new()) with { City = name }, target); }
+        { Tell(owner, $"{name}: {text}", kind, (values ?? new()) with { City = name }, target, item); }
     }
     private string UnitName(UnitType type) => RuleText.Display(Current.Process.Rules.Definitions.Units[type.Value].Identity.Name);
     private string Improvement(int item) => RuleText.Display(Current.Process.Rules.Definitions.Improvements[item].Identity.Name);
@@ -63,6 +74,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     public void Famine(CitySlot city, FamineCause cause, string? detail) => CityNotice(city, cause switch
     {
         FamineCause.SettlerSupport => $"Food shortages threaten support for {detail}.",
+        FamineCause.Population when World.Calculation.FoodOut < 1 => "Food shortages cost one population.",
         FamineCause.Population => "Food shortages threaten the population.",
         FamineCause.FoodRoute => $"Food shortages affect the food route to {detail}.",
         _ => throw new ArgumentOutOfRangeException(nameof(cause))
@@ -77,22 +89,22 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     public void FoodShortage(CitySlot city) => CityNotice(city, "Food consumption exceeds production.", CityNoticeTextKind.FoodShortage);
     public void Upgraded(CitySlot city, UnitType oldType, UnitType newType) =>
         CityNotice(city, $"Production has changed from {UnitName(oldType)} to {UnitName(newType)}.",
-            CityNoticeTextKind.ProductionUpgraded, new(Item: UnitName(newType), Previous: UnitName(oldType)));
+            CityNoticeTextKind.ProductionUpgraded, new(Item: UnitName(newType), Previous: UnitName(oldType)), newType.Value);
     // The producing city may already have disappeared when a final settler is announced.
-    public void Built(UnitCompletionNotice notice) => CityNotice(notice.City, notice.Owner, notice.CityName, $"Completed {UnitName(notice.Type)}.", CityNoticeTextKind.UnitBuilt, new(Item: UnitName(notice.Type)));
-    public void InvalidBuild(CitySlot city, int improvement, string name) => CityNotice(city, $"Cannot build {RuleText.Display(name)}: it has already been built.", CityNoticeTextKind.InvalidBuild, new(Item: RuleText.Display(name)));
-    public void BadSpace(CitySlot city, int improvement, string name) => CityNotice(city, $"Cannot add {RuleText.Display(name)} to the spaceship.", CityNoticeTextKind.BadSpace, new(Item: RuleText.Display(name)));
+    public void Built(UnitCompletionNotice notice) => CityNotice(notice.City, notice.Owner, notice.CityName, $"Completed {UnitName(notice.Type)}.", CityNoticeTextKind.UnitBuilt, new(Item: UnitName(notice.Type)), notice.Type.Value);
+    public void InvalidBuild(CitySlot city, int improvement, string name) => CityNotice(city, $"Cannot build {RuleText.Display(name)}: it has already been built.", CityNoticeTextKind.InvalidBuild, new(Item: RuleText.Display(name)), -improvement);
+    public void BadSpace(CitySlot city, int improvement, string name) => CityNotice(city, $"Cannot add {RuleText.Display(name)} to the spaceship.", CityNoticeTextKind.BadSpace, new(Item: RuleText.Display(name)), -improvement);
     public void Manhattan(CitySlot city, int recipient) => Tell(recipient,
         $"{Improvement(BuildingIds.Capitalization + 1 + WonderIds.Manhattan)} is complete. Nuclear weapons can now be built.",
         CityNoticeTextKind.Manhattan, new(Item: Improvement(BuildingIds.Capitalization + 1 + WonderIds.Manhattan)));
     public void Built(ImprovementCompletionNotice notice)
     {
         if (notice.ForcedCityNotice)
-        { CityNotice(notice.City, notice.Owner, notice.CityName, $"Completed {RuleText.Display(notice.ItemName)}.", CityNoticeTextKind.ImprovementBuilt, new(Item: RuleText.Display(notice.ItemName))); }
+        { CityNotice(notice.City, notice.Owner, notice.CityName, $"Completed {RuleText.Display(notice.ItemName)}.", CityNoticeTextKind.ImprovementBuilt, new(Item: RuleText.Display(notice.ItemName)), -notice.Improvement); }
         else
         {
             Tell(viewer(), $"The {notice.Adjective} civilization completed {RuleText.Display(notice.ItemName)} in {notice.CityName}.",
-            CityNoticeTextKind.WonderBuilt, new(City: notice.CityName, Item: RuleText.Display(notice.ItemName), Adjective: notice.Adjective));
+            CityNoticeTextKind.WonderBuilt, new(City: notice.CityName, Item: RuleText.Display(notice.ItemName), Adjective: notice.Adjective), item: -notice.Improvement);
         }
     }
     public void AlmostWonder(AlmostWonderNotice notice) => Tell(viewer(),
@@ -103,7 +115,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     public void WonderMovie(int wonder) => wonderMovie(wonder);
     public void Astronauts() => Tell(viewer(), "The space program has revealed the locations of all cities.", CityNoticeTextKind.Astronauts);
     public void SupportShortage(CitySlot city, UnitTarget selected, UnitType type) =>
-        CityNotice(city, $"Production cannot support {UnitName(type)}; a unit must be disbanded.", CityNoticeTextKind.SupportShortage, new(Item: UnitName(type)));
+        CityNotice(city, $"Production cannot support {UnitName(type)}; a unit must be disbanded.", CityNoticeTextKind.SupportShortage, new(Item: UnitName(type)), type.Value);
     public void UnitRemoved(CitySlot city, UnitTarget selected, bool shortage) => Publish();
     public void MoodNotice(CityMoodNotice notice) => CityNotice(new CityTarget(notice.City, World.Entities.Cities.At(notice.City).Token), notice.Owner, World.Entities.Cities.At(notice.City).Name, notice.Kind switch
     {
@@ -136,7 +148,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     });
     public void InHock(ImprovementLostNotice notice) => CityNotice(new CityTarget(notice.City, World.Entities.Cities.At(notice.City).Token), notice.Owner, World.Entities.Cities.At(notice.City).Name,
         $"Unable to pay upkeep for {RuleText.Display(notice.Name)}. It was sold for {notice.Credit} gold.",
-        CityNoticeTextKind.InHock, new(Item: RuleText.Display(notice.Name), Gold: notice.Credit.ToString(CultureInfo.InvariantCulture)));
+        CityNoticeTextKind.InHock, new(Item: RuleText.Display(notice.Name), Gold: notice.Credit.ToString(CultureInfo.InvariantCulture)), -notice.Building);
     public void WorkerOverflow(CitySlot city) => CityNotice(city, "Some citizens could not be assigned to worked tiles or specialist roles.", CityNoticeTextKind.WorkerOverflow);
     public void Completed(CityTarget city, bool zoom)
     {

@@ -218,6 +218,144 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_city_news(driver, window, start, wait, read, capture, checks, variant):
+    driver.click(window, read()["controls"]["end"])
+    prior = None
+    for i in range(8):
+
+        def advanced(s):
+            if not s.get("prompt"):
+                return (s.get("play") or {}).get("Turn", -1) > start["play"]["Turn"] and s["play"]["CanAct"]
+            question = (s.get("command") or {}).get("Interaction")
+            if not question or question["Id"] == prior or question["Spec"]["Prompt"] != s["prompt"]:
+                return False
+            box = s["choices"].get("0") or {}
+            return box.get("enabled") and box.get("height", 0) > 0
+
+        current = wait(advanced)
+        if not current.get("prompt"):
+            break
+        prior = current["command"]["Interaction"]["Id"]
+        checks.append(dict(name="decision", text=current["prompt"]))
+        capture("prompt" + str(i))
+        reply = "1" if variant == "abandon" and "Abandon Juniper" in current["prompt"] else "0"
+        if "Abandon Juniper" in current["prompt"]:
+            assert read()["focusedReply"]==0
+            if variant=="lasttown":
+                driver.key("Return")
+                continue
+        driver.click(window, read()["choices"][reply])
+    assert not current.get("prompt")
+    capture("settled")
+    driver.click(window, read()["controls"]["tools"])
+    shown = wait(lambda s: s.get("log") is not None)
+    capture("messages")
+    assert shown["play"]["Turn"] == start["play"]["Turn"] + 1
+    roster = {r["Name"]: r for r in shown["cities"]["Records"]}
+    units = [u["Unit"]["Type"]["Value"] for u in shown["play"]["Units"]]
+    checks.append(
+        dict(
+            name="settled-turn",
+            turn=shown["play"]["Turn"],
+            cities=roster,
+            units=units,
+            gold=shown["play"]["Gold"],
+            news=shown["cityNews"],
+            government=shown["play"]["Government"],
+        )
+    )
+    if variant in ("lasttown", "abandon"):
+        assert sum(c.get("text", "").startswith("Abandon Juniper") for c in checks) == 1
+        assert "Grove" in roster and ("Juniper" in roster) == (variant == "lasttown")
+        assert (2 in units) == (variant == "abandon")
+    else:
+        expected = {
+            "build": "Completed improvements 4",
+            "automatic": "Completed improvements 4",
+            "repeat": "Cannot build",
+            "obsolete": "Unit 2 to Unit 3",
+            "shortage": "Production cannot support",
+            "diplomat": "Completed Unit 2",
+            "famine": "Food shortages cost one population",
+            "limit": "Growth requires",
+            "upkeep": "Unable to pay upkeep",
+            "riot": "Civil disorder",
+            "calm": "Order has been restored",
+            "revolt": "Continued disorder",
+            "festival": "citizens are celebrating",
+            "ended": "celebration has ended",
+        }[variant]
+
+        def find(state):
+            return [n for n in state["cityNews"] if expected in n["Text"]]
+
+        count = 2 if variant == "shortage" else 1
+        assert len(find(shown)) == count, shown["cityNews"]
+        if variant == "shortage":
+            assert units.count(2) == 2 and len(start["play"]["Units"]) == 4
+        if variant == "diplomat":
+            assert units.count(2) == 1
+        item = find(read())[0]
+        assert "Juniper" in item["Text"] and item["details"]["Caption"]
+        driver.click(window, item["zoom"])
+
+        def prepared(s):
+            return (
+                s.get("cityOpen")
+                and s.get("city")
+                and (s["cityControls"].get("production") or {}).get("enabled")
+                and s["play"]["CanAct"]
+                and not s.get("prompt")
+            )
+
+        review = wait(prepared)
+        capture("review")
+        report = review["city"]["City"]
+        prod = report["Production"]
+        assert report["Name"] == "Juniper" and review["cityExitAction"] == "Close city"
+        facilities = [f["Item"] for f in report["Facilities"]]
+        checks.append(
+            dict(
+                name="review",
+                production=prod,
+                facilities=facilities,
+                disorder=report["Disorder"],
+                celebrating=report["Celebrating"],
+                size=report["Size"],
+            )
+        )
+        if variant == "famine":
+            assert report["Size"] == 2 and "Size 3" in item["details"]["Caption"]
+        if variant == "limit":
+            assert report["Size"] == 6 and 9 not in facilities and "Food consumption exceeds" in shown["log"]
+        if variant == "upkeep":
+            assert 4 not in facilities and shown["play"]["Gold"] == 40
+        if variant in ("riot", "revolt", "calm"):
+            assert report["Disorder"] == (variant != "calm")
+        if variant == "revolt":
+            assert shown["play"]["Government"]["Name"] == "governments 0" and "Civil disorder" in shown["log"]
+        if variant in ("festival", "ended"):
+            assert report["Celebrating"] == (variant == "festival")
+        if variant in ("build", "automatic", "repeat"):
+            assert item["details"]["Item"] == -4 and 4 in facilities
+            assert prod["Item"] == (2 if variant == "automatic" else -4)
+            assert prod["Automated"] == (variant == "automatic")
+            assert prod["Stock"] >= 2000 if variant == "repeat" else prod["Stock"] == 0
+        if variant == "obsolete":
+            assert item["details"]["Item"] == 3 and 3 in units and prod["Item"] == 3
+        if variant == "build":
+            driver.click(window, read()["cityControls"]["production"])
+            wait(lambda s: (s.get("choices", {}).get("2") or {}).get("height", 0) > 0)
+            capture("reselect")
+            driver.click(window, read()["choices"]["2"])
+            changed = wait(lambda s: prepared(s) and s["city"]["City"]["Production"]["Item"] == 2)
+            capture("next")
+            checks.append(dict(name="next", production=changed["city"]["City"]["Production"]))
+        driver.click(window, read()["cityControls"]["close"])
+        back = wait(lambda s: s.get("log") is not None and not s.get("cityOpen"))
+        assert len(find(back)) == count and back["play"]["Turn"] == shown["play"]["Turn"]
+
+
 def check_industry(driver, window, wait, read, capture, checks, variant):
     def ready(s):
         return (
@@ -242,6 +380,7 @@ def check_industry(driver, window, wait, read, capture, checks, variant):
     driver.button(1, 1)
     driver.button(1, 0)
     city = wait(ready)
+    assert city["cityExitAction"]=="Close city"
     capture("city")
 
     def open_choices():
@@ -1903,7 +2042,7 @@ def main():
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
-    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -3152,6 +3291,8 @@ def main():
                 checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
                 driver.key('Escape')
                 wait(lambda s:not s.get('advisorsOpen'))
+            elif args.cargo in ('diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
+                check_city_news(driver,window,start,wait,read,capture,checks,args.cargo)
             elif args.cargo=='trade':
                 driver.key('F5')
                 trade=wait(lambda s:s.get('advisorPrepared') and s.get('supplySearch'))
@@ -3246,10 +3387,19 @@ def main():
                 if args.cargo!='disabled':
                     wait(lambda s:s.get('cityOpen') and (s.get('cityControls',{}).get('close') or {}).get('enabled'))
                     capture('visit')
-                    driver.click(window, read()['cityControls']['close'])
+                    visit=read()
+                    assert visit['cityExitAction']=='Proceed' and visit['city']['City']['Name']=='Juniper'
+                    assert visit['play']['Turn']==start['play']['Turn']+1
+                    checks.append(dict(name='turn-visit',turn=visit['play']['Turn'],exit=visit['cityExitAction'],production=visit['city']['City']['Production']))
+                    if args.cargo=='empty':
+                        driver.key('Escape')
+                    else:
+                        driver.click(window,visit['cityControls']['close'])
                 settled=wait(lambda s:not s.get('cityOpen') and not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
                 assert settled['play']['Turn']==start['play']['Turn']+1
                 capture('return')
+                if args.cargo!='disabled':
+                    assert settled['play']['ActiveUnit']==visit['play']['ActiveUnit'] and settled['command']==visit['command']
             elif args.ship:
                 check_ship(driver, window, wait, read, capture, checks, args.ship, root, args.probe)
             elif args.throne:

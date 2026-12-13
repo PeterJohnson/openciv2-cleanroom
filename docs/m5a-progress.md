@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. Turn notices remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. Wonder races and capture remain. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1928,6 +1928,43 @@ bindings, hotseat owner, bundled startup, resume and autosave. P04, P06,
 C06 and A02 passed 122 focused cases.
 All 3,324 native cases passed.
 
+## City turn review
+
+[38 desktop runs](validation/m5a-news.json) used the production desktop
+and the unit orders driver's `--cargo` fixtures at 800×600 and 1200×850.
+The log retains authored wording and adds item art and event-time stores
+when available. Older saved history has no inferred target or illustration.
+The initial abandonment run observed an outgoing prompt after its reply.
+The recorded driver waits for a new live interaction and enabled control.
+
+- **CI01**. After the trade unit's load choice and research question,
+  Juniper opened with Proceed. Clicking it or pressing Escape restored the
+  same command and active unit exactly one turn later. With zoom disabled
+  the mandatory cargo decision still ran and no visit opened.
+- **CI10**. Review build opened a completed temple. C06 retained the manual
+  item until the player chose a unit. Automatic production picked a unit
+  without that input. An invalid repeat preserved the stock, obsolescence
+  upgraded unit 2 to 3, and the diplomat appeared with its completion
+  notice. Both responses to the last citizen's settler were checked against
+  the surviving cities and units. Keep city had focus and Enter preserved the city. A deliberate click
+  abandoned it. The lost city's notice had no Zoom target.
+  Wonder completion is tracked under CI13.
+- **CI11**. Famine reduced size three to two, a missing aqueduct stopped
+  growth, and both growth and food warnings remained readable. Two of
+  four guards were removed for lack of support. Unpaid upkeep sold the temple
+  for 40 gold. Each live report opened the affected city and returned to
+  the same turn and log.
+- **CI12**. Disorder, restoration, revolution from democracy to anarchy,
+  and both celebration transitions were checked against the resulting
+  government or prepared city flags. Revolt retained both messages.
+
+[Control probes](validation/m5a-news-controls.json) cover advisor,
+binding, hotseat and bundled startup, resume and autosave. P06, C03–C07
+F04 and V02 passed 352 focused cases. An earlier full run failed the F04
+famine wording check. The corrected message preserves the food shortage
+subject and states the population loss.
+All 3,324 native cases passed on the corrected build.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1979,7 +2016,7 @@ All 3,324 native cases passed.
 | MP16 | Battle, special attack and result · U06/U07 | desktop checked | [Battle feedback](#battle-feedback). |
 | MP17 | Village, landing or uprising · W06/U02 | desktop checked | [Village alerts](#village-alerts). |
 | MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |
-| CI01 | Open city or change detail · P06 §§2–7 | open | [Worker exercise](#worker-exercise). Mandatory turn return still open. |
+| CI01 | Open city or change detail · P06 §§2–7 | desktop checked | [Worker exercise](#worker-exercise) and [turn return](#city-turn-review). |
 | CI02 | City View · P06 §9 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI03 | Rename · C01/P06 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI04 | Present and supported units · P06 §6 | desktop checked | [City unit orders](#city-unit-orders) and [empty state](#city-details). |
@@ -1988,9 +2025,9 @@ All 3,324 native cases passed.
 | CI07 | Advisor and automatic production · P06/A02 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
 | CI08 | Buy · C06 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
 | CI09 | Sell · C06 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
-| CI10 | Production completion · C06/P06 | open | — |
-| CI11 | Supplies, growth and upkeep · C03–C05 | open | — |
-| CI12 | Order and celebration · C04/V02 | open | — |
+| CI10 | Production completion · C06/P06 | desktop checked | [City turn review](#city-turn-review) |
+| CI11 | Supplies, growth and upkeep · C03–C05 | desktop checked | [City turn review](#city-turn-review) |
+| CI12 | Order and celebration · C04/V02 | desktop checked | [City turn review](#city-turn-review) |
 | CI13 | Wonder race and completion · C06/C08/P10 | open | — |
 | CI14 | City capture or revolt · C09/V01/V03 | open | [Partial coverage](#city-missions). |
 | CI15 | Capital threatened · C09/V01 | open | — |

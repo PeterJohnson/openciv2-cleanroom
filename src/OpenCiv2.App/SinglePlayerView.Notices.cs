@@ -221,10 +221,11 @@ internal sealed partial class SinglePlayerView
             bool KnownSite(MapPoint point) => map.Scene is { } scene && scene.Map.Identity == player.Identity &&
                 scene.Contains(point) && scene.InRegion(point) && scene.Tile(point).Terrain is not null;
 
+            var news = CityTurnDisplay.Read(item);
             if (CityNoticeLink.Read(item) is { } target &&
                panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == target.Slot && c.Token == target.Token) is { } city)
             {
-                var open = new Button { Content = "Zoom", VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 0) };
+                var open = new Button { Content = news?.ReviewProduction == true ? "Review build" : "Zoom", VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0, 0, 0) };
                 DockPanel.SetDock(open, Dock.Right);
                 AutomationProperties.SetName(open, "Zoom to " + city.Name);
                 AutomationProperties.SetAutomationId(open, "notice.city." + item.Sequence);
@@ -256,7 +257,20 @@ internal sealed partial class SinglePlayerView
                 DockPanel.SetDock(preview, Dock.Left);
                 line.Children.Add(preview);
             }
-            line.Children.Add(new TextBlock { Text = item.Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            if (news?.Item is { } product)
+            {
+                var portrait = new RuleIconControl { Width = 52, Height = 36, Margin = new(0, 0, 6, 0) };
+                portrait.Show(product >= 0 ? icons.Unit(product) : icons.Building(-product), item.Text);
+                DockPanel.SetDock(portrait, Dock.Left);
+                line.Children.Add(portrait);
+            }
+            var description = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            description.Children.Add(new TextBlock { Text = item.Text, TextWrapping = TextWrapping.Wrap });
+            if (news is { Caption.Length: > 0 })
+            {
+                description.Children.Add(new TextBlock { Text = news.Caption, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            }
+            line.Children.Add(description);
             noticeRows.Children.Add(line);
         }
     }

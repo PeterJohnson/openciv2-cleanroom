@@ -70,6 +70,10 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
             };
             if (prompt is not null)
             {
+                if (unit is SettlerAbandonment finalCitizen)
+                {
+                    new ProductionDisplay($"{finalCitizen.CityName} · Last citizen", null, OwnedList<string>.Empty).Attach(prompt);
+                }
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt)
                 { DismissWithinRound = research is ResearchDecision.Goal || unit is UnitProductionCargo { Decision: CargoReport or CargoConfirmation } };

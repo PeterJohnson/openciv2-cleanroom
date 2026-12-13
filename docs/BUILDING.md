@@ -164,6 +164,13 @@ a candidate opens its Civilopedia page or current rules. Escape returns to
 that candidate. Expand **Unavailable here** to see why other products are
 blocked. Check the retained shields before confirming a category change.
 
+Open **Log & tools** to review recent city news. **Review build** or **Zoom**
+opens the city if the current player can still visit it. Close the city to
+return to the log. Figures marked **At report** record the event, while the
+city overview shows the current totals. When you request a production visit
+during turn processing, answer pending questions first. **Proceed** returns
+to play once the visit is over.
+
 **Advice** shows the available military and domestic recommendations in
 the Automation tab. Selecting an automation mode sets the build immediately.
 Choose a product manually to take control again. **Buy…** fills the shield

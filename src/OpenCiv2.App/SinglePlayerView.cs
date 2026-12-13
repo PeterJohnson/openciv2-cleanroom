@@ -1535,6 +1535,7 @@ internal sealed partial class SinglePlayerView : UserControl
                     presentation.Cursor = live.Position;
                     map.Select(new(live.Position, MapPickKind.City));
                     map.Recenter(live.Position);
+                    cityManagement.BeginTurnVisit();
                     OpenCity();
                 }
                 else
@@ -1944,6 +1945,12 @@ internal sealed partial class SinglePlayerView : UserControl
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
+        cityNews = boundPlayer is not null && tools.IsVisible ? panel.View.Notices?.Items.Where(n => CityTurnDisplay.Read(n) != null).Select(n => new
+        {
+            n.Text,
+            details = CityTurnDisplay.Read(n),
+            zoom = noticeRows.GetLogicalDescendants().OfType<Button>().FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "notice.city." + n.Sequence) is { } link ? Box(link) : null
+        }).ToArray() : null,
         locateSite = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
             .FirstOrDefault(b => AutomationProperties.GetAutomationId(b)?.StartsWith("notice.site.", StringComparison.Ordinal) == true) is { } site ? Box(site) : null,
         locateBattle = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
@@ -1996,6 +2003,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
         cityFeedback = cityManagement.Feedback,
+        cityExitAction = cityManagement.IsVisible ? cityManagement.ExitAction : null,
         productionAdvice = boundPlayer is not null && cityManagement.IsVisible ? cityManagement.Advice : null,
         workTile = cityManagement.WorkTile,
         panorama = cityManagement.IsVisible && cityManagement.Panorama is { } viewCity

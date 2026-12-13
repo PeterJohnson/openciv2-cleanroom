@@ -3,6 +3,15 @@ using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Event-time facts for this recipient, independent of permission to
+/// zoom. Old save histories retain their original text without guessed details.</summary>
+public sealed record CityTurnDisplay(int? Item, string Caption, bool ReviewProduction)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PlayerNotice, CityTurnDisplay> entries = new();
+    internal void Attach(PlayerNotice notice) => entries.Add(notice, this);
+    public static CityTurnDisplay? Read(PlayerNotice notice) => entries.TryGetValue(notice, out var value) ? value : null;
+}
+
 /// <summary>Presentation-only links for issued notices. Never resolve a city from
 /// authored prose or assume a restored history entry still identifies a live city.</summary>
 public sealed record CityNoticeLink(CityTarget Target)
@@ -56,14 +65,17 @@ internal sealed class CityNoticeScope
         { notify(recipient, message); }
         finally { Advance = previous; }
     }
+    internal CityTurnDisplay? Details { get; private set; }
     internal CityTarget? Target { get; private set; }
-    internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget city)
+    internal void Publish(Action<CivilizationSlot, string> notify, CivilizationSlot recipient, string message, CityTarget? city, CityTurnDisplay? details)
     {
         var previous = Target;
+        var previousDetails = Details;
+        Details = details;
         Target = city;
         try
         { notify(recipient, message); }
-        finally { Target = previous; }
+        finally { Target = previous; Details = previousDetails; }
     }
 }
 
@@ -76,11 +88,12 @@ internal sealed class PlayerNoticeHistory
     internal const int Capacity = 64;
     private readonly Queue<PlayerNotice> items = new();
     private ulong next = 1, omitted;
-    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null, MapPoint? site = null)
+    internal void Add(int turn, string text, CityTarget? target = null, AdvanceDisplay? advance = null, MapPoint? site = null, CityTurnDisplay? details = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var notice = new PlayerNotice(next, turn, text);
         advance?.Attach(notice);
+        details?.Attach(notice);
         if (site is { } point)
         { SiteNoticeLink.Attach(notice, point); }
         if (target is { } city)
