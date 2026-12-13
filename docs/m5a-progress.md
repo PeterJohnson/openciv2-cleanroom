@@ -1135,6 +1135,31 @@ above the cap, one warning, legal choices, restored pending forecasts and
 repaints without additional preview effects. These are local integration
 results, with no new original-game observation.
 
+## Government changes
+
+Kingdom 220 and Shift+R both opened the Despotism confirmation at 800×600
+and 1200×850. Escape and Enter kept the government unchanged in the
+[classic menu runs](validation/m5a-revolution.json). The separate
+[synthetic owner runs](validation/m5a-government.json) used the fallback
+commands and synthetic names. Each size covered four paths.
+
+- Confirmed a revolution on turn 99. Checked Anarchy, the turn 100
+  transition to the eligible picker, the tax review and resumed play.
+- With GovernmentChanged already set, went directly to the two eligible
+  forms, opened and closed Help, chose Monarchy and reviewed the 70% cap
+  before the new government announcement.
+- Took Monarchy through an actual capture choice. Tested accepting the
+  resulting invitation and keeping the current government in separate runs.
+  The safe default is reply 0 here and reply 1 for a voluntary revolution.
+
+Inspected both layouts including the revised wrapping line for a new form.
+[Desktop regressions](validation/m5a-government-regression.json) include
+scenario restrictions, private bindings and restored pending editor choices.
+The 3,324 native cases passed (local government-native.json SHA-256
+`8a5214d3e462556eff2b9b0c12473a95f6a0ee0a903b26a61a26a84e25b86729`).
+This tests the turn-driven transition, without claiming a C04 disorder
+overthrow observation or an independent original-game result.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1216,8 +1241,8 @@ results, with no new original-game observation.
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | desktop checked | [Baseline](#baseline) rates and [retest](#tax-rates-and-treasury). |
-| GV02 | Revolution · V02 §5/V03 §11 | open | — |
-| GV03 | Government selection · V02 | open | — |
+| GV02 | Revolution · V02 §5/V03 §11 | desktop checked | [Government changes](#government-changes). |
+| GV03 | Government selection · V02 | desktop checked | [Government changes](#government-changes). |
 | RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
 | RS02 | Research goal · V03 §6 | desktop checked | [Research paths](#science-and-research). [Mission targets](#mission-targets-and-consequences). |
 | RS03 | Advance received · V03 §§9–12 | open | — |
@@ -1329,7 +1354,7 @@ the specification does not remove the menu test.
 | 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
 | 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |
-| 220 | GV02 | R | open | — |
+| 220 | GV02 | R | desktop checked | [Government changes](#government-changes). |
 | 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 302 | MP01 | v from Move | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 310 | MP01 | z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |

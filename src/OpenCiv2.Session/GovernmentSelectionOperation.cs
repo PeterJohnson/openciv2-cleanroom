@@ -59,6 +59,7 @@ public sealed partial class GovernmentSelectionOperation(int owner, ParticipantI
                 .Select(g => new InteractionOption(g, Name(context, g))).ToArray();
             var text = GovernmentText.Read(context, GovernmentTextKind.Selection);
             decision = new(text.Prompt, recipient, null, new(options.Select(o => o.Value))) { Options = new(options) };
+            GovernmentDisplay.Bind(decision, context.Process.Rules.Definitions, context.World.Civilizations[owner].Government);
             return new(CommandStatus.AwaitingInteraction, Interaction: decision);
         }
         if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
@@ -79,6 +80,8 @@ public sealed partial class GovernmentSelectionOperation(int owner, ParticipantI
     {
         context.Effect("civilization.government.established", new([
             new("government", new CommandValue.Integer(selected)), new("name", new CommandValue.Text(Name(context, selected)))]));
+        context.Notify?.Invoke(new((byte)owner),
+            $"{OutcomeText.Title(context, owner)} {OutcomeText.Leader(context, owner)} has established the new {OutcomeText.Adjective(context, owner)} government: {Name(context, selected)}.");
         if (selected > 4 && context.World.Globals.GameOptions.Tutorial && !context.World.Globals.ShownEventFlags.Government)
         {
             context.Effect("civilization.government.tutorial", Values(context, owner));

@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--fonts', type=Path)
     parser.add_argument('--previews', action='store_true')
     parser.add_argument('--domestic',action='store_true')
+    parser.add_argument('--revolution', action='store_true')
     parser.add_argument('--rates', action='store_true')
     parser.add_argument('--reports', action='store_true')
     parser.add_argument('--council', action='store_true')
@@ -135,6 +136,21 @@ def main():
             assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
             capture('map')
             checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            if args.revolution:
+                path=next(p for p in state['menu'] if p.endswith('/220'))
+                for route in ('menu','shortcut'):
+                    if route=='menu':
+                        driver.play_command(window,wait,path,args.scale)
+                    else:
+                        driver.chord('Shift_L','r')
+                    offered=wait(lambda s:s.get('governmentDecision'))
+                    capture('revolution-'+route)
+                    assert offered['governmentDecision']['Keep']==1
+                    assert offered['governmentDecision']['Current']==state['play']['Government']['Name']
+                    driver.key('Escape' if route=='menu' else 'Return')
+                    resumed=wait(lambda s:not s.get('prompt') and s['play']['CanAct'])
+                    assert resumed['play']['Government']==state['play']['Government']
+                    checks.append(dict(name='revolution-'+route+'-kept',government=resumed['play']['Government']))
             if args.rates:
                 def rate(menu, name):
                     item=wait(lambda s:(s.get('rateDraft') or {}).get('Menu')==menu)

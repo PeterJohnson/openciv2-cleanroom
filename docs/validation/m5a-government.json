@@ -1,0 +1,358 @@
+[
+  {
+    "path": "build/m5a/foreignrevolt800-9/receipt.json",
+    "sha256": "9af81561e35017138d6bd4603a7a736d318652a21b0e3b325c2336fa49cf2709",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "7cbab44f724bb57d6b3cd523829711ee73713a4bafa927ab747b28bea89ac9ac",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "eff9f3a2857759cdd8ff0f443ae185eeba3e9369d0ff44bfa16b9cce8b29030a",
+        "size": "800x600"
+      },
+      {
+        "name": "confirm",
+        "sha256": "8c2a75ea08d444dbeded187eac70ce6d675119f43bd54608c08c8a3cf8ea6b0c",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "6e3967672445518b7e0515104d491ce3eba343685c4ce0331ed043e18373b2ce",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "A revolution has begun. Your civilization enters governments 0.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "transition",
+        "sha256": "73c4a253a4a43b136f7e060a7eb481d462da552635f41ff88bc9ec1958586645",
+        "size": "800x600"
+      },
+      {
+        "name": "review",
+        "sha256": "0a5024b43f85d09e4efd62756f92741cba28862ae0d70e348eaebbae65819d4c",
+        "size": "800x600"
+      },
+      {
+        "name": "restored",
+        "sha256": "0e6c1f98b9e1cb29c82e8b1e1671821ab58d998c0f5b198b069005e7234a7fe5",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignrevolt1200-9/receipt.json",
+    "sha256": "155e8d025e0687befa2b3963e079b1071de03382ce7b28c217c2b4aaa4ec8e01",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "8b04041ce735cf88423c8d0cc324a18be42ff00acedd834982fb53d471b41f11",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ade6197b46b8d559d0508d53677f78e5b054c1efd28b0f108632fef6ccfdb3a4",
+        "size": "1200x850"
+      },
+      {
+        "name": "confirm",
+        "sha256": "bcba3375206bee482f343469fdbbbd764e03af3b33bf2d374dc51bf260f7ac9c",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "6273363a27dd37e4da19a7ac7bf343f165030a95d5afdfc28c8ee7c489ac8d6e",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "A revolution has begun. Your civilization enters governments 0.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "transition",
+        "sha256": "dc7e469d184fca621c47ddbd2286a2d86433434dc67110920d4397130e017c62",
+        "size": "1200x850"
+      },
+      {
+        "name": "review",
+        "sha256": "a3a13a66c57c23d76fc9a6509afcde786eedf1ab595505cd0da44ab0cc3965ab",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored",
+        "sha256": "f0d92f124da4bcf0a8278087e89d1a9dcfde1afd1225c47d1e58f41a5f3b189a",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignnewrule800-9/receipt.json",
+    "sha256": "22d2bedd6d698a944a8b763fc4fee90843d31369b4232258885b839f1fecbd2e",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "a542f12c5153e60374fcf72e81224967820a0abf12f0b6afe18c754898e1ea12",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "select",
+        "sha256": "5aa76c00d22fec266a0894dc4011faddea47fe0d762155d5fbc11e40b7961198",
+        "size": "800x600"
+      },
+      {
+        "name": "help",
+        "sha256": "ae549580b63bdb4cb3fbc55cdf4d7057a686db51708fc807fb711b93d159b02d",
+        "size": "800x600"
+      },
+      {
+        "name": "return",
+        "sha256": "2facf2350f4cd9ac707e570a10604f80832c063bc7c3f017e68782c621549f72",
+        "size": "800x600"
+      },
+      {
+        "name": "rates",
+        "sha256": "332baf0dcb8fb4cb71db026f53204eb6c72c72ad60a3e75dccaf46bdfe9007fc",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "ea9cf77e2686e213b176e3ec68c1267af0bd917a7a174ab5ba24dd685251070e",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 2,
+          "Name": "governments 2"
+        },
+        "log": "Leader Scenario ruler has established the new River government: governments 2.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignnewrule1200-9/receipt.json",
+    "sha256": "b75d1afd662e02221aab6955e4aa176ec43d0d91bca1926549d1d7f7646bded0",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "41ca888f2b73d35b5ff32f3e931985f3c1f47310f1a1e89e1984af1b0a1fe96b",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "select",
+        "sha256": "0ddd8a4251ac35e9108f6284ad5cf6259d30796e0ea6fd3783d421e595465dca",
+        "size": "1200x850"
+      },
+      {
+        "name": "help",
+        "sha256": "4557e7a88e90b649365ce4ee53ff6bb0e7a1d9011a5b7eae37b29b1a9f28b730",
+        "size": "1200x850"
+      },
+      {
+        "name": "return",
+        "sha256": "ab6fe86c9975e72c0802d8cf0deed1d6514fbeaa5289d4f27b360ba7dff5b8c2",
+        "size": "1200x850"
+      },
+      {
+        "name": "rates",
+        "sha256": "16dcdad9f6e16bd81afd6318245e36fa02ea1e2c4989b61301749f406f7d2272",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "6ffac774a710da5652182701ee6d9c5738d02830b583723811fe12f6ff2e0c42",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 2,
+          "Name": "governments 2"
+        },
+        "log": "Leader Scenario ruler has established the new River government: governments 2.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignmonarch800-9/receipt.json",
+    "sha256": "e027ef2b1f20cbc0d3a530ca234cae44e8633889be25bc56e18ebe446636999f",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "9f46a4500f362c62e4e52a011d25b1123e7b64350f8bc65f9ee472b90a2a2cbb",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "2aae40bc773570706d491cc796b3bbbeb2a43367d7f56a73b5951e2b9887a082",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "d4d31db5fd68bb758026fb4346c06735f5c46530fbb469c2f5253ec622ff5aa9",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignmonarch1200-9/receipt.json",
+    "sha256": "b0bb7a791c73db648f4f6061b263f07694dfd4abcd02498bb41a42820ea33ce7",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "5368b250dfd78e7e78c5888c2b7b41e772a04eef504f39193dd42d4ee0520381",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "e3f5c7ba883e806677be312eb79dcd3b1c14c711ee96eb8a61e11417b14ccf6d",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "970ec89dfc9f345ec62569be549218649e648ca664fca772c2923adca2561684",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 0,
+          "Name": "governments 0"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo800-9/receipt.json",
+    "sha256": "6f78dd762216c5936fe0ae1e926731daa9f862da71d51dcc56459bc1da7a7193",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "e84664f5768ad005bdf6dfd98ef14a35d386c53eb204a47f126a69fcd6ce315f",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "2aae40bc773570706d491cc796b3bbbeb2a43367d7f56a73b5951e2b9887a082",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "d9aea1949dc4b305ccf490ed3bfe6b70034683ad486fe5d97cf49b959fd2e6a4",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo1200-9/receipt.json",
+    "sha256": "0f9010eb6eb6d6387f03d42f392f47b60489cd615f5eed757041f4481d438273",
+    "driver": "62f534328fc87c45bc8462ea998ef1b45434082ef3b26e7ebaa3f816077a8af4",
+    "fixture": "4617f8a1dac2c5ff7f7d25a1fb8d2823e296131a07ec621462bec35ebc945a3d",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "e3f5c7ba883e806677be312eb79dcd3b1c14c711ee96eb8a61e11417b14ccf6d",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "1125b6b2c54de43067efbc4d2906f3a40d4f6b7ef014c965ecb20ef81bc25ddd",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "6e302af479531b0e41316dd6f8bef1725e5aa4442ea29033facdc3103c7411da"
+  }
+]

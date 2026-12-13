@@ -59,12 +59,14 @@ public sealed class PlayerRevolutionOperation(IPreferenceWriter preferences, Rat
             var text = GovernmentText.Read(context, GovernmentTextKind.Revolution, name);
             decision = new(text.Prompt, context.Actor.Participant, null, new([0, 1]))
             { Options = new([new(0, text.StartRevolution), new(1, text.KeepCurrent)]) };
+            GovernmentDisplay.Bind(decision, context.Process.Rules.Definitions, world.Civilizations[owner].Government, 1);
         }
         else if (input.Kind == OperationInputKind.Choice)
         {
             if (input.Choice == 0)
             {
                 context.Effect("civilization.revolution.started", values);
+                context.Notify?.Invoke(new((byte)owner), $"A revolution has begun. Your civilization enters {RuleText.Display(context.Process.Rules.Definitions.Governments[0].Identity.Name)}.");
                 GovernmentSelectionOperation.Changes(context,
                     _ => throw new InvalidOperationException("Anarchy does not select a government"),
                     _ => throw new InvalidOperationException("Anarchy does not open rates")).Set(owner, 0);

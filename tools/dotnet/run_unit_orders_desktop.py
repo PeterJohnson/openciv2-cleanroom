@@ -575,7 +575,8 @@ def main():
     field_missions=('bribeback','bribeno','bribeimmune','bribepoor','bribeone','bribetwo','hitunit')
     incidents=('clemency','scandal','terror','rupture')
     espionage=incidents+('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
-    variants.add_argument('--foreign',choices=pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    governments=('revolt','newrule','monarch','statusquo')
+    variants.add_argument('--foreign',choices=governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -662,7 +663,92 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign in pretexts:
+            if args.foreign in governments:
+                def reply(value):
+                    time.sleep(.32)
+                    driver.click(window,read()['choices'][str(value)])
+                def opened():
+                    return wait(lambda s:s.get('governmentDecision'))
+                def done():
+                    return wait(lambda s:not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                before=done()['play']['Government']
+                capture('before')
+                if args.foreign in ('monarch','statusquo'):
+                    driver.key('Right')
+                    for label,value in [('Unit 47',2),('Risk a treaty',1),('Choose technology to steal',1),('Choose captured technology',54)]:
+                        wait(lambda s:label in (s.get('prompt') or ''))
+                        reply(value)
+                    invitation=opened()['governmentDecision']
+                    assert invitation['Keep']==0 and invitation['Proposed']=='governments 2'
+                    capture('invitation')
+                    if args.foreign=='monarch':
+                        reply(1)
+                    else:
+                        driver.key('Return')
+                else:
+                    driver.chord('Shift_L','r')
+                    first=opened()
+                    if args.foreign=='revolt':
+                        assert first['governmentDecision']['Keep']==1
+                        capture('confirm')
+                        driver.key('Return')
+                        assert done()['play']['Government']==before
+                        driver.chord('Shift_L','r')
+                        opened()
+                        reply(0)
+                    else:
+                        assert set(first['choices'])=={'1','2'}
+                        capture('select')
+                        driver.key('Tab')
+                        driver.key('space')
+                        capture('help')
+                        driver.key('space')
+                        capture('return')
+                        reply(2)
+                        rates=wait(lambda s:s.get('rateDraft'))['rateDraft']
+                        assert rates['Draft']['Cap']==7
+                        capture('rates')
+                        reply(1)
+                result=done()['play']
+                if args.foreign=='statusquo':
+                    assert result['Government']==before
+                elif args.foreign=='newrule':
+                    assert result['CanRevolt'] and result['Government']!=before
+                else:
+                    assert not result['CanRevolt'] and result['Government']!=before
+                driver.click(window,read()['controls']['tools'])
+                log=wait(lambda s:s.get('log'))['log']
+                capture('outcome')
+                if args.foreign=='newrule': assert 'governments 2' in log
+                if args.foreign in ('monarch','statusquo'): assert 'Advance 54' in log
+                checks.append(dict(name='government',original=before,final=result['Government'],log=log))
+                driver.key('Escape')
+                if args.foreign=='revolt':
+                    wait(lambda s:not s.get('log'))
+                    driver.click(window,read()['controls']['end'])
+                    def advance():
+                        last=None
+                        for _ in range(10):
+                            stage=wait(lambda s:s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (last,None)
+                                or not s.get('prompt') and (s.get('play') or {}).get('CanAct') and s['play']['Turn']>99)
+                            if not stage.get('prompt') or stage.get('governmentDecision'): return stage
+                            last=stage['command']['Interaction']['Id']
+                            if stage['prompt'].startswith(('High Council','Receive an emissary')): reply(1)
+                            elif stage['prompt'].startswith('Historian report'): reply(0)
+                            else: raise AssertionError(stage['prompt'])
+                    mandatory=advance()
+                    assert mandatory.get('governmentDecision') and set(mandatory['choices'])=={'1'}
+                    capture('transition')
+                    reply(1)
+                    wait(lambda s:s.get('rateDraft'))
+                    capture('review')
+                    reply(1)
+                    wait(lambda s:not s.get('rateDraft'))
+                    restored=advance()['play']
+                    assert restored['Government']==before and restored['Turn']==100
+                    capture('restored')
+
+            elif args.foreign in pretexts:
                 def choose(key):
                     time.sleep(.32)
                     driver.click(window,read()['choices'][str(key)])

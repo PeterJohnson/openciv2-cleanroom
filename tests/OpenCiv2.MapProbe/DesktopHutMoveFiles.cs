@@ -56,7 +56,7 @@ internal static class DesktopHutMoveFiles
     internal static bool CityMissionFixture(string? name) => UnitTargetFixture(name) || name is
         "pretext" or "pardon" or "disavow" or "forgive" or
         "clemency" or "scandal" or "terror" or "rupture" or
-        "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
+        "revolt" or "newrule" or "monarch" or "statusquo" or "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
         or "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget"
         or "majorback" or "exposed" or "unknownagent" or "intercepted"
         or "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke"
@@ -103,6 +103,19 @@ internal static class DesktopHutMoveFiles
                     us.NumAdvances = 0;
                     them.Advances = default(AdvanceSet).With(12).With(13);
                     them.NumAdvances = 2;
+                    if (foreignReport is "revolt" or "newrule" or "monarch" or "statusquo")
+                    {
+                        us.Government = Government.Despotism;
+                        if (foreignReport == "revolt") world.Globals.Turn = 99;
+                        us.Flags.GovernmentChanged = foreignReport == "newrule";
+                        if (us.Flags.GovernmentChanged)
+                        {
+                            us.Advances = default(AdvanceSet).With(AdvanceIds.Monarchy);
+                            us.NumAdvances = 1;
+                        }
+                        them.Advances = default(AdvanceSet).With(AdvanceIds.Monarchy);
+                        them.NumAdvances = 1;
+                    }
                     if (foreignReport is "pretext" or "pardon" or "disavow" or "forgive")
                     {
                         var origin = new MapPoint(12, 18);

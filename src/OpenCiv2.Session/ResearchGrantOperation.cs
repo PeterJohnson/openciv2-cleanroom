@@ -61,7 +61,7 @@ internal static class ResearchGrantInteraction
         string current = rules.Governments[(int)choice.Current].Identity.Name;
         string proposed = rules.Governments[(int)choice.Proposed].Identity.Name;
         var text = GovernmentText.Read(context, GovernmentTextKind.AdvanceRevolution, current, proposed);
-        return new(text.Prompt, recipient(choice.Civilization), null, new([0, 1]))
-        { Options = new([new(0, text.KeepCurrent), new(1, text.StartRevolution)]) };
+        return GovernmentDisplay.Bind(new(text.Prompt, recipient(choice.Civilization), null, new([0, 1]))
+        { Options = new([new(0, text.KeepCurrent), new(1, text.StartRevolution)]) }, rules, choice.Current, 0, choice.Proposed);
     }
 }

@@ -267,6 +267,7 @@ internal sealed partial class InteractionDialogView : UserControl
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             ClearForeign();
+            var government = GovernmentDisplay.Read(view.Spec);
             var rates = RateDisplay.Read(view.Spec);
             title.Foreground = rates?.Draft.LimitWarning == true ? Brush.Parse("#FF9880") : DesktopTheme.Gold;
             var mission = MissionDisplay.Read(view.Spec);
@@ -444,7 +445,7 @@ internal sealed partial class InteractionDialogView : UserControl
                     detail = "This request can end the audience.";
                 }
                 bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
-                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: rates is not null || foreign is not null || audience is not null || mission is not null);
+                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: government is not null || rates is not null || foreign is not null || audience is not null || mission is not null);
                 if (wake)
                 {
                     AutomationProperties.SetName(button, label);
@@ -458,7 +459,7 @@ internal sealed partial class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (rates is not null || mission is not null || audience is not null || foreign is not null || research is not null)
+                if (government is not null || rates is not null || mission is not null || audience is not null || foreign is not null || research is not null)
                 {
                     continue;
                 }
@@ -512,7 +513,11 @@ internal sealed partial class InteractionDialogView : UserControl
                     choices.Children.Add(row);
                 }
             }
-            if (rates is not null)
+            if (government is not null)
+            {
+                ShowGovernment(government, view.Spec);
+            }
+            else if (rates is not null)
             {
                 ShowRates(rates, view.Spec.Prompt);
             }

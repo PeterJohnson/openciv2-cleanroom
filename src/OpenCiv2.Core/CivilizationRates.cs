@@ -124,7 +124,8 @@ public sealed class CivilizationRates(GameState world, ProcessContext process, S
     private readonly BuildingMaintenance upkeep = new(world, process.Rules.Definitions,
         _ => throw new InvalidOperationException("Rate preview cannot collect maintenance"));
 
-    public static int Maximum(GameState world, int owner) => unchecked((byte)world.Civilizations[owner].Government)
+    public static int Maximum(GameState world, int owner) => Maximum(world.Civilizations[owner].Government);
+    public static int Maximum(Government government) => unchecked((byte)government)
         switch
     {
         < 2 => 6,

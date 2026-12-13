@@ -303,6 +303,10 @@ public sealed partial class SessionRuntime
         {
             var record = new CommandRecord(government.Actor, government.Request, state.SinglePlayer!.EditorGovernmentSelectionDefinition(), government.Update)
             { Continuation = government.Government is { } retained ? state.SinglePlayer.RestoreGovernmentSelection(government.Request, retained) : null };
+            if (government.Update.Interaction?.Spec is { } spec && government.Government is { Rates: null, Prepared: { } prepared } selection && spec == prepared)
+            {
+                GovernmentDisplay.Bind(spec, state.Process.Rules.Definitions, state.World.Civilizations[selection.Civilization].Government);
+            }
             RateDisplay.Restore(government.Update.Interaction?.Spec, government.Government?.Rates, state.Process.Rules.Definitions);
             record.Effects.AddRange(government.Update.Committed);
             commands.Add(record);

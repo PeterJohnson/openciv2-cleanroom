@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-reggovernment9/desktop-advisors": {
+    "identitySha256": "8e9fe90393ac804e4c651d24f05d39261b6dba93714b173487795664fd915326",
+    "result": {
+      "passed": true,
+      "checks": 1584,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5f037d083ed174ed7be050f5a55aca5c6d035501b5adcf7fdb2424de82424508",
+      "OpenCiv2.MapProbe": "7064b0b1cb32dc69ffdd82c0a286d7fb67a03e5938929cd45fa5f86fdeb680a0",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-reggovernment9/desktop-bindings": {
+    "identitySha256": "efc0ced981b84d3a22a0255daec957e6329be89a579461b3678c11ecd498978d",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5f037d083ed174ed7be050f5a55aca5c6d035501b5adcf7fdb2424de82424508",
+      "OpenCiv2.MapProbe": "7064b0b1cb32dc69ffdd82c0a286d7fb67a03e5938929cd45fa5f86fdeb680a0"
+    }
+  },
+  "build/m5a/ship-reggovernment9/desktop-hotseat-owner": {
+    "identitySha256": "3d90b394456942a75269986965fa7480fb81ecfbd41760eafe7c9495ce266ce7",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "5f037d083ed174ed7be050f5a55aca5c6d035501b5adcf7fdb2424de82424508",
+      "OpenCiv2.MapProbe": "7064b0b1cb32dc69ffdd82c0a286d7fb67a03e5938929cd45fa5f86fdeb680a0"
+    }
+  }
+}
