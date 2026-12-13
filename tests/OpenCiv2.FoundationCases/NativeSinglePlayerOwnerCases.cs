@@ -19,10 +19,11 @@ public static partial class FoundationSuite
         run(f.Active, f.Source.Loaded!);
     }
     public static void WithRestoredOrdinaryOwner(NativeSinglePlayerOwnerState saved,
-        Action<NativeSinglePlayerOwnerRestoration, SessionRuntime> run)
+        Action<NativeSinglePlayerOwnerRestoration, SessionRuntime> run, Func<LoadedSinglePlayerServices, LoadedSinglePlayerServices>? configure = null)
     {
         using var f = new LoadedOwnerFixture();
-        var restored = SinglePlayerGame.RestoreNativeOwner(saved, NativeOwnerRestoreServices(f),
+        var services = NativeOwnerRestoreServices(f);
+        var restored = SinglePlayerGame.RestoreNativeOwner(saved, configure?.Invoke(services) ?? services,
             new ManualPlatformClock(DateTimeOffset.UnixEpoch), saved.PlayerAuthorizations);
         using var game = restored.Game;
         run(restored, f.Candidate!);

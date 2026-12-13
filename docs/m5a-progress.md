@@ -17,7 +17,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
-| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia) and [Throne room](#throne-room). Other specialized views and nested choices remain. |
+| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council) and [Spaceships](#spaceships). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
@@ -411,6 +411,32 @@ without Shift did not inherit preview intent. This is rendered control-test
 evidence, separate from the X11 ordinary shortcut. I checked the revised
 Preview heading after an earlier capture showed the underlying category.
 
+## Spaceships
+
+The [desktop runs](validation/m5a-ship.json) use authored ordinary native
+saves with the bundled atlas. Run `run_unit_orders_desktop.py --ship` with
+`disabled`, `empty`, `solo` and `fleet` at both review widths. Bloodlust
+blocks F12. The empty message returns to play. Escape leaves the ordered
+chooser. The six rival reports each omit a different part. Counts remain raw
+while unsupported fittings are red. Only the ready local ship has Launch.
+F12 while inspecting preserves the same interaction. Launch opens its own
+private presentation. Continue with no video returns to the ship in flight.
+Close and inspect again to compare the full report, then save and check the
+arrival year in a separate process. These fixtures have no classic GAME
+menu resource and exercise the supplemental menu and keyboard routes.
+
+The [control checks](validation/m5a-ship-regression.json) include a degenerate
+engine drawing which fails initialization before the graphical report. The
+text path retains the over-limit marker, Fusion and explicit confirmation.
+Declining leaves the ship unlaunched. Accepting once preserves the in-flight
+description at year equality. The first restored launch check tried to
+confirm a graphical launch twice. Its retest distinguishes direct graphical
+launch and the separate text confirmation, then checks the report on return.
+Both sizes saved byte-identical engine payloads within each launch profile.
+The complete containers differ, including their temporary resource roots.
+Passed 140 launch and 1,505 advisor checks with synthetic video, two concealed
+handoffs, private timer expiry and 3,324 native cases.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -505,11 +531,11 @@ Preview heading after an earlier capture showed the underlying category.
 | WR06 | Power history · P07 §14 | open | — |
 | WR07 | Fame and rating · P07 §16/V08 | open | — |
 | WR08 | Hall of Fame · P07 §17/V08 | open | — |
-| SP01 | World → Spaceships or F12 · P05/V07 §7 | open | — |
+| SP01 | World → Spaceships or F12 · P05/V07 §7 | open | [Spaceships](#spaceships). Classic menu route remains. |
 | SP02 | Build or add a part · C06/V07 §§4–5 | open | — |
-| SP03 | Inspect current or rival ship · P07 §19 | open | — |
-| SP04 | Launch and return · V07 §§6–7/P10 | open | — |
-| SP05 | Graphical initialization fails · V07 §7 | open | — |
+| SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
+| SP04 | Launch and return · V07 §§6–7/P10 | open | [Spaceships](#spaceships). Automatic rival launch and interruption remain. |
+| SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | open | — |
 | DP01 | Emissary and audience · V05 §§2,6 | open | — |
 | DP02 | Diplomatic conversation · V05 §§5–6 | open | — |
@@ -653,7 +679,7 @@ the specification does not remove the menu test.
 | 602 | WR02 | F8 | open | — |
 | 603 | WR03 | F9 | open | — |
 | 605 | WR04 | F11 | open | — |
-| 606 | SP01 | F12 | open | — |
+| 606 | SP01 | F12 | open | [Spaceships](#spaceships). Classic World menu remains. |
 | 701 | ED01 | Ctrl+K | open | — |
 | 711 | ED02 | Shift+F1 | open | — |
 | 712 | ED03 | Shift+F2 | open | — |

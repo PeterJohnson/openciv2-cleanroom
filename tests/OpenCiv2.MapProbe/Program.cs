@@ -10,6 +10,16 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--desktop-ship-fixture", string shipPath, string shipType] && shipType is "fleet" or "solo" or "disabled" or "empty")
+{
+    DesktopHutMoveFiles.Create(shipPath, ship: shipType);
+    return;
+}
+if (args is ["--verify-arrival", string arrivalFile, string year])
+{
+    DesktopHutMoveFiles.CheckArrival(arrivalFile, int.Parse(year, System.Globalization.CultureInfo.InvariantCulture));
+    return;
+}
 if (args is ["--read-throne-save", string throneSave])
 {
     DesktopHutMoveFiles.ReadThrone(throneSave);

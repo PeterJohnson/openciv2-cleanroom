@@ -23,7 +23,7 @@ internal static partial class DesktopAdvisorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output);
-        int checks = NativeSpaceshipTextActions(atlas, fonts, output) + LaunchMovieActions(atlas, fonts, output);
+        int checks = ShipFallback(atlas, fonts, output) + NativeSpaceshipTextActions(atlas, fonts, output) + LaunchMovieActions(atlas, fonts, output);
         File.WriteAllText(Path.Combine(output, "launches.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "launches.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         Console.WriteLine("Desktop launch checks passed: " + checks);
@@ -103,10 +103,12 @@ internal static partial class DesktopAdvisorChecks
             var video = view.GetLogicalDescendants().OfType<LaunchVideoView>().Single();
             Click(Find(view, "single-player.save"));
             Click(Find(view, "single-player." + SinglePlayerSession.Spaceship));
-            for (int stage = 0; stage < 3; ++stage)
+            bool graphical = profile == "ordinary-restored";
+            for (int stage = 0; stage < (graphical ? 2 : 3); ++stage)
             {
                 for (int i = 0; i < 2000 && !dialog.IsVisible; ++i) view.Tick();
                 Require(dialog.IsVisible, "ship selection/report/confirmation reaches actual desktop controls");
+                if (stage == 1) Require((dialog.Ship is not null) == graphical, "desktop restoration installs the graphical window factory");
                 Click(dialog.Choices[stage == 0 ? owner.Player!.Identity.Observer.Value : 1]); view.Tick();
             }
             for (int i = 0; i < 2000 && !video.IsVisible; ++i) view.Tick();
@@ -143,6 +145,12 @@ internal static partial class DesktopAdvisorChecks
             using (var bitmap = new RenderTargetBitmap(new(1100, 1000), new(96, 96)))
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, "launch-" + profile + ".png"), PngBitmapEncoderOptions.Default); }
             Click(dialog.Choices[0]);
+            if (graphical)
+            {
+                for (int i = 0; i < 2000 && dialog.Ship is null; ++i) view.Tick(false);
+                Require(dialog.Ship?.Ship.Launched == true && !dialog.Choices.ContainsKey(1), "graphical launch returns to an in-flight report");
+                Click(dialog.Choices[0]);
+            }
             // The fixture spent its last settler before launch. Stop at V07 before F04 continues.
             for (int i = 0; i < 2000 && owner.Game.Busy; ++i) view.Tick(false);
             Require(!owner.Game.Busy && !video.IsVisible && !video.HasImage, "Continue revokes media and completes V07");

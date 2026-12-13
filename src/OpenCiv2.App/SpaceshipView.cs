@@ -1,0 +1,197 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+/// <summary>Desktop vector resource initialization precedes V07 calculation. A missing drawing backend
+/// or invalid path returns control to the existing text operation.</summary>
+internal sealed class ShipArtwork
+{
+    internal string NozzlePath { get; init; } = "M 0,0 L 20,6 L 30,6 L 30,19 L 20,19 L 0,25 Z";
+    internal Geometry? Nozzle { get; private set; }
+    internal bool Initialize()
+    {
+        try
+        {
+            Nozzle ??= StreamGeometry.Parse(NozzlePath);
+            return Nozzle.Bounds.Width > 0 && Nozzle.Bounds.Height > 0;
+        }
+        catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            Nozzle = null;
+            return false;
+        }
+    }
+}
+
+internal sealed class SpaceshipView : Grid
+{
+    private static readonly string[] names = ["Structure", "Propulsion", "Fuel tanks", "Habitation", "Life support", "Solar energy"];
+    private static readonly string[] colors = ["#a6bbce", "#e59455", "#c89b66", "#e3e8e9", "#53b59d", "#4c93db"];
+    internal SpaceshipDisplay Display { get; }
+    internal SpaceshipView(SpaceshipDisplay display, ShipArtwork art)
+    {
+        Display = display;
+        AutomationProperties.SetAutomationId(this, "spaceship.report");
+        var ship = display.Ship;
+        ColumnDefinitions = new("217,*");
+        ColumnSpacing = 8;
+        Margin = new(0, 0, 8, 0);
+        var stats = new StackPanel { Spacing = 1 };
+        Children.Add(stats);
+        void Add(string label, string value, IBrush? color = null, bool bold = false)
+        {
+            var row = new DockPanel { Background = stats.Children.Count % 2 == 0 ? Brush.Parse("#eadfc9") : DesktopTheme.Cream };
+            var figure = new TextBlock { Text = value, FontSize = 13, FontWeight = bold ? FontWeight.Bold : FontWeight.Normal, Margin = new(3, 0, 6, 0), Foreground = DesktopTheme.Ink };
+            DockPanel.SetDock(figure, Dock.Right);
+            row.Children.Add(figure);
+            row.Children.Add(new Border { Width = 7, Background = color ?? DesktopTheme.Highlight });
+            row.Children.Add(new TextBlock { Text = label, FontSize = 13, Margin = new(5, 0), Foreground = DesktopTheme.Ink });
+            stats.Children.Add(row);
+        }
+        Add("Installed", "Count / limit", bold: true);
+        for (int i = 0; i < 6; i++)
+        {
+            bool overflow = ship.Parts[i] > ship.Limits[i];
+            Add(names[i], $"{ship.Parts[i]} / {ship.Limits[i]}", overflow ? Brushes.IndianRed : Brush.Parse(colors[i]), overflow);
+        }
+        Add("Population", $"{(long)ship.Population * 10000:N0}");
+        Add("Life support", $"{ship.Support}%");
+        Add("Energy", $"{ship.Energy}%");
+        Add("Mass", $"{(long)ship.Mass * 100:N0} t");
+        Add("Structure", $"{ship.Parts[0] * 100 / Math.Max(1, ship.Limits[0])}%");
+        Add(ship.Fusion ? "Fuel · Fusion" : "Fuel", $"{ship.Fuel}%");
+        Add("Flight", $"{ship.FlightTime / 10m:0.0} years");
+        stats.Children.Add(new TextBlock { Text = $"Success   {ship.Success}%", FontSize = 20, FontWeight = FontWeight.Bold, FontFamily = DesktopTheme.Display, TextAlignment = TextAlignment.Center, Foreground = DesktopTheme.Gold, Background = DesktopTheme.Ink, Padding = new(3) });
+        string state = ship.Launched ? ship.Arrived ? "Arrived  ·  " + display.Arrival : "In flight  ·  Arrival " + display.Arrival :
+            ship.CanLaunch ? "Ready for launch" : ship.Success != 0 && ship.Parts[3] != 0 ? "Ready  ·  Inspection only" : "Under construction";
+        var scene = new ShipDiagram(display, art) { Width = 480, Height = 310 };
+        var space = new DockPanel { Background = Brush.Parse("#071022") };
+        Grid.SetColumn(space, 1);
+        Children.Add(space);
+        void Caption(string text, Dock dock, IBrush ink)
+        {
+            var line = new TextBlock { Text = text, Foreground = ink, FontWeight = FontWeight.Bold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new(6, 3) };
+            DockPanel.SetDock(line, dock);
+            space.Children.Add(line);
+        }
+        Caption(state, Dock.Top, DesktopTheme.Gold);
+        if (ship.OverCapacity)
+        {
+            Caption("Red parts exceed capacity and are unsupported", Dock.Bottom, Brushes.LightSalmon);
+        }
+
+        space.Children.Add(new Viewbox { Child = scene, Stretch = Stretch.Uniform, MaxHeight = 305 });
+    }
+
+    private sealed class ShipDiagram(SpaceshipDisplay display, ShipArtwork art) : Control
+    {
+        public override void Render(DrawingContext c)
+        {
+            var ship = display.Ship;
+            var count = ship.Parts;
+            using var clip = c.PushClip(new Rect(Bounds.Size));
+            void Box(IBrush b, double x, double y, double w, double h, int radius = 0) => c.DrawRectangle(b, null, new(x, y, w, h), radius, radius);
+            void Line(IBrush b, double x, double y, double u, double v, double w = 1) => c.DrawLine(new Pen(b, w), new(x, y), new(u, v));
+            var shadow = Brush.Parse("#1d3249");
+            var steel = Brush.Parse("#829cb6");
+            var light = Brush.Parse("#eaf4ff");
+            Box(DesktopTheme.Gradient("#071022", "#152442", "#081024"), 0, 0, 480, 310);
+            for (int i = 1; i < 148; i++)
+            {
+                double r = i % 9 == 0 ? 1.4 : .6;
+                c.DrawEllipse(i % 4 == 0 ? steel : light, null, new((i * 227 + i * i * 7) % 480, (i * i * 41 + 11 * i) % 310), r, r);
+            }
+            c.DrawEllipse(DesktopTheme.Gradient("#55bbd3", "#23508c", "#102442"), new Pen(Brush.Parse("#81b7ff"), 4), new(36, 539), 335, 275);
+            var normal = colors.Select(Brush.Parse).ToArray();
+            IBrush Paint(int part, int index) => index >= ship.Limits[part] ? Brushes.IndianRed : index >= display.Previous[part] ? DesktopTheme.Gold : normal[part];
+            using var tilt = c.PushTransform(Matrix.CreateRotation(-.16, new Point(240, 155)));
+            // Three longitudinal trusses. Each installed structural section contributes one cross-braced bay.
+            for (int i = 0; i < Math.Min(39, (int)count[0]); i++)
+            {
+                int station = i / 3, lane = i % 3;
+                double x = 64 + station * 27, y = 145 + (lane == 0 ? 0 : lane == 1 ? -23 : 23);
+                var b = Paint(0, i);
+                Box(shadow, x, y, 27, 20);
+                Line(b, x, y, x + 27, y, 3);
+                Line(b, x, y + 20, x + 27, y + 20, 3);
+                Line(b, x, y, x + 27, y + 20, 2);
+                Line(b, x, y + 20, x + 27, y, 2);
+                Box(light, x, y, 3, 21);
+            }
+            for (int i = 0; i < Math.Min(8, (int)count[1]); i++)
+            {
+                double y = 155 + (i % 2 == 0 ? -1 : 1) * (16 + i / 2 * 30);
+                var b = Paint(1, i);
+                Line(steel, 58, y, 88, 155, 5);
+                using var at = c.PushTransform(Matrix.CreateTranslation(29, y - 12));
+                c.DrawGeometry(b, new Pen(shadow, 2), art.Nozzle!);
+                Line(light, 3, 5, 25, 9, 2);
+                c.DrawEllipse(shadow, new Pen(b, 2), new(0, 12), 5, 12);
+                if (ship.Launched)
+                {
+                    c.DrawEllipse(Brushes.LightCyan, null, new(-13, 12), 16, 5);
+                }
+            }
+            for (int i = 0; i < Math.Min(8, (int)count[2]); i++)
+            {
+                double x = 99 + i / 2 * 26, y = i % 2 == 0 ? 94 : 216;
+                var b = Paint(2, i);
+                Line(steel, x, y, x, 155, 6);
+                Box(shadow, x - 12, y - 32, 25, 65, 11);
+                Box(b, x - 11, y - 31, 21, 60, 10);
+                Line(light, x - 6, y - 23, x - 6, y + 20, 3);
+                foreach (int band in new[] { -14, 14 })
+                {
+                    Box(shadow, x - 11, y + band, 22, 4);
+                }
+            }
+            for (int i = 0; i < Math.Min(4, (int)count[5]); i++)
+            {
+                double x = 220 + i / 2 * 64, y = i % 2 == 0 ? 19 : 216;
+                Line(steel, x + 29, y + 36, x + 29, 155, 6);
+                Box(steel, x, y, 58, 74);
+                Box(Paint(5, i), x + 2, y + 2, 54, 70);
+                for (int j = 1; j < 4; j++)
+                {
+                    Line(shadow, x + j * 14, y + 2, x + j * 14, y + 72, 2);
+                }
+
+                for (int j = 1; j < 7; j++)
+                {
+                    Line(shadow, x + 2, y + j * 10, x + 56, y + j * 10);
+                }
+            }
+            for (int part = 3; part <= 4; part++)
+            {
+                for (int i = 0; i < Math.Min(4, (int)count[part]); i++)
+                {
+                    double x = part == 3 ? 424 : 371, y = 155 + (i % 2 == 0 ? -1 : 1) * (25 + i / 2 * 52);
+                    var b = Paint(part, i);
+                    Line(steel, x, y, 396, 155, 7);
+                    if (part == 3)
+                    {
+                        Box(shadow, x - 27, y - 23, 54, 46, 14);
+                        Box(b, x - 24, y - 21, 49, 38, 13);
+                        Box(steel, x - 23, y + 8, 47, 7, 3);
+                        for (int k = -1; k <= 1; k++)
+                        {
+                            Box(shadow, x + k * 12 - 4, y - 7, 8, 10, 2);
+                        }
+                    }
+                    else
+                    {
+                        c.DrawEllipse(b, new Pen(shadow, 4), new(x, y), 20, 20);
+                        c.DrawEllipse(shadow, new Pen(light, 2), new(x, y), 11, 11);
+                        Line(b, x - 8, y, x + 8, y, 3);
+                        Line(b, x, y - 8, x, y + 8, 3);
+                    }
+                }
+            }
+        }
+    }
+}

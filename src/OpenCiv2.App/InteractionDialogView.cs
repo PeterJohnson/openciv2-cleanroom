@@ -43,6 +43,9 @@ internal sealed class InteractionDialogView : UserControl
     private readonly PowerHistoryView history = new();
     private readonly CityReportView city = new();
     private readonly CouncilVideoView video;
+    private readonly Border vessel = new() { IsVisible = false };
+    internal ShipArtwork? ShipArt { get; init; }
+    internal SpaceshipDisplay? Ship => (vessel.Child as SpaceshipView)?.Display;
     private readonly Border bench = new() { IsVisible = false };
     private readonly HeraldVideoView herald;
     private readonly EndingVideoView ending;
@@ -108,7 +111,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -164,7 +167,7 @@ internal sealed class InteractionDialogView : UserControl
     {
         if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
-            (textInput.IsVisible ? textInput : (throneAward ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
+            (textInput.IsVisible ? textInput : (throneAward || vessel.IsVisible ? buttons.Values.First() : buttons.GetValueOrDefault(1)) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
         }
     }
 
@@ -196,6 +199,8 @@ internal sealed class InteractionDialogView : UserControl
             launch.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
+            vessel.Child = null;
+            vessel.IsVisible = false;
             bench.Child = null;
             bench.IsVisible = false;
             throneAward = false;
@@ -243,7 +248,7 @@ internal sealed class InteractionDialogView : UserControl
             scroll.Offset = default;
             var ownedCity = view.Spec.Target is CommandValue.City cityTarget
                 ? session.View.Cities?.Records.FirstOrDefault(c => c.Slot == cityTarget.Value.Slot && c.Token == cityTarget.Value.Token) : null;
-            card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : 0;
+            card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             // The fixed P09 envelope is part of pending native saves. Leave authored text intact.
@@ -263,7 +268,21 @@ internal sealed class InteractionDialogView : UserControl
                 view.Spec.Choices.Count == 1 && view.Spec.Choices[0] == 0;
             bench.Child = null;
             bench.IsVisible = meeting;
-            prompt.IsVisible = !meeting;
+            var display = ShipArt is null ? null : SpaceshipDisplay.Read(view.Spec);
+            vessel.Child = display is null ? null : new SpaceshipView(display, ShipArt!);
+            vessel.IsVisible = display is not null;
+            prompt.IsVisible = !meeting && display is null;
+            if (display is not null)
+            {
+                card.MinWidth = 724;
+                card.MaxWidth = 900;
+                title.Text = display.Title;
+            }
+            else if (view.Spec.SpaceshipLaunch is not null)
+            {
+                title.Text = "Launch requested";
+            }
+
             if (meeting)
             {
                 card.MinWidth = 720;
@@ -342,6 +361,17 @@ internal sealed class InteractionDialogView : UserControl
                     choices.Children.Add(row);
                 }
             }
+            if (display is not null)
+            {
+                choices.Children.Clear();
+                var row = new Grid { ColumnDefinitions = new("*,*"), ColumnSpacing = 10, Margin = new(0, 0, 8, 0) };
+                foreach (var (id, button) in buttons)
+                {
+                    Grid.SetColumn(button, id);
+                    row.Children.Add(button);
+                }
+                choices.Children.Add(row);
+            }
             if (meeting)
             {
                 bench.Child = new CouncilBench(advice, view.Spec.Prompt, buttons, preview?.Invoke(view.Identity), content =>
@@ -390,7 +420,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

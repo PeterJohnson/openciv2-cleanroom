@@ -47,7 +47,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -61,6 +61,30 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllBytes(path, DesktopSinglePlayerSaveCodec.Encode(saved));
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
+            }
+            if (ship is not null)
+            {
+                FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.Rules.Bloodlust = ship == "disabled";
+                    int actor = world.Multiplayer.LocalHuman;
+                    if (ship == "empty") world.Civilizations[actor].SpaceshipFlags = default;
+                    if (ship == "fleet")
+                    {
+                        var rivals = Enumerable.Range(1, 7).Where(i => i != actor).ToArray();
+                        for (int i = 0; i < rivals.Length; i++)
+                        {
+                            ref var civ = ref world.Civilizations[rivals[i]];
+                            civ.SpaceshipFlags = default;
+                            civ.SpaceshipFlags.Exists = true;
+                            for (int part = 0; part < 6; part++) civ.SpaceshipParts[part] = part == i ? (short)0 : world.Civilizations[actor].SpaceshipParts[part];
+                        }
+                    }
+                    Write(game, runtime, null);
+                });
+                return;
             }
             if (throne is not null)
             {
@@ -154,6 +178,17 @@ internal static class DesktopHutMoveFiles
         }
         finally { Directory.Delete(root, true); }
     }
+    internal static void CheckArrival(string path, int year)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+        {
+            ref var civ = ref runtime.World.Civilizations[owner.Game.Player.Identity.Observer.Value];
+            if (!civ.SpaceshipFlags.Launched || civ.SpaceshipArrivalYear != year)
+                throw new InvalidDataException("Restored launch or arrival differs from the displayed report.");
+        });
+    }
+
     internal static void ReadThrone(string path)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

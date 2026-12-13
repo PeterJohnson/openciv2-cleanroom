@@ -86,6 +86,7 @@ internal class DialogMovieView : StackPanel
         cancellation?.Cancel();
         cancellation = null;
         Playing = Skip.IsEnabled = false;
+        picture.IsVisible = false;
         picture.Source = null;
         bitmap?.Dispose();
         bitmap = null;
@@ -97,6 +98,7 @@ internal class DialogMovieView : StackPanel
         Stop();
         Frames = 0;
         Replay.IsEnabled = false;
+        Skip.IsVisible = Replay.IsVisible = media?.Video is not null && player is not null;
         if (media?.Video is null || player is null || identity is null)
         { status.Text = media?.Diagnostic ?? (mediaName + " video unavailable."); ShowUnavailableText(); return; }
         var lifetime = cancellation = new CancellationTokenSource();
@@ -159,6 +161,7 @@ internal class DialogMovieView : StackPanel
                             }
 
                             ++Frames;
+                            picture.IsVisible = true;
                             picture.InvalidateVisual();
                         });
                     }, lifetime.Token).ConfigureAwait(false);

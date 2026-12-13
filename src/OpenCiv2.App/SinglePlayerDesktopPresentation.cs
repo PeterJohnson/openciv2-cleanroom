@@ -57,6 +57,7 @@ public sealed class SinglePlayerDesktopPresentation
     public CityTarget? SelectedCity { get; set; }
     public CityTarget? PendingCity { get; set; }
     public UnitSlot? ParadropUnit { get; set; }
+    internal ShipArtwork ShipArt { get; init; } = new();
     public int? PendingShip { get; set; }
     public bool SuppressWonders { get; private set; }
     public UnitTarget? SelectedUnit { get; set; }
@@ -133,6 +134,6 @@ public sealed class SinglePlayerDesktopPresentation
             effects.Turns.Rounds(() => { }, _ => { },
                 _ => { }, () => { }, _ => { }, () => { }),
             () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut)
-        { CityWindowOpen = () => CityOpen };
+        { CityWindowOpen = () => CityOpen, InitializeShip = ShipArt.Initialize };
     }
 }

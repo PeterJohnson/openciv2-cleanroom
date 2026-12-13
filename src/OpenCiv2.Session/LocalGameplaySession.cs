@@ -21,6 +21,7 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
     /// <summary>P05/P07 trusted host reveal mode, independent of saved Scored status.
     /// Ordinary player commands cannot grant themselves this report access.</summary>
     public Func<bool> UnrestrictedReports { get; init; } = () => false;
+    public Func<bool>? InitializeShip { get; init; }
     public Func<bool> CityWindowOpen { get; init; } = () => false;
 }
 
@@ -33,6 +34,12 @@ public abstract partial class LocalGameplaySession : IDisposable
     private readonly StackBudget stackBudget = new(StackStepsPerSlice, 64);
     protected readonly SessionRuntime runtime;
     private readonly Func<int, ParticipantId> scenarioRecipient;
+    private sealed class SuppressedShip : ISpaceshipWindowOperation
+    {
+        public bool Opened => true;
+        public OperationStep Resume(OperationContext context, OperationInput input) => new();
+        public void Dispose() { }
+    }
     protected readonly SinglePlayerSessionPresentation presentation;
     protected OperationContext? current;
     protected bool inputHandled, disposed, failed;
@@ -108,6 +115,27 @@ public abstract partial class LocalGameplaySession : IDisposable
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);
         Units = new(world, process, random, Gameplay, content.Values.Calendar, content.Ransom ?? ransomText, presentation.Units.Effects);
         Cities = new(world, process, random, Gameplay, content.Values, content.FoodName, presentation.Cities.Effects);
+        if (presentation.InitializeShip is { } initializeShip)
+        {
+            bool active = false;
+            ISpaceshipWindowOperation? OpenShip(int owner, OwnedList<short> previous)
+            {
+                if (active)
+                {
+                    return new SuppressedShip();
+                }
+
+                if (!initializeShip())
+                {
+                    return null;
+                }
+
+                active = true;
+                return new SpaceshipStatusOperation(owner, owner == world.Multiplayer.LocalHuman, _ => Cities.Spaceship,
+                    null, content.Values.Spaceship, content.Values.Calendar, previous, () => active = false);
+            }
+            presentation = presentation with { Civilization = presentation.Civilization with { ShipWindow = OpenShip } };
+        }
         Civilization = new(world, process, random, Gameplay, Cities, content.Values,
             presentation.Civilization, preferences, rateChoices);
         var performance = new SpaceshipPerformance(world, rules, content.Values.Spaceship, content.Values.Calendar);

@@ -35,7 +35,7 @@ public abstract partial class LocalGameplaySession
         runtime.RegisterCommand(new(CouncilDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => CouncilCommand()));
         runtime.RegisterCommand(new(ForeignDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => ForeignCommand()));
         Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (_, _) =>
-            new SpaceshipSelectionOperation(_ => Cities.Spaceship, (_, _) => null, content.Values.Spaceship, content.Values.Calendar));
+            new SpaceshipSelectionOperation(_ => Cities.Spaceship, presentation.Civilization.ShipWindow, content.Values.Spaceship, content.Values.Calendar));
         Register(Commodities, "Search known commodity supply and demand after discovering Trade.", [], [],
             (context, _) => new CommoditySearchOperation(context.Actor.Civilization.Value, context.Actor.Participant));
         // V08's multiplayer departure has a distinct roster/elimination tail. Do not

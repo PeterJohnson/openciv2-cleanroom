@@ -11,6 +11,7 @@ public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
 public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name);
 public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
 {
+    public bool ShipsAllowed { get; init; }
     public bool EndOfTurn { get; init; }
     public bool ResumeMovement { get; init; }
     public int ParadropRange { get; init; }
@@ -122,7 +123,7 @@ public abstract partial class LocalGameplaySession
             new(!m.GrowthHalted, !m.ImprovementBuilt, !m.UnitBuilt, !m.InvalidBuild, !m.Disorder, !m.OrderRestored, !m.Celebration,
                 !m.FoodLow, !m.Pollution, !m.ProductionPenalty, !m.ZoomToCity), o.Grid,
             runtime.World.Globals.Multiplayer == GameMode.Hotseat ? new(p.ClearChatNewGame, p.ClearChatBoot, live.DoubleProduction, live.DoubleMovement) : null)
-        { EndOfTurn = runtime.World.Globals.TransientFlags.EndOfTurn, ResumeMovement = ResumeMovement(), MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
+        { ShipsAllowed = !runtime.World.Globals.Rules.Bloodlust, EndOfTurn = runtime.World.Globals.TransientFlags.EndOfTurn, ResumeMovement = ResumeMovement(), MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
     }
 
     internal bool ApplyOptions(OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music)

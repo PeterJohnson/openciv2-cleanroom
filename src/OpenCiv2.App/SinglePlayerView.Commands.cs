@@ -191,6 +191,7 @@ internal sealed partial class SinglePlayerView
                     "options.game" or "options.graphics" or "options.messages" => options is not null,
                     _ => ready && acting
                 },
+                CommandGroup.Reports when id == SinglePlayerSession.Spaceship => ready && acting && options?.ShipsAllowed == true,
                 CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
                 CommandGroup.Orders when id == "paradrop" => acting && canDrop && play!.ActiveUnit == unit && options?.MovementMode == MovementMode.MoveUnits,

@@ -12,6 +12,91 @@ from run_application_native import X11
 import write_identity as identity
 
 
+def check_ship(driver, window, wait, read, capture, checks, variant, root, probe):
+    initial = read()
+    actor = initial['play']['Observation']['Observer']['Value']
+    def choose(key):
+        time.sleep(.25)
+        driver.click(window, read()['choices'][str(key)])
+
+    def chooser():
+        driver.key('F12')
+        return wait(lambda s: s.get('choices') and not s.get('spaceship'))
+
+    def settled():
+        return wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+
+    def inspect(owner):
+        choose(owner)
+        question = wait(lambda s: s.get('spaceship'))
+        ship = question['spaceship']['Ship']
+        assert ship['Civilization'] == owner
+        assert ship['CanLaunch'] == ('1' in question['choices'])
+        return ship
+
+    if variant == 'disabled':
+        assert not initial['commandState']['spaceship.view']['enabled']
+        driver.key('F12')
+        time.sleep(.45)
+        assert not read()['prompt'] and read()['command'] == initial['command']
+        checks.append(dict(name='bloodlust-suppressed'))
+        return
+    offered = chooser()
+    capture('chooser')
+    if variant == 'empty':
+        assert set(offered['choices']) == {'0'} and 'No spaceships' in offered['prompt']
+        choose(0)
+        settled()
+        checks.append(dict(name='empty-dismissed'))
+        return
+    owners = list(map(int,offered['choices']))
+    assert owners == (list(range(1,8)) if variant == 'fleet' else [actor]) + [-1]
+    driver.key('Escape')
+    settled()
+    if variant == 'fleet':
+        for part, rival in enumerate(i for i in owners if i not in (actor,-1)):
+            chooser()
+            ship = inspect(rival)
+            assert ship['Parts'][part] == 0 and not ship['CanLaunch']
+            assert ship['OverCapacity'] == any(p>l for p,l in zip(ship['Parts'],ship['Limits']))
+            capture(f'without-{part}')
+            checks.append(dict(name='rival',ship=ship))
+            choose(0)
+            settled()
+    driver.play_command(window, wait, 'spaceship.view')
+    wait(lambda s: str(actor) in s.get('choices',{}))
+    ready = inspect(actor)
+    assert ready['CanLaunch'] and ready['Success'] > 0
+    capture('ready')
+    prior = read()['command']['Interaction']['Id']
+    driver.key('F12')
+    time.sleep(.35)
+    assert read()['command']['Interaction']['Id'] == prior and read()['spaceship']['Ship'] == ready
+    checks.append(dict(name='second-window-suppressed'))
+    choose(1)
+    launch = wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('SpaceshipLaunch'))
+    assert not launch.get('spaceship')
+    capture('launch')
+    choose(0)
+    flight = wait(lambda s: s.get('spaceship') and s['spaceship']['Ship']['Launched'])
+    after = flight['spaceship']['Ship']
+    assert not after['CanLaunch'] and after['Parts'] == ready['Parts']
+    assert sum(e['Name']=='spaceship.launched' for e in flight['command']['Committed']) == 1
+    capture('in-flight')
+    choose(0)
+    settled()
+    chooser()
+    assert inspect(actor) == after
+    choose(0)
+    settled()
+    saved = root / 'Single-Loaded.oc2save'
+    saved.unlink(missing_ok=True)
+    driver.play_command(window, wait, 'save')
+    wait(lambda s: s.get('message','').startswith('Saved to ') and saved.exists())
+    subprocess.run(['dotnet',str(probe),'--verify-arrival',str(saved),str(after['ArrivalYear'])],check=True)
+    checks.append(dict(name='launch-and-reopen',ready=ready,flight=after,sha256=identity.sha(saved)))
+
+
 def check_drop(driver, window, wait, read, capture, checks, variant):
     state = read()
     box = state['worldMap']
@@ -161,6 +246,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))
@@ -168,12 +254,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.turn or args.drop or args.throne
+    variant = args.turn or args.drop or args.throne or args.ship
     subprocess.run(['dotnet', str(args.probe), f'--desktop-{kind}-fixture', str(source),
                     *([variant] if variant else [])], check=True)
     cmd = [*args.adapter, '--assets', str(args.assets.resolve()), '--fonts', str(args.fonts.resolve()),
@@ -197,7 +283,7 @@ def main():
             raise RuntimeError('Desktop timeout, inspect state.json')
 
         try:
-            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.throne or s.get('mode') == 'MoveUnits'))
+            start = wait(lambda s: s.get('ready') and s.get('mapDrawn') and (args.ship or args.throne or s.get('mode') == 'MoveUnits'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('Missing owned window')
             driver.wait_placement(window)
@@ -215,7 +301,9 @@ def main():
                 assert size == f'{args.width}x{height}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
 
-            if args.throne:
+            if args.ship:
+                check_ship(driver, window, wait, read, capture, checks, args.ship, root, args.probe)
+            elif args.throne:
                 def inspect():
                     driver.play_command(window, wait, 'throne')
                     room = wait(lambda s: s.get('throneOpen'))['throneRoom']

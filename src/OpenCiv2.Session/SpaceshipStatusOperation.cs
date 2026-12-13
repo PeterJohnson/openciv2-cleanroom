@@ -6,12 +6,13 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
-/// <summary>V07 §7 text status and retained launch confirmation. The modal's accepted extra
+/// <summary>V07 §7 graphical and fallback report, with confirmation on the text path. The modal's accepted extra
 /// result uses live shared success and does not revalidate launch eligibility.</summary>
 public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
     Func<OperationContext, SpaceshipConstruction> construction, ParticipantId? recipient = null,
-    SpaceshipValues? values = null, CalendarValues? calendar = null) : IContinuation
+    SpaceshipValues? values = null, CalendarValues? calendar = null, OwnedList<short>? graphicalParts = null, Action? release = null) : ISpaceshipWindowOperation
 {
+    public bool Opened => graphicalParts is not null;
     private InteractionSpec? prompt;
     private bool confirming, launching, disposed, faulted;
     private OperationStep? completed;
@@ -32,9 +33,19 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                 {
                     construction(context).Launch(owner);
                     context.Effect("spaceship.launched", new([new("civilization", new CommandValue.Integer(owner))]));
-                    return completed = new();
+                    if (!Opened || input.Kind == OperationInputKind.Timeout)
+                    {
+                        return completed = new();
+                    }
+
+                    launching = false;
+                    Report = null;
+                    input = new();
                 }
-                return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+                else
+                {
+                    return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+                }
             }
             if (Report is null)
             {
@@ -46,6 +57,11 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
                 { options.Add(new(1, SpaceshipText.Read(context, SpaceshipTextKind.LaunchSpaceship, "Launch spaceship"))); }
                 prompt = new(Text(context, Report), recipient, null, new(options.Select(o => o.Value)))
                 { Options = new(options) };
+                if (graphicalParts is not null)
+                {
+                    SpaceshipDisplay.Attach(context, prompt, Report, graphicalParts);
+                }
+
                 context.Publish();
             }
             else if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout
@@ -53,7 +69,7 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
             { return completed = new(); }
             else if (input.Kind == OperationInputKind.Choice && input.Choice is not null)
             {
-                if (confirming)
+                if (confirming || Opened)
                 {
                     launching = true;
                     prompt = new(SpaceshipText.Read(context, SpaceshipTextKind.Launching, $"Launching the {OutcomeText.Adjective(context, owner)} spaceship", new(Adjective: OutcomeText.Adjective(context, owner))), recipient,
@@ -106,5 +122,5 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
         return SpaceshipText.Bound(context, string.Join("\n", lines));
     }
 
-    public void Dispose() { disposed = true; }
+    public void Dispose() { if (disposed) { return; } disposed = true; release?.Invoke(); }
 }

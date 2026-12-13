@@ -207,7 +207,8 @@ internal sealed partial class SinglePlayerView : UserControl
             council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null,
             heraldContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null,
             endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null,
-            launchContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadLaunch(identity.Command.Command, identity.Interaction) : null);
+            launchContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadLaunch(identity.Command.Command, identity.Interaction) : null)
+        { ShipArt = presentation.ShipArt };
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             CloseCity, map, CycleCity, CityUnitAction);
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
@@ -1539,6 +1540,7 @@ internal sealed partial class SinglePlayerView : UserControl
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
         creditsOpen = credits.IsVisible,
+        spaceship = boundPlayer is not null ? dialog.Ship : null,
         throneOpen = throne.IsVisible,
         throneRoom = boundPlayer is not null && throne.IsVisible ? throne.Presentation?.Room : null,
         encyclopediaOpen = encyclopedia.IsVisible,
