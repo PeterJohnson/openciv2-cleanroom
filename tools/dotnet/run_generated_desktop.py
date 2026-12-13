@@ -65,6 +65,15 @@ def check_overview(driver, window, wait, read, args, checks):
     assert restored['play']['Units']==start['play']['Units']
 
 
+def resize_play(driver, window, width):
+    height = 600 if width == 800 else 850
+    driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
+    driver.x.XResizeWindow(driver.display, window, width, height)
+    driver.x.XFlush(driver.display)
+    time.sleep(.7)
+    return height
+
+
 def check_book(driver, window, wait, read, args, checks):
     def record(name, state):
         time.sleep(0.25)
@@ -116,13 +125,8 @@ def check_book(driver, window, wait, read, args, checks):
         wait(lambda s: not s.get("encyclopediaOpen"))
 
 
-def check_targeting(driver, window, wait, read, width, output, checks):
+def check_targeting(driver, window, wait, read, width, height, output, checks):
     """Use the seed-99 settler on the cylindrical map. No direct event dispatch."""
-    height = 600 if width == 800 else 850
-    driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
-    driver.x.XResizeWindow(driver.display, window, width, height)
-    driver.x.XFlush(driver.display)
-    time.sleep(.7)
     start = wait(lambda s: s.get('mode') == 'MoveUnits' and s.get('worldMap', {}).get('width', 0) > width * .65)
     assert not start['cities']['Records']
     driver.key('F11')
@@ -310,6 +314,7 @@ def main():
     # Only these selected data files are eligible inputs; never enumerate/capture executables.
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     if args.civilopedia:
+        leaves.update({'credits.txt', 'mpcredits.txt', 'fcredits.txt', 'scredits.txt'})
         leaves.update({'describe.txt', 'pedia.txt', 'menu.txt', 'units.gif', 'icons.gif', 'improve.gif', 'terrain1.gif', 'terrain2.gif'})
     def selected_content():
         return {str(path.resolve()): identity.sha(path) for path in args.content.iterdir()
@@ -422,9 +427,19 @@ def main():
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
             if args.gesture_width:
+                height = resize_play(driver, window, args.gesture_width)
                 if args.civilopedia:
                     check_book(driver, window, wait, read, args, checks)
-                check_targeting(driver, window, wait, read, args.gesture_width, args.output, checks)
+                    from desktop_credits import check_credits
+
+                    def credit_capture(name):
+                        time.sleep(0.25)
+                        path = Path(str(args.output) + "." + name + ".png")
+                        subprocess.run(["import", "-window", str(window), str(path)], check=True, timeout=10)
+                        checks.append(dict(name=name, sha256=identity.sha(path)))
+
+                    checks.append(dict(name="about", pages=check_credits(driver, window, wait, credit_capture, installed=True)))
+                check_targeting(driver, window, wait, read, args.gesture_width, height, args.output, checks)
                 state = read()
             elif args.resume:
                 driver.advanced_setup(wait, click)

@@ -100,6 +100,7 @@ def exercise_view(driver, window, wait, capture, root, phase, start):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--credits', action='store_true', help='Review About and each credit roll in a separate report run.')
     parser.add_argument('--tutorial', action='store_true', help='Follow the first move through founding and first production advice.')
     parser.add_argument('--view', action='store_true', help='Exercise map commands at the --reports size.')
     parser.add_argument('--reports', type=int, choices=(800, 1200), help='Run a focused bundled report and menu pass at the selected width.')
@@ -112,6 +113,8 @@ def main():
     parser.add_argument('--opening', choices=('key', 'click', 'finish', 'invalid', 'absent'))
     parser.add_argument('--world', choices=('selected', 'random'))
     args = parser.parse_args()
+    if args.credits and (not args.reports or args.departure or args.world or args.opening or args.view or args.tutorial):
+        parser.error('--credits requires a separate --reports run')
     if args.tutorial and (not args.reports or args.departure or args.world or args.opening or args.view):
         parser.error('--tutorial requires a separate --reports run')
     if args.world and (not args.reports or args.departure or args.opening):
@@ -499,6 +502,11 @@ def main():
                         capture('first-move-return')
                     driver.click(window,state['choices']['0'])
                 assert not state.get('prompt')
+                if args.credits:
+                    from desktop_credits import check_credits
+                    pages = check_credits(driver, window, wait, capture, installed=False)
+                    (root/f'{phase}-credits.json').write_text(json.dumps(pages, indent=2)+'\n')
+                    return
                 if args.tutorial:
                     def guide_visible(s):
                         return ((s.get('tutorialGuide') or {}).get('dismiss') or {}).get('height', 0) > 0

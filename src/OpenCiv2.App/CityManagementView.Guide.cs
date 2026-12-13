@@ -54,6 +54,7 @@ internal sealed partial class CityManagementView
         });
         panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = DesktopTheme.Cream });
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        DesktopTheme.HighlightRows(buttons);
         panel.Children.Add(buttons);
         var card = DesktopTheme.Frame(panel, dark: true);
         card.Width = 440;

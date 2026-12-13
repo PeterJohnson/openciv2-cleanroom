@@ -1990,6 +1990,18 @@ internal sealed partial class SinglePlayerView : UserControl
         mapFocused = map.IsKeyboardFocusWithin,
         cityOpen = cityManagement.IsVisible,
         creditsOpen = credits.IsVisible,
+        creditPage = boundPlayer is not null && credits.IsVisible ? new
+        {
+            selection = credits.Selection,
+            blocks = credits.Document?.Blocks.Count,
+            openingText = credits.HasOpeningText,
+            error = credits.Diagnostic,
+            offset = credits.Scroll.Offset.Y,
+            extent = credits.Scroll.Extent.Height,
+            viewport = credits.Scroll.Viewport.Height,
+            editions = credits.Editions.ToDictionary(p => p.Key, p => Box(p.Value)),
+            close = Box(credits.Done)
+        } : null,
         scoring = boundPlayer is not null && dialog.Model is { } question ? (object?)ScoreDisplay.Read(question.Spec) : null,
         spaceship = boundPlayer is not null ? dialog.Ship : null,
         throneOpen = throne.IsVisible,

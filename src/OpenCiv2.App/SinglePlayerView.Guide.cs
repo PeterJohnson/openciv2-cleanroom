@@ -90,6 +90,7 @@ internal sealed partial class SinglePlayerView
         guideHelp.Click += (_, _) => { if (Current()) { OpenEncyclopedia(null, guide.Subject, fallbackFacts: guide.Reference); } };
         guideDismiss.Click += (_, _) => { if (Current()) { DismissGuide(); } };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right, Children = { guideHelp, guideDismiss } };
+        DesktopTheme.HighlightRows(actions);
         guidePanel.Child = DesktopTheme.Frame(new StackPanel { Spacing = 6, Children = { row, actions } }, dark: true);
     }
 }

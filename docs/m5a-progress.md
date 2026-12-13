@@ -2068,7 +2068,11 @@ All 3,324 native cases passed.
 ## Article navigation
 
 [Desktop runs](validation/m5a-book.json) extend the [Civilopedia](#civilopedia)
-checks at both sizes. In generated play, use `--gesture-width` with
+checks. The PNG headers show that both historical generated category
+passes ran at 1200×850. The driver resized only before targeting.
+[Corrected runs](#about-and-credits) verify all seven category captures at
+both sizes after moving resize before Help. The hotseat runs below used
+their own sizing. In generated play, use `--gesture-width` with
 `--civilopedia` in `run_generated_desktop.py`. Open all seven installed
 categories, follow a related link where present and return. Search for
 Monarchy and check its government terms. The first Back test left Escape
@@ -2144,6 +2148,31 @@ not execute orders. Live notices carry links, while older history retains
 only its text. P06's foreign-owner CITYSTUFF branch requires a foreign
 management window. The local client only opens owned management windows.
 Foreign intelligence and capture reports remain separate.
+
+## About and credits
+
+[Window checks](validation/m5a-credits.json) cover Civilopedia → About
+(9f0) at 800×600 and 1200×850. In each run, check Base game, Multiplayer,
+Fantastic Worlds and Scenarios, return to the map and compare the current
+command and player observation. Use Close in bundled play
+(`run_title_desktop.py --credits --reports WIDTH`) and Escape with
+installed text (`run_generated_desktop.py --civilopedia --gesture-width WIDTH`).
+Page Down, End, Page Up and Home move through the long base roll. Changing
+editions resets the scroll position. In the first trial Page Down failed
+after menu focus returned to the window. The open viewer now handles navigation
+keys that reach the window and restores focus after layout. At the smaller size the
+installed credits could start with an entire page of leading space.
+Manual scrolling now begins with the first text and keeps group breaks.
+A driver error during resize left the subsequent targeting check without
+its height. After passing the size through, both generated runs passed all
+33 checks. The title has no separate About command.
+P05 disables the menu item in hotseat. [Desktop checks](validation/m5a-credits-controls.json)
+also exercise the separate credits viewer, missing content, private return,
+literal text and restored documents after removal of their sources.
+
+Pointer hover obscured the Dismiss and Review city labels in the earlier
+HL08 captures. Both labels remained legible under the pointer with the
+shared hover colors in the new Mining and disorder runs.
 
 ## Dialogs
 
@@ -2272,7 +2301,7 @@ Foreign intelligence and capture reports remain separate.
 | HL07 | Concepts · P08 | desktop checked | [Article navigation](#article-navigation). |
 | HL08 | Tutorial and contextual hints · P04/P05/F04 | desktop checked | [Turn guidance](#turn-guidance) and [contextual tips](#contextual-tips). |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
-| HL10 | About and credits · P05/P10 §16 | open | — |
+| HL10 | About and credits · P05/P10 §16 | desktop checked | [About and credits](#about-and-credits). |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | EN02 | Quit or close · V08/N04 | desktop checked | [Scores and retirement](#scores-and-retirement). [Local departures](#local-departures). [Window close](#window-close). |
 | EN03 | Space victory or rival arrival · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
@@ -2421,4 +2450,4 @@ the specification does not remove the menu test.
 | 909 | HL05 | — | desktop checked | [Article navigation](#article-navigation). |
 | 90b | HL06 | — | desktop checked | [Article navigation](#article-navigation). |
 | 90d | HL07 | — | desktop checked | [Article navigation](#article-navigation). |
-| 9f0 | HL10 | — | open | — |
+| 9f0 | HL10 | — | desktop checked | [About and credits](#about-and-credits). |

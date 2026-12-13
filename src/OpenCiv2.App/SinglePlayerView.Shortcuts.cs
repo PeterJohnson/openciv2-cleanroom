@@ -61,6 +61,13 @@ internal sealed partial class SinglePlayerView
         {
             return;
         }
+        if (credits.IsEffectivelyVisible)
+        {
+            if (!e.Handled && credits.IsEffectivelyEnabled && !gameMenu.IsOpen && !dialog.IsVisible &&
+                hotseatGate?.IsVisible != true && boundPlayer is not null && owner.Ready && !owner.Stopped && !pauseForControl)
+            { credits.HandleKey(e); }
+            return;
+        }
         // A popup or the window can retain focus when the underlying map is disabled.
         if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
             && advisors.IsEffectivelyVisible && advisors.IsEffectivelyEnabled && AdvisorAccess
