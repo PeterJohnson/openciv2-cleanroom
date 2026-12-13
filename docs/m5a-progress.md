@@ -14,8 +14,8 @@ and return point. Local denial remains required on peer-only rows.
 | ID | Deliverable | Status | Evidence / next check |
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
-| M5a-02 | Graphical city and worker assignment | open | Worker map |
-| M5a-03 | Complete city management | open | City panels and cycling |
+| M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). Support, happiness and cycling remain. |
 | M5a-04 | Map, status and orders | open | Turn layout |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
@@ -105,6 +105,38 @@ settings. They use the normal clock seed and are not paired RNG comparisons.
   inferred. First-turn captures still show the old turn layout and decision
   panel. No independent human playability signoff is recorded.
 
+## City input
+
+[Release receipts and image hashes](validation/m5a-city-input.json) cover
+1200×850 and 800×600 at 100% (26 each) and 800×600 logical at 150% (29) on isolated
+Xwayland. Run the [city driver](testing/README.md) with the full atlas,
+fonts and classic text, using the cleanroom generated M4 save and the
+FoundationProbe city fixture. The installed files supply content only.
+These are production desktop inputs and cleanroom state observations.
+
+- Load, choose the first own city and inspect Native City, size five.
+  The overview shows the work diamonds, faces, food 11/10, net shields
+  +5, storage 8/60 and Phalanx 1/20 together. All 21 targets have area.
+  An outside click submits nothing. Pan City View and press Escape to
+  return without a new city revision. Close drops a draft rename and a
+  submitted rename survives the next report.
+- Remove a worker through its yield marker, use Space after the redraw,
+  cycle the specialist through all three roles and restore the worker.
+  Check manual production after all three automation modes. Decline then
+  confirm both a sale and a purchase. Check the treasury, stock, facilities
+  and second-sale lock. Idle inspection preserves revision. Close the city,
+  save the settled game and exit.
+- Initial checks exposed zero-width tile targets, a clipped Sell control
+  and cut-off City View captions. The worker buttons now fill their diamonds,
+  the list scrolls independently and the panorama fits the available height.
+  A run overlapping formatting failed its source identity check and is
+  excluded. [Earlier integration checks](validation/m5a-city-regressions.json)
+  exercised bundled startup, seat handoffs and advisor controls before the
+  panorama height fix. They do not qualify the final layout.
+- Still open are edge and wrapped assignments, blocked terrain, long lists,
+  alternate owners, delayed decisions, report return and live play review.
+  The production chooser needs a review with the city retained behind it.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -156,15 +188,15 @@ settings. They use the normal clock seed and are not paired RNG comparisons.
 | MP16 | Battle, special attack and result · U06/U07 | open | — |
 | MP17 | Village, landing or uprising · W06/U02 | open | — |
 | MP18 | Inspect foreign city · P01 §7/P06 | open | — |
-| CI01 | Open city or change detail · P06 §§2–7 | failed | [Baseline](#baseline) city |
-| CI02 | City View · P06 §9 | open | — |
-| CI03 | Rename · C01/P06 | open | — |
+| CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |
+| CI02 | City View · P06 §9 | open | [City input](#city-input) |
+| CI03 | Rename · C01/P06 | open | [City input](#city-input) |
 | CI04 | Present and supported units · P06 §6 | open | — |
-| CI05 | Change Production · P06/C06 | open | — |
+| CI05 | Change Production · P06/C06 | open | [City input](#city-input) |
 | CI06 | Switch production · C06 | open | — |
-| CI07 | Advisor and automatic production · P06/A02 | open | — |
-| CI08 | Buy · C06 | open | — |
-| CI09 | Sell · C06 | open | — |
+| CI07 | Advisor and automatic production · P06/A02 | open | [City input](#city-input) |
+| CI08 | Buy · C06 | open | [City input](#city-input) |
+| CI09 | Sell · C06 | open | [City input](#city-input) |
 | CI10 | Production completion · C06/P06 | open | — |
 | CI11 | Supplies, growth and upkeep · C03–C05 | open | — |
 | CI12 | Order and celebration · C04/V02 | open | — |

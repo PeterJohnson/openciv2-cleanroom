@@ -3,8 +3,10 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
 using OpenCiv2.Session;
+using static OpenCiv2.App.CityOverview;
 
 namespace OpenCiv2.App;
 
@@ -12,87 +14,171 @@ namespace OpenCiv2.App;
 /// captures the report's stable target; rendering never prepares or mutates a city.</summary>
 internal sealed class CityManagementView : Border
 {
-    private readonly TextBlock title = new() { FontSize = 24, FontWeight = FontWeight.Bold };
+    private readonly MapControl? map;
+    private readonly Action<CityTarget, bool>? cycle;
+    private readonly Grid shell = new();
+    private CityPanorama? panorama;
+    internal bool Viewing => panorama is not null;
+    internal bool ViewKey(Avalonia.Input.Key key) => panorama?.Handle(key) == true;
+    private void Dismiss()
+    {
+        if (panorama is null)
+        {
+            return;
+        }
+
+        shell.Children.Remove(panorama);
+        panorama = null;
+        shell.Children[0].IsVisible = true;
+        Focus();
+    }
+    private readonly StackPanel actions = new() { Orientation = Orientation.Horizontal };
+    private readonly TextBlock title = new() { FontFamily = DesktopTheme.Display, Foreground = DesktopTheme.Gold, FontSize = 21, FontWeight = FontWeight.Bold };
     private readonly TextBox name = new() { MinWidth = 240, IsUndoEnabled = false };
     private readonly WrapPanel rename = new();
-    private readonly Grid body = new() { RowDefinitions = new("Auto,*"), RowSpacing = 10 };
+    private readonly Grid body = new() { RowDefinitions = new("Auto,3*,2*"), RowSpacing = 5 };
     private readonly TabControl tabs = new();
-    private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock message = new() { Foreground = DesktopTheme.Cream, MaxLines = 1, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Action<string, CityTarget, NamedValue[]> submit;
     private CityManagementReport? shown;
     private RuleIconSource? shownIcons;
     private long iconVersion = -1;
     private CityProductionChoices? shownChoices;
     private ulong generation;
+    private string? restoreFocus;
     public Dictionary<string, Control> Controls { get; } = [];
 
-    public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close)
+    public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close, MapControl? map = null, Action<CityTarget, bool>? cycle = null)
     {
         this.submit = submit;
+        this.map = map;
+        this.cycle = cycle;
         IsVisible = false;
-        Background = Brushes.White;
-        BorderBrush = Brushes.Gray;
-        BorderThickness = new(1);
-        Padding = new(16);
-        Margin = new(24);
-        MaxWidth = 1000;
+        Background = DesktopTheme.Gradient("#233B4C", "#111F32");
+        BorderBrush = DesktopTheme.Gold;
+        BorderThickness = new(3);
+        Padding = new(8);
+        Margin = new(10);
+        MaxWidth = 1190;
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
         var header = new DockPanel();
         var exit = Make("close", "Close city", close);
         DockPanel.SetDock(exit, Dock.Right);
         header.Children.Add(exit);
+        DockPanel.SetDock(actions, Dock.Right);
+        header.Children.Add(actions);
         header.Children.Add(title);
-        var layout = new Grid { RowDefinitions = new("Auto,Auto,*"), RowSpacing = 10 };
+        var layout = new Grid { RowDefinitions = new("Auto,Auto,*"), RowSpacing = 3 };
         layout.Children.Add(header);
         layout.Children.Add(message);
         Grid.SetRow(message, 1);
         layout.Children.Add(body);
         Grid.SetRow(body, 2);
-        Child = layout;
+        shell.Children.Add(layout);
+        Child = shell;
     }
 
     public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null)
     {
         IsVisible = open && report is not null;
-        body.IsEnabled = enabled;
+        body.IsEnabled = actions.IsEnabled = enabled;
         message.Text = feedback;
         if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
         bool changedCity = shown?.City != report!.City;
         ++generation;
+        if (changedCity)
+        {
+            restoreFocus = null;
+        }
+
         if (changedCity || name.Text == shown?.Name)
         { name.Text = report.Name; }
         shown = report;
         shownIcons = icons;
         iconVersion = icons?.Version ?? -1;
         shownChoices = productionChoices;
-        title.Text = $"{report.Name} · Size {report.Size}";
+        title.Text = $"{report.Name}   ·   Size {report.Size}   ·   Civilization {report.Owner.Value}" +
+            (report.Disorder ? "   ·   Disorder" : report.Celebrating ? "   ·   Celebrating" : "");
+        title.TextTrimming = TextTrimming.CharacterEllipsis;
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
         { Controls.Remove(key); }
+        actions.Children.Clear();
+        Dismiss();
+        actions.Children.Add(Make("previous", "Previous", () => cycle?.Invoke(report.City, false)));
+        actions.Children.Add(Make("next", "Next", () => cycle?.Invoke(report.City, true)));
+        actions.Children.Add(Make("view", "City View", () =>
+        {
+            if (panorama is not null)
+            {
+                return;
+            }
+
+            var scene = map?.Scene;
+            var appearance = scene?.Contains(report.Position) == true ? scene.Objects(report.Position).City?.Details?.Appearance.Value : null;
+            panorama = new CityPanorama(report, icons, appearance, Dismiss);
+            shell.Children[0].IsVisible = false;
+            shell.Children.Add(panorama);
+        }));
         Controls.Add("name", name);
         AutomationProperties.SetAutomationId(name, "city-management.name");
         body.Children.Clear();
+        if (rename.Parent is DockPanel previous)
+        {
+            previous.Children.Remove(rename);
+        }
+
         rename.Children.Clear();
         rename.Children.Add(name);
         rename.Children.Add(Make("rename", "Rename", () => Command(SinglePlayerSession.RenameCity, "name", new CommandValue.Text(name.Text ?? ""))));
         rename.Children.Add(Make("refresh", "Refresh city", () => Command(SinglePlayerSession.PrepareCity)));
-        body.Children.Add(rename);
-        var workers = new StackPanel { Spacing = 8 };
-        workers.Children.Add(Text("Toggle a worked tile to create an entertainer. Assign a free tile to put a specialist back to work."));
-        var tiles = new WrapPanel { ItemWidth = 174 };
-        foreach (var tile in report.Tiles.Where(tile => tile.Index != 20))
+        var overview = new Grid { ColumnDefinitions = new("1.6*,*,1.12*"), ColumnSpacing = 5 };
+        Grid.SetRow(overview, 1);
+        body.Children.Add(overview);
+        var detail = Text("Select center for automatic placement.");
+        detail.FontSize = 12;
+        detail.Height = 35;
+        detail.TextTrimming = TextTrimming.CharacterEllipsis;
+        detail.Margin = new(4, 0);
+        var field = new DockPanel();
+        DockPanel.SetDock(detail, Dock.Bottom);
+        field.Children.Add(detail);
+        if (map?.Scene is { } scene)
         {
-            var button = Make("tile." + tile.Index,
-                $"{(tile.Worked ? "✓ " : "")}{tile.Position.X}, {tile.Position.Y} · {Yield(tile.Food)}/{Yield(tile.Shields)}/{Yield(tile.Trade)}",
-                () => Command(SinglePlayerSession.Worker, "tile", new CommandValue.Integer(tile.Index)));
-            button.IsEnabled = tile.Worked || tile.Available;
-            tiles.Children.Add(button);
+            var work = new CityWorkMap(map, scene, report, detail, tile =>
+            {
+                var button = Make("tile." + tile.Index, tile.Worked && tile.Index != 20 ? "✓ Worked" : "Tile " + tile.Index,
+                    () =>
+                    {
+                        if (tile.Worked || tile.Available || tile.Index == 20)
+                        {
+                            Command(SinglePlayerSession.Worker, "tile", new CommandValue.Integer(tile.Index));
+                        }
+                        else
+                        {
+                            restoreFocus = null;
+                            detail.Text = "Blocked · A citizen cannot work this tile.";
+                        }
+                    });
+                return button;
+            });
+            field.Children.Add(work);
         }
-        workers.Children.Add(Text("Tiles · Food / Shields / Trade"));
-        workers.Children.Add(tiles);
-        workers.Children.Add(Make("tile.20", "Assign workers automatically", () => Command(SinglePlayerSession.Worker, "tile", new CommandValue.Integer(20))));
-        workers.Children.Add(Text("Specialists · Select one to change its role"));
+        Place(overview, Panel("Labor · Center to auto-assign", field), 0, 0);
+        Place(overview, Balance(report), 1, 0);
+        var people = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var c = report.Citizens;
+        for (int index = 0; index < report.Size - c.Specialists.Count; index++)
+        {
+            int mood = index < c.Happy ? 1 : index < report.Size - c.Specialists.Count - c.Unhappy ? 0 :
+                index < report.Size - c.Specialists.Count - c.ExcessUnhappy ? -1 : -2;
+            var face = new Face(mood) { Width = 26, Height = 28 };
+            string feeling = mood switch { 1 => "Happy", 0 => "Content", -1 => "Unhappy", _ => "Very unhappy" };
+            AutomationProperties.SetName(face, feeling);
+            ToolTip.SetTip(face, feeling);
+            people.Children.Add(face);
+        }
         var specialists = new WrapPanel();
         for (int i = 0; i < report.Citizens.Specialists.Count; ++i)
         {
@@ -100,17 +186,27 @@ internal sealed class CityManagementView : Border
             string role = report.Citizens.Specialists[i] switch { 1 => "Entertainer", 2 => "Tax collector", 3 => "Scientist", _ => "Specialist" };
             specialists.Children.Add(Make("citizen." + citizen, role, () => Command(SinglePlayerSession.Citizen, "citizen", new CommandValue.Integer(citizen))));
         }
-        workers.Children.Add(specialists);
-        var production = new StackPanel { Spacing = 10 };
+        people.Children.Add(specialists);
+        var strip = new DockPanel { Background = DesktopTheme.Cream };
+        DockPanel.SetDock(rename, Dock.Right);
+        strip.Children.Add(rename);
+        strip.Children.Add(new ScrollViewer
+        {
+            Content = people,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
+        });
+        body.Children.Add(strip);
+        var production = new StackPanel { Spacing = 4 };
         var p = report.Production;
         production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
             (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
             p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : null, "city-management.production.icon"));
         var choices = new WrapPanel();
-        choices.Children.Add(Make("production", "Change production…", () => Command(SinglePlayerSession.ChooseProduction)));
-        choices.Children.Add(Make("buy", "Buy production…", () => Command(SinglePlayerSession.Buy)));
-        choices.Children.Add(Make("advice", "Production advice", () => Command(SinglePlayerSession.ProductionAdvice)));
-        production.Children.Add(choices);
+        choices.Children.Add(Make("production", "Change…", () => Command(SinglePlayerSession.ChooseProduction)));
+        choices.Children.Add(Make("buy", "Buy…", () => Command(SinglePlayerSession.Buy)));
+        choices.Children.Add(Make("advice", "Advice", () => Command(SinglePlayerSession.ProductionAdvice)));
+        Place(overview, Stocks(report, icons, choices), 2, 0);
         if (productionChoices is { Unavailable.Count: > 0 })
         {
             var unavailable = new Expander
@@ -124,41 +220,117 @@ internal sealed class CityManagementView : Border
             production.Children.Add(unavailable);
         }
         var automation = new WrapPanel();
-        string[] modes = ["Automate all", "Automate units", "Automate improvements"];
+        string[] modes = ["All builds", "Units only", "Buildings only"];
         for (int i = 0; i < modes.Length; ++i)
         {
             int mode = i;
             automation.Children.Add(Make("automate." + mode, modes[i], () => Command(SinglePlayerSession.AutomateProduction, "mode", new CommandValue.Integer(mode))));
         }
-        production.Children.Add(automation);
-        production.Children.Add(Text(report.ImprovementSold ? "An improvement has been sold this turn." : "Improvements and wonders"));
+        production.Children.Insert(0, automation);
+        var facilities = new StackPanel { Spacing = 3 };
+        if (report.Facilities.Count == 0)
+        {
+            facilities.Children.Add(Text("No improvements yet."));
+        }
+
         foreach (var facility in report.Facilities)
         {
-            var row = new StackPanel { Spacing = 4 };
-            row.Children.Add(RuleIconControl.Row($"{facility.Name} · upkeep {facility.Upkeep}" + (facility.Expired ? " · expired" : ""), icons?.Building(facility.Item), "city-management.facility." + facility.Item));
+            var row = new DockPanel { LastChildFill = true };
             if (facility.Item is > 1 and < 39)
             {
                 var sell = Make("sell." + facility.Item, "Sell…", () => Command(SinglePlayerSession.Sell, "improvement", new CommandValue.Integer(facility.Item)));
                 sell.IsEnabled = !report.ImprovementSold;
+                DockPanel.SetDock(sell, Dock.Right);
                 row.Children.Add(sell);
             }
-            production.Children.Add(row);
+            row.Children.Add(RuleIconControl.Row($"{facility.Name} · upkeep {facility.Upkeep}" + (facility.Expired ? " · expired" : ""), icons?.Building(facility.Item), "city-management.facility." + facility.Item));
+            facilities.Children.Add(row);
         }
         var information = new CityReportView();
         information.Show(report, icons);
         int selected = changedCity ? 0 : tabs.SelectedIndex;
         tabs.Items.Clear();
-        Tab("workers", "Workers", workers);
-        Tab("production-tab", "Production", production);
+        tabs.Background = DesktopTheme.Cream;
+        var units = new Grid { ColumnDefinitions = new("*,*"), RowDefinitions = new("Auto,Auto"), ColumnSpacing = 6, RowSpacing = 5 };
+        var present = new StackPanel();
+        var support = new StackPanel();
+        foreach (var unit in report.PresentUnits)
+        {
+            present.Children.Add(RuleIconControl.Row(unit.Name, icons?.Unit(unit.Type.Value), "city-management.local." + present.Children.Count));
+        }
+
+        foreach (var unit in report.SupportedUnits)
+        {
+            support.Children.Add(RuleIconControl.Row($"{unit.Name} · {unit.Position.X}, {unit.Position.Y}", icons?.Unit(unit.Type.Value), "city-management.support." + unit.Target.Slot.Value));
+        }
+
+        if (present.Children.Count == 0)
+        {
+            present.Children.Add(Text("No units present"));
+        }
+
+        if (support.Children.Count == 0)
+        {
+            support.Children.Add(Text("No units supported"));
+        }
+
+        Place(units, Panel($"Support · {report.Resources.ShieldSupport} shields", support), 0, 0);
+        Place(units, Panel("Present", present), 1, 0);
+        var trade = new StackPanel { Spacing = 3 };
+        string Commodity(int id) => Math.Abs(id) < report.CommodityNames.Count ? report.CommodityNames[Math.Abs(id)] + (id < 0 ? " *" : "") : id.ToString();
+        foreach (var route in report.Routes)
+        {
+            trade.Children.Add(Text($"{route.PartnerName} · {(route.Commodity < 0 ? "Food" : Commodity(route.Commodity))} · {route.Trade}"));
+        }
+
+        if (report.Routes.Count == 0)
+        {
+            trade.Children.Add(Text("No trade routes"));
+        }
+
+        if (report.Supplies.Count > 0)
+        {
+            trade.Children.Add(Text("Supply   " + string.Join(", ", report.Supplies.Select(Commodity))));
+        }
+
+        if (report.Demands.Count > 0)
+        {
+            trade.Children.Add(Text("Demand   " + string.Join(", ", report.Demands.Select(Commodity))));
+        }
+
+        Place(units, Panel($"Trade · Pollution {report.Resources.Pollution}", trade), 0, 1, 2);
+        Tab("units", "Units & trade", units);
+        Tab("production-tab", "Automation", production);
         Tab("information", "Information", information);
         tabs.SelectedIndex = Math.Max(0, selected);
         // Give the tab content the available height so large custom-content lists scroll.
-        body.Children.Add(tabs);
-        Grid.SetRow(tabs, 1);
+        var lower = new Grid { ColumnDefinitions = new("1.6*,2.12*"), ColumnSpacing = 5 };
+        Place(lower, Panel(report.ImprovementSold ? "Improvements · Sold this turn" : "Improvements and wonders",
+            new ScrollViewer { Content = facilities }), 0, 0);
+        if (tabs.Parent is Grid old)
+        {
+            old.Children.Remove(tabs);
+        }
+
+        Place(lower, tabs, 1, 0);
+        Place(body, lower, 0, 2);
+
+        if (restoreFocus is { } keyToFocus && Controls.TryGetValue(keyToFocus, out var target))
+        {
+            ulong version = generation;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (version == generation && IsEffectivelyVisible && target.IsEffectivelyEnabled && !Viewing)
+                {
+                    target.Focus(Avalonia.Input.NavigationMethod.Directional);
+                    restoreFocus = null;
+                }
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
 
         void Tab(string id, string label, Control content)
         {
-            var tab = new TabItem { Header = label, Content = new ScrollViewer { Content = content } };
+            var tab = new TabItem { Header = new TextBlock { Text = label, FontWeight = FontWeight.Bold, FontSize = 14 }, Padding = new(6, 2), Content = new ScrollViewer { Content = content } };
             Controls.Add(id, tab);
             tabs.Items.Add(tab);
             AutomationProperties.SetAutomationId(tab, "city-management." + id);
@@ -167,7 +339,7 @@ internal sealed class CityManagementView : Border
             submit(command, report.City, key is null ? [] : [new(key, value!)]);
     }
 
-    public void Close() { IsVisible = false; shown = null; }
+    public void Close() { IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
     public void Conceal()
     {
         ++generation;
@@ -175,6 +347,7 @@ internal sealed class CityManagementView : Border
         shownChoices = null;
         shownIcons = null;
         iconVersion = -1;
+        actions.Children.Clear();
         title.Text = message.Text = name.Text = "";
         tabs.Items.Clear();
         rename.Children.Clear();
@@ -184,13 +357,36 @@ internal sealed class CityManagementView : Border
     }
     private Button Make(string id, string label, Action action)
     {
-        var button = new Button { Content = label, Margin = new(2) };
+        var button = new Button
+        {
+            Content = label,
+            Margin = new(2),
+            Background = Brush.Parse("#E8D6AE"),
+            BorderBrush = Brush.Parse("#886738"),
+            BorderThickness = new(1),
+            Padding = new(6, 3),
+            MinHeight = 27,
+            CornerRadius = new(2)
+        };
         AutomationProperties.SetAutomationId(button, "city-management." + id);
         Controls.Add(id, button);
         ulong rendered = generation;
-        button.Click += (_, _) => { if (IsVisible && IsEffectivelyEnabled && (id == "close" || rendered == generation && body.IsEnabled)) { action(); } };
+        button.Click += (_, _) =>
+        {
+            if (!IsVisible || !IsEffectivelyEnabled || Viewing || !button.IsEnabled ||
+                id != "close" && (rendered != generation || !body.IsEnabled))
+            {
+                return;
+            }
+
+            if (id.StartsWith("tile.", StringComparison.Ordinal) || id.StartsWith("citizen.", StringComparison.Ordinal))
+            {
+                restoreFocus = id;
+            }
+
+            action();
+        };
         return button;
     }
     private static TextBlock Text(string value) => new() { Text = value, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-    private static string Yield(int? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?";
 }

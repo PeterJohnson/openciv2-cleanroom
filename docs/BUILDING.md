@@ -137,6 +137,13 @@ Missing or moved packages leave the title accessible with preview graphics.
 Use **Tools** for the scenario package editor or the combined **Advanced launch**
 form. Explicit graphics arguments override the saved pair for this launch.
 
+In an owned city, the labor map shows the surrounding tiles. Click a worked
+tile to free a citizen, then click an available tile to put that citizen back
+to work. Click the center to let the game assign workers. Select a specialist
+to change roles. On a focused work tile, use the arrow keys or Home, End,
+Page Up and Page Down to move and Space to assign. **City View** opens a
+separate illustration. Use Left and Right to pan and Escape to return.
+
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.
 Players use concealed handoff screens and the same gameplay controls as ordinary

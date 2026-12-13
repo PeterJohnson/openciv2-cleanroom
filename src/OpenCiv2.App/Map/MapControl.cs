@@ -340,6 +340,12 @@ internal sealed class MapControl : Control
         InvalidateVisual();
     }
 
+    // Reuse this observation, renderer and art without moving the world camera or publishing a world draw receipt.
+    internal void DrawCity(DrawingContext context, MapCamera position, Size size) =>
+        context.Custom(new MapDraw(painter, renderer, epoch, position, new(size), host?.RenderScaling ?? 1,
+            null, new MapDisplay(Color: display.Color, Sentry: display.Sentry, HideCityNames: true), VisualFrame.Empty,
+            null, 0, 0, static (_, _, _, _, _, _, _, _) => { }));
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);

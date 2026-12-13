@@ -2005,7 +2005,15 @@ report rendering leaves the observation revision unchanged. The command console
 is unused. Its receipt binds the original save, fixture command/hash, selected
 classic text, compiled inputs, invoked artifacts and reporting sources. Run with
 `--content`, `--save`, `--probe`, `--output` and `--adapter` arguments matching the
-load driver below, under isolated Xvfb. These are implementation integration
+load driver below, under isolated X11. Set `--width 800` or `--width 1200`
+for logical 800×600 or 1200×850 and pass `--assets` and `--fonts` together for
+normal graphics. For the fractional review use `--scale 1.5` on a virtual
+display large enough for the scaled client and window chrome. These options
+precede `--adapter`. Inspect the overview, specialist and illustrated city
+captures alongside the report. Check that the center and each worked yield
+target align and the food, shields, production and citizen changes agree.
+The fractional run also captures title, map and production choices.
+These are implementation integration
 checks, not original-game observations or complete-game acceptance.
 
 Civilization-name cases distinguish installed text from explicit custom markers,

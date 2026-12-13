@@ -5,6 +5,8 @@ The input save and enlarged city fixture are authored integration inputs, not
 independent original-game evidence. Run only under run_xvfb.py.
 """
 import argparse
+import ctypes
+import os
 import json
 from pathlib import Path
 import subprocess
@@ -22,6 +24,10 @@ def main():
     parser.add_argument('--save', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--assets', type=Path)
+    parser.add_argument('--fonts', type=Path)
+    parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
+    parser.add_argument('--width', type=int, choices=[800, 1200], default=1200)
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -31,6 +37,11 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
+    if bool(args.assets) != bool(args.fonts): parser.error('Specify both --assets and --fonts')
+    if args.assets:
+        for path in [args.assets / 'package.json', args.assets / 'data/atlas-hd.pack',
+                     args.fonts / 'LICENSE', *(args.fonts / 'ttf').glob('*.ttf')]:
+            inputs[str(path.resolve())] = identity.sha(path)
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-city-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'; fixture = root / 'city.SAV'
@@ -39,7 +50,10 @@ def main():
         fixture_hash = identity.sha(fixture)
         command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
-        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT); driver = X11()
+        if args.assets: command.extend(['--assets', str(args.assets), '--fonts', str(args.fonts), '--map-renderer', 'cpu'])
+        environment = dict(os.environ, AVALONIA_GLOBAL_SCALE_FACTOR=str(args.scale))
+        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=environment)
+        driver = X11()
         try:
             def read():
                 try: return json.loads(observation.read_text())
@@ -58,6 +72,20 @@ def main():
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
+            height = 600 if args.width == 800 else 850
+            driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
+            pixels = round(args.width * args.scale), round(height * args.scale)
+            driver.x.XResizeWindow(driver.display, window, *pixels)
+            driver.x.XFlush(driver.display)
+            time.sleep(.7)
+
+            def capture(label):
+                time.sleep(.35)
+                path = Path(f'{args.output}.{label}.png')
+                subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                size = subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode()
+                assert size == f'{pixels[0]}x{pixels[1]}'
+                checks.append({'name': label, 'size': size, 'scale': args.scale, 'sha256': identity.sha(path)})
 
             def click(name, group='controls'):
                 previous = None; since = time.monotonic()
@@ -66,7 +94,10 @@ def main():
                     box = state.get(group, {}).get(name)
                     if box != previous: previous = box; since = time.monotonic()
                     return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - since > .12
-                state = wait(stable); driver.click(window, state[group][name])
+                state = wait(stable)
+                box = dict(state[group][name])
+                for key in ('x', 'y', 'width', 'height'): box[key] *= args.scale
+                driver.click(window, box)
 
             def enter(name, value, group='controls'):
                 if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
@@ -90,13 +121,36 @@ def main():
             def checked(name, predicate):
                 state = wait(lambda s: ready(s) and predicate(s)); checks.append({'name': name, 'state': state}); return state
 
+            if args.scale != 1: capture('title')
             enter('directory', str(args.content.resolve())); enter('load-path', str(fixture.resolve())); click('load')
             state = wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+            if args.scale != 1: capture('map')
             # Select the first own city through the real combo box (the command console is unused).
             # Its bounds are part of the read-only native observation.
             click('cities'); driver.key('Down'); driver.key('Return')
             state = checked('owned-city-open', lambda s: report(s).get('Size') == 5)
+            capture('overview')
+            tiles = [box for name, box in state['cityControls'].items() if name.startswith('tile.') and box]
+            assert len(tiles) == 21 and all(box['width'] > 0 and box['height'] > 0 for box in tiles)
+            # The top-left corner of the bounding rectangle is outside every W01 diamond.
+            corner = {'x': (min(t['x'] for t in tiles) + 4) * args.scale,
+                      'y': (min(t['y'] for t in tiles) + 4) * args.scale,
+                      'width': 1, 'height': 1, 'enabled': True}
+            driver.click(window, corner)
+            time.sleep(.4)
+            assert state['command']['Correlation'] == read()['command']['Correlation']
+            checks.append({'name': 'outside-radius-ignored', 'tiles': len(tiles)})
             target = report(state)['City']; initial_name = report(state)['Name']
+            # The illustration is read-only and closes back to the same prepared report.
+            before = state['play']['Observation']['Revision']
+            click('view', 'cityControls')
+            wait(lambda s: s.get('cityOpen') and not s.get('cityControls', {}).get('close'))
+            driver.key('Right')
+            capture('illustration')
+            driver.key('Escape')
+            state = wait(ready)
+            assert report(state)['City'] == target and state['play']['Observation']['Revision'] == before
+            checks.append({'name': 'illustration-close-preserves-city', 'revision': before})
             enter('name', 'Discarded Draft', 'cityControls'); city_click('close')
             wait(lambda s: not s.get('cityOpen')); click('city.manage')
             wait(ready); city_click('rename')
@@ -109,6 +163,13 @@ def main():
             specialists = len(report(state)['Citizens']['Specialists'])
             city_click('tile.' + str(tile['Index']))
             state = checked('worker-becomes-specialist', lambda s: len(report(s)['Citizens']['Specialists']) == specialists + 1)
+            capture('specialist')
+            # The republished overview must keep the tile focused. Toggle it again from the keyboard.
+            driver.key('space')
+            checked('keyboard-return-to-labor', lambda s: report(s)['Tiles'][tile['Index']]['Worked'])
+            time.sleep(.3)
+            driver.key('space')
+            state = checked('keyboard-remove-worker', lambda s: not report(s)['Tiles'][tile['Index']]['Worked'])
             citizen = 5 - len(report(state)['Citizens']['Specialists'])
             city_click('citizen.' + str(citizen))
             checked('entertainer-to-tax-collector', lambda s: report(s)['Citizens']['Specialists'][0] == 2)
@@ -123,7 +184,10 @@ def main():
                 city_click('automate.' + str(mode))
                 checked('production-automation-' + str(mode), lambda s: report(s)['Production']['Automated'] and
                         (report(s)['Production'][key] if key else not report(s)['Production']['UnitsOnly'] and not report(s)['Production']['ImprovementsOnly']))
-            city_click('production'); wait(lambda s: spec(s) and 'Choose production' in spec(s)['Prompt']); reply(0)
+            city_click('production')
+            wait(lambda s: spec(s) and 'Choose production' in spec(s)['Prompt'])
+            if args.scale != 1: capture('production-options')
+            reply(0)
             # The real production operation may ask for a category-change confirmation.
             state = wait(lambda s: ready(s) or spec(s) and spec(s)['Prompt'].startswith('Change '))
             if spec(state): reply(1)

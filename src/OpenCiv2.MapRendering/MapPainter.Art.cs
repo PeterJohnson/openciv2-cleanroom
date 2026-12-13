@@ -714,7 +714,7 @@ public sealed partial class MapPainter
     private List<CityLabel> PlanLabels(MapScene scene, FrameKey frame)
     {
         var labels = new List<CityLabel>();
-        if (frame.Display.Bare || MapTileArt.Detail(frame.Camera.Zoom) == MapDetail.Overview
+        if (frame.Display.Bare || frame.Display.HideCityNames || MapTileArt.Detail(frame.Camera.Zoom) == MapDetail.Overview
             || scene.Map.Cities.Count == 0)
         {
             return labels;

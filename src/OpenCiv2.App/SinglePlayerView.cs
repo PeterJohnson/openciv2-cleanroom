@@ -117,7 +117,7 @@ internal sealed partial class SinglePlayerView : UserControl
             endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null,
             launchContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadLaunch(identity.Command.Command, identity.Interaction) : null);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
-            CloseCity);
+            CloseCity, map, CycleCity);
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
         throne = new(CloseThrone);
         credits = new(CloseCredits);
@@ -288,15 +288,58 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement.Focusable = true;
         cityManagement.KeyDown += (_, key) =>
         {
-            if (key.Key == Key.Enter && key.KeyModifiers == KeyModifiers.None && !key.Handled
-                && cityManagement.IsEffectivelyVisible && cityManagement.IsEffectivelyEnabled
-                && !dialog.IsVisible && !optionPanel.IsVisible && !finder.IsVisible
-                && !cityManagement.Controls["name"].IsKeyboardFocusWithin
-                && boundPlayer is { } player && Settings?.ReadOptions(player)?.Game.EnterClosesCity == true)
+            if (key.KeyModifiers != KeyModifiers.None || key.Handled || !cityManagement.IsEffectivelyVisible
+                || !cityManagement.IsEffectivelyEnabled || dialog.IsVisible || optionPanel.IsVisible || finder.IsVisible
+                || boundPlayer is not { } player)
+            {
+                return;
+            }
+
+            if (cityManagement.Viewing)
+            {
+                key.Handled = cityManagement.ViewKey(key.Key);
+                return;
+            }
+            if (key.Key == Key.Escape)
             {
                 key.Handled = true;
                 CloseCity();
                 map.Focus();
+                return;
+            }
+            if (cityManagement.Controls["name"].IsKeyboardFocusWithin ||
+                Settings?.ReadOptions(player)?.Game.EnterClosesCity != true)
+            {
+                return;
+            }
+
+            string? action = key.Key switch
+            {
+                Key.Enter or Key.E or Key.X => "close",
+                Key.Down or Key.Right or Key.NumPad2 or Key.NumPad6 => "previous",
+                Key.Up or Key.Left or Key.NumPad8 or Key.NumPad4 => "next",
+                Key.A or Key.C => "production",
+                Key.B => "buy",
+                Key.R => "name",
+                Key.V => "view",
+                _ => null
+            };
+            if (action is null)
+            {
+                return;
+            }
+
+            key.Handled = true;
+            if (!cityManagement.Controls.TryGetValue(action, out var control) || !control.IsEffectivelyEnabled)
+            {
+                return;
+            }
+
+            if (control is TextBox field)
+            { field.Focus(); field.SelectAll(); }
+            if (control is Button button)
+            {
+                button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
             }
         };
         map.OrderRequested += PrepareCity;
@@ -521,6 +564,34 @@ internal sealed partial class SinglePlayerView : UserControl
             map.Recenter(selected.Position);
             Refresh();
         }
+    }
+    private void CycleCity(CityTarget current, bool next)
+    {
+        if (!cityOpen || cityDirty || presentation.SelectedCity != current || panel.View.SinglePlayer?.CanAct != true ||
+            panel.View.Cities?.Records is not { } roster)
+        {
+            return;
+        }
+
+        var origin = roster.FirstOrDefault(c => c.Slot == current.Slot && c.Token == current.Token);
+        if (origin is null)
+        {
+            return;
+        }
+
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var ordered = next ? roster.OrderBy(c => c.Name, comparer) : roster.OrderByDescending(c => c.Name, comparer);
+        var destination = ordered.FirstOrDefault(c => (next ? 1 : -1) * comparer.Compare(c.Name, origin.Name) > 0) ?? ordered.First();
+        if (destination == origin)
+        {
+            return;
+        }
+
+        presentation.SelectedCity = new(destination.Slot, destination.Token);
+        presentation.Cursor = destination.Position;
+        map.Select(new(destination.Position, MapPickKind.City));
+        map.Recenter(destination.Position);
+        OpenCity();
     }
     private void OpenCity()
     {
