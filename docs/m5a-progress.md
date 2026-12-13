@@ -380,6 +380,26 @@ These checks use the private P09 snapshot and original vector artwork.
 The [preceding turn build](validation/m5a-turn-flow.json) also passed 3,324
 native cases. Neither run is an independent original-game observation.
 
+## High Council
+
+The first 800×600 run lost the Close button below a blank missing-video
+player. The fallback now collapses it. The city driver also assumed Enter
+would immediately inspect while waiting. It now verifies clearing the wait
+first. [Both X11 sizes](validation/m5a-council.json) passed 48 checks each.
+In a loaded classic-content fixture the menu opened the five portraits.
+I inspected the visible captions and speaker highlight. Selecting Science
+and continuing to the Economic response left the command intact. Replay
+returned to the first caption. All five opinions, dismissal, Ctrl+Shift+T
+in ordinary play, Shift+H inspection, Escape and the subsequent city inputs
+worked. Both saves match. These are cleanroom runs.
+
+[1,492 advisor checks](validation/m5a-council-regression.json) include the
+restored invitation, stock summaries, classic and native replies, no rerolls,
+skip, replay and timed private concealment. The local synthetic four-frame
+fixture has SHA-256
+`6b2aeef68919054e40f73dbe5c9d988e63050cba6bfe491223ffe3438bd57f47`.
+It does not qualify original footage.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -458,7 +478,7 @@ native cases. Neither run is an independent original-game observation.
 | AD06 | Trade Advisor · P07 §7 | open | — |
 | AD07 | Science Advisor · P07 §8 | open | — |
 | AD08 | Casualties · P07 §13 | open | — |
-| AD09 | High Council · P09 §§2–6 | open | — |
+| AD09 | High Council · P09 §§2–6 | open | [High Council](#high-council). Cheat preview remains. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
@@ -572,7 +592,7 @@ the specification does not remove the menu test.
 | 1f1 | EN02 | Ctrl+Q | open | — |
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
 | 201 | GV01 | T | open | — |
-| 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. Check classic route and key. |
+| 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
 | 210 | OP08 | C | open | — |
 | 220 | GV02 | R | open | — |
 | 301 | MP01 | v from View | open | — |
@@ -610,7 +630,7 @@ the specification does not remove the menu test.
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
-| 500 | AD09 | Ctrl+Shift+T | open | — |
+| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Check eligible preview. |
 | 501 | AD01 | F1 | open | — |
 | 502 | AD02 | F2 | open | — |
 | 503 | AD03 | F3 | open | — |

@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--assets', type=Path)
     parser.add_argument('--fonts', type=Path)
+    parser.add_argument('--council', action='store_true')
     parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
     parser.add_argument('--width', type=int, choices=[800, 1200], default=1200)
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
@@ -130,6 +131,54 @@ def main():
             assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
             capture('map')
             checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            if args.council:
+                driver.play_command(window, wait, 'council.open', args.scale)
+                meeting = wait(lambda s: (s.get('prompt') or '').startswith('High Council'))
+                capture('council')
+                continued = False
+                if len(meeting['choices']) == 6:
+                    for i in (1, 2, 3, 4, 0):
+                        previous = meeting['command']['Interaction']['Id']
+                        reply(i)
+                        meeting = wait(lambda s: (s.get('prompt') or '').startswith('High Council') and
+                                       s['command']['Interaction']['Id'] != previous)
+                        capture('speaker-' + str(i))
+                        meeting = read()
+                        if not continued and 'council.next' in (meeting.get('councilControls') or {}):
+                            initial = meeting['councilPage']
+                            click('council.next', 'councilControls')
+                            advanced = wait(lambda s: (s.get('councilPage') or {}).get('Chapter') == 1)
+                            assert advanced['command'] == meeting['command']
+                            capture('next-speaker')
+                            click('council.replay', 'councilControls')
+                            replayed = wait(lambda s: s.get('councilPage') == initial)
+                            assert replayed['command'] == meeting['command']
+                            checks.append(dict(name='preview-replay', initial=initial, next=advanced['councilPage']))
+                            continued = True
+                    assert continued
+                    reply(5)
+                else:
+                    reply(0)
+                back = wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                assert back['play']['Turn'] == state['play']['Turn']
+                checks.append(dict(name='council-return', state=back))
+                shift = driver.x.XKeysymToKeycode(driver.display, driver.x.XStringToKeysym(b'Shift_L'))
+                driver.input.XTestFakeKeyEvent(driver.display, shift, 1, 0)
+                try:
+                    driver.chord('Control_L', 't')
+                finally:
+                    driver.input.XTestFakeKeyEvent(driver.display, shift, 0, 0)
+                    driver.x.XFlush(driver.display)
+                reopened = wait(lambda s: (s.get('prompt') or '').startswith('High Council'))
+                reply(5 if len(reopened['choices']) == 6 else 0)
+                wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                checks.append({'name': 'ordinary-ctrl-shift-t'})
+                driver.chord('Shift_L', 'h')
+                wait(lambda s: s.get('throneOpen'))
+                capture('throne')
+                driver.key('Escape')
+                wait(lambda s: not s.get('throneOpen'))
+                checks.append({'name': 'throne-shift-h-return'})
             driver.chord('Control_L', 'e')
             wait(lambda s: s.get('optionsOpen'))
             capture('report-options')
@@ -155,6 +204,11 @@ def main():
             state = wait(lambda s: s['cursor'] == cursor)
             assert state['play']['Observation']['Revision'] == previous
             checks.append({'name': 'view-directions-without-move', 'revision': previous, 'cursor': cursor})
+            if state['turnOptions']['EndOfTurn']:
+                driver.key('Return')
+                cleared = wait(lambda s: not s['turnOptions']['EndOfTurn'])
+                assert not cleared['cityOpen'] and cleared['play']['Turn'] == state['play']['Turn']
+                checks.append({'name': 'view-enter-clears-wait'})
             driver.key('Return')
             state = checked('owned-city-open', lambda s: report(s).get('Size') == 5)
             capture('overview')

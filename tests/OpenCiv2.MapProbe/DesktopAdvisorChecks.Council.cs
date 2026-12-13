@@ -19,6 +19,25 @@ internal static partial class DesktopAdvisorChecks
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
         FoundationSuite.WithOrdinaryOwner((game, runtime) => Check(game, runtime, false));
         FoundationSuite.WithNativeCouncilOwner((game, runtime) => Check(game, runtime, true));
+        FoundationSuite.WithInvitedCouncil(true, 0, (game, _) => FoundationSuite.RestoreInvitedCouncil(game, true, (restored, _, pending) =>
+        {
+            var presentation = new SinglePlayerDesktopPresentation();
+            using var owner = new SinglePlayerDesktopGame(restored, () => CoreSaveStatus.Success, "unused", presentation) { FollowOnAttach = pending };
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var window = new Window { Width = 800, Height = 600, Content = view };
+            window.Show(); Dispatcher.UIThread.RunJobs(); view.AttachAutomation(null); view.Activate();
+            var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            for (int i = 0; i < 100 && !dialog.IsVisible; i++) view.Tick(false);
+            Require(dialog.Prompt.Contains("Consult your advisors?") && dialog.Council is null, "invitation precedes council");
+            Click(dialog.Choices[0]);
+            for (int i = 0; i < 100 && dialog.Council is null; i++) view.Tick(false);
+            Require(dialog.Council is not null && dialog.Choices.Count == 6, "invited audience opens the retained council");
+            Click(dialog.Choices[5]);
+            for (int i = 0; i < 100 && dialog.Council is not null; i++) view.Tick(false);
+            Require(dialog.Council is null, "dismissed meeting releases invited portraits");
+            window.Close();
+        }));
         return checks;
 
         void Check(SinglePlayerGame game, SessionRuntime runtime, bool native)
@@ -39,6 +58,15 @@ internal static partial class DesktopAdvisorChecks
             Require(dialog.Prompt.Contains(native ? "Literal ^ %STRING0 世界" : "Treasury:", StringComparison.Ordinal), "selected native content or stock summary is displayed");
             var state = NativeWorldCodec.Encode(runtime.World, runtime.Process);
             var gameplay = runtime.GameplayRandom.Capture(); var random = runtime.PresentationRandom.Capture();
+            var bench = dialog.GetLogicalDescendants().OfType<CouncilBench>().Single();
+            if (!native)
+            {
+                foreach (int advisor in new[] { 1, 2, 3, 4, 0 })
+                {
+                    Click(Find(view, "council.summary." + advisor));
+                    Require(bench.Caption.Length > 0 && game.Player.SubmissionCursor == cursor + 1 && dialog.IsVisible, "stock preview stays on the retained report");
+                }
+            }
             if (native)
             {
                 var staleClose = dialog.Choices[5];

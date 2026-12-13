@@ -17,8 +17,7 @@ namespace OpenCiv2.App;
 /// council. Every asynchronous frame is checked against its current generation.</summary>
 internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
 {
-    private readonly Image picture = new() { Height = 180, MaxHeight = 240, Stretch = Stretch.Uniform };
-    private readonly TextBlock caption = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Image picture = new() { Height = 112, MaxHeight = 150, Stretch = Stretch.Uniform };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     internal Button Skip { get; } = new() { Content = "Skip video" };
     internal Button Replay { get; } = new() { Content = "Replay video" };
@@ -30,6 +29,7 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
     private CouncilPresentation? council;
     private CancellationTokenSource? cancellation;
     private WriteableBitmap? bitmap;
+    internal event Action<int>? ChapterStarted;
     private int generation;
     private bool initialized;
 
@@ -43,7 +43,7 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
             AutomationProperties.SetAutomationId(Skip, "council.video.skip");
             AutomationProperties.SetAutomationId(Replay, "council.video.replay");
             Children.Add(picture);
-            Children.Add(caption);
+
             Children.Add(status);
             Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Skip, Replay } });
             Skip.Click += (_, _) => { Stop(); status.Text = "Video skipped."; Replay.IsEnabled = council is not null && player is not null; };
@@ -59,12 +59,17 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
         identity = current;
         council = content;
         IsVisible = current is not null && content is not null && content.Chapters.Any(c => c.Clip is not null || c.ClassicFrames is not null);
-        if (IsVisible)
+        Skip.IsVisible = Replay.IsVisible = IsVisible && player is not null && content!.Chapters.Any(c => c.Clip is not null);
+        if (IsVisible && !Skip.IsVisible)
+        {
+            status.Text = "Video unavailable. Council advice is available in the captions.";
+        }
+        else if (IsVisible)
         {
             Start();
         }
         else
-        { status.Text = caption.Text = ""; Replay.IsEnabled = false; }
+        { status.Text = ""; Replay.IsEnabled = false; }
     }
     private void Stop()
     {
@@ -73,10 +78,10 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
         cancellation = null;
         Playing = false;
         Skip.IsEnabled = false;
+        picture.IsVisible = false;
         picture.Source = null;
         bitmap?.Dispose();
         bitmap = null;
-        caption.Text = "";
     }
     private void Start()
     {
@@ -101,12 +106,13 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
         string result = "Video complete.";
         try
         {
-            foreach (var chapter in content.Chapters)
+            for (int i = 0; i < content.Chapters.Count; i++)
             {
+                var chapter = content.Chapters[i];
                 lifetime.Token.ThrowIfCancellationRequested();
                 if (chapter.Clip is not { } clip)
                 { if (chapter.ClassicFrames is not null) { result = "Some council video is unavailable."; } continue; }
-                await Dispatcher.UIThread.InvokeAsync(() => { if (generation == expected) { caption.Text = chapter.Caption ?? ""; } });
+                await Dispatcher.UIThread.InvokeAsync(() => { if (generation == expected) { ChapterStarted?.Invoke(i); } });
                 var outcome = await player!.PlayAsync(new(clip.Resource.Id, chapter.Caption ?? "", clip.Resource.File.Bytes.ToArray(), clip.StartFrame, clip.EndFrame),
                     async (frame, token) =>
                     {
@@ -127,6 +133,7 @@ internal sealed class CouncilVideoView(IPresentationVideo? player) : StackPanel
                                 }
                             }
 
+                            picture.IsVisible = true;
                             ++Frames;
                             picture.InvalidateVisual();
                         });

@@ -1,0 +1,17 @@
+{
+  "build/m5a/council-reg3/desktop-advisors": {
+    "identitySha256": "88ed0a897d855243f5a4558b87e2b7cd2b66c4bf40db7563eea218643699b55a",
+    "result": {
+      "passed": true,
+      "checks": 1492,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "74b93f6a330342b61d4af347c75262f59408c597ebb7c2096f2244e8ae040797",
+      "OpenCiv2.MapProbe": "9c4be9411b9351932ac76ae8fee6f75e569c41b667675d63ae9f7f3ef3bd5b72",
+      "OpenCiv2.Desktop": "4b71a5e04d562f76fb651eb79421cb287cbbdd8041e5d084244056e14c9b6f63"
+    }
+  }
+}

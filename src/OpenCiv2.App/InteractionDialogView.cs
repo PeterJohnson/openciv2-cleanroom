@@ -43,6 +43,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly PowerHistoryView history = new();
     private readonly CityReportView city = new();
     private readonly CouncilVideoView video;
+    private readonly Border bench = new() { IsVisible = false };
     private readonly HeraldVideoView herald;
     private readonly EndingVideoView ending;
     private readonly LaunchVideoView launch;
@@ -57,6 +58,7 @@ internal sealed class InteractionDialogView : UserControl
     private Control? returnFocus;
     private DialogIdentity? displayed;
     public DialogView? Model => model.View;
+    internal CouncilBench? Council => bench.Child as CouncilBench;
     public string Prompt => prompt.Text ?? "";
     public string Target => target.Text ?? "";
     internal bool PlayingMedia => video.Playing || herald.Playing || ending.Playing || launch.Playing;
@@ -86,6 +88,7 @@ internal sealed class InteractionDialogView : UserControl
         ending = new(videoPlayer, SeamApp.AudioDecoder);
         herald = new(videoPlayer, SeamApp.AudioDecoder);
         video = new(videoPlayer) { IsVisible = false };
+        video.ChapterStarted += page => (bench.Child as CouncilBench)?.Playing(page);
         IsVisible = false;
         AutomationProperties.SetAutomationId(this, "interaction-dialog");
         AutomationProperties.SetName(this, "Command decision");
@@ -103,7 +106,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -191,6 +194,8 @@ internal sealed class InteractionDialogView : UserControl
             launch.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
+            bench.Child = null;
+            bench.IsVisible = false;
             throneAward = false;
             displayed = null;
             title.Text = prompt.Text = target.Text = "";
@@ -218,6 +223,7 @@ internal sealed class InteractionDialogView : UserControl
             return;
         }
 
+        var advice = view.Submitted ? null : council?.Invoke(view.Identity);
         bool opening = displayed != view.Identity;
         if (opening)
         {
@@ -250,6 +256,17 @@ internal sealed class InteractionDialogView : UserControl
                 card.MaxWidth = 930;
                 card.MinWidth = 710;
                 title.Text = "An honor for your reign  ·  Choose an improvement";
+            }
+            bool meeting = advice is not null || view.Spec.Prompt.StartsWith("High Council\nMilitary: ", StringComparison.Ordinal) &&
+                view.Spec.Choices.Count == 1 && view.Spec.Choices[0] == 0;
+            bench.Child = null;
+            bench.IsVisible = meeting;
+            prompt.IsVisible = !meeting;
+            if (meeting)
+            {
+                card.MinWidth = 720;
+                card.MaxWidth = 920;
+                title.Text = view.Spec.Prompt.Split('\n')[0];
             }
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
@@ -297,6 +314,11 @@ internal sealed class InteractionDialogView : UserControl
                 AutomationProperties.SetAutomationId(button, $"dialog.choice.{value}");
                 button.Click += (_, _) => Respond(identity, value);
                 buttons.Add(value, button);
+                if (meeting && view.Spec.Choices.Count == 6 && value != 5)
+                {
+                    // The portrait owns this exact reply button.
+                    continue;
+                }
                 if (award is not null)
                 {
                     if (value == -1)
@@ -318,6 +340,11 @@ internal sealed class InteractionDialogView : UserControl
                     choices.Children.Add(row);
                 }
             }
+            if (meeting)
+            {
+                bench.Child = new CouncilBench(advice, view.Spec.Prompt, buttons);
+            }
+
             Cancel.IsEnabled = false;
             body.Children.Remove(Cancel);
             Cancel = new Button { Content = "Cancel command", HorizontalAlignment = HorizontalAlignment.Left };
@@ -327,7 +354,7 @@ internal sealed class InteractionDialogView : UserControl
         }
 
         prompt.Text = view.Spec.Prompt;
-        var advice = view.Submitted ? null : council?.Invoke(view.Identity);
+        bench.IsEnabled = !view.Submitted;
         video.Show(view.Submitted ? null : view.Identity, advice);
         var movie = !view.Submitted && advice is null ? endingContent?.Invoke(view.Identity) : null;
         ending.Show(movie is null ? null : view.Identity, movie);

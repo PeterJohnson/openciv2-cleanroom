@@ -1566,6 +1566,10 @@ internal sealed partial class SinglePlayerView : UserControl
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
+        councilPage = boundPlayer is not null && dialog.Council is { } council ? new { council.Chapter, council.Caption } : null,
+        councilControls = boundPlayer is not null && dialog.Council is { } bench ? bench.GetLogicalDescendants().OfType<Button>()
+            .Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("council.", StringComparison.Ordinal) == true)
+            .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         textInput = Box(dialog.TextEditor)
     });

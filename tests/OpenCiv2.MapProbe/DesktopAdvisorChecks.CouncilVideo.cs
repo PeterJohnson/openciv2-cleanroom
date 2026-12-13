@@ -86,11 +86,12 @@ internal static partial class DesktopAdvisorChecks
             var view = new SinglePlayerView(owner, presentation, painter, false, videoPlayer: player);
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs();
             var video = view.GetLogicalDescendants().OfType<CouncilVideoView>().Single();
-            Require(!video.Playing && !video.HasImage, "saved video remains concealed before seat authentication");
+            var meeting = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            Require(meeting.Council is null && !video.Playing && !video.HasImage, "saved council remains concealed before seat authentication");
             owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled(); view.Tick(false);
             WaitVideo(() => video.Frames > 0); var late = player.LastFrame!;
             WaitVideo(() => !fixture.TargetRuntime.World.PlayerPhaseActive);
-            Require(!video.Playing && !video.HasImage && !video.IsVisible, "actual timer expiry conceals video without gameplay pumping");
+            Require(meeting.Council is null && !video.Playing && !video.HasImage && !video.IsVisible, "actual timer expiry conceals portraits, captions and video without gameplay pumping");
             int frames = video.Frames; var lateTask = late(new(1, 1, [255, 0, 0, 255]), CancellationToken.None); WaitVideo(() => lateTask.IsCompleted);
             Require(video.Frames == frames && !video.HasImage, "late timer-era frames cannot cross the privacy barrier");
             window.Close();
