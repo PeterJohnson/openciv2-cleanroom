@@ -104,6 +104,10 @@ end
             driver.wait_placement(window)
 
             def click(name, group='controls'):
+                if group == 'controls' and name in (read().get('menu') or {}):
+                    # After a private handoff the toolbar first becomes visible,
+                    # then takes its final layout above the map.
+                    time.sleep(.35)
                 if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
                 def stable(s):
@@ -136,10 +140,12 @@ end
             secrets = {}
 
             def secret(value):
-                click('password', 'handoffControls'); driver.chord('Control_L', 'a')
-                for char in value:
-                    if char.isupper(): driver.chord('Shift_L', char.lower())
-                    else: driver.key(char)
+                for field in ('password', 'confirmation'):
+                    if field not in read()['handoffControls']: continue
+                    click(field, 'handoffControls'); driver.chord('Control_L', 'a')
+                    for char in value:
+                        if char.isupper(): driver.chord('Shift_L', char.lower())
+                        else: driver.key(char)
                 assert value not in json.dumps(read())
                 click('continue', 'handoffControls')
 
@@ -214,7 +220,7 @@ end
                 choose('gender', 0); state = question('hotseat-tribe'); choose('hotseat-tribe', state['prompt']['Options'][0]['Id'])
                 question('names'); enter('leader', name); click('accept'); choose('style', 0)
             playable('Script One'); first = task('Ready', 'Script One')
-            assert first['automation']['CanStart'] and first['controls'][save_control]['enabled']
+            assert first['automation']['CanStart'] and first['commandState'][save_control]['enabled']
             checks.append({'name': 'generated-hotseat-script-host-ready'})
             if args.dialog:
                 click('script.start')
@@ -238,14 +244,14 @@ end
                     assert state['automation'] is None and not state['mapDrawn']
                     old = state['handoff']; click('continue', 'handoffControls'); wait(lambda s: s.get('handoff') != old)
                 state = wait(lambda s: s.get('prompt') == 'Archived private choice' and (s.get('automation') or {}).get('Status') == 'Paused')
-                assert state['controls'][save_control]['enabled']
+                assert state['commandState'][save_control]['enabled']
                 checks.append({'name': 'cold-load-restores-private-choice-and-explicit-pause'})
                 click(save_control); saved_again = storage / 'Hotseat-Loaded.oc2save'
                 wait(lambda s: s.get('message') == 'Saved to ' + str(saved_again))
                 click('0', 'choices'); task('Paused', 'Script One')
                 click('script.pause'); complete = task('Completed', 'Script One')
                 assert (complete['play']['Rates']['Tax'], complete['play']['Rates']['Science']) == (4, 4)
-                wait(lambda s: (s.get('controls', {}).get(save_control) or {}).get('enabled'))
+                wait(lambda s: (s.get('commandState', {}).get(save_control) or {}).get('enabled'))
                 click(save_control); wait(lambda s: s.get('message') == 'Saved to ' + str(saved_again))
                 checks.append({'name': 'saved-choice-resumes-to-one-completed-effect'})
                 load(saved_again, '', seed='invalid'); choose('resume-hotseat-scripts', 0)
@@ -254,7 +260,7 @@ end
                 checks.append({'name': 'completed-script-reload-does-not-reopen-choice'})
             else:
                 click('script.start'); playable('Script Two'); second = task('Ready', 'Script Two')
-                assert second['automation']['CanStart'] and second['controls'][save_control]['enabled'] == args.steps
+                assert second['automation']['CanStart'] and second['commandState'][save_control]['enabled'] == args.steps
                 checks.append({'name': 'outgoing-script-and-output-concealed'})
                 click('script.start'); playable('Script One'); task('Running', 'Script One', 'returned:Script One')
                 checks.append({'name': 'first-task-resumes-after-two-handoffs'})
@@ -269,7 +275,7 @@ end
                     click('password'); wait(lambda s: 'new password' in (s.get('handoffText') or ''))
                     secret(secrets['Script One']); wait(lambda s: 'Password changed.' in (s.get('handoffText') or ''))
                     click('continue', 'handoffControls'); task('Paused', 'Script One')
-                    wait(lambda s: (s.get('controls', {}).get(save_control) or {}).get('enabled'))
+                    wait(lambda s: (s.get('commandState', {}).get(save_control) or {}).get('enabled'))
                     click(save_control); suspended_save = storage / 'Hotseat-Generated.oc2save'
                     wait(lambda s: s.get('message') == 'Saved to ' + str(suspended_save))
                     assert suspended_save.read_bytes().startswith(b'OC2DHT02')
@@ -284,6 +290,7 @@ end
                     question('resume-hotseat-scripts'); click('back')
                     wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('prompt'))
                     checks.append({'name': 'cold-load-script-approval-can-cancel'})
+                    driver.advanced_setup(wait, click)
                     click('load'); choose('resume-hotseat-scripts', 0); cold_password = True
                     playable('Script One'); restored_pause = task('Paused', 'Script One', 'returned:Script One')
                     assert restored_pause['automation']['Detail'] == 'seat.lua'
@@ -298,11 +305,11 @@ end
                 click('script.pause'); task('Running', 'Script One'); click('script.cancel')
                 state = task('Cancelled', 'Script One')
                 wait(lambda s: (s.get('automation') or {}).get('CanStart'))
-                assert state['controls'][save_control]['enabled'] == args.steps
+                assert state['commandState'][save_control]['enabled'] == args.steps
                 checks.append({'name': 'native-save-includes-other-seat-state' if args.steps else 'native-save-excludes-other-seat-live-task'})
                 click('end'); playable('Script Two'); task('Paused', 'Script Two')
                 click('script.cancel'); task('Cancelled', 'Script Two')
-                wait(lambda s: (s.get('controls', {}).get(save_control) or {}).get('enabled'))
+                wait(lambda s: (s.get('commandState', {}).get(save_control) or {}).get('enabled'))
                 click(save_control); native = storage / ('Hotseat-Loaded.oc2save' if args.steps else 'Hotseat-Generated.oc2save')
                 wait(lambda s: s.get('message') == 'Saved to ' + str(native))
                 assert native.read_bytes().startswith(b'OC2DHT02' if args.steps else b'OC2DHT01')
@@ -331,11 +338,11 @@ end
                 click('script.pause'); task('Paused', 'Script One')
                 workers = set(children.read_text().split())
                 if not args.steps: assert workers
-                click('console'); enter('input', 'game.quit'); driver.key('Return')
+                driver.chord('Control_L', 'q')
                 wait(lambda s: s.get('prompt') == 'Quit this game?'); click('1', 'choices')
                 playable('Script Two'); task('Cancelled', 'Script Two')
                 wait(lambda s: all(not Path('/proc', pid).exists() for pid in workers)
-                     and (s.get('controls', {}).get('save') or {}).get('enabled'))
+                     and (s.get('commandState', {}).get('save') or {}).get('enabled'))
                 time.sleep(.3)
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.departed.png'], check=True, timeout=10)
                 checks.append({'name': 'departed-seat-task-stops-and-releases-native-save'})

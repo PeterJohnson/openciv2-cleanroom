@@ -346,7 +346,16 @@ internal static class DesktopBundledContentChecks
                     Require(!((HotseatDesktopGame)owner).Game.CanChangeTimer && !Find(view, "single-player.timer").IsEnabled,
                         "non-host generated game does not offer the timer chooser");
                     MenuAction("password"); Tick();
+                    var entry = (TextBox)Find(view, "hotseat.password");
+                    var confirmation = (TextBox)Find(view, "hotseat.confirmation");
+                    Require(!confirmation.IsUndoEnabled && confirmation.PasswordChar == entry.PasswordChar, "confirmation is masked and has no undo history");
+                    entry.Text = "BundledFixture";
+                    confirmation.Text = "bundledfixture";
+                    Click(Find(view, "hotseat.continue")); Tick();
+                    Require(string.IsNullOrEmpty(entry.Text) && string.IsNullOrEmpty(confirmation.Text) && !owner.CanSave,
+                        "password mismatch clears both fields and stays private");
                     ((TextBox)Find(view, "hotseat.password")).Text = "BundledFixture";
+                    ((TextBox)Find(view, "hotseat.confirmation")).Text = "BundledFixture";
                     Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
                     Require(owner.Player is not null && owner.CanSave, "password change returns to the private game");
                 }
@@ -488,6 +497,7 @@ internal static class DesktopBundledContentChecks
                 // N01 refreshes pending flags for other seats on a password change.
                 MenuAction("password"); Tick();
                 ((TextBox)Find(view, "hotseat.password")).Text = "SecondFixture";
+                ((TextBox)Find(view, "hotseat.confirmation")).Text = "SecondFixture";
                 Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
                 Require(owner.CanSave && ReferenceEquals(owner.Player, incoming), "second player sets a password at human input");
                 CheckProfile(incoming, "profile-second");

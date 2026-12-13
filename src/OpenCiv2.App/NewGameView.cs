@@ -18,7 +18,7 @@ public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize
 {
     public bool SeedValid { get; init; } = true;
 }
-public sealed record SetupOption(int Id, string Label, string? Leader = null);
+public sealed record SetupOption(int Id, string Label, string? Leader = null, string? DisplayLabel = null);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null, bool Secret = false);
 public sealed record SetupCheck(string Id, string Label, bool Value, bool Enabled = true);
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
@@ -26,7 +26,8 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
     PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true,
     int? BriefingUnit = null, string? Dates = null, int? CityStyle = null,
-    string? DisplayTitle = null, string? DisplayDescription = null);
+    string? DisplayTitle = null, string? DisplayDescription = null,
+    string? ScenarioSummary = null, SetupOption[]? Claimed = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -171,7 +172,7 @@ internal sealed partial class NewGameView : UserControl
             var banner = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
             if (prompt.BriefingUnit is { } type && icons.Unit(type) is { } image)
             {
-                var unit = new RuleIconControl();
+                var unit = new RuleIconControl { Width = 90, Height = 64 };
                 unit.Show(image, "Active unit");
                 banner.Children.Add(unit);
             }
@@ -180,10 +181,29 @@ internal sealed partial class NewGameView : UserControl
                 Text = dates,
                 FontFamily = DesktopTheme.Display,
                 FontSize = 18,
-                Foreground = DesktopTheme.Highlight,
+                Foreground = DesktopTheme.Gold,
+                MaxWidth = 380,
+                TextWrapping = TextWrapping.Wrap,
                 VerticalAlignment = VerticalAlignment.Center
             });
-            body.Children.Add(banner);
+            if (prompt.ScenarioSummary is { } summary)
+            {
+                body.Children.Add(new TextBlock
+                {
+                    Text = summary,
+                    TextWrapping = TextWrapping.Wrap,
+                    TextAlignment = TextAlignment.Center,
+                    FontWeight = FontWeight.Bold
+                });
+            }
+            body.Children.Add(new Border
+            {
+                Background = DesktopTheme.Gradient("#122036", "#324D65"),
+                BorderBrush = DesktopTheme.Gold,
+                BorderThickness = new(2),
+                Padding = new(8, 6),
+                Child = banner
+            });
         }
         if (description.Length != 0)
         { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
@@ -446,7 +466,8 @@ internal sealed partial class NewGameView : UserControl
         question = question with
         {
             Title = question.DisplayTitle ?? question.Title,
-            Description = question.DisplayDescription ?? question.Description
+            Description = question.DisplayDescription ?? question.Description,
+            Options = question.Options.Select(option => option.DisplayLabel is { } label ? option with { Label = label } : option).ToArray()
         };
         prompt = question;
         bool secret = question.Fields?.Any(f => f.Secret) == true;
@@ -504,6 +525,23 @@ internal sealed partial class NewGameView : UserControl
             checks.Add(check.Id, toggle);
             Add(check.Id, "", toggle);
         }
+        if (question.Claimed is { Length: > 0 } claimed)
+        {
+            foreach (var seat in claimed)
+            {
+                var label = "Taken  ·  " + (seat.DisplayLabel ?? seat.Label);
+                var item = new Button
+                {
+                    Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap },
+                    IsEnabled = false,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Background = Brush.Parse("#CFC3A9"),
+                    Foreground = DesktopTheme.Ink
+                };
+                AutomationProperties.SetName(item, label);
+                Add("claimed-" + seat.Id, "", item);
+            }
+        }
         ListBox? options = null;
         if (question.Options.Length > 0)
         {
@@ -549,9 +587,9 @@ internal sealed partial class NewGameView : UserControl
         controls["accept"].IsEnabled = question.AcceptEnabled;
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
-        // F05 ends the attempt here. Other stages have a real Back destination.
-        bool endsSetup = question.Id == "size" || question.CancelLabel == "Cancel" &&
-            (question.Id is "difficulty" or "rules" || question.Id.StartsWith("parameter.", StringComparison.Ordinal));
+        // N04 returns to world selection when its F05 attempt ends.
+        bool endsSetup = hotseat.IsChecked != true && (question.Id == "size" || question.CancelLabel == "Cancel" &&
+            (question.Id is "difficulty" or "rules" || question.Id.StartsWith("parameter.", StringComparison.Ordinal)));
         if (question.CancelLabel.Length > 0 && !endsSetup)
         { Button("back", question.CancelLabel == "Cancel" ? "Go back" : question.CancelLabel, () => Reply(-1)); }
         Button("cancel-setup", "Cancel setup", () =>

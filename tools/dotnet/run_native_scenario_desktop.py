@@ -17,6 +17,7 @@ import struct
 import time
 
 from run_application_native import X11
+from hotseat_scenario_inputs import add_scenario_cities, add_scenario_messages
 from run_application import validate
 import write_identity as identity
 
@@ -159,6 +160,7 @@ def main():
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--save', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
+    parser.add_argument('--review-width', type=int, choices=[800, 1200])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
     parser.add_argument('--ordinary-player', action='store_true', help='With --player-steps, run ordinary task continuation instead of joint scenario tasks')
@@ -213,9 +215,9 @@ def main():
                 'provenance': {'authors': ['OpenCiv2 test authors'], 'license': 'MIT',
                     'notes': ['Hybrid fixture: installed classic rules/text supply other gameplay services.']},
                 'compatibility': None, 'files': {}, 'gameplay': {'builtin': 'classic-mge-5.4.0f', 'revision': 1}}
-        formats = {'rules':'openciv2-rules/1', 'cityNames':'openciv2-city-names/1', 'cityPreferences':'openciv2-city-preferences/1'}
-        # Unused catalogs remain resolver envelopes; this fixture is not standalone native content.
-        for key, form in formats.items(): base['files'][key] = put_source(parent, key + '.json', {'format': form})
+        base['files']['rules'] = put_source(parent, 'rules.json', {'format': 'openciv2-rules/1'})
+        add_scenario_cities(base, lambda name, value: put_source(parent, name, value),
+                            next(p for p in args.content.iterdir() if p.name.lower() == 'rules.txt'))
         base['files']['events'] = put_source(parent, 'events.json', {'format':'openciv2-events/1', 'events':[
             {'id':'event.load', 'trigger':{'type':'scenarioLoaded'}, 'once':True,
              'actions':{'showText':{'lines':['Loaded native %STRING0 世界']}, 'playSound':{'sound':'sound.test'}, 'playMusic':{'track':1}}}]})
@@ -235,6 +237,7 @@ def main():
                 'helpTopics':[], 'facts':[], 'productionAdvice':{},
                 'messages':[message, {'id':'scenario.loaded', 'parameters':{'name':'text'}, 'body':[{'text':locale + ' generic '}, {'parameter':'name'}],
                 'choices':[{'id':'continue','label':[{'text':'Continue'}]}]}]}
+            add_scenario_messages(text)
             docs = {'format':'openciv2-documents/1', 'locale':locale, 'credits':[],
                 'briefings':[{'id':'briefing.campaign','scenario':'scenario.campaign','message':'briefing.authored'}]}
             for key, value in {'text':text, 'documents':docs, 'menus':{'format':'openciv2-menus/1','locale':locale},
@@ -355,6 +358,11 @@ def main():
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
+            if args.review_width:
+                height = 600 if args.review_width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, args.review_width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.6)
 
             def click(name):
                 if driver.play_surface(window, read, wait, name): return
@@ -395,8 +403,17 @@ def main():
                     spec = interaction['Spec']
                     assert 'Loaded native' not in spec['Prompt'], 'Consumed load event executed again'
                     choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
-                    driver.click(window, state['choices'][str(choice)])
-                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id'])
+                    def active(s):
+                        command = s.get('command') or {}
+                        return (command.get('Correlation') == state['command']['Correlation'] and
+                                (command.get('Interaction') or {}).get('Id') == interaction['Id'])
+                    def ready(s):
+                        box = (s.get('choices') or {}).get(str(choice))
+                        return active(s) and box and box['enabled'] and box['height'] > 0
+                    wait(ready)
+                    time.sleep(.2)
+                    driver.click(window, wait(ready)['choices'][str(choice)])
+                    wait(lambda s: not active(s))
                 raise RuntimeError('Scenario exceeded private-decision budget')
 
             def question(name):
@@ -434,7 +451,9 @@ def main():
                 click('save')
                 # The last success message may still be visible while the asynchronous
                 # save is in flight. Observe a fresh atomic replacement before reading.
-                wait(lambda s:s.get('message','').startswith('Saved to ') and signature() is not None and signature()!=previous)
+                wait(lambda s:s.get('message','').startswith('Saved to ') and signature() is not None and signature()!=previous
+                     and not any(item['open'] for item in s['menu']['save']))
+                time.sleep(.3)
                 return path.read_bytes()
 
             load(source); first = playable(); initial = save(); baseline = semantic(first)
@@ -733,6 +752,7 @@ end
                 checks.append({'name':'missing-parent-cancel-preserves-game','state':returned})
 
                 click('new-game'); load(package, scenario_setup=True); brief = package_briefing()
+                assert 'scenario.campaign' in brief['prompt']['ScenarioSummary'] and '17/10' in brief['prompt']['ScenarioSummary']
                 assert brief['prompt']['Title'] == 'fr package briefing'
                 assert 'Literal %STRING0 世界' in brief['prompt']['Description'] and 'Cost 17/10' in brief['prompt']['Description']
                 assert 'scenario.campaign' in brief['prompt']['Description'] and '249' in brief['prompt']['Description']
@@ -745,13 +765,20 @@ end
 
                 click('new-game'); load(package, scenario_setup=True); generic = package_briefing(1)
                 assert generic['prompt']['Description'].startswith('fr generic scenario.fallback')
+                if args.review_width:
+                    assert 'scenario.fallback' in generic['prompt']['ScenarioSummary']
+                    time.sleep(.35)
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.generic.png'], check=True, timeout=10)
                 click('cancel-setup'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); playable()
                 checks.append({'name':'native-generic-fallback','briefing':generic})
 
                 click('new-game'); load(package, scenario_setup=True); package_briefing(); click('accept')
                 choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
                 question('scenario-leader'); enter('leader', 'Native Pilot'); click('accept'); loaded = playable()
-                completed = save('Single-Scenario.oc2save'); assert completed.startswith(b'OC2SCN01')
+                completed = save('Single-Scenario.oc2save')
+                # Plain desktop manual saves retain owner, view and resources.
+                # The turn autosave below uses the scenario capsule.
+                assert completed.startswith(b'OC2DNC01'), completed[:8]
                 capsule = root / 'continued.oc2save'; capsule.write_bytes(completed)
                 Path(str(args.output) + '.oc2save').write_bytes(completed)
                 checks.append({'name':'native-package-play-and-save','state':loaded})
@@ -767,7 +794,7 @@ end
                 parent.rename(root / 'removed-parent'); leaf.rename(root / 'removed-leaf')
                 click('new-game'); load(capsule); resumed = playable()
                 assert semantic(resumed) == semantic(loaded)
-                assert save('Single-Loaded.oc2save').startswith(b'OC2SCN01')
+                assert save('Single-Loaded.oc2save').startswith(b'OC2DNC01')
                 assert not parent.exists() and not leaf.exists()
                 checks.append({'name':'native-save-resume-without-mounts','state':resumed})
                 click('end'); continued = playable(after=resumed['play']['Turn'])

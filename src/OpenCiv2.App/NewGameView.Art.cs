@@ -57,7 +57,7 @@ internal sealed partial class NewGameView
             list.SelectedIndex = selected;
             return;
         }
-        if (question.Id is "tribe" or "hotseat-tribe")
+        if (question.Id is "tribe" or "hotseat-tribe" or "scenario-civilization" or "scenario-human")
         {
             var monogram = new TextBlock
             {

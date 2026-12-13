@@ -108,6 +108,7 @@ internal static class DesktopHotseatContinuationChecks
         void Answer(string? value)
         {
             if (Find("hotseat.password") is TextBox input) input.Text = value ?? throw new InvalidOperationException("Supply the fixture password");
+            if (Find("hotseat.confirmation") is TextBox confirmation) confirmation.Text = value;
             Click("hotseat.continue");
         }
         bool installed = false;

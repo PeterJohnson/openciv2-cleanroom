@@ -21,6 +21,9 @@ def main():
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--save', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
+    parser.add_argument('--review-width', type=int, choices=[800, 1200])
+    parser.add_argument('--assets', type=Path)
+    parser.add_argument('--fonts', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
@@ -46,6 +49,8 @@ def main():
         bad = root / 'bad.SAV'; bad.write_bytes(b'not a save')
         command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
+        if args.review_width:
+            command += ['--assets', str(args.assets), '--fonts', str(args.fonts)]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
         try:
@@ -60,9 +65,6 @@ def main():
                     state = read()
                     if test(state): return state
                     time.sleep(.03)
-                from PIL import ImageGrab
-                ImageGrab.grab(xdisplay=__import__('os').environ['DISPLAY']).save(str(args.output) + '.failure.png')
-                Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
                 raise RuntimeError('Scenario desktop timeout: ' + json.dumps(read()))
 
             wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
@@ -70,13 +72,28 @@ def main():
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
 
+            if args.review_width:
+                height = 600 if args.review_width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, args.review_width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.6)
+
+            def capture(name):
+                if not args.review_width: return
+                path = Path(str(args.output) + '.' + name + '.png')
+                time.sleep(.35)
+                subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                assert subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode() == f'{args.review_width}x{height}'
+                checks.append({'name': name, 'capture': identity.sha(path)})
+
             def click(name):
                 if driver.play_surface(window, read, wait, name): return
                 state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled') and s['controls'][name]['height'] > 0)
-                driver.click(window, state['controls'][name])
+                time.sleep(.15)
+                driver.click(window, read()['controls'][name])
 
             def enter(name, value):
-                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
+                if not args.review_width and name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 for char in value:
                     if char == '_': driver.chord('Shift_L', 'minus')
@@ -85,7 +102,11 @@ def main():
 
             def load(path, content_directory=args.content, scenario_setup=False):
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
-                enter('directory', str(content_directory.resolve())); enter('seed', '123')
+                if args.review_width:
+                    click('play-scenario' if scenario_setup else 'load-game')
+                else:
+                    enter('seed', '123')
+                enter('directory', str(content_directory.resolve()))
                 enter('load-path', str(path.resolve())); click('scenario' if scenario_setup else 'load')
 
             def playable(after=None):
@@ -98,8 +119,17 @@ def main():
                     spec = interaction['Spec']
                     assert 'Loaded setup event' not in spec['Prompt'], 'Consumed load event executed again'
                     choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
-                    driver.click(window, state['choices'][str(choice)])
-                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id'])
+                    def active(s):
+                        command = s.get('command') or {}
+                        return (command.get('Correlation') == state['command']['Correlation'] and
+                                (command.get('Interaction') or {}).get('Id') == interaction['Id'])
+                    def ready(s):
+                        box = (s.get('choices') or {}).get(str(choice))
+                        return active(s) and box and box['enabled'] and box['height'] > 0
+                    wait(ready)
+                    time.sleep(.2)
+                    driver.click(window, wait(ready)['choices'][str(choice)])
+                    wait(lambda s: not active(s))
                 raise RuntimeError('Scenario exceeded private-decision budget')
 
             def question(name):
@@ -126,8 +156,13 @@ def main():
                                for row in state['cities']['Records']]}
 
             def save(name='Loaded.SAV'):
-                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                return (root / 'storage' / name).read_bytes()
+                path = root / 'storage' / name
+                previous = path.stat().st_mtime_ns if path.exists() else None
+                click('save')
+                wait(lambda s: path.exists() and path.stat().st_mtime_ns != previous
+                     and s.get('message', '').startswith('Saved to ') and not any(x['open'] for x in s['menu']['save']))
+                time.sleep(.25)
+                return path.read_bytes()
 
             load(source); first = playable(); initial = save(); baseline = semantic(first)
             old_identity = first['play']['Observation']['Runtime']
@@ -148,6 +183,9 @@ def main():
             checks.append({'name': 'cancel-load-event-preserves-game', 'state': returned})
 
             click('new-game'); load(scenario, scenario_setup=True); brief = load_event()
+            assert 'scenario.SCN' in brief['prompt']['ScenarioSummary'] and '17/10' in brief['prompt']['ScenarioSummary']
+            if args.review_width: assert brief['prompt']['BriefingUnit'] is None
+            capture('authored')
             assert brief['prompt']['Title'] == 'Authored campaign briefing'
             assert 'Technology 17/10' in brief['prompt']['Description'] and '249' in brief['prompt']['Description']
             assert 'Authored instructions survive loading.' in brief['prompt']['Description']
@@ -158,8 +196,22 @@ def main():
             assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
             checks.append({'name': 'authored-briefing-and-file-cancel', 'briefing': brief, 'state': returned})
 
-            click('new-game'); load(scenario, scenario_setup=True); load_event(); click('accept')
+            if args.review_width:
+                # F06: the fixture has no multiplayer or EVNT tail. Give the
+                # objective side the active settler for S01's illustrated path.
+                data = bytearray(scenario.read_bytes())
+                parameters = len(data) - 0x152 - 100
+                assert data[parameters+2:][:18] == b'Authored campaign\0'
+                data[parameters+0x5a:parameters+0x5c] = old_observer.to_bytes(2, 'little')
+                scenario.write_bytes(data)
+                authored['objectiveScenario'] = identity.sha(scenario)
+            click('new-game'); load(scenario, scenario_setup=True); illustrated = load_event()
+            if args.review_width:
+                assert illustrated['prompt']['BriefingUnit'] == 0
+                capture('illustrated')
+            click('accept')
             civs = question('scenario-civilization')['prompt']['Options']
+            capture('sides')
             assert all(row['Label'] == f"Scenario People {row['Id']} — Scenario Leader {row['Id']}" for row in civs)
             selected = next(row['Id'] for row in civs if row['Id'] != old_observer)
             choose('scenario-civilization', selected); choose('scenario-difficulty', 2)
@@ -179,7 +231,13 @@ def main():
             Path(str(args.output) + '.SAV').write_bytes(completed)
             click('new-game'); load(consumed); resumed = playable()
             assert resumed['play']['Observation']['Observer']['Value'] == selected
-            assert semantic(resumed) == semantic(loaded)
+            expected = semantic(loaded)
+            if args.review_width:
+                # S01 resets to default titles. F06 §Names step 16 retains
+                # the Roman title when the stored plural is Scenario People 1.
+                assert selected == 1 and expected['Government']['Id'] == 1 and expected['RulerTitle'] == 'Emperor'
+                expected['RulerTitle'] = 'Dictator'
+            assert semantic(resumed) == expected
             checks.append({'name': 'scenario-save-resumes-selected-seat', 'state': resumed})
             click('end'); continued = playable(after=resumed['play']['Turn'])
             checks.append({'name': 'selected-seat-continues-human-ai-round', 'state': continued})
@@ -187,6 +245,8 @@ def main():
             current = save(); current_id = continued['play']['Observation']['Runtime']
             briefing.unlink()
             click('new-game'); load(scenario, scenario_setup=True); generic = load_event()
+            assert generic['prompt']['BriefingUnit'] is None
+            capture('generic')
             assert 'Authored campaign' in generic['prompt']['Description'] and '17/10' in generic['prompt']['Description']
             assert '%STRING' not in generic['prompt']['Description'] and '249' in generic['prompt']['Description']
             click('cancel-setup'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
@@ -204,8 +264,8 @@ def main():
                 'fixtureCommand': fixture_command, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} scenario desktop checks passed.')
         except BaseException:
-            from PIL import ImageGrab
-            ImageGrab.grab(xdisplay=__import__('os').environ['DISPLAY']).save(str(args.output) + '.failure.png')
+            if 'window' in locals() and window:
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.failure.png'], timeout=10)
             Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
             Path(str(args.output) + '.partial.json').write_text(json.dumps(checks, indent=2))
             raise

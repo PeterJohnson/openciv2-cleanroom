@@ -17,20 +17,27 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
     private object? shown;
     private bool shownStopped;
     private TextBox? password;
+    private TextBox? confirmation;
+
+    private void ClearSecrets()
+    {
+        password?.Clear();
+        confirmation?.Clear();
+    }
     private string title = "";
     public Dictionary<string, Control> Controls { get; } = [];
     public string Title => title;
     public string Detail { get; private set; } = "";
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    { password?.Clear(); base.OnDetachedFromVisualTree(e); }
+    { ClearSecrets(); base.OnDetachedFromVisualTree(e); }
     public void Refresh()
     {
         object? current = (object?)owner.PasswordChange ?? (owner.Stopped ? null : (object?)owner.Game.PendingTimer) ?? (owner.Stopped ? null : owner.Game.PendingJoin) ?? (object?)owner.Access ?? (object?)(owner.Handoff is { ReadyForReply: true } handoff ? handoff : null);
         IsVisible = owner.Player is null || owner.PasswordChange is not null || current is HotseatTimerChoice;
         if (!IsVisible)
         {
-            password?.Clear();
-            password = null;
+            ClearSecrets();
+            confirmation = password = null;
             Child = null;
             Controls.Clear();
             shown = null;
@@ -39,8 +46,8 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         }
         if (ReferenceEquals(shown, current) && Child is not null && shownStopped == owner.Stopped)
         { return; }
-        password?.Clear();
-        password = null;
+        ClearSecrets();
+        confirmation = password = null;
         Controls.Clear();
         shown = current;
         shownStopped = owner.Stopped;
@@ -180,6 +187,14 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             AutomationProperties.SetName(password, "Password");
             Controls.Add("password", password);
             body.Children.Add(password);
+            if (current is HotseatPasswordChange { Phase: LocalPasswordChangePhase.NewPassword })
+            {
+                confirmation = new() { PasswordChar = '●', MaxLength = 31, IsUndoEnabled = false, PlaceholderText = "Confirm new password" };
+                AutomationProperties.SetAutomationId(confirmation, "hotseat.confirmation");
+                AutomationProperties.SetName(confirmation, "Confirm new password");
+                Controls.Add("confirmation", confirmation);
+                body.Children.Add(confirmation);
+            }
         }
         if (respond is not null)
         {
@@ -188,7 +203,14 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
                 if (!ReferenceEquals(shown, current))
                 { return; }
                 string? text = secret ? password?.Text ?? "" : null;
-                password?.Clear();
+                if (accepted && confirmation is not null && !string.Equals(text, confirmation.Text ?? "", StringComparison.Ordinal))
+                {
+                    ClearSecrets();
+                    message.Text = Detail = "Passwords do not match. Enter the new password twice.";
+                    password!.Focus();
+                    return;
+                }
+                ClearSecrets();
                 try
                 { respond(accepted, text); Refresh(); }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException) { message.Text = error.Message; }
@@ -203,7 +225,20 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             body.Children.Add(actions);
             accept.Click += (_, _) => Reply(true);
             if (password is not null)
-            { password.KeyUp += (_, args) => { if (args.Key == Key.Enter) { Reply(true); args.Handled = true; } }; }
+            {
+                password.KeyUp += (_, args) =>
+                {
+                    if (args.Key != Key.Enter || !ReferenceEquals(shown, current))
+                    { return; }
+                    args.Handled = true;
+                    if (confirmation is null)
+                    { Reply(true); }
+                    else
+                    { confirmation.Focus(); }
+                };
+            }
+            if (confirmation is not null)
+            { confirmation.KeyUp += (_, args) => { if (args.Key == Key.Enter) { Reply(true); args.Handled = true; } }; }
             if (cancel)
             {
                 var decline = new Button { IsDefault = form?.Default == "cancel", Content = form?.Cancel ?? (current is HotseatJoin or HotseatTimerChoice ? "Cancel" : current is HotseatPasswordChange ? "Cancel password change" : "Cancel password check") };

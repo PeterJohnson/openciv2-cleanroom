@@ -373,7 +373,17 @@ internal sealed partial class SinglePlayerView : UserControl
             body.Children.Insert(2, editor);
         }
         if (owner is HotseatDesktopGame hotseat)
-        { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
+        {
+            hotseatGate = new(hotseat);
+            var privateView = body;
+            privateView.IsVisible = !hotseatGate.IsVisible;
+            hotseatGate.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == IsVisibleProperty)
+                { privateView.IsVisible = !hotseatGate.IsVisible; }
+            };
+            body = new Grid { Children = { privateView, hotseatGate } };
+        }
         Grid.SetRow(body, 1);
         tools.Children.Add(automationBar);
         tools.Children.Add(scenarioAutomationBar);
@@ -1739,7 +1749,24 @@ internal sealed partial class SinglePlayerView : UserControl
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
     public string Failure => owner is HotseatDesktopGame hotseat ? hotseat.Failure : panel.View.Command?.Code ?? "load_failed";
-    public string Snapshot() => JsonSerializer.Serialize(new
+    // Password changes keep the same authenticated player. Do not expose
+    // their concealed map or observation while either secret field is active.
+    public string Snapshot() => hotseatGate is { IsVisible: true } gate && owner is HotseatDesktopGame { PasswordChange: not null }
+        ? JsonSerializer.Serialize(new
+        {
+            kind = "hotseat",
+            handoff = gate.Title,
+            handoffText = gate.Detail,
+            handoffControls = gate.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
+            ready = owner.Ready,
+            play = (object?)null,
+            cities = (object?)null,
+            cursor = (object?)null,
+            mapDrawn = false
+        })
+        : GameplaySnapshot();
+
+    private string GameplaySnapshot() => JsonSerializer.Serialize(new
     {
         kind = owner is HotseatDesktopGame ? "hotseat" : "generated-single-player",
         handoff = hotseatGate?.IsVisible == true ? hotseatGate.Title : null,

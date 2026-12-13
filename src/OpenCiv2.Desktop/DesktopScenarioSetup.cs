@@ -96,11 +96,15 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
     public ScenarioLocalHumanServices LocalHumans => new((player, choices, first) =>
     {
         var available = choices.Where(c => c.Enabled).ToArray();
+        static SetupOption Side(ScenarioLocalCivilizationOption c) => new(c.Civilization,
+            $"{c.Plural} — {c.Leader} · {c.Cities} cities, {c.Military} military units",
+            DisplayLabel: $"{c.Plural} — {c.Leader} · Cities {c.Cities} · Military {c.Military}");
+        var claimed = choices.Where(c => !c.Enabled).Select(Side).ToArray();
         return Ask(new("scenario-human", "Civilization for player " + (player + 1),
             available.Length == 0 ? "All available civilizations have been selected. Choose another scenario or cancel setup."
                 : "Previously selected civilizations are unavailable.",
-            available.Select(c => new SetupOption(c.Civilization, $"{c.Plural} — {c.Leader} · {c.Cities} cities, {c.Military} military units")).ToArray(),
-            first ?? -1, CancelLabel: "Choose another scenario", AcceptEnabled: available.Length != 0)).Choice;
+            available.Select(Side).ToArray(),
+            first ?? -1, CancelLabel: "Choose another scenario", AcceptEnabled: available.Length != 0, Claimed: claimed)).Choice;
     }, (player, name) =>
     {
         var reply = Ask(new("scenario-human-name", "Name for player " + (player + 1), "", [],
@@ -144,6 +148,8 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
         : line.StartsWith('^') ? line[1..] : line;
     private int ShowBriefing(ScenarioBriefing model)
     {
+        string name = native?.ScenarioId ?? model.Arguments.Name;
+        string summary = $"{Path.GetFileName(selectedPath)}  ·  {name}  ·  Technology cost {model.Arguments.TechnologyParadigm}/10";
         string dates = $"{model.Arguments.Start} – {model.Arguments.End}";
         if (native is not null)
         {
@@ -154,7 +160,7 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
             return Ask(new("scenario-briefing", rendered.Title.Length == 0 ? "Begin scenario" : rendered.Title, nativeDescription,
                 rendered.Choices.Select(c => new SetupOption(c.Id == "continue" ? 0 : -1, c.Label)).ToArray(),
                 rendered.DefaultChoice == "reselect" ? -1 : 0, CancelLabel: "Choose another scenario",
-                BriefingUnit: model.UnitType, Dates: dates)).Choice;
+                BriefingUnit: model.UnitType, Dates: dates, ScenarioSummary: summary)).Choice;
         }
         if (!model.Authored)
         {
@@ -171,7 +177,7 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
             Checks: briefing is { Checkboxes: true } ? briefing.Options.Select(o => new SetupCheck("briefing-choice-" + o.Value,
                 o.Text, (briefing.Choice & (1 << (o.Value % 32))) != 0)).ToArray() : null,
             CancelLabel: "Choose another file", Actions: briefing?.Buttons.Skip(1).Select((caption, i) => new SetupOption(1000 + i, caption)).ToArray(),
-            AcceptLabel: briefing?.Buttons.FirstOrDefault() ?? "Continue", BriefingUnit: model.UnitType, Dates: dates));
+            AcceptLabel: briefing?.Buttons.FirstOrDefault() ?? "Continue", BriefingUnit: model.UnitType, Dates: dates, ScenarioSummary: summary));
         return reply.Choice;
     }
 }

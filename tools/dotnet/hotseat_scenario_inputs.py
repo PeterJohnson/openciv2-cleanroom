@@ -1,10 +1,37 @@
 """Authored hybrid native hotseat package; no original-game observation claim."""
 import hashlib
 import csv
+from pathlib import Path
 import io
 import json
 import shutil
 import wave
+
+
+def add_scenario_messages(text):
+    # The selected package owns lifecycle choices as well as the briefing.
+    # Keep authored overrides, using project English for other messages in
+    # both test locales. The generated catalog is hashed with the fixture.
+    catalog = Path(__file__).resolve().parents[2] / 'data/content/classic-en/text.en.json'
+    bundled = json.loads(catalog.read_bytes())
+    for key in ('labels', 'messages'):
+        authored = {row['id'] for row in text[key]}
+        text[key].extend(row for row in bundled[key] if row['id'] not in authored)
+
+
+def add_scenario_cities(pack, source, classic_rules):
+    # F03 section 7: this fixture accepts the selected stock text's 21 leader
+    # rows, using only the sixth field (plural name), not executable behavior.
+    lines = classic_rules.read_text(encoding='cp1252').splitlines()
+    start = lines.index('@LEADERS') + 1
+    leaders = list(csv.reader(lines[start:start + 21], skipinitialspace=True))
+    assert len(leaders) == 21 and all(len(row) >= 7 for row in leaders)
+    plurals = list(dict.fromkeys([row[5].strip() for row in leaders] + ['Scenario People ' + str(i) for i in range(8)]))
+    pack['files']['cityNames'] = source('cityNames.json', {'format': 'openciv2-city-names/1',
+        'civilizations': [{'pluralName': plural, 'cityNames': ['Native Home', 'Native Reach']} for plural in plurals],
+        'fallbackNames': ['Native Fallback']})
+    pack['files']['cityPreferences'] = source('cityPreferences.json', {'format': 'openciv2-city-preferences/1',
+        'humanCityDefensePriority': 'unchanged', 'buildPreferences': []})
 
 
 def create_package(root, scenario, rules, message, script=None, script_reads=None, turn_event=None, script_operations=None, *, classic_rules):
@@ -20,18 +47,7 @@ def create_package(root, scenario, rules, message, script=None, script_reads=Non
             'notes': ['Hybrid authored scenario; other gameplay services use installed Classic text.']},
         'files': {}, 'gameplay': {'path': 'rules/gameplay.json', 'sha256': hashlib.sha256(rules.read_bytes()).hexdigest()}}
     pack['files']['rules'] = source('rules.json', {'format': 'openciv2-rules/1'})
-    # F03 section 7: this fixture accepts the selected stock text's 21 leader
-    # rows, using only the sixth field (plural name), not executable behavior.
-    lines = classic_rules.read_text(encoding='cp1252').splitlines()
-    start = lines.index('@LEADERS') + 1
-    leaders = list(csv.reader(lines[start:start + 21], skipinitialspace=True))
-    assert len(leaders) == 21 and all(len(row) >= 7 for row in leaders)
-    plurals = list(dict.fromkeys([row[5].strip() for row in leaders] + ['Scenario People ' + str(i) for i in range(8)]))
-    pack['files']['cityNames'] = source('cityNames.json', {'format': 'openciv2-city-names/1',
-        'civilizations': [{'pluralName': plural, 'cityNames': ['Native Home', 'Native Reach']} for plural in plurals],
-        'fallbackNames': ['Native Fallback']})
-    pack['files']['cityPreferences'] = source('cityPreferences.json', {'format': 'openciv2-city-preferences/1',
-        'humanCityDefensePriority': 'unchanged', 'buildPreferences': []})
+    add_scenario_cities(pack, source, classic_rules)
     events = [
         {'id': 'event.load', 'trigger': {'type': 'scenarioLoaded'}, 'once': True,
          'actions': {'showText': {'lines': [message]}, 'playSound': {'sound': 'sound.native'}}}]
@@ -45,6 +61,7 @@ def create_package(root, scenario, rules, message, script=None, script_reads=Non
             'body': [{'text': 'Literal %STRING0 世界\n'}, {'parameter': 'name'}, {'text': '\nCost '},
                 {'parameter': 'technologyParadigm'}, {'text': '/10\n'}, {'parameter': 'start'}, {'text': ' to '}, {'parameter': 'end'}],
             'choices': [{'id': 'continue', 'label': [{'text': 'Begin campaign'}]}], 'defaults': {'choice': 'continue'}}]}
+        add_scenario_messages(text)
         documents = {'format': 'openciv2-documents/1', 'locale': locale, 'credits': [],
             'briefings': [{'id': 'briefing.hotseat', 'scenario': 'scenario.hotseat', 'message': 'briefing.authored'}]}
         for key, value in {'text': text, 'documents': documents,

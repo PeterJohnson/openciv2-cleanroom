@@ -1,0 +1,72 @@
+{
+  "campaign800-6": {
+    "receipt": "8989780e4398b05de259a5bcd0b5dd3f90ef08b673b5b46d6096d3d466465497",
+    "driver": "440f2cd1d8dd1cbd0af4d76a103866ab2077bc91d9f37b1e80bdc19dbe3f5743",
+    "checks": [
+      "existing-game-baseline",
+      "failed-scenario-preserves-game",
+      "cancel-load-event-preserves-game",
+      "authored",
+      "authored-briefing-and-file-cancel",
+      "illustrated",
+      "sides",
+      "selected-human-retries-name-bound-and-play",
+      "scenario-save-resumes-selected-seat",
+      "selected-seat-continues-human-ai-round",
+      "generic",
+      "generic-briefing-and-cancel",
+      "native-close"
+    ],
+    "captures": {
+      "campaign800-6.json.authored.png": "1c02a2587f92794ef196582d36d2eba7d7c82dc5568e4e6f4b3be5fbeb867be2",
+      "campaign800-6.json.briefing.png": "1c02a2587f92794ef196582d36d2eba7d7c82dc5568e4e6f4b3be5fbeb867be2",
+      "campaign800-6.json.game.png": "1c378ff6e1085569a502938e3e1b68d7285feccadc67763ecae5394677582b88",
+      "campaign800-6.json.generic.png": "58020c5ef5253251be30258479a172e0843fbcc2ac5c5c97436289bd1966c5f0",
+      "campaign800-6.json.illustrated.png": "8e75a9e3dd59e84e313c2450f860a1a8c9e3edb1513d75b3b3b3d9827887b7b3",
+      "campaign800-6.json.sides.png": "388b69cea67f5534d89573d346ad481aab72c06c98d63abf0786f669a3c1731e"
+    },
+    "fixture": "226dd20fcf70261d40f78a848642a0f0641b544015644360fd8b7739d88ca58f",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "fcb3a7a0a7d52d74cd7739024479fadec16c7f3897b64e60c96c2ee388961954",
+      "OpenCiv2.Desktop": "3b0884390f4a5ea29de8f2c36bdc8f06a2904719ddc3993db19baf8a55dc1d7b"
+    }
+  },
+  "campaign1200-6": {
+    "receipt": "1590e90313b90fb2b8bcf6613a77148fc1252a111128bdfc48ca96b3b1a6e5f2",
+    "driver": "440f2cd1d8dd1cbd0af4d76a103866ab2077bc91d9f37b1e80bdc19dbe3f5743",
+    "checks": [
+      "existing-game-baseline",
+      "failed-scenario-preserves-game",
+      "cancel-load-event-preserves-game",
+      "authored",
+      "authored-briefing-and-file-cancel",
+      "illustrated",
+      "sides",
+      "selected-human-retries-name-bound-and-play",
+      "scenario-save-resumes-selected-seat",
+      "selected-seat-continues-human-ai-round",
+      "generic",
+      "generic-briefing-and-cancel",
+      "native-close"
+    ],
+    "captures": {
+      "campaign1200-6.json.authored.png": "3d697f4c6406b4978cf5efdecdcb9db8684fe2f205b8f217f983f7b2aff50057",
+      "campaign1200-6.json.briefing.png": "3d697f4c6406b4978cf5efdecdcb9db8684fe2f205b8f217f983f7b2aff50057",
+      "campaign1200-6.json.game.png": "f5c81e7db701bb72ca65d34ef263f1c666b950fd27a06ce79905922440a09f39",
+      "campaign1200-6.json.generic.png": "bb905c0b80d5f0f08b9f5195e0ca813432b7ac422c2b36291a138005a0354ff6",
+      "campaign1200-6.json.illustrated.png": "f5748c6c56015b2d210a49bf10c30251036001541dff25fc101dcb684731b6db",
+      "campaign1200-6.json.sides.png": "6d9784117e6570464891f9a2987bebd48138d5b5214e3e148a9dbad565eaf51e"
+    },
+    "fixture": "226dd20fcf70261d40f78a848642a0f0641b544015644360fd8b7739d88ca58f",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "fcb3a7a0a7d52d74cd7739024479fadec16c7f3897b64e60c96c2ee388961954",
+      "OpenCiv2.Desktop": "3b0884390f4a5ea29de8f2c36bdc8f06a2904719ddc3993db19baf8a55dc1d7b"
+    }
+  }
+}

@@ -26,6 +26,7 @@ import write_identity as identity
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
+    parser.add_argument('--review-width', type=int, choices=[800, 1200])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
     parser.add_argument('--native-save', action='store_true', help='Qualify native save/load after removing source content')
@@ -101,6 +102,20 @@ def main():
             if window is None: raise RuntimeError('No owned native window')
             driver.wait_placement(window)
 
+            if args.review_width:
+                height = 600 if args.review_width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, args.review_width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.6)
+
+            def capture(name):
+                if not args.review_width: return
+                path = Path(str(args.output) + '.' + name + '.png')
+                time.sleep(.35)
+                subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                assert subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode() == f'{args.review_width}x{height}'
+                checks.append({'name': name, 'capture': identity.sha(path)})
+
             def click(name, group='controls'):
                 if group == 'controls' and driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
@@ -138,15 +153,20 @@ def main():
                 click('accept')
 
             enter('directory', str(data)); enter('seed', '99'); click('hotseat'); click('start')
-            question('size'); click('cancel-setup')
+            question('size'); click('back')
+            question('hotseat-world'); capture('world-retry')
+            click('cancel-setup')
             wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
             checks.append({'name': 'cancelled-hotseat-candidate'})
+            driver.advanced_setup(wait, click)
             click('start'); choose('size', 0); choose('difficulty', 2); choose('opponents', 4)
             choose('barbarians', 0); choose('rules', 0)
             state = question('hotseat-options')
             assert not state['controls']['chat']['enabled'] and not state['controls']['simultaneous']['enabled']
             click('accept'); choose('hotseat-timer', 1)
             state = question('hotseat-count')
+            assert sorted(int(row['Label']) for row in state['prompt']['Options']) == [2, 3]
+            capture('seat-count')
             two = next(row['Id'] for row in state['prompt']['Options'] if row['Label'] == '2')
             choose('hotseat-count', two)
             tribes = []
@@ -161,10 +181,13 @@ def main():
             recording_active = False
             replay_credentials = []
 
-            def secret_reply(value):
+            def secret_reply(value, confirmation=None):
                 nonlocal password_captured
                 if recording_active: replay_credentials.append(value)
                 click('password', 'handoffControls'); driver.chord('Control_L', 'a'); type_text(value)
+                if 'confirmation' in read()['handoffControls']:
+                    click('confirmation', 'handoffControls')
+                    type_text(value if confirmation is None else confirmation)
                 # Observations carry control bounds, never the entered secret.
                 if value:
                     assert value not in json.dumps(read())
@@ -180,6 +203,11 @@ def main():
 
             def set_password(name):
                 click('password'); password_prompt('new password')
+                secret_reply(secrets[name], secrets[name].lower())
+                rejected = password_prompt('Passwords do not match')
+                assert rejected['play'] is None and rejected['cities'] is None and not rejected['mapDrawn']
+                assert secrets[name].lower() not in json.dumps(rejected)
+                capture('mismatch-' + name.replace(' ', '-'))
                 secret_reply(secrets[name]); password_prompt('Password changed.')
                 click('continue', 'handoffControls')
                 wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
@@ -242,8 +270,11 @@ def main():
             state = wait(lambda s: s.get('textInput') and (s.get('command') or {}).get('Interaction'))
             driver.click(window, state['textInput']); driver.chord('Control_L', 'a'); type_text('Hidden One')
             click('0', 'choices')
-            # This fixture starts with one settler. Founding consumes the last
-            # active unit, so N04 proceeds automatically to the next player.
+            # Dismiss the founding report explicitly, without relying on timeout.
+            wait(lambda s: 'Hidden One' in (s.get('prompt') or '') and (s.get('choices') or {}).get('0'))
+            click('0', 'choices')
+            settled = wait(lambda s: s.get('handoff') or (s.get('play') or {}).get('CanAct'))
+            if not settled.get('handoff'): click('end')
             wait(lambda s: s.get('handoff'))
             second = playable('Seat Two')
             set_password('Seat Two')
@@ -438,7 +469,11 @@ def main():
             choose('hotseat-count', two)
             for civilization, name, previous in ((2, 'Scenario Two', 'Seat Two'), (1, 'Scenario One', 'Seat One')):
                 state = question('scenario-human')
-                if civilization == 1: assert all(row['Id'] != 2 for row in state['prompt']['Options'])
+                if civilization == 1:
+                    assert all(row['Id'] != 2 for row in state['prompt']['Options'])
+                    assert [row['Id'] for row in state['prompt']['Claimed']] == [2]
+                    assert not state['controls']['claimed-2']['enabled']
+                capture('sides-' + str(civilization))
                 choose('scenario-human', civilization); question('scenario-human-name')
                 enter('leader', name); click('accept'); choose('scenario-human-gender', 0)
                 secrets[name] = secrets[previous]
@@ -994,6 +1029,7 @@ def main():
             # be rebound after disposing the outgoing view's shared renderer.
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
             enter('directory', str(data)); enter('seed', '99')
+            driver.advanced_setup(wait, click)
             click('start'); choose('size', 0); choose('difficulty', 2)
             choose('opponents', 4); choose('barbarians', 0); choose('rules', 0); choose('gender', 0)
             choose('tribe', 0); question('names'); enter('leader', 'Seat Solo'); click('accept'); choose('style', 0)

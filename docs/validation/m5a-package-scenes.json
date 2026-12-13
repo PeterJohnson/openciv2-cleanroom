@@ -1,0 +1,60 @@
+{
+  "campaignpack800-8": {
+    "receipt": "b978c1a3aa53723fc968e3c8ee521283eb819ed5842d40ab7aa6c7aef13b379f",
+    "driver": "0df6c860b99050cdf75627a3cbe05f7e9f90983b78da2d0c4be417c44b9d90dc",
+    "checks": [
+      "existing-game-baseline",
+      "invalid-package-preserves-game",
+      "missing-parent-cancel-preserves-game",
+      "localized-literal-briefing-and-reselect",
+      "native-generic-fallback",
+      "native-package-play-and-save",
+      "invalid-native-capsule-preserves-game",
+      "native-save-resume-without-mounts",
+      "native-human-ai-round-and-autosave",
+      "native-close"
+    ],
+    "captures": {
+      "campaignpack800-8.json.briefing.png": "7bb2b81859dceae3b1a9ac9e379b21b1cfe75e9ac4de9033acbb14c82f657327",
+      "campaignpack800-8.json.game.png": "b2beeb559b3fd9a40f0124ce15894fd044dad8eb4b14b32c1d64cd298dbf646a",
+      "campaignpack800-8.json.generic.png": "143a09bf2e6ccfda347a5dde2c67be7024c9ffc230dd9f4031d3dfbfb0ce17fd"
+    },
+    "fixture": "fd04dd0f05808411566aa79ce22669e67cdf6c50a8da3266ef0da047eced7795",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "fcb3a7a0a7d52d74cd7739024479fadec16c7f3897b64e60c96c2ee388961954",
+      "OpenCiv2.Desktop": "3b0884390f4a5ea29de8f2c36bdc8f06a2904719ddc3993db19baf8a55dc1d7b"
+    }
+  },
+  "campaignpack1200-8": {
+    "receipt": "fad9c7ed18f736f0d37f8db3a1f7d31f3622a54b3a9a3937c5927e33c5753516",
+    "driver": "0df6c860b99050cdf75627a3cbe05f7e9f90983b78da2d0c4be417c44b9d90dc",
+    "checks": [
+      "existing-game-baseline",
+      "invalid-package-preserves-game",
+      "missing-parent-cancel-preserves-game",
+      "localized-literal-briefing-and-reselect",
+      "native-generic-fallback",
+      "native-package-play-and-save",
+      "invalid-native-capsule-preserves-game",
+      "native-save-resume-without-mounts",
+      "native-human-ai-round-and-autosave",
+      "native-close"
+    ],
+    "captures": {
+      "campaignpack1200-8.json.briefing.png": "080f039a0dd7f07fd80dfcbfdb84eccdde74442d87dd7add629bcecb48295a9f",
+      "campaignpack1200-8.json.game.png": "6188a607a4a5d87776ad566f74ea58442908d89bf3b7ccfde2fc412be5e6d2ea",
+      "campaignpack1200-8.json.generic.png": "f062a120bc1d93f27c4455b7cb2a2f64f5f0f5984b57098fc0b71ffd4474e3f9"
+    },
+    "fixture": "fd04dd0f05808411566aa79ce22669e67cdf6c50a8da3266ef0da047eced7795",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "fcb3a7a0a7d52d74cd7739024479fadec16c7f3897b64e60c96c2ee388961954",
+      "OpenCiv2.Desktop": "3b0884390f4a5ea29de8f2c36bdc8f06a2904719ddc3993db19baf8a55dc1d7b"
+    }
+  }
+}
