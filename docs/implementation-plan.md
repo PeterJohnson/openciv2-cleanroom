@@ -18,9 +18,9 @@ transport bridge are outside the delivery plan.
 | M2 | Map renderer, Avalonia interaction, platform menus/storage and content installation | Development closed with explicit M2-F01–F08 deferrals; full performance/platform acceptance remains open. See the [closeout](m2-closeout.md). |
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
-| M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). Scenario integration follows in M5; browser/cross-platform delivery remains deferred. |
-| M5 | Scenarios, editors, complete UI and hotseat | Complete for desktop (corrective review 2026-12-12), qualified on Linux. Protected classic HOT interchange, browser delivery and additional-platform qualification are deferred. See the [acceptance matrix](m5-acceptance.md) and [work record](m5-desktop.md). |
-| M6 | Desktop original-peer multiplayer | Planned |
+| M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). M5 covers scenario integration. Browser and cross-platform delivery remain deferred. |
+| M5 | Scenarios, editors, complete UI and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
+| M6 | Desktop original-peer multiplayer | Next planned milestone. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
 Platform checks grow with each slice. CI passes core/CLI, Lua/SQLite and package
@@ -31,6 +31,12 @@ platform coverage, OS interruption and performance acceptance remain open. See
 [validation](validation/README.md) and the [platform checklist](testing/platforms.md).
 
 ## Current implementation status
+
+**Desktop M5 closed on Linux. M6 is next.** The desktop supports standalone
+play with [bundled English content](content/bundled-classic.md), scenario
+authoring and export, and authenticated local hotseat. The [M5 audit](m5-acceptance.md)
+covers G13–G15, G19–G22 and M5-R01–R04. Local handoffs and replay provide
+regression coverage for M6. Live mixed-peer sessions remain a separate exit gate.
 
 The [source guide](code-guide.md) maps existing projects and APIs. The
 [coverage inventory](testing/coverage.md) maps implemented families to specifications
@@ -54,8 +60,7 @@ M4a's ordinary-game terrain requirements, building dependencies, technology
 modifiers and pure Lua hook pilot are complete for desktop. Its
 [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md)
 record actual callers, save/replay identity, measured budgets and platform scope.
-The [M5 audit](m5-acceptance.md) covers the four scenario integrations separately. M4's closeout and retained
-platform/evidence limits remain unchanged.
+M4's closeout and retained platform and evidence limits remain unchanged.
 
 ## M0 — Build and evidence infrastructure
 
@@ -137,6 +142,17 @@ records the accepted Mac/Windows review, resolved findings, delivered scope and
 M2-F01–F08 follow-ups. M4 desktop is closed in its [acceptance audit](m4-acceptance.md). The functional,
 performance and full-acceptance criteria below remain technical obligations;
 the user-approved closeout changes milestone scheduling, not pass/fail results.
+
+**Map follow-up, 2026-12-12.** Known foreign cities use the observer's
+remembered population and withhold garrison and disorder details (`a6b27e31`).
+The renderer now batches high-resolution terrain and prepares newly visible
+art during pans (`7765e714`). The Linux software matrix passed on MV01–MV30
+and the mixed board. The [pan diagnostics](BUILDING.md#avalonia-desktop)
+added in `4c6979eb` matched fresh renders on all 288 frames across retained
+and direct drawing. These offscreen comparisons establish pixel correctness.
+[Interactive performance and GPU qualification](performance/map-rendering.md)
+remain open.
+
 The following slice history retains its original evidence boundaries.
 
 The Riverbend slice establishes rendering infrastructure: scoped W01/W03
@@ -736,9 +752,10 @@ versioned content/provider identity and ordinary continuation/replay integration
 Existing declarative dependencies and numeric hooks remain supported. This is
 additional work beyond the completed M4a pilot; its regression/resource evidence
 does not relabel M4a's earlier performance receipts as calculation-profile results.
-Further formula boundaries require their own consumer/side-effect audit. M5 must
-carry these calculations through scenario content and continuations alongside
-the existing rule bindings.
+Further formula boundaries require their own consumer/side-effect audit.
+The [calculation baseline review](m5-desktop.md#calculation-baseline-review)
+records the inputs to M5. The [scenario rule exit gate](#scenario-rule-customization)
+covers their integration with scenario content and continuations.
 
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
@@ -756,6 +773,17 @@ now include running join, timer changes, options and authenticated return.
 [Scheduling and content evidence](m5-desktop.md#desktop-scheduling-and-content-audit)
 covers the desktop scenario rule exit gate. Browser product and other platform
 qualification stay deferred.
+
+The [corrective review](m5-desktop.md#desktop-corrective-review) in `19b40949`
+verified current-world export after native scenario autosave loading, desktop
+input preferences and shared storage across both modes. The [corrective index](validation/m5-desktop-corrections-2026-12-12.json)
+pins those builds and reports.
+
+The subsequent [U02 fix](m5-desktop.md#u02-enemy-movement-pause-follow-up)
+in `d220f28b` honors enemy movement pauses even when no slide is displayed.
+The follow-up passed 101 U02 cases, 1,458 desktop advisor checks, two private
+handoffs and the turn-timer regression. The earlier indexed advisor run
+retains its original 1,451 checks.
 
 ### Implementation history
 
@@ -1480,6 +1508,11 @@ and does not replace, X02's operation-level coverage ledger.
 | X01–X02 | M0 boundary; M1 runner; every milestone; M7 claim audit |
 
 ## Immediate implementation backlog
+
+The next delivery is [M6](#m6--complete-desktop-original-peer-multiplayer).
+Start with deterministic cleanroom peer tests for admission, identity and
+operation authority. Keep live original-peer runs in both host roles as
+distinct evidence for G16–G18. Preserve the following obligations throughout.
 
 1. Preserve [desktop M5 acceptance](m5-acceptance.md), including M5-R01–R04,
    the [corrective review](m5-desktop.md#desktop-corrective-review) and explicit deferrals.
