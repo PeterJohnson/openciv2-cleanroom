@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. Wonder races and capture remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. Capture and turn news remain. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1965,6 +1965,27 @@ famine wording check. The corrected message preserves the food shortage
 subject and states the population loss.
 All 3,324 native cases passed on the corrected build.
 
+## Wonder races
+
+[Fourteen virtual desktop runs](validation/m5a-wonder-races.json) used
+prepared native saves at 800×600 and 1200×850. In the city chooser
+switching to a wonder, changing to an expired wonder and switching
+back to a unit left 18, 18 and 9 shields respectively. Rival near-completion
+and withdrawal appeared in order without exposing a city name or link.
+Completion named Shore and prevented a second build at Juniper. The
+destroyed-wonder case checked unavailability separately.
+
+Local completion showed the movie with stock media. Skip restored the
+illustration. With media absent the already obsolete wonder used the
+illustration directly. Continue opened the applicable rules once, including
+the cause of obsolescence. Review build returned to the city's facilities.
+These are cleanroom fixtures, not observations of original playback.
+
+[Desktop controls](validation/m5a-wonder-controls.json) cover advisor
+presentation, binding, hotseat privacy and bundled startup, resume and
+autosave. C06, C08, P10 and V03 passed 172 focused cases and the full
+native suite passed 3,324 cases.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2028,7 +2049,7 @@ All 3,324 native cases passed on the corrected build.
 | CI10 | Production completion · C06/P06 | desktop checked | [City turn review](#city-turn-review) |
 | CI11 | Supplies, growth and upkeep · C03–C05 | desktop checked | [City turn review](#city-turn-review) |
 | CI12 | Order and celebration · C04/V02 | desktop checked | [City turn review](#city-turn-review) |
-| CI13 | Wonder race and completion · C06/C08/P10 | open | — |
+| CI13 | Wonder race and completion · C06/C08/P10 | desktop checked | [Wonder races](#wonder-races). |
 | CI14 | City capture or revolt · C09/V01/V03 | open | [Partial coverage](#city-missions). |
 | CI15 | Capital threatened · C09/V01 | open | — |
 | CI16 | Turn news · F04/V01/W05 | open | — |

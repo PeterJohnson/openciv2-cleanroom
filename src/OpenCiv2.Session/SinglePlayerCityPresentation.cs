@@ -109,7 +109,7 @@ public sealed class SinglePlayerCityPresentation(Func<OperationContext> current,
     }
     public void AlmostWonder(AlmostWonderNotice notice) => Tell(viewer(),
         $"The {OutcomeText.Adjective(Current, notice.Owner)} civilization is nearing completion of {Improvement(BuildingIds.Capitalization + 1 + notice.Wonder)}.",
-        CityNoticeTextKind.AlmostWonder, new(Item: Improvement(BuildingIds.Capitalization + 1 + notice.Wonder), Adjective: OutcomeText.Adjective(Current, notice.Owner)));
+        CityNoticeTextKind.AlmostWonder, new(Item: Improvement(BuildingIds.Capitalization + 1 + notice.Wonder), Adjective: OutcomeText.Adjective(Current, notice.Owner)), item: -(39 + notice.Wonder));
     public void CapitalMoved(CitySlot city, int owner, string name, string adjective) =>
         Tell(viewer(), $"The {adjective} civilization has moved its capital to {name}.", CityNoticeTextKind.CapitalMoved, new(City: name, Adjective: adjective));
     public void WonderMovie(int wonder) => wonderMovie(wonder);

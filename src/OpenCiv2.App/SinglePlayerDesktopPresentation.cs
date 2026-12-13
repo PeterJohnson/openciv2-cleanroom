@@ -151,9 +151,17 @@ public sealed class SinglePlayerDesktopPresentation
             {
                 if (!SuppressWonders)
                 {
-                    wonderMovies.Enqueue(new(Viewer(), wonder,
-                        RuleText.Display(runtime.Process.Rules.Definitions.Improvements[39 + wonder].Identity.Name),
-                        runtime.Process.Rules.Labels.StatusLanguage != -1));
+                    var definitions = runtime.Process.Rules.Definitions;
+                    var building = definitions.Improvements[39 + wonder];
+                    string name = RuleText.Display(building.Identity.Name);
+                    string facts = $"{name} · World wonder\nCost {building.CostRows * definitions.Cosmic.ShieldBoxRows} shields";
+                    int expires = (int)definitions.WonderObsolescence[wonder];
+                    if (expires >= 0 && expires < definitions.Advances.Length)
+                    {
+                        string advance = RuleText.Display(definitions.Advances[expires].Identity.Name);
+                        facts += "\n" + (BuildingQueries.Expired(world, definitions, wonder) ? "Already obsolete" : "Becomes obsolete") + " with " + advance;
+                    }
+                    wonderMovies.Enqueue(new(Viewer(), wonder, name, runtime.Process.Rules.Labels.StatusLanguage != -1, facts));
                 }
             }),
             new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>

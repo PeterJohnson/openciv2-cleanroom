@@ -82,7 +82,8 @@ internal static class DesktopHutMoveFiles
                     Directory.CreateDirectory(Path.Combine(root, "SOUND"));
                     File.WriteAllBytes(Path.Combine(root, "SOUND", "SWORDFGT.WAV"), order == "badwave" ? [1, 2] : w.ToArray());
                 }
-                var resources = authored ? DesktopStockMedia.Capture(new(root), new(root, root, root), "GAME", new(), root, root) :
+                if (cargo == "monument") DesktopStockMedia.Configure(Path.Combine(AppContext.BaseDirectory, "content/media"), null);
+                var resources = authored || cargo == "monument" ? DesktopStockMedia.Capture(new(root), new(root, root, root), "GAME", new(), root, root) :
                     ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
                 var view = new SinglePlayerDesktopPresentation { Cursor = unit is { } active ? runtime.World.Entities.Units.At(active.Slot).Position : game.Player.OwnCities().Records.First().Position }.Capture() with { SelectedUnit = unit };
                 if (ship == "pending") view = view with { PendingShip = -Enumerable.Range(1, 7).First(i => i != runtime.World.Multiplayer.LocalHuman) };
@@ -613,7 +614,7 @@ internal static class DesktopHutMoveFiles
                     city.Supplies[0] = (sbyte)(cargo == "empty" ? -1 : 1);
                     city.Supplies[1] = -2;
                     city.Supplies[2] = -3;
-                    if (cargo is "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "abandon" or "lasttown")
+                    if (cargo is "withdraw" or "rival" or "near" or "monument" or "expired" or "lostwonder" or "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "abandon" or "lasttown")
                     {
                         var rules = runtime.Process.Rules.Definitions;
                         var slot = game.Player.OwnCities().Records.Single().Slot;
@@ -624,6 +625,51 @@ internal static class DesktopHutMoveFiles
                         city.Flags.Autobuild = cargo == "automatic";
                         city.Flags.UnitsOnlyAutomation = city.Flags.Autobuild;
                         units[2] = units[2] with { Role = RuleRole.Defend, ObsoleteBy = AdvanceReference.Never };
+                    }
+                    if (cargo is "withdraw" or "rival" or "near" or "monument" or "expired" or "lostwonder")
+                    {
+                        var rules = runtime.Process.Rules.Definitions;
+                        city.Production = -39;
+                        world.Globals.GameOptions.WonderMovies = true;
+                        world.Globals.MessageOptions.InvalidBuild = false;
+                        world.Globals.WonderCity[0] = (short)(cargo == "lostwonder" ? BuildingQueries.Destroyed : BuildingQueries.Unbuilt);
+                        rules.Improvements[39] = rules.Improvements[39] with { Prerequisite = AdvanceReference.None, CostRows = 10 };
+                        rules.WonderObsolescence[0] = cargo == "expired" ? (AdvanceReference)AdvanceIds.Trade : AdvanceReference.Never;
+                        ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
+                        civ.Advances = civ.Advances.With(AdvanceIds.Trade);
+                    }
+                    if (cargo is "withdraw" or "rival" or "near")
+                    {
+                        var rules = runtime.Process.Rules.Definitions;
+                        int enemy = Enumerable.Range(1, 7).First(i => i != world.Multiplayer.LocalHuman && world.Globals.CivsAlive.Contains(i));
+                        world.Globals.Difficulty = Difficulty.King;
+                        city.ShieldBox = 5;
+                        var stacks = new StackOperations(world, new(100000, 128));
+                        var create = new UnitCreation(world, runtime.Process, stacks, new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                            () => throw new InvalidOperationException("No rival town"));
+                        MapPoint site = new(12, 8);
+                        world.Map.TileAt(site).Terrain = Terrain.Grassland;
+                        rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { Food = 2, Shields = 2 };
+                        create.Create(new(2), new((byte)enemy), site);
+                        var other = towns.Create(new((byte)enemy), site) ?? throw new InvalidOperationException("No town");
+                        ref var rival = ref world.Entities.Cities.At(other);
+                        rival.Production = -39;
+                        rival.Name = "Shore";
+                        rival.ShieldBox = (short)(cargo == "rival" ? 200 : 97);
+                        if (cargo == "near")
+                        {
+                            world.Map.TileAt(site).Owner = (byte)enemy;
+                            rival.Flags.DefenderLost = false;
+                            create.Create(new(2), new((byte)enemy), site);
+                            world.Map.TileAt(site).Features |= MapFeatures.Unit;
+                            rival.ShieldBox = 98;
+                            rival.Flags.Autobuild = false;
+                        }
+                        world.Civilizations[enemy].Gold = 0;
+                        var leader = runtime.Process.Rules.Leaders[world.Civilizations[enemy].Tribe];
+                        leader.Plural = new("Coastlanders");
+                        leader.Adjective = new("Coastal");
                     }
                     if (cargo == "diplomat")
                     {
@@ -960,7 +1006,7 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
-            if (order is "advice" or "poor" or "purchase" or "disorder" or "sell" or "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
+            if (order is "race" or "advice" or "poor" or "purchase" or "disorder" or "sell" or "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
@@ -1016,7 +1062,7 @@ internal static class DesktopHutMoveFiles
                     }
                     neighbor.WorkedTiles = new CityWorkSet().With(20, true).With(5, true);
                     city.WorkedTiles = new CityWorkSet().With(20, true);
-                    if (order is "industry" or "advice" or "poor" or "purchase" or "disorder" or "sell")
+                    if (order is "industry" or "race" or "advice" or "poor" or "purchase" or "disorder" or "sell")
                     {
                         world.Globals.Difficulty = Difficulty.Prince;
                         world.Globals.MessageOptions.ProductionPenalty = false;
@@ -1034,6 +1080,15 @@ internal static class DesktopHutMoveFiles
                         rules.Units[4] = rules.Units[4] with { CostRows = 7 };
                         rules.Improvements[4] = rules.Improvements[4] with { CostRows = 8 };
                         rules.Improvements[39] = rules.Improvements[39] with { CostRows = 20 };
+                        if (order == "race")
+                        {
+                            world.Globals.WonderCity[1] = BuildingQueries.Unbuilt;
+                            rules.WonderObsolescence[0] = AdvanceReference.Never;
+                            rules.WonderObsolescence[1] = (AdvanceReference)AdvanceIds.Trade;
+                            world.Civilizations[observer.Value].Advances = world.Civilizations[observer.Value].Advances.With(AdvanceIds.Trade);
+                            rules.Improvements[40] = rules.Improvements[40] with { Prerequisite = AdvanceReference.None, CostRows = 20 };
+                            rules.Improvements[38] = rules.Improvements[38] with { Prerequisite = AdvanceReference.Never };
+                        }
                         city.ShieldBox = 36;
                         world.Civilizations[observer.Value].Gold = order == "poor" ? 1 : 300;
                         city.Flags.Disorder = order == "disorder";

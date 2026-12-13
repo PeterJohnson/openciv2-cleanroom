@@ -224,6 +224,8 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
     for i in range(8):
 
         def advanced(s):
+            if (s.get("wonderContinue") or {}).get("height", 0) > 0 or s.get("encyclopediaOpen"):
+                return True
             if not s.get("prompt"):
                 return (s.get("play") or {}).get("Turn", -1) > start["play"]["Turn"] and s["play"]["CanAct"]
             question = (s.get("command") or {}).get("Interaction")
@@ -233,6 +235,32 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
             return box.get("enabled") and box.get("height", 0) > 0
 
         current = wait(advanced)
+        if current.get("wonderContinue"):
+            assert variant in ("monument", "expired") and current["wonderPlaying"] == 0
+            if variant == "monument":
+                wait(lambda s: s["wonderFrames"] > 0)
+            capture("movie")
+            film = read()
+            checks.append(dict(name="playback", status=film["wonderStatus"], frames=film["wonderFrames"]))
+            if variant == "expired":
+                assert film["wonderStatus"] == "Video unavailable." and film["wonderSkip"] is None
+            else:
+                driver.click(window, read()["wonderSkip"])
+                wait(lambda s: s["wonderSkip"] is None)
+                capture("skip")
+                assert read()["wonderStatus"] == "Video skipped."
+            driver.click(window, read()["wonderContinue"])
+            wait(lambda s: s.get("wonderPlaying") is None)
+            continue
+        if current.get("encyclopediaOpen"):
+            capture("context")
+            details = read()["encyclopediaReference"]
+            assert "improvements 39" in details and "100 shields" in details
+            assert ("Already obsolete with Advance 84" in details) == (variant == "expired")
+            checks.append(dict(name="reference", description=details))
+            driver.key("Escape")
+            wait(lambda s: not s.get("encyclopediaOpen"))
+            continue
         if not current.get("prompt"):
             break
         prior = current["command"]["Interaction"]["Id"]
@@ -240,8 +268,8 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
         capture("prompt" + str(i))
         reply = "1" if variant == "abandon" and "Abandon Juniper" in current["prompt"] else "0"
         if "Abandon Juniper" in current["prompt"]:
-            assert read()["focusedReply"]==0
-            if variant=="lasttown":
+            assert read()["focusedReply"] == 0
+            if variant == "lasttown":
                 driver.key("Return")
                 continue
         driver.click(window, read()["choices"][reply])
@@ -264,6 +292,25 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
             government=shown["play"]["Government"],
         )
     )
+    if variant in ("monument", "expired", "near", "rival", "lostwonder", "withdraw"):
+        completed = variant in ("monument", "expired")
+        for kind in ("reference", "playback"):
+            assert sum(c["name"] == kind for c in checks) == int(completed)
+        notices = shown["cityNews"]
+        if variant in ("withdraw", "near"):
+            assert len(notices) == (2 if variant == "near" else 1)
+            assert all(n["zoom"] is None and n["details"]["Item"] == -39 for n in notices)
+            assert "Shore" not in shown["log"]
+            if variant == "near":
+                assert "nearing completion" in notices[0]["Text"]
+            assert "abandoned building" in notices[-1]["Text"]
+            return
+        if variant == "rival":
+            assert (
+                len(notices) == 2
+                and "completed improvements 39 in Shore" in notices[0]["Text"]
+                and notices[0]["zoom"] is None
+            )
     if variant in ("lasttown", "abandon"):
         assert sum(c.get("text", "").startswith("Abandon Juniper") for c in checks) == 1
         assert "Grove" in roster and ("Juniper" in roster) == (variant == "lasttown")
@@ -274,6 +321,10 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
             "automatic": "Completed improvements 4",
             "repeat": "Cannot build",
             "obsolete": "Unit 2 to Unit 3",
+            "monument": "Completed improvements 39",
+            "expired": "Completed improvements 39",
+            "rival": "Cannot build improvements 39",
+            "lostwonder": "Cannot build improvements 39",
             "shortage": "Production cannot support",
             "diplomat": "Completed Unit 2",
             "famine": "Food shortages cost one population",
@@ -324,6 +375,14 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
                 size=report["Size"],
             )
         )
+        if variant in ("expired", "monument", "rival", "lostwonder"):
+            wonders = [f for f in report["Facilities"] if f["Item"] == 39]
+            assert len(wonders) == int(variant in ("expired", "monument"))
+            if wonders:
+                assert wonders[0]["Expired"] == (variant == "expired") and prod["Stock"] == 0
+            else:
+                assert prod["Stock"] >= (2000 if variant == "lostwonder" else 5)
+            checks.append(dict(name="wonder-state", wonders=wonders))
         if variant == "famine":
             assert report["Size"] == 2 and "Size 3" in item["details"]["Caption"]
         if variant == "limit":
@@ -380,7 +439,7 @@ def check_industry(driver, window, wait, read, capture, checks, variant):
     driver.button(1, 1)
     driver.button(1, 0)
     city = wait(ready)
-    assert city["cityExitAction"]=="Close city"
+    assert city["cityExitAction"] == "Close city"
     capture("city")
 
     def open_choices():
@@ -518,6 +577,24 @@ def check_industry(driver, window, wait, read, capture, checks, variant):
         wait(lambda s: not s.get("cityOpen"))
         return
 
+    if variant == "race":
+        for item in (-39, -40, 2):
+            options = open_choices()
+            entries = options["command"]["Interaction"]["Spec"]["Options"]
+            assert "Expired wonder" in next(o["Detail"] for o in entries if o["Value"] == -40)
+            assert "Expired wonder" not in next(o["Detail"] for o in entries if o["Value"] == -39)
+            capture("choose" + str(item))
+            driver.click(window, read()["choices"][str(item)])
+            state = wait(lambda s: ready(s) or s.get("focusedReply") == 0)
+            if state.get("prompt"):
+                driver.click(window, state["choices"]["1"])
+            now = wait(lambda s: ready(s) and report(s)["Production"]["Item"] == item)
+            assert report(now)["Production"]["Stock"] == {-39: 18, -40: 18, 2: 9}[item]
+            capture("order" + str(item))
+            checks.append(dict(name="order", production=report(now)["Production"]))
+        control("close")
+        wait(lambda s: not s.get("cityOpen"))
+        return
     opened = open_choices()
     capture("choose")
     assert {"2", "4", "-4", "-38", "-39"} == opened["choices"].keys()
@@ -2042,7 +2119,7 @@ def main():
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
-    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -2052,7 +2129,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
-    variants.add_argument('--industry',choices=['select','switch','advice','poor','disorder','sell','purchase'])
+    variants.add_argument('--industry',choices=['select','switch','race','advice','poor','disorder','sell','purchase'])
     variants.add_argument('--garrison',choices=['station','recall','removeguard','recallvisit','activeclose'])
     variants.add_argument('--radius',choices=['workers', 'flatborder', 'wrapborder', 'tiny', 'crowded'])
     parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
@@ -2073,7 +2150,7 @@ def main():
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.industry if args.industry in ("advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.industry if args.industry in ("race","advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.radius and args.route not in ('key','pointer'):
         parser.error('--radius uses --route key or pointer')
     if not args.radius and args.route=='pointer':
@@ -3291,7 +3368,7 @@ def main():
                 checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
                 driver.key('Escape')
                 wait(lambda s:not s.get('advisorsOpen'))
-            elif args.cargo in ('diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
+            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','shortage','famine','limit','upkeep','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
                 check_city_news(driver,window,start,wait,read,capture,checks,args.cargo)
             elif args.cargo=='trade':
                 driver.key('F5')

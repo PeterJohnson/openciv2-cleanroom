@@ -41,12 +41,16 @@ public sealed class SinglePlayerGameplayPresentation
             Government, Upgrade, Production, Airlift, suppressWonders);
     }
 
-    private void Tell(int recipient, string text)
+    private void Tell(int recipient, string text, int? item = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
-        (current().Notify ?? throw new InvalidOperationException("Gameplay presentation requires a scoped notice publisher"))(
-            new((byte)recipient), text);
+        var context = current();
+        var notify = context.Notify ?? throw new InvalidOperationException("Gameplay presentation requires a scoped notice publisher");
+        if (item is not null && context.NoticeSource is { } source)
+        { source.Publish(notify, new((byte)recipient), text, null, new(item, "", false)); }
+        else
+        { notify(new((byte)recipient), text); }
     }
 
     // V02: Core emits before changing government; retain the current leader's old title.
@@ -73,7 +77,7 @@ public sealed class SinglePlayerGameplayPresentation
             + $"{notice.PreviousName ?? throw new InvalidOperationException("A wonder switch requires its previous name")} to {notice.Name}.",
         ProductionWonderNoticeKind.Abandon => $"The {notice.Civilization} have abandoned building {notice.Name}.",
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+    }, -(39 + notice.Wonder));
 
     // U05's AI donor continuation emits these after relocation and possible deletion.
     private void Airlift(AiAirliftNotice notice) => Tell(viewer(), notice.ShotDown

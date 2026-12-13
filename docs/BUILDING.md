@@ -171,6 +171,11 @@ city overview shows the current totals. When you request a production visit
 during turn processing, answer pending questions first. **Proceed** returns
 to play once the visit is over.
 
+When you complete a wonder, **Skip** stops the movie and leaves the
+illustration on screen. If the movie is unavailable, the illustration
+appears directly. **Continue** dismisses the announcement and opens
+the wonder reference when help is enabled.
+
 **Advice** shows the available military and domestic recommendations in
 the Automation tab. Selecting an automation mode sets the build immediately.
 Choose a product manually to take control again. **Buy…** fills the shield

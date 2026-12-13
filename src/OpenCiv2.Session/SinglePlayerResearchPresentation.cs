@@ -17,14 +17,16 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public bool DiplomacyActive => Current.World.Diplomacy.MeetingActive;
     public int NoticeMode => noticeMode;
     public CitySlot? SelectedCity => selectedCity?.Invoke();
-    private void Tell(int recipient, string text, AdvanceDisplay? display = null)
+    private void Tell(int recipient, string text, AdvanceDisplay? display = null, CityTarget? expiredCity = null, int? expiredItem = null)
     {
         if (recipient is < 0 or >= EntityLimits.Civilizations)
         { throw new ArgumentOutOfRangeException(nameof(recipient)); }
         if (Current.ResearchInformationText is not null && text.Length > NativeResearchInformationText.MaximumCharacters)
         { throw new InvalidDataException("Research notice exceeds the supported message bound"); }
         var notify = Current.Notify ?? throw new InvalidOperationException("Research presentation requires a scoped notice publisher");
-        if (display is not null && Current.NoticeSource is { } source)
+        if (expiredCity is not null && Current.NoticeSource is { } news)
+        { news.Publish(notify, new((byte)recipient), text, Current.World.Globals.MessageOptions.ZoomToCity ? null : expiredCity, new(expiredItem, "", false)); }
+        else if (display is not null && Current.NoticeSource is { } source)
         { source.PublishAdvance(notify, new((byte)recipient), text, display); }
         else
         { notify(new((byte)recipient), text); }
@@ -150,7 +152,8 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
         string name = RuleText.Display(Current.Process.Rules.Definitions.Improvements[39 + notice.Wonder].Identity.Name);
         string city = Current.World.Entities.Cities.At(notice.City).Name, advance = Advance(notice.Advance);
         Tell(notice.Owner, Text(ResearchInformationKind.WonderExpired,
-            $"{name} in {city} is obsolete after the discovery of {advance}.", new(Name: name, City: city, Advance: advance)));
+            $"{name} in {city} is obsolete after the discovery of {advance}.", new(Name: name, City: city, Advance: advance)),
+            expiredCity: new(notice.City, Current.World.Entities.Cities.At(notice.City).Token), expiredItem: -(39 + notice.Wonder));
     }
     public void RefreshStatus() => Current.Publish();
     public void RevolutionStarting(int civilization)

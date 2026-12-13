@@ -209,7 +209,7 @@ internal sealed partial class SinglePlayerView : UserControl
         this.chooseMapPath = chooseMapPath;
         this.exportMap = exportMap;
         this.presentation = presentation;
-        wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie);
+        wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie, icons);
         panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true };
         map.Display = new(FollowActive: true);
@@ -1354,7 +1354,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
     private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
     private void OpenEncyclopediaReference(DialogIdentity identity, EncyclopediaSubject subject) => OpenEncyclopedia(identity, subject);
-    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null, int? terrainSlot = null)
+    private void OpenEncyclopedia(DialogIdentity? interaction, EncyclopediaSubject? subject, EncyclopediaKind? category = null, int? terrainSlot = null, string? wonderFacts = null)
     {
         panel.Refresh();
         bool reference = interaction is not null && subject is not null && CurrentReference(interaction, subject);
@@ -1374,7 +1374,7 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopediaInteraction = interaction;
         encyclopediaSubject = subject;
         string? ruleDetails = interaction is not null && subject?.Kind == EncyclopediaSubjectKind.Advance
-            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : product;
+            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : product ?? wonderFacts ?? (wonderHelp ? encyclopedia.RuleReference : null);
         try
         {
             var pages = owner.PrepareEncyclopediaPages();
@@ -2027,6 +2027,9 @@ internal sealed partial class SinglePlayerView : UserControl
             optionPanel.Children.OfType<TextBlock>().FirstOrDefault(t => AutomationProperties.GetAutomationId(t) == "city.demand") is { } marketDemand
             ? new { name = deskHeading.Text, demand = marketDemand.Text } : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
+        wonderSkip = boundPlayer is not null && wonderMovie.IsVisible && wonderMovie.Skip.IsVisible ? Box(wonderMovie.Skip) : null,
+        wonderFrames = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Frames : 0,
+        wonderStatus = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Status : null,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,
         wonderChoice = boundPlayer is not null && optionPanel.IsEffectivelyVisible ? optionPanel.GetLogicalDescendants().OfType<Button>().Where(b => AutomationProperties.GetAutomationId(b) == "wonder.play").Select(b => Box(b)).FirstOrDefault() : null,

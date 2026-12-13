@@ -25,7 +25,7 @@ if (args is ["--desktop-research-fixture", string researchFile, ..] && (args.Len
     DesktopHutMoveFiles.Create(researchFile, science: true, future: args.Length == 3);
     return;
 }
-if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended" or "abandon" or "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "lasttown" or "visit" or "empty" or "disabled" or "trade")
+if (args is ["--desktop-cargo-fixture", string cargoPath, string cargoType] && cargoType is "shortage" or "famine" or "limit" or "upkeep" or "riot" or "calm" or "revolt" or "festival" or "ended" or "abandon" or "withdraw" or "rival" or "near" or "monument" or "expired" or "lostwonder" or "diplomat" or "build" or "automatic" or "repeat" or "obsolete" or "lasttown" or "visit" or "empty" or "disabled" or "trade")
 {
     DesktopHutMoveFiles.Create(cargoPath, cargo: cargoType);
     return;
@@ -86,7 +86,7 @@ if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && va
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;
 }
-if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity" or "zone" or "ford" or "fuel" or "wreck" or "partial" or "tribe" or "mercenaries" or "metals" or "deserted" or "hostile" or "scrolls" or "nomads" or "advice" or "poor" or "purchase" or "disorder" or "sell" or "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded" or "fighter" or "amphibious" or "pacifist" or "tired" or "keepgoing" or "halt" or "market" or "unseen" or "notrade" or "investigated" or "ownvisit" or "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced" or "declinespecial" or "shield" or "special" or "coast" or "port" or "unload" or "stranded" or "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship"])
+if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity" or "zone" or "ford" or "fuel" or "wreck" or "partial" or "tribe" or "mercenaries" or "metals" or "deserted" or "hostile" or "scrolls" or "nomads" or "race" or "advice" or "poor" or "purchase" or "disorder" or "sell" or "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded" or "fighter" or "amphibious" or "pacifist" or "tired" or "keepgoing" or "halt" or "market" or "unseen" or "notrade" or "investigated" or "ownvisit" or "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced" or "declinespecial" or "shield" or "special" or "coast" or "port" or "unload" or "stranded" or "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship"])
 {
     DesktopHutMoveFiles.Create(orderPath, stack: true, order: args[2]);
     return;
