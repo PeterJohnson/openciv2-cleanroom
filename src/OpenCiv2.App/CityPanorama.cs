@@ -14,6 +14,8 @@ internal sealed class CityPanorama : Grid
     private readonly ScrollViewer viewport;
     private readonly Button done = new() { Content = "Return to city", Background = DesktopTheme.Gold, Foreground = DesktopTheme.Ink, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Action dismiss;
+    internal double Offset => viewport.Offset.X;
+    internal Button ReturnButton => done;
 
     internal CityPanorama(CityManagementReport report, RuleIconSource? icons, MapCityAppearance? appearance, Action dismiss)
     {
@@ -116,25 +118,46 @@ internal sealed class CityPanorama : Grid
                 }
             }
             dc.DrawRectangle(DesktopTheme.Gradient("#6F8551", "#B09B58", "#5C633B"), null, new Rect(0, 222, width, 233));
-            for (int row = 0; row < 3; row++)
+            // Decorative skyline only. Vary spacing, scale and density without consulting game state or RNG.
+            var shadow = Brush.Parse("#55352B31");
+            var leaves = Brush.Parse("#284737");
+            var light = Brush.Parse("#667E3B");
+            var roof = Brush.Parse("#9D4530");
+            var shade = Brush.Parse("#8D5940");
+            var stone = Brush.Parse("#EBC88E");
+            var plaster = Brush.Parse("#FFF0BF");
+            var cap = Geometry.Parse("M-2,0 L4,-7 H18 L25,0 Z");
+            for (int row = 0; row < 4; ++row)
             {
-                double y = 238 + row * 34;
-                for (int x = 0; x < width; x += 46)
+                double scale = .52 + .22 * row;
+                for (int n = 0; n * 31 < width; n++)
                 {
-                    int variant = (x * 37 + row * 71) % 19;
-                    if (population == 0 || variant > population + 5)
+                    int variant = (n * 37 + row * 71 + n * n) % 59;
+                    double x = n * 31 + 9 * Math.Cos(n * 3.7 + row * 8);
+                    double y = 227 + 22 * row + 9 * Math.Sin(x * .029 + row * 5);
+                    using var shift = dc.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(x, y));
+                    dc.DrawEllipse(shadow, null, new(8, 1), 19, 4);
+                    if (population == 0 || variant >= Math.Min(50, 8 + population * 3))
                     {
-                        dc.DrawEllipse(Brush.Parse("#274839"), null, new(x, y - 9), 8, 18);
+                        double height = 9 + variant % 14;
+                        dc.DrawRectangle(shade, null, new Rect(4, -12, 3, 13));
+                        dc.DrawEllipse(leaves, null, new(5, -height), 7, height - 3);
+                        dc.DrawEllipse(light, null, new(3, -height - 4), 4, height - 7);
                         continue;
                     }
-                    double h = 17 + variant * 1.7;
-                    dc.DrawRectangle(Brush.Parse("#E6BC81"), null, new Rect(x, y - h, 34, h));
-                    dc.DrawRectangle(Brush.Parse("#A27655"), null, new Rect(x + 24, y - h, 10, h));
-                    dc.DrawRectangle(Brush.Parse("#873F31"), null, new Rect(x - 2, y - h - 6, 38, 8));
-                    for (int k = 0; k < 3; k++)
+
+                    int floors = 1 + variant % (population < 4 ? 2 : 3);
+                    double h = floors * 10 + 4;
+                    dc.DrawRectangle(variant % 2 == 0 ? stone : plaster, null, new Rect(0, -h, 22, h));
+                    dc.DrawRectangle(shade, null, new Rect(16, -h, 6, h));
+                    dc.DrawRectangle(DesktopTheme.Ink, null, new Rect(6, -8, 4, 8));
+                    for (int k = 1; k < floors; k++)
                     {
-                        dc.DrawRectangle(DesktopTheme.Ink, null, new Rect(x + 3 + 7 * k, y - h + 6, 4, 8));
+                        dc.DrawRectangle(shade, null, new Rect(3, -10 * k - 7, 3, 5));
+                        dc.DrawRectangle(shade, null, new Rect(10, -10 * k - 7, 3, 5));
                     }
+                    using var top = dc.PushTransform(Matrix.CreateTranslation(0, -h));
+                    dc.DrawGeometry(variant % 3 == 0 ? shade : roof, null, cap);
                 }
             }
             dc.DrawRectangle(DesktopTheme.Gradient("#9B834F", "#302B30"), null, new Rect(0, 316, width, 139));

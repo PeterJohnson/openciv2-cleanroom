@@ -863,6 +863,66 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
+            if (order is "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
+            {
+                FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+                {
+                    var observer = game.Player.Identity.Observer;
+                    var world = runtime.World;
+                    var rules = runtime.Process.Rules.Definitions;
+                    var actor = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+                    var stacks = new StackOperations(world, new(100000, 128));
+                    var create = new UnitCreation(world, runtime.Process, stacks, new StackEffects());
+                    var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                        () => throw new InvalidOperationException("City fixture full"));
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.GameOptions.EnterClosesCity = true;
+                    world.Globals.Rules.FlatWorld = order == "flatborder";
+                    world.Map.StoredTopology = (ushort)(world.Globals.Rules.FlatWorld ? 0x8000 : 0);
+                    MapPoint center = new(order is "flatborder" or "wrapborder" ? 0 : 18, 20);
+                    MapPoint other = new(center.X + 4, center.Y);
+                    world.Map.TileAt(center).Terrain = world.Map.TileAt(other).Terrain = Terrain.Grassland;
+                    stacks.Relocate(actor.Slot.Value, other, false);
+                    var slot = towns.Create(observer, center) ?? throw new InvalidOperationException("No target city");
+                    var next = towns.Create(observer, other) ?? throw new InvalidOperationException("No neighbor");
+                    ref var city = ref world.Entities.Cities.At(slot);
+                    ref var neighbor = ref world.Entities.Cities.At(next);
+                    city.Name = "Hazel";
+                    neighbor.Name = "Pine";
+                    city.Size = order switch { "tiny" => 1, "crowded" => 24, _ => 5 };
+                    city.ShieldBox = 2;
+                    city.FoodBox = 7;
+                    city.Production = 2;
+                    rules.Units[2] = rules.Units[2] with { CostRows = 5 };
+                    if (order == "crowded")
+                    {
+                        city.Flags.Disorder = true;
+                        world.Globals.WonderCity[WonderIds.SunTzu] = (short)slot.Value;
+                        for (int i = 1; i <= 20; ++i) city.Improvements = city.Improvements.With(i);
+                    }
+                    rules.Terrain[(int)Terrain.Grassland] = rules.Terrain[(int)Terrain.Grassland] with { Food = 2, Shields = 1, Trade = 1 };
+                    rules.Terrain[(int)Terrain.Forest] = rules.Terrain[(int)Terrain.Forest] with { Food = 1, Shields = 2, Trade = 0 };
+                    var working = new CityWorking(world, rules, stacks);
+                    for (int i = 0; i <= 20; ++i)
+                    {
+                        var point = working.TilePosition(slot, i);
+                        if (!world.Map.Geometry.InBounds(point)) continue;
+                        ref var tile = ref world.Map.TileAt(point);
+                        tile.Terrain = i % 2 == 1 ? Terrain.Forest : Terrain.Grassland;
+                        if (i != 20) tile.Features = default;
+                        if (i == 12) tile.RevealedTo = tile.RevealedTo.With(observer.Value, false);
+                        else
+                        {
+                            MapKnowledge.Explore(world, observer.Value, point);
+                            MapKnowledge.Remember(world, observer.Value, point);
+                        }
+                    }
+                    neighbor.WorkedTiles = new CityWorkSet().With(20, true).With(5, true);
+                    city.WorkedTiles = new CityWorkSet().With(20, true);
+                    Write(game, runtime, new(actor.Slot, actor.Token));
+                });
+                return;
+            }
             if (stack || drop is not null || turn is not null)
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>

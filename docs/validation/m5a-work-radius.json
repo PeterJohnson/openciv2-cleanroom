@@ -1,0 +1,4450 @@
+{
+  "workers": {
+    "reference": [
+      {
+        "name": "prepared",
+        "report": {
+          "City": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 4
+          },
+          "Name": "Hazel",
+          "Position": {
+            "X": 18,
+            "Y": 20
+          },
+          "Size": 5,
+          "FoodStock": 7,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 12,
+            "FoodRequired": 10,
+            "FoodCapacity": 60,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 7,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 7,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 4,
+            "Tax": 3,
+            "Pollution": -13
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 2,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Stock": 2,
+            "Cost": 50,
+            "Turns": 7,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 19,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 20,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 19,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 18,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 17,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 16,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 17,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 18,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 20,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 20,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 16,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 16,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 19,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 21,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 21,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 19,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 17,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 15,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 15,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 17,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 18,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 2
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "improvements 1",
+              "Upkeep": 1,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "commodities 0",
+            "commodities 1",
+            "commodities 2",
+            "commodities 3",
+            "commodities 4",
+            "commodities 5",
+            "commodities 6",
+            "commodities 7",
+            "commodities 8",
+            "commodities 9",
+            "commodities 10",
+            "commodities 11",
+            "commodities 12",
+            "commodities 13",
+            "commodities 14",
+            "commodities 15"
+          ]
+        }
+      },
+      {
+        "name": "release",
+        "workers": [
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "tax",
+        "workers": [
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 5,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "assignment",
+        "workers": [
+          0,
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "transfer",
+        "previous": {
+          "Index": 2,
+          "Position": {
+            "X": 19,
+            "Y": 21
+          },
+          "Worked": true,
+          "Available": true,
+          "Food": 2,
+          "Shields": 1,
+          "Trade": 1
+        },
+        "assigned": {
+          "Index": 0,
+          "Position": {
+            "X": 19,
+            "Y": 19
+          },
+          "Worked": false,
+          "Available": true,
+          "Food": 2,
+          "Shields": 0,
+          "Trade": 1
+        }
+      },
+      {
+        "name": "automatic",
+        "workers": [
+          2,
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 7,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -13
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 7,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "release-again",
+        "workers": [
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "center",
+        "workers": [
+          2,
+          4,
+          5,
+          6,
+          8,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 7,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -13
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 7,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/radiusworkers800-12-key/receipt.json",
+        "sha256": "a112925618f46b94c353e3f33173c0acfa44bbad27417ed427392a682e20ff57",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "08c627cb45ff216faee9cd36da84257a6a12442fece53c787a3c40745ebec813",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "5dd868d7e9fa618651c86c5f10043b1411228662225cb10081964079609ecef6",
+          "start": "45335199dfbd6363a20328d11d8928563e3159cd2ab9f8a01bce0270f8b7c441",
+          "focus": "ff31d16cb773f7890ac4bb9ac5290b9b592561e61a694f457b45b6a393ecee48",
+          "blocked": "eb2cf7d0b51d6777298ec1279186442b0fe5f6ce0b4a5409b9e559a796f89767",
+          "specialist": "72e7756e1220296dc7bc923944d93bca04f8cd47a6a1acf99f3adb4104ceea95",
+          "assigned": "d71acf8fa538851dc3b9369d3b8e86fd62429fd2590cc5df8a8d81c9508cfd76",
+          "resized": "544fbf4991ce9f46aea486ece0d5d44b204ae80e185a76f7aa043d5ebd231621",
+          "town": "b599af434e6742403294b9dabcc8de48232d326403edc98e4563770a48bec585",
+          "town-right": "fd5f2d221d2461c22d6463b65259318bfae32fc1dcac72c7da6e2768b8f2bafe",
+          "neighbor": "a3607fbd84f1c052e18a6174ae3afe7caf2f55666d4a6c3ef2c097d253c1a4e5",
+          "pine": "3ecddd09583e677df00a3658477434855ed5c6d74bb9496dfd1ea623c78473f4",
+          "pine-right": "22370c64d569b01a30b3d307dcbe5aa0ad59d081dfdc3851a789748b0498f7c7",
+          "auto": "75a86569e18bde677e0067f3dab45c61a458744b1c2a137fe7731ac65d425397",
+          "invalid-name": "8e3800bed37ca16bd5e5a9f4ff0a0f26703167c474eb3e7e5c6a87dace6c8771",
+          "renamed": "48389bfa40107c6413a8aa167ecf374594a5c052d22aa3268bedade8b873db4f",
+          "returned": "9aaba8211b85240d948949591d35f3dfac5590e8a09bb865a87951d9d9c50840",
+          "status": "5e1a5142cd9a6cf141d63afb1f97e5ada17dc5ae2ec31b3ac216ba1743498b24",
+          "reopened": "9e63b6642994047a5c00b481ca92914ba49b0a31b9555be86ce478807d990417"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 199.1098901098901,
+            "end": 299.1098901098901,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 199.1098901098901,
+            "end": 299.1098901098901,
+            "dismiss": "click"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiusworkers800-12-pointer/receipt.json",
+        "sha256": "ceb5d9db39d5eba160299fb869173eff009c5feae243e03dc0c456e257caf64d",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "ba519785d8a21e5c2aff09589cb51dd5c9b5013d0ff5f2c5e3f3cd1b304822a8",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "5dd868d7e9fa618651c86c5f10043b1411228662225cb10081964079609ecef6",
+          "start": "45335199dfbd6363a20328d11d8928563e3159cd2ab9f8a01bce0270f8b7c441",
+          "focus": "ff31d16cb773f7890ac4bb9ac5290b9b592561e61a694f457b45b6a393ecee48",
+          "blocked": "eb2cf7d0b51d6777298ec1279186442b0fe5f6ce0b4a5409b9e559a796f89767",
+          "specialist": "66221fc881cce107e43df2b01b7be04d36a8dcfb6d2921e5a48304ddb704b4bb",
+          "assigned": "d71acf8fa538851dc3b9369d3b8e86fd62429fd2590cc5df8a8d81c9508cfd76",
+          "resized": "544fbf4991ce9f46aea486ece0d5d44b204ae80e185a76f7aa043d5ebd231621",
+          "town": "b599af434e6742403294b9dabcc8de48232d326403edc98e4563770a48bec585",
+          "town-right": "fd5f2d221d2461c22d6463b65259318bfae32fc1dcac72c7da6e2768b8f2bafe",
+          "neighbor": "a3607fbd84f1c052e18a6174ae3afe7caf2f55666d4a6c3ef2c097d253c1a4e5",
+          "pine": "6833d17694f8cb6f008a4e51958eaa03f0a9aeebae30ab9120cdf687fd3981da",
+          "pine-right": "22370c64d569b01a30b3d307dcbe5aa0ad59d081dfdc3851a789748b0498f7c7",
+          "auto": "44058f4988021420c41bb84b39316f1ea3c30057c15f43e2fed620c2cf3399cf",
+          "invalid-name": "8e3800bed37ca16bd5e5a9f4ff0a0f26703167c474eb3e7e5c6a87dace6c8771",
+          "renamed": "48389bfa40107c6413a8aa167ecf374594a5c052d22aa3268bedade8b873db4f",
+          "returned": "9aaba8211b85240d948949591d35f3dfac5590e8a09bb865a87951d9d9c50840",
+          "status": "5e1a5142cd9a6cf141d63afb1f97e5ada17dc5ae2ec31b3ac216ba1743498b24",
+          "reopened": "9e63b6642994047a5c00b481ca92914ba49b0a31b9555be86ce478807d990417"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 199.1098901098901,
+            "end": 299.1098901098901,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 199.1098901098901,
+            "end": 299.1098901098901,
+            "dismiss": "click"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiusworkers1200-12-key/receipt.json",
+        "sha256": "0d50ca43173805ce4eba02488cf8a93631ac537949536e35c42d7781b5b25f08",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "e356fc18008d8ca69c2cf1d0acea5a0bfaf4e5d68a11d4cec61d30fd236f174f",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "323cd813fe18617bbc29430d57149a89e10840a8644f318389b870b14c76baee",
+          "start": "7ec1f891decfb8447d241903df260450a223771172d1a9934ff13f3a1cb9cd1c",
+          "focus": "101d8d965205e8a95602067bc6ffab7dc8f94a7fbb0d8bd449e490b100006e6b",
+          "blocked": "76f100efd5cc81aac70fc3eeb1b7bb632533d28882d9e604af9d9e2c6d6201b6",
+          "specialist": "5110fa0591f013081854c43d99feb721349f9bf27b114f2c5a8124d92bf1c68f",
+          "assigned": "fbffe3f4eb36781e64c531d2e1c1a0ce4619fd2bac6826d5c7e63dbbeffb156f",
+          "resized": "44405d06fa343c51cf4e933086a86fd34019b756302c0d15cdfe6b5ba9a7ff18",
+          "town": "7031fe1bf8183946162dc5c79d3de84e825bfe4637c1972000f2ea66f42e64a4",
+          "town-right": "19ad8bb0c86b5fa03597f0f22c910d14c03e8c3bf6f0a2e93ff4aed654521a27",
+          "neighbor": "22074cc77bfd379a09fa24a3fc80346a403d920a75bc7bac8c6bac31139894ac",
+          "pine": "fe14242ea55f20f88482fd048c4024346d0815268680fd4f8e12e93c535cbd03",
+          "pine-right": "eafd31e962f96fd66e57ecd6156572944b33e217ab3fe5314cde2cdf889cf0e1",
+          "auto": "63139134b7e54cb390dda596a843e85882541755375762a8f79680a5b0bd9f8f",
+          "invalid-name": "2f4387f8498618534a29df9ab6ec040e36abb99036fc9abdfccb3cb4c07ed4f7",
+          "renamed": "25146ce1e9745eff83f089936691f8a97629eabbd8353c1624a92bbb80353fcc",
+          "returned": "270e43ad78e60580d1c32a6aab15b7eaefe4189e3785bbfbf8756c2c9d7da640",
+          "status": "47510638e1fd1bba1a2557c5c960354bbff294826530e6445467b891b2e5948d",
+          "reopened": "a81bca66518a8fe57cd6ebc92b21c3ef60cf85b94b6a66b765036c6aa2c3c6f9"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 61,
+            "end": 122,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 61,
+            "end": 122,
+            "dismiss": "click"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiusworkers1200-12-pointer/receipt.json",
+        "sha256": "0723baf5c88d9da3461a288970bae6baf90f806592737d54613916cf141e3de1",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "c8f407184e8fbdeddc5825ef0572b680ab478df06b7863effc1d8a8d208f4528",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "772643780cbc01d75b59a797a668c489597b8d25615f97f9ffbc3c53c4b302aa",
+          "start": "97377ba3c3b438b209004d50609061b91f9988a2d9aeff0e251338cd8d3827ba",
+          "focus": "101d8d965205e8a95602067bc6ffab7dc8f94a7fbb0d8bd449e490b100006e6b",
+          "blocked": "76f100efd5cc81aac70fc3eeb1b7bb632533d28882d9e604af9d9e2c6d6201b6",
+          "specialist": "427cd25aab76a76f8c84ba86c79f357210fb1db7d5b29ec82804161efb7c08c3",
+          "assigned": "fbffe3f4eb36781e64c531d2e1c1a0ce4619fd2bac6826d5c7e63dbbeffb156f",
+          "resized": "44405d06fa343c51cf4e933086a86fd34019b756302c0d15cdfe6b5ba9a7ff18",
+          "town": "86834d244f7995ba25e6d4ba51d9bb9f9fbaa00c64b433b6c60fec9461184a05",
+          "town-right": "19ad8bb0c86b5fa03597f0f22c910d14c03e8c3bf6f0a2e93ff4aed654521a27",
+          "neighbor": "22074cc77bfd379a09fa24a3fc80346a403d920a75bc7bac8c6bac31139894ac",
+          "pine": "04c43ed970d4071e6ca146c8698a56ed5a0ba00ee7c6685cfea61db870f13399",
+          "pine-right": "eafd31e962f96fd66e57ecd6156572944b33e217ab3fe5314cde2cdf889cf0e1",
+          "auto": "101d8d965205e8a95602067bc6ffab7dc8f94a7fbb0d8bd449e490b100006e6b",
+          "invalid-name": "2f4387f8498618534a29df9ab6ec040e36abb99036fc9abdfccb3cb4c07ed4f7",
+          "renamed": "25146ce1e9745eff83f089936691f8a97629eabbd8353c1624a92bbb80353fcc",
+          "returned": "270e43ad78e60580d1c32a6aab15b7eaefe4189e3785bbfbf8756c2c9d7da640",
+          "status": "47510638e1fd1bba1a2557c5c960354bbff294826530e6445467b891b2e5948d",
+          "reopened": "a81bca66518a8fe57cd6ebc92b21c3ef60cf85b94b6a66b765036c6aa2c3c6f9"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 61,
+            "end": 122,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 61,
+            "end": 122,
+            "dismiss": "click"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiusworkers800-12-key150/receipt.json",
+        "sha256": "7062264905526f392ee65a25d215a3d8adaca431b9dfe317b55738ca79dace50",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "e065a3a0bc925807a4e976e3ffde7a50cb56c9eb1b87d8fa89211c97bde6848f",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "key",
+        "frames": {
+          "map": "a28191538723939623db377f4e00335aca5cce585767d47fc750b3e669439ce1",
+          "start": "803f01e2f65199b2478d97af6c897079eae4ab19d886bb1144fe4a136d89f26e",
+          "focus": "803f01e2f65199b2478d97af6c897079eae4ab19d886bb1144fe4a136d89f26e",
+          "blocked": "ca39056cd23417f4464c7cc5e74754064ace37998bdb33f4c5bbcde01385eb55",
+          "specialist": "77cb401980494c8f32140446244ace8cf3632b5b370eb58df34f896d008f7c9e",
+          "assigned": "d242917c50a18e4caf67ecbc3ae300716dba6fe94e43f5c9065284013ea5f48b",
+          "resized": "4c228eb7eda7f13ecade38322db9ddb915ec367e08f13586a13322909b444990",
+          "town": "5c893144387c07bab44c8e8829793ca0ddbfa8fe861ed578a8342e3b418aa145",
+          "town-right": "861f8644dcfa60b5214a6c9ba98403ea25212613872d5e5d57576c1a7244ee33",
+          "neighbor": "1a209c45b08d946d783f02a413a1d37f801240436784d7b93cdff32b487f3aea",
+          "pine": "92c406510eac28bfc804c4bd0b50168ca548402920cd703d0eeb5d832f2732cc",
+          "pine-right": "ef26d45895707efd44d434405afed8d16532d96ef3c3567692cc9f231a4e6bc4",
+          "auto": "7f8e6412669734088a6751ab801cd8838a047945a514b719e42e402c6c5c97e8",
+          "invalid-name": "dd1c0f7177f29edd451f40d4a90bb730c48fd07133d226d38403365064a3011b",
+          "renamed": "b54599faf0710c7e7a98662df5f00d4bd0ab23a0afb5c8d423588ac0b986a147",
+          "returned": "c33bf18fba2a7fdfa28c1d05e1e8a889c35f7f5ea6965346368943fccec10fee",
+          "status": "b71efb400f0a1c718af3eb6594bf9ba339c0aadbbec13beb7adb75a3d83ff27d",
+          "reopened": "f4a2017f82f3418b48cde0d5ff900aac575137b5741cb3dd5fc26523a142d2d4"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 197.3699633699634,
+            "end": 297.3699633699634,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 197.3699633699634,
+            "end": 297.3699633699634,
+            "dismiss": "click"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiusworkers800-12-pointer150/receipt.json",
+        "sha256": "a6f77507be5e243bd5df701108496eb254dedb0b58f06319657584deb331db59",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "de2d1915c17056799f95859d153ccea765e33f1c55cd79745e2bd16cf56ed449",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "pointer",
+        "frames": {
+          "map": "ae7c60f0bfb1f5fed42f7d2fc0680149fce22e370d1378cf71463cd8ef00c606",
+          "start": "efa88d0aa1c03f0c821228d298c8b9749855c9ee471d2d5d033705533d8708a9",
+          "focus": "803f01e2f65199b2478d97af6c897079eae4ab19d886bb1144fe4a136d89f26e",
+          "blocked": "ca39056cd23417f4464c7cc5e74754064ace37998bdb33f4c5bbcde01385eb55",
+          "specialist": "2fe4002bf870ee42f38084a42b472e3c56a27a1820dc3e70b57a55404afc83a5",
+          "assigned": "d242917c50a18e4caf67ecbc3ae300716dba6fe94e43f5c9065284013ea5f48b",
+          "resized": "4c228eb7eda7f13ecade38322db9ddb915ec367e08f13586a13322909b444990",
+          "town": "5c893144387c07bab44c8e8829793ca0ddbfa8fe861ed578a8342e3b418aa145",
+          "town-right": "861f8644dcfa60b5214a6c9ba98403ea25212613872d5e5d57576c1a7244ee33",
+          "neighbor": "1a209c45b08d946d783f02a413a1d37f801240436784d7b93cdff32b487f3aea",
+          "pine": "6078cffcd5c9f4b0c27c2c490fbe9b5757eeb1e0b9e046905a827fd2e685287a",
+          "pine-right": "ef26d45895707efd44d434405afed8d16532d96ef3c3567692cc9f231a4e6bc4",
+          "auto": "7cf26564431d638c8ca8f78adc8f19f2547139183ea6e433ec34a54b9d924d12",
+          "invalid-name": "dd1c0f7177f29edd451f40d4a90bb730c48fd07133d226d38403365064a3011b",
+          "renamed": "b54599faf0710c7e7a98662df5f00d4bd0ab23a0afb5c8d423588ac0b986a147",
+          "returned": "c33bf18fba2a7fdfa28c1d05e1e8a889c35f7f5ea6965346368943fccec10fee",
+          "status": "b71efb400f0a1c718af3eb6594bf9ba339c0aadbbec13beb7adb75a3d83ff27d",
+          "reopened": "f4a2017f82f3418b48cde0d5ff900aac575137b5741cb3dd5fc26523a142d2d4"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-town",
+            "start": 197.3699633699634,
+            "end": 297.3699633699634,
+            "dismiss": "Return"
+          },
+          {
+            "name": "pan-pine",
+            "start": 197.3699633699634,
+            "end": 297.3699633699634,
+            "dismiss": "click"
+          }
+        ]
+      }
+    ]
+  },
+  "flatborder": {
+    "reference": [
+      {
+        "name": "prepared",
+        "report": {
+          "City": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 4
+          },
+          "Name": "Hazel",
+          "Position": {
+            "X": 0,
+            "Y": 20
+          },
+          "Size": 5,
+          "FoodStock": 7,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 11,
+            "FoodRequired": 10,
+            "FoodCapacity": 60,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 7,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 6,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 4,
+            "Tax": 2,
+            "Pollution": -13
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 2,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Stock": 2,
+            "Cost": 50,
+            "Turns": 7,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 1,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 2,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 1,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 0,
+                "Y": 22
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": -1,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": -2,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": -1,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 0,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 2,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 2,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": -2,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": -2,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 1,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 3,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 3,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 1,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": -1,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": -3,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": -3,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": -1,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 0,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 2
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "improvements 1",
+              "Upkeep": 1,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "commodities 0",
+            "commodities 1",
+            "commodities 2",
+            "commodities 3",
+            "commodities 4",
+            "commodities 5",
+            "commodities 6",
+            "commodities 7",
+            "commodities 8",
+            "commodities 9",
+            "commodities 10",
+            "commodities 11",
+            "commodities 12",
+            "commodities 13",
+            "commodities 14",
+            "commodities 15"
+          ]
+        }
+      },
+      {
+        "name": "release",
+        "workers": [
+          2,
+          3,
+          8,
+          14,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 9,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 5,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 3,
+          "Tax": 2,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "tax",
+        "workers": [
+          2,
+          3,
+          8,
+          14,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "resources": {
+          "Food": 9,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 5,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 3,
+          "Tax": 5,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "assignment",
+        "workers": [
+          2,
+          3,
+          7,
+          8,
+          14,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 8,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 5,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 3,
+          "Tax": 2,
+          "Pollution": -12
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 6,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "transfer",
+        "previous": {
+          "Index": 0,
+          "Position": {
+            "X": 1,
+            "Y": 19
+          },
+          "Worked": true,
+          "Available": true,
+          "Food": 2,
+          "Shields": 1,
+          "Trade": 1
+        },
+        "assigned": {
+          "Index": 7,
+          "Position": {
+            "X": 0,
+            "Y": 18
+          },
+          "Worked": false,
+          "Available": true,
+          "Food": 1,
+          "Shields": 2,
+          "Trade": 0
+        }
+      },
+      {
+        "name": "automatic",
+        "workers": [
+          0,
+          2,
+          3,
+          8,
+          14,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 11,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 7,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -13
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 7,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "release-again",
+        "workers": [
+          2,
+          3,
+          8,
+          14,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 9,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 5,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 3,
+          "Tax": 2,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "center",
+        "workers": [
+          0,
+          2,
+          3,
+          8,
+          14,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 11,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 7,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -13
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 7,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      }
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/radiusflatborder800-12-key/receipt.json",
+        "sha256": "4191d0a630a15eb60a2d032d7cdf93aba08a9d10506d796e7480b8341914b5f0",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "ecd9ce26ea4f5d3cb44aa67b3623f6fc236967f307625ecfb15b80dda697fcc6",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "26934e89dbebc5ddba37d77888d9a54e48c6fd4bf19e1d50478f34d9419302d9",
+          "start": "29dfe9d06e8615e756b2e224a8006c58bdb4623a1531f6e10bbd4c5850180a1b",
+          "focus": "29dfe9d06e8615e756b2e224a8006c58bdb4623a1531f6e10bbd4c5850180a1b",
+          "blocked": "2b7b13960787ef5160f4aa760844946835c5616e0f2bfbb44cdd391c7f963616",
+          "specialist": "12af60e26d1fe87d2be9e08e16eceb9539a27cabdaf7e8f837481766614fe56a",
+          "assigned": "272b6a67ca9818a115373e388de73495bdc93d86e7a175dd09384c51793c6a93",
+          "neighbor": "1300d09d54596b910b9afe90ef859f7bf8ef7de3265cab91865e546a5bace84f",
+          "auto": "884c929472dacbc3fb66a90bcf758b8f3515978bc240a1d5317e4497580b8c40"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiusflatborder800-12-pointer/receipt.json",
+        "sha256": "e18fa4df6e73bfa8e9eda5f66a0b6f9ba90792301ec73c263b10b5d58e5aa031",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "167ec5f0a7b0fca0d58c4dad33416b90f1772dc0e391acd8f806b9559ad1b018",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "26934e89dbebc5ddba37d77888d9a54e48c6fd4bf19e1d50478f34d9419302d9",
+          "start": "29dfe9d06e8615e756b2e224a8006c58bdb4623a1531f6e10bbd4c5850180a1b",
+          "focus": "29dfe9d06e8615e756b2e224a8006c58bdb4623a1531f6e10bbd4c5850180a1b",
+          "blocked": "2b7b13960787ef5160f4aa760844946835c5616e0f2bfbb44cdd391c7f963616",
+          "specialist": "12af60e26d1fe87d2be9e08e16eceb9539a27cabdaf7e8f837481766614fe56a",
+          "assigned": "24fa66129b8aaa4bbf56a1769ecb63ec876c32a1a7c2f05eeafa2b4f3165b677",
+          "neighbor": "1300d09d54596b910b9afe90ef859f7bf8ef7de3265cab91865e546a5bace84f",
+          "auto": "7ea4acb65517b1dc0f1fd8d38d9ac2cafcf5b386a70617a6e8f74fb19f2c23bc"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiusflatborder1200-12-key/receipt.json",
+        "sha256": "6e593e20abfa6cbcaaca1734b05e2599832b714074d7b51134e94c946c69a544",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "7d58b827c3852bf7d4b548d17bd8fc636c4a2f8924ded43e4996a0d28075a4ef",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "cafd8a6653aacf1bea16f4e20d2515b71bc159b46877b332d01b344c2396ba05",
+          "start": "c7683d2a12717f1be4370a395208c1fa82fd80a8b28d3ff0528047c4fde75b7e",
+          "focus": "3767e0242fd08d8e58c3817cc8ccd1242f6b147871424c83e83f99ee6f680dee",
+          "blocked": "bc9791e71ab0a7dd46ea1d1252cc4fdb9d007156b1b2bd598ae568af29068860",
+          "specialist": "116148fae19bf7874b95ea59f78c9fec8f944263c624bfbd4a4c9521fede4b5c",
+          "assigned": "f3cb8919eed60986dea283a7442dc7beef0b35efc4d7535eb4e3a477380c572d",
+          "neighbor": "48713f579d5c55b7c51dfc0b7e22d2e3da8cc306f682b5d1c5aed678edaac8ef",
+          "auto": "9f1be9ff7d559d348bf91cabb396c6984e3f280bcf05b709b6034b48676ca902"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiusflatborder1200-12-pointer/receipt.json",
+        "sha256": "312e1a95352416b774bfc93fd04285713fc47bf06f9cb3d9e551e026a87f3a1a",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "eca5b58057b460be7efe544b28070b076dabc5027c3209fd52ba88ce6b1b9c94",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "cafd8a6653aacf1bea16f4e20d2515b71bc159b46877b332d01b344c2396ba05",
+          "start": "636f726b6707b50f7cb8463d616e6835c4ec8b34fe055b8d4b77a2b9f2b35687",
+          "focus": "3767e0242fd08d8e58c3817cc8ccd1242f6b147871424c83e83f99ee6f680dee",
+          "blocked": "bc9791e71ab0a7dd46ea1d1252cc4fdb9d007156b1b2bd598ae568af29068860",
+          "specialist": "116148fae19bf7874b95ea59f78c9fec8f944263c624bfbd4a4c9521fede4b5c",
+          "assigned": "b88377a0cbe500e3beb24a3e85980e253eed53e18976b38fa7f3d40c61b40f09",
+          "neighbor": "48713f579d5c55b7c51dfc0b7e22d2e3da8cc306f682b5d1c5aed678edaac8ef",
+          "auto": "76234432f7ad8eb58fc5ab469bf610a536a92b3fd2d2e41b1cc9784ceea3d62e"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiusflatborder800-12-key150/receipt.json",
+        "sha256": "0115c69d6af933caeb7d03c7553de70e343d46c202ee1b804613d996a1c65de3",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "951c0be45ceb549760ced8d0f340daba69766e6bdf06ce3dd3ff98f55f2b74c8",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "key",
+        "frames": {
+          "map": "582a3723629be6ccc8a6c84f750211dd9ce48a24199516f5db841b818163b185",
+          "start": "4db00056da987ad4dee7ac53500de9df27ca6e42f7269b6490835eb73e45e74a",
+          "focus": "4db00056da987ad4dee7ac53500de9df27ca6e42f7269b6490835eb73e45e74a",
+          "blocked": "458150e052e2eb481b28383797f293f26c2cd057ccab49bee635ea46a0d15472",
+          "specialist": "1f9448b4e874833b5622d7e7458d7eaf4353d452ca6d98e31f7ca2b5db34dfea",
+          "assigned": "d3837c749a5676df630b348eee20f958c5bb7d54eef06ae9343cf4726489c286",
+          "neighbor": "b63326b2d88ebcc1e10f943c52d6a384f441ee118962a251ddaba3edb0803824",
+          "auto": "16dafd638c5b37607e7fd4c0fd70568e8721c988fd4450c4da074e607b14e1c0"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiusflatborder800-12-pointer150/receipt.json",
+        "sha256": "62fea8a7403d935a4d620cdcf16bdf02b64ca79e42a342d0474c3e858ea2f03c",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "1bd93c895cf9f7835067bd5273454a6074be26c4247b9f84e1dacdd081fd79c3",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "pointer",
+        "frames": {
+          "map": "bd19e5e844d41403912f3e31ade3fba4678670f7c7bc24029814d83b1de6dfdd",
+          "start": "4db00056da987ad4dee7ac53500de9df27ca6e42f7269b6490835eb73e45e74a",
+          "focus": "4db00056da987ad4dee7ac53500de9df27ca6e42f7269b6490835eb73e45e74a",
+          "blocked": "458150e052e2eb481b28383797f293f26c2cd057ccab49bee635ea46a0d15472",
+          "specialist": "1f9448b4e874833b5622d7e7458d7eaf4353d452ca6d98e31f7ca2b5db34dfea",
+          "assigned": "f50c099e0516103b15d705aca36a33859828b0e3469fb8b2914d73bd895101a1",
+          "neighbor": "b63326b2d88ebcc1e10f943c52d6a384f441ee118962a251ddaba3edb0803824",
+          "auto": "fac78df255fb5ce535a6da062c667e30405517f6b88314e98506139bd92f6426"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          20
+        ],
+        "pan": []
+      }
+    ]
+  },
+  "wrapborder": {
+    "reference": [
+      {
+        "name": "prepared",
+        "report": {
+          "City": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 4
+          },
+          "Name": "Hazel",
+          "Position": {
+            "X": 0,
+            "Y": 20
+          },
+          "Size": 5,
+          "FoodStock": 7,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 12,
+            "FoodRequired": 10,
+            "FoodCapacity": 60,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 6,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 7,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 4,
+            "Tax": 3,
+            "Pollution": -14
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 2,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Stock": 2,
+            "Cost": 50,
+            "Turns": 8,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 1,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 2,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 1,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 0,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 79,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 78,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 79,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 0,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 2,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 2,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 78,
+                "Y": 22
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 78,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 1,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 3,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 3,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 1,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 79,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 77,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 77,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 79,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 0,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 2
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "improvements 1",
+              "Upkeep": 1,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "commodities 0",
+            "commodities 1",
+            "commodities 2",
+            "commodities 3",
+            "commodities 4",
+            "commodities 5",
+            "commodities 6",
+            "commodities 7",
+            "commodities 8",
+            "commodities 9",
+            "commodities 10",
+            "commodities 11",
+            "commodities 12",
+            "commodities 13",
+            "commodities 14",
+            "commodities 15"
+          ]
+        }
+      },
+      {
+        "name": "release",
+        "workers": [
+          2,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 5,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -15
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "tax",
+        "workers": [
+          2,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 5,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 5,
+          "Pollution": -15
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "assignment",
+        "workers": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 5,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -15
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "transfer",
+        "previous": {
+          "Index": 0,
+          "Position": {
+            "X": 1,
+            "Y": 19
+          },
+          "Worked": true,
+          "Available": true,
+          "Food": 2,
+          "Shields": 1,
+          "Trade": 1
+        },
+        "assigned": {
+          "Index": 4,
+          "Position": {
+            "X": 79,
+            "Y": 21
+          },
+          "Worked": false,
+          "Available": true,
+          "Food": 2,
+          "Shields": 0,
+          "Trade": 1
+        }
+      },
+      {
+        "name": "automatic",
+        "workers": [
+          0,
+          2,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "release-again",
+        "workers": [
+          2,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 10,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 5,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 6,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 4,
+          "Tax": 2,
+          "Pollution": -15
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 10,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      },
+      {
+        "name": "center",
+        "workers": [
+          0,
+          2,
+          6,
+          8,
+          10,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 12,
+          "FoodRequired": 10,
+          "FoodCapacity": 60,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 6,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 7,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 4,
+          "Tax": 3,
+          "Pollution": -14
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 8,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 0,
+          "Y": 20
+        }
+      }
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/radiuswrapborder800-12-key/receipt.json",
+        "sha256": "e0d7ff46f5929acdec9fddcb32610336d81347b13a705041727aa49c3d246210",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "f48f9e5ebb1bcddfc39d549ac972b4a2479da5068a935d2a3805117a0cea4fef",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "c085a90eb7847e5f94991fd9da2799d18c66c6b15e9e741491a2c5497def11ba",
+          "start": "2841080e349d34bcf8cea63c3fc47f8bb57bfa46bea61f4c80200b8c16f2ae68",
+          "focus": "e6c3135474750bcce93a3e773a9fd65c662e00b8b8a051dc6e3484c9b6ef818b",
+          "blocked": "99b86b776390fb280baae1b12ecb8e9f6577bd21b17dd8764260bdd2f22c6677",
+          "specialist": "6d91b43f1c5b1ebd5ea63aefdd38c703df68c120776dd5705b9c9234f7270926",
+          "assigned": "de6f8a693484c39a2c756cd881195eb0443c705836f0331c5521f17b339b98d1",
+          "neighbor": "8b90c643c5e0e49b759d395c057059dd5a90343ea3cd923392ceb344fe493c9f",
+          "auto": "2904dccb82df6769f06f0075d9bc654598600a83865892e128cbdca2479fe3d6"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiuswrapborder800-12-pointer/receipt.json",
+        "sha256": "373a2988e0b887fb76adc3f523f683dd69c261950e2635152690318aeee4f276",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "1d6ced8c27daf631b12c95d40a94ac0d832131f62abb08365b7013d2c126d6b9",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "c085a90eb7847e5f94991fd9da2799d18c66c6b15e9e741491a2c5497def11ba",
+          "start": "2841080e349d34bcf8cea63c3fc47f8bb57bfa46bea61f4c80200b8c16f2ae68",
+          "focus": "e6c3135474750bcce93a3e773a9fd65c662e00b8b8a051dc6e3484c9b6ef818b",
+          "blocked": "99b86b776390fb280baae1b12ecb8e9f6577bd21b17dd8764260bdd2f22c6677",
+          "specialist": "6d91b43f1c5b1ebd5ea63aefdd38c703df68c120776dd5705b9c9234f7270926",
+          "assigned": "1b19a4180239417e35dad8ec624f18a4dda17cce58b6ae6f3b8d863a7928fbec",
+          "neighbor": "8b90c643c5e0e49b759d395c057059dd5a90343ea3cd923392ceb344fe493c9f",
+          "auto": "6fb1481edb008bfbda96ad03afba7f22399544fc6e46e642716fa0a5f285635c"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiuswrapborder1200-12-key/receipt.json",
+        "sha256": "ad2ef9d67852520c22dfe2f3cdafce3e5d26ba4b108d6aaa1be87a3ce7de784a",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "27f30898bafeeda5ebd6f694a4d278ee9b00dbf8eb1f84099bea0a3fce854d54",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "2075a873582dfdbda9005952e3fe271b14197093e11df7db2d599114620488c3",
+          "start": "a9a79550ae097e752f3e714fcf177997c099a2333d15761bffb881872917df90",
+          "focus": "6bb0f7fbfed28dc85e03d19fa0f67dca9ada098d160d20e1d5fdf746af34cc7f",
+          "blocked": "bdae9474b35ff7f08da83987c7a839af6a82d2a1ad6f7ebb681a4c3ce844d5c3",
+          "specialist": "15ee3244a6a4324b1c898073ef4de49b81aa5b7b33e94eaa54023a19a8cf262c",
+          "assigned": "d64d1a45dd5691ec44857c55d7d788417b2d3ead61c4c0e0cf60eb46620ed59f",
+          "neighbor": "23dccee778e76a6e210d8dfe47944157754e6d395b44125dccd8cf0f4896a49c",
+          "auto": "eb855abc04e25c994cfc5f9dfde76de11c95b8e701b71dd93c98576c4672d817"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiuswrapborder1200-12-pointer/receipt.json",
+        "sha256": "bb3db5327c1aa0dfb18d56fc50c1e36e1886c9f787f2f4a8ff85e8a9eb4d72b3",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "2ab3111349014bc71bd12e053076cb37b4d24e2a28087526686b5eae4be8e50f",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "2075a873582dfdbda9005952e3fe271b14197093e11df7db2d599114620488c3",
+          "start": "6bb0f7fbfed28dc85e03d19fa0f67dca9ada098d160d20e1d5fdf746af34cc7f",
+          "focus": "6bb0f7fbfed28dc85e03d19fa0f67dca9ada098d160d20e1d5fdf746af34cc7f",
+          "blocked": "bdae9474b35ff7f08da83987c7a839af6a82d2a1ad6f7ebb681a4c3ce844d5c3",
+          "specialist": "15ee3244a6a4324b1c898073ef4de49b81aa5b7b33e94eaa54023a19a8cf262c",
+          "assigned": "e8ade6458f5cca6c7e5371ec8daab8b531916ff44b8e6bb4c628772980805521",
+          "neighbor": "23dccee778e76a6e210d8dfe47944157754e6d395b44125dccd8cf0f4896a49c",
+          "auto": "6bb0f7fbfed28dc85e03d19fa0f67dca9ada098d160d20e1d5fdf746af34cc7f"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiuswrapborder800-12-key150/receipt.json",
+        "sha256": "2356ebda37e94ebece6396b0daea73d4bc3014ac4e9f429f76aff87b9d8e59cc",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "3cf625fb7807adc338f6fd20bb75c0dc4b98de80adab4c5926af4668c3b5c9ad",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "key",
+        "frames": {
+          "map": "ace5aae4e6377304fcaae46f0e6e16f59db21071180a548a4eb53ec95435e8d8",
+          "start": "2eab185cde626acdf3d55fc59ba48ead08b4cc2a15a17f09e30ddb39ec542119",
+          "focus": "22f2bfa645048b261ab8dcb3409ce95093511462d3d1d8f707513210070738ab",
+          "blocked": "a7173496b90ba84aedfeb4f78bc068ca43953e9867aba6c75e7698b596132c13",
+          "specialist": "cd0902e2d84a5508cdc7c20c107235a3f3074c3bbc94af34ea48d73433e393f5",
+          "assigned": "6da7bd8cdad8a0ca47f58135bd072ce4533001e6c22117f057ca1d5010ab4385",
+          "neighbor": "d69c096b47a85dc8b61b9f67f1519125e629c5c482645e47e62c5f6dab147bde",
+          "auto": "2c4004b779dab3ebe039be48e6120cf236611da548772f927634684d97444cbf"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiuswrapborder800-12-pointer150/receipt.json",
+        "sha256": "87459ee8cc660b055bc4d8f4d032e227de7a18f0104bdc23642e1c0798abb9e9",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "c25f3e2a50fb9b0b543a7d139d85083b613c1554a44bb128909abcf821fc9e26",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "pointer",
+        "frames": {
+          "map": "dd10b337568b3879332ca56d06c4b6c0d2d3082a2fb85fcf945f402a64fb0bcc",
+          "start": "2eab185cde626acdf3d55fc59ba48ead08b4cc2a15a17f09e30ddb39ec542119",
+          "focus": "22f2bfa645048b261ab8dcb3409ce95093511462d3d1d8f707513210070738ab",
+          "blocked": "a7173496b90ba84aedfeb4f78bc068ca43953e9867aba6c75e7698b596132c13",
+          "specialist": "cd0902e2d84a5508cdc7c20c107235a3f3074c3bbc94af34ea48d73433e393f5",
+          "assigned": "107aa8ec3fe8acf7c61dc4a4900689fc69e247dfb2e49e10f72bafadef831f57",
+          "neighbor": "d69c096b47a85dc8b61b9f67f1519125e629c5c482645e47e62c5f6dab147bde",
+          "auto": "6d83fb2687e6945f788799baf46e87515c229ceb6b6e3847758997fd94df40d6"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      }
+    ]
+  },
+  "tiny": {
+    "reference": [
+      {
+        "name": "prepared",
+        "report": {
+          "City": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 4
+          },
+          "Name": "Hazel",
+          "Position": {
+            "X": 18,
+            "Y": 20
+          },
+          "Size": 1,
+          "FoodStock": 7,
+          "Disorder": false,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 4,
+            "FoodRequired": 2,
+            "FoodCapacity": 20,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 3,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 3,
+            "Corruption": 0,
+            "Luxury": 0,
+            "Science": 2,
+            "Tax": 1,
+            "Pollution": -17
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 0,
+            "Unhappy": 0,
+            "ExcessUnhappy": 0,
+            "Specialists": []
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Stock": 2,
+            "Cost": 50,
+            "Turns": 16,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 19,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 20,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 19,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 18,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 17,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 16,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 17,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 18,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 20,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 20,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 16,
+                "Y": 22
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 16,
+                "Y": 18
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 19,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 21,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 21,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 19,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 17,
+                "Y": 23
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 15,
+                "Y": 21
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 15,
+                "Y": 19
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 17,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 18,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 2
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "improvements 1",
+              "Upkeep": 1,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "commodities 0",
+            "commodities 1",
+            "commodities 2",
+            "commodities 3",
+            "commodities 4",
+            "commodities 5",
+            "commodities 6",
+            "commodities 7",
+            "commodities 8",
+            "commodities 9",
+            "commodities 10",
+            "commodities 11",
+            "commodities 12",
+            "commodities 13",
+            "commodities 14",
+            "commodities 15"
+          ]
+        }
+      },
+      {
+        "name": "release",
+        "workers": [
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 2,
+          "FoodRequired": 2,
+          "FoodCapacity": 20,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 1,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 2,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 1,
+          "Tax": 1,
+          "Pollution": -19
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 48,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "assignment",
+        "workers": [
+          0,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 4,
+          "FoodRequired": 2,
+          "FoodCapacity": 20,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 1,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 3,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 2,
+          "Tax": 1,
+          "Pollution": -19
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 48,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "transfer",
+        "previous": {
+          "Index": 5,
+          "Position": {
+            "X": 16,
+            "Y": 20
+          },
+          "Worked": true,
+          "Available": true,
+          "Food": 2,
+          "Shields": 2,
+          "Trade": 1
+        },
+        "assigned": {
+          "Index": 0,
+          "Position": {
+            "X": 19,
+            "Y": 19
+          },
+          "Worked": false,
+          "Available": true,
+          "Food": 2,
+          "Shields": 0,
+          "Trade": 1
+        }
+      },
+      {
+        "name": "automatic",
+        "workers": [
+          5,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 4,
+          "FoodRequired": 2,
+          "FoodCapacity": 20,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 3,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 3,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 2,
+          "Tax": 1,
+          "Pollution": -17
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 16,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "release-again",
+        "workers": [
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "resources": {
+          "Food": 2,
+          "FoodRequired": 2,
+          "FoodCapacity": 20,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 1,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 2,
+          "Corruption": 0,
+          "Luxury": 2,
+          "Science": 1,
+          "Tax": 1,
+          "Pollution": -19
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 48,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "center",
+        "workers": [
+          5,
+          20
+        ],
+        "specialists": [],
+        "resources": {
+          "Food": 4,
+          "FoodRequired": 2,
+          "FoodCapacity": 20,
+          "FoodIn": 0,
+          "FoodOut": 0,
+          "Shields": 3,
+          "ShieldSupport": 0,
+          "ShieldWaste": 0,
+          "Trade": 3,
+          "Corruption": 0,
+          "Luxury": 0,
+          "Science": 2,
+          "Tax": 1,
+          "Pollution": -17
+        },
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 2,
+          "Cost": 50,
+          "Turns": 16,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        },
+        "position": {
+          "X": 18,
+          "Y": 20
+        }
+      }
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/radiustiny800-12-key/receipt.json",
+        "sha256": "f8382f10e71221c9a8987e788352a37e10d31724cb2d92d4952c72b5f30d0af4",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "09b0644d295cb056efba4e47aa1ba633709181294d14fc6b777010b1761eb6c5",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "6a8f2883a820cfcfd0b7a8412e01c96fc73c26099327a307d58e815c635770a6",
+          "start": "1f343ad1fd885d5b154bfcd4298435af1d98ecb21b07c2d590451386fd204615",
+          "focus": "735857f91364fd206aba3346620f423cb1762c0f5697caef2d093e23855992d6",
+          "blocked": "6e3f0f0b7806ad3aea3401273682639d05b6dcea53e6bf328c407d1ccd1b6e33",
+          "specialist": "59a5a440aa289bb16055f49efc920fd7145ebc5686c196eef975f95314050ffc",
+          "refused": "707b9904943c6baf8797ab832fe56694e5fd995e887178cc4472f571b02a1f2e",
+          "assigned": "e1a73f54f6890cd2c36942fc020abf3196c6ea460d242f5dccf526c92d9f38f9",
+          "neighbor": "2cfc136ec2dd3ef7b478d72eaa88c809885565f15b1f9a7b44d1bb5d9a2defd7",
+          "auto": "1b2f92ec5488b01ccd527e1110c9a1fbbbd49928092cf33330fa3b7356204050"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiustiny800-12-pointer/receipt.json",
+        "sha256": "026e8b75465ca7d2480cb795a639c41ce9c29981ffa3e233b6ee594df1b3373f",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "fbc01edaa5d29232e50d63570c2596b38624948c4a4ac591aae20665017c9398",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "6a8f2883a820cfcfd0b7a8412e01c96fc73c26099327a307d58e815c635770a6",
+          "start": "1f343ad1fd885d5b154bfcd4298435af1d98ecb21b07c2d590451386fd204615",
+          "focus": "735857f91364fd206aba3346620f423cb1762c0f5697caef2d093e23855992d6",
+          "blocked": "6e3f0f0b7806ad3aea3401273682639d05b6dcea53e6bf328c407d1ccd1b6e33",
+          "specialist": "778ed7b45ced51f76aa2848b98aee4de5fd32dd9d9af639f0855bcc7f3baed22",
+          "refused": "4c90a121c24cf5ac97126efc091d0fad7a6f113ae4e485c9a7e3dc9cd8c1a1d0",
+          "assigned": "e1a73f54f6890cd2c36942fc020abf3196c6ea460d242f5dccf526c92d9f38f9",
+          "neighbor": "2cfc136ec2dd3ef7b478d72eaa88c809885565f15b1f9a7b44d1bb5d9a2defd7",
+          "auto": "dcf881e6e8edbab773c66012d52bd1d410657544d570c63a30e3b8b56d94e4d3"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiustiny1200-12-key/receipt.json",
+        "sha256": "c42dfd161ae8580cf63033086a7f0cea8821ad861283349d3e56c2c0bd3e454e",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "7f1bd2bd12dda1870aaedea97b9850bfdfdd5de1d8a7d30735a3d4fa69adc49f",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "94c9749f2f9958e5986b8de61dcdf900f89020f42bb6c63d5a070e305a152470",
+          "start": "2fc8e4cc9709f4630fafc6e022fd4797bfaaad358739e2dfd1a05a008eb7e46d",
+          "focus": "61cb9453c3ced9e798c559781c9864ec8f312f2621486bfd6032827b3aa09016",
+          "blocked": "8e777cecd0cea6d53c4a4db7bb333149e368f90613cdd20837a9937c2b7fafc1",
+          "specialist": "f1cdbef096cb3dfcf5ccff4040bfd6b132cda298f16826d03ac5fefd9b9ab22f",
+          "refused": "cab664c8c993ef372185c4b91b6948c2b6fac06e1f8ca5c35a9ec8aad878056e",
+          "assigned": "825066830367da6616862454c13bd2d21c6cbd8cd393a89c2cdf1e54e083006e",
+          "neighbor": "818873684cb42ef0e8838e2a6855956d5679260d5c562fa4f034bc2124e8eca9",
+          "auto": "b9550b78e03fcf9317699f4c7ccffb84f48560ee5eda9bdbcc8d9cb30a155018"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiustiny1200-12-pointer/receipt.json",
+        "sha256": "94bca42aad05e7ff0b749d00615b21e443358a87f1c6b4dd7e419afe0f11323b",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "475f578ddba213736c311ed322337a1e96f9ca5bd94b8f65f3787354872c86ba",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "94c9749f2f9958e5986b8de61dcdf900f89020f42bb6c63d5a070e305a152470",
+          "start": "7d7ab0913288ed03fb15c856c87439bdde8cdbb36c4bcf62f6a16ec6eb350c91",
+          "focus": "61cb9453c3ced9e798c559781c9864ec8f312f2621486bfd6032827b3aa09016",
+          "blocked": "8e777cecd0cea6d53c4a4db7bb333149e368f90613cdd20837a9937c2b7fafc1",
+          "specialist": "d1787299b1b6c16a039f86e9283db19f12ca1cb75b166c5c9079a17b191dc9e4",
+          "refused": "c5c485310643a52757d39fc39eaf06e0b32e7355a9e36ce82dc253864051493c",
+          "assigned": "825066830367da6616862454c13bd2d21c6cbd8cd393a89c2cdf1e54e083006e",
+          "neighbor": "818873684cb42ef0e8838e2a6855956d5679260d5c562fa4f034bc2124e8eca9",
+          "auto": "c30908e22a544c0dee9920ec484846a9830b9205700c9569c200df08e6216f76"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiustiny800-12-key150/receipt.json",
+        "sha256": "a635af5ba2d4ab68a5c1302896aae6f267656651ef855007b6e281f5b2cc1d29",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "4e677327af917128886a53afdc78c088e0cf603c46d76045909f3f3c83b51364",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "key",
+        "frames": {
+          "map": "2a43eb34f53b9c176f813f0a0270800f73a09f7613f9553f72e9d34323cc7a0a",
+          "start": "7fb4c77eff24b843d14ff19c91820d7085b68600a26f18f6c2527c1cb9e5c838",
+          "focus": "6907d7fef27ddddee24c7239070616f0899f7af062b54e9e4e7fbdca7b47319d",
+          "blocked": "593eb7ba72ca987d7664f2b6d00d190318902dc9be2177c37fd6f5ddd4d5c3bc",
+          "specialist": "4a95e8880f22b790e09f318e2c95d8fe233ca0ef8a67231b6528a05547ca5d39",
+          "refused": "f4697db6807488e22c83ebb9ad01c395b573235de058e6596b2c6cc0dd83272c",
+          "assigned": "16dcff50730bb73af2901035dadf15f068013bce5214a635399e5654c919b443",
+          "neighbor": "df4300fd9dca9371475ce7b36fcecba23910af16524777037764bcdfddbad715",
+          "auto": "441faf925b3023a2394221c9fd2021872e81b66659a438a4d43a01b19f13de61"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      },
+      {
+        "path": "build/m5a/radiustiny800-12-pointer150/receipt.json",
+        "sha256": "dd8c0e85cff6a90e61cae51dcdcdd41bdb44bd6bbf102afa7d4a068278a83589",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "c73167ea7a015f2284039496a4194d4cdb1a2279529a579ec220b62d6c4b1764",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "pointer",
+        "frames": {
+          "map": "aa80e0cc4c274814ad460aa5b64589bea68e9a1d4ae8c4bd201d8ace1c157843",
+          "start": "7fb4c77eff24b843d14ff19c91820d7085b68600a26f18f6c2527c1cb9e5c838",
+          "focus": "6907d7fef27ddddee24c7239070616f0899f7af062b54e9e4e7fbdca7b47319d",
+          "blocked": "593eb7ba72ca987d7664f2b6d00d190318902dc9be2177c37fd6f5ddd4d5c3bc",
+          "specialist": "34c01afa67c9c615d6ea061db7302044b5ffcd5666b8be3b77a52c21096ece6a",
+          "refused": "0742d64dff98cdf7ea097116e411b510c732f2fa5055967a17bfa3c42e06aa3b",
+          "assigned": "16dcff50730bb73af2901035dadf15f068013bce5214a635399e5654c919b443",
+          "neighbor": "df4300fd9dca9371475ce7b36fcecba23910af16524777037764bcdfddbad715",
+          "auto": "8bc5ee192da59d738673a41fdc251fd7444dd2977aade9235d4aba3e78244d50"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": []
+      }
+    ]
+  },
+  "crowded": {
+    "reference": [
+      {
+        "name": "prepared",
+        "report": {
+          "City": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "Owner": {
+            "Value": 4
+          },
+          "Name": "Hazel",
+          "Position": {
+            "X": 18,
+            "Y": 20
+          },
+          "Size": 24,
+          "FoodStock": 7,
+          "Disorder": true,
+          "Celebrating": false,
+          "ImprovementSold": false,
+          "Resources": {
+            "Food": 30,
+            "FoodRequired": 48,
+            "FoodCapacity": 250,
+            "FoodIn": 0,
+            "FoodOut": 0,
+            "Shields": 62,
+            "ShieldSupport": 0,
+            "ShieldWaste": 0,
+            "Trade": 13,
+            "Corruption": 0,
+            "Luxury": 24,
+            "Science": 16,
+            "Tax": 10,
+            "Pollution": 0
+          },
+          "Rates": {
+            "Tax": 4,
+            "Science": 6,
+            "Luxury": 0,
+            "Maximum": 6
+          },
+          "Citizens": {
+            "Happy": 6,
+            "Unhappy": 9,
+            "ExcessUnhappy": 0,
+            "Specialists": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "Production": {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Stock": 2,
+            "Cost": 50,
+            "Turns": 1,
+            "Automated": false,
+            "UnitsOnly": false,
+            "ImprovementsOnly": false
+          },
+          "Tiles": [
+            {
+              "Index": 0,
+              "Position": {
+                "X": 19,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 1,
+              "Position": {
+                "X": 20,
+                "Y": 20
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 2,
+              "Position": {
+                "X": 19,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 3,
+              "Position": {
+                "X": 18,
+                "Y": 22
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 4,
+              "Position": {
+                "X": 17,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 5,
+              "Position": {
+                "X": 16,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 6,
+              "Position": {
+                "X": 17,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 7,
+              "Position": {
+                "X": 18,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 8,
+              "Position": {
+                "X": 20,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 9,
+              "Position": {
+                "X": 20,
+                "Y": 22
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 10,
+              "Position": {
+                "X": 16,
+                "Y": 22
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 11,
+              "Position": {
+                "X": 16,
+                "Y": 18
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 12,
+              "Position": {
+                "X": 19,
+                "Y": 17
+              },
+              "Worked": false,
+              "Available": false,
+              "Food": null,
+              "Shields": null,
+              "Trade": null
+            },
+            {
+              "Index": 13,
+              "Position": {
+                "X": 21,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 14,
+              "Position": {
+                "X": 21,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 15,
+              "Position": {
+                "X": 19,
+                "Y": 23
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 16,
+              "Position": {
+                "X": 17,
+                "Y": 23
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 0,
+              "Trade": 1
+            },
+            {
+              "Index": 17,
+              "Position": {
+                "X": 15,
+                "Y": 21
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 0
+            },
+            {
+              "Index": 18,
+              "Position": {
+                "X": 15,
+                "Y": 19
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 1
+            },
+            {
+              "Index": 19,
+              "Position": {
+                "X": 17,
+                "Y": 17
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 1,
+              "Shields": 2,
+              "Trade": 1
+            },
+            {
+              "Index": 20,
+              "Position": {
+                "X": 18,
+                "Y": 20
+              },
+              "Worked": true,
+              "Available": true,
+              "Food": 2,
+              "Shields": 1,
+              "Trade": 2
+            }
+          ],
+          "Facilities": [
+            {
+              "Item": 1,
+              "Name": "improvements 1",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 2,
+              "Name": "improvements 2",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 3,
+              "Name": "improvements 3",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 4,
+              "Name": "improvements 4",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 5,
+              "Name": "improvements 5",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 6,
+              "Name": "improvements 6",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 7,
+              "Name": "improvements 7",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 8,
+              "Name": "improvements 8",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 9,
+              "Name": "improvements 9",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 10,
+              "Name": "improvements 10",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 11,
+              "Name": "improvements 11",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 12,
+              "Name": "improvements 12",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 13,
+              "Name": "improvements 13",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 14,
+              "Name": "improvements 14",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 15,
+              "Name": "improvements 15",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 16,
+              "Name": "improvements 16",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 17,
+              "Name": "improvements 17",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 18,
+              "Name": "improvements 18",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 19,
+              "Name": "improvements 19",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 20,
+              "Name": "improvements 20",
+              "Upkeep": 1,
+              "Expired": false
+            },
+            {
+              "Item": 46,
+              "Name": "improvements 46",
+              "Upkeep": 0,
+              "Expired": false
+            }
+          ],
+          "PresentUnits": [],
+          "SupportedUnits": [],
+          "Routes": [],
+          "Supplies": [],
+          "Demands": [],
+          "CommodityNames": [
+            "commodities 0",
+            "commodities 1",
+            "commodities 2",
+            "commodities 3",
+            "commodities 4",
+            "commodities 5",
+            "commodities 6",
+            "commodities 7",
+            "commodities 8",
+            "commodities 9",
+            "commodities 10",
+            "commodities 11",
+            "commodities 12",
+            "commodities 13",
+            "commodities 14",
+            "commodities 15"
+          ]
+        }
+      }
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/radiuscrowded800-12-key/receipt.json",
+        "sha256": "a1f356270f8c1270af16179bc1787cc2f84b2384ee980fd685fee025dc5b12c0",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "ce9773fe3b9f8b7bbef44d2cfafc9e36449ceb7824555cfbd0b0bd375333dada",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "eb382a329f7ebf693d44e391f157402ca551e859a52805d5a947620670dac72f",
+          "start": "2b768c367470752c0377bfdbe67417ac7a4dfcac79a3d8382507cf8b03883e01",
+          "focus": "5de5ea4e63908afbc140d20414cbae1ddf34765c55c70b230e2e85c00fb902b8",
+          "blocked": "8cd090687f8454b7d76a5fb3f99c0ba421c1101c929c35638777c83fd6c0e957",
+          "large-town": "362d60f3b4a8d83e963607cfb942c9eb0276f0aad85e1228e016e7bab410cc8c",
+          "large-town-right": "2793bc6b8ad4d34e9c224bbe5a647684c6f3ce119d3390684eed3c2ef1291f88",
+          "wonder": "331891e5ed7038e08ff5f61903ba95a281285e2b58f639985db091162dd76de7"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1127.2472527472528,
+            "end": 2255,
+            "dismiss": "Escape"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiuscrowded800-12-pointer/receipt.json",
+        "sha256": "862390a6b0583cfe257291f31daf3b63bfa21389f3ca0a5776d05451ecd8c06d",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "64dfaf631a56be15934f0ea617e4df06cf9cc992dc2d3724d01115a0e442cdab",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "eb382a329f7ebf693d44e391f157402ca551e859a52805d5a947620670dac72f",
+          "start": "5de5ea4e63908afbc140d20414cbae1ddf34765c55c70b230e2e85c00fb902b8",
+          "focus": "5de5ea4e63908afbc140d20414cbae1ddf34765c55c70b230e2e85c00fb902b8",
+          "blocked": "8cd090687f8454b7d76a5fb3f99c0ba421c1101c929c35638777c83fd6c0e957",
+          "large-town": "362d60f3b4a8d83e963607cfb942c9eb0276f0aad85e1228e016e7bab410cc8c",
+          "large-town-right": "2793bc6b8ad4d34e9c224bbe5a647684c6f3ce119d3390684eed3c2ef1291f88",
+          "wonder": "331891e5ed7038e08ff5f61903ba95a281285e2b58f639985db091162dd76de7"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1127.2472527472528,
+            "end": 2255,
+            "dismiss": "Escape"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiuscrowded1200-12-key/receipt.json",
+        "sha256": "50c278db1e21662dfa46f0228598e2c38181bfe0950e3663af924741407c84f2",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "5bc67476a6795f075b8466eb7588a3b785bda8a94d93330e84b1d50012496bdd",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "key",
+        "frames": {
+          "map": "9e5aa92e1fd4f20f34fbcd77aa2ad808c75501be9774f6e471a4e860c0157b9f",
+          "start": "679d662f9730f1c1a9f6856e4b5b5dfd69428be5a85bca55de9c88775a71224a",
+          "focus": "32bdee246fa946c331cd15233f8abb879dae64842cf96f456ad2a9ec3d1cf7b7",
+          "blocked": "3bdb07a30da3763310e5a7f6d8de0b019551f0d34373a1755e1aa65f71c6a5d3",
+          "large-town": "4463e2e284e63770bf6bc080d04e347e0da2c35b4eeb24bb11238771bc8d4225",
+          "large-town-right": "b8f0a937c3bcf08a5210a3d5591ab7725fc8b971f5137b89f9c0defcce68715c",
+          "wonder": "b08690ba8aa6a71803ffeea2ac8b3658789227864a65cffdca7aa13c54aa9a22"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1088.5,
+            "end": 2177,
+            "dismiss": "Escape"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiuscrowded1200-12-pointer/receipt.json",
+        "sha256": "cabee22525ee264df49ef58807c0affd4481f1089f1b7392c40c2615ad466944",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "f2369cd1751efd3a3c2d3fdb341e778d6716ff535be1b2f7ecc2941e0706436f",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 1200,
+        "scale": 1,
+        "route": "pointer",
+        "frames": {
+          "map": "2a273cfba1193e54411e02b699a1dbac3a36190f9e93f001e0af9bf987734d89",
+          "start": "25e43a4f4cc0175f28f78e8c7d8cc962a7a28161efe907e5fe910f5c01b794cc",
+          "focus": "32bdee246fa946c331cd15233f8abb879dae64842cf96f456ad2a9ec3d1cf7b7",
+          "blocked": "3bdb07a30da3763310e5a7f6d8de0b019551f0d34373a1755e1aa65f71c6a5d3",
+          "large-town": "4463e2e284e63770bf6bc080d04e347e0da2c35b4eeb24bb11238771bc8d4225",
+          "large-town-right": "625b50e4fe5dcd7afdd874250d5f5b347398c0fb2fb6ec40d314879a0c5cb50a",
+          "wonder": "a7f52f8fdac048863b5ff503ee2dd632690f1d047bc9681f542ec413c715bc5d"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1088.5,
+            "end": 2177,
+            "dismiss": "Escape"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiuscrowded800-12-key150/receipt.json",
+        "sha256": "cd9b512a1fce6c2f7d5fd060c026d1eeaeb149eb05df7767d28d166bca2c25d9",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "fcd5251259cbeffce86e5f62c957809abf3442fdb519b0d7fd58d8c6ea1af956",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "key",
+        "frames": {
+          "map": "c99a71d948f5d451118f99a69a8e977654466d9ffdc5a820097f6b6c1bd7307d",
+          "start": "5e4f4f67573962af616dbf677d1493bee9942f3b4d3e0ae1817578c9f3077b4a",
+          "focus": "5e4f4f67573962af616dbf677d1493bee9942f3b4d3e0ae1817578c9f3077b4a",
+          "blocked": "3a0119495760ade64b5aad17c6c32e605f1c9a49a1adbdef75d58161bbe339a6",
+          "large-town": "9ddcc60cd3f6eb9d8a335eec8eb9d10a76bdeced6f10af4cf1ba66b0fc49210f",
+          "large-town-right": "54fccd8e4f338ac8c551f947ad2ad1f0de4af167445f54ce8b5bda1862ad8782",
+          "wonder": "a3c749cb28d1a8f4a6cb5e56c41bcbde300dc53ce33de6c83240fea7270e0435"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1123.2490842490843,
+            "end": 2247.3333333333335,
+            "dismiss": "Escape"
+          }
+        ]
+      },
+      {
+        "path": "build/m5a/radiuscrowded800-12-pointer150/receipt.json",
+        "sha256": "360b63472ea4c271da42d453cad94b308b6ebe75f1c2dcfce2aaf91a32cdaca2",
+        "driver": "9fc7473520ec05cc0514088be9577f6f20c48e8bd606af0965cf9e834b8cb4b8",
+        "fixture": "08add9f9936a67d0e0c4c7b013e1bca2d745085cdcd57f456cc9b443ddd08cc8",
+        "sdk": "11.0.101",
+        "build": "235cc07ee5588392542ea2ab18e771714c2cbe2a2c70f7ecc09bf3754d2cc71b",
+        "window": 800,
+        "scale": 1.5,
+        "route": "pointer",
+        "frames": {
+          "map": "347e91d511294c3565074597b7ccb35b8835ff2b8a465afc7ced0956f1f971ec",
+          "start": "0fd47a7c05927f73e2b4cd1374a50a4e8e1561ec9a7321a33ea909b62fa0f635",
+          "focus": "5e4f4f67573962af616dbf677d1493bee9942f3b4d3e0ae1817578c9f3077b4a",
+          "blocked": "3a0119495760ade64b5aad17c6c32e605f1c9a49a1adbdef75d58161bbe339a6",
+          "large-town": "9ddcc60cd3f6eb9d8a335eec8eb9d10a76bdeced6f10af4cf1ba66b0fc49210f",
+          "large-town-right": "54fccd8e4f338ac8c551f947ad2ad1f0de4af167445f54ce8b5bda1862ad8782",
+          "wonder": "a3c749cb28d1a8f4a6cb5e56c41bcbde300dc53ce33de6c83240fea7270e0435"
+        },
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pan": [
+          {
+            "name": "pan-large-town",
+            "start": 1123.2490842490843,
+            "end": 2247.3333333333335,
+            "dismiss": "Escape"
+          }
+        ]
+      }
+    ]
+  }
+}

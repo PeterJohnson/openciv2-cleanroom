@@ -67,7 +67,7 @@ internal sealed class CityWorkMap : Panel
             button.KeyDown += (_, e) => Navigate(tile.Index, e);
             string text = Describe(tile);
             AutomationProperties.SetName(button, text);
-            ToolTip.SetTip(button, text + "\n" + MapInspection.Describe(scene, new(tile.Position, MapPickKind.Tile)));
+            AutomationProperties.SetHelpText(button, text + "\n" + MapInspection.Describe(scene, new(tile.Position, MapPickKind.Tile)));
             cells.Add(tile.Index, (button, tile, dx, dy));
             Children.Add(button);
         }

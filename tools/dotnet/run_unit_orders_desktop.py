@@ -3,6 +3,7 @@
 import argparse
 import ctypes
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -215,6 +216,306 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     assert result['cursor']==selected['Position'] and result['selectedUnit']==result['play']['ActiveUnit']
     capture('result')
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
+
+
+def check_radius(driver, window, wait, read, capture, checks, args):
+    scale = args.scale
+
+    def ready(s):
+        return s.get('cityOpen') and (s.get('cityControls', {}).get('tile.20') or {}).get('enabled')
+
+    def report(s):
+        return s['city']['City']
+
+    def click(key):
+        hit(
+            wait(lambda s: ready(s) and (s['cityControls'].get(key) or {}).get('height', 0) > 0)[
+                'cityControls'
+            ][key]
+        )
+
+    def hit(control):
+        box = dict(control)
+        for k in ('x', 'y', 'width', 'height'):
+            box[k] *= scale
+        driver.click(window, box)
+
+    wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
+    driver.key('v')
+    state = wait(lambda s: s.get('mode') == 'View' and s['play']['CanAct'])
+    capture('map')
+    box = state['worldMap']
+    driver.move(
+        window,
+        scale * (box['x'] + box['width'] / 2 - 128 * state['camera']['Zoom']),
+        scale * (box['y'] + box['height'] / 2),
+    )
+    driver.button(1, 1)
+    driver.button(1, 0)
+    state = wait(ready)
+    capture('start')
+    checks.append(dict(name='prepared', report=report(read())))
+    assert report(state)['Name'] == 'Hazel'
+    driver.key('w')
+    wait(lambda s: s.get('cityFocus') == 'tile.20')
+    capture('focus')
+    initial = report(read())
+
+    def labor(r):
+        return [t['Index'] for t in r['Tiles'] if t['Worked']]
+
+    def values(t):
+        return t['Food'], t['Shields'], t['Trade']
+
+    def verify(r):
+        worked = [t for t in r['Tiles'] if t['Worked']]
+        assert len(worked) + len(r['Citizens']['Specialists']) == r['Size'] + 1
+        resources = r['Resources']
+        for key in ('Food', 'Shields', 'Trade'):
+            assert sum(t[key] for t in worked) == resources[key], (key, r)
+        item = r['Production']
+        net = resources['Shields'] - resources['ShieldSupport']
+        assert item['Stock'] == 2 and item['Cost'] == 50 and item['Turns'] == (48 + net - 1) // net
+
+    def record(label, s):
+        r = report(s)
+        verify(r)
+        checks.append(
+            dict(
+                name=label,
+                workers=labor(r),
+                specialists=r['Citizens']['Specialists'],
+                resources=r['Resources'],
+                production=r['Production'],
+                focus=s['cityFocus'],
+                position=r['Position'],
+            )
+        )
+
+    def navigate(index):
+        # Walk the same doubled-coordinate lattice as the keyboard, starting at the center.
+        driver.key('w')
+        wait(lambda s: s.get('cityFocus') == 'tile.20')
+        for key in routes[index]:
+            driver.key(key)
+        wait(lambda s: s.get('cityFocus') == 'tile.' + str(index))
+
+    def press(index):
+        if args.route == 'key':
+            navigate(index)
+            driver.key('space')
+        else:
+            click('tile.' + str(index))
+
+    def change(index, label):
+        old = read()['city']['Observation']['Revision']
+        press(index)
+        time.sleep(0.2)
+        s = wait(
+            lambda s: ready(s)
+            and s['city']['Observation']['Revision'] != old
+            and s.get('cityFocus') == 'tile.' + str(index)
+        )
+        record(label, s)
+        return report(s)
+
+    routes = [
+        ['Prior'],
+        ['Right'],
+        ['Next'],
+        ['Down'],
+        ['End'],
+        ['Left'],
+        ['Home'],
+        ['Up'],
+        ['Up', 'Right'],
+        ['Down', 'Right'],
+        ['Down', 'Left'],
+        ['Up', 'Left'],
+        ['Up', 'Prior'],
+        ['Right', 'Prior'],
+        ['Right', 'Next'],
+        ['Down', 'Next'],
+        ['Down', 'End'],
+        ['Left', 'End'],
+        ['Left', 'Home'],
+        ['Up', 'Home'],
+        [],
+    ]
+    boxes = read()['cityControls']
+    cells = [i for i in range(21) if boxes.get('tile.' + str(i))]
+    assert len(cells) == (12 if args.radius == 'flatborder' else 21), cells
+    for i in cells:
+        box = boxes['tile.' + str(i)]
+        assert box['width'] > 0 and box['height'] > 0
+        if args.route == 'key':
+            navigate(i)
+        else:
+            driver.move(window, scale * (box['x'] + box['width'] / 2), scale * (box['y'] + box['height'] / 2))
+            time.sleep(0.14)
+            wait(lambda s: s.get('workTile') == i)
+    checks.append(dict(name='targets', cells=cells, route=args.route, scale=scale))
+    # The empty notch between B[13] and B[14] lies inside the map's rectangle.
+    center = boxes['tile.20']
+    dx, dy = center['width'] / 2, center['height'] / 2
+
+    def point(x, y):
+        driver.move(window, scale * (center['x'] + (x + 1) * dx), scale * (center['y'] + (y + 1) * dy))
+
+    point(3.5, 0)
+    driver.button(1, 1)
+    driver.button(1, 0)
+    time.sleep(0.25)
+    assert read()['city'] == state['city']
+    for x, i in ((0.43, 20), (0.57, 0)):
+        point(x, -x)
+        wait(lambda s: s.get('workTile') == i)
+    assert not initial['Tiles'][12]['Available'] and initial['Tiles'][12]['Food'] is None
+    for i in (1, 12):
+        assert not initial['Tiles'][i]['Available'] and not initial['Tiles'][i]['Worked']
+        press(i)
+        time.sleep(0.25)
+        assert read()['city'] == state['city']
+    capture('blocked')
+
+    def panorama(label, dismiss=None):
+        old = read()['city']
+        if dismiss:
+            driver.key('v')
+        else:
+            click('view')
+        wait(lambda s: (s.get('panorama') or {}).get('close') and s['panorama']['close']['height'] > 0)
+        capture(label)
+        start = read()['panorama']['offset']
+        driver.key('Right')
+        end = wait(lambda s: s.get('panorama') and s['panorama']['offset'] > start)['panorama']['offset']
+        capture(label + '-right')
+        if args.radius == 'crowded':
+            for _ in range(18):
+                driver.key('Right')
+            capture('wonder')
+            end = read()['panorama']['offset']
+        driver.key('Left')
+        wait(lambda s: s.get('panorama') and s['panorama']['offset'] < end)
+        if dismiss:
+            driver.key(dismiss)
+        else:
+            hit(read()['panorama']['close'])
+        assert wait(ready)['city'] == old
+        checks.append(dict(name='pan-' + label, start=start, end=end, dismiss=dismiss or 'click'))
+
+    if args.radius == 'crowded':
+        assert (
+            initial['Citizens']['Specialists']
+            and initial['Resources']['Food'] < initial['Resources']['FoodRequired']
+        )
+        assert len(initial['Facilities']) >= 20 and any(f['Item'] >= 39 for f in initial['Facilities'])
+        assert initial['Disorder']
+        panorama('large-town', 'Escape')
+        click('close')
+        wait(lambda s: not s.get('cityOpen'))
+        return
+    verify(initial)
+    assert not initial['Citizens']['Specialists']
+    original = labor(initial)
+    worked = next(t for t in initial['Tiles'][:20] if t['Worked'])
+    free = [
+        t for t in initial['Tiles'][:20] if t['Available'] and not t['Worked'] and values(t) != values(worked)
+    ]
+    if args.radius == 'wrapborder':
+        free = [t for t in free if t['Position']['X'] > 10]
+    other = free[0]
+    a, b = worked['Index'], other['Index']
+    after = change(a, 'release')
+    assert labor(after) == [i for i in original if i != a]
+    assert after['Citizens']['Specialists'] == [1]
+    capture('specialist')
+    who = 'citizen.' + str(initial['Size'] - 1)
+    if args.route == 'key':
+        driver.key('s')
+        wait(lambda s: s.get('cityFocus') == who)
+        driver.key('space')
+    else:
+        click(who)
+    if args.radius == 'tiny':
+        refused = wait(lambda s: ready(s) and 'size 5' in (s.get('cityFeedback') or ''))
+        assert report(refused)['Citizens']['Specialists'] == [1]
+        capture('refused')
+    else:
+        role = wait(lambda s: ready(s) and report(s)['Citizens']['Specialists'] == [2])
+        record('tax', role)
+    changed = change(b, 'assignment')
+    assert not changed['Citizens']['Specialists']
+    assert labor(changed) == sorted([i for i in original if i != a] + [b])
+    capture('assigned')
+    checks.append(dict(name='transfer', previous=worked, assigned=other))
+    if args.radius == 'workers':
+        click('happiness')
+        wait(lambda s: s.get('cityDetail') == 'happiness')
+        large = args.width == 800
+        new_size = (1200, 850) if large else (800, 600)
+        driver.x.XResizeWindow(driver.display, window, *(round(v * scale) for v in new_size))
+        driver.x.XFlush(driver.display)
+        wait(lambda s: ready(s) and (s['cityControls']['close']['x'] > 800) == large)
+        assert labor(report(read())) == labor(changed)
+        driver.x.XResizeWindow(
+            driver.display, window, round(args.width * scale), round((600 if large else 850) * scale)
+        )
+        driver.x.XFlush(driver.display)
+        wait(lambda s: ready(s) and (s['cityControls']['close']['x'] > 800) != large)
+        capture('resized')
+        panorama('town', 'Return')
+    click('next')
+    wait(lambda s: ready(s) and report(s)['Name'] == 'Pine')
+    capture('neighbor')
+    if args.radius == 'workers':
+        panorama('pine')
+    click('previous')
+    wait(lambda s: ready(s) and report(s)['Name'] == 'Hazel')
+    assert labor(report(read())) == labor(changed)
+    auto = change(a, 'automatic')
+    assert labor(auto) == original
+    change(a, 'release-again')
+    center = change(20, 'center')
+    assert labor(center) == original
+    capture('auto')
+    if args.radius == 'workers':
+        driver.key('r')
+        wait(lambda s: s.get('cityFocus') == 'name')
+        driver.key('BackSpace')
+        click('rename')
+        invalid = wait(lambda s: ready(s) and 'visible text' in (s.get('cityFeedback') or ''))
+        assert report(invalid)['Name'] == 'Hazel'
+        capture('invalid-name')
+        click('name')
+        driver.chord('Control_L', 'a')
+        for key in 'holly':
+            driver.key(key)
+        click('rename')
+        wait(lambda s: ready(s) and report(s)['Name'] == 'holly')
+        capture('renamed')
+    click('close')
+    wait(lambda s: not s.get('cityOpen'))
+    if args.radius == 'workers':
+        capture('returned')
+        driver.key('F1')
+        shown = wait(
+            lambda s: s.get('advisorPrepared') and s.get('advisorKind') == 0 and s.get('advisorCities')
+        )
+        row = next(r for r in shown['advisorRows'] if r['Name'] == 'holly')
+        capture('status')
+        hit(read()['advisorCities']['advisors.city.' + row['Key']])
+        restored = report(wait(ready))
+        assert (
+            restored['City'] == initial['City']
+            and restored['Name'] == 'holly'
+            and labor(restored) == original
+        )
+        capture('reopened')
+        click('close')
+        wait(lambda s: s.get('advisorPrepared'))
+        driver.key('Escape')
+        wait(lambda s: not s.get('advisorsOpen') and not s.get('cityOpen'))
 
 
 def check_village(driver,window,wait,read,capture,checks,variant):
@@ -1259,9 +1560,11 @@ def main():
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--work',choices=JOBS)
-    parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
+    parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--radius',choices=['workers', 'flatborder', 'wrapborder', 'tiny', 'crowded'])
+    parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
     variants.add_argument('--village',choices=['tribe', 'mercenaries', 'metals', 'deserted', 'hostile', 'scrolls', 'nomads'])
     variants.add_argument('--stop',choices=['fighter','amphibious','zone','ford','partial','pacifist','fuel','wreck','tired','keepgoing','halt'])
     variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
@@ -1274,12 +1577,16 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    if args.radius and args.route not in ('key','pointer'):
+        parser.error('--radius uses --route key or pointer')
+    if not args.radius and args.route=='pointer':
+        parser.error('--route pointer requires --radius')
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -1295,7 +1602,10 @@ def main():
     driver = X11()
     checks = []
     with (root / 'desktop.log').open('w') as log:
-        process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        if args.scale!=1 and not args.radius:
+            parser.error('--scale requires --radius')
+        environment=dict(os.environ, AVALONIA_GLOBAL_SCALE_FACTOR=str(args.scale))
+        process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=environment)
         def read():
             try: return json.loads(snapshot.read_text())
             except (FileNotFoundError, json.JSONDecodeError): return {}
@@ -1316,7 +1626,8 @@ def main():
             driver.wait_placement(window)
             height = 600 if args.width == 800 else 850
             driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
-            driver.x.XResizeWindow(driver.display, window, args.width, height)
+            pixels=round(args.width*args.scale),round(height*args.scale)
+            driver.x.XResizeWindow(driver.display, window, *pixels)
             driver.x.XFlush(driver.display)
             time.sleep(.6)
 
@@ -1325,7 +1636,7 @@ def main():
                 path = root / (name + '.png')
                 subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
                 size = subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode()
-                assert size == f'{args.width}x{height}'
+                assert size == f'{pixels[0]}x{pixels[1]}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
 
             if kind == 'stack' or args.drop == 'trooper':
@@ -1362,7 +1673,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.village:
+            if args.radius:
+                check_radius(driver,window,wait,read,capture,checks,args)
+            elif args.village:
                 check_village(driver,window,wait,read,capture,checks,args.village)
             elif args.stop:
                 check_stop(driver,window,wait,read,capture,checks,args.stop)

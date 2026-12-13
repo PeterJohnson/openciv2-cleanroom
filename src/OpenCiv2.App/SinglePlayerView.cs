@@ -533,6 +533,21 @@ internal sealed partial class SinglePlayerView : UserControl
                 return;
             }
 
+            if (key.Key == Key.W && cityManagement.Controls.TryGetValue("tile.20", out var center))
+            {
+                key.Handled = true;
+                center.Focus();
+                return;
+            }
+
+            if (key.Key == Key.S &&
+                cityManagement.Controls.FirstOrDefault(pair => pair.Key.StartsWith("citizen.", StringComparison.Ordinal)).Value is { } specialist)
+            {
+                key.Handled = true;
+                specialist.Focus();
+                return;
+            }
+
             string? action = key.Key switch
             {
                 Key.Enter or Key.E or Key.X => "close",
@@ -1496,7 +1511,7 @@ internal sealed partial class SinglePlayerView : UserControl
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
         {
             if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error)
-            { feedback = error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code; }
+            { feedback = FailureMessage(error); }
             // P06 relevant state changes require a new preparation on the command lane.
             // Painting and pure observation never schedule this operation.
             Issue(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(selectedCity))])));
@@ -1521,6 +1536,19 @@ internal sealed partial class SinglePlayerView : UserControl
         map.AdvancePresentation(checked((long)SeamApp.Clock.Milliseconds));
     }
     private ulong slideSequence;
+    private static string FailureMessage(CommandUpdate error) =>
+        error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code switch
+        {
+            "city_too_small" => "Tax collectors and scientists require a city of size 5.",
+            "invalid_city_name" => "Enter a city name with visible text and no control characters.",
+            "worker_not_available" => "A citizen cannot work this tile.",
+            "citizen_not_specialist" => "Select a specialist to change their role.",
+            "city_not_available" => "This city is no longer available.",
+            "caravan_home_fixed" => "A trade unit with a home city cannot change it.",
+            "order_not_available" => "This unit cannot carry out that order here.",
+            _ => error.Code
+        };
+
     private void Refresh()
     {
         RefreshGraphics();
@@ -1680,12 +1708,7 @@ internal sealed partial class SinglePlayerView : UserControl
             }
         }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
-            ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code switch
-            {
-                "caravan_home_fixed" => "A trade unit with a home city cannot change it.",
-                "order_not_available" => "This unit cannot carry out that order here.",
-                _ => error.Code
-            }
+            ? FailureMessage(error)
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         RefreshSound(reboundMap);
         ShowBattles(reboundMap);
@@ -1935,6 +1958,11 @@ internal sealed partial class SinglePlayerView : UserControl
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
+        cityFeedback = cityManagement.Feedback,
+        workTile = cityManagement.WorkTile,
+        panorama = cityManagement.IsVisible && cityManagement.Panorama is { } viewCity
+            ? new { offset = viewCity.Offset, close = Box(viewCity.ReturnButton) } : null,
+        cityFocus = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value.IsKeyboardFocusWithin).Key : null,
         cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         menu = MenuSnapshot(),
         commandState = gameCommands.ToDictionary(pair => pair.Key, pair => new

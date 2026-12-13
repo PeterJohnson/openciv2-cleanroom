@@ -19,6 +19,7 @@ internal sealed class CityManagementView : Border
     private readonly Action<CityTarget, bool>? cycle;
     private readonly Grid shell = new();
     private CityPanorama? panorama;
+    internal CityPanorama? Panorama => panorama;
     internal bool Viewing => panorama is not null;
     internal bool ViewKey(Avalonia.Input.Key key) => panorama?.Handle(key) == true;
     private void Dismiss()
@@ -47,6 +48,9 @@ internal sealed class CityManagementView : Border
     private CityProductionChoices? shownChoices;
     private ulong generation;
     private string? restoreFocus;
+    private CityWorkMap? labor;
+    internal string? Feedback => IsVisible ? message.Text : null;
+    internal int? WorkTile => IsVisible ? labor?.Current : null;
     public Dictionary<string, Control> Controls { get; } = [];
 
     public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close, MapControl? map = null, Action<CityTarget, bool>? cycle = null, Action<CityTarget, UnitTarget, string>? unitAction = null)
@@ -155,9 +159,10 @@ internal sealed class CityManagementView : Border
         var field = new DockPanel();
         DockPanel.SetDock(detail, Dock.Bottom);
         field.Children.Add(detail);
+        labor = null;
         if (map?.Scene is { } scene)
         {
-            var work = new CityWorkMap(map, scene, report, detail, tile =>
+            labor = new CityWorkMap(map, scene, report, detail, tile =>
             {
                 var button = Make("tile." + tile.Index, tile.Worked && tile.Index != 20 ? "✓ Worked" : "Tile " + tile.Index,
                     () =>
@@ -174,21 +179,35 @@ internal sealed class CityManagementView : Border
                     });
                 return button;
             });
-            field.Children.Add(work);
+            field.Children.Add(labor);
         }
-        Place(overview, Panel("Labor · Center to auto-assign", field), 0, 0);
+        Place(overview, Panel("Labor (W) · Auto at center", field), 0, 0);
         Place(overview, Balance(report), 1, 0);
         var people = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var c = report.Citizens;
-        for (int index = 0; index < report.Size - c.Specialists.Count; index++)
+        int workers = report.Size - c.Specialists.Count;
+        bool compact = workers * 26 + c.Specialists.Count * 100 > 320;
+        int Mood(int index) => index < c.Happy ? 1 : index < workers - c.Unhappy ? 0 :
+            index < workers - c.ExcessUnhappy ? -1 : -2;
+        for (int index = 0; index < workers;)
         {
-            int mood = index < c.Happy ? 1 : index < report.Size - c.Specialists.Count - c.Unhappy ? 0 :
-                index < report.Size - c.Specialists.Count - c.ExcessUnhappy ? -1 : -2;
+            int mood = Mood(index++);
+            int count = 1;
+            while (compact && index < workers && Mood(index) == mood)
+            {
+                ++index;
+                ++count;
+            }
             var face = new Face(mood) { Width = 26, Height = 28 };
             string feeling = mood switch { 1 => "Happy", 0 => "Content", -1 => "Unhappy", _ => "Very unhappy" };
-            AutomationProperties.SetName(face, feeling);
-            ToolTip.SetTip(face, feeling);
+            string label = compact ? $"{count} {feeling}" : feeling;
+            AutomationProperties.SetName(face, label);
+            ToolTip.SetTip(face, label);
             people.Children.Add(face);
+            if (compact)
+            {
+                people.Children.Add(new TextBlock { Text = count.ToString(), Foreground = DesktopTheme.Ink, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 4, 0) });
+            }
         }
         var specialists = new WrapPanel();
         for (int i = 0; i < report.Citizens.Specialists.Count; ++i)
@@ -197,9 +216,22 @@ internal sealed class CityManagementView : Border
             string role = report.Citizens.Specialists[i] switch { 1 => "Entertainer", 2 => "Tax collector", 3 => "Scientist", _ => "Specialist" };
             var specialist = Make("citizen." + citizen, role, () => Command(SinglePlayerSession.Citizen, "citizen", new CommandValue.Integer(citizen)));
             string hint = report.Size < 5 ? "Tax collectors and scientists require a city of size 5." : "Select to change this specialist’s role.";
-            ToolTip.SetTip(specialist, hint);
+            if (compact)
+            {
+                specialist.Content = role[..1];
+                specialist.MinWidth = 23;
+                specialist.Padding = new(3, 1);
+                specialist.Margin = new(1);
+                specialist.HorizontalContentAlignment = HorizontalAlignment.Center;
+            }
+            AutomationProperties.SetName(specialist, $"Citizen {citizen + 1} · {role}");
+            ToolTip.SetTip(specialist, $"{role} · {hint}");
             AutomationProperties.SetHelpText(specialist, hint);
             specialists.Children.Add(specialist);
+        }
+        if (compact && c.Specialists.Count > 0)
+        {
+            people.Children.Add(new TextBlock { Text = $"  {c.Specialists.Count} × ", Foreground = DesktopTheme.Ink, VerticalAlignment = VerticalAlignment.Center });
         }
         people.Children.Add(specialists);
         var strip = new DockPanel { Background = DesktopTheme.Cream };

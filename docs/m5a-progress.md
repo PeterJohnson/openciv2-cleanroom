@@ -14,8 +14,8 @@ and return point. Local denial remains required on peer-only rows.
 | ID | Deliverable | Status | Evidence / next check |
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
-| M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
+| M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. Unit orders and turn notices remain. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1822,6 +1822,45 @@ placeholder in the authored test message is intentional. Binding, hotseat
 and bundled saves also ran. W06, U02, F04 and P06 passed 323 focused cases.
 All 3,324 native cases passed.
 
+## Worker exercise
+
+[Thirty production desktop runs](validation/m5a-work-radius.json) use
+the order driver with `--radius workers|tiny|crowded|flatborder|wrapborder`,
+each with `--route key` and `--route pointer` at 800×600, 1200×850 and
+800×600 logical at 150%. The saved starts are authored cleanroom inputs.
+The receipt comparison requires identical prepared reports, transfers and
+resulting economy across routes and sizes for each start.
+
+- Open Hazel from the map in View mode. Inspect every diamond by pointer
+  or from W with directional keys. Hit both sides of the center/northeast
+  boundary and the east gap. Try Pine's shared tile 1 and unexplored 12.
+  Neither changes the assignment. The flat edge has 12 targets instead
+  of 21. The cylindrical case assigns index 4 across the seam to x=79.
+- With no free specialist, release a worker, change the entertainer to a
+  tax collector (S then Space on the keyboard) and work a different tile.
+  In the size-one case check the size-five refusal. Verify food, shields
+  and trade against the actual worked yields, stock and remaining turns.
+  Compare automatic allocation from an idle tile with no spare citizen
+  and from center after releasing a worker. Both reproduce initial labor.
+- The size-five interior starts with 12 food, 10 eaten and 7 shields.
+  Moving from index 2 to 0 costs one shield and changes 7 turns to 8.
+  Check Happiness and resize without losing the change. Cycle to Pine
+  and back. Reject an empty rename, accept holly and inspect its map
+  label. Reopen the same city from F1, close back into the report.
+- Pan City View for both cities. Return by Enter or the on-screen button.
+  The size-24 case has disorder, a food deficit and six entertainers.
+  Pan past 20 improvements to the wonder and return with Escape.
+  The prepared reports stay unchanged throughout illustration viewing.
+
+At minimum width the first label was cut off, the crowded strip hid
+specialists and a failed rename exposed an internal code after recalculation.
+The revised heading, grouped mood counts and shared error handling address
+these findings. A floating tooltip interfered with target traversal. The
+fixed detail below the map and accessible help now carry that information.
+[Control checks](validation/m5a-radius-controls.json) cover desktop binding,
+advisors, hotseat and bundled saves. P06, C02–04 and C06 passed 115 cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1873,9 +1912,9 @@ All 3,324 native cases passed.
 | MP16 | Battle, special attack and result · U06/U07 | desktop checked | [Battle feedback](#battle-feedback). |
 | MP17 | Village, landing or uprising · W06/U02 | desktop checked | [Village alerts](#village-alerts). |
 | MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |
-| CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |
-| CI02 | City View · P06 §9 | open | [City input](#city-input) |
-| CI03 | Rename · C01/P06 | open | [City input](#city-input) |
+| CI01 | Open city or change detail · P06 §§2–7 | open | [Worker exercise](#worker-exercise). Mandatory turn return still open. |
+| CI02 | City View · P06 §9 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
+| CI03 | Rename · C01/P06 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI04 | Present and supported units · P06 §6 | open | [City details](#city-details) covers empty state |
 | CI05 | Change Production · P06/C06 | open | [City input](#city-input) |
 | CI06 | Switch production · C06 | open | — |

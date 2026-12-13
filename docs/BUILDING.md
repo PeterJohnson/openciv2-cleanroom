@@ -146,13 +146,17 @@ form. Explicit graphics arguments override the saved pair for this launch.
 
 In an owned city, the labor map shows the surrounding tiles. Click a worked
 tile to free a citizen, then click an available tile to put that citizen back
-to work. Click the center to let the game assign workers. Select a specialist
-to change roles. On a focused work tile, use the arrow keys or Home, End,
+to work. Click the center to let the game assign workers. Clicking an idle
+tile without a spare citizen also asks for automatic placement. Select a
+specialist to change roles. A crowded strip groups faces by mood and shows
+each specialist separately (E for entertainer, T for tax collector and S for
+scientist). Tax collectors and scientists need a city of size five. On a focused work tile, use the arrow keys or Home, End,
 Page Up and Page Down to move and Space to assign. **City View** opens a
 separate illustration. Use Left and Right to pan and Escape to return.
 The lower detail tabs switch between units and trade, Happiness, the
 support map, automation and city information. With **Enter closes city**
-enabled, H shows Happiness, M shows the support map, I restores units
+enabled, W focuses the center tile and S focuses the first specialist.
+H shows Happiness, M shows the support map, I restores units
 and trade, and V opens City View. Escape closes the city independently.
 
 Use **Game → Save game** (Ctrl+S or uppercase S on the map) to choose a
