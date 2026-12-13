@@ -1061,6 +1061,31 @@ No claim about network notices or independent original-game observations.
 passed alongside 3,324 native cases. Local targets-native.json
 SHA-256 `e92db328c151ac2968938097aa6d509c85ab27e98beaa08cd328fbd4aff773a8`.
 
+## Unit missions and diplomatic incidents
+
+[Thirty X11 runs](validation/m5a-agents.json) from synthetic native saves
+at both sizes. Down at (14, 16) offered the identified neighboring unit.
+The first screenshots showed a false unavailable warning because the
+target was foreign. Inspected the corrected prompts. Escape, refusal,
+short funds and Democracy kept the original roster. Paying 47 for Unit 2
+or 188 for Unit 0 charged exactly once and added the corresponding unit
+at (14, 18) with zero spent moves. Sabotage reported the opponent and
+cost the agent. See also [returns to Homeland](#city-missions) and
+[interception before success](#mission-targets-and-consequences).
+
+After theft the actor's log and F3 distinguished leniency from a broken
+alliance, revenge under Fundamentalism and Democracy falling to Anarchy
+with war. The broken alliance test now checks the native fixture's
+displayed None label. In reverse, End Turn let an AI agent enter Homeland.
+The defender could forgive or act. F3 confirmed peace or war, alliance
+or no treaty. Only the allied cases reported transfer of advance 12 in
+the log. No private agent fate appeared there. Play resumed each time.
+
+[Desktop isolation checks](validation/m5a-agents-regression.json) and
+97 V06 regressions passed, including local recruitment, victim
+desertion and third-party exclusion. Local agents-focused.log SHA-256
+`70cf0524806e80d221a94f515b392d01d7e726775cbc0d47e8065efa2116e975`. Cleanroom integration evidence only.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1176,9 +1201,9 @@ SHA-256 `e92db328c151ac2968938097aa6d509c85ab27e98beaa08cd328fbd4aff773a8`.
 | ES03 | Sabotage or poison · V06 §6 | desktop checked | [Partial coverage](#city-missions). [Mission targets](#mission-targets-and-consequences). |
 | ES04 | Plant device · V06 §7 | desktop checked | [Mission targets](#mission-targets-and-consequences). |
 | ES05 | Incite revolt · V06 §8 | desktop checked | [City missions](#city-missions). |
-| ES06 | Unit mission · V06 §9 | open | — |
-| ES07 | Agent result · V06 §2 | open | [Partial coverage](#city-missions). |
-| ES08 | Incident and scandal · V06 §11 | open | — |
+| ES06 | Unit mission · V06 §9 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
+| ES07 | Agent result · V06 §2 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
+| ES08 | Incident and scandal · V06 §11 | desktop checked | [Unit missions and diplomatic incidents](#unit-missions-and-diplomatic-incidents). |
 | HL01 | Civilopedia and contextual help · P04/P08 | open | [Civilopedia](#civilopedia). |
 | HL02 | Advances and technology tree · P08 §§12–13 | open | [Civilopedia](#civilopedia). |
 | HL03 | Improvements and wonders · P08 §11 | open | [Civilopedia](#civilopedia). |

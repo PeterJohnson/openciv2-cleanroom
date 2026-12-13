@@ -64,6 +64,8 @@ public sealed class SinglePlayerMissionPresentation(Func<OperationContext> curre
     public void NoRevolt(CityTarget city, string name, int actor) => Tell(actor, $"{name} cannot be incited to revolt under {Democracy}.");
     public void Incorruptible(UnitMissionSubject target, int actor) => Tell(actor,
         $"The {target.Adjective} {target.Name} cannot be bribed under {Democracy}.");
+    public void Recruited(UnitMissionSubject unit, int gold) => Tell(unit.Owner,
+        $"{unit.Name} has joined your forces for {gold} gold.");
     public void Deserted(UnitMissionSubject target, string newOwnerPlural) => Tell(viewer(),
         $"Your {target.Name} deserted to the {newOwnerPlural}.");
     public void Sabotaged(UnitMissionSubject actor, UnitMissionSubject target) => Tell(actor.Owner,

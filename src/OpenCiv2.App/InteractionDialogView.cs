@@ -589,8 +589,9 @@ internal sealed partial class InteractionDialogView : UserControl
         herald.Show(showHerald ? view.Identity : null, showHerald ? heraldContent?.Invoke(view.Identity) : null);
         history.Show(view.Spec.PowerHistory);
         city.Show(view.Spec.CityReport, icons, overview: true);
+        // A mission identifies a foreign target through the authorized prompt, outside our unit roster.
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
-            && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : DescribeTarget(view.Spec.Target);
+            && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : MissionDisplay.Read(view.Spec) is null ? DescribeTarget(view.Spec.Target) : "";
         if (view.Spec.CityReport is not null && view.Spec.Prompt == "City: " + view.Spec.CityReport.Name)
         {
             prompt.IsVisible = false;

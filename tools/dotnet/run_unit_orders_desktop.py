@@ -571,8 +571,11 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    espionage=('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
-    variants.add_argument('--foreign',choices=espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    pretexts=('pretext','pardon','disavow','forgive')
+    field_missions=('bribeback','bribeno','bribeimmune','bribepoor','bribeone','bribetwo','hitunit')
+    incidents=('clemency','scandal','terror','rupture')
+    espionage=incidents+('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
+    variants.add_argument('--foreign',choices=pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -659,7 +662,104 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign in espionage+('established', 'spyback', 'embassyvisit', 'investigate', 'quote', 'broke', 'incite', 'immune', 'doublepay', 'theft', 'sabotage', 'poison'):
+            if args.foreign in pretexts:
+                def choose(key):
+                    time.sleep(.32)
+                    driver.click(window,read()['choices'][str(key)])
+                allied=args.foreign in ('disavow','forgive')
+                act=args.foreign in ('pretext','disavow')
+                capture('before')
+                driver.click(window,read()['controls']['end'])
+                previous=None
+                seen=False
+                for i in range(10):
+                    stage=wait(lambda s:s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,previous)
+                        or seen and not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                    if not stage.get('prompt'):
+                        break
+                    previous=stage['command']['Interaction']['Id']
+                    prompt=stage['prompt']
+                    if prompt.startswith('Espionage incident'):
+                        assert not seen and set(stage['choices'])=={'0','1'}
+                        assert 'Cedar Union' in prompt and 'River League' in prompt
+                        assert ('Cancel the alliance' if allied else 'Declare war') in prompt
+                        capture('incident')
+                        checks.append(dict(name='pretext',text=prompt,accepted=act))
+                        seen=True
+                        choose(int(act))
+                    elif prompt.startswith(('High Council','Receive an emissary')):
+                        choose(1)
+                    elif prompt.startswith('Historian report'):
+                        choose(0)
+                    else:
+                        raise AssertionError(prompt)
+                assert seen and not stage.get('prompt')
+                capture('continued')
+                driver.key('F3')
+                report=wait(lambda s:(s.get('prompt') or '').startswith('Foreign Minister'))
+                row=next(line for line in report['prompt'].splitlines() if 'Cedar Union' in line)
+                capture('relations')
+                expected={'pretext':' War.','pardon':' Peace.','disavow':' None.','forgive':' Alliance.'}
+                assert expected[args.foreign] in row,row
+                choose(-1)
+                wait(lambda s:not s.get('prompt'))
+                driver.click(window,read()['controls']['tools'])
+                log=wait(lambda s:s.get('log'))['log']
+                capture('disclosure')
+                assert ('Cedar Union acquired Advance 12 from River League.' in log)==allied
+                assert 'Your Unit 47' not in log
+                checks.append(dict(name='observer',report=row,log=log))
+                driver.key('Escape')
+            elif args.foreign in field_missions:
+                def choose(key):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(key)])
+                wait(lambda s:s['commandState']['move.3']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])
+                capture('start')
+                driver.key('Down')
+                offered=wait(lambda s:(s.get('mission') or {}).get('Heading')=='Unit mission')
+                capture('orders')
+                kind=0 if args.foreign=='bribetwo' else 2
+                assert offered['mission']['Location']==f'Cedar Unit {kind}'
+                assert set(offered['choices'])=={'0','1'}
+                paid=0
+                if args.foreign=='bribeback':
+                    driver.key('Escape')
+                elif args.foreign=='hitunit':
+                    choose(1)
+                else:
+                    choose(0)
+                    if args.foreign!='bribeimmune':
+                        quote=wait(lambda s:(s.get('mission') or {}).get('Heading')=='Bribe unit')
+                        capture('quote')
+                        assert quote['mission']['Location']==offered['mission']['Location']
+                        price=quote['mission']['Price']
+                        assert price>0 and str(start['play']['Gold']) in quote['mission']['Context']
+                        if args.foreign=='bribepoor':
+                            assert price>start['play']['Gold'] and list(quote['choices'])==['0']
+                        if args.foreign in ('bribeone','bribetwo'):
+                            paid=price
+                        choose(1 if paid else 0)
+                closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                capture('after')
+                assert closed['command']['Correlation']==offered['command']['Correlation']
+                assert closed['play']['Gold']==start['play']['Gold']-paid
+                units=[r['Unit'] for r in closed['play']['Units']]
+                if paid:
+                    assert len(units)==2
+                    recruit=next(u for u in units if u['Type']['Value']==kind)
+                    assert recruit['Position']=={'X':14,'Y':18} and recruit['MovesUsed']==0
+                    assert f'Unit {kind} has joined your forces for {paid} gold' in closed['strip']
+                elif args.foreign!='hitunit':
+                    assert len(units)==1
+                driver.click(window,read()['controls']['tools'])
+                log=wait(lambda s:s.get('log'))['log']
+                capture('report')
+                if args.foreign=='bribeimmune': assert 'Cedar Unit 2 cannot be bribed' in log
+                if args.foreign=='hitunit': assert 'sabotaging the Cedar Unit 2' in log and not units
+                checks.append(dict(name='transfer',units=units,paid=paid,log=log))
+                driver.key('Escape')
+            elif args.foreign in espionage+('established', 'spyback', 'embassyvisit', 'investigate', 'quote', 'broke', 'incite', 'immune', 'doublepay', 'theft', 'sabotage', 'poison'):
                 def reply(value):
                     time.sleep(.3)
                     driver.click(window,read()['choices'][str(value)])
@@ -828,6 +928,10 @@ def main():
                     log=wait(lambda s:s.get('log'))['log']
                     capture('result')
                     expected={
+                        'clemency':'show leniency',
+                        'scandal':'forces your government to resign',
+                        'terror':'vow revenge',
+                        'rupture':'breaking their alliance',
                         'emptyvault':'no technology available to steal in Hilltop',
                         'failedtheft':'Unit 47 was caught and lost',
                         'randomtech':'Technology theft in Hilltop: Advance 12',
@@ -859,13 +963,17 @@ def main():
                         assert acquired==(['advance.12'] if args.foreign in ('randomtech','repeattheft','stealgoal') else [])
                         checks.append(dict(name='knowledge',acquired=acquired))
                         driver.key('Escape')
-                    if major:
+                    if args.foreign in incidents:
+                        assert (closed['play']['Government']['Id']==0)==(args.foreign=='scandal')
+                        assert not closed['play']['Units']
+                    if major or args.foreign in incidents:
                         driver.key('F3')
                         summary=ask('Foreign Minister')
                         row=next(line for line in summary['prompt'].splitlines() if 'Cedar Union' in line)
                         capture('relations')
                         checks.append(dict(name='relations',row=row))
-                        assert (' War.' if args.foreign=='exposed' else ' Peace.') in row,row
+                        expected={'exposed':' War.','scandal':' War.','clemency':' Alliance.','rupture':' None.'}
+                        assert expected.get(args.foreign,' Peace.') in row,row
                         reply(-1)
                 checks.append(dict(name='mission-result',strip=closed['strip'],gold=closed['play']['Gold'],units=len(closed['play']['Units']),towns=towns))
             elif args.foreign in ('warning', 'withdraw', 'violate', 'democracy', 'demand'):

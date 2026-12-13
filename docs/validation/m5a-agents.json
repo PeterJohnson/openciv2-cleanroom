@@ -1,0 +1,1798 @@
+[
+  {
+    "path": "build/m5a/foreignpretext800-9/receipt.json",
+    "sha256": "e3d1fe15a82c58a7da7535903ba6189e9464ce714026eb3014c42a2e66e103cf",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "7f998f5ad8aee34636f57e5d01adfb116b70ec4210588ea608be01d4b17c3c38",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "0d1b8cfd9befb21a21a1837835507d889cc9738ec077461777e5194888d4791d",
+        "size": "800x600"
+      },
+      {
+        "name": "incident",
+        "sha256": "58fc2af69c39c803fce3f03b2f3bc5f2558295ef3f59a53ee1603cc5ba7d0bfe",
+        "size": "800x600"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nDeclare war?",
+        "accepted": true
+      },
+      {
+        "name": "continued",
+        "sha256": "a11c6d413f4025105cc4dc1fdb588e726811bad0cd57c9eaf4ee227e67ca7779",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "sha256": "3046bfaad732fec1d14a1915979d80a96beec935083bbf0d1a1d0ab685b46d80",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "ef4d0c112757e06d2cd8ec99643d572fc3684a30892393b9a89c7ebd22b0203b",
+        "size": "800x600"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 4; War. No embassy.",
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignpretext1200-9/receipt.json",
+    "sha256": "6475e25126c1555f09eb45003c1a5b29e6e60d04366fb416c6bb17e57a54f1fa",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "9c3034cecf58de63d50e0dabb6f017668831c9e0f995e6b6ff08bbb250d4dc78",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "7c95cc2717ff6a4fb920d2f9e82d405f1c7952a67f964f009b407d751a076b1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "incident",
+        "sha256": "22dc7e95a79858aaa1975cabcf79d457be1c74a5f9a725bad7d31b8a09fcea0f",
+        "size": "1200x850"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nDeclare war?",
+        "accepted": true
+      },
+      {
+        "name": "continued",
+        "sha256": "8f26a86cf3f739a2b29b932484a92f0acce35a554471a1a0088e4cb3bab0a5b8",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "sha256": "f462a29674053a9f196b6c089d9dada991d1e7526f50e003139c9c56f8f1a7c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "8a4af6e06ecd13213eeee05f5496dcf5ce1f3362359fa3c6b33959dafcc89e4c",
+        "size": "1200x850"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 4; War. No embassy.",
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignpardon800-9/receipt.json",
+    "sha256": "dfb0a58116da855498eb7d5dddbc5a867800784e37c7f93f9caa9225470f5ed2",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "20c9afbebc16c2b8c6631a695955b226a775324a3d4cb7d4f4c2af7fd75ede6d",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "d96c70e09e4e40b03f7c2893fff72eefb91415e97cca54640c61a048e09940ff",
+        "size": "800x600"
+      },
+      {
+        "name": "incident",
+        "sha256": "58fc2af69c39c803fce3f03b2f3bc5f2558295ef3f59a53ee1603cc5ba7d0bfe",
+        "size": "800x600"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nDeclare war?",
+        "accepted": false
+      },
+      {
+        "name": "continued",
+        "sha256": "c6391163f29c5184ad5b3a9fc475f03eed744a4e08e78f87a66cca1f5d891c26",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "sha256": "1800c191e69501662efc514ed74e5a0a6a03e3d433de00307ee1d473178be5f2",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "ef4d0c112757e06d2cd8ec99643d572fc3684a30892393b9a89c7ebd22b0203b",
+        "size": "800x600"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. No embassy.",
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignpardon1200-9/receipt.json",
+    "sha256": "cc8bd6a6bf13d4b2fdbd7d6aa5a43dfc14a95c18dfcd759c5a12328823f4b283",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "2230c77347fae8a70c59054657ada8cac477a95c9fc21c74326c80b3cc985a64",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "7c95cc2717ff6a4fb920d2f9e82d405f1c7952a67f964f009b407d751a076b1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "incident",
+        "sha256": "22dc7e95a79858aaa1975cabcf79d457be1c74a5f9a725bad7d31b8a09fcea0f",
+        "size": "1200x850"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nDeclare war?",
+        "accepted": false
+      },
+      {
+        "name": "continued",
+        "sha256": "8f26a86cf3f739a2b29b932484a92f0acce35a554471a1a0088e4cb3bab0a5b8",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "sha256": "b1e619a3a2f60c1c9c46e72a2bab4c72ea93fec44de85d659fd03819c2cdabf1",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "8a4af6e06ecd13213eeee05f5496dcf5ce1f3362359fa3c6b33959dafcc89e4c",
+        "size": "1200x850"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. No embassy.",
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreigndisavow800-9/receipt.json",
+    "sha256": "077847830d970948e67933c40eaf7ae5af654f507c0414c5b31ea21e85077530",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "b9a06ac24f2a9b3f5f0c34199b1931cea0cd528e0b21b4a490c5cde1490a583a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "d96c70e09e4e40b03f7c2893fff72eefb91415e97cca54640c61a048e09940ff",
+        "size": "800x600"
+      },
+      {
+        "name": "incident",
+        "sha256": "5822f7ebe5069a671761a31e9ed6a70c7facedd02bf0278ed1fb9765302469f2",
+        "size": "800x600"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nCancel the alliance?",
+        "accepted": true
+      },
+      {
+        "name": "continued",
+        "sha256": "63b761378e106127d8ad1f42b153b2f215d99d597a93ef8e2ddc3d07f53322e0",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "sha256": "85f39623bf6a567080aaa9bc0b7c84d9893a4f3a7319e1ee01701db53d783d63",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "328fa62115f17d31b8f758ee0ddb925ceaa3d726d8a4aa719d07cfe3c9c3feb0",
+        "size": "800x600"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; None. No embassy.",
+        "log": "Cedar Union acquired Advance 12 from River League.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreigndisavow1200-9/receipt.json",
+    "sha256": "be3e1554adfaf3fe306b2cb22e3fd1b58c0fcf8cc202e553d594aca0902f23fa",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "ab55230522e00f95f3e6d99635ca068e8738b1a9fdf7491f4700feed0d7fbc5b",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "7c95cc2717ff6a4fb920d2f9e82d405f1c7952a67f964f009b407d751a076b1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "incident",
+        "sha256": "24a3c15fb3a956f55663485e5a7b9202908690ff0cd807b2e152a534a76b9fff",
+        "size": "1200x850"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nCancel the alliance?",
+        "accepted": true
+      },
+      {
+        "name": "continued",
+        "sha256": "80f4fb76a512724f2f098f14718c75cc65ae0f5412ab813168e937927bec9ead",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "sha256": "b7bfcd3afeebb2ac63562551e7d828ea900a341ef374553ec8d181a243205f09",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "00fae87e11cb99db9f48c7ea159daa84a34efd5b89640544778751081a39958f",
+        "size": "1200x850"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; None. No embassy.",
+        "log": "Cedar Union acquired Advance 12 from River League.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignforgive800-9/receipt.json",
+    "sha256": "e51fc67ffa5f4ada763551a31ee39197037003a5bdde6061fe6dd26db107c739",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "456019d7184d8f54f935ebddf916667d044be8a3f34bde3aca3a51a08613b476",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "0d1b8cfd9befb21a21a1837835507d889cc9738ec077461777e5194888d4791d",
+        "size": "800x600"
+      },
+      {
+        "name": "incident",
+        "sha256": "5822f7ebe5069a671761a31e9ed6a70c7facedd02bf0278ed1fb9765302469f2",
+        "size": "800x600"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nCancel the alliance?",
+        "accepted": false
+      },
+      {
+        "name": "continued",
+        "sha256": "63b761378e106127d8ad1f42b153b2f215d99d597a93ef8e2ddc3d07f53322e0",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "sha256": "9e10ba7cfd95ae456818e05aa76a03f59d8732b08b914c5aa740e0ee933f64cf",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "328fa62115f17d31b8f758ee0ddb925ceaa3d726d8a4aa719d07cfe3c9c3feb0",
+        "size": "800x600"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 2; Alliance. No embassy.",
+        "log": "Cedar Union acquired Advance 12 from River League.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignforgive1200-9/receipt.json",
+    "sha256": "d5e831f7f93428ca59f6976c8f5f05e387b8c46a4a2e5b7508d5624fe56f358f",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "1f88a0d950c37e502d19e93c9e11382dfeb6ac1d91231431b5ab234a19e32a99",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "7c95cc2717ff6a4fb920d2f9e82d405f1c7952a67f964f009b407d751a076b1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "incident",
+        "sha256": "24a3c15fb3a956f55663485e5a7b9202908690ff0cd807b2e152a534a76b9fff",
+        "size": "1200x850"
+      },
+      {
+        "name": "pretext",
+        "text": "Espionage incident\nCedar Union agents were caught acting against the River League.\nCancel the alliance?",
+        "accepted": false
+      },
+      {
+        "name": "continued",
+        "sha256": "a523a9189da45cd6aefec9bae9b268cef963d84f8932040e96bb832d30a6b4b5",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "sha256": "42b1765b7653c5a91632ee461edf3eb432de82f21c7f3f0cc9581558960aa0aa",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "sha256": "00fae87e11cb99db9f48c7ea159daa84a34efd5b89640544778751081a39958f",
+        "size": "1200x850"
+      },
+      {
+        "name": "observer",
+        "report": "Leader Morgan of the Cedar Union: diplomaticAttitudes 2; Alliance. No embassy.",
+        "log": "Cedar Union acquired Advance 12 from River League.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeback800-9/receipt.json",
+    "sha256": "8ea1b837495c8a0a27bfab9e18586e4d84134755483434c2ab37e24378ccbf4e",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "22f262c0e4fcf856fe7cc85eed9d2f5c1fb2b2642d94452f1ff26cc3ecdd1ccc",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1cbfcc145d0e33c45f77f6734021dc295d39b827988862b12cf66d84b8ade24d",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "60fccb3faf629b5deb8c15e46d604acfef8af0d5e6dbde5a3c5c48223e046d5b",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "ec22ce7de8b5e7f244b1db3cbc7c36f42d7d7a3357487693b241a97b05bd4958",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "4379f2f000f41dd0e51cd83b8543158423db478b235bd3e6b0d7d03f4a549deb",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeback1200-9/receipt.json",
+    "sha256": "18b0d26bf48f5556b80b612e16ac2876ed5bf37f5e1ba09c48a23869f4db39b5",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "a7625466420c34793f9736623751b69d24576efdf12505aaf6c5f5cfe2886e74",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b67383cc5a483350c7ae72940b306606404526209c0bd8e8d2c3b734eaf59b80",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "24addfdf945e9de7e36d943ca926aeb1ad2bf419b83ec0caad7d9676d8c8c4ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "302d71c42f915191d4164fa8bdebe0c5f131ccf5270fb9cae0efcb0b2e2521b9",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "b8a6ac8764784228cd231f0b90ccf012a16c4ee50336f6bb02803618cf9e6f97",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeno800-9/receipt.json",
+    "sha256": "42f010f5d46de5906cc726dacad75111dbbad005cee51423aed8bbdd0c16827e",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "234b4a70310a8311af9b96ca057be8b2459aa2740f4fe039eae27be0b9935533",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1cbfcc145d0e33c45f77f6734021dc295d39b827988862b12cf66d84b8ade24d",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "60fccb3faf629b5deb8c15e46d604acfef8af0d5e6dbde5a3c5c48223e046d5b",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "665f461671ba510e6be0af18986947bb6b205c13c77ffe1925623e6776aaf667",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "ec22ce7de8b5e7f244b1db3cbc7c36f42d7d7a3357487693b241a97b05bd4958",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "4379f2f000f41dd0e51cd83b8543158423db478b235bd3e6b0d7d03f4a549deb",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeno1200-9/receipt.json",
+    "sha256": "2a5ba626d78d7d03bf1859c4cb88f7e25e12504938ead256f8a9cb47bd27ee86",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "1edeb2d119e5de7f7080cdc91aec69ed45a7fe094943181a654675da192d7f1c",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b67383cc5a483350c7ae72940b306606404526209c0bd8e8d2c3b734eaf59b80",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "24addfdf945e9de7e36d943ca926aeb1ad2bf419b83ec0caad7d9676d8c8c4ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "6ec192eedbbb67367b03accf8f12db79746900bbe558177e57edb7b95a6519ab",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "84bd9137d25c1e6c5c084e559d293f41781accbc6a7e7c52af58f5b926e9f108",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "b8a6ac8764784228cd231f0b90ccf012a16c4ee50336f6bb02803618cf9e6f97",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeimmune800-9/receipt.json",
+    "sha256": "9492826c42993dd31534f41b0ff9690793a5d62a8088f8efb1bcd10e81d8ee3a",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "61450d4bfb248264870a8807959feae124f3b830af3a031c4fac0526ec0296b2",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1cbfcc145d0e33c45f77f6734021dc295d39b827988862b12cf66d84b8ade24d",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "60fccb3faf629b5deb8c15e46d604acfef8af0d5e6dbde5a3c5c48223e046d5b",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "917500be56f4083f286cbf522364d7348dcdff2d5ab5426390748ec3ddbaebc3",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "e3a3c2a265e01312dd4ae55972d50cef3b8b771ebeb5c48810690b3674490949",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "The Cedar Unit 2 cannot be bribed under governments 6.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeimmune1200-9/receipt.json",
+    "sha256": "1e8dd49694c118c89c90ee31cec28d76b8a4e72bab18c0f848de224d791d7aaa",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "abe1df41245584ee24832b39f267f6eabd0d3c73800c2f7660c33beed85bc5bf",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b67383cc5a483350c7ae72940b306606404526209c0bd8e8d2c3b734eaf59b80",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "24addfdf945e9de7e36d943ca926aeb1ad2bf419b83ec0caad7d9676d8c8c4ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "93861dc890ab5719f0b1a71ebfd469c5296a7c2ee0dae433c7917224dd412974",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "7ec415d1f6ac5fd24ba0160676a5852052028b6d0381054fa5806d8fc9b3b2d6",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "The Cedar Unit 2 cannot be bribed under governments 6.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribepoor800-9/receipt.json",
+    "sha256": "33228b4d7d354e8c3671d0cbdae6b7490d48dbdedaf05b83dd0dcdf2969f8518",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "28c30388a4e8dc62d826815f0c98a39efb014de988794631df9ce3d51e5c11a6",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "fb913dd2f29c883c47dba9cb5bee8fe2c0b7bdce7d693c552391699f14976850",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "62297a2ddb0db6d298c0b20ed7f6cc78794a4f99fea1c451680dddb45f9bb14a",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "106ae2020080b40fa464f343b0dee5157d6f7a2a1d774722c606fb63eef4f04b",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "fb913dd2f29c883c47dba9cb5bee8fe2c0b7bdce7d693c552391699f14976850",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "3f6376ecbf9c458aa15ba5468d48fc86ca6533bfe4fdf388c58e17cbfe417464",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribepoor1200-9/receipt.json",
+    "sha256": "915fdea5c911349ea01e0d4286cb3fcb43e7cf4d9c218ec01dc5da30d7cf05e2",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "2b405c20e10f11755ac5578d68f170fca55d527486cca6ba4d1bab965b0a5d2d",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "37835d5ae15b9c60ca0f4b11fac571ce4ac4daa532125699b3ecef7c9efaf783",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "8cdd3b001bf1605d95bd99d80d20a1bb571cde74fda1232e66149a7343c8d601",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "d904e911c2b3d21a1cf0d072275d782f50855ecff1ed44f83111088bd8666e0e",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "1efa5ccb42ec1dfa5526821a89c22e6a59783343872c9cc1932655a0cb932d4e",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "6d6c0779a3a50df9759c9869f0ffc620950609629e9f06bfcc1d4d25574588c1",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "paid": 0,
+        "log": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeone800-9/receipt.json",
+    "sha256": "b36b5b1d3101b4da58a89b3e9ca724b00c858226d2e14aefb69515601c6d4989",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "de7b6f0371ae8f07848754ac878e1e9a03cbf351debfbe22808fbbc6650f5151",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1cbfcc145d0e33c45f77f6734021dc295d39b827988862b12cf66d84b8ade24d",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "60fccb3faf629b5deb8c15e46d604acfef8af0d5e6dbde5a3c5c48223e046d5b",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "665f461671ba510e6be0af18986947bb6b205c13c77ffe1925623e6776aaf667",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "f6db5b9e550902aa57dc988979239b492bc0383b7f62561bf17de78d88cc7ff9",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "662a36561f737f2f92d3a81261ce1bcd4dc7718aa7a9a9718124eacdd36e171f",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": null
+          }
+        ],
+        "paid": 47,
+        "log": "Unit 2 has joined your forces for 47 gold.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribeone1200-9/receipt.json",
+    "sha256": "9b2ccb44628343e166c43d11f13bd70f2766cd047b0106394e1735ce96ca01e8",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "df334fba3efeea9eff20b4db315962b55f18a2bcb3367956f77baf763c0e7673",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "7df0d9245f7287009a008f5efbbf819fd2bbf4cf78896bd4c143e15db71d1fca",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "24addfdf945e9de7e36d943ca926aeb1ad2bf419b83ec0caad7d9676d8c8c4ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "6ec192eedbbb67367b03accf8f12db79746900bbe558177e57edb7b95a6519ab",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "71b0ce079714c38be1cf9278279c37b5adf2538c7708d335aaff3566c43b9ee3",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "6c18970646e7ba497e2e8f795098a4869329fe36b97aae3aa9a2e80c11a1f8bf",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": null
+          }
+        ],
+        "paid": 47,
+        "log": "Unit 2 has joined your forces for 47 gold.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribetwo800-9/receipt.json",
+    "sha256": "1cd40c38749079ccc4bae8f2092dd070e492928a5e3645f53e315e4fd324cd02",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "179d64569bfc195e668e81286f78bca3f96dacc7fe9a501ce782912e9402a9d1",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "1cbfcc145d0e33c45f77f6734021dc295d39b827988862b12cf66d84b8ade24d",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "fedb212ccf31a109cf9534a25ddfe9d971c2e21fff2c06ee9b443d29e281fe63",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "6643c4b8b5baa84ffb88ff80c99d272ae7ef825afe347b06807319b94f8124df",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "00826e44deabac0c9d1e74c130d0936b9489ad39aa6234dc86719cb44f8e84ee",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "e49b28e3ebc78c469e0d441086e1f33f2509a7320e86f92b45c2a3b2a86d58ab",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": null
+          }
+        ],
+        "paid": 188,
+        "log": "Unit 0 has joined your forces for 188 gold.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignbribetwo1200-9/receipt.json",
+    "sha256": "838cd9c545aa916ac4b896cec80452623fd8b6b25184a45eec7561ffab541003",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "107a8a40fb4aad081a533417878a067dcbb7789ec9a75ff97e09e2d80f09b6a5",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b67383cc5a483350c7ae72940b306606404526209c0bd8e8d2c3b734eaf59b80",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "64edd076756735cdf7261b83f2efce12863eae20044d202b8913fda9e24c9932",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "f35735705989356640d83c537a51df3dcb97d79dccef7b1a8874ee4f581a2ea9",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "e5f992b518f31b32caa7ce7c94123356b8300672cbe018cea6924f6a12c6b396",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "bb3eb2bb81378a4814cf911160478dd403ba759f3fea6dfb6696b0787118445b",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 47
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 18
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": null
+          }
+        ],
+        "paid": 188,
+        "log": "Unit 0 has joined your forces for 188 gold.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignhitunit800-9/receipt.json",
+    "sha256": "c9220c2bfeae2937117b0598843ef2017442e5ac82d5eed4455ea1de3e98b738",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "98a7e8e1ea97d023c2250e079a29fafc03aabc649494af33359bc6ed82b6abbe",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "ec22ce7de8b5e7f244b1db3cbc7c36f42d7d7a3357487693b241a97b05bd4958",
+        "size": "800x600"
+      },
+      {
+        "name": "orders",
+        "sha256": "60fccb3faf629b5deb8c15e46d604acfef8af0d5e6dbde5a3c5c48223e046d5b",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "c560eb50631a7ec056e4941338a7d933acc81b314cd129045bf1f216440cf48f",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "202c21cbf79f7e2ee6d7105eb230a2ce124c55c1517ac40b700deef242075e89",
+        "size": "800x600"
+      },
+      {
+        "name": "transfer",
+        "units": [],
+        "paid": 0,
+        "log": "Your Unit 47 died during the escape attempt.\nYour Unit 47 is sabotaging the Cedar Unit 2.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignhitunit1200-9/receipt.json",
+    "sha256": "30fb7def6391747636a71e93cfbb011d690344801c756daefa0c99806621a4a6",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "b5014fc399b5832a06abbff654742f7db1e41fccc03b87a916ce34088092365e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b67383cc5a483350c7ae72940b306606404526209c0bd8e8d2c3b734eaf59b80",
+        "size": "1200x850"
+      },
+      {
+        "name": "orders",
+        "sha256": "24addfdf945e9de7e36d943ca926aeb1ad2bf419b83ec0caad7d9676d8c8c4ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "4f9b5751ccab1dc9e0a99935577da0b5fb9b8f58516ee18cce2bf380496cee9e",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "0a9aa59feafe2a4920db5a46374141ed046fe9fbbd2f1caf477079e9cd9798a1",
+        "size": "1200x850"
+      },
+      {
+        "name": "transfer",
+        "units": [],
+        "paid": 0,
+        "log": "Your Unit 47 died during the escape attempt.\nYour Unit 47 is sabotaging the Cedar Unit 2.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignclemency800-9/receipt.json",
+    "sha256": "ddfb02edcabee3824ef214a2362ef2f62ac1b745ce672f6db0d7be62e7d6765c",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "42e8c8d86a18d95a814c6431fd618fb24fad354c9c814a211e55ec5c1d4d033f",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "66fd1e2cbdb869297b7912dd1eec094e5ae17b01299c1e0f4d1d59de1f5fee80",
+        "size": "800x600"
+      },
+      {
+        "name": "risk",
+        "sha256": "8d5058a3997e4f6692a5c7ec1d92b83fc65395e41bd3b3daa41ff35816a7d2d9",
+        "size": "800x600"
+      },
+      {
+        "name": "stolen",
+        "sha256": "b5536ed4cb832645409e753b5d2556f708ffcc140138e6276eea9d94b7c8d346",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "8da30b18ea4a029b1025b35a0860fd949252eed8bae54dd5c3e5483ee212cc54",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "41a3cde620090b8cd88c8734c1277d6cb923834ee983675a7743a11a0774486b",
+        "size": "800x600"
+      },
+      {
+        "name": "aftermath",
+        "log": "The Cedar Union show leniency over the stolen knowledge. Attitude: diplomaticAttitudes 1.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "3fad1437d848232efe50a0a72c1ffbc28b8c9787b2b0b5fcf0b740ef1ebfbecb",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 2; Alliance. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The Cedar Union show leniency over the stolen knowledge. Attitude: diplomaticAttitudes 1.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignclemency1200-9/receipt.json",
+    "sha256": "e2fca95417cf285ee13fdd451771769b5315bc49373336e259826e81e686ad3c",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "2916aac30c79d149dc544b52460b19c1d4848cc79bba047eccaa32fcd786d5cd",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "6e3d0d3c00e69970c1d35089378c76c0674569d3a50197f41777569651b64287",
+        "size": "1200x850"
+      },
+      {
+        "name": "risk",
+        "sha256": "e7083b266980923e4919eb1ef0a9d08d3a46983c951ef79c593e544a317e6bf9",
+        "size": "1200x850"
+      },
+      {
+        "name": "stolen",
+        "sha256": "8f69b0537f9ecdd8d143bf5fc8c829f3e09b1b87d0ae405ab69173d55d4df2ce",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "53b3c10e37ee572a3110b1c85fa3b85d9e064fd0cfa0223d0d9024e214c7c992",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "7cd4821a2c23de0eaebab52b70a2d145bda9213f1f51f28384fa116b4bc98d3a",
+        "size": "1200x850"
+      },
+      {
+        "name": "aftermath",
+        "log": "The Cedar Union show leniency over the stolen knowledge. Attitude: diplomaticAttitudes 1.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "40c50ea9d71c0bd2af35369844fdbf99e4e6f48437b19c7bf46d73616d993339",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 2; Alliance. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The Cedar Union show leniency over the stolen knowledge. Attitude: diplomaticAttitudes 1.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignscandal800-9/receipt.json",
+    "sha256": "cc9ac1dfc600164db233be2087cea5a46c1277743fe7d659f013eb22e64d5699",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "01ce45bc2482404664ae2bd8a1ec4bff2a69068940a04c0407f5a299ddd9464e",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "81b2767f6e17ec30393738aa5046c8a024e9c03cab5027cd0c006cd6e13b0bd8",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "065d54b0ba5ef065e4d9867ec56ffb2a341e4d1d8cf05c04dd36fbd01ecad484",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "cdb97dabe6ac10a89d369e30052be054c2dc324aa3ae06cf122bd2ad45c36b5c",
+        "size": "800x600"
+      },
+      {
+        "name": "risk",
+        "sha256": "b42d91c044fd47c758abb084baa1deff4359ef601ef1773fd8cbf287e6206bb8",
+        "size": "800x600"
+      },
+      {
+        "name": "stolen",
+        "sha256": "e36e6e18f8a00ea484093716beeda49d0c39d4cf881fdf00592ec7427a5a27c0",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "07228c7c6467f35afa3295c3412ef9c01bf84d23c24288d559010fe0cdf120cf",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "864e6cbb47567095ce416818d07344aa89460eaa35fc9059d4e8b8ccb5fe973f",
+        "size": "800x600"
+      },
+      {
+        "name": "aftermath",
+        "log": "An espionage scandal involving the Cedar Union forces your government to resign.\nYour espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "84c33c93d2d842d77533ed70342879a90d612d3b892e75853732fe5352e415c0",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 4; War. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  An espionage scandal involving the Cedar Union forces your government to resign.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignscandal1200-9/receipt.json",
+    "sha256": "68f09b138e3b7b1a6ca8f9aa9bd663d5be08d3cdef636835198c20fc3fb9408a",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "62eb4ce786370a4fc78b147eb97a6ee23d258bb185c12282fd301eb6fd836564",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "04ee634e770c9b6cc55c682704e481cd666bfcba17b6ed93c376da6ce4ed1ac3",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "9aa6f92c743a5f5ebf55eff48f579a155593e50ba7f302914a30ceec18634913",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "2d0e3f4db2f7f16c5cf40338ce06fcc493666afc07e561e850839c03233f6b41",
+        "size": "1200x850"
+      },
+      {
+        "name": "risk",
+        "sha256": "e2998383bcb0b65ae1d72d5326a8581c20e111de78e14eb77771bf4485eda0ef",
+        "size": "1200x850"
+      },
+      {
+        "name": "stolen",
+        "sha256": "74cbc5a3ddb55c7ee8a6cec773adfabf297385e7ea709568469ad3204bf9c38e",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "2444c748dd44f477019e58d3ac4cc1c5173f67750fad5744dae42fb6de96a996",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "ffd4164557f31b1570ca9f9e171cec16df30ff7348b40109e1135fc99dbe7d70",
+        "size": "1200x850"
+      },
+      {
+        "name": "aftermath",
+        "log": "An espionage scandal involving the Cedar Union forces your government to resign.\nYour espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "a845d68e560254c65cab0652789fd28c48860e8934b3143e378134f5148c1a6d",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 4; War. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  An espionage scandal involving the Cedar Union forces your government to resign.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignterror800-9/receipt.json",
+    "sha256": "c9439d823d010b3971462de9c1abd421fb9986cea44318126e950f04daf2dc97",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "4fba92a288cc9c400e85e8a1c2044b3249677e4b1996344f1f7994e0ded77bd0",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "171442b9d85fdea1e7007218ffddbc0cadfae74f8d83f43fccdd9e9d2bedf0c8",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "0a95e6b5ca705f3a5cf12cb43d270db8280f1ff5cd701ae2ae8791213bfe0b0b",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "ecf5549f30abf8096a6095b7b9f23c696575a9f42b7c8eac49046fb314b6e9bb",
+        "size": "800x600"
+      },
+      {
+        "name": "risk",
+        "sha256": "4da396aa28ab27a829d07fc2bb6e6bd656bef42486fbc6cd22f62dfcab4afc48",
+        "size": "800x600"
+      },
+      {
+        "name": "stolen",
+        "sha256": "50c470f42ad9a4e882a94985983cf42191309dd825408442c8ab8f0e4fd88f7a",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "c42037510271ef6580cdba5ef7dbd60d9df3ebb89820de7703668ca43ab7b5b2",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "8dd295d3857f486cdd93bb7e6e7e01dac6e5848fac6c8d6afc973f60d975c255",
+        "size": "800x600"
+      },
+      {
+        "name": "aftermath",
+        "log": "The Cedar Union vow revenge over your espionage.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "95a499b404ae7bc085b4eb61100462c67b8487a9b2982fe096eca5a7215a7c0a",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 6; Peace. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The Cedar Union vow revenge over your espionage.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignterror1200-9/receipt.json",
+    "sha256": "cd692d1637a329212156bdcf5f4de47f6c007b2e8f429632e6a0441d48657279",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "b89209a581c850f1b6fd0213fae91439c944182b0e8192dbcf50d0c12ee3cdeb",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b2213e1d5f55de648028639f9d94601d961c61e015b3b418a03507decb1523e0",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "bc6f1ef2855cab4209a8ec20bbab9415811c7677e8985d09a838d238b87ea43e",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "65db7ce0c2f57a0ef0a3f752e30c16f593ead7d5b13abce442243b834182fc4c",
+        "size": "1200x850"
+      },
+      {
+        "name": "risk",
+        "sha256": "77a9d558e273f7decb25234da604bba46178c77bcba37a57852797c709d6d222",
+        "size": "1200x850"
+      },
+      {
+        "name": "stolen",
+        "sha256": "a816824bc7288e2efa8ed5dbae59696cfe53c0fc20c385f68fc3eb9afc902e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e0f1f20d17e24c9edb10181515d0b1b4e7e13f998cd89a4309581f0de477ef3e",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "a5a325e3336ed0a29a7c5150c9fbf0a73dc66c93d19b87b14c34abdc2cc4cd25",
+        "size": "1200x850"
+      },
+      {
+        "name": "aftermath",
+        "log": "The Cedar Union vow revenge over your espionage.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "3d58bf1370dc26c04623cd01b2a6c7a257a8b9af48bc6f2091081c997d283c43",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 6; Peace. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The Cedar Union vow revenge over your espionage.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignrupture800-9/receipt.json",
+    "sha256": "faa4a8cc441bb2efd10e22a7a44b33a3cc254c251a717a4436f0cec0d6b3bbf3",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "f8d0804cdcffb7a4b2d72ed2991f5a5b3dcdbd628b190c0dd4ec9fbb62529dc4",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "66fd1e2cbdb869297b7912dd1eec094e5ae17b01299c1e0f4d1d59de1f5fee80",
+        "size": "800x600"
+      },
+      {
+        "name": "risk",
+        "sha256": "8d5058a3997e4f6692a5c7ec1d92b83fc65395e41bd3b3daa41ff35816a7d2d9",
+        "size": "800x600"
+      },
+      {
+        "name": "stolen",
+        "sha256": "605d2fecc4ba5069bef790e56630c39ff145aa20e66554d44cc5b8c96f59d57d",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "f95888230686dc496cfb82c7f843d024153ace8e0888c8ef8f78c0d8ed2e0c57",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "9051765672d5b02e7afe10b6999408c39730fe5dcfc3ba250d87003f1103bb82",
+        "size": "800x600"
+      },
+      {
+        "name": "aftermath",
+        "log": "The alliance between the River League and the Cedar Union has ended.\nThe Cedar Union are breaking their alliance over your espionage.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "4812c5a9d1e647aa485ed2e8c14ef011093199ac6c2e548a2f4fd2f09021df51",
+        "size": "800x600"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 6; None. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The alliance between the River League and the Cedar Union has ended.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  },
+  {
+    "path": "build/m5a/foreignrupture1200-9/receipt.json",
+    "sha256": "d39686e8fbb6d0ab7bb08d95d076aa58b64bb82d17e47d5f62bcdd20d137c614",
+    "driver": "d0b34994785d56f7bc3a31a63f8a0f634ebf13aade6f917d619f6d4eba76fe5f",
+    "fixture": "f1424aa30909c879b5e404132fc41895e8d7a981847cd7f14ad814a578c2829c",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "6e3d0d3c00e69970c1d35089378c76c0674569d3a50197f41777569651b64287",
+        "size": "1200x850"
+      },
+      {
+        "name": "risk",
+        "sha256": "e7083b266980923e4919eb1ef0a9d08d3a46983c951ef79c593e544a317e6bf9",
+        "size": "1200x850"
+      },
+      {
+        "name": "stolen",
+        "sha256": "c249c1df010600c69cd8a73556cb4d083d2357a3e284248caeefccba64a2d3d8",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "5df9363bd4c1c12aa5dd81c2d4e9a98ed8548981426c796fd4346b591a0c908d",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "00fa06ca0a67790645b865e3567efd2bd8d9faf53f219e8ae66b2a3082e23f83",
+        "size": "1200x850"
+      },
+      {
+        "name": "aftermath",
+        "log": "The alliance between the River League and the Cedar Union has ended.\nThe Cedar Union are breaking their alliance over your espionage.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "relations",
+        "sha256": "fbf13e15f50dbe7af0fb663d03cc0e024d32228c988d662b26af41e9c17d9eee",
+        "size": "1200x850"
+      },
+      {
+        "name": "relations",
+        "row": "Leader Morgan of the Cedar Union: diplomaticAttitudes 6; None. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  The alliance between the River League and the Cedar Union has ended.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "77e8e163eaeec1eecf11b01a241ca9b6e71e53d35fc0a84876ffd8aca58c131e"
+  }
+]

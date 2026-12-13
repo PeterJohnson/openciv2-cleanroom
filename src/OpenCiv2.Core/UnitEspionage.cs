@@ -44,6 +44,7 @@ public interface IUnitEspionageEffects
     void Publish();
     void RefreshStatus(int civilization);
     void EnsureVisible(MapPoint position);
+    void Recruited(UnitMissionSubject unit, int gold) { }
     void Deserted(UnitMissionSubject target, string newOwnerPlural);
     void Redraw(MapPoint position);
     void Delay(int ticks);
@@ -226,7 +227,13 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
             if (w.Multiplayer.LocalHuman == actor || w.Multiplayer.LocalHuman == victim)
             { parent.Effects.Sound(UnitEspionageSound.Spy); }
             if (parent.Human(actor) && w.Multiplayer.LocalHuman == actor)
-            { parent.Effects.RefreshStatus(actor); }
+            {
+                parent.Effects.RefreshStatus(actor);
+                if (!w.Multiplayer.Saved.AutoplayActive)
+                {
+                    parent.Effects.Recruited(parent.Subject(target), price);
+                }
+            }
             if (!w.Multiplayer.Saved.AutoplayActive && parent.Human(victim) && w.Multiplayer.LocalHuman == victim)
             {
                 parent.Effects.EnsureVisible(unit.Position);

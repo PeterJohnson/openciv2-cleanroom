@@ -59,8 +59,9 @@ internal static class EspionageInteraction
     internal static InteractionSpec Prompt(OperationContext context, EspionagePretext decision, ParticipantId? recipient = null)
     {
         string response = decision.Allied ? UnitActionText.Read(context, UnitActionTextKind.CancelAlliance, "Cancel the alliance") : UnitActionText.Read(context, UnitActionTextKind.DeclareWar, "Declare war");
-        return new(UnitActionText.Read(context, UnitActionTextKind.IncidentPretext, $"Espionage incident\n{decision.Actor.Plural} agents were caught acting against the {decision.Victim.Plural}.\n{response}?", new(Name: decision.Actor.Plural, Other: decision.Victim.Plural, Action: response)),
+        return MissionDisplay.Bind(new(UnitActionText.Read(context, UnitActionTextKind.IncidentPretext, $"Espionage incident\n{decision.Actor.Plural} agents were caught acting against the {decision.Victim.Plural}.\n{response}?", new(Name: decision.Actor.Plural, Other: decision.Victim.Plural, Action: response)),
             recipient, null, new([0, 1]))
-        { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Decline, "Decline")), new(1, response)]) };
+        { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Decline, "Decline")), new(1, response)]) }, new("Foreign affairs", decision.Allied ? "Alliance" : "Diplomatic protest",
+            decision.Allied ? "You may end the alliance or let the incident pass." : "You may declare war or let the incident pass."));
     }
 }

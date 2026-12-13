@@ -123,6 +123,25 @@ public static partial class FoundationSuite
     // V06 §9: refusal addresses the actor; desertion addresses the local old owner after transfer.
     private static void MissionPresentationBribeRecipients()
     {
+        foreach (int reply in new[] { 0, 1 })
+        {
+            using var s = new MissionPresentationSession();
+            var f = s.F;
+            f.Data.AddUnit(1, 2, 4, new(12, 8));
+            f.Data.Rules.Units[4] = f.Data.Rules.Units[4] with
+            { CostRows = 6, Role = RuleRole.Attack, Identity = new("guard", "Banner Guard") };
+            f.World.Civilizations[1].Gold = 1000;
+            f.World.Civilizations[2].Gold = 150;
+            s.Start(() => new UnitEspionageOperation(f.Services.Units.Bribe(1, 1, "bribe"), c => new((ulong)c)), unit: true);
+            s.Answer(s.Actor, reply);
+            s.Done();
+            Equal(1000 - 150 * reply, f.World.Civilizations[1].Gold);
+            Equal(0, s.Victim.ObserveNotices()!.Items.Count);
+            var notices = s.Actor.ObserveNotices()!.Items;
+            Equal(reply, notices.Count);
+            if (reply == 1) Equal("Banner Guard has joined your forces for 150 gold.", notices.Single().Text);
+        }
+
         foreach (bool incorruptible in new[] { false, true })
             foreach (bool fail in new[] { false, true })
             {

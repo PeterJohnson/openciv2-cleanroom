@@ -64,12 +64,15 @@ internal static class UnitMissionInteraction
     {
         return decision switch
         {
-            UnitMissionDecision.Menu menu => new InteractionSpec($"Mission against {menu.Target.Name}", recipient(menu.Actor.Owner),
+            UnitMissionDecision.Menu menu => MissionDisplay.Bind(new InteractionSpec($"Mission against {menu.Target.Name}", recipient(menu.Actor.Owner),
                 new CommandValue.Unit(menu.Target.Unit), new([0, 1]))
-            { Options = new([new(0, "Bribe"), new(1, "Sabotage")]) },
-            UnitMissionDecision.Bribe bribe => new InteractionSpec($"Bribe {bribe.Offer.Target.Name} for {bribe.Offer.Price} gold?", recipient(bribe.Offer.Actor),
+            { Options = new([new(0, "Bribe"), new(1, "Sabotage")]) }, new("Unit mission", $"{menu.Target.Adjective} {menu.Target.Name}".Trim(),
+                $"{menu.Actor.Adjective} {menu.Actor.Name}   ·   Sabotage risks losing the agent.".Trim(), menu.Actor.Type.Value, true)),
+            UnitMissionDecision.Bribe bribe => MissionDisplay.Bind(new InteractionSpec($"Bribe {bribe.Offer.Target.Name} for {bribe.Offer.Price} gold?", recipient(bribe.Offer.Actor),
                 new CommandValue.Unit(bribe.Offer.Target.Unit), bribe.Offer.Affordable ? new([0, 1]) : new([0]))
             { Options = bribe.Offer.Affordable ? new([new(0, "Decline"), new(1, "Pay")]) : new([new(0, "Cannot afford")]) },
+                new("Bribe unit", $"{bribe.Offer.Target.Adjective} {bribe.Offer.Target.Name}".Trim(),
+                    $"Treasury: {context.World.Civilizations[bribe.Offer.Actor].Gold} gold", Price: bribe.Offer.Price)),
             UnitMissionDecision.Lifecycle incident => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
             _ => throw new InvalidOperationException("Unknown unit mission decision")
         };

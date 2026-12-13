@@ -50,7 +50,12 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static bool CityMissionFixture(string? name) => name is
+    private static bool UnitTargetFixture(string? name) => name is
+        "bribeback" or "bribeno" or "bribeimmune" or "bribepoor" or "bribeone" or "bribetwo" or "hitunit";
+
+    internal static bool CityMissionFixture(string? name) => UnitTargetFixture(name) || name is
+        "pretext" or "pardon" or "disavow" or "forgive" or
+        "clemency" or "scandal" or "terror" or "rupture" or
         "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
         or "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget"
         or "majorback" or "exposed" or "unknownagent" or "intercepted"
@@ -98,6 +103,47 @@ internal static class DesktopHutMoveFiles
                     us.NumAdvances = 0;
                     them.Advances = default(AdvanceSet).With(12).With(13);
                     them.NumAdvances = 2;
+                    if (foreignReport is "pretext" or "pardon" or "disavow" or "forgive")
+                    {
+                        var origin = new MapPoint(12, 18);
+                        world.Map.TileAt(origin).Terrain = Terrain.Grassland;
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var rival = create.Create(new(UnitTypeIds.Spy), new((byte)other), origin) ?? throw new InvalidOperationException("No rival agent");
+                        ref var agent = ref world.Entities.Units.At(rival);
+                        agent.Orders = UnitOrder.GoTo;
+                        agent.Destination = new MapPoint(12, 16);
+                        us.Advances = default(AdvanceSet).With(12);
+                        us.NumAdvances = 1;
+                        them.Advances = default;
+                        them.NumAdvances = 0;
+                        if (foreignReport is "disavow" or "forgive")
+                        {
+                            us.Treaties[other].Alliance = them.Treaties[actor].Alliance = true;
+                            us.Treaties[other].Peace = them.Treaties[actor].Peace = false;
+                        }
+                    }
+                    if (UnitTargetFixture(foreignReport))
+                    {
+                        var position = new MapPoint(14, 18);
+                        world.Map.TileAt(position).Terrain = Terrain.Grassland;
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var type = foreignReport == "bribetwo" ? UnitTypeIds.Settlers : UnitTypeIds.Warriors;
+                        _ = create.Create(new((byte)type), new((byte)other), position) ?? throw new InvalidOperationException("No neighboring unit");
+                        if (foreignReport == "bribepoor") us.Gold = 1;
+                        if (foreignReport == "bribeimmune") them.Government = Government.Democracy;
+                    }
+                    if (foreignReport is "clemency" or "rupture")
+                    {
+                        us.Treaties[other].Alliance = them.Treaties[actor].Alliance = true;
+                        us.Treaties[other].Peace = them.Treaties[actor].Peace = false;
+                        if (foreignReport == "rupture")
+                        {
+                            them.Advances = default(AdvanceSet).With(12);
+                            them.NumAdvances = 1;
+                        }
+                    }
+                    if (foreignReport == "scandal") us.Government = Government.Democracy;
+                    if (foreignReport == "terror") us.Government = Government.Fundamentalism;
                     if (foreignReport == "emptyvault")
                     {
                         them.Advances = default;
