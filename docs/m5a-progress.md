@@ -680,6 +680,29 @@ startup, resume, autosave, advisors, bindings and hotseat privacy.
 Classic load continuation, system file chooser review and independent
 comparison still need separate coverage.
 
+## Save destinations
+
+[Native X11 exercises](validation/m5a-save-native.json) at both sizes
+cancelled Ctrl+S and uppercase S, used Game → Save game to try a directory
+as a destination, declined replacement and then confirmed it. A fresh probe
+loaded the chosen game and checked the veteran's order. Quick save still
+used Single-Loaded.oc2save and preserved the chosen file. Ctrl+L restored
+the ordered unit.
+
+[Classic city runs](validation/m5a-save-classic.json) at both sizes saved
+Loaded.SAV from the chooser, then switched to native and checked the
+desktop envelope and unchanged SAV. The two SAV outputs matched. Earlier
+test attempts used incorrect field IDs and timed out. Only completed reruns
+are counted. This compares cleanroom outputs, without an original-game run.
+
+[Regressions](validation/m5a-save-regression.json) cover both local modes
+in shared storage with an unanswered tax decision, chosen and default files,
+cold resume and autosave (180, 125 and 52 checks). The 1,518 advisor checks
+include scenario monthly filenames for negative, zero and positive years.
+The earlier unrebuilt probe run after a formatting failure is excluded.
+The system folder chooser and independent usability review remain open.
+No change to protected classic HOT qualification.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -696,7 +719,7 @@ comparison still need separate coverage.
 | ST10 | Scenario or package · S01/F06 | open | [Title and setup](#title-and-setup), partial |
 | ST11 | World ready · F05 | open | [Title and setup](#title-and-setup), partial |
 | ST12 | Load game · F06 | open | [Current-game Load](#current-game-load). |
-| ST13 | Save game · F06 | open | — |
+| ST13 | Save game · F06 | open | [Save destinations](#save-destinations). |
 | ST14 | Graphics, audio or resource failure · P03/P10 | open | [Title and setup](#title-and-setup), partial |
 | ST15 | Scenario side selection · S01 §§4–7 | open | — |
 | HS01 | Start hotseat · N04 §§2–3 | open | — |
@@ -863,7 +886,7 @@ the specification does not remove the menu test.
 | 104 | OP04 | Ctrl+Y | open | — |
 | 105 | OP05 | — | open | — |
 | 106 | OP07 | — | open | — |
-| 110 | ST13 | Ctrl+S, S | open | [Turn layout](#turn-layout) Ctrl+S. Check S and menu. |
+| 110 | ST13 | Ctrl+S, S | open | [Save destinations](#save-destinations). |
 | 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |

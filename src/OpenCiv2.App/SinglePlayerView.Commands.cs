@@ -24,7 +24,7 @@ internal sealed partial class SinglePlayerView
 
     private readonly Dictionary<string, DesktopCommand> gameCommands = new(StringComparer.Ordinal);
 
-    private void RegisterCommands(Action? newGame, Action? loadGame)
+    private void RegisterCommands(Action? newGame, Action? loadGame, Func<string, bool>? saveExists)
     {
         void Register(CommandGroup group, string id, string label, Action execute) =>
             gameCommands.Add(id, new(group, label, execute));
@@ -86,7 +86,12 @@ internal sealed partial class SinglePlayerView
         Register(CommandGroup.World, "options.game", "Game options", () => EditOptions(OptionGroup.Game));
         Register(CommandGroup.World, "options.graphics", "Graphics", () => EditOptions(OptionGroup.Graphics));
         Register(CommandGroup.World, "options.messages", "City reports", () => EditOptions(OptionGroup.Messages));
-        Register(CommandGroup.Session, "save", "Save game", Save);
+        if (saveExists is not null && owner.ManualSave is not null)
+        {
+            Register(CommandGroup.Session, "save-as", "Save game…", () => ChooseSave(saveExists));
+        }
+
+        Register(CommandGroup.Session, "save", "Quick save", Save);
         if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
         { Register(CommandGroup.Session, "save-native", "Save native game", () => SaveNative(owner)); }
         if (owner is HotseatDesktopGame passwords)
@@ -175,6 +180,7 @@ internal sealed partial class SinglePlayerView
             {
                 CommandGroup.Session => id switch
                 {
+                    "save-as" => (owner.CanSave || owner.CanSaveNative) && editor?.ContentSessionOpen != true,
                     "save" => owner.CanSave && editor?.ContentSessionOpen != true,
                     "save-native" => owner.CanSaveNative && editor?.ContentSessionOpen != true,
                     "new-game" or "load-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,

@@ -13,7 +13,7 @@ internal static class DesktopHotseatPersistence
         owner.ConfigureGraphics(() => resources.Graphics);
         DesktopEncyclopedia.Attach(owner, () => resources);
         CoreSaveStatus Save(HotseatDesktopState state, byte[] tasks)
-            => Write(new(state, resources, prepareScenarioText) { Tasks = new(tasks) }, path, storage);
+            => Write(new(state, resources, prepareScenarioText) { Tasks = new(tasks) }, owner.ManualSave.Resolve(path), storage);
         owner.ConfigureNativeSave(path, state => Save(state, []), primary);
         persistence?.Prepare(owner, Save);
         return Save;

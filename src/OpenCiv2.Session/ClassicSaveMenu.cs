@@ -95,15 +95,8 @@ public sealed class ClassicSaveOperation : IDisposable
     private static SaveNotice Notice(string key, params string[] arguments) =>
         new(key, new(arguments.Concat(Enumerable.Repeat("", 5 - arguments.Length))));
 
-    private FileChoiceRequest PrepareRequest()
+    internal static string AnnualStem(string name, int year)
     {
-        var s = services!;
-        var world = runtime.World;
-        var mode = world.Globals.Multiplayer;
-        int year = world.Globals.Year, civ = world.Multiplayer.LocalHuman;
-        bool monthly = (scenario || world.Globals.Status.Scenario) && world.Scenario.YearIncrement < 0;
-        files.Extension = ClassicGameFiles.SelectExtension(scenario, mode, files.Extension);
-        string name = Text(s.RulerName(civ));
         var prefix = (name[..Math.Min(2, name.Length)] + "_").ToCharArray();
         for (int i = 0; i < prefix.Length; ++i)
         {
@@ -113,7 +106,19 @@ public sealed class ClassicSaveOperation : IDisposable
             }
         }
 
-        string suggestion = new string(prefix) + (year < 0 ? "b" : "a") + Number(Math.Abs(year));
+        return new string(prefix) + (year < 0 ? "b" : "a") + Number(Math.Abs(year));
+    }
+
+    private FileChoiceRequest PrepareRequest()
+    {
+        var s = services!;
+        var world = runtime.World;
+        var mode = world.Globals.Multiplayer;
+        int year = world.Globals.Year, civ = world.Multiplayer.LocalHuman;
+        bool monthly = (scenario || world.Globals.Status.Scenario) && world.Scenario.YearIncrement < 0;
+        files.Extension = ClassicGameFiles.SelectExtension(scenario, mode, files.Extension);
+        string name = Text(s.RulerName(civ));
+        string suggestion = AnnualStem(name, year);
         if (mode == GameMode.Email && !scenario)
         {
             var date = s.LocalTime();

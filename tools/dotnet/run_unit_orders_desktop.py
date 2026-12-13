@@ -574,6 +574,7 @@ def main():
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
+    variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
@@ -781,6 +782,62 @@ def main():
                 wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
                 subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(saved)], check=True)
                 checks.append(dict(name='restored-veteran-destination', sha256=identity.sha(saved)))
+                if args.save_as:
+                    def picker_control(key):
+                        state = wait(lambda s: (((s.get('savePicker') or {}).get('controls') or {}).get(key) or {}).get('height', 0) > 0)
+                        return state['savePicker']['controls'][key]
+
+                    def select(key):
+                        driver.click(window, picker_control(key))
+
+                    def destination(text):
+                        select('path')
+                        driver.chord('Control_L', 'a')
+                        for char in text:
+                            driver.key({'.':'period', '-':'minus'}.get(char, char))
+                        select('save')
+
+                    original = saved.read_bytes()
+                    driver.chord('Control_L', 's')
+                    picker_control('path')
+                    capture('save-game')
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('savePicker'))
+                    assert saved.read_bytes() == original
+                    driver.chord('Shift_L', 's')
+                    picker_control('save')
+                    select('cancel')
+                    wait(lambda s: not s.get('savePicker'))
+                    checks.append(dict(name='both-save-shortcuts-cancelled'))
+
+                    driver.play_command(window, wait, 'single-player.menu/classic.GAME/110')
+                    (root/'blocked.oc2save').mkdir(exist_ok=True)
+                    destination('blocked.oc2save')
+                    wait(lambda s: 'Could not save' in (s.get('savePicker') or {}).get('message', ''))
+                    capture('save-failed')
+                    assert saved.read_bytes() == original
+                    path = root/'first.oc2save'
+                    path.write_bytes(source.read_bytes())
+                    destination('first')
+                    picker_control('replace')
+                    capture('save-replace')
+                    select('back')
+                    assert path.read_bytes() == source.read_bytes()
+                    destination('first.oc2save')
+                    select('replace')
+                    wait(lambda s: not s.get('savePicker') and s.get('message', '').endswith(str(path)))
+                    assert saved.read_bytes() == original
+                    subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(path)], check=True)
+                    chosen = identity.sha(path)
+                    driver.play_command(window, wait, 'save')
+                    wait(lambda s: s.get('message','').endswith(str(saved)))
+                    assert identity.sha(path) == chosen
+                    driver.chord('Control_L', 'l')
+                    current = wait(lambda s: (s.get('controls', {}).get('load') or {}).get('height', 0) > 0)
+                    driver.click(window, current['controls']['load'])
+                    resumed = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
+                    assert next(u['Unit'] for u in resumed['play']['Units'] if u['Veteran']) == actor
+                    checks.append(dict(name='failed-write-decline-replace-quick-save-reload', sha256=chosen))
                 if args.reload:
                     def picker():
                         return wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')

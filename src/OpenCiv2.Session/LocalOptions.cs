@@ -7,6 +7,7 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Session;
 
+public sealed record SaveDetails(string FileStem, string Date, Difficulty Difficulty);
 public enum OptionGroup { Game, Graphics, Messages, Grid, Multiplayer }
 public sealed record CityLocation(MapPoint Position, CitySlot Slot, CityToken Token, string Name);
 public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices Graphics, MessageOptionChoices Messages, bool Grid, MultiplayerOptionChoices? Multiplayer)
@@ -23,6 +24,7 @@ public sealed record LocalOptions(GameOptionChoices Game, GraphicsOptionChoices 
 public interface ILocalOptions
 {
     LocalOptions? ReadOptions(IPlayerClient player);
+    SaveDetails? ReadSaveDetails(IPlayerClient player);
     bool ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music);
     OwnedList<CityLocation> FindCities(IPlayerClient player);
     int? TerrainHelp(IPlayerClient player, MapPoint point);
@@ -31,6 +33,8 @@ public interface ILocalOptions
 public sealed partial class SinglePlayerGame : ILocalOptions
 {
     private bool MayConfigure(IPlayerClient player) => ReferenceEquals(player, Player) && Ready && !Busy && NeedsInput && !runtime.ContentEditing;
+    SaveDetails? ILocalOptions.ReadSaveDetails(IPlayerClient player) =>
+        ReferenceEquals(player, Player) ? session.SaveDetails(player.Identity.Observer) : null;
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
@@ -43,6 +47,8 @@ public sealed partial class SinglePlayerGame : ILocalOptions
 public sealed partial class HotseatGame : ILocalOptions
 {
     private bool MayConfigure(IPlayerClient player) => Player is not null && ReferenceEquals(player, Player) && CanSave;
+    SaveDetails? ILocalOptions.ReadSaveDetails(IPlayerClient player) =>
+        ReferenceEquals(player, Player) ? session.SaveDetails(player.Identity.Observer) : null;
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
     bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
         MayConfigure(player) ? session.ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
@@ -54,6 +60,33 @@ public sealed partial class HotseatGame : ILocalOptions
 
 public abstract partial class LocalGameplaySession
 {
+    internal SaveDetails SaveDetails(CivilizationSlot observer)
+    {
+        var world = runtime.World;
+        int year = world.Globals.Year;
+        bool monthly = world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0;
+        string? Format(int value) => Reports.FormatCalendar?.Invoke(value, monthly) ?? CalendarText.Format(value, monthly, runtime.Process.Rules.Labels);
+        var date = Format(year) ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
+        string stem;
+        if (monthly)
+        {
+            // The calendar presenter supplies the selected language's month
+            // followed by the absolute year. F06 reverses those fields.
+            string number = Math.Abs(year / 12).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var formatted = year == 0 ? Format(12) : Format(year);
+            string suffix = year == 0 ? " 1" : " " + number;
+            string month = formatted is not null && formatted.EndsWith(suffix, StringComparison.Ordinal) ?
+                formatted[..^suffix.Length] : (year < 0 ? 12 - Math.Abs(year % 12) : year % 12 + 1).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+            stem = number + month;
+        }
+        else
+        {
+            stem = ClassicSaveOperation.AnnualStem(CivilizationText.Leader(world, runtime.Process.Rules, observer.Value), year);
+        }
+
+        return new(stem.ToLowerInvariant(), date, world.Globals.Difficulty);
+    }
+
     // P01 §7. Check occupancy in the owner. The displayed map may
     // withhold current occupants, even when the terrain is explored.
     internal int? TerrainHelp(CivilizationSlot observer, MapPoint point)

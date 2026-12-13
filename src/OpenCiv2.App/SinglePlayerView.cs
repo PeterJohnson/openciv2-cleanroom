@@ -185,7 +185,7 @@ internal sealed partial class SinglePlayerView : UserControl
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
         MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null,
         Func<Task<string?>>? chooseMapPath = null, Func<string, CoreSaveStatus>? exportMap = null,
-        Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null, Action? loadGame = null)
+        Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null, Action? loadGame = null, Func<string, bool>? saveExists = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
@@ -222,7 +222,7 @@ internal sealed partial class SinglePlayerView : UserControl
         AutomationProperties.SetAutomationId(input, "single-player.command");
         AutomationProperties.SetAutomationId(units, "single-player.units");
         AutomationProperties.SetAutomationId(cities, "single-player.cities");
-        RegisterCommands(newGame, loadGame);
+        RegisterCommands(newGame, loadGame, saveExists);
         var console = new Expander
         {
             Header = "Command console",
@@ -349,7 +349,8 @@ internal sealed partial class SinglePlayerView : UserControl
         tools.Children.Add(scenarioAutomationBar);
         var toolbar = new StackPanel();
         AttachGameMenu(toolbar);
-        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
+        playLayer = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
+        Content = new Grid { Children = { playLayer, saveLayer } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
@@ -1148,6 +1149,11 @@ internal sealed partial class SinglePlayerView : UserControl
     }
     public void Tick(bool resume = true)
     {
+        if (saveLayer.IsVisible)
+        {
+            return;
+        }
+
         RebindEditorPlayer();
         if (exportingWorld)
         {
@@ -1578,6 +1584,7 @@ internal sealed partial class SinglePlayerView : UserControl
             enabled = boundPlayer is not null && pair.Value.Enabled,
             visible = boundPlayer is not null && pair.Value.Visible
         }),
+        savePicker = saveLayer.IsVisible ? new { message = saveMessage, controls = saveControls.ToDictionary(x => x.Key, x => Box(x.Value)) } : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,

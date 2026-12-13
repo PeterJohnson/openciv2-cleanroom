@@ -23,6 +23,8 @@ public sealed partial class SeamApp
     public static void ConfigureMapExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => mapExport = write;
     public static IGraphicsPreferences? GraphicsPreferences { get; set; }
     private static NewGameFactory? newGameFactory;
+    private static Func<string, bool>? saveExists;
+    public static void ConfigureSavePicker(Func<string, bool> exists) => saveExists = exists;
     private static IScenarioPackageWorkspace? packageWorkspace;
     public static void ConfigurePackageWorkspace(IScenarioPackageWorkspace? workspace) => packageWorkspace = workspace;
     private static bool showNewGame, allowReplacement = true;
@@ -88,8 +90,9 @@ public sealed partial class SeamApp
                 exportMap: candidate is SinglePlayerDesktopGame mapOwner && mapExport is not null ? path => mapExport(mapOwner.Game, path) : null,
                 choosePackagePath: candidate is SinglePlayerDesktopGame && packageWorkspace is not null ? () => AvaloniaScenarioExport.ChoosePath(window, package: true) : null,
                 packageWorkspace: packageWorkspace,
+                saveExists: saveExists,
                 loadGame: newGameFactory is not null && allowReplacement && candidate is SinglePlayerDesktopGame
-                    ? () => ShowLoad(candidate.SavePath) : null);
+                    ? () => ShowLoad(gameView?.LastManualSave ?? candidate.SavePath) : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

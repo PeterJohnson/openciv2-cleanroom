@@ -94,11 +94,11 @@ def main():
                 previous = None; since = time.monotonic()
                 def stable(state):
                     nonlocal previous, since
-                    box = state.get(group, {}).get(name)
+                    box = ((state.get('savePicker') or {}).get('controls') or {}).get(name) if group == 'save' else state.get(group, {}).get(name)
                     if box != previous: previous = box; since = time.monotonic()
                     return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - since > .12
                 state = wait(stable)
-                box = dict(state[group][name])
+                box = dict(state['savePicker']['controls'][name] if group == 'save' else state[group][name])
                 for key in ('x', 'y', 'width', 'height'): box[key] *= args.scale
                 driver.click(window, box)
 
@@ -387,9 +387,26 @@ def main():
             before = read()['play']['Observation']['Revision']; time.sleep(.4)
             assert read()['play']['Observation']['Revision'] == before, 'Painting unexpectedly scheduled a command'
             checks.append({'name': 'idle-report-is-pure', 'revision': before})
-            city_click('close'); wait(lambda s: not s.get('cityOpen')); driver.chord('Control_L','s'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+            city_click('close'); wait(lambda s: not s.get('cityOpen')); driver.chord('Control_L','s')
+            wait(lambda s: (s.get('savePicker') or {}).get('controls'))
+            capture('save-formats')
+            enter('path', 'Loaded.SAV', 'save')
+            click('save','save')
+            wait(lambda s: s.get('message', '').startswith('Saved to '))
             saved = root / 'storage' / 'Loaded.SAV'; Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
             checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved)})
+            original = saved.read_bytes()
+            driver.chord('Control_L', 's')
+            click('format', 'save')
+            driver.key('End')
+            driver.key('Return')
+            capture('save-native')
+            enter('path', 'second.oc2save', 'save')
+            click('save', 'save')
+            native = root / 'storage' / 'second.oc2save'
+            wait(lambda s: s.get('message', '').endswith('second.oc2save') and native.is_file())
+            assert native.read_bytes().startswith(b'OC2DSP01') and saved.read_bytes() == original
+            checks.append({'name': 'native-after-classic', 'sha256': identity.sha(native)})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
             driver.close_window(window); assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})

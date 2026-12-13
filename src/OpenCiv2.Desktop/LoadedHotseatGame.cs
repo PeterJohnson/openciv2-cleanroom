@@ -108,7 +108,7 @@ internal static class LoadedHotseatGame
         // releases it even when core reading or gameplay composition fails.
         var identity = GeneratedGameOptions.NextRuntime();
         var seeds = new Seeds(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL);
-        HotseatDesktopGame? owner;
+        HotseatDesktopGame? owner = null;
         if (scenario is not null)
         {
             var options = new GeneratedGameSetup(ask, cancellation);
@@ -118,7 +118,7 @@ internal static class LoadedHotseatGame
                 scenario.LoadDecision, scenario.LocalPreparation(options), scenario.LocalHumans, options.ChoosePlayerCount,
                 () => presentation.Restore(presentation.Capture() with { SuppressWonders = false }), () => presentation.SuppressWonders);
             owner = HotseatDesktopGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences), setup,
-                presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), cancellation,
+                presentation, path, game => game.SaveClassic(owner!.ManualSave.Resolve(path), storage.Files), () => gameplay?.Dispose(), cancellation,
                 native is null ? null : new(native.Content, native.Id, resource => gameplay!.PlayNativeWave(resource), track => gameplay!.PlayNativeTrack(track), native.EnableScripts),
                 native is null ? null : scenario.RetryNative);
         }
@@ -126,7 +126,7 @@ internal static class LoadedHotseatGame
         {
             owner = HotseatDesktopGame.Load(identity, seeds,
                 PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(Path.GetFullPath(selectedPath)),
-                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), capsule, nativeEvents, resource => gameplay!.PlayNativeWave(resource), track => gameplay!.PlayNativeTrack(track));
+                services, presentation, path, game => game.SaveClassic(owner!.ManualSave.Resolve(path), storage.Files), () => gameplay?.Dispose(), capsule, nativeEvents, resource => gameplay!.PlayNativeWave(resource), track => gameplay!.PlayNativeTrack(track));
         }
         if (owner is not null)
         {

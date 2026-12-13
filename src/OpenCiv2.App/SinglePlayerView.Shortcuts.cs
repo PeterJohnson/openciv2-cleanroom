@@ -48,6 +48,10 @@ internal sealed partial class SinglePlayerView
 
     private void GameKeyDown(object? sender, KeyEventArgs e)
     {
+        if (saveLayer.IsVisible)
+        {
+            return;
+        }
         // A popup or the window can retain focus when the underlying map is disabled.
         if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
             && advisors.IsEffectivelyVisible && advisors.IsEffectivelyEnabled && AdvisorAccess
@@ -87,7 +91,7 @@ internal sealed partial class SinglePlayerView
         {
             0 when e.KeyModifiers == KeyModifiers.Control && e.Key == Key.H && owner is HotseatDesktopGame => "exit-hotseat",
             0 when e.KeyModifiers == KeyModifiers.None && e.Key == Key.C && e.KeySymbol != "C" => "locate",
-            _ => DesktopMenuActions.ClassicControl(command)
+            _ => PlayControl(command)
         };
         if (control is null || !gameCommands.ContainsKey(control))
         {

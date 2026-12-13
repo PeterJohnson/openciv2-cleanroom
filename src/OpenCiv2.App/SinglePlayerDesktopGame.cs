@@ -191,7 +191,8 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     internal void MarkInstalled() => Installed?.Invoke();
     void IDesktopGame.MarkInstalled() => MarkInstalled();
     public SinglePlayerGame Game { get; } = game;
-    public string SavePath => primaryNativeSave || continuation is not null && nativeSave is not null ? NativeSavePath! : savePath;
+    public ManualSaveTarget ManualSave { get; } = new();
+    public string SavePath => ManualSave.Resolve(primaryNativeSave || continuation is not null && nativeSave is not null ? NativeSavePath! : savePath);
     public void ConfigureNativeSave(string path, Func<NativeSinglePlayerOwnerState, CoreSaveStatus> write, bool primary = false)
     {
         ArgumentNullException.ThrowIfNull(write);

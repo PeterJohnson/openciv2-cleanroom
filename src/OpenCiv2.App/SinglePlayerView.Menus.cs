@@ -35,6 +35,8 @@ internal sealed partial class SinglePlayerView
     private bool menuShift;
     private bool menuCancelledDrop;
 
+    private string? PlayControl(int id) => id == 0x110 && gameCommands.ContainsKey("save-as") ? "save-as" : DesktopMenuActions.ClassicControl(id);
+
     private void AttachGameMenu(StackPanel toolbar)
     {
         AutomationProperties.SetAutomationId(gameMenu, "single-player.menu");
@@ -171,7 +173,7 @@ internal sealed partial class SinglePlayerView
                     new(SessionItems(group).Select((entry, index) =>
                     {
                         string? control = entry.Command == 0x701 && owner is HotseatDesktopGame
-                            ? "toggle-mode" : DesktopMenuActions.ClassicControl(entry.Command);
+                            ? "toggle-mode" : PlayControl(entry.Command);
                         if (entry.Command != 0)
                         { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
                         // The general editor also owns mode preparation and world edits.

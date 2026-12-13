@@ -103,7 +103,7 @@ internal static class DesktopBundledContentChecks
             using var owner = installed!; setup.Close();
             Require(resume || questions.Contains("size") && !questions.Contains("native-scenario"), "default bundled startup runs the actual world wizard");
             using var painter = new MapPainter(atlas, fonts);
-            var view = new SinglePlayerView(owner, display!, painter, false); window.Content = view;
+            var view = new SinglePlayerView(owner, display!, painter, false, saveExists: File.Exists); window.Content = view;
             Dispatcher.UIThread.RunJobs();
             bool attached = owner.Ready;
             if (attached) view.AttachAutomation(null);
@@ -359,6 +359,18 @@ internal static class DesktopBundledContentChecks
                 Require(promptText == expected!.Prompt && identity == expected.Interaction, "cold restart restores exact displayed choice and response ownership");
                 Require(before == expected.Before && cursor == expected.Cursor, "cold restart preserves world, both random states and submission cursor");
             }
+            string picked = Path.Combine(storage, prefix + (resume ? "ChosenResume" : "ChosenEntry") + ".oc2save");
+            MenuAction("save-as");
+            var pathBox = (TextBox)Find(view, "save-game.path");
+            Require(Path.GetFileName(pathBox.Text!).StartsWith(prefix, StringComparison.Ordinal), "suggested native filename distinguishes the current mode");
+            pathBox.Text = picked;
+            Click(Find(view, "save-game.save")); Tick();
+            Require(File.Exists(picked) && owner.Player!.SubmissionCursor == cursor && JsonSerializer.Serialize(dialog.Model?.Identity) == identity,
+                "manual destination saves the unanswered private decision without submitting a choice");
+            if (hotseat) _ = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(picked));
+            else _ = DesktopNativeContentSaveCodec.Decode(File.ReadAllBytes(picked));
+            Require(owner.SavePath == (resume ? Path.Combine(storage, prefix + "Loaded.oc2save") : generated),
+                "manual save never changes the default destination");
             MenuAction("save"); Tick();
             Require(File.Exists(owner.SavePath) && dialog.IsVisible, "actual native Save retains the pending choice");
             CheckOtherMode();

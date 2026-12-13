@@ -239,8 +239,9 @@ internal static class LoadedGame
                 ? continuation ? "Single-Scenario.oc2save" : "Scenario.SAV"
                 : continuation ? "Single-Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
-            var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
-                : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
+            SinglePlayerDesktopGame? owner = null;
+            owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(owner!.ManualSave.Resolve(path), storage.Files)
+                : candidate.SaveClassic(owner!.ManualSave.Resolve(path), storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
             { Music = captured?.Music ?? media?.Music, CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(candidate), TribeRuleEditor = DesktopTribeRuleEditor.Bind(candidate), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(candidate), UnitRuleEditor = DesktopUnitRuleEditor.Bind(candidate, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(candidate, captured), UnitAssetImporter = DesktopUnitAssetImporter.Bind(candidate, captured), RuleAssetImporter = DesktopRuleAssetImporter.Bind(candidate, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(candidate), RuleEditor = DesktopAdvanceRuleEditor.Bind(candidate), EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
             try
             {

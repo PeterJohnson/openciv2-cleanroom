@@ -180,6 +180,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public string? NativeSavePath { get; private set; }
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
+    public ManualSaveTarget ManualSave { get; } = new();
     public string SavePath { get; private set; }
     public int ScenarioScriptCount => Game.DeclaredScenarioScriptCount;
     public bool ScenarioScriptsEnabled => Game.ScenarioScriptsEnabled;

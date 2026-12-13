@@ -10,7 +10,7 @@ internal static class DesktopNativeContentPersistence
     internal static void Attach(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
         DesktopClassicGameplayContent content, string path, OpenCiv2.IO.IFileStorage storage)
     {
-        owner.ConfigureNativeContentSave(path, engine => Write(new(engine, presentation.Capture(), content.Resources), path, storage));
+        owner.ConfigureNativeContentSave(path, engine => Write(new(engine, presentation.Capture(), content.Resources), owner.ManualSave.Resolve(path), storage));
     }
     internal static CoreSaveStatus Write(DesktopNativeContentSave saved, string path, OpenCiv2.IO.IFileStorage storage)
     {

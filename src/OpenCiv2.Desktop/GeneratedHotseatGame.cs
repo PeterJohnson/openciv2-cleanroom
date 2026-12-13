@@ -78,7 +78,8 @@ internal static class GeneratedHotseatGame
         };
         string path = Path.Combine(storage.Working, "Generated.HOT");
         bool first = true;
-        var owner = HotseatDesktopGame.StartNew(GeneratedGameOptions.NextRuntime(), new(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL),
+        HotseatDesktopGame? owner = null;
+        owner = HotseatDesktopGame.StartNew(GeneratedGameOptions.NextRuntime(), new(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL),
             PreferenceFiles.Capture(preferences), remembered =>
             {
                 if (!first)
@@ -86,7 +87,7 @@ internal static class GeneratedHotseatGame
                 first = false;
                 return request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random;
             },
-            services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose());
+            services, presentation, path, game => game.SaveClassic(owner!.ManualSave.Resolve(path), storage.Files), () => gameplay?.Dispose());
         if (owner is not null)
         {
             owner.Music = gameplay!.Music;

@@ -14,7 +14,7 @@ internal static class DesktopSinglePlayerPersistence
         owner.ConfigureGraphics(() => content.Resources.Graphics);
         DesktopEncyclopedia.Attach(owner, () => content.Resources);
         CoreSaveStatus Save(NativeSinglePlayerOwnerState engine, byte[] task)
-            => Write(new(engine, presentation.Capture(), content.Resources, prepareScenarioText, new(task)), path, storage);
+            => Write(new(engine, presentation.Capture(), content.Resources, prepareScenarioText, new(task)), owner.ManualSave.Resolve(path), storage);
         owner.ConfigureNativeSave(path, engine => Save(engine, []), primary);
         return Save;
     }

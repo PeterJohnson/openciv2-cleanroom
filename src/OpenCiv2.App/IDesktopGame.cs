@@ -33,6 +33,7 @@ public interface IDesktopGame : IDisposable
     GameRuleIdentity RuleIdentity { get; }
     string ModeName { get; }
     string SavePath { get; }
+    ManualSaveTarget? ManualSave => null;
     int ScenarioScriptCount { get; }
     bool ScenarioScriptsEnabled { get; }
     bool AdvanceOne();

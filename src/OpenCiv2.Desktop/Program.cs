@@ -290,6 +290,7 @@ public static class DesktopHost
                         ? scenarioAutomation?.Invoke(game, panel) ?? throw new InvalidOperationException("Scenario interpreter unavailable")
                         : singlePlayerAutomation?.Invoke(game, panel));
                 SeamApp.ConfigureHotseatAutomation(hotseatAutomation);
+                SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {
                     if (request.Hotseat)

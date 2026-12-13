@@ -148,21 +148,33 @@ support map, automation and city information. With **Enter closes city**
 enabled, H shows Happiness, M shows the support map, I restores units
 and trade, and V opens City View. Escape closes the city independently.
 
+Use **Game → Save game** (Ctrl+S or uppercase S on the map) to choose a
+destination and an available format. A name without a folder goes in the
+current storage directory. Browse folder changes the destination. Check the
+filename before replacing an existing save. Escape dismisses confirmation
+first, then cancels the picker. **More → Game → Quick save** writes the
+fixed destination for the current mode. A chosen path never changes the
+quick-save or rotating autosave destinations.
+
+In single-player, **Game → Load game** (Ctrl+L) opens the file picker
+directly. After a failed load, correct the path or return to the current
+game. Use **New / load game** for other startup choices.
+
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.
 Players use concealed handoff screens and the same gameplay controls as ordinary
 single-player games. **Center on selected unit** locates a unit explicitly; N04's
 cityless introduction retains the previous cursor rather than choosing a unit.
 For generated/customized worlds and classic maps in the classic profile,
-**Save game** writes `Generated.HOT`. **Change password** sets, replaces or clears the current
+**Quick save** writes `Generated.HOT`. **Change password** sets, replaces or clears the current
 player's password while pausing the turn timer. Select **Hotseat**, choose a saved
 game and click **Load game** to resume classic HOT play. Load-time private messages
 require the recipient's password; cancellation or failure preserves the current
-game. Loaded games save to `Loaded.HOT`. For a new classic scenario, select
+game. Loaded games quick-save to `Loaded.HOT`. For a new classic scenario, select
 **Hotseat** and **Start scenario**. Private load messages precede the briefing,
 difficulty, scenario options, timer, player count and existing-civilization choices.
 Each player selects a leader name and gender; claimed civilizations are unavailable
-to later players. Successful starts save to `Scenario.HOT` and resume through
+to later players. Successful starts quick-save to `Scenario.HOT` and resume through
 **Load game**.
 
 Use **Map view** to zoom, center, or toggle the grid and bare terrain.
@@ -188,9 +200,9 @@ commands and return to the unfinished draft. History stays in the current
 controller's memory and clears on player changes or reload.
 
 Native saves and rotating native autosaves use separate `Single-` and `Hotseat-`
-prefixes in the same storage directory. Single-player manual saves use
+prefixes in the same storage directory. Single-player native quick saves use
 `Single-Generated.oc2save`, `Single-Scenario.oc2save` or `Single-Loaded.oc2save`.
-Open older unprefixed files with **Load game** in the original mode. Saving again
+Open older unprefixed files with **Load game** in the original mode. Quick save
 writes the corresponding prefixed file and leaves the legacy input in place.
 
 In hotseat, **Save native game** additionally writes `Hotseat-Generated.oc2save`,
@@ -202,7 +214,7 @@ holds also survive native reload and later player handoffs, including holds chos
 before cancelling a rate dialog. Native hotseat saves also retain an open rate
 dialog, including its current submenu, draft and already accepted reply; the saved
 player must authenticate before it resumes. In a native-loaded game,
-**Save game** writes `Hotseat-Loaded.oc2save`. Generated, loaded and Classic scenario
+**Quick save** writes `Hotseat-Loaded.oc2save`. Generated, loaded and Classic scenario
 hotseat games also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still
 need the classic content folder and a fresh seed when loading. The captured rule
@@ -253,7 +265,7 @@ cancellation. A successful candidate replaces the previous game. The same screen
 uses the entered seed for a fresh reproducible RNG stream; classic saves do not
 contain this engine's RNG metadata. Scenario-loaded decisions and unit cleanup
 finish before replacement. **Cancel loading** discards a pending candidate.
-Manual saves from this path go to `Loaded.SAV` in the selected storage directory.
+Quick saves from this path go to `Loaded.SAV` in the selected storage directory.
 For a classic `.MP` file, choose **Start on a Premade World**. F05 asks whether to retain
 its special-resource pattern and any stored tribe starting locations, then runs
 player setup and the retained-terrain W02 path. Keeping the pattern avoids a clock
@@ -263,7 +275,7 @@ For a classic `.SCN` or `.SAV`, choose **Play a Scenario**, then **Start scenari
 scenario events before showing the associated authored briefing (or the installed
 generic briefing), civilization, difficulty, gender and leader-name choices.
 Back follows S01's retry boundaries; cancellation preserves the previous game.
-The selected civilization becomes the human player. Manual saves use `Scenario.SAV`
+The selected civilization becomes the human player. Quick saves use `Scenario.SAV`
 and resume through **Load game**. Custom classic scenario rule bundles, classic `.SCN` setup recording and
 portrait/style previews remain separate work. Native package continuation and
 recording use the explicit native workflows described below.
@@ -385,9 +397,9 @@ remain available. These options bypass the graphical wizard for a reproducible p
 
 The general view provides owned-unit/city selection, movement and common orders,
 retained decisions, city information/production, civilization reports and a
-descriptor-driven command console. In the classic profile **Save game** writes `Generated.SAV` in the
+descriptor-driven command console. In the classic profile **Quick save** writes `Generated.SAV` in the
 selected storage directory. Ordinary saves can be loaded through **New / load
-game…**; loaded games save to `Loaded.SAV`. Owned-city management is connected;
+game…**. Loaded games quick-save to `Loaded.SAV`. Owned-city management is connected;
 the [desktop audit](m5-acceptance.md) covers graphical advisors and private reports. The optional automation
 launcher also accepts generated and loaded full sessions, as described below.
 

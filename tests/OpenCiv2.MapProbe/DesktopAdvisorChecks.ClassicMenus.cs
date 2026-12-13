@@ -28,6 +28,19 @@ internal static partial class DesktopAdvisorChecks
     {
         int checks = 0;
         void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
+        FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+        {
+            var labels = runtime.Process.Rules.Labels.Entries;
+            while (labels.Count < 432) labels.Add(null);
+            labels[420] = "January"; labels[431] = "December"; labels[430] = "November";
+            runtime.World.Globals.Status.Scenario = true;
+            runtime.World.Scenario.YearIncrement = -1;
+            foreach (var (year, stem) in new[] { (-13, "1november"), (0, "0january"), (12, "1january") })
+            {
+                runtime.World.Globals.Year = (short)year;
+                Require(((ILocalOptions)game).ReadSaveDetails(game.Player)?.FileStem == stem, "F06 monthly save suggestion " + stem);
+            }
+        });
         string source = Path.Combine(Path.GetFullPath(output), "classic-menu-source");
         string saves = Path.Combine(Path.GetFullPath(output), "classic-menu-saves");
         Directory.CreateDirectory(source); Directory.CreateDirectory(saves);
