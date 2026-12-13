@@ -202,6 +202,7 @@ internal sealed partial class SinglePlayerView : UserControl
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true };
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
+            preview: identity => owner is SinglePlayerDesktopGame local && local.Player?.Identity == identity.Client && previewCouncil == identity.Command.Command ? local.Game.PreviewCouncil(identity.Command.Command, identity.Interaction) : null,
             throneContent: identity => owner.Player?.Identity == identity.Client ? owner.ReadThrone() : null,
             council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null,
             heraldContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null,
@@ -551,6 +552,7 @@ internal sealed partial class SinglePlayerView : UserControl
         music?.Refresh(false);
         CloseOptions();
         boundPlayer = null;
+        previewCouncil = null;
         lastMovement = null;
         ConcealGameMenu();
         panel.Bind(null);
@@ -1473,6 +1475,7 @@ internal sealed partial class SinglePlayerView : UserControl
         automation?.PlayerControlChanged();
         ConcealGameMenu();
         boundPlayer = current;
+        previewCouncil = null;
         lastMovement = null;
         panel.Bind(current);
         editorMap = null;

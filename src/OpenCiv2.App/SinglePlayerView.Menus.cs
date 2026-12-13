@@ -8,6 +8,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -28,6 +29,8 @@ internal sealed partial class SinglePlayerView
     private bool menuLoaded;
     private ulong menuGeneration;
     private MenuContext? menuContext;
+    private CommandId? previewCouncil;
+    private bool councilShift;
     private bool menuCancelledDrop;
 
     private void AttachGameMenu(StackPanel toolbar)
@@ -64,7 +67,7 @@ internal sealed partial class SinglePlayerView
         AttachGameShortcuts();
         gameMenu.AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel);
         gameMenu.Opened += (_, _) => CaptureContext();
-        gameMenu.Closed += (_, _) => { menuContext = null; menuCancelledDrop = false; };
+        gameMenu.Closed += (_, _) => { menuContext = null; menuCancelledDrop = false; councilShift = false; };
     }
 
     private void OnMenuKey(object? sender, KeyEventArgs e)
@@ -317,7 +320,12 @@ internal sealed partial class SinglePlayerView
                 classicCommands.TryGetValue((group, entry.Id), out int command);
                 var (route, available) = CommandRoute(command, control);
                 menuLeaves.Add(new(control, item, gameCommands.GetValueOrDefault(control)?.Label, available));
-                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available); };
+                if (control == LocalGameplaySession.Council)
+                {
+                    item.AddHandler(PointerReleasedEvent, (_, e) => councilShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+                    item.AddHandler(KeyDownEvent, (_, e) => councilShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);
+                }
+                item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available, councilShift); councilShift = false; };
             }
             parent.Items.Add(item);
         }
@@ -400,7 +408,7 @@ internal sealed partial class SinglePlayerView
         return paths;
     }
 
-    private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available)
+    private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available, bool shifted)
     {
         if (generation != menuGeneration)
         {
@@ -409,10 +417,10 @@ internal sealed partial class SinglePlayerView
 
         var acceptedContext = menuContext;
         menuContext = null;
-        DispatchCommand(control, generation, route, available, acceptedContext);
+        DispatchCommand(control, generation, route, available, acceptedContext, shifted);
     }
 
-    private void DispatchCommand(string control, ulong generation, Action? route, Func<bool>? available, MenuContext? acceptedContext)
+    private void DispatchCommand(string control, ulong generation, Action? route, Func<bool>? available, MenuContext? acceptedContext, bool shifted = false)
     {
         Refresh();
         if (generation != menuGeneration || acceptedContext is null || acceptedContext != CurrentMenuContext() || !gameCommands.TryGetValue(control, out var command)
@@ -437,7 +445,14 @@ internal sealed partial class SinglePlayerView
             CloseDesk();
         }
 
+        bool preview = control == LocalGameplaySession.Council && owner is SinglePlayerDesktopGame local && local.Editor.Status.Enabled && shifted;
+        var before = panel.View.Command?.Correlation.Command;
         (route ?? command.Execute)();
+        if (control == LocalGameplaySession.Council)
+        {
+            var id = panel.View.Command?.Correlation.Command;
+            previewCouncil = preview && id != before ? id : null;
+        }
         Refresh();
     }
 }

@@ -16,9 +16,10 @@ internal sealed class CouncilBench : StackPanel
     private readonly TextBlock caption = new() { FontSize = 16, TextWrapping = TextWrapping.Wrap, Margin = new(10, 6) };
     internal int Chapter { get; private set; }
     internal string Caption => caption.Text ?? "";
+    internal CouncilPresentation? PreviewContent { get; private set; }
     private Action<int>? navigate;
     internal void Playing(int page) => navigate?.Invoke(page);
-    internal CouncilBench(CouncilPresentation? presentation, string prompt, IReadOnlyDictionary<int, DialogChoiceButton> buttons)
+    internal CouncilBench(CouncilPresentation? presentation, string prompt, IReadOnlyDictionary<int, DialogChoiceButton> buttons, CouncilPreview? preview, Action<CouncilPresentation> play)
     {
         Spacing = 8;
         AutomationProperties.SetAutomationId(this, "council.bench");
@@ -45,11 +46,11 @@ internal sealed class CouncilBench : StackPanel
             Control entry = tile;
             if (stock && facts.Length == 5)
             {
-                var preview = new Button { Padding = new(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = tile };
-                AutomationProperties.SetName(preview, names[i] + " advice");
-                AutomationProperties.SetAutomationId(preview, "council.summary." + i);
-                preview.Click += (_, _) => Speak(index, facts[index]);
-                entry = preview;
+                var summary = new Button { Padding = new(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = tile };
+                AutomationProperties.SetName(summary, names[i] + " advice");
+                AutomationProperties.SetAutomationId(summary, "council.summary." + i);
+                summary.Click += (_, _) => Speak(index, facts[index]);
+                entry = summary;
             }
             else if (buttons.Count == 6)
             {
@@ -68,14 +69,14 @@ internal sealed class CouncilBench : StackPanel
             Chapter = page;
             var part = chapters![page];
             counter.Text = $"{page + 1} of {chapters.Count}";
-            var speaker = part.Advisor is { } id ? (int)id : active;
+            var speaker = part.Advisor is { } id ? (int)id : PreviewContent is null ? active : -1;
             Speak(speaker, (speaker >= 0 ? names[speaker] + "  ·  " : "") + (part.Caption ?? "No caption available."));
         }
         if (chapters is { Count: > 0 })
         {
             navigate = Select;
             Select(0);
-            if (chapters.Count > 1)
+            if (chapters.Count > 1 || preview is not null)
             {
                 var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
                 void Add(string label, string id, Func<int> page)
@@ -89,7 +90,55 @@ internal sealed class CouncilBench : StackPanel
                 Add("Next speaker", "next", () => Math.Min(chapters.Count - 1, Chapter + 1));
                 Add("Replay advice", "replay", () => 0);
                 controls.Children.Add(counter);
+                controls.IsVisible = chapters.Count > 1;
                 Children.Add(controls);
+                if (preview is not null && presentation is not null)
+                {
+                    var settings = new StackPanel { Spacing = 4 };
+                    var opinions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+                    var fields = new List<ComboBox>();
+                    ComboBox Field(StackPanel row, string label, string id, string[] options, int initial)
+                    {
+                        var field = new ComboBox { ItemsSource = options, SelectedIndex = initial, MinWidth = 92 };
+                        AutomationProperties.SetName(field, label);
+                        AutomationProperties.SetAutomationId(field, "council.preview." + id);
+                        row.Children.Add(new StackPanel { Children = { new TextBlock { Text = label }, field } });
+                        return field;
+                    }
+                    for (int i = 0; i < 5; i++)
+                    {
+                        fields.Add(Field(opinions, names[i], i.ToString(), Enumerable.Range(1, i == 4 ? 6 : 7).Select(n => n.ToString()).ToArray(), preview.Opinion(i) - 1));
+                    }
+
+                    settings.Children.Add(opinions);
+                    var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    var era = Field(actions, "Era", "era", ["Early", "Middle", "Late"], preview.Era);
+                    var speaker = Field(actions, "Speaker", "speaker", [.. names, "Anarchy"], active < 0 ? 5 : active);
+                    void ActionButton(string label, string key, bool reset)
+                    {
+                        var button = new Button { Content = label, VerticalAlignment = VerticalAlignment.Bottom };
+                        AutomationProperties.SetAutomationId(button, "council.preview." + key);
+                        button.Click += (_, _) =>
+                        {
+                            if (!IsEffectivelyVisible || !IsEffectivelyEnabled || era.SelectedIndex < 0 || speaker.SelectedIndex < 0 || fields.Any(c => c.SelectedIndex < 0))
+                            {
+                                return;
+                            }
+
+                            PreviewContent = reset ? null : presentation with { Chapters = preview.Select(era.SelectedIndex, speaker.SelectedIndex, fields.Select(c => c.SelectedIndex + 1).ToArray()) };
+                            var content = PreviewContent ?? presentation;
+                            chapters = content.Chapters;
+                            controls.IsVisible = chapters.Count > 1;
+                            Select(0);
+                            play(content);
+                        };
+                        actions.Children.Add(button);
+                    }
+                    ActionButton("Preview", "show", false);
+                    ActionButton("Actual advice", "reset", true);
+                    settings.Children.Add(actions);
+                    Children.Add(new Expander { Header = "Cheat preview · local opinions", IsExpanded = true, Content = settings });
+                }
             }
         }
         else if (facts.Length == 5)

@@ -400,6 +400,17 @@ fixture has SHA-256
 `6b2aeef68919054e40f73dbe5c9d988e63050cba6bfe491223ffe3438bd57f47`.
 It does not qualify original footage.
 
+The [ordinary shortcut retest](validation/m5a-council-preview.json) passed
+48 checks at 800×600. The [preview and seat checks](validation/m5a-preview-regression.json)
+exercise Ctrl+Shift+T with cheat enabled in an authored single-player owner,
+the domestic and other opinion limits, late-era advice, anarchy and reset.
+The preview uses a private deterministic stream for draft response branches.
+Restoring actual advice left the pending native save byte-identical and did
+not advance the session presentation stream. Opening the next meeting
+without Shift did not inherit preview intent. This is rendered control-test
+evidence, separate from the X11 ordinary shortcut. I checked the revised
+Preview heading after an earlier capture showed the underlying category.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -478,7 +489,7 @@ It does not qualify original footage.
 | AD06 | Trade Advisor · P07 §7 | open | — |
 | AD07 | Science Advisor · P07 §8 | open | — |
 | AD08 | Casualties · P07 §13 | open | — |
-| AD09 | High Council · P09 §§2–6 | open | [High Council](#high-council). Cheat preview remains. |
+| AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
 | GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
@@ -630,7 +641,7 @@ the specification does not remove the menu test.
 | 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
-| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Check eligible preview. |
+| 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. Shift-click review open. |
 | 501 | AD01 | F1 | open | — |
 | 502 | AD02 | F2 | open | — |
 | 503 | AD03 | F3 | open | — |

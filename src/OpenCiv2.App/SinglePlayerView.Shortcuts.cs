@@ -91,7 +91,7 @@ internal sealed partial class SinglePlayerView
         }
 
         var (route, available) = CommandRoute(command, control);
-        DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext());
+        DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext(), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
     }
 
     private bool HandlePlayKey(KeyEventArgs e)

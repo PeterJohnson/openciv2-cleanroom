@@ -50,6 +50,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly Func<DialogIdentity, LaunchMovieMedia?>? launchContent;
     private readonly Func<DialogIdentity, EndingMovieMedia?>? endingContent;
     private readonly Func<DialogIdentity, HeraldMovieMedia?>? heraldContent;
+    private readonly Func<DialogIdentity, CouncilPreview?>? preview;
     private readonly Func<DialogIdentity, ThronePresentation?>? throneContent;
     private readonly Func<DialogIdentity, CouncilPresentation?>? council;
     private readonly TextBox? replyInput;
@@ -75,11 +76,12 @@ internal sealed class InteractionDialogView : UserControl
         Func<DialogIdentity, HeraldMovieMedia?>? heraldContent = null,
         Func<DialogIdentity, EndingMovieMedia?>? endingContent = null,
         Func<DialogIdentity, LaunchMovieMedia?>? launchContent = null,
-        Func<DialogIdentity, ThronePresentation?>? throneContent = null)
+        Func<DialogIdentity, ThronePresentation?>? throneContent = null, Func<DialogIdentity, CouncilPreview?>? preview = null)
     {
         this.session = session;
         this.icons = icons;
         this.council = council;
+        this.preview = preview;
         this.throneContent = throneContent;
         this.heraldContent = heraldContent;
         this.endingContent = endingContent;
@@ -342,7 +344,16 @@ internal sealed class InteractionDialogView : UserControl
             }
             if (meeting)
             {
-                bench.Child = new CouncilBench(advice, view.Spec.Prompt, buttons);
+                bench.Child = new CouncilBench(advice, view.Spec.Prompt, buttons, preview?.Invoke(view.Identity), content =>
+                {
+                    if (displayed != identity)
+                    {
+                        return;
+                    }
+
+                    title.Text = ReferenceEquals(content, advice) ? view.Spec.Prompt.Split('\n')[0] : "High Council — Preview";
+                    video.Show(identity, content);
+                });
             }
 
             Cancel.IsEnabled = false;
@@ -355,7 +366,7 @@ internal sealed class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.Prompt;
         bench.IsEnabled = !view.Submitted;
-        video.Show(view.Submitted ? null : view.Identity, advice);
+        video.Show(view.Submitted ? null : view.Identity, view.Submitted ? null : Council?.PreviewContent ?? advice);
         var movie = !view.Submitted && advice is null ? endingContent?.Invoke(view.Identity) : null;
         ending.Show(movie is null ? null : view.Identity, movie);
         var launchMovie = !view.Submitted && advice is null && movie is null ? launchContent?.Invoke(view.Identity) : null;

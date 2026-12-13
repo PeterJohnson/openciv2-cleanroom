@@ -1,9 +1,12 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using OpenCiv2.App;
+using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
@@ -111,6 +114,42 @@ internal static partial class DesktopAdvisorChecks
             Click(dialog.Choices[native ? 5 : 0]); view.Tick(false);
             Require(!dialog.IsVisible, "council closes through its normal reply");
             Require(game.Player.SubmissionCursor == cursor + 1, "category replies do not submit competing commands");
+            if (native)
+            {
+                runtime.World.Globals.GameOptions.CheatMode = true;
+                runtime.World.Globals.Status.Cheated = true;
+                var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+                map.Focus();
+                map.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.T, KeyModifiers = KeyModifiers.Control | KeyModifiers.Shift });
+                map.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.T });
+                for (int i = 0; i < 100 && !dialog.IsVisible; i++) view.Tick(false);
+                Dispatcher.UIThread.RunJobs();
+                Require(dialog.Council is not null, "eligible preview shortcut opens the council");
+                var preview = dialog.Council!;
+                ComboBox field(string id) => preview.GetLogicalDescendants().OfType<ComboBox>().Single(c => AutomationProperties.GetAutomationId(c) == "council.preview." + id);
+                var actual = preview.Caption;
+                var saved = NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());
+                var draws = runtime.PresentationRandom.Capture();
+                field("era").SelectedIndex = 2;
+                field("speaker").SelectedIndex = 4;
+                field("4").SelectedIndex = 5;
+                Require(field("4").ItemCount == 6 && field("0").ItemCount == 7, "opinion limits");
+                Click(Find(view, "council.preview.show")); view.Tick(false);
+                Require(preview.PreviewContent is not null && preview.Caption != actual, "local opinion override presents another chapter");
+                Dispatcher.UIThread.RunJobs();
+                using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+                { bitmap.Render(view); bitmap.Save(Path.Combine(output, "council-preview.png"), PngBitmapEncoderOptions.Default); }
+                field("speaker").SelectedIndex = 5;
+                Click(Find(view, "council.preview.show")); view.Tick(false);
+                Require(preview.PreviewContent?.Chapters.Count == 1, "anarchy preview");
+                Click(Find(view, "council.preview.reset")); view.Tick(false);
+                Require(preview.PreviewContent is null && preview.Caption == actual && draws == runtime.PresentationRandom.Capture() &&
+                    saved.SequenceEqual(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())), "preview leaves pending save and random streams intact");
+                Click(dialog.Choices[5]); view.Tick(false);
+                Click(Find(view, "single-player." + LocalGameplaySession.Council)); view.Tick(false);
+                Require(dialog.Council is not null && !dialog.Council.GetLogicalDescendants().OfType<ComboBox>().Any(), "preview intent does not carry over");
+                Click(dialog.Choices[5]); view.Tick(false);
+            }
             window.Close();
         }
     }
