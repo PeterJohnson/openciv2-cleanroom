@@ -23,8 +23,13 @@ internal static partial class DesktopAdvisorChecks
             string path = Path.Combine(output, "native-audience.oc2owner"); int saves = 0;
             int actor = game.Player.Identity.Observer.Value;
             var presentation = new SinglePlayerDesktopPresentation();
-            using var owner = new SinglePlayerDesktopGame(game, () =>
-            { File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())); ++saves; return CoreSaveStatus.Success; }, path, presentation);
+            using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
+            owner.ConfigureNativeContentSave(path, state =>
+            {
+                File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(state));
+                ++saves;
+                return CoreSaveStatus.Success;
+            });
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation, painter, false);
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show();
@@ -47,6 +52,7 @@ internal static partial class DesktopAdvisorChecks
                     && dialog.Model!.Spec.Options!.Any(o => o.Label.Contains("audience.gold-amount", StringComparison.Ordinal)), "gift choices use native labels and Core amounts");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                 var options = dialog.Model.Spec.Options;
+                Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                 Click(Find(view, "single-player.save")); Require(saves == 1, "Save writes the native private gift boundary");
                 var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path)); var command = saved.PendingPlayerCommand!.Value;
                 FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) =>

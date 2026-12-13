@@ -5,7 +5,7 @@ internal sealed partial class SinglePlayerView
     private readonly ThroneView throne;
     private ulong? throneRevision;
     private void ConcealThrone() { throne.Conceal(); throneRevision = null; }
-    private void CloseThrone() { ConcealThrone(); Refresh(); controls["throne"].Focus(); }
+    private void CloseThrone() { ConcealThrone(); Refresh(); map.Focus(); }
     private void OpenThrone()
     {
         panel.Refresh();

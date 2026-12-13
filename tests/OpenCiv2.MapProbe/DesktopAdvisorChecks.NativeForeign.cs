@@ -23,8 +23,13 @@ internal static partial class DesktopAdvisorChecks
             string path = Path.Combine(output, "native-foreign-" + veto + ".oc2owner"); int saves = 0;
             int actor = game.Player.Identity.Observer.Value, gold = runtime.World.Civilizations[actor].Gold;
             var presentation = new SinglePlayerDesktopPresentation();
-            using var owner = new SinglePlayerDesktopGame(game, () =>
-            { File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())); ++saves; return CoreSaveStatus.Success; }, path, presentation);
+            using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
+            owner.ConfigureNativeContentSave(path, state =>
+            {
+                File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(state));
+                ++saves;
+                return CoreSaveStatus.Success;
+            });
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation, painter, false);
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show();
@@ -39,6 +44,7 @@ internal static partial class DesktopAdvisorChecks
                 Require(dialog.Prompt.StartsWith(veto ? "foreign-report.negotiation-denied" : "foreign-report.intelligence-heading", StringComparison.Ordinal), "native intelligence or scenario veto uses the selected text");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                 var options = dialog.Model.Spec.Options;
+                Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                 Click(Find(view, "single-player.save")); Require(saves == 1, "Save writes the native private report boundary");
                 var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path)); var command = saved.PendingPlayerCommand!.Value;
                 FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) =>

@@ -60,7 +60,7 @@ internal sealed partial class SinglePlayerView
             0 when e.KeyModifiers == KeyModifiers.None && e.Key == Key.C && e.KeySymbol != "C" => "locate",
             _ => DesktopMenuActions.ClassicControl(command)
         };
-        if (control is null || !controls.ContainsKey(control))
+        if (control is null || !gameCommands.ContainsKey(control))
         {
             return;
         }

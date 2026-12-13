@@ -25,8 +25,13 @@ internal static partial class DesktopAdvisorChecks
                 int saves = 0;
                 Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "host enables the government editor");
                 var presentation = new SinglePlayerDesktopPresentation();
-                using var owner = new SinglePlayerDesktopGame(game, () =>
-                { File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())); ++saves; return CoreSaveStatus.Success; }, path, presentation);
+                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
+                owner.ConfigureNativeContentSave(path, state =>
+                {
+                    File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(state));
+                    ++saves;
+                    return CoreSaveStatus.Success;
+                });
                 using var painter = new MapPainter(atlas, fonts);
                 var view = new SinglePlayerView(owner, presentation, painter, false);
                 var window = new Window { Width = 1000, Height = 800, Content = view }; window.Show();
@@ -52,6 +57,7 @@ internal static partial class DesktopAdvisorChecks
                     Require(dialog.Prompt.Contains("rate=Native rates.tax", StringComparison.Ordinal)
                         && dialog.Model!.Spec.Options![3].Label.EndsWith("percentage=30", StringComparison.Ordinal), "native percentage labels retain tenths as numeric replies");
                     var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
+                    Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                     Click(Find(view, "single-player.save")); Require(saves == 1, "Save writes the nested rate draft");
                     var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path));
                     var command = saved.PendingPlayerCommand!.Value;

@@ -23,7 +23,6 @@ internal sealed partial class SinglePlayerView
     private readonly Menu gameMenu = new();
     private readonly TextBlock menuError = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly StackPanel menuBar = new();
-    private readonly Dictionary<string, Action> menuHandlers = new(StringComparer.Ordinal);
     private readonly List<MenuLeaf> menuLeaves = [];
     private bool menuLoaded;
     private ulong menuGeneration;
@@ -89,10 +88,6 @@ internal sealed partial class SinglePlayerView
         menuError.Text = "";
     }
 
-    private bool MenuVisible(string id) => controls.TryGetValue(id, out var control) && control.IsVisible
-        && (!id.StartsWith("script.", StringComparison.Ordinal) || automationBar.IsVisible)
-        && (!id.StartsWith("scenario-script.", StringComparison.Ordinal) || scenarioAutomationBar.IsVisible);
-
     private void RefreshGameMenu()
     {
         if (boundPlayer is null || !owner.Ready)
@@ -108,7 +103,7 @@ internal sealed partial class SinglePlayerView
                 Dictionary<(string Group, string Entry), int> classicCommands = [];
                 if (native is not null)
                 {
-                    native.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(controls.ContainsKey).Select(DesktopMenuActions.Identity));
+                    native.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(gameCommands.ContainsKey).Select(DesktopMenuActions.Identity));
                     groups = native.Groups;
                 }
                 else if (owner.ReadClassicMenuContent() is { } classic)
@@ -160,14 +155,18 @@ internal sealed partial class SinglePlayerView
         }
         foreach (var leaf in menuLeaves)
         {
-            bool exists = controls.TryGetValue(leaf.Control, out var control);
-            leaf.Item.IsVisible = exists && MenuVisible(leaf.Control);
-            leaf.Item.IsEnabled = exists && control!.IsEffectivelyEnabled && leaf.Item.IsVisible && (leaf.Available?.Invoke() ?? true);
-            if (leaf.Available is null && exists && control is Button button && button.Content?.ToString() is { } current && current != leaf.LastControlText)
+            bool exists = gameCommands.TryGetValue(leaf.Control, out var command);
+            leaf.Item.IsVisible = exists && command!.Visible;
+            leaf.Item.IsEnabled = leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
+            if (command?.Checked is { } mark)
             {
-                // Authored text is initial text. Only a real control-label transition replaces it.
-                leaf.Item.Header = new TextBlock { Text = current };
-                leaf.LastControlText = current;
+                leaf.Item.ToggleType = MenuItemToggleType.CheckBox;
+                leaf.Item.IsChecked = mark;
+            }
+            if (leaf.Available is null && command is not null && command.Label != leaf.LastControlText)
+            {
+                leaf.Item.Header = new TextBlock { Text = command.Label };
+                leaf.LastControlText = command.Label;
             }
         }
         bool RefreshGroup(MenuItem item)
@@ -196,8 +195,8 @@ internal sealed partial class SinglePlayerView
     }
 
     private IEnumerable<MenuGroup> DefaultMenuGroups(IReadOnlySet<string> excluded) => DesktopMenuActions.Groups.Select((group, index) => new MenuGroup("group." + index, group.Group,
-        new(group.Controls.Where(id => controls.ContainsKey(id) && !excluded.Contains(id)).Select(id => new MenuEntry(id, MenuEntryKind.Action,
-            DesktopMenuActions.Identity(id), ((Button)controls[id]).Content?.ToString() ?? "", OwnedList<MenuEntry>.Empty)))))
+        new(group.Controls.Where(id => gameCommands.ContainsKey(id) && !excluded.Contains(id)).Select(id => new MenuEntry(id, MenuEntryKind.Action,
+            DesktopMenuActions.Identity(id), gameCommands[id].Label, OwnedList<MenuEntry>.Empty)))))
         .Where(group => group.Items.Count != 0);
 
     private static TextBlock MenuCaption(bool classic, string label)
@@ -274,7 +273,7 @@ internal sealed partial class SinglePlayerView
                 ulong generation = menuGeneration;
                 classicCommands.TryGetValue((group, entry.Id), out int command);
                 var (route, available) = CommandRoute(command, control);
-                menuLeaves.Add(new(control, item, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));
+                menuLeaves.Add(new(control, item, gameCommands.GetValueOrDefault(control)?.Label, available));
                 item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available); };
             }
             parent.Items.Add(item);
@@ -317,14 +316,14 @@ internal sealed partial class SinglePlayerView
     private void DispatchCommand(string control, ulong generation, Action? route, Func<bool>? available, MenuContext? acceptedContext)
     {
         Refresh();
-        if (generation != menuGeneration || acceptedContext is null || acceptedContext != CurrentMenuContext() || !MenuVisible(control)
-            || !controls[control].IsEffectivelyEnabled || !(available?.Invoke() ?? true) || !menuHandlers.TryGetValue(control, out var execute))
+        if (generation != menuGeneration || acceptedContext is null || acceptedContext != CurrentMenuContext() || !gameCommands.TryGetValue(control, out var command)
+            || !command.Enabled || !command.Visible || !(available?.Invoke() ?? true))
         {
             return;
         }
 
         gameMenu.Close();
-        (route ?? execute)();
+        (route ?? command.Execute)();
         Refresh();
     }
 }

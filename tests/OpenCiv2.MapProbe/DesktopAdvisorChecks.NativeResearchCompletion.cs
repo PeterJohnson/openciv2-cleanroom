@@ -22,8 +22,13 @@ internal static partial class DesktopAdvisorChecks
         {
             string path = Path.Combine(output, "native-research-completion.oc2owner"); int saves = 0;
             var presentation = new SinglePlayerDesktopPresentation();
-            using var owner = new SinglePlayerDesktopGame(game, () =>
-            { File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())); ++saves; return CoreSaveStatus.Success; }, path, presentation);
+            using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation);
+            owner.ConfigureNativeContentSave(path, state =>
+            {
+                File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(state));
+                ++saves;
+                return CoreSaveStatus.Success;
+            });
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation, painter, false);
             var window = new Window { Width = 1000, Height = 800, Content = view }; window.Show();
@@ -42,6 +47,7 @@ internal static partial class DesktopAdvisorChecks
                 Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(expected, StringComparison.Ordinal) == true), "Messages displays the authored completion notice");
                 Require(game.Player.ObserveNotices()!.Items.Any(n => n.Text.StartsWith("research-information.advice", StringComparison.Ordinal)), "the retained recommendation uses native advice");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
+                Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                 Click(Find(view, "single-player.save")); Require(saves == 1, "Save retains completed research and its next choice");
                 var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path)); var command = saved.PendingPlayerCommand!.Value;
                 FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) =>

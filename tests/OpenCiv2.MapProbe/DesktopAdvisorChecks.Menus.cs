@@ -73,8 +73,10 @@ internal static partial class DesktopAdvisorChecks
             var popup = TopLevel.GetTopLevel(found) ?? throw new InvalidOperationException("Menu popup is not attached");
             using (var bitmap = new RenderTargetBitmap(new((int)Math.Ceiling(popup.Bounds.Width), (int)Math.Ceiling(popup.Bounds.Height)), new(96, 96)))
             { bitmap.Render(popup); bitmap.Save(Path.Combine(output, "native-menu-orders.png"), PngBitmapEncoderOptions.Default); }
+            button.IsVisible = false;
             button.Content = "Live settlement label"; view.Tick(false); view.Tick(false);
-            Require(((TextBlock)found.Header!).Text == "Live settlement label", "live labels survive repaint instead of reverting to authored initial text");
+            Require(((TextBlock)found.Header!).Text == "Native city.found café_ ^", "a changed button cannot override an authored command caption");
+            Require(!button.IsVisible && found.IsEnabled && found.IsVisible, "button visibility cannot remove the menu route");
             ClickMenuItem(found); ClickMenuItem(found);
             for (int i = 0; i < 100; ++i) view.Tick(false);
             view.Tick(false); Dispatcher.UIThread.RunJobs();

@@ -4,6 +4,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using OpenCiv2.App;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
@@ -14,6 +15,23 @@ using OpenCiv2.Session;
 
 internal static partial class DesktopAdvisorChecks
 {
+    // This fixture owns a scenario command directly. Its persistence boundary
+    // is the scenario owner, not an unscripted player continuation.
+    private sealed class GovernmentContinuation(SinglePlayerGame game, Func<NativeScenarioOwnerState, CoreSaveStatus> save)
+        : IDesktopGameContinuation, IDesktopAutomation
+    {
+        public bool CanSave => game.CanCaptureNativeScenarioOwner;
+        public CoreSaveStatus Save() => save(game.CaptureNativeScenarioOwner());
+        public IDesktopAutomation Attach(OpenCiv2.ViewModels.SessionPanel panel) => this;
+        public DesktopAutomationState State => new("Waiting", "Government decision");
+        public bool Retains(CommandId command) => false;
+        public void Start() { }
+        public void TogglePause() { }
+        public void Cancel() { }
+        public void Tick() { }
+        public void Dispose() { }
+    }
+
     private static int NativeGovernmentActions(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
         int checks = 0;
@@ -24,12 +42,13 @@ internal static partial class DesktopAdvisorChecks
                 string path = Path.Combine(output, "native-government-" + answer + ".oc2owner");
                 int saves = 0;
                 var presentation = new SinglePlayerDesktopPresentation();
-                using var owner = new SinglePlayerDesktopGame(game, () =>
+                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), path, presentation) { FollowOnAttach = command };
+                owner.SetContinuation(new GovernmentContinuation(game, state =>
                 {
-                    File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
-                    ++saves; return CoreSaveStatus.Success;
-                }, path, presentation)
-                { FollowOnAttach = command };
+                    File.WriteAllBytes(path, NativeScenarioOwnerStateCodec.Encode(state));
+                    ++saves;
+                    return CoreSaveStatus.Success;
+                }));
                 using var painter = new MapPainter(atlas, fonts);
                 var view = new SinglePlayerView(owner, presentation, painter, false);
                 var window = new Window { Width = 1000, Height = 800, Content = view }; window.Show();
@@ -42,6 +61,7 @@ internal static partial class DesktopAdvisorChecks
                     Require(dialog.Model!.Spec.Options![0].Label == "Retain civic order"
                         && dialog.Model.Spec.Options[1].Label == "Begin civic change", "native labels preserve Keep=0 and Start=1");
                     string prompt = dialog.Prompt;
+                    Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                     Click(Find(view, "single-player.save"));
                     Require(saves == 1, "desktop Save writes the pending native government choice");
                     var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path));

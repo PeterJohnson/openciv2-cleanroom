@@ -46,7 +46,7 @@ internal sealed partial class SinglePlayerView
         advisorRevision = null;
     }
     private void CloseAdvisors()
-    { ConcealAdvisors(); Refresh(); controls["advisors"].Focus(); }
+    { ConcealAdvisors(); Refresh(); map.Focus(); }
     private bool AdvisorAccess => boundPlayer is not null && owner.Ready && !owner.Stopped && !pauseForControl
         && editor?.IsVisible != true && panel.View.Identity == advisorObserver && panel.View.Command?.Interaction is null;
     private void OpenAdvisor(AdvisorKind kind)

@@ -18,7 +18,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-03 | Complete city management | open | City panels and cycling |
 | M5a-04 | Map, status and orders | open | Turn layout |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
-| M5a-06 | Complete menus and hotkeys | open | Independent command state and route checks |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
 ## Baseline
@@ -46,6 +46,27 @@ was used. The comparison here is against the product specification.
 
 These are scripted X11 regression observations. Audio output was unavailable.
 They do not count toward live play, original comparisons or human review.
+
+## Command state
+
+The [command registry](../src/OpenCiv2.App/SinglePlayerView.Commands.cs)
+owns actions and eligibility before buttons are created. Menus and direct keys
+resolve the registered operation. The Linux Release [regressions](validation/m5a-commands.json)
+ran with the baseline atlas and fonts on isolated Xwayland, using
+`--advisor-ui-checks` and `--desktop-binding-checks`. Each build-input digest
+hashes the assembly entry in its adjacent local identity file as sorted compact JSON.
+
+- Hiding and relabeling Found did not change the authored menu. An older open
+  menu rejected a changed cursor. The fresh route reached naming once.
+  Two handoffs concealed the outgoing player and rejected stale choices.
+- The initial runs exposed synthetic clicks on disabled Save during government
+  and foreign decisions. Fixtures now register their native persistence
+  capability and verify enabled Save before invoking it. The government fixture
+  owns its own scenario continuation. These tests qualify the named fixtures
+  only. The rerun passed 1,450 checks without council video.
+- Still open under M5a-04/06: run with legacy buttons never created, compare
+  all entries against the independent checklist, and exercise the final
+  visible menus and keyboard paths in both local modes.
 
 ## Dialogs
 

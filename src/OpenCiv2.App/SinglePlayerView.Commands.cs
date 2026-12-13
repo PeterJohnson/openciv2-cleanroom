@@ -1,0 +1,262 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using OpenCiv2.Contracts;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class SinglePlayerView
+{
+    private enum CommandGroup { Session, World, Turn, Movement, Orders, Terrain, Production, Reports, Map, Automation }
+
+    private sealed class DesktopCommand(CommandGroup group, string label, Action execute)
+    {
+        public CommandGroup Group { get; } = group;
+        public string Label { get; set; } = label;
+        public Action Execute { get; } = execute;
+        public bool Allowed { get; set; }
+        public bool Enabled { get; set; }
+        public bool Visible { get; set; } = true;
+        public bool? Checked { get; set; }
+        public string? Hint { get; set; }
+    }
+
+    private readonly Dictionary<string, DesktopCommand> gameCommands = new(StringComparer.Ordinal);
+
+    private void RegisterCommands(Action? newGame)
+    {
+        void Register(CommandGroup group, string id, string label, Action execute) =>
+            gameCommands.Add(id, new(group, label, execute));
+
+        Register(CommandGroup.Turn, "end", "End turn", () => Submit(SinglePlayerSession.EndTurn));
+        string[] directions = ["NE", "E", "SE", "S", "SW", "W", "NW", "N"];
+        for (int i = 0; i < directions.Length; ++i)
+        {
+            int direction = i;
+            Register(CommandGroup.Movement, "move." + i, directions[i], () => UnitCommand(PlayerMovementCommands.Move, new NamedValue("direction", new CommandValue.Integer(direction))));
+        }
+        foreach (var job in LocalPlayCommands.WorkJobs)
+        {
+            int id = job.Id;
+            Register(CommandGroup.Terrain, "work." + id, job.Name,
+                () => UnitCommand(SinglePlayerSession.Work, new NamedValue("job", new CommandValue.Integer(id))));
+        }
+        foreach (var (name, title) in new[] { (SinglePlayerSession.Found, "Build city"), (SinglePlayerSession.Wait, "Wait"),
+            (SinglePlayerSession.Fortify, "Fortify"), (SinglePlayerSession.Sleep, "Sleep"), (SinglePlayerSession.Home, "Home"),
+            (SinglePlayerSession.Automate, "Automate"), (SinglePlayerSession.Pillage, "Pillage"), (SinglePlayerSession.Disband, "Disband"),
+            (SinglePlayerSession.Select, "Activate"), (PlayerMovementCommands.Skip, "Skip turn"),
+            (SinglePlayerSession.Unload, "Unload"), (SinglePlayerSession.Airlift, "Airlift") })
+        { Register(CommandGroup.Orders, name, title, () => UnitCommand(name)); }
+        Register(CommandGroup.Orders, "goto", "Go to selected tile", () => Destination(SinglePlayerSession.Goto));
+        Register(CommandGroup.Orders, "paradrop", "Paradrop to selected tile", () => Destination(SinglePlayerSession.Paradrop));
+        foreach (var (name, title) in new[] { (SinglePlayerSession.EditRates, "Tax rates"), (SinglePlayerSession.Revolution, "Revolution"),
+            (SinglePlayerSession.ResearchGoal, "Research goal"), (SinglePlayerSession.ViewScore, "Score"),
+            (SinglePlayerSession.History, "History"), (SinglePlayerSession.Hall, "Hall of Fame"),
+            (SinglePlayerSession.Foreign, "Foreign Minister"), (SinglePlayerSession.Council, "High Council"),
+            (SinglePlayerSession.Spaceship, "Spaceship"), (SinglePlayerSession.Commodities, "Commodities"),
+            (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
+        { Register(CommandGroup.Reports, name, title, () => Submit(name)); }
+        Register(CommandGroup.Reports, "throne", "Throne room…", OpenThrone);
+        if (SeamApp.StockMedia is not null)
+        { Register(CommandGroup.Reports, "media", "Media…", () => SeamApp.ShowMedia(this)); }
+        Register(CommandGroup.Reports, "credits", "About…", OpenCredits);
+        Register(CommandGroup.Reports, "encyclopedia", "Civilopedia…", OpenEncyclopedia);
+        Register(CommandGroup.Reports, "advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus));
+        Register(CommandGroup.Production, "city.prepare", "Refresh selected city", PrepareCity);
+        foreach (var (name, title) in new[] { (SinglePlayerSession.ChooseProduction, "Change production"), (SinglePlayerSession.Buy, "Buy production"),
+            (SinglePlayerSession.ProductionAdvice, "Production advice") })
+        { Register(CommandGroup.Production, name, title, () => CityCommand(name)); }
+        Register(CommandGroup.Map, LocalGameplaySession.FocusPieces, "Move pieces", () => ChangeMapMode(true));
+        Register(CommandGroup.Map, LocalGameplaySession.ViewPieces, "View pieces", () => ChangeMapMode(false));
+        Register(CommandGroup.Map, "map.arrange", "Arrange windows", ArrangeMap);
+        Register(CommandGroup.Map, "map.in", "Zoom in", () => map.Preset(map.Camera.Zoom * 1.25));
+        Register(CommandGroup.Map, "map.out", "Zoom out", () => map.Preset(map.Camera.Zoom / 1.25));
+        Register(CommandGroup.Map, "map.max", "Maximum", () => map.Preset(3));
+        Register(CommandGroup.Map, "map.standard", "Standard", () => map.Preset(1));
+        Register(CommandGroup.Map, "map.medium", "Medium", () => map.Preset(0.625));
+        Register(CommandGroup.Map, "map.min", "Minimum", () => map.Preset(0.25));
+        Register(CommandGroup.Map, "map.grid", "Toggle grid", ToggleGrid);
+        Register(CommandGroup.Map, "map.bare", "Toggle bare terrain", () => map.Display = map.Display with { Bare = !map.Display.Bare });
+        Register(CommandGroup.Map, "map.center", "Center on cursor", () => map.Recenter(presentation.Cursor));
+        Register(CommandGroup.World, "locate", "Center on selected unit", Locate);
+        Register(CommandGroup.World, "city.manage", "Manage selected city…", OpenCity);
+        Register(CommandGroup.World, "find", "Find city…", FindCity);
+        Register(CommandGroup.World, "options.game", "Game options", () => EditOptions(OptionGroup.Game));
+        Register(CommandGroup.World, "options.graphics", "Graphics", () => EditOptions(OptionGroup.Graphics));
+        Register(CommandGroup.World, "options.messages", "City reports", () => EditOptions(OptionGroup.Messages));
+        Register(CommandGroup.Session, "save", "Save game", Save);
+        if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
+        { Register(CommandGroup.Session, "save-native", "Save native game", () => SaveNative(owner)); }
+        if (owner is HotseatDesktopGame passwords)
+        {
+            Register(CommandGroup.Session, "exit-hotseat", "Quit hotseat game…", () => ConfirmHotseat(passwords, true));
+            Register(CommandGroup.Session, "toggle-mode", "Toggle cheat mode…", () => ConfirmHotseat(passwords, false));
+            Register(CommandGroup.Session, "profile", "Game profile", () =>
+            {
+                if (passwords.Profile() is not { } text)
+                { return; }
+                CloseOptions();
+                var profile = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+                AutomationProperties.SetAutomationId(profile, "hotseat.profile");
+                optionPanel.Children.Add(profile);
+                var close = new Button { Content = "Close profile" };
+                close.Click += (_, _) => { if (optionPanel.Children.Contains(close)) { CloseOptions(); } };
+                optionPanel.Children.Add(close);
+                optionPanel.IsVisible = true;
+                optionPanel.BringIntoView();
+            });
+            Register(CommandGroup.Session, "timer", "Change timer…", () =>
+            {
+                if (passwords.Game.CanChangeTimer)
+                { passwords.Game.BeginTimerChange(); Refresh(); }
+            });
+            Register(CommandGroup.Session, "options.multiplayer", "Hotseat options", () => EditOptions(OptionGroup.Multiplayer));
+            Register(CommandGroup.Session, "join", "Join game…", () =>
+            {
+                if (passwords.Game.CanJoin)
+                { passwords.Game.BeginJoin(); Refresh(); }
+            });
+            Register(CommandGroup.Session, "password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); });
+        }
+        if (newGame is not null)
+        { Register(CommandGroup.Session, "new-game", "New / load game…", newGame); }
+        Register(CommandGroup.Automation, "script.start", "Start script", () => { automation?.Start(); Refresh(); });
+        Register(CommandGroup.Automation, "script.pause", "Pause script", () => { automation?.TogglePause(); Refresh(); });
+        Register(CommandGroup.Automation, "script.cancel", "Cancel script", () => { automation?.Cancel(); Refresh(); });
+        Register(CommandGroup.Automation, "scenario-script.pause", "Pause scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.ToggleScenarioPause(); Refresh(); });
+        Register(CommandGroup.Automation, "scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); });
+        if (owner.Editor is not null)
+        {
+            Register(CommandGroup.Session, "editor", "Edit world…", OpenEditor);
+            Register(CommandGroup.Session, "cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); });
+        }
+    }
+
+    private void DisableCommands()
+    {
+        foreach (var (id, command) in gameCommands)
+        {
+            command.Enabled = false;
+            if (controls.TryGetValue(id, out var control))
+            {
+                control.IsEnabled = false;
+            }
+        }
+    }
+
+    private void RefreshCommands(LocalOptions? options, bool worldAvailable)
+    {
+        var play = panel.View.SinglePlayer;
+        bool acting = worldAvailable && play?.CanAct == true;
+        var task = automation?.State;
+        var scenario = (automation as IDesktopCombinedAutomation)?.ScenarioState;
+        var seats = owner as HotseatDesktopGame;
+        bool local = seats is { Stopped: false } && seats.Game.CanSave && boundPlayer is not null;
+        bool ready = owner.Ready && !owner.Stopped && !pauseForControl;
+        foreach (var (id, command) in gameCommands)
+        {
+            command.Visible = command.Group switch
+            {
+                CommandGroup.Automation => id.StartsWith("scenario-script.", StringComparison.Ordinal)
+                    ? scenario is not null : task is not null || owner.ScenarioScriptCount > 0,
+                _ => id != "cancel-control-pause" || pauseForControl
+            };
+            command.Enabled = command.Group switch
+            {
+                CommandGroup.Session => id switch
+                {
+                    "save" => owner.CanSave && editor?.ContentSessionOpen != true,
+                    "save-native" => owner.CanSaveNative && editor?.ContentSessionOpen != true,
+                    "new-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,
+                    "exit-hotseat" or "profile" => local,
+                    "toggle-mode" => local && seats!.Game.ModeStatus(boundPlayer!) is not null,
+                    "password" => local && seats!.CanSave,
+                    "timer" => seats is { Stopped: false } && seats.Game.CanChangeTimer,
+                    "join" => seats is { Stopped: false } && seats.Game.CanJoin,
+                    "options.multiplayer" => options?.Multiplayer is not null,
+                    "editor" => ready && editor?.IsVisible != true,
+                    "cancel-control-pause" => pauseForControl,
+                    _ => false
+                },
+                CommandGroup.World => worldAvailable && id switch
+                {
+                    "find" => options is not null && map.Scene is not null,
+                    "locate" => unit is not null,
+                    "city.manage" => acting && presentation.SelectedCity is not null,
+                    "options.game" or "options.graphics" or "options.messages" => options is not null,
+                    _ => ready && acting
+                },
+                CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
+                CommandGroup.Production => acting && presentation.SelectedCity is not null,
+                CommandGroup.Movement or CommandGroup.Orders => acting && unit is { } target &&
+                    (id != PlayerMovementCommands.Skip || play!.Units.Any(u => u.Unit.Slot == target.Slot && u.Unit.Token == target.Token && u.MovesLeft > 0)),
+                CommandGroup.Terrain => acting && terrainWork?.Ready == true && command.Allowed,
+                CommandGroup.Map => worldAvailable && map.Scene is not null && id switch
+                {
+                    LocalGameplaySession.FocusPieces or LocalGameplaySession.ViewPieces => acting,
+                    "map.grid" => options is not null,
+                    _ => true
+                },
+                CommandGroup.Turn => acting,
+                CommandGroup.Automation => id switch
+                {
+                    "script.start" => task?.CanStart == true,
+                    "script.pause" => task?.CanPause == true,
+                    "script.cancel" => task?.CanCancel == true,
+                    "scenario-script.pause" => scenario?.CanPause == true,
+                    "scenario-script.cancel" => scenario?.CanCancel == true,
+                    _ => false
+                },
+                _ => false
+            };
+            command.Checked = id switch
+            {
+                "map.grid" => map.Display.Grid,
+                LocalGameplaySession.FocusPieces => options?.MovementMode == MovementMode.MoveUnits,
+                LocalGameplaySession.ViewPieces => options?.MovementMode == MovementMode.View,
+                _ => null
+            };
+            command.Label = id switch
+            {
+                "editor" => owner.Editor?.Status.Available == true ? "Edit world…" : "Pause to change control…",
+                "script.pause" => task?.Paused == true ? "Resume script" : "Pause script",
+                "scenario-script.pause" => scenario?.Paused == true ? "Resume scenario scripts" : "Pause scenario scripts",
+                _ => command.Label
+            };
+            if (controls.TryGetValue(id, out var surface) && surface is Button button)
+            {
+                button.IsEnabled = command.Enabled;
+                if (command.Group == CommandGroup.Automation || id == "cancel-control-pause")
+                {
+                    button.IsVisible = command.Visible;
+                }
+
+                button.Content = command.Label;
+                if (command.Group == CommandGroup.Terrain)
+                {
+                    ToolTip.SetTip(button, command.Hint ?? command.Label);
+                    ToolTip.SetShowOnDisabled(button, true);
+                }
+            }
+        }
+    }
+
+    private Button CommandButton(string id)
+    {
+        var command = gameCommands[id];
+        return Button(id, command.Label, () =>
+        {
+            if (command.Visible && command.Enabled && boundPlayer is not null)
+            { command.Execute(); }
+        });
+    }
+
+    private WrapPanel CommandButtons(CommandGroup group)
+    {
+        var panel = new WrapPanel();
+        foreach (var pair in gameCommands.Where(pair => pair.Value.Group == group))
+        { panel.Children.Add(CommandButton(pair.Key)); }
+        return panel;
+    }
+}

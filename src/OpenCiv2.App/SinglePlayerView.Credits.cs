@@ -5,7 +5,7 @@ internal sealed partial class SinglePlayerView
     private readonly CreditsView credits;
     private ulong? creditsRevision;
     private void ConcealCredits() { credits.Conceal(); creditsRevision = null; }
-    private void CloseCredits() { ConcealCredits(); Refresh(); controls["credits"].Focus(); }
+    private void CloseCredits() { ConcealCredits(); Refresh(); map.Focus(); }
     private void OpenCredits()
     {
         panel.Refresh();

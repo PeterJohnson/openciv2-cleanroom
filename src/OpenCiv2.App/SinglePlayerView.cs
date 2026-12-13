@@ -34,7 +34,6 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
-    private readonly WrapPanel mapTools;
     private readonly MapArtSelection? baselineArt;
     private ClassicAssetArchive? appliedGraphics;
     private MapArtSelection? selectedArt;
@@ -71,11 +70,6 @@ internal sealed partial class SinglePlayerView : UserControl
     private bool cityOpen { get => presentation.CityOpen; set => presentation.CityOpen = value; }
     private bool cityDirty { get => presentation.CityDirty; set => presentation.CityDirty = value; }
     private CommandId? displayedHookFailure;
-    private readonly WrapPanel movement = new();
-    private readonly WrapPanel orders = new();
-    private readonly WrapPanel production = new();
-    private readonly StackPanel actions = new() { Spacing = 8 };
-    private readonly Button save;
     private readonly Control main;
     private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
     private ulong? revision;
@@ -134,54 +128,20 @@ internal sealed partial class SinglePlayerView : UserControl
         AutomationProperties.SetAutomationId(input, "single-player.command");
         AutomationProperties.SetAutomationId(units, "single-player.units");
         AutomationProperties.SetAutomationId(cities, "single-player.cities");
-        actions.Children.Add(Button("end", "End turn", () => Submit(SinglePlayerSession.EndTurn)));
-        string[] directions = ["NE", "E", "SE", "S", "SW", "W", "NW", "N"];
-        for (int i = 0; i < directions.Length; ++i)
-        {
-            int direction = i;
-            movement.Children.Add(Button("move." + i, directions[i], () => UnitCommand(PlayerMovementCommands.Move, new NamedValue("direction", new CommandValue.Integer(direction)))));
-        }
-        actions.Children.Add(movement);
-        var work = new WrapPanel();
-        foreach (var job in LocalPlayCommands.WorkJobs)
-        {
-            int id = job.Id;
-            work.Children.Add(Button("work." + id, job.Name,
-                () => UnitCommand(SinglePlayerSession.Work, new NamedValue("job", new CommandValue.Integer(id)))));
-        }
-        var workMenu = new Expander { Header = "Terrain work", Content = work, HorizontalAlignment = HorizontalAlignment.Stretch };
+        RegisterCommands(newGame);
+        var workMenu = new Expander { Header = "Terrain work", Content = CommandButtons(CommandGroup.Terrain), HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetAutomationId(workMenu, "single-player.work-menu");
         controls.Add("work-menu", workMenu);
-        actions.Children.Add(workMenu);
-        foreach (var (name, title) in new[] { (SinglePlayerSession.Found, "Build city"), (SinglePlayerSession.Wait, "Wait"),
-            (SinglePlayerSession.Fortify, "Fortify"), (SinglePlayerSession.Sleep, "Sleep"), (SinglePlayerSession.Home, "Home"),
-            (SinglePlayerSession.Automate, "Automate"), (SinglePlayerSession.Pillage, "Pillage"), (SinglePlayerSession.Disband, "Disband"),
-            (SinglePlayerSession.Select, "Activate"), (PlayerMovementCommands.Skip, "Skip turn"),
-            (SinglePlayerSession.Unload, "Unload"), (SinglePlayerSession.Airlift, "Airlift") })
-        { orders.Children.Add(Button(name, title, () => UnitCommand(name))); }
-        orders.Children.Add(Button("goto", "Go to selected tile", () => Destination(SinglePlayerSession.Goto)));
-        orders.Children.Add(Button("paradrop", "Paradrop to selected tile", () => Destination(SinglePlayerSession.Paradrop)));
-        actions.Children.Add(orders);
-        var reports = new WrapPanel();
-        foreach (var (name, title) in new[] { (SinglePlayerSession.EditRates, "Tax rates"), (SinglePlayerSession.Revolution, "Revolution"),
-            (SinglePlayerSession.ResearchGoal, "Research goal"), (SinglePlayerSession.ViewScore, "Score"),
-            (SinglePlayerSession.History, "History"), (SinglePlayerSession.Hall, "Hall of Fame"),
-            (SinglePlayerSession.Foreign, "Foreign Minister"), (SinglePlayerSession.Council, "High Council"),
-            (SinglePlayerSession.Spaceship, "Spaceship"), (SinglePlayerSession.Commodities, "Commodities"),
-            (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
-        { reports.Children.Add(Button(name, title, () => Submit(name))); }
-        reports.Children.Add(Button("throne", "Throne room…", OpenThrone));
-        if (SeamApp.StockMedia is not null)
-        { reports.Children.Add(Button("media", "Media…", () => SeamApp.ShowMedia(this))); }
-        reports.Children.Add(Button("credits", "About…", OpenCredits));
-        reports.Children.Add(Button("encyclopedia", "Civilopedia…", OpenEncyclopedia));
-        reports.Children.Add(Button("advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus)));
-        actions.Children.Add(reports);
-        actions.Children.Add(Button("city.prepare", "Refresh selected city", PrepareCity));
-        foreach (var (name, title) in new[] { (SinglePlayerSession.ChooseProduction, "Change production"), (SinglePlayerSession.Buy, "Buy production"),
-            (SinglePlayerSession.ProductionAdvice, "Production advice") })
-        { production.Children.Add(Button(name, title, () => CityCommand(name))); }
-        actions.Children.Add(production);
+        var actions = new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                CommandButton("end"), CommandButtons(CommandGroup.Movement), workMenu, CommandButtons(CommandGroup.Orders),
+                CommandButtons(CommandGroup.Reports),
+                CommandButtons(CommandGroup.Production)
+            }
+        };
         var console = new Expander
         {
             Header = "Command console",
@@ -205,28 +165,10 @@ internal sealed partial class SinglePlayerView : UserControl
                 }
             }
         };
-        save = Button("save", "Save game", Save);
         controls.Add("console", console);
         controls.Add("input", input);
         controls.Add("cities", cities);
-        mapTools = new WrapPanel
-        {
-            Children =
-            {
-                Button(LocalGameplaySession.FocusPieces, "Move pieces", () => ChangeMapMode(true)),
-                Button(LocalGameplaySession.ViewPieces, "View pieces", () => ChangeMapMode(false)),
-                Button("map.arrange", "Arrange windows", ArrangeMap),
-                Button("map.in", "Zoom in", () => map.Preset(map.Camera.Zoom * 1.25)),
-                Button("map.out", "Zoom out", () => map.Preset(map.Camera.Zoom / 1.25)),
-                Button("map.max", "Maximum", () => map.Preset(3)),
-                Button("map.standard", "Standard", () => map.Preset(1)),
-                Button("map.medium", "Medium", () => map.Preset(0.625)),
-                Button("map.min", "Minimum", () => map.Preset(0.25)),
-                Button("map.grid", "Toggle grid", ToggleGrid),
-                Button("map.bare", "Toggle bare terrain", () => map.Display = map.Display with { Bare = !map.Display.Bare }),
-                Button("map.center", "Center on cursor", () => map.Recenter(presentation.Cursor))
-            }
-        };
+        var mapTools = CommandButtons(CommandGroup.Map);
         AutomationProperties.SetAutomationId(knownCities, "single-player.find.locations");
         AutomationProperties.SetName(knownCities, "Known city");
         finder.Children.Add(knownCities);
@@ -240,18 +182,15 @@ internal sealed partial class SinglePlayerView : UserControl
             Spacing = 10,
             Margin = new(12),
             Children =
-        { status, new TextBlock { Text = "Units" }, units, Button("locate", "Center on selected unit", Locate), new TextBlock { Text = "Cities" }, cities,
-            new WrapPanel { Children = { Button("city.manage", "Manage selected city…", OpenCity), Button("find", "Find city…", FindCity) } },
+        { status, new TextBlock { Text = "Units" }, units, CommandButton("locate"), new TextBlock { Text = "Cities" }, cities,
+            new WrapPanel { Children = { CommandButton("city.manage"), CommandButton("find") } },
             finder, selection, console, actions,
             new Expander { Header = "Map view", Content = mapTools },
-            new WrapPanel { Children = {
-                Button("options.game", "Game options", () => EditOptions(OptionGroup.Game)),
-                Button("options.graphics", "Graphics", () => EditOptions(OptionGroup.Graphics)),
-                Button("options.messages", "City reports", () => EditOptions(OptionGroup.Messages)) } },
+            new WrapPanel { Children = { CommandButton("options.game"), CommandButton("options.graphics"), CommandButton("options.messages") } },
             optionPanel, message, cityReport,
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
-        var fileActions = new WrapPanel { Children = { save } };
+        var fileActions = new WrapPanel { Children = { CommandButton("save") } };
         if (owner.Music is { } playback)
         {
             music = new(playback);
@@ -259,51 +198,30 @@ internal sealed partial class SinglePlayerView : UserControl
             controls.Add("music.toggle", music.Toggle);
             controls.Add("music.next", music.NextTrack);
         }
-        if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
-        { fileActions.Children.Add(Button("save-native", "Save native game", () => SaveNative(owner))); }
-        if (owner is HotseatDesktopGame passwords)
+        foreach (var id in new[] { "save-native", "join", "password", "new-game", "editor", "cancel-control-pause" })
         {
-            sidebar.Children.Add(Button("exit-hotseat", "Quit hotseat game…", () => ConfirmHotseat(passwords, true)));
-            sidebar.Children.Add(Button("toggle-mode", "Toggle cheat mode…", () => ConfirmHotseat(passwords, false)));
-            sidebar.Children.Add(Button("profile", "Game profile", () =>
+            if (gameCommands.ContainsKey(id))
             {
-                if (passwords.Profile() is not { } text)
-                { return; }
-                CloseOptions();
-                var profile = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
-                AutomationProperties.SetAutomationId(profile, "hotseat.profile");
-                optionPanel.Children.Add(profile);
-                var close = new Button { Content = "Close profile" };
-                close.Click += (_, _) => { if (optionPanel.Children.Contains(close)) { CloseOptions(); } };
-                optionPanel.Children.Add(close);
-                optionPanel.IsVisible = true;
-                optionPanel.BringIntoView();
-            }));
-            sidebar.Children.Add(Button("timer", "Change timer…", () =>
-            {
-                if (passwords.Game.CanChangeTimer)
-                { passwords.Game.BeginTimerChange(); Refresh(); }
-            }));
-            sidebar.Children.Add(Button("options.multiplayer", "Hotseat options", () => EditOptions(OptionGroup.Multiplayer)));
-            fileActions.Children.Add(Button("join", "Join game…", () =>
-            {
-                if (passwords.Game.CanJoin)
-                { passwords.Game.BeginJoin(); Refresh(); }
-            }));
-            fileActions.Children.Add(Button("password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); }));
+                fileActions.Children.Add(CommandButton(id));
+            }
         }
-        if (newGame is not null)
-        { fileActions.Children.Add(Button("new-game", "New / load game…", newGame)); }
+        foreach (var id in new[] { "exit-hotseat", "toggle-mode", "profile", "timer", "options.multiplayer" })
+        {
+            if (gameCommands.ContainsKey(id))
+            {
+                sidebar.Children.Add(CommandButton(id));
+            }
+        }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
         ((Grid)main).Children.Add(scroll);
-        automationBar.Children.Add(Button("script.start", "Start script", () => { automation?.Start(); Refresh(); }));
-        automationBar.Children.Add(Button("script.pause", "Pause script", () => { automation?.TogglePause(); Refresh(); }));
-        automationBar.Children.Add(Button("script.cancel", "Cancel script", () => { automation?.Cancel(); Refresh(); }));
+        automationBar.Children.Add(CommandButton("script.start"));
+        automationBar.Children.Add(CommandButton("script.pause"));
+        automationBar.Children.Add(CommandButton("script.cancel"));
         automationBar.Children.Add(automationStatus);
-        scenarioAutomationBar.Children.Add(Button("scenario-script.pause", "Pause scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.ToggleScenarioPause(); Refresh(); }));
-        scenarioAutomationBar.Children.Add(Button("scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); }));
+        scenarioAutomationBar.Children.Add(CommandButton("scenario-script.pause"));
+        scenarioAutomationBar.Children.Add(CommandButton("scenario-script.cancel"));
         scenarioAutomationBar.Children.Add(scenarioAutomationStatus);
         var body = new Grid { Children = { main, cityManagement, advisors, dialog, encyclopedia, throne, credits, wonderMovie } };
         if (owner.Editor is { } editorPort)
@@ -318,8 +236,6 @@ internal sealed partial class SinglePlayerView : UserControl
                 exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null,
                 exportPackage: owner is SinglePlayerDesktopGame { CanExportScenarioPackage: true } && choosePackagePath is not null && packageWorkspace is not null ? () => ExportWorld(false, true) : null);
             body.Children.Insert(2, editor);
-            fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
-            fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
         }
         if (owner is HotseatDesktopGame hotseat)
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
@@ -455,9 +371,12 @@ internal sealed partial class SinglePlayerView : UserControl
             productionChoices = null;
             foreach (var job in LocalPlayCommands.WorkJobs)
             {
-                var control = controls["work." + job.Id];
-                ToolTip.SetIsOpen(control, false);
-                ToolTip.SetTip(control, null);
+                gameCommands["work." + job.Id].Hint = null;
+                if (controls.TryGetValue("work." + job.Id, out var control))
+                {
+                    ToolTip.SetIsOpen(control, false);
+                    ToolTip.SetTip(control, null);
+                }
             }
             feedback = "";
             displayedHookFailure = null;
@@ -476,9 +395,7 @@ internal sealed partial class SinglePlayerView : UserControl
             automationBar.IsVisible = false;
             scenarioAutomationStatus.Text = "";
             scenarioAutomationBar.IsVisible = false;
-            save.IsEnabled = false;
-            if (controls.TryGetValue("save-native", out var nativeSave))
-            { nativeSave.IsEnabled = false; }
+            DisableCommands();
         }
         finally { updating = false; }
     }
@@ -527,7 +444,6 @@ internal sealed partial class SinglePlayerView : UserControl
         var button = new Button { Content = label, Margin = new(2) };
         AutomationProperties.SetAutomationId(button, "single-player." + id);
         controls.Add(id, button);
-        menuHandlers.Add(id, action);
         button.Click += (_, _) => action();
         return button;
     }
@@ -809,7 +725,7 @@ internal sealed partial class SinglePlayerView : UserControl
         if (dialog.IsVisible)
         { dialog.RestoreFocus(); }
         else
-        { controls["encyclopedia"].Focus(); }
+        { map.Focus(); }
     }
     private bool CurrentReference(DialogIdentity identity, EncyclopediaSubject subject) =>
         dialog.Model is { Submitted: false } displayed && displayed.Identity == identity
@@ -995,22 +911,8 @@ internal sealed partial class SinglePlayerView : UserControl
         hotseatGate?.Refresh();
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Ready; }
-        if (owner is HotseatDesktopGame seats)
-        {
-            bool available = !seats.Stopped && seats.Game.CanSave && boundPlayer is not null;
-            controls["exit-hotseat"].IsEnabled = available;
-            controls["toggle-mode"].IsEnabled = available && seats.Game.ModeStatus(boundPlayer!) is not null;
-        }
-        if (controls.TryGetValue("profile", out var profileControl))
-        { profileControl.IsEnabled = owner is HotseatDesktopGame game && !game.Stopped && game.Game.CanSave; }
-        if (controls.TryGetValue("timer", out var changeTimer))
-        { changeTimer.IsEnabled = owner is HotseatDesktopGame host && !host.Stopped && host.Game.CanChangeTimer; }
-        if (controls.TryGetValue("join", out var join))
-        { join.IsEnabled = owner is HotseatDesktopGame local && !local.Stopped && local.Game.CanJoin; }
-        if (controls.TryGetValue("password", out var passwordControl))
-        { passwordControl.IsEnabled = owner is HotseatDesktopGame passwords && passwords.CanSave && passwords.Game.CanSave; }
         if (boundPlayer is null)
-        { music?.Refresh(false); ConcealGameMenu(); return; }
+        { DisableCommands(); music?.Refresh(false); ConcealGameMenu(); return; }
         panel.Refresh();
         var view = panel.View;
         RefreshAdvisors();
@@ -1116,26 +1018,15 @@ internal sealed partial class SinglePlayerView : UserControl
         selection.Text = $"Selected tile: {presentation.Cursor.X}, {presentation.Cursor.Y}" +
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
-        actions.IsEnabled = play?.CanAct == true;
-        controls[SinglePlayerSession.Revolution].IsEnabled = play?.CanRevolt == true;
-        controls[PlayerMovementCommands.Skip].IsEnabled = unit is { } skipTarget
-            && play?.Units.Any(u => u.Unit.Slot == skipTarget.Slot && u.Unit.Token == skipTarget.Token && u.MovesLeft > 0) == true;
-        movement.IsEnabled = orders.IsEnabled = controls["locate"].IsEnabled = unit is not null;
-        production.IsEnabled = controls["city.prepare"].IsEnabled = presentation.SelectedCity is not null;
         terrainWork = unit is { } workTarget ? Observe(() => owner.Player?.ObserveTerrainWorkChoices(workTarget)) : null;
         foreach (var job in LocalPlayCommands.WorkJobs)
         {
             var option = terrainWork?.Options.FirstOrDefault(value => value.Id == job.Id);
-            var control = controls["work." + job.Id];
-            control.IsEnabled = terrainWork?.Ready == true && option is { Rejection: null };
-            ToolTip.SetTip(control, option?.Message ?? job.Name);
-            ToolTip.SetShowOnDisabled(control, true);
+            var command = gameCommands["work." + job.Id];
+            command.Hint = option?.Message;
+            command.Allowed = option is { Rejection: null };
+            command.Label = option?.Name ?? job.Name;
         }
-        save.IsEnabled = owner.CanSave && editor?.ContentSessionOpen != true;
-        if (controls.TryGetValue("save-native", out var nativeSave))
-        { nativeSave.IsEnabled = owner.CanSaveNative && editor?.ContentSessionOpen != true; }
-        if (controls.TryGetValue("new-game", out var newGame))
-        { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
@@ -1148,36 +1039,16 @@ internal sealed partial class SinglePlayerView : UserControl
         { message.Text = observationError; }
         bool wasOpen = cityManagement.IsVisible;
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons);
-        controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
-        main.IsEnabled = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
-        var options = main.IsEnabled && !owner.Stopped ? Settings?.ReadOptions(boundPlayer) : null;
-        controls["find"].IsEnabled = options is not null && map.Scene is not null;
-        foreach (string id in new[] { "options.game", "options.graphics", "options.messages" })
-        { controls[id].IsEnabled = options is not null; }
-        if (controls.TryGetValue("options.multiplayer", out var multiplayer))
-        { multiplayer.IsEnabled = options?.Multiplayer is not null; }
+        bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        main.IsEnabled = worldAvailable;
+        var options = worldAvailable && !owner.Stopped ? Settings?.ReadOptions(boundPlayer) : null;
+        RefreshCommands(options, worldAvailable);
         if (options is null && optionPanel.IsVisible)
         { CloseOptions(); }
         if (options is not null && map.Display.Grid != options.Grid)
         { map.Display = map.Display with { Grid = options.Grid }; }
-        if (finder.IsVisible && (!controls["find"].IsEnabled || finderRevision != map.Scene!.Map.Revision))
+        if (finder.IsVisible && (!gameCommands["find"].Enabled || finderRevision != map.Scene!.Map.Revision))
         { CloseFinder(); }
-        // Collapsed expander children can be detached and lose inherited enabled state.
-        foreach (var tool in mapTools.Children)
-        { tool.IsEnabled = main.IsEnabled && map.Scene is not null; }
-        controls[LocalGameplaySession.FocusPieces].IsEnabled = controls[LocalGameplaySession.ViewPieces].IsEnabled =
-            main.IsEnabled && play?.CanAct == true && map.Scene is not null;
-        controls["map.grid"].IsEnabled = options is not null;
-        controls["credits"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
-        controls["throne"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
-        controls["encyclopedia"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
-        controls["advisors"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl && play?.CanAct == true;
-        if (controls.TryGetValue("editor", out var editorButton))
-        {
-            editorButton.IsEnabled = owner.Ready && !owner.Stopped && editor?.IsVisible != true && !pauseForControl;
-            ((Button)editorButton).Content = owner.Editor?.Status.Available == true ? "Edit world…" : "Pause to change control…";
-            controls["cancel-control-pause"].IsVisible = pauseForControl;
-        }
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (!wasOpen && cityManagement.IsVisible && cityManagement.IsEnabled)
         {
@@ -1189,23 +1060,13 @@ internal sealed partial class SinglePlayerView : UserControl
         {
             var task = automation.State;
             automationStatus.Text = task.Status + " · " + task.Detail;
-            controls["script.start"].IsEnabled = task.CanStart;
-            controls["script.pause"].IsEnabled = task.CanPause;
-            ((Button)controls["script.pause"]).Content = task.Paused ? "Resume script" : "Pause script";
-            controls["script.cancel"].IsEnabled = task.CanCancel;
         }
         var scenarioTask = (automation as IDesktopCombinedAutomation)?.ScenarioState;
         scenarioAutomationBar.IsVisible = scenarioTask is not null;
         scenarioAutomationStatus.Text = scenarioTask is null ? "" : scenarioTask.Status + " · " + scenarioTask.Detail;
-        controls["scenario-script.pause"].IsEnabled = scenarioTask?.CanPause == true;
-        ((Button)controls["scenario-script.pause"]).Content = scenarioTask?.Paused == true ? "Resume scenario scripts" : "Pause scenario scripts";
-        controls["scenario-script.cancel"].IsEnabled = scenarioTask?.CanCancel == true;
         if (automation is null && owner.ScenarioScriptCount > 0)
         {
             automationStatus.Text = "Scenario scripts disabled · recovery game";
-            controls["script.start"].IsEnabled = false;
-            controls["script.pause"].IsEnabled = false;
-            controls["script.cancel"].IsEnabled = false;
         }
         dialog.Refresh(map);
         dialog.IsEnabled = !encyclopedia.IsVisible;
