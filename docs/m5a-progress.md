@@ -659,6 +659,27 @@ that About is disabled and supplemental credits remain usable until
 expiry. These are display and routing checks. Eligibility still depends
 on the live command checks. The full matrix of work outcomes remains open.
 
+## Current-game Load
+
+[Restored desktop exercises](validation/m5a-load.json) at 800×600 and
+1200×850 used Ctrl+L, Escape and Game → Load. Cancelling preserved
+the original observation. A truncated save, unsupported version marker,
+hotseat header and a .sav path without a classic folder produced four
+distinct messages in the picker. Rejected inputs and the saved position
+remained byte-identical. Returning after these errors preserved play.
+The header and missing-folder cases are synthetic rejection tests.
+
+Loading the initial native stack fixture removed the veteran's city order.
+Loading the saved position restored it, the active unit, research, turn
+and civilization. F2 opened Defense and Escape returned. The first trial
+incorrectly expected a different runtime ID. The final checks compare
+the two positions because native snapshots retain identity.
+
+[Control regressions](validation/m5a-load-regression.json) cover bundled
+startup, resume, autosave, advisors, bindings and hotseat privacy.
+Classic load continuation, system file chooser review and independent
+comparison still need separate coverage.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -674,7 +695,7 @@ on the live command checks. The full matrix of work outcomes remains open.
 | ST09 | Pick rivals · F05 | open | — |
 | ST10 | Scenario or package · S01/F06 | open | [Title and setup](#title-and-setup), partial |
 | ST11 | World ready · F05 | open | [Title and setup](#title-and-setup), partial |
-| ST12 | Load game · F06 | open | — |
+| ST12 | Load game · F06 | open | [Current-game Load](#current-game-load). |
 | ST13 | Save game · F06 | open | — |
 | ST14 | Graphics, audio or resource failure · P03/P10 | open | [Title and setup](#title-and-setup), partial |
 | ST15 | Scenario side selection · S01 §§4–7 | open | — |
@@ -843,7 +864,7 @@ the specification does not remove the menu test.
 | 105 | OP05 | — | open | — |
 | 106 | OP07 | — | open | — |
 | 110 | ST13 | Ctrl+S, S | open | [Turn layout](#turn-layout) Ctrl+S. Check S and menu. |
-| 120 | ST12 | Ctrl+L | open | — |
+| 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |
 | 132 | OP06 | Ctrl+T | open | — |

@@ -44,7 +44,7 @@ internal static class DesktopMenuActions
         0x105 => "profile",
         0x106 => "media",
         0x110 => "save",
-        0x120 => "new-game",
+        0x120 => "load-game",
         0x130 => "join",
         0x131 => "password",
         0x132 => "timer",

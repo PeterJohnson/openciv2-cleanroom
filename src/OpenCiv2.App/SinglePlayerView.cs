@@ -185,7 +185,7 @@ internal sealed partial class SinglePlayerView : UserControl
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
         MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null,
         Func<Task<string?>>? chooseMapPath = null, Func<string, CoreSaveStatus>? exportMap = null,
-        Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null)
+        Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null, Action? loadGame = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
@@ -222,7 +222,7 @@ internal sealed partial class SinglePlayerView : UserControl
         AutomationProperties.SetAutomationId(input, "single-player.command");
         AutomationProperties.SetAutomationId(units, "single-player.units");
         AutomationProperties.SetAutomationId(cities, "single-player.cities");
-        RegisterCommands(newGame);
+        RegisterCommands(newGame, loadGame);
         var console = new Expander
         {
             Header = "Command console",

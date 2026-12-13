@@ -574,6 +574,7 @@ def main():
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
+    variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -780,6 +781,70 @@ def main():
                 wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
                 subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(saved)], check=True)
                 checks.append(dict(name='restored-veteran-destination', sha256=identity.sha(saved)))
+                if args.reload:
+                    def picker():
+                        return wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')
+                                    and (s.get('controls', {}).get('load') or {}).get('height', 0) > 0)
+
+                    def play_again():
+                        return wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
+
+                    old = read()['play']
+                    driver.chord('Control_L', 'l')
+                    current = picker()
+                    assert 'start' not in current['controls']
+                    capture('load-picker')
+                    driver.key('Escape')
+                    assert play_again()['play'] == old
+                    checks.append(dict(name='cancel-current-load'))
+
+                    driver.play_command(window, wait, 'single-player.menu/classic.GAME/120')
+                    def load_file(path):
+                        current = picker()
+                        driver.click(window, current['controls']['load-path'])
+                        driver.chord('Control_L', 'a')
+                        for char in str(path):
+                            if char == '_': driver.chord('Shift_L', 'minus')
+                            elif char.isupper(): driver.chord('Shift_L', char.lower())
+                            else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
+                        driver.click(window, picker()['controls']['load'])
+
+                    image = saved.read_bytes()
+                    assert image.startswith(b'OC2DSP01')
+                    for name, data, expected in [('bad.oc2save', image[:48], 'Invalid desktop single-player save'),
+                                                  ('new.oc2save', b'OC2DSP99'+image[8:], 'Unsupported desktop save version'),
+                                                  ('seat.oc2save', b'OC2DHT03'+image[8:], 'hotseat save'),
+                                                  ('classic.sav', bytes(64), 'classic content folder')]:
+                        trial = root / name
+                        trial.write_bytes(data)
+                        load_file(trial)
+                        error = wait(lambda s: expected in s.get('message', '') and (s.get('controls', {}).get('home') or {}).get('height', 0) > 0)
+                        capture('load-'+name.split('.')[0])
+                        assert trial.read_bytes() == data and saved.read_bytes() == image
+                        checks.append(dict(name='rejected-'+name, error=error['message']))
+                    driver.click(window, error['controls']['home'])
+                    assert play_again()['play'] == old
+
+                    # Native saves carry the runtime identity. Distinguish the owners
+                    # by the veteran's order before and after the saved command.
+                    driver.chord('Control_L', 'l')
+                    load_file(source)
+                    earlier = play_again()
+                    prior = next(u['Unit'] for u in earlier['play']['Units'] if u['Veteran'])
+                    assert prior['Orders'] != actor['Orders']
+                    checks.append(dict(name='loaded-before-order', unit=prior))
+                    driver.play_command(window, wait, 'single-player.menu/classic.GAME/120')
+                    driver.click(window, picker()['controls']['load'])
+                    resumed = play_again()
+                    for field in ('Units','Turn','Civilization','ActiveUnit','Research'):
+                        assert resumed['play'][field] == old[field], field
+                    capture('loaded')
+                    driver.key('F2')
+                    report = wait(lambda s: s.get('advisorPrepared'))
+                    assert report['advisorKind'] == 3
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('advisorsOpen') and (s.get('play') or {}).get('CanAct'))
+                    checks.append(dict(name='replacement-reached-defense-and-returned'))
             build = json.loads(Path(str(snapshot) + '.identity.json').read_text())
             validate(build)
             driver.close_window(window)

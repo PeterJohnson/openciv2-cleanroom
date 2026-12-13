@@ -375,7 +375,7 @@ internal sealed partial class NewGameView : UserControl
             feedback = "Setup cancelled.";
         }
         catch (OperationCanceledException) when (attempt.IsCancellationRequested) { feedback = "Setup cancelled."; }
-        catch (Exception error) { feedback = "Could not start the game: " + error.Message; }
+        catch (Exception error) { feedback = (replacing ? "Could not load the game. " : "Could not start the game: ") + error.Message; }
         finally
         {
             candidate?.Dispose();
@@ -383,7 +383,7 @@ internal sealed partial class NewGameView : UserControl
             answer = null;
             cancellation = null;
             if (!closed && !installed)
-            { Home(); }
+            { ReturnFromCandidate(feedback); }
         }
     }
     private void Working()
@@ -534,7 +534,19 @@ internal sealed partial class NewGameView : UserControl
         { if (field.PasswordChar != '\0') { field.Clear(); } }
     }
     public void Close() { packageEditor?.Clear(); closed = true; ClearSecrets(); cancellation?.Cancel(); }
-    public void ReturnFromCandidate(string text) { feedback = text; Home(); }
+    public void ReturnFromCandidate(string text)
+    {
+        feedback = text;
+        prompt = null;
+        if (replacing)
+        {
+            FilePage("save");
+        }
+        else
+        {
+            Home();
+        }
+    }
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = "new-game-setup",

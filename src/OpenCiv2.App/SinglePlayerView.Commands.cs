@@ -24,7 +24,7 @@ internal sealed partial class SinglePlayerView
 
     private readonly Dictionary<string, DesktopCommand> gameCommands = new(StringComparer.Ordinal);
 
-    private void RegisterCommands(Action? newGame)
+    private void RegisterCommands(Action? newGame, Action? loadGame)
     {
         void Register(CommandGroup group, string id, string label, Action execute) =>
             gameCommands.Add(id, new(group, label, execute));
@@ -120,6 +120,11 @@ internal sealed partial class SinglePlayerView
             });
             Register(CommandGroup.Session, "password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); });
         }
+        if (loadGame is not null)
+        {
+            Register(CommandGroup.Session, "load-game", "Load game…", loadGame);
+        }
+
         if (newGame is not null)
         { Register(CommandGroup.Session, "new-game", "New / load game…", newGame); }
         Register(CommandGroup.Automation, "script.start", "Start script", () => { automation?.Start(); Refresh(); });
@@ -172,7 +177,7 @@ internal sealed partial class SinglePlayerView
                 {
                     "save" => owner.CanSave && editor?.ContentSessionOpen != true,
                     "save-native" => owner.CanSaveNative && editor?.ContentSessionOpen != true,
-                    "new-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,
+                    "new-game" or "load-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,
                     "exit-hotseat" or "profile" => local,
                     "toggle-mode" => local && seats!.Game.ModeStatus(boundPlayer!) is not null,
                     "password" => local && seats!.CanSave,

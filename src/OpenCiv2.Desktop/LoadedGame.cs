@@ -64,6 +64,11 @@ internal static class LoadedGame
                 DesktopScenarioResourcesCodec.MaximumBytes(persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes))) : null;
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
+        if (capsule is not null)
+        {
+            DesktopRuleSelection.CheckDesktopFormat(capsule, hotseat: false);
+        }
+
         if (capsule is not null && DesktopNativeContentSaveCodec.Recognizes(capsule))
         {
             if (ordinaryReplay || suppliedStorage is not null)

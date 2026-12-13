@@ -175,6 +175,14 @@ internal sealed partial class NewGameView
         FocusLater(controls["hotseat-new"]);
     }
 
+    private bool replacing;
+    internal void LoadFromPlay(string source)
+    {
+        replacing = true;
+        loadPath.Text = source;
+        FilePage("save");
+    }
+
     private void FilePage(string mode, bool seats = false)
     {
         hotseat.IsChecked = seats;
@@ -206,8 +214,17 @@ internal sealed partial class NewGameView
             Button("load", "Load game", async () => await Start(load: true));
         }
 
-        Button("home", "Back", seats ? HotseatPage : Home);
-        FocusLater(controls["browse-save"]);
+        if (replacing)
+        {
+            Button("home", "Return to game", back!);
+            message.Text = feedback;
+            FocusLater(loadPath);
+        }
+        else
+        {
+            Button("home", "Back", seats ? HotseatPage : Home);
+            FocusLater(controls["browse-save"]);
+        }
     }
 
     private void ToolsPage()

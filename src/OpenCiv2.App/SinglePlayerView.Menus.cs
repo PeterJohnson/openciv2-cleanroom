@@ -246,7 +246,7 @@ internal sealed partial class SinglePlayerView
             // The entire menu is discarded at a seat change.
             if (leaf.Command is < 0x401 or > 0x480 || OrderFacts is not null || !exists)
             {
-                leaf.Item.IsVisible = exists ? command!.Visible && MenuVisible(leaf.Command) : leaf.Command is 0x104 or 0x105 or 0x130 or 0x132;
+                leaf.Item.IsVisible = exists ? command!.Visible && MenuVisible(leaf.Command) : leaf.Command is 0x104 or 0x105 or 0x120 or 0x130 or 0x132;
             }
             leaf.Item.IsEnabled = exists && leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
             if (command?.Group == CommandGroup.Terrain)

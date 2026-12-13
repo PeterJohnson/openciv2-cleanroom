@@ -30,6 +30,7 @@ internal static class LoadedHotseatGame
         if (request.LoadPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
         {
             capsule = DesktopRuleSelection.ReadContinuation(selectedPath, DesktopHotseatSaveCodec.MaximumBytes);
+            DesktopRuleSelection.CheckDesktopFormat(capsule, hotseat: true);
             if (DesktopHotseatSaveCodec.Recognizes(capsule))
             { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule, persistence, ask); }
         }

@@ -87,7 +87,9 @@ public sealed partial class SeamApp
                 chooseMapPath: candidate is SinglePlayerDesktopGame && mapExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window, map: true) : null,
                 exportMap: candidate is SinglePlayerDesktopGame mapOwner && mapExport is not null ? path => mapExport(mapOwner.Game, path) : null,
                 choosePackagePath: candidate is SinglePlayerDesktopGame && packageWorkspace is not null ? () => AvaloniaScenarioExport.ChoosePath(window, package: true) : null,
-                packageWorkspace: packageWorkspace);
+                packageWorkspace: packageWorkspace,
+                loadGame: newGameFactory is not null && allowReplacement && candidate is SinglePlayerDesktopGame
+                    ? () => ShowLoad(candidate.SavePath) : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else
@@ -97,6 +99,12 @@ public sealed partial class SeamApp
                 window.Content = next;
                 window.Title = "OpenCiv2 · Loading game";
             }
+        }
+        void ShowLoad(string source)
+        {
+            ShowSetup();
+            setupView!.LoadFromPlay(source);
+            window.Title = "OpenCiv2 · Load game";
         }
         void ShowSetup()
         {
