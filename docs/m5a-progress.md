@@ -2089,6 +2089,24 @@ Civilopedia checks, 1,587 advisor checks, owner and binding probes, bundled
 startup, resume and autosave and all 3,324 native cases passed. These are
 cleanroom desktop checks. The independent play comparison remains open.
 
+## Turn guidance
+
+[Bundled desktop runs](validation/m5a-guide.json) use
+`run_title_desktop.py --reports` at 800 and 1200. Follow the first-move
+illustration to Settlers, press Escape and compare the original command
+and focused reply before Continue. Each run continues to 27 report routes.
+The first layout duplicated dismissal with Cancel and left a console below
+Continue. The revised layout places the illustration on the related article
+and leaves a single acknowledgement. Escape also dismisses the guidance.
+
+[Control checks](validation/m5a-guide-controls.json) include native restore
+into authored city guidance, Help without a new submission, return to
+the same interaction without advancing gameplay randomness and stale link
+rejection. F04 retains its existing timing and Tutorial setting. The native
+checks cover the previous unillustrated checkpoint format and reject a
+mismatched article. All 3,324 native cases and 1,591 advisor checks passed.
+This covers turn-start hints only.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2214,7 +2232,7 @@ cleanroom desktop checks. The independent play comparison remains open.
 | HL05 | Governments · P08 | desktop checked | [Article navigation](#article-navigation). |
 | HL06 | Terrain and resources · P08 §10 | desktop checked | [Article navigation](#article-navigation). |
 | HL07 | Concepts · P08 | desktop checked | [Article navigation](#article-navigation). |
-| HL08 | Tutorial and contextual hints · P04/P05/F04 | open | — |
+| HL08 | Tutorial and contextual hints · P04/P05/F04 | open | [Turn guidance](#turn-guidance). Activation, production, government, research, trade and disorder remain. |
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |

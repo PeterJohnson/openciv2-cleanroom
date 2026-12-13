@@ -159,6 +159,10 @@ enabled, W focuses the center tile and S focuses the first specialist.
 H shows Happiness, M shows the support map, I restores units
 and trade, and V opens City View. Escape closes the city independently.
 
+When **Tutorial** is enabled, the first move and later turn tips offer
+**Open in Civilopedia…**. Escape returns from the article to the tip.
+Choose **Continue** or press Escape again to resume.
+
 Open a category in **Civilopedia** and press Ctrl+F to search. Select a
 topic, then follow the links in its article. **Back** and **Forward** restore
 your place, including the topic filter and article scroll position. Escape

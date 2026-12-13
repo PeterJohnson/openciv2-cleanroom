@@ -1,0 +1,30 @@
+[
+  {
+    "path": "build/m5a/guide800-2",
+    "build": "db2da450cb688ea57f833433949d7b58f59f73241c75b50a43c3dc7ce46aec6b",
+    "sdk": "11.0.101",
+    "driver": "2c74694cffdc149c7b61d58d4a76dead3a4631fee78e3898e84d69e8365d8a83",
+    "captures": {
+      "small-first-turn.png": "abefb61039aaad5b8f15c927ad1ad5aa85100631bd0daceb53d6b894d613f49e",
+      "small-opening-1.png": "abefb61039aaad5b8f15c927ad1ad5aa85100631bd0daceb53d6b894d613f49e",
+      "small-first-move-help.png": "50a8c612940030db6527f1eff3e25105c743f229dcf2c682199d8c757ac93fd4",
+      "small-first-move-return.png": "687c1f9a312ec8cd47f3d624640a79c27e7bce93b9dc5a0e69561df0a2e014e0"
+    },
+    "reportRoutes": 27,
+    "routesSHA256": "9f16129bd8a6f623777803c16a5541d84d5df75f508932e029d3d8328793eda5"
+  },
+  {
+    "path": "build/m5a/guide1200-2",
+    "build": "db2da450cb688ea57f833433949d7b58f59f73241c75b50a43c3dc7ce46aec6b",
+    "sdk": "11.0.101",
+    "driver": "2c74694cffdc149c7b61d58d4a76dead3a4631fee78e3898e84d69e8365d8a83",
+    "captures": {
+      "normal-first-turn.png": "2d15511f6de2f9114a9a445e40e0b896ec0a2fefe3fb36ab948d663cb16a3976",
+      "normal-opening-1.png": "2d15511f6de2f9114a9a445e40e0b896ec0a2fefe3fb36ab948d663cb16a3976",
+      "normal-first-move-help.png": "a27cb510620ccea5fb43dab02abba3bd27bb706b1341eba0873c76b630f675ea",
+      "normal-first-move-return.png": "f56277e9c302948a30e4e8cd9971b366756be02b712c4e1b7454e967dad5bf21"
+    },
+    "reportRoutes": 27,
+    "routesSHA256": "a4e4925f6151d090ba6c0241c725e0600e93e185a0ebf7e6d0b2133336e48c53"
+  }
+]

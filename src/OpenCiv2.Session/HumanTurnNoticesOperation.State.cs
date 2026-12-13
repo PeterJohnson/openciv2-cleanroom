@@ -44,11 +44,21 @@ public sealed partial class HumanTurnNoticesOperation
         if (saved.CouncilFailure is null || saved.CouncilFailure.Length != 0 && saved.Notice.Pending is not HumanTurnNotice.Tutorial
             || saved.Prompt is not
             {
-                Target: null, Deadline: null, DefaultChoice: null, Cancellable: true,
+                Deadline: null, DefaultChoice: null, Cancellable: true,
                 PowerHistory: null, CityReport: null, TextInput: null
             } prompt || prompt.Recipient is not { Value: > 0 }
             || prompt.Prompt is null || prompt.Choices is null || prompt.Options is null)
         { throw new InvalidDataException("Invalid turn notice checkpoint prompt"); }
+        if (prompt.Target is not null)
+        {
+            // Older checkpoints have neither the article link nor the illustrated option.
+            if (saved.Council is not null || saved.Notice.Pending is not HumanTurnNotice.Tutorial hint)
+            { throw new InvalidDataException("Unexpected turn notice subject"); }
+            var (subject, option) = Guide(hint.Kind);
+            if (prompt.Target != subject.Target() || prompt.Choices is not [0] || prompt.Options is not [var choice] || choice != option)
+            { throw new InvalidDataException("Invalid turn guide subject or response"); }
+            return;
+        }
         if (saved.Council is { } child)
         {
             CouncilOperation.ValidateState(child);

@@ -104,6 +104,7 @@ internal sealed partial class InteractionDialogView : UserControl
     private readonly Func<DialogIdentity, CouncilPreview?>? preview;
     private readonly Func<DialogIdentity, ThronePresentation?>? throneContent;
     private readonly Func<DialogIdentity, CouncilPresentation?>? council;
+    private readonly Expander? console;
     private readonly TextBox? replyInput;
     private readonly TextBox textInput = new() { IsVisible = false, IsUndoEnabled = false };
     private readonly TextBlock textLabel = new() { IsVisible = false };
@@ -187,7 +188,7 @@ internal sealed partial class InteractionDialogView : UserControl
 
                 args.Handled = true;
             };
-            body.Children.Add(new Expander { Header = "Command console", Content = entry });
+            body.Children.Add(console = new Expander { Header = "Command console", Content = entry });
         }
         DockPanel.SetDock(visitActions, Dock.Bottom);
         scroll.Content = body;
@@ -301,6 +302,10 @@ internal sealed partial class InteractionDialogView : UserControl
         }
 
         var advice = view.Submitted ? null : council?.Invoke(view.Identity);
+        bool tutorial = EncyclopediaSubject.FromTarget(view.Spec.Target) is { Kind: EncyclopediaSubjectKind.Unit or EncyclopediaSubjectKind.Improvement }
+            && view.Spec.Choices is [0] && view.Spec.Options is [{ Value: 0, Illustration: not null, Detail.Length: > 0 }];
+        if (console is not null)
+        { console.IsVisible = !tutorial; }
         bool opening = displayed != view.Identity;
         if (opening)
         {
@@ -309,10 +314,12 @@ internal sealed partial class InteractionDialogView : UserControl
             { body.Children.Remove(Reference); Reference = null; }
             if (ReferenceRequested is not null && EncyclopediaSubject.FromTarget(view.Spec.Target) is { } subject)
             {
-                Reference = new Button { Content = "Open in Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
+                Reference = tutorial
+                    ? new DialogChoiceButton("Open in Civilopedia…", "", icons, view.Spec.Options[0].Illustration)
+                    : new Button { Content = "Open in Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(Reference, "dialog.encyclopedia");
                 Reference.Click += (_, _) => ReferenceRequested?.Invoke(identity, subject);
-                body.Children.Insert(1, Reference);
+                body.Children.Insert(tutorial ? body.Children.IndexOf(prompt) + 1 : 1, Reference);
             }
             displayed = view.Identity;
             scroll.Offset = default;
@@ -321,6 +328,10 @@ internal sealed partial class InteractionDialogView : UserControl
             card.MinWidth = FoundingDisplay.Read(view.Spec) is not null ? 405 : view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            if (tutorial)
+            {
+                title.Text = "Tutorial  ·  " + view.Spec.Options[0].Detail;
+            }
             ClearForeign();
             var caravan = CaravanDisplay.Read(view.Spec);
             var government = GovernmentDisplay.Read(view.Spec);
@@ -522,8 +533,8 @@ internal sealed partial class InteractionDialogView : UserControl
                 if (view.Spec.Options.FirstOrDefault(option => option.Value == value) is { } option)
                 {
                     label = option.Label;
-                    detail = option.Detail;
-                    illustration = option.Illustration;
+                    detail = tutorial ? "" : option.Detail;
+                    illustration = tutorial && Reference is not null ? null : option.Illustration;
                 }
                 else if (!view.Spec.Cancellable && session.View.Play?.Research.FirstOrDefault(a => a.Id == value) is { } advance)
                 {
@@ -871,7 +882,7 @@ internal sealed partial class InteractionDialogView : UserControl
         bool hasDecline = PalaceDisplay.Read(view.Spec) is not null || ProductionDisplay.Read(view.Spec) is { Current: null } || MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
             AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
-        Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = !tutorial && !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

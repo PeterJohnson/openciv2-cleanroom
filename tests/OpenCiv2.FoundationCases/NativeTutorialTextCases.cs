@@ -87,6 +87,12 @@ public static partial class FoundationSuite
         Equal(new ParticipantId(1), prompt.Interaction.Recipient);
         Equal((short)0, f.World.Civilizations[1].LastCityTurn);
         var saved = NativeScenarioOwnerStateCodec.DecodeTurnNotices(NativeScenarioOwnerStateCodec.EncodeTurnNotices(original.Capture()));
+        Equal(new EncyclopediaSubject(EncyclopediaSubjectKind.Unit, 0), EncyclopediaSubject.FromTarget(saved.Prompt.Target));
+        Equal(new RuleIllustration(RuleIllustrationKind.Unit, 0), saved.Prompt.Options.Single().Illustration);
+        var legacy = saved with { Prompt = saved.Prompt with { Target = null, Options = new([new(0, "Continue")]) } };
+        Equal(legacy, NativeScenarioOwnerStateCodec.DecodeTurnNotices(NativeScenarioOwnerStateCodec.EncodeTurnNotices(legacy)));
+        Throws<InvalidDataException>(() => HumanTurnNoticesOperation.ValidateState(saved with
+        { Prompt = saved.Prompt with { Target = new EncyclopediaSubject(EncyclopediaSubjectKind.Unit, 3).Target() } }));
         using var restored = HumanTurnNoticesOperation.Restore(service, _ => new(1), null,
             _ => throw new InvalidOperationException("No council child"), saved);
         // Prepared text is retained; restoring/repainting must not perform a new lookup.

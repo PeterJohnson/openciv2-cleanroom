@@ -483,6 +483,17 @@ def main():
                     assert state['prompt'].startswith(('Select one of your units','Historian report')) and list(state['choices'])==['0']
                     acknowledged.add(state['prompt'])
                     capture('opening-'+str(len(acknowledged)))
+                    if state['prompt'].startswith('Select one of your units'):
+                        question = state['command']
+                        driver.click(window, state['dialogHelp'])
+                        guide = wait(lambda s: s.get('encyclopediaSelection'))
+                        page = guide['encyclopediaSelection']
+                        assert page['Kind'] == 3 and page['RuleSlot'] == 0
+                        capture('first-move-help')
+                        driver.key('Escape')
+                        state = wait(lambda s: not s.get('encyclopediaOpen') and s.get('focusedReply') == 0)
+                        assert state['command'] == question
+                        capture('first-move-return')
                     driver.click(window,state['choices']['0'])
                 assert not state.get('prompt')
                 if args.departure == 'single':

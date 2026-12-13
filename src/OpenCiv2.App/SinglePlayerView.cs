@@ -1939,6 +1939,7 @@ internal sealed partial class SinglePlayerView : UserControl
         foreignHelp = dialog.ForeignHelp is { } help ? Box(help) : null,
         embassyCities = dialog.EmbassyCities is { } cities ? Box(cities) : null,
         embassyCity = dialog.EmbassyDetail?.Text,
+        dialogHelp = boundPlayer is not null && dialog.IsVisible && dialog.Reference is { } linkButton ? Box(linkButton) : null,
         focusedReply = dialog.Choices.Where(item => item.Value.IsKeyboardFocusWithin).Select(item => (int?)item.Key).FirstOrDefault(),
         prompt = dialog.Model?.Spec.Prompt,
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,

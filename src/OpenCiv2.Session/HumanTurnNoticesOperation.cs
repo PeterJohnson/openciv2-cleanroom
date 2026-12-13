@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -110,10 +111,26 @@ public sealed partial class HumanTurnNoticesOperation(HumanTurnNotices.Operation
                 _ => throw new InvalidOperationException("Unknown turn hint")
             };
             text = TutorialText.Read(context, kind, text);
+            var (subject, option) = Guide(hint.Kind);
+            return new(text, recipient(owner), subject.Target(), new([0])) { Options = new([option]) };
         }
-        else
-        { throw new InvalidOperationException("Unknown turn notice"); }
-        return new(text, recipient(owner), null, new([0])) { Options = new([new(0, "Continue")]) };
+        throw new InvalidOperationException("Unknown turn notice");
+    }
+
+    private static (EncyclopediaSubject Subject, InteractionOption Option) Guide(HumanTurnHint kind)
+    {
+        var (heading, building) = kind switch
+        {
+            HumanTurnHint.FirstMove => ("Your first move", 0),
+            HumanTurnHint.FirstHelp => ("City growth", BuildingIds.Granary),
+            HumanTurnHint.SecondHelp => ("Planning research", BuildingIds.Library),
+            HumanTurnHint.OneCity or HumanTurnHint.Expansion => ("Founding another city", 0),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        int slot = building == 0 ? UnitTypeIds.Settlers : building;
+        return (new(building == 0 ? EncyclopediaSubjectKind.Unit : EncyclopediaSubjectKind.Improvement, slot),
+            new(0, "Continue", heading)
+            { Illustration = new(building == 0 ? RuleIllustrationKind.Unit : RuleIllustrationKind.Building, slot) });
     }
     internal static InteractionSpec StockCouncil(OperationContext context, CouncilSummary s, ParticipantId recipient)
     {
