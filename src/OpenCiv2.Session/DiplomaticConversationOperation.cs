@@ -52,6 +52,13 @@ internal static class DiplomaticConversationInteraction
     public static InteractionSpec Prompt(OperationContext context, DiplomaticConversationDecision decision,
         Func<int, ParticipantId> recipient, Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
     {
+        var spec = Prepare(context, decision, recipient, intelligence, ref window);
+        AudienceDisplay.Present(spec, context, decision);
+        return spec;
+    }
+    private static InteractionSpec Prepare(OperationContext context, DiplomaticConversationDecision decision,
+        Func<int, ParticipantId> recipient, Func<EmissaryIntelligence, InteractionSpec> intelligence, ref InteractionSpec? window)
+    {
         switch (decision)
         {
             case DiplomaticConversationDecision.Proposal proposal:

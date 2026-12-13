@@ -27,8 +27,8 @@ public abstract record DiplomaticConversationDecision
     public sealed record Emissary(EmissaryDecision Decision) : DiplomaticConversationDecision;
     public sealed record Menu(int Recipient, DiplomaticParty Partner, OwnedList<int> Options) : DiplomaticConversationDecision;
     public sealed record Proposal(DiplomaticProposalDecision Decision) : DiplomaticConversationDecision;
-    public sealed record Favor(DiplomaticFavorDecision Decision) : DiplomaticConversationDecision;
-    public sealed record Gift(DiplomaticGiftDecision Decision) : DiplomaticConversationDecision;
+    public sealed record Favor(DiplomaticFavorDecision Decision) : DiplomaticConversationDecision { public int? Partner { get; init; } }
+    public sealed record Gift(DiplomaticGiftDecision Decision) : DiplomaticConversationDecision { public int? Partner { get; init; } }
     public sealed record Intelligence(EmissaryIntelligence Visit) : DiplomaticConversationDecision;
 }
 

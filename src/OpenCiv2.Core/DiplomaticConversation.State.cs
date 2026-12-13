@@ -120,12 +120,12 @@ public sealed partial class DiplomaticConversation
             if (saved.Gift is { } retainedGift)
             {
                 gift = parent.Gifts.Restore(retainedGift);
-                Pending = gift.Pending is { } pending ? new DiplomaticConversationDecision.Gift(pending) : null;
+                Pending = gift.Pending is { } pending ? new DiplomaticConversationDecision.Gift(pending) { Partner = b } : null;
             }
             if (saved.Favor is { } retainedFavor)
             {
                 favor = parent.Favors.Restore(retainedFavor);
-                Pending = favor.Pending is { } pending ? new DiplomaticConversationDecision.Favor(pending) : null;
+                Pending = favor.Pending is { } pending ? new DiplomaticConversationDecision.Favor(pending) { Partner = b } : null;
             }
             if (saved.Proposal is { } retainedProposal)
             {

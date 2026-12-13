@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -674,7 +674,100 @@ def main():
                     answer(-1)
                 else:
                     other=min(int(n) for n in initial['choices'] if 0<int(n)<8)
-                    if args.foreign=='veto':
+                    if args.foreign in ('allies','intervene','refuse','audience','patience'):
+                        def meeting(prefix):
+                            return wait(lambda s:(s.get('prompt') or '').startswith('audience.'+prefix))
+                        answer(other+16)
+                        for _ in range(16):
+                            step=wait(lambda s:s.get('prompt') and s['prompt']!=initial['prompt'] and s.get('choices'))
+                            if step['prompt'].startswith('audience.conversation'): break
+                            answer(0 if '0' in step['choices'] else next(iter(step['choices'])))
+                            wait(lambda s:s.get('prompt')!=step['prompt'])
+                        menu=meeting('conversation')
+                        capture('audience')
+                        assert menu['audience']['Nation']=='Cedar Union'
+                        if args.foreign in ('intervene','refuse','allies'):
+                            def favor(prefix):
+                                return wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.'+prefix))
+                            answer(7)
+                            favor('favor')
+                            capture('favor')
+                            answer(2)
+                            targets=favor('oppose')
+                            capture('targets')
+                            target=min(int(n) for n in targets['choices'] if int(n)>0)
+                            answer(0)
+                            favor('favor')
+                            answer(2)
+                            favor('oppose')
+                            answer(target)
+                            if args.foreign!='allies':
+                                offer=favor('war-payment')
+                                assert 'number=50' in offer['prompt'] and 'Silver Coast' in offer['prompt']
+                                capture('terms')
+                                answer(1 if args.foreign=='intervene' else 0)
+                            statement=meeting('conversation')['audience']['Statement']
+                            capture('decision')
+                            answer(0)
+                            closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                            balance=closed['play']['Gold']
+                            if args.foreign=='intervene':
+                                assert 'favor-notice-declare' in statement and balance==950,statement
+                            else:
+                                assert balance==1000
+                                if args.foreign=='allies': assert 'favor-notice-eternal-allies' in statement,statement
+                            driver.key('F3')
+                            report('heading')
+                            answer(other)
+                            relations=report('intelligence-heading')['prompt']
+                            capture('terms-check')
+                            treasury=next(line for line in relations.splitlines() if 'government-capital-gold' in line)
+                            assert ('number=350' if args.foreign=='intervene' else 'number=300') in treasury,treasury
+                            assert 'Silver Coast' in relations
+                            assert ('treaty-war' in relations)==(args.foreign=='intervene'),relations
+                            answer(-1)
+                            checks.append(dict(name='intervention',response=args.foreign,remaining=balance,statement=statement))
+                        elif args.foreign=='patience':
+                            answer(8)
+                            meeting('gift')
+                            answer(0)
+                            assert meeting('conversation')['audience']['Requests']==menu['audience']['Requests']
+                            # V05 cancellation refunds the request. Aid reaches the
+                            # patience limit immediately, regardless of the prior count.
+                            capture('gift-cancelled')
+                            answer(3)
+                            closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                            capture('farewell')
+                            assert closed['play']['Gold']==200 and 'notice-patience-ally' in closed['strip']
+                            assert closed['play']['Turn']==initial['play']['Turn']
+                            driver.click(window,read()['controls']['tools'])
+                            wait(lambda s:'notice-patience' in (s.get('log') or ''))
+                            capture('log')
+                            checks.append(dict(name='patience-exhausted',threshold=menu['audience']['Patience'],turn=closed['play']['Turn']))
+                        else:
+                            answer(8)
+                            meeting('gift')
+                            capture('gift')
+                            answer(2)
+                            meeting('gift-gold')
+                            capture('amount')
+                            answer(0)
+                            time.sleep(.5)
+                            if read()['prompt'].startswith('audience.gift'): answer(0)
+                            meeting('conversation')
+                            answer(8)
+                            meeting('gift')
+                            answer(2)
+                            amounts=meeting('gift-gold')
+                            gold=min(int(n) for n in amounts['choices'] if int(n)>0)
+                            answer(gold)
+                            result=meeting('conversation')
+                            capture('thanks')
+                            answer(0)
+                            closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                            assert closed['play']['Gold']==200-gold
+                            checks.append(dict(name='gold-transfer',gift=gold,remaining=closed['play']['Gold'],speaker=result['audience']['Nation']))
+                    elif args.foreign=='veto':
                         answer(other+16)
                         report('negotiation-denied')
                         capture('veto')

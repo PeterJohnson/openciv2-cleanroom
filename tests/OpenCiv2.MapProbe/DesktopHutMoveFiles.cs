@@ -65,6 +65,33 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (foreignReport is "allies" or "intervene" or "refuse")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    int target = Enumerable.Range(1, 7).First(i => i != actor && i != other && world.Globals.CivsAlive.Contains(i));
+                    world.Names[target].Tribe = "Silver Coast";
+                    world.Civilizations[actor].Gold = 1000;
+                    world.Civilizations[actor].Treaties[target].Contact = true;
+                    world.Civilizations[other].Treaties[target] = world.Civilizations[target].Treaties[other] = new() { Contact = true, Alliance = foreignReport == "allies", Peace = foreignReport == "allies" };
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
+            if (foreignReport is "audience" or "patience")
+            {
+                FoundationSuite.WithNativeAudienceTextOwner((game, runtime, other) =>
+                {
+                    runtime.World.Globals.GameOptions.Wait = true;
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
             if (foreignReport is not null)
             {
                 FoundationSuite.WithNativeForeignTextOwner((game, runtime, other) =>

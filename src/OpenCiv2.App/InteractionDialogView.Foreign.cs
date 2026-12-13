@@ -11,14 +11,14 @@ namespace OpenCiv2.App;
 internal sealed partial class InteractionDialogView
 {
     private (DialogIdentity Owner, int Choice)? lastParty;
-    private Button? foreignFocus;
+    private Button? initialReply;
     internal Button? ForeignHelp { get; private set; }
     internal ListBox? EmbassyCities { get; private set; }
     internal TextBlock? EmbassyDetail { get; private set; }
 
     private void ClearForeign()
     {
-        foreignFocus = null;
+        initialReply = null;
         ForeignHelp = null;
         EmbassyCities = null;
         EmbassyDetail = null;
@@ -117,7 +117,7 @@ internal sealed partial class InteractionDialogView
                     var action = buttons[choice];
                     if (lastParty is { } prior && prior.Owner.Client == identity.Client && prior.Owner.Command == identity.Command && prior.Choice == choice)
                     {
-                        foreignFocus = action;
+                        initialReply = action;
                     }
 
                     CityOverview.Place(row, action, column++, 0);
@@ -136,7 +136,7 @@ internal sealed partial class InteractionDialogView
             ActionButton(buttons[-1]);
         }
         choices.Children.Add(nav);
-        foreignFocus ??= buttons.Values.First();
+        initialReply ??= buttons.Values.First();
         static TextBlock Words(string value) => new() { Text = value, TextWrapping = TextWrapping.Wrap, FontSize = 14, Foreground = DesktopTheme.Ink };
     }
 }

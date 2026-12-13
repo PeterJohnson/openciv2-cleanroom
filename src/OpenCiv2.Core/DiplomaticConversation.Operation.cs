@@ -146,7 +146,7 @@ public sealed partial class DiplomaticConversation
                         var given = gift!.Resume(answer);
                         answer = null;
                         if (!gift.Completed)
-                        { return given is null ? null : new DiplomaticConversationDecision.Gift(given); }
+                        { return given is null ? null : new DiplomaticConversationDecision.Gift(given) { Partner = b }; }
                         failures.AddRange(gift.PresentationFailures);
                         gift.Dispose();
                         gift = null;
@@ -156,7 +156,7 @@ public sealed partial class DiplomaticConversation
                         var favored = favor!.Resume(answer);
                         answer = null;
                         if (!favor.Completed)
-                        { return favored is null ? null : new DiplomaticConversationDecision.Favor(favored); }
+                        { return favored is null ? null : new DiplomaticConversationDecision.Favor(favored) { Partner = b }; }
                         failures.AddRange(favor.PresentationFailures);
                         favor.Dispose();
                         favor = null;

@@ -22,8 +22,10 @@ public sealed partial class SinglePlayerDiplomacyPresentation(Func<OperationCont
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
-        (Current.Notify ?? throw new InvalidOperationException("Diplomacy presentation requires a scoped notice publisher"))(
-            new((byte)recipient), Current.DiplomacyText is null ? text : DiplomacyText.Bound(text));
+        var context = Current;
+        string message = context.DiplomacyText is null ? text : DiplomacyText.Bound(text);
+        (context.Notify ?? throw new InvalidOperationException("Diplomacy presentation requires a scoped notice publisher"))(new((byte)recipient), message);
+        (context.Statements ??= []).Add((recipient, message));
     }
     private string Wonder(int wonder) => RuleText.Display(Current.Process.Rules.Definitions.Improvements[39 + wonder].Identity.Name);
     private static string Technology(ResearchOption? advance) => advance is { } value ? RuleText.Display(value.Name)

@@ -45,7 +45,7 @@ internal sealed class ConquestRoll : WrapPanel
     }
 
     // Original medallions distinguish the recorded portrait indices without requiring a portrait library.
-    private sealed class Cameo(byte identity) : Control
+    internal sealed class Cameo(byte identity) : Control
     {
         public override void Render(DrawingContext c)
         {

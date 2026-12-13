@@ -1,0 +1,500 @@
+[
+  {
+    "path": "build/m5a/foreignaudience800-9/receipt.json",
+    "sha256": "9a8158e724d31d6a049cc98359efdb013e75eda579e57d813ffd5a0d8e03716b",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "3990441faef0c57288adf8e3fedfd5a1b05cb11842c96dc02e649efd92596096",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "358f59acde277fa910bb0d581b263508c3aaef0c3ec111fa4af23796ed5714b9",
+        "size": "800x600"
+      },
+      {
+        "name": "gift",
+        "sha256": "97d8e354084e7f513819656890f59a7c941a72858ea536886b933b7e6dbab727",
+        "size": "800x600"
+      },
+      {
+        "name": "amount",
+        "sha256": "cf47ed4b712345a26f524282087bca17a2224d456c4925b45e8d43d408f2bcfd",
+        "size": "800x600"
+      },
+      {
+        "name": "thanks",
+        "sha256": "cc6f9dbaa44c2754ecf60f2953791118a697b0809db6f7a974e795e1a29f620c",
+        "size": "800x600"
+      },
+      {
+        "name": "gold-transfer",
+        "gift": 50,
+        "remaining": 150,
+        "speaker": "Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "audience"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignaudience1200-9/receipt.json",
+    "sha256": "02ba9ade70696e35684d61ed029875b82b2a2c123a6d5970c2728f51bab9406a",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "8818970e5d52e010e16d3ada5d7546e0e93c2e759105b9fcb5cbcfca6eb42e9c",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "29a8828b99cf4fd4e352f0dc8bf3a5042e10ecd67f0d98c686d36f661ac61432",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "e805ac40e49a0ad7f7ce3b7be8e96b41482957ec78d7b31b544ca30ed954d670",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift",
+        "sha256": "021821a6bd6a4e80d95fc71d1531b6a56e1a6b5b128f7fa1a69285f8e139532c",
+        "size": "1200x850"
+      },
+      {
+        "name": "amount",
+        "sha256": "a76e9e066ad6fdc6ffb2b46cb64bdd0b172608cd9478ee1e755e091f94446547",
+        "size": "1200x850"
+      },
+      {
+        "name": "thanks",
+        "sha256": "93c3d038bd843f34e20fc5d6cb6f390bfb20b55f09b63ab2b731b2a37fd1f5a0",
+        "size": "1200x850"
+      },
+      {
+        "name": "gold-transfer",
+        "gift": 50,
+        "remaining": 150,
+        "speaker": "Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "audience"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignpatience800-9/receipt.json",
+    "sha256": "5c58e45437a5d9ff4435dbf00d39a6497f439d41cbd366ca9b889f22f00be269",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "b1a7f4100d3cc99870d883f941d44c825f9995ee92be5bfc932a9bb05a9c4f43",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "358f59acde277fa910bb0d581b263508c3aaef0c3ec111fa4af23796ed5714b9",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-cancelled",
+        "sha256": "8440422943d238136d703d770ce5aab89ed740ba88ac7454380282b5297028b3",
+        "size": "800x600"
+      },
+      {
+        "name": "farewell",
+        "sha256": "1e17a3be126593884de7b2baaef82245f49b4635b2d12b9ac733a8589995bf9d",
+        "size": "800x600"
+      },
+      {
+        "name": "log",
+        "sha256": "45731a2b5b67347a9d85f4d35707d9208a9e7ba9df2d2e35462ddb5b694e1658",
+        "size": "800x600"
+      },
+      {
+        "name": "patience-exhausted",
+        "threshold": 6,
+        "turn": 10
+      },
+      {
+        "name": "foreign-return",
+        "variant": "patience"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignpatience1200-9/receipt.json",
+    "sha256": "ec79ae9b3e9a5227774d1a116e353025a2cf0ac82a03c3f1e8147a2b29110454",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "908534f0960c576027d667e1868259e9f27d35a083bc5cd1e31cfeffedf9bd71",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "29a8828b99cf4fd4e352f0dc8bf3a5042e10ecd67f0d98c686d36f661ac61432",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "e805ac40e49a0ad7f7ce3b7be8e96b41482957ec78d7b31b544ca30ed954d670",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-cancelled",
+        "sha256": "7673dd28dc7b8b0d2fe33b234b5cb598cf0823d2806637dbb08a5fd9ce759aaf",
+        "size": "1200x850"
+      },
+      {
+        "name": "farewell",
+        "sha256": "36e0fe86fe0f540a9858a5fa0bc0eb35497f792bbdf5523a7f90bdad461757e2",
+        "size": "1200x850"
+      },
+      {
+        "name": "log",
+        "sha256": "61e21db6c6545c61cc357e0b8b36a09d71ddee16ceef8b45b2e6f04e8ca282eb",
+        "size": "1200x850"
+      },
+      {
+        "name": "patience-exhausted",
+        "threshold": 6,
+        "turn": 10
+      },
+      {
+        "name": "foreign-return",
+        "variant": "patience"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignintervene800-9/receipt.json",
+    "sha256": "bb28dad7a9ebf3d2a7e02c2d06885a6a36a4e6d9e0ea88fcd27641a61f78c453",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "2a20fc182552e2e35dce2d62aad3041a7e18d7786d36acc1968e4cd801a31785",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "1cebbcae3852c68707bce83b86d60192f96d137a41840813762506e09806e1cc",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "99204799d5ee54da332ff4801c9fbc9a0ccdab0dc2a9271de73da7daae58b25b",
+        "size": "800x600"
+      },
+      {
+        "name": "favor",
+        "sha256": "31d2c3b88cdf1a02dc586565e352ce35fdbc09efe1fdf87f99dbd47c07fb21ba",
+        "size": "800x600"
+      },
+      {
+        "name": "targets",
+        "sha256": "aa0bfcb8b9e3784390f24d70fd554f7f12c219beb0afbb79c608d4769eaf5e8e",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "1912bdcbfbf553d4c99519a715a16e86bb633a292cde652bda1d2cab3e9bfc72",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "sha256": "61970b987e4114fb907d97039c25190a6b3aaa7d05d0fbb9122f4336304c5374",
+        "size": "800x600"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "bd6d042a3468cb1e9ef275c4948620bb834ef86bc9b8e95dfee8517b54100b73",
+        "size": "800x600"
+      },
+      {
+        "name": "intervention",
+        "response": "intervene",
+        "remaining": 950,
+        "statement": "diplomacy.favor-notice-declare caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "intervene"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignintervene1200-9/receipt.json",
+    "sha256": "abbaa5632da912dac4515d793f6c756ecc2d0c990ad549b1f02441537b0467d6",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "accd0b43b65bf9f6cbe3c4649c7ffb1faaeeda1fab9f5deacc781ff0182e83ca",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "7e4f5f63a1aca4d03eb6eba92bd6d2bd8490e724012988488d448bac1511b831",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "e4de3874feee048b35570783bb2696913bd4d72ced8bdcbda43dfbc57898d2c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "favor",
+        "sha256": "20641f75b08267ec6e1dba460bcb9479a93390959aabe5237404e799c086c53f",
+        "size": "1200x850"
+      },
+      {
+        "name": "targets",
+        "sha256": "41a5e0768305cd3098db6dc7063fcdfa7cd8bea1101a7ce47166a52bcfee493a",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "aedc7186121465a589b47037a7606d7ceecaec2d5744d008d9ce740e2e48e95c",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "sha256": "3c695a63dfba267362fd2370cc6b27e7828ce1ec35126a78d781f5137b83c138",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "4714c91bd790cca6a6f0fae71bedbff095583fbe5de4a8aa351a211a65f7c122",
+        "size": "1200x850"
+      },
+      {
+        "name": "intervention",
+        "response": "intervene",
+        "remaining": 950,
+        "statement": "diplomacy.favor-notice-declare caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "intervene"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignrefuse800-9/receipt.json",
+    "sha256": "65c53939d48468a4f76e5e95b6fe2a436676908dd9f7bb63acfe5ef7a161a78d",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "fb516ae2f2c664b7e2506558719cc3e2e02009e0e1fe173deeb2d93e2d3aafd9",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "1cebbcae3852c68707bce83b86d60192f96d137a41840813762506e09806e1cc",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "99204799d5ee54da332ff4801c9fbc9a0ccdab0dc2a9271de73da7daae58b25b",
+        "size": "800x600"
+      },
+      {
+        "name": "favor",
+        "sha256": "31d2c3b88cdf1a02dc586565e352ce35fdbc09efe1fdf87f99dbd47c07fb21ba",
+        "size": "800x600"
+      },
+      {
+        "name": "targets",
+        "sha256": "aa0bfcb8b9e3784390f24d70fd554f7f12c219beb0afbb79c608d4769eaf5e8e",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "1912bdcbfbf553d4c99519a715a16e86bb633a292cde652bda1d2cab3e9bfc72",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "sha256": "5c7f4ee70bd6220dd88fa9a84c7fd645aa992f8aa11ae1acb0bccec32d1458f2",
+        "size": "800x600"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "9468d79d58b3136a381eb2a1dd42852e60a665288ce4d3674cd8b0ca76735c2c",
+        "size": "800x600"
+      },
+      {
+        "name": "intervention",
+        "response": "refuse",
+        "remaining": 1000,
+        "statement": ""
+      },
+      {
+        "name": "foreign-return",
+        "variant": "refuse"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignrefuse1200-9/receipt.json",
+    "sha256": "54cf1a2050dea875cfbc73ace9cd91d991d47f1c0a03ac76ed45352b53d1f85d",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "ef274278693cfe7e05818762fecc2a21e0157f6eb97e6e10969d40bae5965657",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "7e4f5f63a1aca4d03eb6eba92bd6d2bd8490e724012988488d448bac1511b831",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "e4de3874feee048b35570783bb2696913bd4d72ced8bdcbda43dfbc57898d2c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "favor",
+        "sha256": "20641f75b08267ec6e1dba460bcb9479a93390959aabe5237404e799c086c53f",
+        "size": "1200x850"
+      },
+      {
+        "name": "targets",
+        "sha256": "41a5e0768305cd3098db6dc7063fcdfa7cd8bea1101a7ce47166a52bcfee493a",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "aedc7186121465a589b47037a7606d7ceecaec2d5744d008d9ce740e2e48e95c",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "sha256": "47bc65eaff77c055737b508dee73a9da4d4517d414691a0716c8de90b88d1a23",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "84eb091b2fea69b0e8301a212ab12f9cd35148b28c4787173d076862fb2f3012",
+        "size": "1200x850"
+      },
+      {
+        "name": "intervention",
+        "response": "refuse",
+        "remaining": 1000,
+        "statement": ""
+      },
+      {
+        "name": "foreign-return",
+        "variant": "refuse"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignallies800-9/receipt.json",
+    "sha256": "bd44833ffd5942e7540dbe4375f10c12c714bbb4502d16fabed16aa7b423ba0c",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "c54cdc13ec2c5ee7751777d73e7d9b9dbb4585148b96434fd96b42fd331d5a32",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "1cebbcae3852c68707bce83b86d60192f96d137a41840813762506e09806e1cc",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "358f59acde277fa910bb0d581b263508c3aaef0c3ec111fa4af23796ed5714b9",
+        "size": "800x600"
+      },
+      {
+        "name": "favor",
+        "sha256": "b13fe8769511fa599f298b243ebf23ac8692004b164660bc585f31952716d250",
+        "size": "800x600"
+      },
+      {
+        "name": "targets",
+        "sha256": "03ec9aba0167b9fa7a39db371dfe63ca84795db301f6e691373c1ed674ce0f9e",
+        "size": "800x600"
+      },
+      {
+        "name": "decision",
+        "sha256": "41c5a71a21e64e0dde7e39cae22a26c0d56fbb6dcf89a107e6e64d1ce4634d2b",
+        "size": "800x600"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "6a3573bc0826aa1008be7ad43b77816aa3227c8202ab5b029714ede02fcda205",
+        "size": "800x600"
+      },
+      {
+        "name": "intervention",
+        "response": "allies",
+        "remaining": 1000,
+        "statement": "diplomacy.favor-notice-eternal-allies caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "allies"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  },
+  {
+    "path": "build/m5a/foreignallies1200-9/receipt.json",
+    "sha256": "cfcefc7090c1bc9d4b39c59c7a63e8bc3b38f8fa3f833c961bb8c69b1eed20f3",
+    "driver": "26bb3a8214496fae61e29974aa5163332df94ddf91920f0bd0451883041b35e8",
+    "fixture": "f038846b6c422f3d748279eeb26a667f9bbf99130459efc8ba2fe6b01939417d",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "7e4f5f63a1aca4d03eb6eba92bd6d2bd8490e724012988488d448bac1511b831",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "7809e16446799d3c65a9a27eacb40577f6b8ef54a3289dead3e300d5c5db2654",
+        "size": "1200x850"
+      },
+      {
+        "name": "favor",
+        "sha256": "43bc5e07e7861fa38db637a08afd23311dcfed9de09c69f6c2fa5990fde991e4",
+        "size": "1200x850"
+      },
+      {
+        "name": "targets",
+        "sha256": "1d63130807b5e0a1ab6f414a8580235c50427d4c60922cbe6f22d49544b54077",
+        "size": "1200x850"
+      },
+      {
+        "name": "decision",
+        "sha256": "15b072273566435a544cc59396c9170f36024a54ffca68bde789e5812a0f3a2f",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms-check",
+        "sha256": "f6d3d379b3cd5eb3307dcf38a21a4cae51ccd699b21630ac7a26a49f2934274f",
+        "size": "1200x850"
+      },
+      {
+        "name": "intervention",
+        "response": "allies",
+        "remaining": 1000,
+        "statement": "diplomacy.favor-notice-eternal-allies caf\u00e9 %STRING0 ^ | name=Cedar Union | target=Silver Coast"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "allies"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "bf33fbbd7353000f8e28820cdbfb20ea15d5b201aee4835faf0b01ea779b56fb"
+  }
+]

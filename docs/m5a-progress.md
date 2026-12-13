@@ -887,6 +887,29 @@ Native suite passed 3,324 cases (local foreign-native.json
 SHA-256 `e89f95e610a0701e97b46295f858c658db957ef7f2fed61be52df377f554ddbe`).
 These exercises are independent of the remaining negotiation cases.
 
+## Audiences and favors
+
+[Ten X11 runs](validation/m5a-audience.json) at both sizes used the native
+scenario text fixtures. The meeting shows a cameo, speaker, agreement,
+attitude, patience derived from V05, recent private statements and actual
+proposals. The first capture exposed a blank nation, clipped meter and a
+second cancellation control. Inspected the revised audience, offers,
+responses, embassy follow-up and return to play. The gift route backed out
+of an amount, then gave 50 of 200 gold. The first patience test assumed
+cancellation counted against patience. V05 refunds the request. The retest
+checked that refund and requested aid, reaching the limit immediately. The
+farewell and refusal were in the log and the same turn resumed with 200.
+
+In three other positions, backing out of the target picker returned to the
+favor menu. Accepting the 50 gold price against Silver Coast resulted in
+war, 950 gold at home and 350 at the embassy. Decline and an existing
+alliance left peaceable relations and balances of 1,000 and 300.
+[Desktop probes](validation/m5a-audience-regression.json) covered private
+restore at the gift and map decisions, one transfer in both treasuries,
+herald playback, handoffs and expiry. Native suite passed 3,324
+cases (local talk-native.json SHA-256
+`627c361fd35616691500871f3894e7d0766e68f9926bf4f6bab5b6d9f1d86523`). No independent original observation.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -988,12 +1011,12 @@ These exercises are independent of the remaining negotiation cases.
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | DP01 | Emissary and audience · V05 §§2,6 | open | — |
-| DP02 | Diplomatic conversation · V05 §§5–6 | open | — |
+| DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP03 | Technology exchange or sale · V05 §3 | open | — |
 | DP04 | Tribute, threats and restitution · V05 §6 | open | — |
 | DP05 | Treaty and alliance · V04/V05 | open | — |
-| DP06 | Gifts and requests for aid · V05 §§4–5 | open | — |
-| DP07 | Favor and third-party war · V05 §4 | open | — |
+| DP06 | Gifts and requests for aid · V05 §§4–5 | open | [Gold, aid and map exchange](#audiences-and-favors). Unit and technology branches remain. |
+| DP07 | Favor and third-party war · V05 §4 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP08 | Alliance called or violated · V04/V05 | open | — |
 | DP09 | Withdraw troops or resolve intrusion · V04/V05 | open | — |
 | DP10 | Diplomatic news · V04/U06 | open | — |

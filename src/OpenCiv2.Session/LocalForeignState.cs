@@ -65,6 +65,10 @@ public sealed partial class SessionRuntime
         if (saved.Foreign is { } report && saved.Update.Interaction is { } pending)
         {
             ForeignDisplay.Pending(pending.Spec, report);
+            if (report.Meeting?.Audience?.Audience.Conversation is { } conversation)
+            {
+                AudienceDisplay.Restore(pending.Spec, World, Process.Rules, conversation);
+            }
         }
         record.Effects.AddRange(saved.Update.Committed);
         return record;

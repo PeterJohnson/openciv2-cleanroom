@@ -1155,7 +1155,8 @@ internal sealed partial class SinglePlayerView : UserControl
         && panel.View.Command is { Status: CommandStatus.AwaitingInteraction, Interaction: { } interaction } command
         && command.Correlation == identity.Command && interaction.Id == identity.Interaction
         && interaction.Recipient == identity.Client.Participant && interaction.Observer == identity.Client.Observer
-        && EncyclopediaSubject.FromTarget(interaction.Spec.Target) == subject;
+        && (EncyclopediaSubject.FromTarget(interaction.Spec.Target) == subject
+            || subject.Kind == EncyclopediaSubjectKind.Advance && AudienceDisplay.Read(interaction.Spec)?.Advances.Any(a => a.Value == subject.Slot) == true);
     private void OpenEncyclopedia() => OpenEncyclopedia(null, null);
     private void RefreshEncyclopedia() => OpenEncyclopedia(encyclopediaInteraction, encyclopediaSubject, encyclopedia.SelectedCategory);
     private void OpenEncyclopediaReference(DialogIdentity identity, EncyclopediaSubject subject) => OpenEncyclopedia(identity, subject);
@@ -1669,6 +1670,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cursor = boundPlayer is null ? (MapPoint?)null : presentation.Cursor,
         command = panel.View.Command,
         lastMovement = boundPlayer is null ? null : lastMovement,
+        audience = AudienceDisplay.Read(dialog.Model?.Spec),
         foreignHelp = dialog.ForeignHelp is { } help ? Box(help) : null,
         embassyCities = dialog.EmbassyCities is { } cities ? Box(cities) : null,
         embassyCity = dialog.EmbassyDetail?.Text,

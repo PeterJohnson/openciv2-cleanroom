@@ -69,6 +69,7 @@ internal static partial class DesktopAdvisorChecks
                         var resumedDialog = resumedView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                         Require(resumedDialog.IsVisible && resumedDialog.Prompt == prompt && resumedDialog.Model!.Identity == identity && resumedDialog.Model.Spec.Options!.SequenceEqual(options!),
                             "restoration preserves the private gift text, choices and interaction identity");
+                        Require(AudienceDisplay.Read(resumedDialog.Model?.Spec) is { Nation: "Cedar Union", Heading: "Offer a gift" }, "restoration identifies the gift recipient");
                         var before = NativeWorldCodec.Encode(target.World, target.Process); var random = target.GameplayRandom.Capture(); var cosmetic = target.PresentationRandom.Capture();
                         for (int i = 0; i < 3; ++i) resumedView.Tick(false);
                         Require(before.SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)) && random == target.GameplayRandom.Capture() && cosmetic == target.PresentationRandom.Capture(),

@@ -10,7 +10,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
-if (args is ["--desktop-foreign-fixture", string foreignFile, "embassy" or "denied" or "veto" or "empty"])
+if (args is ["--desktop-foreign-fixture", string foreignFile, "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"])
 {
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
     return;

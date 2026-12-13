@@ -92,14 +92,15 @@ public sealed class DiplomaticStance(GameState world, RuleState rules, Governmen
     }
 
     /// <summary>V05 §2 consumes the current evaluation attitude; War overrides all prior additions.</summary>
-    public int Patience(int a, int b)
+    public int Patience(int a, int b) => Patience(world, rules, a, b);
+    public static int Patience(GameState game, RuleState source, int a, int b)
     {
-        int result = E.Attitude < 25 ? 3 : 2;
-        if (E.Attitude > 60)
+        int result = game.Diplomacy.Attitude < 25 ? 3 : 2;
+        if (game.Diplomacy.Attitude > 60)
         { --result; }
-        if (Wonder(a, WonderIds.EiffelTower))
+        if (BuildingQueries.HasWonder(game, source.Definitions, a, WonderIds.EiffelTower))
         { ++result; }
-        var relation = world.Civilizations[b].Treaties[a];
+        var relation = game.Civilizations[b].Treaties[a];
         if (relation.Peace)
         { ++result; }
         if (relation.Alliance)
