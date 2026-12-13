@@ -32,6 +32,47 @@ internal sealed partial class InteractionDialogView : UserControl
         Padding = new(10, 5),
         TextTrimming = TextTrimming.CharacterEllipsis
     };
+    private readonly Viewbox settlement = new() { IsVisible = false, MaxHeight = 145 };
+    private void ShowSettlement(InteractionSpec spec, Control fallback)
+    {
+        settlement.Child = null;
+        settlement.IsVisible = false;
+        if (FoundingDisplay.Read(spec) is not { } display ||
+            session.View.SinglePlayer is not { } play || display.Observer != play.Observation.Observer)
+        {
+            return;
+        }
+
+        var canvas = new Canvas { Width = 1170, Height = 455, ClipToBounds = true };
+        canvas.Children.Add(new CityPanorama.Landscape(spec.CityReport is null ? 0 : 1) { Width = 1170, Height = 455 });
+        var art = new RuleIconControl { Width = 342, Height = 250 };
+        if (spec.CityReport is { } report && report.Owner == display.Observer)
+        {
+            if (fallback is Map.MapControl { Scene: { } scene } && scene.Contains(report.Position) &&
+                scene.Objects(report.Position).City?.Details?.Appearance.Value is { } appearance)
+            {
+                art.Show(icons?.City(appearance), report.Name);
+            }
+
+            title.Text = $"{report.Name} founded  ·  {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")}";
+        }
+        else if (display.Settler is { } worker)
+        {
+            art.Show(icons?.Unit(worker.Type.Value), worker.Name);
+            title.Text = $"Build a city  ·  {worker.Name} ({worker.Position.X}, {worker.Position.Y})";
+        }
+        else
+        {
+            return;
+        }
+
+        Canvas.SetLeft(art, 414);
+        Canvas.SetTop(art, 132);
+        canvas.Children.Add(art);
+        settlement.Child = canvas;
+        settlement.IsVisible = true;
+    }
+
     private readonly ScrollViewer scroll = new();
     private bool throneAward;
     private readonly StackPanel visitActions = new();
@@ -70,6 +111,7 @@ internal sealed partial class InteractionDialogView : UserControl
     private DialogIdentity? displayed;
     public DialogView? Model => model.View;
     internal CouncilBench? Council => bench.Child as CouncilBench;
+    internal bool ShowingSettlement => settlement.IsVisible && IsVisible;
     internal string VisiblePrompt => prompt.IsVisible ? prompt.Text ?? "" : "";
     public string Prompt => Model?.Spec.Prompt ?? prompt.Text ?? "";
     public string Target => target.Text ?? "";
@@ -119,7 +161,7 @@ internal sealed partial class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, endingCaption, discovery, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { finale, conquest, scores, endingCaption, discovery, settlement, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -229,6 +271,8 @@ internal sealed partial class InteractionDialogView : UserControl
             endingCaption.IsVisible = false;
             title.Text = prompt.Text = target.Text = "";
             history.Show(null);
+            settlement.Child = null;
+            settlement.IsVisible = false;
             city.Show(null);
             textInput.Text = "";
             textLabel.Text = "";
@@ -270,7 +314,7 @@ internal sealed partial class InteractionDialogView : UserControl
             scroll.Offset = default;
             var ownedCity = view.Spec.Target is CommandValue.City cityTarget
                 ? session.View.Cities?.Records.FirstOrDefault(c => c.Slot == cityTarget.Value.Slot && c.Token == cityTarget.Value.Token) : null;
-            card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
+            card.MinWidth = FoundingDisplay.Read(view.Spec) is not null ? 405 : view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : view.Spec.Prompt.Length > 180 ? 360 : 0;
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             ClearForeign();
@@ -421,7 +465,14 @@ internal sealed partial class InteractionDialogView : UserControl
             }
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
+            ShowSettlement(view.Spec, fallback);
             textInput.Text = view.Spec.TextInput?.InitialText ?? "";
+            textInput.PlaceholderText = null;
+            if (settlement.IsVisible && view.Spec.TextInput is { } nameField)
+            {
+                textInput.PlaceholderText = $"Enter a name (up to {nameField.MaximumLength} characters)";
+                textInput.SelectAll();
+            }
             textLabel.Text = view.Spec.TextInput?.Label ?? "";
             AutomationProperties.SetName(textInput, view.Spec.TextInput?.Label ?? "Text reply");
             choices.Children.Clear();

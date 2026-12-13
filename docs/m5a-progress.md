@@ -1619,6 +1619,33 @@ exercise. Escape disarms without changing units. The repeat checks also
 cover menu and key cancellation, range, occupation, ocean and landing.
 These checks concern the bundled command tree, not translated menu files.
 
+## City sites
+
+[MP07 X11 receipts](validation/m5a-city-sites.json) cover seven native test
+worlds per size. The two extra turn retests check the exhausted unit label.
+Use `--site` with the following variants.
+
+- **settle, last** Press b, inspect the worker and tile, cancel naming,
+  compare the owned roster and reopen with Alt+O then B. The test catalog
+  supplies an empty name. The field retains it and shows a 15-character
+  hint. Type cedar, accept and inspect the founding picture and year above
+  the retained C01 city visit. Dismiss once. The second settler activates
+  when present. With no units left and Wait enabled the end cue appears
+  and Road is disabled.
+- **join, crowded** Use the Orders menu to join Bay at size 2 and check
+  size 3 and removal of the settler. At size 8 the P05 menu gate still
+  permits b. The active Aqueduct rule rejects the order. Check the limit
+  in the strip and compare the roster and unit identity.
+- **adjacent, sea, capacity** Check the blocked-key reason beside the map,
+  including 255 occupied city slots. The first proximity fixture omitted
+  the W01 tile owner and therefore allowed naming. The recorded retest
+  sets the neighboring city owner on both the tile and the city record.
+
+The [desktop controls](validation/m5a-site-controls.json) include bundled
+and native naming suggestions, advisor checks and hotseat binding. The
+C01, U04 and P05 focus run passed 144 cases. The full native run passed
+3,324 cases.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1658,7 +1685,7 @@ These checks concern the bundled command tree, not translated menu files.
 | MP04 | Goto City · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | MP05 | Home City · U04/C05 | desktop checked | [Unit orders](#unit-orders). |
 | MP06 | Disband · U01/U04 | desktop checked | [Unit orders](#unit-orders). |
-| MP07 | Build or join city · C01 | open | — |
+| MP07 | Build or join city · C01 | desktop checked | [City sites](#city-sites). |
 | MP08 | Terrain job · W04 | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | MP09 | Pillage · W04 | desktop checked | [Work orders](#work-orders). |
 | MP10 | Transport and landfall · U05 | open | — |
@@ -1826,7 +1853,7 @@ the specification does not remove the menu test.
 | 328 | MP01 | — | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 330 | MP01 | t | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
 | 340 | MP01 | c in View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 401 | MP07 | b | open | [Order menu context](#order-menu-context). |
+| 401 | MP07 | b | desktop checked | [Order menu context](#order-menu-context). [City sites](#city-sites). |
 | 410 | MP08 | r | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | 411 | MP08 | i | desktop checked | [Work orders](#work-orders). |
 | 412 | MP08 | m | desktop checked | [Work orders](#work-orders). |

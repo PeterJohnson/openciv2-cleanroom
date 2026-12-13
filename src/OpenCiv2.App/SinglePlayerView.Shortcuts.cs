@@ -112,6 +112,12 @@ internal sealed partial class SinglePlayerView
             return;
         }
 
+        if (command == 0x401 && OrderFacts is { CanFound: false, FoundingHint: { } explanation })
+        {
+            feedback = explanation;
+            Refresh();
+            return;
+        }
         if (gameCommands[control] is { Group: CommandGroup.Terrain, Enabled: false, Hint: { Length: > 0 } reason }
             && terrainWork is { Ready: true } work && work.Unit == unit)
         {

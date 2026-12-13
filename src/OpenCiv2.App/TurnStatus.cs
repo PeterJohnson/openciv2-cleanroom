@@ -97,6 +97,7 @@ internal sealed class TurnStatus : Grid
         static string Orders(PlayerUnitStatus status) => status.Unit.Orders switch
         {
             UnitOrder.None when status.Automated => "Automated",
+            UnitOrder.None when status.MovesLeft <= 0 => "Movement spent",
             UnitOrder.None => "Awaiting orders",
             UnitOrder.Fortress => "Building fortress",
             UnitOrder.Road => "Building road or rail",

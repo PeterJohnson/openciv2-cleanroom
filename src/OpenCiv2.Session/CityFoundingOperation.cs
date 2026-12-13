@@ -1,14 +1,43 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Private C01 decoration. Keep the existing text entry, visit and reply contracts.</summary>
+public sealed record FoundingDisplay(CivilizationSlot Observer, FoundingDisplay.Worker? Settler)
+{
+    public sealed record Worker(UnitType Type, MapPoint Position, string Name);
+    private static readonly ConditionalWeakTable<InteractionSpec, FoundingDisplay> entries = new();
+    public static FoundingDisplay? Read(InteractionSpec spec) => entries.TryGetValue(spec, out var value) ? value : null;
+    internal static void Attach(OperationContext context, InteractionSpec spec, UnitTarget target)
+    {
+        var observer = context.Actor.Civilization;
+        if (spec.CityReport is { } visit && visit.Owner == observer)
+        {
+            entries.Add(spec, new(observer, null));
+        }
+        else if (spec.TextInput is not null && context.World.Entities.Units.Live(target.Slot))
+        {
+            ref var unit = ref context.World.Entities.Units.At(target.Slot);
+            if (unit.Owner != observer || unit.Token != target.Token)
+            {
+                return;
+            }
+
+            entries.Add(spec, new(observer, new(unit.Type, unit.Position,
+                RuleText.Display(context.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name))));
+        }
+    }
+}
+
 /// <summary>C01 private naming, nested lifecycle decisions and actual final city visit.</summary>
 public sealed class CityFoundingOperation(CityFounding.Operation operation, Func<int, ParticipantId> recipient,
-    Func<CaptureCityVisit, InteractionSpec> window, Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) : IContinuation
+    Func<CaptureCityVisit, InteractionSpec> window, Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, UnitTarget? settler = null) : IContinuation
 {
     private FoundingDecision? pending;
     private InteractionSpec? visit, intelligenceWindow;
@@ -34,6 +63,11 @@ public sealed class CityFoundingOperation(CityFounding.Operation operation, Func
             {
                 context.Publish();
                 var prompt = CityFoundingInteraction.Prompt(context, pending, recipient, window, ref visit, ref intelligenceWindow, intelligence);
+                if (settler is { } builder && pending is FoundingDecision.Name or FoundingDecision.Window)
+                {
+                    FoundingDisplay.Attach(context, prompt, builder);
+                }
+
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
             if (!operation.Completed)

@@ -76,7 +76,7 @@ if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && va
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;
 }
-if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked"])
+if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity"])
 {
     DesktopHutMoveFiles.Create(orderPath, stack: true, order: args[2]);
     return;

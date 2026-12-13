@@ -1,0 +1,440 @@
+[
+  {
+    "path": "build/m5a/sitesettle800-5/receipt.json",
+    "sha256": "69f4c1c8a5dfa6ade7f89aad8a6de00e1c7d92ec1bc0c17bdd3c1589690c9d95",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "a3dc8603125391e318a9b3090e75ea6ed3a95bb223bcd1301b41c4e5c95aa586",
+    "checks": [
+      {
+        "name": "proposed",
+        "sha256": "667bcb8027ba139914209ee85a3cc1b5e762c41c9b0e3fb3191737d2c48c4235",
+        "size": "800x600"
+      },
+      {
+        "name": "rename",
+        "sha256": "667bcb8027ba139914209ee85a3cc1b5e762c41c9b0e3fb3191737d2c48c4235",
+        "size": "800x600"
+      },
+      {
+        "name": "founded",
+        "sha256": "392eb444c22c42f57181e8d53a7afbc5997089ec41643c4ed13e04d80fc3fbde",
+        "size": "800x600"
+      },
+      {
+        "name": "settlement",
+        "sha256": "3df1edb5baa418c99f37a7bb90517367243f0a6b2d12231116eb30719cdeb962",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-and-found",
+        "city": "City: cedar"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitesettle1200-5/receipt.json",
+    "sha256": "03f218fe36084b44f7d6a9522f7fa6836d72f4a77951ec80e44f508f708cbf5e",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "5014592d957eb50b156faf01fe09b6ed9b753c8ea3aa392f1f99f0caf406f092",
+    "checks": [
+      {
+        "name": "proposed",
+        "sha256": "4f1d1995508526d11b9ff6b74e28506087495c183d830b82300773edc257d5cd",
+        "size": "1200x850"
+      },
+      {
+        "name": "rename",
+        "sha256": "4f1d1995508526d11b9ff6b74e28506087495c183d830b82300773edc257d5cd",
+        "size": "1200x850"
+      },
+      {
+        "name": "founded",
+        "sha256": "72419e57e09159561fc2fdc8e8e5a300b45dc1f3b710be73e282c5c1a1f92409",
+        "size": "1200x850"
+      },
+      {
+        "name": "settlement",
+        "sha256": "018c511e1ec45f2a03c25acc64806736a5eaaf63b2bc40e2d963e037b53c5cad",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-and-found",
+        "city": "City: cedar"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitelast800-5/receipt.json",
+    "sha256": "eaa672e2563d21d989feabd82447c07772caec4f4978e30af8dc74119ee1e5c2",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "a66ce70d755308b69473b18782e515bd952ebf4825c751c32cb792581b39cb2e",
+    "checks": [
+      {
+        "name": "proposed",
+        "sha256": "667bcb8027ba139914209ee85a3cc1b5e762c41c9b0e3fb3191737d2c48c4235",
+        "size": "800x600"
+      },
+      {
+        "name": "rename",
+        "sha256": "667bcb8027ba139914209ee85a3cc1b5e762c41c9b0e3fb3191737d2c48c4235",
+        "size": "800x600"
+      },
+      {
+        "name": "founded",
+        "sha256": "f76ded2cfbc6b89398fc975a851019f546c3a571808064b2e3d1f7ff808983fc",
+        "size": "800x600"
+      },
+      {
+        "name": "settlement",
+        "sha256": "ad8172e52169fb64b3aa386e6836a72e90610e1c671297fa03b4cf032415e922",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-and-found",
+        "city": "City: cedar"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitelast1200-5/receipt.json",
+    "sha256": "2f2eb020116781038f536bfec1fe4a2f6d214b7b99f63de6e82f3870b67bc325",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "cf4fb2d66fe7bbd557de72c255a8c445fcbd83bfc09186bf9b998da6d964e7fd",
+    "checks": [
+      {
+        "name": "proposed",
+        "sha256": "4f1d1995508526d11b9ff6b74e28506087495c183d830b82300773edc257d5cd",
+        "size": "1200x850"
+      },
+      {
+        "name": "rename",
+        "sha256": "4f1d1995508526d11b9ff6b74e28506087495c183d830b82300773edc257d5cd",
+        "size": "1200x850"
+      },
+      {
+        "name": "founded",
+        "sha256": "47b8533194c712f4f021a3cb3fa42471690b00d004f64c16e704c68a7b788b9f",
+        "size": "1200x850"
+      },
+      {
+        "name": "settlement",
+        "sha256": "54c8204d326fe7f509c8132fb635bbd9fad15a3a7a6b175f5cdf7d4cfefc8f3f",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-and-found",
+        "city": "City: cedar"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitejoin800-5/receipt.json",
+    "sha256": "286d412a890ea0208b1ae82c6384c2163c5f749046a0cdd428c8b7085b0c9e9c",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "27a1bb3aebcdac6a9c4713b3a09cdbb5c357dfe07dbf86a1a99263bb20c57269",
+    "checks": [
+      {
+        "name": "joined",
+        "sha256": "9f8e016aa9052e815fc0c362dd5df2e32f40ff7dc30b610f386e92b555e9c9a8",
+        "size": "800x600"
+      },
+      {
+        "name": "joined",
+        "size": 3
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitejoin1200-5/receipt.json",
+    "sha256": "a51419cdda04d79cf5bfb7d677598d882b4cf4926fa1aaeba05bc42118702db5",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "21cabff007adfbbad88ba6df117efe955b7af61d6c26f009260340bdb85914ee",
+    "checks": [
+      {
+        "name": "joined",
+        "sha256": "7f68f57e5bc296d71b3d6f8557eb18d88758721801e16a9ae2502207febbd67a",
+        "size": "1200x850"
+      },
+      {
+        "name": "joined",
+        "size": 3
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitecrowded800-5/receipt.json",
+    "sha256": "e06893c60a676cbf7623b70ff29b8ceb7295ef3a7cec3939e9752be72052db45",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "371de68e35e5a1b4586abdfaaafdefa363c13c75bcfd374976bf921b3b8c3f99",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "4ba0b139d2cc2e4eb9901b28f962cecb8fd1865690c11bd921f9355d0aadd616",
+        "size": "800x600"
+      },
+      {
+        "name": "crowded",
+        "reason": "This city has reached the population limit of 8 for joining settlers.",
+        "cities": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitecrowded1200-5/receipt.json",
+    "sha256": "bd1b4c086338e75d50b34db11aa9172a607e169ad6ba831b61d58ebfbeb6577d",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "c847f16ac9df7c9fb7866dff70442cbd654aad823cb39f6c83f3b652a8f31ba9",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "4beca94bc9dec3644ce05951d3dc089afac75991d7e30dbeffca03eeb5a5a30c",
+        "size": "1200x850"
+      },
+      {
+        "name": "crowded",
+        "reason": "This city has reached the population limit of 8 for joining settlers.",
+        "cities": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/siteadjacent800-5/receipt.json",
+    "sha256": "36532f804ac495903ad1b36bcebc2b3a2522aa3df47b83d54c6d8d5043da5c96",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "2fb75909b8225866ac5a3b4b5292b8d6bb7065e1099a5cd529762ba9b1837280",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "1d28e6b9176ce0b20a8af92448d76fc0d32176ef5f9b85dbe66799a18e7f6f3e",
+        "size": "800x600"
+      },
+      {
+        "name": "adjacent",
+        "reason": "A city cannot be founded next to another city.",
+        "cities": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/siteadjacent1200-5/receipt.json",
+    "sha256": "b9e7b8f4cfb394035adea7c0816fd25620507b3b3e98e5758a17555fb60d3400",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "078a315686a75609677a062bae0007529f838a9355a7bd966597534c8d09173b",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "805ae507549683ee4d13cf71835e345933955f7793fa51d90035b228f9acae09",
+        "size": "1200x850"
+      },
+      {
+        "name": "adjacent",
+        "reason": "A city cannot be founded next to another city.",
+        "cities": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitesea800-5/receipt.json",
+    "sha256": "ac114544fbf261a0d4602eb9b3a8efbe4047dd56f98d4cb1deedc7d0bddbdb75",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "cd2a6aaee3a7ddc710956b883266e59ce352650c989b1e2716d3ddc9555d0946",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "c6bd96c0dbac7c5fb47d0f5252284d28405b72e530bd205acec82d048fb73a00",
+        "size": "800x600"
+      },
+      {
+        "name": "sea",
+        "reason": "A city cannot be founded on the ocean.",
+        "cities": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitesea1200-5/receipt.json",
+    "sha256": "9d3eaf5e455ce3295236791d56932307f3a8854b30d7017d720621e2f91b9dca",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "4bc39cacea67412b6d052c92e15e86658c915b5a95244a09e3a0857821ca81d3",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "11b0c40f02c8aac2e1839ef8007e7c2914367d42c82348dea315bb8a067e0529",
+        "size": "1200x850"
+      },
+      {
+        "name": "sea",
+        "reason": "A city cannot be founded on the ocean.",
+        "cities": 1
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitecapacity800-5/receipt.json",
+    "sha256": "c6d8b9908e2354b583c73874f917b68192976a0dec7e58a6e5f643e50848ed26",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "fc400853a55eba6559365d5ee54a262cbe2ed04b879859ec97371624cfd45b5e",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "2a733aa45df4b287b6135a4ab79590b488d69e01bd148737c60d4b08e7406bd6",
+        "size": "800x600"
+      },
+      {
+        "name": "capacity",
+        "reason": "No free city capacity remains. The new city could not be created.",
+        "cities": 254
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/sitecapacity1200-5/receipt.json",
+    "sha256": "6e8b57e0e5cfbdbfb749afe5dda11beb0ad39767646384d39871fc7cca016f7f",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "0cc7a4e9ad273e754fb04c4c3ae06ece6aaab40d6b12a93aafccd9983ccfca67",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "c3d9ca4f88f3fbc9f331a1b267b2ac172328cc126995e54665c964c690161baa",
+        "size": "1200x850"
+      },
+      {
+        "name": "capacity",
+        "reason": "No free city capacity remains. The new city could not be created.",
+        "cities": 254
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/paritymenu800-site5/receipt.json",
+    "sha256": "1076a0d37bcc5fcbbbaa392d7ccbda0561d47ae544f0bdc6daf3689ed118add4",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "27d3d0f03e0309119879fab1e1e5f2844cb8817cb3f834b296c83aa21a655444",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "8291c30e06c193ed1fffd3429a12103b775b2622c0d55c7bb67f41f89d26a9c2",
+        "size": "800x600"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "557aaaca05224b4ef0706de83247147f86934b35abd505c9071c39c3c4a78d97",
+        "size": "800x600"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "49f7aebb0ff8417d25ebc8666630ca599ad275254e1cbb2cb7cf5a175a3dde21",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "07083b82eb511fd7f3e4de100b2d8dde62d082daf0dd64630498024ce5334813",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2fe1fd2056c43ac6ff490d21a5e24faffd4639fa4b08c6a84a10dbf6f0fef3fa",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  },
+  {
+    "path": "build/m5a/paritymenu1200-site5/receipt.json",
+    "sha256": "30de199a709f1ffaf1bb3900f72e47499ba71b26b92ddeaf04e4f53eaaf36722",
+    "driver": "79cedb29ecb26a42da848c414d90180e15b402bfbdcbdd2756ec77d76dd4de9b",
+    "fixture": "4320eda8d7493814c4d8b9c7fb155181256700f05a9c7a4e26f18584f1919e9e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dacd43e56bf605b98f83173050d843d26d17b4ce15dde33882cf31d8004cf94e",
+        "size": "1200x850"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "a5ba75c8e24aaaa9f980bdc8d62865dc42602dd5126d835fe4b218f077c39cea",
+        "size": "1200x850"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "2d3b10dd8ca78ad2854476061316fb277b5140bf616e2dfebfeffd4d0d422a7d",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "a540209f39d4c50a74903ea1e9ce908d4fd73bca239b0818490409a5d459e8c2",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2f4f5006b9aac1106c2211c7375a0ef72c785aa306d1b26474d07466edc1d7c9",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d9a7d77c3ac2566c1973b81a8704ae4bb2cb892a6296910b81839be257f168cf"
+  }
+]

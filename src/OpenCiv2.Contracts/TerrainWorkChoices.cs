@@ -12,4 +12,7 @@ public sealed record TerrainWorkChoices(LiveObservation Observation, UnitTarget 
 /// <summary>Transient P05 hints scoped to the unit and observer of the work choices.</summary>
 public sealed record OrderMenuFacts(bool Settler, bool InCity, bool CanFound, bool Radio, bool Construction,
     bool Holds, bool CanPillage, bool CanProduceEngineers, bool Engineer, bool Railroad, bool Irrigated,
-    string? IrrigationTarget, string? MiningTarget, string? TransformationTarget);
+    string? IrrigationTarget, string? MiningTarget, string? TransformationTarget)
+{
+    public string? FoundingHint { get; init; }
+}

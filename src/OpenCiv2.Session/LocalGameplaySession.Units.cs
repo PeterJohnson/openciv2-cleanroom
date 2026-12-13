@@ -85,7 +85,7 @@ public abstract partial class LocalGameplaySession
             }, request => world.Map.Geometry.InBounds(new(Number(request, "x"), Number(request, "y"))) ? null : "destination_not_available");
         Register(Found, "Build or join a city with retained naming and city presentation.", [], [new("outcome", ValueKind.Text)],
             (context, request) => new CityFoundingOperation(Units.Founding.BeginPlayer(Target(request).Slot, Call(context, "found")),
-                recipient, presentation.Capture, presentation.Intelligence));
+                recipient, presentation.Capture, presentation.Intelligence, Target(request)));
         Register(Pillage, "Choose an improvement to pillage, including diplomatic confirmation.", [], [new("outcome", ValueKind.Text)],
             (_, request) => new PillageCommandOperation(pillage.Begin(Target(request).Slot), recipient));
         Register(Disband, "Confirm unit disbanding, including city credit and civilization outcomes.", [], [new("disbanded", ValueKind.Boolean)],

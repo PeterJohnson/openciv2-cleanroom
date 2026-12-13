@@ -857,16 +857,20 @@ internal static class DesktopHutMoveFiles
                             return;
                         }
                     }
-                    var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
-                        ?? throw new InvalidOperationException("A second settler is required");
-                    ref var added = ref world.Entities.Units.At(second);
-                    added.Flags.Veteran = true;
-                    added.Orders = UnitOrder.Fortified;
+                    if (order != "last")
+                    {
+                        var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
+                            ?? throw new InvalidOperationException("A second settler is required");
+                        ref var added = ref world.Entities.Units.At(second);
+                        added.Flags.Veteran = true;
+                        added.Orders = order is null ? UnitOrder.Fortified : UnitOrder.None;
+                    }
                     var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
                         () => throw new InvalidOperationException("City fixture full"));
                     var observer = game.Player.Identity.Observer;
                     var from = settler.Position;
                     int x = from.X > world.Map.Geometry.Width / 2 ? -4 : 4;
+                    if (order == "adjacent") x /= 2;
                     var destination = new MapPoint(from.X + x, from.Y);
                     ref var site = ref world.Map.TileAt(destination);
                     site.Terrain = Terrain.Grassland;
@@ -878,6 +882,40 @@ internal static class DesktopHutMoveFiles
                         var definitions = runtime.Process.Rules.Definitions;
                         definitions.Cosmic = definitions.Cosmic with { ShieldBoxRows = 10 };
                         definitions.Units[0] = definitions.Units[0] with { CostRows = 4, Role = RuleRole.Settle };
+                        if (order is "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity")
+                        {
+                            // CityCreation sets the site flag. Populate the W01 owner that
+                            // ordinary founding inherits from the settler on that tile.
+                            site.Owner = observer.Value;
+                            definitions.Cosmic = definitions.Cosmic with { AqueductSize = 8 };
+                            ref var ground = ref world.Map.TileAt(from);
+                            ground.Terrain = order == "sea" ? Terrain.Ocean : Terrain.Plains;
+                            if (order is "join" or "crowded")
+                            {
+                                var port = towns.Create(observer, from) ?? throw new InvalidOperationException("No test city");
+                                ref var village = ref world.Entities.Cities.At(port);
+                                village.Name = "Bay";
+                                village.Size = (sbyte)(order == "join" ? 2 : 8);
+                            }
+                            else if (order == "capacity")
+                            {
+                                for (int y = 0; y < world.Map.Geometry.Height && world.Entities.Cities.End < EntityLimits.CreatableCities; y++)
+                                {
+                                    for (int column = y % 2; column < world.Map.Geometry.Width && world.Entities.Cities.End < EntityLimits.CreatableCities; column += 2)
+                                    {
+                                        var p = new MapPoint(column, y);
+                                        if (Math.Abs(column - from.X) <= 6 && Math.Abs(y - from.Y) <= 4 || world.Map.CityOwner(p) != null) continue;
+                                        world.Map.TileAt(p).Terrain = Terrain.Plains;
+                                        world.Map.TileAt(p).Owner = observer.Value;
+                                        var slot = towns.Create(observer, p) ?? throw new InvalidOperationException("Could not populate cities");
+                                        world.Entities.Cities.At(slot).Name = "City " + slot.Value;
+                                    }
+                                }
+                                if (world.Entities.Cities.End != EntityLimits.CreatableCities)
+                                    throw new InvalidOperationException("Insufficient tiles for city limit.");
+                            }
+                            MapKnowledge.Explore(world, observer.Value, from);
+                        }
                         if (order is "worker" or "engineer" or "pillage" or "blocked")
                         {
                             var terrain = (int)Terrain.Plains;
@@ -924,7 +962,6 @@ internal static class DesktopHutMoveFiles
                         }
                         world.Globals.GameOptions.Wait = true;
                         world.Entities.Units.At(settler.Slot).Home = city;
-                        added.Orders = UnitOrder.None;
                         if (order is "tradehome" or "rehome" or "credit")
                         {
                             var port = towns.Create(observer, from) ?? throw new InvalidOperationException("No home city");
@@ -932,7 +969,7 @@ internal static class DesktopHutMoveFiles
                             world.Entities.Cities.At(port).ShieldBox = 3;
                         }
                     }
-                    world.Map.TileAt(new(from.X + x / 2, from.Y)).Features |= MapFeatures.Pollution;
+                    if (order is null) world.Map.TileAt(new(from.X + x / 2, from.Y)).Features |= MapFeatures.Pollution;
                     world.Globals.ActiveUnit = settler.Slot;
                     world.MovementMode = MovementMode.MoveUnits;
                     Write(game, runtime, new(settler.Slot, settler.Token));

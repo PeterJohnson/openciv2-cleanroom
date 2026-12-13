@@ -95,6 +95,66 @@ def check_work(driver, window, wait, read, capture, checks, job, route, root, pr
     checks.append(dict(name=job,route=route,unit=unit,nextUnit=after['play']['ActiveUnit']))
 
 
+def check_site(driver, window, wait, read, capture, checks, variant):
+    before = wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits' and s.get('terrainWork'))
+    active = before['play']['ActiveUnit']
+    initial = before['cities']['Records']
+    route = 'single-player.menu/classic.ORDERS/401'
+
+    def in_play(s):
+        return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+
+    def exists(s):
+        return any(all(u['Unit'][k]==active[k] for k in ('Slot','Token')) for u in s['play']['Units'])
+
+    if variant in ('settle','last'):
+        driver.key('b')
+        naming = wait(lambda s:s.get('textInput') and s.get('prompt'))
+        assert naming['founding'] and naming['command']['Interaction']['Spec']['TextInput']['MaximumLength']==15
+        capture('proposed')
+        driver.key('Escape')
+        cancelled = wait(in_play)
+        assert exists(cancelled) and cancelled['cities']['Records']==initial
+        driver.chord('Alt_L','o')
+        time.sleep(.3)
+        driver.key('b')
+        wait(lambda s:s.get('textInput') and s.get('prompt'))
+        capture('rename')
+        driver.click(window,read()['textInput'])
+        driver.chord('Control_L','a')
+        for key in 'cedar': driver.key(key)
+        driver.click(window,read()['choices']['0'])
+        report = wait(lambda s:'cedar' in (s.get('prompt') or '').lower() and not s.get('textInput') and s.get('choices'))
+        assert report['command']['Interaction']['Spec']['CityReport']['Name'].lower()=='cedar'
+        assert report['founding']
+        capture('founded')
+        driver.click(window,read()['choices']['0'])
+        settled = wait(in_play)
+        assert len(settled['cities']['Records'])==len(initial)+1 and not exists(settled)
+        if variant == 'last':
+            assert not settled['play']['Units'] and settled['play']['ActiveUnit'] is None
+            settled = wait(lambda s: (s.get('turnOptions') or {}).get('EndOfTurn'))
+            assert not settled['commandState']['work.5']['enabled']
+        else:
+            assert settled['play']['ActiveUnit'] and settled['play']['ActiveUnit'] != active
+        capture('settlement')
+        checks.append(dict(name='cancel-and-found',city=report['prompt']))
+    elif variant == 'join':
+        driver.play_command(window,wait,route)
+        joined = wait(lambda s:in_play(s) and not exists(s))
+        assert len(joined['cities']['Records'])==len(initial)
+        assert next(c for c in joined['cities']['Records'] if c['Name']=='Bay')['Size']==3
+        capture('joined')
+        checks.append(dict(name='joined',size=3))
+    else:
+        reason={'capacity':'capacity','crowded':'population','adjacent':'next to','sea':'ocean'}[variant]
+        driver.key('b')
+        failed=wait(lambda s:in_play(s) and reason in (s.get('strip') or '').lower())
+        assert exists(failed) and failed['cities']['Records']==initial
+        capture('refusal')
+        checks.append(dict(name=variant,reason=failed['strip'],cities=len(initial)))
+
+
 def check_order(driver, window, wait, read, capture, checks, variant):
     initial = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
     active = initial['play']['ActiveUnit']
@@ -814,6 +874,7 @@ def main():
     variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--work',choices=JOBS)
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
+    variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
@@ -821,12 +882,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.site else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -909,7 +970,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.work:
+            if args.site:
+                check_site(driver, window, wait, read, capture, checks, args.site)
+            elif args.work:
                 check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)
             elif args.order:
                 check_order(driver, window, wait, read, capture, checks, args.order)

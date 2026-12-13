@@ -122,7 +122,7 @@ internal sealed class CityPanorama : Grid
                 for (int x = 0; x < width; x += 46)
                 {
                     int variant = (x * 37 + row * 71) % 19;
-                    if (variant > population + 5)
+                    if (population == 0 || variant > population + 5)
                     {
                         dc.DrawEllipse(Brush.Parse("#274839"), null, new(x, y - 9), 8, 18);
                         continue;

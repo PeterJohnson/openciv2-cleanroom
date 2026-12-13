@@ -251,6 +251,11 @@ internal sealed partial class SinglePlayerView
                 leaf.Item.IsVisible = exists ? command!.Visible && MenuVisible(leaf.Command) : leaf.Command is 0x104 or 0x105 or 0x120 or 0x130 or 0x132;
             }
             leaf.Item.IsEnabled = exists && leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
+            if (leaf.Command == 0x401)
+            {
+                ToolTip.SetTip(leaf.Item, OrderFacts?.FoundingHint);
+                ToolTip.SetShowOnDisabled(leaf.Item, true);
+            }
             if (command?.Group == CommandGroup.Terrain)
             {
                 ToolTip.SetTip(leaf.Item, command.Hint ?? command.Label);

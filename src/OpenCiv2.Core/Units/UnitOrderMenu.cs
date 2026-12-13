@@ -33,6 +33,14 @@ public static class UnitOrderMenu
             UnitAvailability.CanBuild(world, rules, owner, null, new(1)), unit.Type.Value == 1,
             tile.Features.HasFlag(MapFeatures.Road) && Has(AdvanceIds.Railroad),
             tile.Features.HasFlag(MapFeatures.Irrigation), Target(work?.Irrigation.Result),
-            Target(work?.Mining.Result), Target(work?.Transformation));
+            Target(work?.Mining.Result), Target(work?.Transformation))
+        {
+            FoundingHint = !settler ? "Only settlers can build or join a city."
+                : !found && join ? "Only cities of size 9 or less can be joined."
+                : !found && tile.Ocean ? "A city cannot be founded on the ocean."
+                : !found ? "A city cannot be founded next to another city."
+                : join ? $"Join while below size {rules.Cosmic.AqueductSize}. The settler adds one population."
+                : "Build a city here and choose its name."
+        };
     }
 }

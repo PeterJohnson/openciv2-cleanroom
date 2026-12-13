@@ -1897,6 +1897,7 @@ internal sealed partial class SinglePlayerView : UserControl
         rateDraft = boundPlayer is not null && dialog.IsVisible ? RateDisplay.Read(dialog.Model?.Spec) : null,
         mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
+        founding = boundPlayer is not null && dialog.ShowingSettlement,
         textInput = Box(dialog.TextEditor)
     });
     private object? Box(Control control)
