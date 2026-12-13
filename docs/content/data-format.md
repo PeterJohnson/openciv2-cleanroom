@@ -1076,10 +1076,17 @@ representing its labels is not a claim that its executable has been implemented.
 
 #### Current desktop menu surface
 
-The description below records the M5 binding. During [M5a](../m5a-commands.md#command-availability),
-keep the action IDs and content validation rules stable. Use host support for
-an action to determine its required presence in the tree. Removing a button
-from the play surface must never make a supported action optional.
+The [desktop command registry](../m5a-commands.md#command-availability)
+determines which actions the current host supports independently of its
+visible buttons. The M5 content action IDs and validation rules still apply.
+
+After validation, the exact shipped English tree uses the desktop's nine
+P05 groups, with supplemental actions under More and Local. The same layout
+is available without a selected menu resource. A different valid native
+tree keeps its own labels, order and repeated actions. Commands alongside
+it provides the nine groups, including routes with distinct arguments
+such as the different advisor reports. This presentation leaves saved
+catalogs unchanged. Classic MENU supplies its own captions when selected.
 
 The main desktop game consumes selected native menus through `NativeMenuContent`.
 The registered action IDs are `desktop.` followed by a control identity from

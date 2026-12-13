@@ -286,6 +286,23 @@ internal static class DesktopBundledContentChecks
                     Tick(true);
                     Require(view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.StartsWith("End of turn", StringComparison.Ordinal) == true), "last settler returns to the end-of-turn wait after city management");
                 }
+                // P05 resource order, independently of the runtime adapter and registry.
+                string[] menuOrder = [
+                    "GAME 101 102 103 104 105 - 106 - 110 120 130 - 131 132 - 1f0 1f1" + (hotseat ? " 1f2" : ""),
+                    "KINGDOM 201 - 205 210 - 220",
+                    "VIEW 301 302 - 310 311 - 320 321 322 324 - 327 328 330 340",
+                    "ORDERS 401 410 411 412 413 - 417 418 41b 420 421 - 430 440 441 442 445 - 450 451 - 460 468 470 480 - 490",
+                    "ADVISORS 507 500 - 501 502 503 - 504 505 506 - 508",
+                    "WORLD 601 602 603 - 605 606",
+                    "CHEAT 701 - 711 712 713 - 721 722 - 731 732 740 748 750 752 - 755 760 765 - 768 770",
+                    "EDITOR 801 - 802 803 804 805 806 807 808 809",
+                    "PEDIA 901 903 905 907 - 909 90b - 90d - 9f0"
+                ];
+                var groups = view.GetLogicalDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>()
+                    .Where(i => AutomationProperties.GetAutomationId(i)?.StartsWith("single-player.menu/classic.", StringComparison.Ordinal) == true).ToArray();
+                Require(groups.Select(group => AutomationProperties.GetAutomationId(group)!.Split('.')[^1] + " " +
+                    string.Join(" ", group.Items.Select(i => i is Separator ? "-" : AutomationProperties.GetAutomationId((MenuItem)i!)!.Split('/')[^1])))
+                    .SequenceEqual(menuOrder), "bundled P05 menu groups, separators, fixed and session commands");
                 Snapshot("map");
                 Click(Find(view, "single-player.advisors")); Tick();
                 var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
@@ -376,7 +393,7 @@ internal static class DesktopBundledContentChecks
                 Require(detached && concealed, "outgoing automation loses production events and city observations");
             }
             var staleEnd = view.GetLogicalDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>()
-                .SelectMany(m => m.Items.OfType<MenuItem>()).Single(i => AutomationProperties.GetAutomationId(i)?.EndsWith("/end", StringComparison.Ordinal) == true);
+                .SelectMany(m => m.Items.OfType<MenuItem>()).Single(i => i.Tag as string == "end");
             var draft = (TextBox)Find(view, "single-player.command");
             draft.Clear();
             Click(Find(view, "single-player.console.previous"));
@@ -547,9 +564,11 @@ internal static class DesktopBundledContentChecks
             void MenuAction(string control)
             {
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
-                var parent = menu.Items.OfType<MenuItem>().Single(g => g.Items.OfType<MenuItem>().Any(i => AutomationProperties.GetAutomationId(i)?.EndsWith("/" + control, StringComparison.Ordinal) == true));
-                menu.Close(); menu.Open(); parent.IsSubMenuOpen = true; Dispatcher.UIThread.RunJobs();
-                var item = parent.Items.OfType<MenuItem>().Single(i => AutomationProperties.GetAutomationId(i)?.EndsWith("/" + control, StringComparison.Ordinal) == true);
+                var candidates = menu.GetLogicalDescendants().OfType<MenuItem>().Where(i => i.Tag as string == control).ToArray();
+                var item = candidates.FirstOrDefault(i => AutomationProperties.GetAutomationId(i)?.EndsWith("/" + control, StringComparison.Ordinal) == true) ?? candidates.Single();
+                menu.Close(); menu.Open();
+                foreach (var parent in item.GetLogicalAncestors().OfType<MenuItem>().Reverse()) parent.IsSubMenuOpen = true;
+                Dispatcher.UIThread.RunJobs();
                 Require(item.IsEnabled && item.IsEffectivelyVisible, "bundled menu action available: " + control);
                 item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); Dispatcher.UIThread.RunJobs(); menu.Close();
             }

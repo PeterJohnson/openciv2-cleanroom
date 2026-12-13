@@ -1,0 +1,523 @@
+{
+  "driver": "ec9333bca589e487115e34c0c9783a6098f8cdd796b8f9ceec46bb04b2580de9",
+  "800": {
+    "directory": "build/m5a/title-menus800-5",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-invalid-size.png": "b9a778c32ac7222368350439395ee3d33a01ab04dcc691a7e1f4e6c2ddbb434b",
+      "small-size.png": "26660d131003d581f86354c16e357e55027e15242d031d01750010a85fbaa1f4",
+      "small-parameter.Climate.png": "a8f42b101691e7e3c32aa99359c6ef08934c09ec95a4458c4765a155ab831c7f",
+      "small-parameter.Age.png": "0ffe7351245a40121929730faf4e3a06d21800f1477a45ad17d8bbf205ab4b74",
+      "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+      "small-style.png": "5ddcc4bc34dff1e1ecc7c9f48e1a31792594da1ecf0cae0e4a92be2ab8e16b9f",
+      "small-introduction.png": "9f689ea4a3babed3475e0ceea41345e390a0182745a8e9763f323e4d898f253f",
+      "small-first-turn.png": "681c521927c35c42e46945071f4fd2854d114a47e1201112085810e451e8f6a9",
+      "small-menu-game.png": "e039f2ce3ef675bc95e49986443975a652fd42160a7ceb79389fce9d95b0cc0d",
+      "small-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+      "small-menu-view.png": "2956d20c7a0de38dd4e0ba7b1e312ca4bc13fbbcddf69000b4da1919355d4f8a",
+      "small-menu-orders.png": "da1a27f45e70cf1835b7b31fa3d3b6ad57dd9d843ca2d251dc1ee989776ae741",
+      "small-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+      "small-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+      "small-menu-cheat.png": "e34257eb800ba736c5815de05490a6ef0e0af3c8fccfdbc5635bf7266edb56c4",
+      "small-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+      "small-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+      "small-report-501.png": "59c8d2d10d61b375fa6b1234fde85b84c0110e5c4e89949935ace12db07ee1eb",
+      "small-report-502.png": "f8a71ae1b4dd67bfb6db710c3144152e8e71c4bfd0260ef08f59a2f19ef37cd5",
+      "small-report-504.png": "31b0e6071ace8379a27cda0435e1115a1c29a71d0c0e9b4a76c0320e07ca0f3d",
+      "small-report-505.png": "f7bf3b8da5e573e55ebac8d580bea6bb5fa75d4e24d63be050f6f8dadac384cc",
+      "small-report-506.png": "c201d5d44b96a5e11f36b959042805e4e60f21484128c2d21bf81eeceba1f4d5",
+      "small-report-508.png": "537ae3415f138f4b597beb73131abc50ff596aaf3daa9873d5b61f281c357538",
+      "small-report-601.png": "7569925c7ca7af2b704e9d9fa9350e368477c0d1e8503a479e7cf661760a9fc3",
+      "small-report-602.png": "5138ffd7cc459849d5a40024a31bb0974d00f9b3fbff71b21086c23c8067e196",
+      "small-report-605.png": "da890865f1f8c947c9a30a54f16040e3c12d43330cd4f56d024df7ce501b7377"
+    }
+  },
+  "small": {
+    "identitySha256": "b1d377a51e627f7588f80b9756cb0e39d95b38db49ef91731bb77314350adc80",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "9f7fedf4578d30969b223169f5647506498b7430327648dac4a3b34a6f81d1d3",
+      "OpenCiv2.Desktop": "ac20cc8737aadedc282192a0fbb84eb2470efc32badb0d6991af25d7865c7802"
+    },
+    "visits": [
+      {
+        "command": "501",
+        "route": "menu",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "key",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "mnemonic",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "502",
+        "route": "menu",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "key",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "mnemonic",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "504",
+        "route": "menu",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "key",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "mnemonic",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "menu",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "key",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "mnemonic",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "menu",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "key",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "mnemonic",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "menu",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "key",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "mnemonic",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "menu",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "key",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "mnemonic",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "menu",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "key",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "mnemonic",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 0
+      },
+      {
+        "command": "605",
+        "route": "menu",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "key",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "mnemonic",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      }
+    ]
+  },
+  "1200": {
+    "directory": "build/m5a/title-menus1200-5",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-invalid-size.png": "3016b8659872c241339417eac2ab11df874960e94f12817ac63facb2fa58b2df",
+      "normal-size.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556",
+      "normal-parameter.Climate.png": "c632d9ae40242a74c0220135c2f773762b18069f571e8b2e31485ed2e8fc090c",
+      "normal-parameter.Age.png": "b67a284a1010d8cb2409994bf01409db2d27dd3c5cc34e15d4dc21c54e0f0053",
+      "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+      "normal-style.png": "c565bfb1713f9c393eac42647521c1563e66061fbb597b82a43916518cfed132",
+      "normal-introduction.png": "68e51948ae60231ca59ea255bd0c652df6965080e068c8e7e2c53cf0ace45634",
+      "normal-first-turn.png": "c2693e0da8c45c994c5f38f9fd69dfaa21d472c244027df7bbf0e50e9e279acb",
+      "normal-menu-game.png": "e039f2ce3ef675bc95e49986443975a652fd42160a7ceb79389fce9d95b0cc0d",
+      "normal-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+      "normal-menu-view.png": "2956d20c7a0de38dd4e0ba7b1e312ca4bc13fbbcddf69000b4da1919355d4f8a",
+      "normal-menu-orders.png": "8953d5ff9f59a8ddb020dbc6299e776552f509110ac43200eca77522e0e704b1",
+      "normal-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+      "normal-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+      "normal-menu-cheat.png": "e34257eb800ba736c5815de05490a6ef0e0af3c8fccfdbc5635bf7266edb56c4",
+      "normal-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+      "normal-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+      "normal-report-501.png": "f26c96add4f7891e32c0eb98d46167ffef7b71d5869737cf28d38401d5241bca",
+      "normal-report-502.png": "bfec685b601d1e9589a7ab639c745f4a4e8cd32e19c93e96b013b1c35f8ec99e",
+      "normal-report-504.png": "e1b153f7cc6768ddb688a3f8ade96371d235af7c38c0d97c5575971c48480cc6",
+      "normal-report-505.png": "992b687ccc88c20b0ecfe44dbde47399607e07df4fbc09b0aa292ca58f734866",
+      "normal-report-506.png": "c5d60813e85cf4aed76a889c49be898bbfcbe45ae76a90b97ca5d7eb1ef02b1d",
+      "normal-report-508.png": "5b856971c6fdb1c4aa5a216d33cc1cc768772feafc8b4551696fcae8ed7acf5b",
+      "normal-report-601.png": "9da983d214f494a97bdb1051baef2deb9a0f8215594be2f4aea2983da77c22a0",
+      "normal-report-602.png": "093512ec3ce81d971f26c57702831d0550664f37c5cf17bd1c1dd428724a5a4f",
+      "normal-report-605.png": "d6bd3b866b2244e33e63746a37263d23852a8eeaf14e33d7cb97d08ae626df61"
+    }
+  },
+  "normal": {
+    "identitySha256": "b1d377a51e627f7588f80b9756cb0e39d95b38db49ef91731bb77314350adc80",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Formats": "bd242d726f3c694b5142a52e42e0bd5a0f85a1c278a22854247020e87efff93d",
+      "OpenCiv2.App": "9f7fedf4578d30969b223169f5647506498b7430327648dac4a3b34a6f81d1d3",
+      "OpenCiv2.Desktop": "ac20cc8737aadedc282192a0fbb84eb2470efc32badb0d6991af25d7865c7802"
+    },
+    "visits": [
+      {
+        "command": "501",
+        "route": "menu",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "key",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "501",
+        "route": "mnemonic",
+        "key": "F1",
+        "mnemonic": "s",
+        "kind": 0,
+        "rows": 0
+      },
+      {
+        "command": "502",
+        "route": "menu",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "key",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "502",
+        "route": "mnemonic",
+        "key": "F2",
+        "mnemonic": "d",
+        "kind": 3,
+        "rows": 1
+      },
+      {
+        "command": "504",
+        "route": "menu",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "key",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "504",
+        "route": "mnemonic",
+        "key": "F4",
+        "mnemonic": "a",
+        "kind": 1,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "menu",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "key",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "505",
+        "route": "mnemonic",
+        "key": "F5",
+        "mnemonic": "t",
+        "kind": 5,
+        "rows": 0
+      },
+      {
+        "command": "506",
+        "route": "menu",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "506",
+        "route": "key",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "506",
+        "route": "mnemonic",
+        "key": "F6",
+        "mnemonic": "v",
+        "kind": 6,
+        "rows": 1
+      },
+      {
+        "command": "508",
+        "route": "menu",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "key",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "508",
+        "route": "mnemonic",
+        "key": "Ctrl+D",
+        "mnemonic": "u",
+        "kind": 9,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "menu",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "key",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "601",
+        "route": "mnemonic",
+        "key": "F7",
+        "mnemonic": "w",
+        "kind": 7,
+        "rows": 0
+      },
+      {
+        "command": "602",
+        "route": "menu",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 1
+      },
+      {
+        "command": "602",
+        "route": "key",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 1
+      },
+      {
+        "command": "602",
+        "route": "mnemonic",
+        "key": "F8",
+        "mnemonic": "t",
+        "kind": 2,
+        "rows": 1
+      },
+      {
+        "command": "605",
+        "route": "menu",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "key",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      },
+      {
+        "command": "605",
+        "route": "mnemonic",
+        "key": "F11",
+        "mnemonic": "d",
+        "kind": 8,
+        "rows": 13
+      }
+    ]
+  }
+}

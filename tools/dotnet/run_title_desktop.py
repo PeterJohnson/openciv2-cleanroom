@@ -13,6 +13,7 @@ from run_application_native import X11
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--reports', type=int, choices=(800, 1200), help='Run a focused bundled report and menu pass at the selected width.')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--assets', type=Path, required=True)
     parser.add_argument('--fonts', type=Path, required=True)
@@ -63,12 +64,14 @@ def main():
                 elif char.isupper(): driver.chord('Shift_L', char.lower())
                 else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
 
-        def capture(name):
+        def capture(name, *, popup=False):
             time.sleep(.6)
             path = root / f'{phase}-{name}.png'
-            subprocess.run(['import', '-window', str(window), str(path)], check=True)
+            target = driver.window_for(process.pid, excluding=window, visible=True) if popup else window
+            assert target
+            subprocess.run(['import', '-window', str(target), str(path)], check=True)
             size = subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode()
-            assert size == f'{width}x{height}', size
+            if not popup: assert size == f'{width}x{height}', size
             captures[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
             print(path.name, flush=True)
 
@@ -142,15 +145,70 @@ def main():
                 click('accept')
             wait(lambda s: s.get('ready') and s.get('mapDrawn'))
             capture('first-turn')
+            if args.reports:
+                # P05 expected IDs and P07 preparation kinds, independent of the emitted controls.
+                destinations=[('501','F1',0,'s'),('502','F2',3,'d'),('504','F4',1,'a'),('505','F5',5,'t'),
+                              ('506','F6',6,'v'),('508','Ctrl+D',9,'u'),('601','F7',7,'w'),('602','F8',2,'t'),('605','F11',8,'d')]
+                visits=[]
+                state=wait(lambda s:(s.get('play') or {}).get('CanAct') or (s.get('choices',{}).get('0') or {}).get('height',0)>0)
+                if not state['play']['CanAct']:
+                    assert state['prompt'].startswith('Select one of your units') and list(state['choices'])==['0']
+                    driver.click(window,state['choices']['0'])
+                    state=wait(lambda s:s['play']['CanAct'])
+                assert not state.get('prompt')
+                for group, item in [('GAME','101'),('KINGDOM','201'),('VIEW','310'),('ORDERS','490'),
+                                    ('ADVISORS','501'),('WORLD','601'),('CHEAT','701'),('EDITOR','801'),('PEDIA','901')]:
+                    path=f'single-player.menu/classic.{group}/{item}'
+                    opened=driver.play_command(window,wait,path,open_only=True)
+                    capture('menu-'+group.lower(),popup=True)
+                    driver.click(window,opened['menu'][path][0]['bounds'])
+                    state=wait(lambda s:not s['menu'][path][0]['open'])
+                    assert state['play']['CanAct']
+                for command,key,kind,mnemonic in destinations:
+                    section='ADVISORS' if command[0]=='5' else 'WORLD'
+                    path=f'single-player.menu/classic.{section}/{command}'
+                    for route in ('menu','key','mnemonic'):
+                        before=(state.get('command') or {}).get('Correlation')
+                        if route=='menu':
+                            driver.play_command(window,wait,path)
+                        elif route=='mnemonic':
+                            driver.chord('Alt_L','a' if section=='ADVISORS' else 'w')
+                            wait(lambda s:((s.get('menu') or {}).get(path) or [{}])[0].get('open'))
+                            driver.key(mnemonic)
+                        elif key=='Ctrl+D':
+                            driver.chord('Control_L','d')
+                        else:
+                            driver.key(key)
+                        report=wait(lambda s:s.get('advisorPrepared'))
+                        assert report['advisorKind']==kind and report['command']['Correlation']!=before
+                        if route=='menu':
+                            capture('report-'+command)
+                        visits.append(dict(command=command,route=route,key=key,mnemonic=mnemonic,kind=kind,rows=len(report['advisorRows'])))
+                        driver.key('Escape')
+                        state=wait(lambda s:not s.get('advisorsOpen') and (s.get('play') or {}).get('CanAct'))
+                        assert not state['advisorRows']
+                (root/f'{phase}-routes.json').write_text(json.dumps(visits,indent=2)+'\n')
+        except Exception:
+            if process.poll() is None and 'window' in locals():
+                capture('failure')
+            raise
         finally:
             if process.poll() is None: process.terminate()
             process.wait(timeout=15)
 
-    launch('preview', 800, 600)
-    launch('small', 800, 600)
-    launch('normal', 1200, 850)
-    config.write_text(json.dumps([str((root / 'moved').resolve()), str(args.fonts.resolve())]))
-    launch('recovery', 800, 600)
+    if args.reports:
+        config.parent.mkdir(parents=True)
+        config.write_text(json.dumps([str(args.assets.resolve()), str(args.fonts.resolve())]))
+        if args.reports == 800:
+            launch('small', 800, 600)
+        else:
+            launch('normal', 1200, 850)
+    else:
+        launch('preview', 800, 600)
+        launch('small', 800, 600)
+        launch('normal', 1200, 850)
+        config.write_text(json.dumps([str((root / 'moved').resolve()), str(args.fonts.resolve())]))
+        launch('recovery', 800, 600)
     (root / 'captures.json').write_text(json.dumps(captures, indent=2) + '\n')
 
 

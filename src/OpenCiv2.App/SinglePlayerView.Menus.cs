@@ -77,6 +77,11 @@ internal sealed partial class SinglePlayerView
         { return; }
 
         var group = gameMenu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsSubMenuOpen);
+        while (group?.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsSubMenuOpen) is { } child)
+        {
+            group = child;
+        }
+
         var match = group?.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsVisible && item.IsEffectivelyEnabled
             && item.Header is AccessText caption && string.Equals(caption.AccessKey, e.KeySymbol, StringComparison.OrdinalIgnoreCase));
         if (match is null)
@@ -85,7 +90,14 @@ internal sealed partial class SinglePlayerView
         }
 
         e.Handled = true;
-        match.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if (match.Items.Count != 0)
+        {
+            match.IsSubMenuOpen = true;
+        }
+        else
+        {
+            match.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        }
     }
 
     private MenuContext? CurrentMenuContext() => boundPlayer is not null && ReferenceEquals(owner.Player, boundPlayer)
@@ -121,47 +133,73 @@ internal sealed partial class SinglePlayerView
             try
             {
                 var native = owner.ReadMenuContent();
-                OwnedList<MenuGroup> groups;
                 Dictionary<(string Group, string Entry), int> classicCommands = [];
-                if (native is not null)
+                native?.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(gameCommands.ContainsKey).Select(DesktopMenuActions.Identity));
+                bool authored = native is not null && !BundledDesktopMenu.IsDefault(native);
+                var classic = (native is null ? owner.ReadClassicMenuContent() : null) ?? BundledDesktopMenu.Create();
+                void AddGroup(MenuGroup group, bool useMnemonics, MenuItem? parent = null)
                 {
-                    native.RequireActions(DesktopMenuActions.Registered, DesktopMenuActions.Controls.Where(gameCommands.ContainsKey).Select(DesktopMenuActions.Identity));
-                    groups = native.Groups;
-                }
-                else if (owner.ReadClassicMenuContent() is { } classic)
-                {
-                    var mapped = new HashSet<string>(StringComparer.Ordinal);
-                    var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
-                        new(group.Items.Select((entry, index) =>
-                        {
-                            string? control = entry.Command == 0x701 && owner is HotseatDesktopGame
-                                ? "toggle-mode" : DesktopMenuActions.ClassicControl(entry.Command);
-                            if (entry.Command != 0)
-                            { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
-                            // The general editor also owns mode preparation and world edits.
-                            if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
-                                && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null)
-                            { mapped.Add(control); }
-                            return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
-                                entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
-                                control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
-                        })))).ToArray();
-                    var additional = DefaultMenuGroups(mapped).ToArray();
-                    groups = new(selected.Concat(additional.Length == 0 ? [] : new[]
-                    {
-                        new MenuGroup("group.additional", "More", new(additional.Select(group =>
-                            new MenuEntry(group.Id, MenuEntryKind.Submenu, null, group.Label, group.Items))))
-                    }));
-                    menuError.Text = classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ".";
-                }
-                else
-                { groups = new(DefaultMenuGroups(new HashSet<string>(StringComparer.Ordinal))); }
-                foreach (var group in groups)
-                {
-                    var item = new MenuItem { Header = MenuCaption(classicCommands.Count > 0, group.Label), Padding = new(6, 4) };
+                    var item = new MenuItem { Header = MenuCaption(useMnemonics, group.Label), Padding = new(6, 4) };
                     AutomationProperties.SetAutomationId(item, "single-player.menu/" + group.Id);
                     AddMenuItems(item, group.Items, group.Id, classicCommands);
-                    gameMenu.Items.Add(item);
+                    if (parent is null)
+                    {
+                        gameMenu.Items.Add(item);
+                    }
+                    else
+                    {
+                        parent.Items.Add(item);
+                    }
+                }
+                if (authored)
+                {
+                    foreach (var group in native!.Groups)
+                    {
+                        AddGroup(group, false);
+                    }
+                }
+
+                var mapped = new HashSet<string>(StringComparer.Ordinal);
+                var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
+                    new(SessionItems(group).Select((entry, index) =>
+                    {
+                        string? control = entry.Command == 0x701 && owner is HotseatDesktopGame
+                            ? "toggle-mode" : DesktopMenuActions.ClassicControl(entry.Command);
+                        if (entry.Command != 0)
+                        { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
+                        // The general editor also owns mode preparation and world edits.
+                        if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
+                            && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null && control != "encyclopedia")
+                        { mapped.Add(control); }
+                        return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
+                            entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
+                            control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
+                    })))).ToArray();
+                if (authored)
+                {
+                    var supplement = new MenuItem { Header = MenuCaption(true, "&Commands"), Padding = new(6, 4) };
+                    AutomationProperties.SetAutomationId(supplement, "single-player.menu/supplement");
+                    foreach (var group in selected)
+                    {
+                        AddGroup(group, true, supplement);
+                    }
+
+                    gameMenu.Items.Add(supplement);
+                }
+                else
+                {
+                    foreach (var group in selected)
+                    {
+                        AddGroup(group, true);
+                    }
+
+                    var additional = DefaultMenuGroups(mapped).ToArray();
+                    if (additional.Length > 0)
+                    {
+                        AddGroup(new MenuGroup("group.additional", "&More", new(additional.Select(group =>
+                            new MenuEntry(group.Id, MenuEntryKind.Submenu, null, group.Label, group.Items)))), true);
+                    }
+                    menuError.Text = classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ".";
                 }
             }
             catch (Exception error) when (error is ContentException or InvalidDataException or TextException or InvalidOperationException)
@@ -239,6 +277,19 @@ internal sealed partial class SinglePlayerView
         menuError.IsVisible = !string.IsNullOrEmpty(menuError.Text);
     }
 
+    private IEnumerable<ClassicMenuItem> SessionItems(ClassicMenuGroup group)
+    {
+        foreach (var item in group.Items)
+        {
+            yield return item;
+        }
+
+        if (group.Section == "GAME" && owner is HotseatDesktopGame && group.Items.All(e => e.Command != 0x1f2))
+        {
+            yield return new ClassicMenuItem(0x1f2, "Exit &hotseat…|Ctrl+H");
+        }
+    }
+
     private IEnumerable<MenuGroup> DefaultMenuGroups(IReadOnlySet<string> excluded) => DesktopMenuActions.Groups.Select((group, index) => new MenuGroup("group." + index, group.Group,
         new(group.Controls.Where(id => gameCommands.ContainsKey(id) && !excluded.Contains(id)).Select(id => new MenuEntry(id, MenuEntryKind.Action,
             DesktopMenuActions.Identity(id), gameCommands[id].Label, OwnedList<MenuEntry>.Empty)))))
@@ -303,6 +354,11 @@ internal sealed partial class SinglePlayerView
             { parent.Items.Add(new Separator()); continue; }
             var item = new MenuItem { Header = MenuCaption(classicCommands.ContainsKey((group, entry.Id)), entry.Label) };
             AutomationProperties.SetAutomationId(item, "single-player.menu/" + group + "/" + entry.Id);
+            if (classicCommands.ContainsKey((group, entry.Id)))
+            {
+                item.Padding = new(6, 1);
+                item.MinHeight = 22;
+            }
             if (entry.Kind == MenuEntryKind.Submenu)
             {
                 AddMenuItems(item, entry.Items, group, classicCommands);
@@ -310,7 +366,7 @@ internal sealed partial class SinglePlayerView
             else if (entry.Action is null)
             {
                 item.IsEnabled = false;
-                ToolTip.SetTip(item, "This classic command is not yet supported.");
+                ToolTip.SetTip(item, entry.Id == "507" ? "Chat requires a network game." : "This command is unavailable.");
             }
             else
             {

@@ -74,7 +74,7 @@ internal static partial class DesktopAdvisorChecks
                 view.AttachAutomation((_, current) => { panel = current; return null; }); view.Activate(); Dispatcher.UIThread.RunJobs();
                 checks += ClassicInformationMenus(view, owner, runtime, presentation, output);
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
-                Require(menu.Items.Count == 10 && ((TextBlock)((MenuItem)menu.Items[9]!).Header!).Text == "More"
+                Require(menu.Items.Count == 10 && ((MenuItem)menu.Items[9]!).Header is AccessText { AccessKey: "M", ShowAccessKey: true, Text: "_More" }
                     && ((MenuItem)menu.Items[9]!).Bounds.Right <= menu.Bounds.Width,
                     "supplemental actions share one visible submenu after the nine classic groups");
                 Require(((MenuItem)menu.Items[0]!).Header is AccessText { AccessKey: "G", ShowAccessKey: true, Text: "_GAME café" }, "classic group title survives captured language lookup");

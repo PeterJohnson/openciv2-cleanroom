@@ -60,6 +60,8 @@ internal static partial class DesktopAdvisorChecks
             var bar = view.GetLogicalDescendants().OfType<Menu>().Single();
             Require(((TextBlock)((MenuItem)bar.Items[0]!).Header!).Text == "_Authored menus café %STRING0 ^", "menu labels preserve literal underscores, Unicode and classic-looking tokens");
             var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var beforeRandom = runtime.GameplayRandom.Capture();
+            var supplement = bar.Items.OfType<MenuItem>().Single(i => AutomationProperties.GetAutomationId(i) == "single-player.menu/supplement");
+            Require(supplement.Items.Count == 9 && supplement.GetLogicalDescendants().OfType<MenuItem>().Any(i => AutomationProperties.GetAutomationId(i) == "single-player.menu/classic.WORLD/603"), "authored tree retains access to the full report commands");
             var stale = OpenMenuAction(view, SinglePlayerSession.Found);
             ulong cursor = game.Player.SubmissionCursor;
             var oldCursor = presentation.Cursor; presentation.Cursor = new(oldCursor.X + 2, oldCursor.Y);
@@ -247,7 +249,7 @@ internal static partial class DesktopAdvisorChecks
             }
             return null;
         }
-        var path = FindPath(menu.Items) ?? throw new InvalidOperationException("Missing menu action: " + control);
+        var path = FindPath(menu.Items) ?? menu.Items.OfType<MenuItem>().SelectMany(parent => parent.Items.OfType<MenuItem>().Where(i => i.Tag as string == control).Select(i => new List<MenuItem> { parent, i })).FirstOrDefault() ?? throw new InvalidOperationException("Missing menu action: " + control);
         menu.Close(); menu.Open();
         foreach (var parent in path.Take(path.Count - 1)) parent.IsSubMenuOpen = true;
         Dispatcher.UIThread.RunJobs(); return path[^1];

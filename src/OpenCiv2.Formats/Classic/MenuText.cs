@@ -24,6 +24,11 @@ public static class ClassicMenuText
         ("PEDIA", [0x901, 0x903, 0x905, 0x907, 0, 0x909, 0x90b, 0, 0x90d, 0, 0x9f0])
     ];
 
+    /// <summary>Apply owned captions to the fixed P05 order without reading a MENU file.</summary>
+    public static ClassicMenuDocument Create(Func<string, string> group, Func<int, string> item) =>
+        new(new(Sections.Select(section => new ClassicMenuGroup(section.Section, group(section.Section),
+            new(section.Commands.Select(id => new ClassicMenuItem(id, id == 0 ? "" : item(id))))))), null);
+
     public static ClassicMenuDocument Read(TextReader reader)
     {
         List<ClassicMenuGroup> groups = [];

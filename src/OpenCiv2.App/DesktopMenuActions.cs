@@ -50,6 +50,7 @@ internal static class DesktopMenuActions
         0x132 => "timer",
         0x1f0 => SinglePlayerSession.Retire,
         0x1f1 => SinglePlayerSession.Quit,
+        0x1f2 => "exit-hotseat",
         0x201 => SinglePlayerSession.EditRates,
         0x205 => "throne",
         0x210 => "find",

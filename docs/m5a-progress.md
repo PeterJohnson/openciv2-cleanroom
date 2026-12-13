@@ -18,7 +18,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
 ## Baseline
@@ -613,6 +613,29 @@ probe rebuild failed identity checks and were discarded.
 3,324 native cases, endings, advisors, bindings and private owner checks.
 This is cleanroom integration evidence.
 
+## Bundled menus
+
+The exact shipped menu and built-in presentation use nine P05 groups.
+A valid custom tree retains authored labels, order and repeated actions
+with a separate Commands submenu. Host action validation still runs first.
+[Control checks](validation/m5a-bundled-menus-regression.json) compare
+the ordered IDs and separators against a separate expectation, including
+1f2 only on hotseat. Startup, resume and autosave passed 168, 106 and
+44 checks. The 1,510 advisor checks include the updated underlined More
+caption, preserved custom labels, stale context rejection and restored
+content. Bindings and owner privacy passed separately.
+
+[Bundled X11 runs](validation/m5a-bundled-menus.json) opened all nine
+popups and took 27 routes per size at 800×600 and 1200×850. After the
+initial tutorial, pointer activation, direct keys and Alt plus group
+and item mnemonics opened the expected reports for 501, 502, 504–506,
+508, 601, 602 and 605. Escape cleared the report each time. This start
+has settlers and no cities. Populated reports, child decisions and
+independent comparisons need separate evidence. The initial captures
+showed inapplicable settler orders and an empty Game separator gap.
+The first attempt waited on tutorial input and a later capture failed
+to select a popup. Only the rerun using owned popup windows is counted.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -844,17 +867,17 @@ the specification does not remove the menu test.
 | 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
 | 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
 | 500 | AD09 | Ctrl+Shift+T | open | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). |
-| 501 | AD01 | F1 | open | — |
-| 502 | AD02 | F2 | open | — |
+| 501 | AD01 | F1 | open | [Bundled routes](#bundled-menus). |
+| 502 | AD02 | F2 | open | [Bundled routes](#bundled-menus). |
 | 503 | AD03 | F3 | open | — |
-| 504 | AD05 | F4 | open | — |
-| 505 | AD06 | F5 | open | — |
-| 506 | AD07 | F6 | open | — |
-| 508 | AD08 | Ctrl+D | open | — |
-| 601 | WR01 | F7 | open | [World reports](#world-reports). |
-| 602 | WR02 | F8 | open | [World reports](#world-reports). |
+| 504 | AD05 | F4 | open | [Bundled routes](#bundled-menus). |
+| 505 | AD06 | F5 | open | [Bundled routes](#bundled-menus). |
+| 506 | AD07 | F6 | open | [Bundled routes](#bundled-menus). |
+| 508 | AD08 | Ctrl+D | open | [Bundled routes](#bundled-menus). |
+| 601 | WR01 | F7 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
+| 602 | WR02 | F8 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
-| 605 | WR04 | F11 | open | [World reports](#world-reports). |
+| 605 | WR04 | F11 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 606 | SP01 | F12 | open | [Spaceships](#spaceships). Classic World menu remains. |
 | 701 | ED01 | Ctrl+K | open | — |
 | 711 | ED02 | Shift+F1 | open | — |
