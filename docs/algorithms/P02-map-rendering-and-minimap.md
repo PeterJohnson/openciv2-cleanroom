@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -99,7 +101,7 @@ motion and low-detail views can simplify it under the rules below.
 | MV06 | Agriculture and mines | Distinct Irrigation, Farmland and Mine, with terrain/rivers/resources still legible. Support agricultural art under/around city art without manufacturing an improvement in game state. |
 | MV07 | Transport networks | All eight road and rail directions, isolated road/rail marks, city connections and mixed road/rail junctions. A rail connection requires the permitted rail/city endpoint facts; a road into a rail tile must not disappear. |
 | MV08 | Other tile features | Distinct huts, pollution, fortresses and empty/occupied airbases. Occupied airbases include a recognizable aircraft with the permitted occupant color. Fortification of a unit and a terrain fortress are separate facts. |
-| MV09 | Knowledge boundaries | Opaque unknown terrain and directional feathered unexplored edges, including city-resource-map clipping when that view is implemented. Distinguish unknown data from remembered or currently disclosed data. Feathering may soften the known side; it cannot reveal hidden images through alpha or sampling. |
+| MV09 | Knowledge boundaries | Opaque unknown terrain and directional feathered unexplored edges, including clipping on the [desktop city work map](P06-city-interface.md#desktop-city-overview). Distinguish unknown data from remembered or currently disclosed data. Feathering may soften the known side; it cannot reveal hidden images through alpha or sampling. |
 
 Adjacency uses W01 topology and the permitted observation, including any explicitly
 published boundary context. Do not query unrestricted neighbors from the frontend
@@ -151,7 +153,7 @@ to exercise the renderer; do not label those values as live game computation.
 
 | ID | Required capability | Acceptance condition |
 | --- | --- | --- |
-| MV25 | Pan, zoom and tracking | Smooth drag/continuous zoom, fixed-step or preset access, pointer-anchored zoom except where world bounds intervene, flat-map clamping and horizontal wrapping. Track an eligible active unit against the displayed viewport; preserve the camera when it is already comfortably visible. Exact gestures, zoom range and easing are design choices under P01. |
+| MV25 | Pan, zoom and tracking | Smooth drag/continuous zoom, fixed-step or preset access, pointer-anchored zoom except where world bounds intervene, flat-map clamping and horizontal wrapping. Track an eligible active unit against the displayed viewport; preserve the camera when it is already comfortably visible. P01 specifies desktop gestures. Zoom range and easing remain design choices. |
 | MV26 | Detail levels | Declare full, reduced and overview detail bands using displayed scale, independently of backing resolution and display density. Full detail can show every feature. Simplify small resources/networks/status text at distant scales; retain recognizable coastlines, connected rivers, knowledge boundaries, city/unit presence, health indication and selection. Detail changes cannot alter game state or picking. |
 | MV27 | Labels and display density | Readable city names, population, orders and worker counters at final physical resolution, including fractional zoom. City names have a legibility floor and a documented crowded-label policy. Tiny badges/status text may be omitted only in declared reduced-detail bands; remain inspectable. Keep glyphs within their allowed region and keep HUD/notifications independent of world scale. |
 | MV28 | Alpha, tint and layering | Correct source alpha, transparent holes, selective faction colors, greyscale/silhouettes and dark shadows; no colored halos or erased background. Overlapping terrain, features, city/unit art, banners, labels and effects remain correctly occluded. Batching by texture must not reorder overlapping translucent content incorrectly. |
@@ -165,6 +167,12 @@ actual visible results. Atlas decoding, a populated binding table, a nonblank
 screenshot, or a successful click test alone does not establish feature coverage.
 
 ## Map visual acceptance
+
+For [M5a desktop play](../m5a-desktop.md#live-effects-and-notices), exercise
+MV19–MV25 in the running game. Check display modes, status markers, route
+and work data, messages, overview, movement, combat and tracking against
+actual observer-visible state. Verify the settled map after interruptions and
+seat changes. These checks supplement the authored renderer cases below.
 
 The [M2 map-rendering acceptance matrix](../testing/map-rendering.md) defines the
 mandatory authored case families, complete stock/custom-content domain, separate

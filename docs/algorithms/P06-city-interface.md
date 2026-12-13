@@ -24,15 +24,17 @@ feel and support for original configuration and scenario content. It is **not
 an exact recreation of the original interface**. Apply [X01's presentation
 policy](X01-classic-compatibility-contract.md#presentation-and-semantic-interaction-policy).
 
-The requirements are the semantic obligations and external-data definitions
-explicitly adopted below. All numbered sections and appendices under
+Apply the semantic obligations, external-data definitions and desktop overview
+below. All numbered sections and appendices under
 [Original behavior reference](#original-behavior-reference) describe the old
 interface. Their imperative wording, including historical “required” and
 “conformance” lists, does not make their UI procedures mandatory. An adopted
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -53,8 +55,8 @@ Provide access to the city's name/owner, population and citizen moods, workers
 and specialists, food/shields/trade, stocks/yields/upkeep, production and costs,
 improvements, supported/present units and relevant local map information.
 Use the active rules, C02–C08 calculations and U04 unit semantics. Reference
-§§4–8 inventory the original facts and actions; their game-rule meaning is
-binding, their panes, control lifecycle, list order and selection gestures are not.
+§§4–8 inventory the original facts and actions. Their game-rule meaning is
+binding. The desktop overview below defines the required grouping.
 
 Preserve worker/specialist assignment, production change, buy, sell, rename and
 unit-action eligibility, prices, effects and authority under their owners.
@@ -64,6 +66,24 @@ screen or closed window must not silently act on a replacement slot occupant.
 Closing a city view does not undo an accepted city command; draft fields can be
 discarded. “Proceed” may be any suitable completion action at the owning turn
 boundary, without a Proceed-refresh flag or original modal stack.
+
+## Desktop city overview
+
+The [M5a city layout and actions](../m5a-desktop.md#city-management) are a
+desktop product requirement. Open a single overview with a citizen strip above
+a graphical work map and resource balances, supported units and improvements
+below, and food storage and current production in a persistent right column.
+Keep present units and trade, the support map and happiness available in the
+lower detail area. Changing detail retains the work map and key totals.
+
+Draw the actual surrounding terrain and features using P02/P03 and W03/N04
+disclosure. Show the city's W01 radius, worked positions and their food,
+shield and trade yields, available alternatives and blocked tiles. Support
+direct pointer and keyboard assignment on the map. An accessible list may
+supplement it. Resolve each target to the same city and relative position
+through wrapping, clipping and scaling. Apply [C02 manual assignment](C02-city-tiles-and-worker-assignment.md#manual-assignment-commands),
+including the center's automatic placement request and specialist behavior.
+Reflect the prepared result across the overview after each change.
 
 ## City preparation and rendering
 
@@ -80,8 +100,11 @@ This is the X01 correction of presentation-driven calculation, not a change to
 C03 arithmetic. Original full/partial refresh recipes in §2 remain reference.
 The implementation owns caches, suspension, redraw flags and update scopes;
 they cannot influence command results or make displayed values silently stale.
-City illustrations, pane geometry, citizen ordering and animation are design
-choices. Preserve the recognizable city-management function and authored content.
+Provide the [desktop city keys](../m5a-commands.md#city-and-dialog-keys) and
+the corresponding controls. City View opens a separate illustrated scene for
+the selected city. Preserve identity, authored content and read-only viewing
+under [§9](#9-illustrated-city-view). Its artwork, placement and animation
+remain design choices. Keep the interactive work map in the overview.
 
 ## Original-file input contract
 
@@ -97,10 +120,9 @@ content, observer restrictions, changed/deleted targets, accept/cancel, real
 timeouts and remote responses where applicable. Verify that different layouts,
 navigation paths, pagination, repaint counts and skipped cosmetics leave the
 same accepted commands and gameplay outcomes. Compare resolved values and
-identities, not UI buffers or callback traces. Qualitative play review checks
-the familiar map/city/turn/advisor feel; pixel or original-navigation matching
-is not an acceptance gate. Historical checks below are reference evidence,
-not evidence that the new UI or a documented bug repair has been validated.
+identities. For desktop, run the [M5a worker exercise and review matrix](../m5a-desktop.md#worker-exercise)
+with the live graphical overview. Inspect layout and input at both window
+sizes. Historical checks below retain their original scope.
 
 ## Original behavior reference
 
@@ -255,11 +277,11 @@ draw status and present the title strip using its live bottom boundary.
 > Original behavior reference. Only the definitions adopted in the
 > [required contract](#required-presentation-contract) are binding.
 
-A redesigned city interface may arrange its controls and panes freely. Preserve
-semantic Next/Previous, Buy, Change, mode, Rename, City View and Proceed actions,
-their guards in §§4–6 and the required refresh/query effects in §2. Source asset
-metadata is interpreted by P03; cached backgrounds, scaling and hit geometry are
-not gameplay state.
+Within the [desktop overview](#desktop-city-overview), exact control placement
+is flexible. Preserve semantic Next/Previous, Buy, Change, mode, Rename, City
+View and Proceed actions, their guards in §§4–6 and the required refresh/query
+effects in §2. Source asset metadata is interpreted by P03. Cached backgrounds,
+scaling and hit geometry remain presentation details.
 
 Original presentation procedures: [Appendix D](#appendix-d-original-presentation-reference).
 

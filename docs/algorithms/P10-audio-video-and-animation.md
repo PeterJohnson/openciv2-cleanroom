@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -80,6 +82,15 @@ conquered civilization or stale caption is required when information is absent.
 Use a truthful omission/diagnostic for unavailable presentation content without
 changing score or continuation. Original selection of stock flavor media is
 optional; authored conditional content retains its declared interpretation.
+
+For [M5a desktop play](../m5a-desktop.md#live-effects-and-notices), trigger
+movement and combat effects and supported sound cues from actual game events.
+Respect observer knowledge and sound, music and animation preferences. Verify
+normal, fast, reduced, muted and interrupted play against the same accepted
+commands. Keep outcomes, gameplay random state and decisions consistent.
+Exercise [launch playback](../m5a-dialogs.md#spaceship) and [ending cases](../m5a-dialogs.md#help-authored-content-and-endings)
+in their owning flows. Check captions, skip and missing media separately
+from the required graphical screens. Preserve each continuation once.
 
 ## Original-file input contract
 

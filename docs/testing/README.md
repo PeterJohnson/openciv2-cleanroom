@@ -6,6 +6,20 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+For desktop UI changes, follow the [M5a acceptance checks](../m5a-desktop.md#acceptance-checks)
+alongside the M5 regressions below. Record visual review and hands-on play
+separately from automated action and replay results. For M5a-05, use the
+[dialog inventory](../m5a-dialogs.md) and [resource index](m5a-dialog-index.md).
+Run `python3 -B tools/check_m5a_dialogs.py` to check case references, menu IDs,
+message prefixes and the header inventory. Collect [desktop evidence](../m5a-dialogs.md#evidence-and-closure)
+for the actual interactions separately. For M5a-06, use the
+[command checklist](../m5a-commands.md) as the independent inventory for
+[per-route tests](../m5a-commands.md#implementation-and-evidence). Include
+every menu path and key binding even if the current UI lacks a handler.
+Run those tests without the old toolbar and sidebar buttons. For M5a-07,
+follow the [desktop play review](m5a-playability.md) for the six playthroughs,
+focused interaction checks and comparisons with classic play.
+
 `BundledContentCases` admits the shipped English catalogs through every registered
 native reader, checks incomplete-content rejection, and generates/restores/replays
 real stock-rule owners without original text access. `test_bundled_content.py`

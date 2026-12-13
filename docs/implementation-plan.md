@@ -19,8 +19,9 @@ transport bridge are outside the delivery plan.
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). M5 covers scenario integration. Browser and cross-platform delivery remain deferred. |
-| M5 | Scenarios, editors, complete UI and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
-| M6 | Desktop original-peer multiplayer | Next planned milestone. G16–G18 still require original-peer qualification in both host roles. |
+| M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
+| M5a | Desktop layout and playability | Next. Complete the [desktop UI plan and play review](m5a-desktop.md) on Linux before starting M6. |
+| M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
 Platform checks grow with each slice. CI passes core/CLI, Lua/SQLite and package
@@ -32,7 +33,7 @@ platform coverage, OS interruption and performance acceptance remain open. See
 
 ## Current implementation status
 
-**Desktop M5 closed on Linux. M6 is next.** The desktop supports standalone
+**Desktop M5 closed on Linux. [M5a](m5a-desktop.md) is next.** The desktop supports standalone
 play with [bundled English content](content/bundled-classic.md), scenario
 authoring and export, and authenticated local hotseat. The [M5 audit](m5-acceptance.md)
 covers G13–G15, G19–G22 and M5-R01–R04. Local handoffs and replay provide
@@ -1114,9 +1115,9 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
   a cleanroom import of its own output is insufficient.
 - Complete advisors/reports/history, diplomacy/chat presentation, Civilopedia
   and technology links, council/throne choices, and meaningful media flows.
-  Implement P01–P10's concise semantic contracts, not their original procedural
-  reference. Design navigation, prompts, sorting and drawing freely with a
-  familiar overall game feel. Preserve original configuration/scenario decoding.
+  M5 covers P01–P10's semantic contracts and original configuration/scenario
+  decoding. [M5a](m5a-desktop.md) adds desktop layout, graphical content and
+  playability requirements for the main screens.
   Move required calculations into explicit preparation/refresh operations and
   keep drawing read-only. Apply P06/P07/V08's layout-independent repairs, with
   no old viewport/font compatibility state. Test different layouts, page sizes,
@@ -1201,8 +1202,9 @@ profile now supplies the registered catalogs, [including semantic forms and help
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
 and retained already accepted effects after cancel. Original interchange works
-for the advertised scenario/editor domain. Qualitative play review checks the
-familiar map/city/turn/advisor feel, not original dialog/navigation replication.
+for the advertised scenario/editor domain. M5's qualitative review covered
+the familiar map/city/turn/advisor feel. The [M5a review](m5a-desktop.md#acceptance-checks)
+separately checks the layout and usability of those screens.
 GUI tests exercise semantic outcomes and custom controls; desktop smoke tests
 cover both native menus and browser tests cover persistence/import/export.
 Scripted and console-driven play pass hotseat concealment and save/resume tests
@@ -1401,9 +1403,49 @@ hotseat privacy. Classic/default scenarios retain their contract behavior. These
 gates supplement M5's existing scenario/editor and original-interchange scope;
 arbitrary custom behavior is not a claim of original-peer compatibility.
 
+## M5a — Desktop layout and playability
+
+**Next delivery, required before M6 implementation.** Follow the
+[desktop plan and acceptance matrix](m5a-desktop.md) for Linux single-player
+and hotseat. M5's completed feature checks remain the regression baseline.
+
+1. Capture the desktop baseline. Deliver an [illustrated title menu and setup](m5a-desktop.md#game-startup)
+   with a clear route through world and civilization choices to the first turn.
+   Include graphics configuration, loading, scenarios and hotseat entry.
+2. Deliver [P06's city overview](algorithms/P06-city-interface.md#desktop-city-overview)
+   with a playable work map next to citizens, resource balances,
+   growth and production. Complete city actions and verify the effects in place.
+3. Make the [turn screen](m5a-desktop.md#turn-screen) map-first with a
+   compact status column. Verify mouse gestures, unit tracking, turn
+   progression, live effects and notices. Use the [shared theme](m5a-desktop.md#shared-desktop-presentation)
+   across the [dialog inventory](m5a-dialogs.md). Deliver the [graphical spaceship](m5a-dialogs.md#spaceship),
+   council, throne, technology tree, world reports and endings. Check nested
+   and automatic interactions. Preserve P01–P10, W03 and N04 semantics and
+   existing map, content and shortcut coverage.
+4. Complete the [desktop menu and hotkey checklist](m5a-commands.md).
+   Separate commands from button construction before removing the toolbars.
+   Wire all nine classic menu groups, session additions, local menus,
+   mnemonics and context-sensitive keys to their correct dialogs and actions.
+   Prove each route through real input, including blocked and stale cases.
+
+**Exit gate.** Close M5a-01 through M5a-07 with inspected desktop captures,
+real input and gameplay checks at the [specified sizes](m5a-desktop.md#acceptance-checks)
+and the complete [hands-on review](testing/m5a-playability.md). Include a
+30-turn opening, an empire of at least 15 cities, war, late game, hotseat,
+save recovery and comparisons of common tasks with classic play. Reconcile
+every [dialog case and variant](m5a-dialogs.md#evidence-and-closure), including
+the [resource index](testing/m5a-dialog-index.md). Original screen pixels
+and native control sequences remain optional.
+
 ## M6 — Complete desktop original-peer multiplayer
 
 Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins.
+
+Begin after [M5a acceptance](m5a-desktop.md#acceptance-checks). Start with
+deterministic cleanroom peer tests for admission, identity and operation
+authority. Exercise the [network-only menu and shortcut cases](m5a-commands.md#implementation-and-evidence)
+in their eligible peer contexts. Keep live original-peer runs in both host
+roles as distinct evidence for G16–G18.
 
 - Finish native TCP/UDP adapters and discovery, lobby/admission, player versus
   connection identities, password/setup exchanges, and both host roles.
@@ -1492,7 +1534,7 @@ and does not replace, X02's operation-level coverage ledger.
 | Specifications | Main delivery milestones |
 | --- | --- |
 | F01–F03 | M1 foundations; M4a behavior definitions/binding; consuming-rule variants through M3–M7 |
-| F04–F05 | M3 turn/setup slice; M4 completion; M5/M6 mode integration |
+| F04–F05 | M3 turn/setup slice, M4 completion, M5/M6 mode integration, M5a desktop setup and introduction |
 | F06 | M1 codecs; M3 playable round trip; M5/M6 scenario/session coverage |
 | W01–W06 | M1 geometry; M3 visibility/work; M4 complete world behavior; M4a terrain requirements |
 | U01–U07 | M3 lifecycle/movement/orders; M4 complete unit/combat behavior; M4a declared movement modifiers |
@@ -1501,18 +1543,23 @@ and does not replace, X02's operation-level coverage ledger.
 | A01–A08 | M4 real mechanics/policies; M4a configurable policy reads; later scenario/network variants |
 | S01–S04 | Foundations/hooks in M1/M4; full scenario/editor domain and M4a rule integrations in M5 |
 | N01–N03, N05 | M1/M2 protocol experiments; ongoing hooks; M6 desktop mixed peers |
-| N04 | M5 desktop/browser hotseat and mode adaptation |
-| P01–P03 | M2 complete map-rendering capabilities, interactions and map-facing content; M3–M5 live mechanics/editor joins and wider content |
-| P04–P05 | M2 map text, input, shell and dialogs; M3 live player-command joins; M5 remaining screens and interactions |
-| P06–P10 | M3 city UI; M4 caller integration; M5 reports/media/content |
+| N04 | M5 desktop/browser hotseat and mode adaptation, M5a desktop concealment and handoff review |
+| P01–P03 | M2 map rendering, interactions and content, M3–M5 live mechanics and editors, M5a turn screen and graphical city map |
+| P04–P05 | M2 map text, input, shell and dialogs, M3 live commands, M5 remaining interactions, M5a startup, all desktop menus, hotkeys and dialog routing |
+| P06–P10 | M3 city UI, M4 caller integration, M5 reports, media and content, M5a city layout, reports and play review |
 | X01–X02 | M0 boundary; M1 runner; every milestone; M7 claim audit |
 
 ## Immediate implementation backlog
 
-The next delivery is [M6](#m6--complete-desktop-original-peer-multiplayer).
-Start with deterministic cleanroom peer tests for admission, identity and
-operation authority. Keep live original-peer runs in both host roles as
-distinct evidence for G16–G18. Preserve the following obligations throughout.
+Begin [M5a-01 and M5a-02](m5a-desktop.md#delivery-order) with desktop
+captures, the [M5a-05 dialog inventory](m5a-dialogs.md) and the
+[M5a-06 input inventory](m5a-commands.md#implementation-and-evidence).
+Establish [independent command availability](m5a-commands.md#command-availability)
+before simplifying the main screen in M5a-04.
+Exercise [startup through the first turn](m5a-desktop.md#startup-exercise)
+from a fresh profile and [worker reassignment](m5a-desktop.md#worker-exercise)
+in a live city before expanding the design to other screens. Preserve the
+following obligations throughout.
 
 1. Preserve [desktop M5 acceptance](m5-acceptance.md), including M5-R01–R04,
    the [corrective review](m5-desktop.md#desktop-corrective-review) and explicit deferrals.

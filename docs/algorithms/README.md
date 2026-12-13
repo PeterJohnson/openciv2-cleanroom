@@ -91,6 +91,19 @@ required compatibility from retained original implementation evidence:
 | Input admission | Nominal supported formats and custom content, documented defaults, normal network fragmentation, normal-play arithmetic/wrap; safe declared rejection outside the domain | Reproducing malformed/unsupported original inputs and their partial traces; exact behavior applies when an extra domain is explicitly supported |
 | Multiplayer transports | Original TCP/IP streams and UDP discovery, both host roles, sequential/simultaneous play, join/resume/host transfer; hotseat separately | IPX/SPX, modem/dial-up, serial and legacy DirectPlay/launch-lobby integration |
 
+The [M5a desktop requirements](../m5a-desktop.md) add a product acceptance
+gate to this compatibility policy. For the named screens they take precedence
+over general layout freedom in P01–P10. Preserve the classic arrangement of
+information and direct actions, including the [graphical city overview](P06-city-interface.md#desktop-city-overview).
+The [P05 desktop bindings](P05-input-and-command-dispatch.md#desktop-menus-and-hotkeys)
+also require the classic menu actions and key combinations. Check the
+[map gestures and turn flow](../m5a-desktop.md#mouse-controls) and
+[live effects and notices](../m5a-desktop.md#live-effects-and-notices)
+during the [desktop play review](../testing/m5a-playability.md). The
+[M5a dialog inventory](../m5a-dialogs.md) specifies required graphical
+views, content, actions and return paths across presentation families.
+Exact drawing and native control behavior remain optional.
+
 P01–P10 begin with concise required contracts and explicitly adopted data
 definitions/calculations. Their detailed numbered procedures are original
 reference, including historical imperative wording. New UI designs require no
@@ -282,8 +295,8 @@ unchanged. Version 3 fixture metadata makes this comparison explicit.
 | P02 | [Map rendering and minimap](P02-map-rendering-and-minimap.md) | Terrain/city/unit/resource information, visibility/remembered knowledge and selection; original raster composition, colors, decorative layers and redraw traces are optional. |
 | P03 | [Graphics and asset processing](P03-graphics-and-asset-processing.md) | Supported custom asset formats, lookup/overrides, sheet identity, palettes/transparency and editor-export interoperability; native surfaces/blitters, scaling and raster fidelity are reference details. |
 | P04 | [Text and dialogs](P04-text-and-dialogs.md) | Authored text/substitutions, quantities, semantic choices, input domains and accept/cancel effects; original fonts, wrapping, geometry and native controls are reference details. |
-| P05 | [Input and command dispatch](P05-input-and-command-dispatch.md) | Command eligibility, actor/target routing, action gates and required timer/network ordering; menus, shortcuts, native messages and widget traces may differ. |
-| P06 | [City interface](P06-city-interface.md) | City values and worker/production/unit commands, publication/cancellation and target/timeout handling; pane layout, hit geometry and decorative city scenes are optional reference presentation. |
+| P05 | [Input and command dispatch](P05-input-and-command-dispatch.md) | Command eligibility, actor/target routing, action gates and timer/network ordering. Desktop requires classic menus and hotkeys with their context-specific outcomes. Native message traces may differ. |
+| P06 | [City interface](P06-city-interface.md) | City values, worker/production/unit commands, preparation, cancellation and target handling. Desktop requires a graphical work map, simultaneous city overview and separate illustrated City View. Exact geometry and artwork remain flexible. |
 | P07 | [Advisors, reports and history](P07-advisors-reports-and-history.md) | Report values/ranks/visibility and tax/ship/diplomacy/chat decisions; new graph/list layouts and display sorting preserve semantic identities and protocol results. |
 | P08 | [Civilopedia and technology tree](P08-civilopedia-and-technology-tree.md) | Rule facts, authored descriptions, knowledge and prerequisite/link relationships; navigation controls, sorting, typography and tree geometry may differ. |
 | P09 | [Council and throne room](P09-council-and-throne-room.md) | Council opinions/query effects and meaningful advice, throne qualification and persistent choices; original staging, geometry and cosmetic clip sequencing are optional. |

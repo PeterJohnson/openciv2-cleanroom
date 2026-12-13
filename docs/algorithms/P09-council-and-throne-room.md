@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -50,8 +52,11 @@ storage and documented diagnostics for unsupported or invalid input.
 ## Council and throne obligations
 
 Offer recognizable advice and throne/progress feedback with supported authored
-content. Exact council staging, opinion ordering, speaker panels, chapter
-playback, clicks, Continue pages and throne composition are reference choices.
+content. On desktop apply [M5a AD09–AD10](../m5a-dialogs.md#advisors-government-and-world-reports).
+Distinguish the speakers visually, keep captions readable and render the
+throne room from actual pieces and overlays with visible upgrade targets.
+Exact staging, opinion ordering, clicks, Continue pages and piece coordinates
+remain reference choices.
 The council's §2 opinion predicates provide classic advice meaning when used
 with authored opinion-keyed content; they are not AI turn-planning algorithms.
 New stock explanatory prose and organization are permitted. Advice or painting

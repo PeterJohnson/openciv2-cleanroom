@@ -15,6 +15,16 @@ Browser delivery and additional-platform qualification remain deferred.
 [M2’s tracked deferrals](docs/m2-closeout.md) still apply. Whole-game
 original equivalence remains unqualified.
 
+**[M5a is next](docs/m5a-desktop.md), before network implementation.** It
+starts with an [illustrated title menu and game setup](docs/m5a-desktop.md#game-startup)
+and a graphical city map with worker assignments, yields, growth and production
+visible together. The [turn screen](docs/m5a-desktop.md#turn-screen) gives
+the map most of the window and keeps status, orders and feedback in view.
+M5a also covers [dialogs and reports](docs/m5a-dialogs.md), including the
+[graphical spaceship](docs/m5a-dialogs.md#spaceship), [menus and hotkeys](docs/m5a-commands.md)
+and a [hands-on review](docs/testing/m5a-playability.md) of desktop
+single-player and hotseat.
+
 ## Build and run
 
 Install the pinned **.NET SDK 11.0.101**. Run from the repository root:

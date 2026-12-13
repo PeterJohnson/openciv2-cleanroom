@@ -11,7 +11,7 @@ in the original executable or a historical test.
 | Gameplay | Command identity, eligibility, authority and validated execution; responsive real network/deadline handling. |
 | Original files/content | Classic menu-resource grammar/bindings and F06 preference translations. |
 | Original peers | N02/N05 encode any resulting synchronized state or commands; no additional native callback ABI is required here. |
-| Executable comparison only | Menu hierarchy, shortcuts, focus, native pumps and callback/timer slots. |
+| Executable comparison only | Native menu storage, virtual key codes, focus traces, message pumps and callback/timer slots. |
 
 The explicit presentation contract below selects the required definitions;
 its detailed original procedures remain reference. The table above adds no
@@ -24,7 +24,7 @@ feel and support for original configuration and scenario content. It is **not
 an exact recreation of the original interface**. Apply [X01's presentation
 policy](X01-classic-compatibility-contract.md#presentation-and-semantic-interaction-policy).
 
-The requirements are the semantic obligations and external-data definitions
+Apply the semantic obligations, external-data definitions and desktop bindings
 explicitly adopted below. All numbered sections and appendices under
 [Original behavior reference](#original-behavior-reference) describe the old
 interface. Their imperative wording, including historical “required” and
@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -51,9 +53,10 @@ storage and documented diagnostics for unsupported or invalid input.
 
 Offer the game's actions using stable semantic command identities, explicit
 actors/targets and current eligibility. Reference §§6–9 catalog the command
-meanings, rule predicates and owning F/U/C/V/S/N operations. Those game rules,
-authority checks and effects remain required; menu layout, cached enabled bits,
-shortcuts, keyboard modes and native dispatch sequences do not.
+meanings, rule predicates and owning F/U/C/V/S/N operations. Preserve those
+rules, authority checks and effects. The desktop also requires the menu and
+keyboard routes below. Cached enabled bits and native dispatch sequences
+remain implementation details.
 
 The command service validates an action when accepted. A stale menu, alternate
 shortcut, console or redesigned screen must not bypass ownership, busy-phase,
@@ -66,7 +69,7 @@ Discard input addressed to obsolete clients/targets. Continue N02/N03 network
 processing and actual deadlines while awaiting decisions. Preserve required
 phase barriers and deferred game requests, without reproducing native queues,
 message filtering, pump counts, timer slots, focus traversal or key repeat.
-No original click/key sequence is a conformance requirement.
+Exact native event sequences remain outside gameplay conformance.
 
 Find City, help, tutorials, view selection and window arrangement may use new
 navigation. Preserve permitted city information, selected identity and any
@@ -74,12 +77,36 @@ accepted game command; original city-list order and intermediate focus/camera
 state are not gameplay rules. UI availability may be recomputed from current
 state instead of preserving fields that an old refresh happened not to write.
 
+## Desktop menus and hotkeys
+
+Derive [command availability](../m5a-commands.md#command-availability) from
+host capabilities and the current context for each route. Menu registration,
+shortcut handling and dispatch must work without corresponding toolbar or
+sidebar controls. Hiding a button cannot change the underlying permission.
+
+Implement the [M5a-06 checklist](../m5a-commands.md) for all desktop menus,
+mnemonics, hotkeys and dialog actions. Adopt the [classic groups and commands](#menu-ids-and-resource-order),
+[availability and live labels](#6-main-menu-availability), [menu routes](#7-main-menu-command-execution),
+[keyboard context](#8-map-keyboard-and-character-controllers), [key combinations](#key-press-entry-and-routing)
+and [case-sensitive character bindings](#character-entry-and-case-sensitive-shortcuts)
+as desktop product requirements. Include keypad aliases, the inserted hotseat
+item and the Enter-closes-city preference. Keep equivalent access in bundled
+play without requiring original files.
+
+Route each action to the specific dialog, report, editor section, targeting
+mode or immediate behavior. Check availability and dispatch independently.
+Preserve input-specific modifiers, permission checks, targets and follow-up
+actions. A disabled placeholder cannot cover a command that has an eligible
+state. Extra bindings may coexist when they do not intercept classic actions.
+These requirements do not prescribe a native key encoding or window system.
+
 ## Original-file input contract
 
 F03/P04 own text lookup and substitution. Appendix B's **Native menu grammar and
 IDs** defines original menu-resource syntax and its command bindings. Decode
-authored labels and map each known game action to its semantic identity;
-preserve separators/shortcuts as usable presentation hints, not required menus.
+authored labels and map each known game action to its semantic identity.
+Preserve separators and shortcut hints. Resolve executable shortcuts from
+the desktop bindings independently of any text supplied by a resource.
 Native control IDs, virtual keys and message numbers are not network commands.
 N02 owns actual protocol identifiers. F06 owns stored preferences and any valid
 translation to the new interface; new UI metadata does not occupy reserved bytes.
@@ -91,17 +118,16 @@ content, observer restrictions, changed/deleted targets, accept/cancel, real
 timeouts and remote responses where applicable. Verify that different layouts,
 navigation paths, pagination, repaint counts and skipped cosmetics leave the
 same accepted commands and gameplay outcomes. Compare resolved values and
-identities, not UI buffers or callback traces. Qualitative play review checks
-the familiar map/city/turn/advisor feel; pixel or original-navigation matching
-is not an acceptance gate. Historical checks below are reference evidence,
-not evidence that the new UI or a documented bug repair has been validated.
+identities. For desktop, verify [every menu and keyboard path](../m5a-commands.md#implementation-and-evidence)
+with real inputs and the resulting dialog or effect. Historical checks below
+retain their original scope.
 
 ## Original behavior reference
 
 The following record retains stable section anchors for research and existing
-citations. Only the specific semantic rules and data definitions adopted above
-are normative. Everything else is optional reference, including exact
-user-facing sequences. Historical source links and harnesses remain provenance,
+citations. Only the specific semantic rules, data definitions and desktop
+bindings adopted above are normative. Other presentation details remain
+reference material. Historical source links and harnesses remain provenance,
 not implementation or test inputs. A missing UI design detail is a design
 choice, not a specification gap; a missing game rule or external format is a gap.
 
@@ -116,8 +142,9 @@ includes mode, observer, active unit, movement mode, map selection, logical view
 preferences, input-enabled/busy, city-processing and network-operation guards,
 one deferred request plus optional attached character, available commands and
 pending result. External gameplay/network events and relevant clocks remain
-inputs. Native message records, keyboard bindings, widget focus/order and timer
-slots are reference adapter details in Appendix D.
+inputs. Native message records, widget focus traces and timer slots are
+reference adapter details. The [desktop contract](#desktop-menus-and-hotkeys)
+adopts the user-facing bindings in Appendix D.
 
 No general transaction surrounds dispatch. A callback can change the active
 unit, observer, window, menu, flags or callback registrations. Unless explicitly
@@ -394,11 +421,10 @@ effect presentation (§2). Original maximize/move/frame order is in Appendix D.
 > Original behavior reference. Only the definitions adopted in the
 > [required contract](#required-presentation-contract) are binding.
 
-A new input binding resolves to a semantic command before dispatch. Physical
-key codes, case-sensitive shortcut spellings, keypad aliases and native key-state
-queries are reference adapter behavior in Appendix D. They do not constrain new
-controls. Preserve these routes and gates rather than mapping every action to a
-single generic handler.
+Resolve input to a semantic command before dispatch. The desktop preserves
+Appendix D's letter case, key combinations and keypad aliases. Physical key
+codes and native key-state queries remain adapter details. Preserve each
+route's own conditions and subsequent effects.
 
 #### Command admission and deferral
 
@@ -461,7 +487,8 @@ Disband, Throne (mode!=1), Revolution, Save (mode!=2), Tax Rate and Medium/Stand
 Zoom finish without the View/Active dispatcher. Stack activation, Hidden Terrain,
 View/Move toggle and one-step zoom continue to that dispatcher. Toggle chooses
 View when current movement mode exactly1, otherwise focusActive(1). Cheat/mode0
-also permits score-lock/reveal toggle followed by redraw for the live observer.
+also permits [S03's RevealMap toggle](S03-world-and-scenario-editors.md#cheat-mode-toggle)
+followed by redraw for the live observer.
 Cancelling an existing paradrop target consumes that cancellation action.
 
 View-mode Accept during end-turn waiting clears the waiting latch and returns.
@@ -607,8 +634,9 @@ Original presentation procedures: [Appendix D](#appendix-d-original-presentation
 Validate semantic command availability separately from command execution,
 actor/target routing, busy deferral, replacement of pending requests, accepted
 and cancelled choices, timer/timeout delivery and live network events. Exercise
-Find City, load and tutorial decisions with actual children. Native menus,
-keyboard shortcuts, focus/capture and repaint traces are optional reference cases.
+Find City, load and tutorial decisions with actual children. Verify desktop
+menus and shortcuts under the [required contract](#desktop-menus-and-hotkeys).
+Native widget, focus and repaint traces remain reference cases.
 
 Original presentation procedures: [Appendix D](#appendix-d-original-presentation-reference).
 
@@ -1470,7 +1498,7 @@ the normalized character: A activates a stack unit; T temporarily shows hidden
 terrain; V toggles View/Move via U04, choosing View when current mode exactly one,
 otherwise focusActive(1); X/Z zoom out/in one level. These actions **continue**
 to the mode dispatcher afterward. If cheat, mode zero and normalized Y, toggle
-score-lock/reveal and redraw all views for live observer with 1. Finally dispatch
+RevealMap under S03 and redraw all views for live observer with 1. Finally dispatch
 View when movement mode is zero, Active-unit otherwise; clear input-busy afterward.
 
 View dispatch accepts Enter or Space: Enter during end-turn waiting clears the

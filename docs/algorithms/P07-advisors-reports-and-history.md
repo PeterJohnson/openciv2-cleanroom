@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -51,10 +53,17 @@ storage and documented diagnostics for unsupported or invalid input.
 
 Provide city status/attitudes, top cities, military/trade/science/intelligence,
 wonders, demographics, history, score/rating/Hall of Fame, taxes and spaceship
-information, plus diplomacy/chat decisions. These functions may be combined,
-searched, sorted or presented as new panels/charts. Exact report pages, row
-ordinals, history buffers, text assembly, navigation and modal transitions are
-optional. Identity, privacy and game meaning are binding.
+information, plus diplomacy/chat decisions. Preserve identity, privacy and
+game meaning. Grouping and navigation may vary within the desktop requirements.
+Exact row ordinals, history buffers, text assembly and native modal transitions
+remain optional.
+
+For M5a apply the [advisor and world report checks](../m5a-dialogs.md#advisors-government-and-world-reports)
+and [spaceship checks](../m5a-dialogs.md#spaceship). Require the power graph,
+illustrated reports and an assembled ship reflecting actual construction.
+Show §19 statistics, status and eligible actions alongside the ship. Exercise
+V07's graphical and fallback paths separately. Keep calculations, eligibility
+and launch effects in V07.
 
 The following reference definitions are adopted for **information and game
 operations only**, not their evaluation inside a draw loop:

@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -79,6 +81,16 @@ identity case; otherwise use the permitted participant identity or generic AI.
 The cached countdown-minus-one calculation, title suffix layout and cache update
 schedule are optional reference. A new countdown represents N03's actual remaining
 time; it cannot change the deadline or leak a concealed actor.
+
+For M5a, reconcile the [dialog inventory](../m5a-dialogs.md) with the
+[resource index](../testing/m5a-dialog-index.md), including automatic
+decisions, nested prompts and failures. Preserve each variant's substitutions
+and choices. A text renderer alone cannot qualify a required graphical view.
+
+On desktop follow the [M5a notice and decision rules](../m5a-desktop.md#live-effects-and-notices).
+Keep informational messages readable in sequence. Preserve mandatory responses,
+identify the affected subject, revalidate links to it and restore the caller's
+focus. Prevent input and private messages crossing a seat change.
 
 ## Original-file input contract
 

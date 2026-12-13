@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -56,8 +58,11 @@ and supported authored descriptions, including unavailable-description handling.
 Reference §§9–14 supply fact/relationship definitions, resource keys and numeric
 formulas; adopt their meaning, not their rendering or text-buffer procedures.
 
-Search, filtering, alphabetical or other sorting, tabs, history, hyperlinks and
-tree layout are UI design choices. No original category/view state machine,
+On desktop apply the [M5a Civilopedia cases](../m5a-dialogs.md#help-authored-content-and-endings).
+Provide a navigable graphical technology tree, illustrated detail pages and
+a way back to the invoking topic or decision. Search, filtering, sorting,
+tabs, link styling and exact tree geometry remain design choices.
+No original category/view state machine,
 history triple stack, selection-by-pair sorting, duplicate-name reversal, focus
 state, link ordinal or modal return sequence is required. Use stable topic/rule
 identities through sorting and navigation. A technology link always targets its

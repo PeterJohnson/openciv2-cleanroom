@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="720" viewBox="0 0 1080 720" role="img" aria-labelledby="title description">
+  <title id="title">OpenCiv2 desktop title menu concept</title>
+  <desc id="description">An evening panorama frames the game title and six main choices. Start a New Game has focus. Settings, Tools and Quit sit below.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0e1b38"/>
+      <stop offset=".43" stop-color="#395577"/>
+      <stop offset=".72" stop-color="#d18269"/>
+      <stop offset="1" stop-color="#ffdc92"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff6ce"/>
+      <stop offset=".55" stop-color="#ffdb85"/>
+      <stop offset="1" stop-color="#bd7737"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#2f4758"/>
+      <stop offset=".5" stop-color="#172938"/>
+      <stop offset="1" stop-color="#101929"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#bd806c"/>
+      <stop offset=".36" stop-color="#49576b"/>
+      <stop offset="1" stop-color="#0c1e31"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffe49b"/>
+      <stop offset="1" stop-color="#ffc369" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stars" width="269" height="155" patternUnits="userSpaceOnUse">
+      <path stroke="#fbeac8" stroke-linecap="round" d="M38 67h1m50-29h0m114 38h0m15 65h1M163 16h1M21 122h0m71-8h1m43-47h0"/>
+      <path fill="#ffedc7" d="M167 93l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+    </pattern>
+    <g id="pillar">
+      <path fill="#372c3a" d="M0 0h16v6h-3l1 68h2v5H0v-5h2L3 6H0z"/>
+      <path fill="#bc7351" d="M11 6h2l1 68h-3zM0 0h16v2H0z"/>
+    </g>
+    <g id="tree" fill="#111f2a">
+      <path d="M0 0q-15-12 0-93Q15-12 0 0M-1-8h2V7h-2z"/>
+    </g>
+    <g id="tower">
+      <path fill="#1a293d" d="M-14 0v-92h-3l5-5 12-42 12 42 5 5h-3V0z"/>
+      <path fill="#a65f47" d="M-17-92l5-5 12-42-8 46v91h-6v-90z"/>
+      <path stroke="#ffce78" stroke-width="3" d="M-4-84v10m7-10v10M-4-54v5"/>
+    </g>
+    <g id="diamond">
+      <path fill="#e9b961" stroke="#fff1bd" d="M-7 0L0-7 7 0 0 7Z"/>
+      <path fill="#8b532c" d="M-5 0H5L0 5Z"/>
+    </g>
+    <g id="trim" stroke="#d2a763">
+      <path fill="none" d="M0 0h80M0 0v80M0 12h23V0M0 23h12V0"/>
+      <use xlink:href="#diamond"/>
+    </g>
+  </defs>
+
+  <!-- A continuous landscape stays behind the setup panels. -->
+  <path fill="url(#sky)" d="M0 0h1080v520H0z"/>
+  <path fill="url(#stars)" opacity=".7" d="M0 0h1080v250H0z"/>
+  <circle fill="url(#glow)" cx="207" cy="380" r="228"/>
+  <circle fill="#fff0b2" cx="207" cy="380" r="67"/>
+  <path fill="#ffdfaa" opacity=".38" d="M0 353l59-4 22 3 90 1-129 3zM151 399l160-5 87 8zM778 321l103-6 31 2 95 6zM884 348l150-10 46 2v10z"/>
+  <path fill="#915c5d" d="M0 459l125-27 60 12 64-37 31 7 57-26 250 61 146-21 102-52 37 13 35-11 86 39 87 8v98H0z"/>
+  <path fill="#57435a" d="M0 484l115-18 50-38 92 32 74-16 325 46 88-63 51-9 47 24 99-36 63 14 76-39v150H0z"/>
+  <path fill="url(#water)" d="M0 510h1080v210H0z"/>
+  <path stroke="#f6b97e" stroke-width="3" opacity=".7" d="M155 516h109m-82 6h58m-71 8h57m11 0h28m-101 9h76m-53 10h67m-115 4h27m12 6h48m-67 13h97m-116 9h44m12 6h47m-94 16h40m27 11h39m-91 9h64"/>
+  <path stroke="#e2af8b" opacity=".56" d="M10 528h75m167-4h133M70 543h69m131 12h108M56 567h72m132 13h40m-33 25h63M748 526h217m-167 8h103m-99 9h216m-215 15h162m-186 7h88m3 9h149m-206 17h86m27 14h112"/>
+
+  <!-- Temple, headland and a settlement on the far shore. -->
+  <path fill="#25283b" d="M0 418l42-16 139 4 16 23 32 9 28 32 36 9 27 12 52 11v18l-183-9-30 12-102 7-57 17z"/>
+  <g transform="translate(35 316)">
+    <use xlink:href="#pillar" x="8"/>
+    <use xlink:href="#pillar" x="33"/>
+    <use xlink:href="#pillar" x="58"/>
+    <use xlink:href="#pillar" x="83"/>
+    <use xlink:href="#pillar" x="108"/>
+    <use xlink:href="#pillar" x="133"/>
+    <path fill="#3b2e3b" d="M-3-12l82-36 82 36V0H-3zM0 78h158v7H0zm-8 7h176v9H-8z"/>
+    <path stroke="#df9d62" fill="none" stroke-width="2" d="M-3-12l82-36 82 36H-3M0 78h158m-166 7h176"/>
+  </g>
+  <path fill="#413340" d="M18 410h191v6H18zM9 417h205v5H9z"/>
+  <path stroke="#bf7754" d="M18 410h191M48 417h166"/>
+  <use xlink:href="#tree" transform="translate(18 431) scale(1.48)"/>
+  <use xlink:href="#tree" transform="translate(231 462) scale(.83)"/>
+  <use xlink:href="#tree" transform="translate(216 459) scale(.58)"/>
+  <path fill="#1a293d" d="M762 504l39-21h23v-24l22-16 30 11 34-29 16 8v-36h30v-9h51v-16l37-7 36-46v198H759z"/>
+  <use xlink:href="#tower" transform="translate(1012 414) scale(1.34)"/>
+  <use xlink:href="#tower" transform="translate(952 466) scale(1.1)"/>
+  <use xlink:href="#tower" transform="translate(886 483) scale(.78)"/>
+  <path fill="#101e2c" d="M810 523v-23h13v-10l28-6 20 7 29-19 16 3 34-20 30 9 17-25 46 6 37-41v142l-107-14z"/>
+  <path stroke="#f2b261" stroke-width="4" d="M835 500v5m13-5v5m45-11v5m10-5v5m37-23v8m9-8v8m16 13v7m37-42v8m9-8v8m28-12v7m-25 18v7"/>
+  <path fill="#0e1826" d="M0 552l65 11 36 21 25 29 94 17 89 35 98 16 141 9 160-16 190-55 22-28 74-13 86-50v192H0z"/>
+  <use xlink:href="#tree" transform="translate(50 612) scale(1.86)"/>
+  <use xlink:href="#tree" transform="translate(84 612) scale(1.2)"/>
+  <use xlink:href="#tree" transform="translate(1000 600) scale(1.12)"/>
+  <use xlink:href="#tree" transform="translate(1027 601) scale(1.6)"/>
+
+  <!-- Diagram of the title and menu hierarchy. -->
+  <g fill="none" stroke="#d9b474">
+    <rect x="13" y="13" width="1054" height="694"/>
+    <path d="M225 119h312m6 0h312"/>
+  </g>
+  <use xlink:href="#trim" x="13" y="13"/>
+  <use xlink:href="#trim" transform="translate(1067 13) scale(-1 1)"/>
+  <use xlink:href="#trim" transform="translate(13 707) scale(1 -1)"/>
+  <use xlink:href="#trim" transform="translate(1067 707) scale(-1 -1)"/>
+  <use xlink:href="#diamond" x="540" y="119"/>
+  <g text-anchor="middle" font-family="DejaVu Serif, serif">
+    <g font-size="74" font-weight="bold" letter-spacing="1">
+      <text x="542" y="100" fill="#0b1526" stroke="#0b1526" stroke-width="3">OpenCiv2</text>
+      <text x="540" y="96" fill="url(#gold)" stroke="#ffeab3" stroke-width=".8">OpenCiv2</text>
+    </g>
+    <rect x="305" y="162" width="478" height="464" fill="#0a101d" opacity=".58"/>
+    <rect x="300" y="154" width="480" height="464" fill="url(#panel)" stroke="#301e1b" stroke-width="8"/>
+    <rect x="300" y="154" width="480" height="464" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <rect x="309" y="163" width="462" height="446" fill="none" stroke="#b28c5c"/>
+    <text x="540" y="207" fill="#f7d99c" font-size="25" font-weight="bold">Choose a Game</text>
+    <path stroke="#c19660" d="M335 223h410M335 542h410"/>
+    <rect x="329" y="239" width="422" height="46" stroke="#ffe4a9" stroke-width="2" fill="#245d72"/>
+    <use xlink:href="#diamond" x="351" y="262"/>
+    <use xlink:href="#diamond" x="729" y="262"/>
+    <g font-size="22" fill="#fff6df">
+      <text x="540" y="270" font-weight="bold">Start a New Game</text>
+      <text x="540" y="319">Customize World</text>
+      <text x="540" y="368">Start on a Premade World</text>
+      <text x="540" y="417">Play a Scenario</text>
+      <text x="540" y="466">Load a Saved Game</text>
+      <text x="540" y="515">Hotseat</text>
+    </g>
+    <g font-size="19" fill="#ffdea0">
+      <text x="400" y="583">Settings</text>
+      <text x="540" y="583">Tools</text>
+      <text x="680" y="583">Quit</text>
+      <path stroke="#ad8f61" d="M470 561v28m140-28v28"/>
+    </g>
+  </g>
+</svg>

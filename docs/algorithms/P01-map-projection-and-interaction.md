@@ -32,7 +32,9 @@ interface. Their imperative wording, including historical “required” and
 formula or file definition does not adopt the surrounding prompt, callback,
 storage, drawing or navigation algorithm.
 
-Design screens, navigation, controls, prompts, formatting and rendering freely.
+The [M5a desktop contract](../m5a-desktop.md) sets the required layout,
+visible content and direct actions for the screens it covers. Other presentation
+details remain design choices.
 No equivalence proof against the original UI state machine is needed. Preserve
 game rules, meaningful information, privacy, available game decisions, target
 identity, accepted game/file/network effects and actual protocol deadlines.
@@ -50,9 +52,9 @@ storage and documented diagnostics for unsupported or invalid input.
 ## Map interaction obligations
 
 - Use W01 map coordinates, topology, wrapping, distances and tile identities.
-  Screen projection, zoom range, camera limits, scrolling and hit testing are
-  implementation choices; a selected screen target must resolve to the intended
-  valid tile, city or unit, including edges and wrapped seams.
+  Choose projection, zoom range, camera limits, scrolling and hit testing
+  within the interaction requirements below. A selected screen target must
+  resolve to the intended valid tile, city or unit at edges and wrapped seams.
 - Preserve W03 knowledge and N04 observer/hotseat concealment. A minimap or
   alternate camera must not reveal unseen terrain, cities or units.
 - Distinguish inspecting a tile/object from accepting a move, order or activation.
@@ -60,15 +62,16 @@ storage and documented diagnostics for unsupported or invalid input.
   selected actor/target through dispatch and revalidate it after relevant events.
   Inspecting, centering, hovering or repainting is not a game command.
 - Offer map exploration, object inspection, unit selection and movement/order
-  access. The selection/controller notes in reference §§6–7 identify original
-  command meanings, not required clicks, hold delays, mode toggles, cursor flags,
-  stack display order or automatically chosen focus targets. Any automatic
-  *gameplay* activation still follows U04; visual focus does not replace it.
+  access. On desktop implement the [M5a mouse controls](../m5a-desktop.md#mouse-controls)
+  and [turn progression](../m5a-desktop.md#turn-progression). Adopt the
+  Move/View distinctions, gesture meanings and click priorities in §§6–7
+  for those actions, including the hold and Shift behavior in Appendix D.
+  U04 selects the active unit. Visual focus alone cannot activate a unit.
 - A readable tile map and navigable overview support the intended feel.
   [P02’s minimum visual features](P02-map-rendering-and-minimap.md#minimum-map-visual-feature-set)
   require pan/zoom, displayed-viewport tracking, readable labels and correct
-  wrapped/flat edges. Exact gestures, isometric metrics, window arrangement and
-  saved screen coordinates remain optional.
+  wrapped/flat edges. Exact hold delays, cursor artwork, projection metrics
+  and saved screen coordinates remain optional.
 
 ## Original-file input contract
 
@@ -92,10 +95,10 @@ content, observer restrictions, changed/deleted targets, accept/cancel, real
 timeouts and remote responses where applicable. Verify that different layouts,
 navigation paths, pagination, repaint counts and skipped cosmetics leave the
 same accepted commands and gameplay outcomes. Compare resolved values and
-identities, not UI buffers or callback traces. Qualitative play review checks
-the familiar map/city/turn/advisor feel; pixel or original-navigation matching
-is not an acceptance gate. Historical checks below are reference evidence,
-not evidence that the new UI or a documented bug repair has been validated.
+identities. On desktop run the [focused checks](../testing/m5a-playability.md#focused-checks)
+for interaction, tracking, cancellation and return to play. Exact pixels and
+callback traces remain outside the gate. Historical checks below are reference
+evidence. Verify the new UI and any repairs independently.
 
 ## Original behavior reference
 

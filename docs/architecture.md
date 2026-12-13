@@ -57,11 +57,13 @@ scenario-authored content, bidirectional original save/map/scenario interchange,
 and hotseat on desktop and browser. Desktop additionally requires original-peer
 TCP/IP multiplayer with either engine hosting. Browser play is single-player and
 hotseat only; network sessions are outside its supported scope.
-Presentation has broad design freedom: preserve game rules, meaningful
-information, privacy, accepted commands and actual protocol timing, while loading
-original configuration/scenario content and retaining a familiar overall feel.
-Exact prompt operation, navigation, sorting, formatting, drawing and native UI
-behavior are reference only. IPX, modem and serial remain optional under X01.
+
+X01 preserves game rules, meaningful information, privacy, accepted commands,
+original configuration/scenario content and actual protocol timing. The desktop
+also has a [layout and playability contract](m5a-desktop.md). For its named
+screens, preserve the classic grouping, relative placement, visible content and
+direct actions. Exact pixels and native UI procedures remain reference only.
+IPX, modem and serial remain optional under X01.
 
 F01 permits a new reproducible RNG policy. It does **not** permit changed
 sampling laws, AI heuristics, map-generation rules, arithmetic, deterministic
@@ -1153,6 +1155,13 @@ enabled and hidden states. Derive availability from current game state; stale
 fields left by an original menu refresh are not required. Menus return an action
 identity through the same dispatch path. The command service revalidates authority
 and target at acceptance. Resolve shortcuts centrally to prevent double dispatch.
+For [desktop menus and hotkeys](m5a-commands.md), retain input source, focus
+context, case and modifiers through resolution. A shared handler must preserve
+P05's distinct menu and keyboard conditions. A menu caption or hint cannot
+register a command or confer authority. For M5a, [command availability](m5a-commands.md#command-availability)
+and dispatch must work independently of button construction, visibility and
+enabled state. The host supplies capabilities and handlers. Controls display
+the applicable state and submit input through the same command model.
 
 | Platform | Main menu bar | Dialogs |
 | --- | --- | --- |
@@ -1167,6 +1176,11 @@ No Win32 menu adapter is required. Keep window ownership, shortcuts, focus and
 menu availability consistent across hosts; test native menu tracking on macOS.
 [NativeMenu documentation](https://docs.avaloniaui.net/controls/menus/nativemenu)
 describes the framework's macOS and Linux integration.
+
+For [city management](m5a-desktop.md#city-management), reuse the map renderer
+with a city-local viewport and observer-filtered data matched to the prepared
+city. Hit testing resolves the same radius positions used for drawing.
+Keep the main camera independent and publish the updated city as one view.
 
 Dialogs use normal Avalonia controls where possible. Custom city/map regions
 need stable semantic identities, input/hit-test behavior, focus and accessibility

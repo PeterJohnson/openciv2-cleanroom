@@ -202,70 +202,70 @@
     {
       "id": "P01",
       "path": "docs/algorithms/P01-map-projection-and-interaction.md",
-      "sha256": "d163dae5489c4920d011c1c176c0d951518b9c30847773ae6d6344b014a436d0",
+      "sha256": "3dbee3ada7bf9193116fa841ce839ad5fba1822d83265785c5bf2f47eddbb508",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P02",
       "path": "docs/algorithms/P02-map-rendering-and-minimap.md",
-      "sha256": "6c232ea022c8cf87de1791867ba4d7b1042fb734a649b9addca62d4b21c6641e",
+      "sha256": "849fa7fc02514c34a4f35cfb7ef1d45d255843e61145feca3c454843228254f6",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P03",
       "path": "docs/algorithms/P03-graphics-and-asset-processing.md",
-      "sha256": "f3ab9dbfbc0a528776cde9062a36573917820554cdd4ea5b35137092dbd23dc8",
+      "sha256": "9daf71c8389d0ce43049fb0d352b3758fdd3c663de2b7633410954ac6b24693a",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P04",
       "path": "docs/algorithms/P04-text-and-dialogs.md",
-      "sha256": "74a963564ee23a53aacfc4be70176f85b9de568144dc449e02019fbe33f9950f",
+      "sha256": "1ed5a972a6a97031fb711116442ac20fde31f30d51d784ce577d0f3044353cd4",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P05",
       "path": "docs/algorithms/P05-input-and-command-dispatch.md",
-      "sha256": "dec9a39827d852df672d51f97e07d126c233fc04972a988e12bfbfbdc30dfc4f",
+      "sha256": "7f4d3dec4451049009ba7d6950d3bd508f3d935ff17fe82a34539f49d264babe",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P06",
       "path": "docs/algorithms/P06-city-interface.md",
-      "sha256": "71b7b3ef3f35ebb58962943818c98dcda3c378cd7fcad9b59b1c397a50bbba85",
+      "sha256": "7e0c8c942e942cf39f027bca246edeae547306c33bf8bb3fb22e849f7bd55c96",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P07",
       "path": "docs/algorithms/P07-advisors-reports-and-history.md",
-      "sha256": "f3109bc4f31fdc7a4e363f0cdcf8f2210d1ef5484f980dd8854e5277e899d27e",
+      "sha256": "6e2cdd5632c94475d05c9413fad5acc68e0f345b8b01351708cbc26dbc936e83",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P08",
       "path": "docs/algorithms/P08-civilopedia-and-technology-tree.md",
-      "sha256": "aedcbc5a59195039e913676d9ecba56934fcc09e53187d0e2250b7bcef98e8b1",
+      "sha256": "79c83a49421e20c9560296b88bd185465cbace5b1bd08acd1251ec3df1af27f2",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P09",
       "path": "docs/algorithms/P09-council-and-throne-room.md",
-      "sha256": "e3d02640bc909a9d3ec21192451b03be62eef99eccc62bdf363a177624042e3d",
+      "sha256": "7a85b136acbef7f3e5e0ce9818614864cbda8f5efbcd33a6c59aa5465aefbf1f",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "P10",
       "path": "docs/algorithms/P10-audio-video-and-animation.md",
-      "sha256": "7fcb68194c0baf359f80c6903e2ce09d6a3302b12ab0d30483e25fcf2509045b",
+      "sha256": "5af310b22b5482e1142659f024bd07b52d2d7d9ec5b63cf36408e3827c93b361",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },

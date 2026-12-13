@@ -1076,6 +1076,11 @@ representing its labels is not a claim that its executable has been implemented.
 
 #### Current desktop menu surface
 
+The description below records the M5 binding. During [M5a](../m5a-commands.md#command-availability),
+keep the action IDs and content validation rules stable. Use host support for
+an action to determine its required presence in the tree. Removing a button
+from the play surface must never make a supported action optional.
+
 The main desktop game consumes selected native menus through `NativeMenuContent`.
 The registered action IDs are `desktop.` followed by a control identity from
 [`DesktopMenuActions`](../../src/OpenCiv2.App/DesktopMenuActions.cs). For example,
