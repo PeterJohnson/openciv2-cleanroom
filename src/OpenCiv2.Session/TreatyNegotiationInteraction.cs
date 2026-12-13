@@ -28,6 +28,8 @@ internal static class TreatyNegotiationInteraction
             TreatyNegotiationDecision.Solidarity s => (s.Recipient, DiplomacyText.Read(context, DiplomacyTextKind.TreatySolidarity, $"Join the {s.Partner.Plural} in war against the {s.Target.Plural}?", new(Name: s.Partner.Plural, Target: s.Target.Plural))),
             _ => throw new InvalidOperationException("Unknown treaty decision")
         };
-        return new(title, recipient(player), null, new([0, 1])) { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
+        InteractionSpec terms = new(title, recipient(player), null, new([0, 1])) { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
+        AudienceDisplay.Treaty(terms, context.World, context.Process.Rules, decision, context.Statements);
+        return terms;
     }
 }

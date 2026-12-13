@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regtreaties9/desktop-advisors": {
+    "identitySha256": "23c670441662682eec8ec7d2fafe77e19db720e8d06f1fe7729bd18d4c4f0c49",
+    "result": {
+      "passed": true,
+      "checks": 1573,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ace688795ffbcc52d2e1ae7ff15f4d22b024a71bb4f33979d262c46f22c986f3",
+      "OpenCiv2.MapProbe": "243a835b177047abbff79c2bdadf62489bbcfdea417377d0f590b6dc7f3a1ffb",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regtreaties9/desktop-bindings": {
+    "identitySha256": "9d2df9b36e6dd03639c7179815f2cc274831ba2f40481018f09ae9b2e9491ae3",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ace688795ffbcc52d2e1ae7ff15f4d22b024a71bb4f33979d262c46f22c986f3",
+      "OpenCiv2.MapProbe": "243a835b177047abbff79c2bdadf62489bbcfdea417377d0f590b6dc7f3a1ffb"
+    }
+  },
+  "build/m5a/ship-regtreaties9/desktop-hotseat-owner": {
+    "identitySha256": "bfd292b35c8fb48dd0846da71497fc916aa42660809f8b8d03943fce4de26ad2",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "ace688795ffbcc52d2e1ae7ff15f4d22b024a71bb4f33979d262c46f22c986f3",
+      "OpenCiv2.MapProbe": "243a835b177047abbff79c2bdadf62489bbcfdea417377d0f590b6dc7f3a1ffb"
+    }
+  }
+}

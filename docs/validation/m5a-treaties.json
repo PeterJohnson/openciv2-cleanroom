@@ -1,0 +1,980 @@
+[
+  {
+    "path": "build/m5a/foreignpeace800-9/receipt.json",
+    "sha256": "59ee6694e1017e7f9e3b88bb0279f704a2c7c04396119badfe4731424c1ecff6",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "ffca1dabff7c10573e474c117792dee7f8a2b64a119f28e75bc90b0308d6ac5b",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "0b949d915c06331d331aefe88f11855a39c16bdcf208a4165cf67d9a90c4a1a5",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "fa5fc2a229ad4d236c432cd914c4ee95979a834bf95c592edf5d6c7cae3fd98a",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "d1d78f0883c2cb648b089dd207dfe84b509aa029ab38f3836effd32a103922c5",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "6c9859f59d72f10000aa36d878945a3eb3c8787505d297a517971564597f75d6",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "3ed81373e66f6a6c0106fc0a1eda398eb55ab9897c4992f6148ab8df8f78aca2",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "599bb25bcc61985d495a5538505a4f59e07aa4b0e64ba4024d330a237f30bec2",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "peace"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignpeace1200-9/receipt.json",
+    "sha256": "762aa8964b10a514719cd0ea9dc7c10a5fefa0566bef71b8b925b763badb0cfe",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "916bbf218f3977cd42754ec12d11e88ef76d9b9fd77bc83337827f8bd981ee64",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "8ec64d220a23d1b5928dfd5f7c683de2103cbe60b346e7c9176b7a4052320010",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "7ceb9e78b3eb2cb5b4bc53adf435ba15c868fbbb6ccec97ec2bf7f9d6bfbab9f",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "09d7a89b2ef0a35266f7f8a74276cb4d6c82c989aaa1c45204d61039f0e53666",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "c015600682a992845111ed0749f13cf3590450e8751ada07defe4a6d14285d3b",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "5004e52542f5ad629d4bb5a9200564f402b680e11e1dbff656f9b8360230a50f",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "df8a08782b64fdb8470e18808896f8744811a2c7e36c40d90d80d807db0d0164",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "peace"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncease800-9/receipt.json",
+    "sha256": "92938b5416f71ac07b48bbcd85b90f7899d09589dbbe9adc8150eb1d78f9990c",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "1c7c7876b3e22fd13ece76f3ae23f958fdfb81366191b28ab119af77a15f1122",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "0b949d915c06331d331aefe88f11855a39c16bdcf208a4165cf67d9a90c4a1a5",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "fa5fc2a229ad4d236c432cd914c4ee95979a834bf95c592edf5d6c7cae3fd98a",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "d1d78f0883c2cb648b089dd207dfe84b509aa029ab38f3836effd32a103922c5",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "f631f0154efaf11afccb5d8977a27ff77a9129263dbc7d8afe1d5a699f092899",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "3377fd56883fda1ceb7e914fedebfa911e0bc08f4a93f61cb39d41e22188ad4f",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "6d380efe42c58f77dc9b441a2cee2c1e97fa6a5e775b71bb55f12d54d416c1b6",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Ceasefire",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-ceasefire caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cease"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncease1200-9/receipt.json",
+    "sha256": "78884333bf50cc8317422c399f2a2904f06a92c055b4c7743dff90912223c8ed",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "173d888472af3f574ad0bbe4fb854093d7cd52866b5157d399be5e25b32169ad",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "8ec64d220a23d1b5928dfd5f7c683de2103cbe60b346e7c9176b7a4052320010",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-grant-cease1",
+        "sha256": "7ceb9e78b3eb2cb5b4bc53adf435ba15c868fbbb6ccec97ec2bf7f9d6bfbab9f",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-peace2",
+        "sha256": "09d7a89b2ef0a35266f7f8a74276cb4d6c82c989aaa1c45204d61039f0e53666",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "bb9b67e961cdb444ee84ffb76e849782b7205d1343a849e8cae719c5552d081c",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "10e220aaacd234772d382c2f14d27b57405722e41f9c556d8ae941668f19ad1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "60905c879e62b6788be2c2f7fc8146facf5104ee821e8801ed39e0e1ac3476a0",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Ceasefire",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-ceasefire caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cease"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignpact800-9/receipt.json",
+    "sha256": "7cc991d52ed7365cac9623020711f463ac8deaae997bbbeabebdd78150bfa5fe",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "1100ffdaaedacf2446d8588315c18951701a5ef78a4e300b3701bb36ed0c42c7",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "4ab7802e474208403047570b20cc1290221425189a94914be0f944be14c053a5",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-alliance1",
+        "sha256": "de875d2ebfebc27ccbd4798ca16ef5ae71a2b6ba924a405006450b08a3c97df6",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "589369b99eaa5b6dac85b71facd6a568395478664b551454f1d15adb5375326d",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "ac4f1ec9a186e1e35cda957338259dab8f06fe5b695326268ec84fb01b552e13",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "5978e9f0951134138d68d2d52a5f0abef4e97845bb0c487af48dff02bde3a1e3",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Alliance",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "pact"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignpact1200-9/receipt.json",
+    "sha256": "e1df8344786954e8dc88818b1d84521734bfcd20bb3e9e4cf9fad167bdfc465b",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "c25cb79147aa385df298faaea65993c271daa4232526be5142e029097f3c3d37",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "222a9ed03c6a054e26abcc77836d8ebce3179f3583671424b542801370940145",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-alliance1",
+        "sha256": "97db9f4cce44b29faa4947f3a09580faecbfe39f993d4db5654e629802a9f175",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "6c363f5410f3718ed8a9b3ca3a1cd23a80aa1040559e22265c1d5bf0cc248655",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "c80b55d751eabab503b09f4a2c25df8fdd6df333bc0fb424de0c674bb299275d",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "0f76e330d5c5c89904e1893efcf77bdcbefe54dc3c1c1971322f26409a65eb22",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Alliance",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "pact"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncancelpact800-9/receipt.json",
+    "sha256": "d120829468d9a3a38ed2771e893b1c8cba3202758108344d1568d7b8e643b201",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "453cdd44f96fc3693c8ab1f593b869fccec7b6e3cfa9cbbaad0c1dff67d3222d",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "4ab7802e474208403047570b20cc1290221425189a94914be0f944be14c053a5",
+        "size": "800x600"
+      },
+      {
+        "name": "opening-alliance1",
+        "sha256": "de875d2ebfebc27ccbd4798ca16ef5ae71a2b6ba924a405006450b08a3c97df6",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "589369b99eaa5b6dac85b71facd6a568395478664b551454f1d15adb5375326d",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "34babe16dd36a681309f51f2870e2fc3a3b82d49077bbe5b1b84b2ef0062bf05",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "071605e7636e17e9b2aceb5afaa8c68e7be04bc50ae0d3d64e2984234e2888a7",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "5287cea794b594a58d430d3d17d0d8b9274a36ff10736a00b67713dfeb7850b4",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cancelpact"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncancelpact1200-9/receipt.json",
+    "sha256": "957f5a4ba1ddec34da3343d7d9dac6d6f980d8b37db6420629eca02cac46532d",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "789cf0f98d0975b4b8fb8d1ea769e785fab43e8ac19b735f68c6a948d8cc49cf",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "222a9ed03c6a054e26abcc77836d8ebce3179f3583671424b542801370940145",
+        "size": "1200x850"
+      },
+      {
+        "name": "opening-alliance1",
+        "sha256": "97db9f4cce44b29faa4947f3a09580faecbfe39f993d4db5654e629802a9f175",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "6c363f5410f3718ed8a9b3ca3a1cd23a80aa1040559e22265c1d5bf0cc248655",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "a64c660056d89e190b69c1b003677db98e959a72212547b7d79e586ce455d1cb",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "cb1bdc74d79f18d5427265df358b480c08888affc771f9049ce679b639809b62",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "6747be838720eeadc8781f383d278008ce1465caa0978be2c943fe2b69bfd364",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cancelpact"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignprice800-9/receipt.json",
+    "sha256": "dd34082e91840cee81a5633df3d65cd32137bf6b886fdfab894c4f15908c8e5c",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "986717d423905f7752d8fbc12048a923498d7a524b33a7f7238a3f54cca32b15",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "4e12214103efd0883db44b5f90555c2f59825cde684a48c1d91d83326a3091dc",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation1",
+        "sha256": "6dadbe75a1bd5690a566786bfe4e6dffe4317ecff7fc4c2f3b2a976216a39e4c",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-gold2",
+        "sha256": "63ef421e045a1a7168fd57daadabbc6451a3f91c80b5bdb132c42152d8d4addb",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "c0354ec6bfb72a9f7dd0c19f2db07f749a0c463690997dd4421f3afbba8137f1",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "784b39c1a300aad0496ee8150a9abc98b9ca98fc9ed6a1feb6dfa3f259e9790c",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "c0438624f25bcc00466b67a6a276730424f2c3f8c36669fa334da31fc9dac196",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 650,
+        "agreement": "Alliance",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=850 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "price"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignprice1200-9/receipt.json",
+    "sha256": "76a8090e2b6ccfd79b85c85b376554d97959ab545477e3abf3d110b4b5811039",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "173299b090ce37c377b1f7312c4e49ca8e642b138b2e8fb44fd635511683107e",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "65147e2fdf0b9b345c5f91cf26f7676bad43c67d81bda98ce30928bee5227368",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation1",
+        "sha256": "cdf40593b16ec7a80b40024cf4d716eea3984ad8ba44a776b75845cf6e0eb030",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-gold2",
+        "sha256": "f26e2731bb3b694c04a02d014262fe5abdddb95554ee84942374282c169971c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "e65f3932731a814b0f01d28559475e4152545a4c2a295d42d052f3deb8d12b74",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "4dc08f39dd68b7d2dabd021913b73b4883676f8f372d2343483521f4b31ab31b",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "064f347c50bcf694ace1ffd76163f153e8d972d4234b071cdd605ea41f920f74",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 650,
+        "agreement": "Alliance",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-alliance caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=850 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=850"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "price"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigndeclineprice800-9/receipt.json",
+    "sha256": "b9fcdb9b5327b37ec1931a4c68681fd027fd4e9096dfb3ff881fa2ec7c637a6f",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "afa86d66321d11cf965e5a7c7ccbaec5033cebc8658083d6c63bc4668efbdf48",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "4e12214103efd0883db44b5f90555c2f59825cde684a48c1d91d83326a3091dc",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation1",
+        "sha256": "6dadbe75a1bd5690a566786bfe4e6dffe4317ecff7fc4c2f3b2a976216a39e4c",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-gold2",
+        "sha256": "63ef421e045a1a7168fd57daadabbc6451a3f91c80b5bdb132c42152d8d4addb",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "f14f0b8da28dd57bfb781e3dd0680e860ef5c23420e559af5be2b4d0c0dc5f66",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "4e12214103efd0883db44b5f90555c2f59825cde684a48c1d91d83326a3091dc",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "5287cea794b594a58d430d3d17d0d8b9274a36ff10736a00b67713dfeb7850b4",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "declineprice"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigndeclineprice1200-9/receipt.json",
+    "sha256": "34a50efa8bbbb1aa9cccc52361e72f4e3f5d5cc94a88952b2957a817b93e70c2",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "563abc80b564626d96f84344781a303b700b99d6695b254da35aa82e3991cb5b",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "65147e2fdf0b9b345c5f91cf26f7676bad43c67d81bda98ce30928bee5227368",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation1",
+        "sha256": "cdf40593b16ec7a80b40024cf4d716eea3984ad8ba44a776b75845cf6e0eb030",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-gold2",
+        "sha256": "f26e2731bb3b694c04a02d014262fe5abdddb95554ee84942374282c169971c6",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation3",
+        "sha256": "f506d7fc495e2343e734ef70658ec1ce572ff91943f046ba169dfe6381116ce8",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "e441cdd32cd86e2588e055eb03b378d39131d85ed3c733f879c26586aa519f32",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "6747be838720eeadc8781f383d278008ce1465caa0978be2c943fe2b69bfd364",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300 foreign-report.military caf\u00e9 %STRING0 ^ | number=0",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "declineprice"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigntribute800-9/receipt.json",
+    "sha256": "b2b51f835184a4772933f6afe1152c20cfc6c8bc522b7de3441f3bacfd8be403",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "1af7fcfa68e6b0339ed2343fe6c10783e4a7786816349eaf70d54de9600a5aa5",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5fda1061ffdf430ea3706bab21880d62c4debcf491914d6a953c94c465bbac99",
+        "size": "800x600"
+      },
+      {
+        "name": "tribute1",
+        "sha256": "492379291dd43505971bf1636472fd9fe6d7b6bf43800b6e91764516fe908977",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "8e548638c2012caa5ae95de1b6cc21229087a379038c749e54d9392e710f3078",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "fd5da9f2821c852bd694927ac1f7a9ccabffe21a6669a5c5e35fc9bb5914c281",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "2335f7fd3ffd4b2ba5e1042729c7d9f0504c8e37d9079dabd5475e16fd32e0a0",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=1300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=1300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "tribute"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigntribute1200-9/receipt.json",
+    "sha256": "02131125d69ff393968a2609587e1c44ed0e870c27101b8bf5f49e2ae3daff47",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "397e584e3fa8b18a8274c5305a84c4560d59b67c5466721234a82c914b93f347",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "0f6a31ff07e6c0b146d1bf97d0f933d71f2faaa3fe0776a18c18609fabb3cea3",
+        "size": "1200x850"
+      },
+      {
+        "name": "tribute1",
+        "sha256": "79163234356476c07e2093d708cbb06f958692d0d246e63f506bbfa4ad897b50",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "ed60adb5c59707888702c1e0f2aef5f2b968660bf3409977b457bab7df8d7fc2",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "6efacb00e8a5f6e2ee09ff6eefdae172355a5b39943f2cef113faf0f6b17ea74",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "482d88a8691e78ca65e16c0abab0bdcfb880acb97e243baa3f8b829fb6ce4ccb",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 200,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=1300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=1300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "tribute"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignresist800-9/receipt.json",
+    "sha256": "ac0cdc5951a02f3490637ff4671826212ad44a08e385d57e45e9a4b559bc24b6",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "6f9404e8b163268bd622c756be1a5d5acc19e678c32a7a0f499b1ea0b5a297d7",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5fda1061ffdf430ea3706bab21880d62c4debcf491914d6a953c94c465bbac99",
+        "size": "800x600"
+      },
+      {
+        "name": "tribute1",
+        "sha256": "492379291dd43505971bf1636472fd9fe6d7b6bf43800b6e91764516fe908977",
+        "size": "800x600"
+      },
+      {
+        "name": "consequences",
+        "sha256": "b7241878442c790c7af1ae5e9047c578784d932ccb5a2fa114b7d3c057de7c98",
+        "size": "800x600"
+      },
+      {
+        "name": "refusal",
+        "log": "audience.audience-provoke caf\u00e9 %STRING0 ^ | name=Cedar Union\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 6audience.nuclear-weapons caf\u00e9 %STRING0 ^"
+      },
+      {
+        "name": "standing",
+        "sha256": "ce1fd36dbdcaa23688dceac310ec119715eebd4fd9c32b2ea067475eeef8ca58",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "2269ff952d24ba5bb4cc923f94ef20a530de245d933b89c7c662e6709b0a81fd",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": null,
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "resist"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignresist1200-9/receipt.json",
+    "sha256": "2ddeacefd6be83d3581537c2e34307a521fb76bbb77367ba9cbce968e17bef61",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "5a23c9b2b4810ea1d4b09cf5eab8a766e9ad553d5bd2aaab27b32de1c1cc450b",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "0f6a31ff07e6c0b146d1bf97d0f933d71f2faaa3fe0776a18c18609fabb3cea3",
+        "size": "1200x850"
+      },
+      {
+        "name": "tribute1",
+        "sha256": "79163234356476c07e2093d708cbb06f958692d0d246e63f506bbfa4ad897b50",
+        "size": "1200x850"
+      },
+      {
+        "name": "consequences",
+        "sha256": "64d13e14b2da45b3c16eb84ee2ffe0a6574b9e5af0e282dd6dec5558141b8045",
+        "size": "1200x850"
+      },
+      {
+        "name": "refusal",
+        "log": "audience.audience-provoke caf\u00e9 %STRING0 ^ | name=Cedar Union\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 6audience.nuclear-weapons caf\u00e9 %STRING0 ^"
+      },
+      {
+        "name": "standing",
+        "sha256": "1e2d16d9894d1d19d928a7a4688d398c7b2ae37352e4dee7f822f64a473d45ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "2f24fccd1417759c913924f5490f788c7f6167f0efc25e20faa2fa49aa989045",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 1200,
+        "agreement": null,
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "resist"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncede800-9/receipt.json",
+    "sha256": "c8d545dd83d96c9197cb55a2e4d1f296fe68402fd52a2cba19406c1c209a4bb9",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "7eadd994d90e66afb9f1f4990c44d704af72e4adcbe556acb5469e3d8b1c3f9d",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5fda1061ffdf430ea3706bab21880d62c4debcf491914d6a953c94c465bbac99",
+        "size": "800x600"
+      },
+      {
+        "name": "give-technology1",
+        "sha256": "76a45a068ebfe152ab786518a05c06cc61d5bbb1aa9a1ecd06534f410254a1d6",
+        "size": "800x600"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "032cd30c8e825da566dbe6f1e209d9d83c434e542e2eb31c345e8347c7284d6f",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "1e57ae5811f6336b340da695f2ec60b0169f122649ae9e100c17c57d848e3372",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "e0524bc2e5b0a3e94365ad2e5f0b4aff94580e330d40ba5646af83b1c804b3d6",
+        "size": "800x600"
+      },
+      {
+        "name": "received",
+        "sha256": "95e077114fb95daaedef6215921b4b16e73314f07f4884d97b42d0ad73f14d0e",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 0,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cede"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreigncede1200-9/receipt.json",
+    "sha256": "bb0083f5578728b9cc2ad0d2e5388a158594a41eb11d63cb281549373bb5c8ac",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "a1ee80f8a6819f4785b5e2db84087ef3b1acc440921a6dd8c4e4da3dc028c199",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5199eef809bd35a91afa35bfea7b754f37c085baccb90cdf63816b592950a6ad",
+        "size": "1200x850"
+      },
+      {
+        "name": "give-technology1",
+        "sha256": "4090593a3086545e12836a575123763262c5794d4b556b595196b62e20d5ab51",
+        "size": "1200x850"
+      },
+      {
+        "name": "conversation2",
+        "sha256": "11c517dd0545383438e4cfcfe905f36a6772178311f25e0929a9c9af74776062",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "a5cd823f888a4314ef0ccd7d5e1cf45e4ab971862959783c0e44347c1f0f33cc",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "68f5b5f86c509031d014b703ec90a1fb4a16ca10ca9a74f8f4b62f0f1be14896",
+        "size": "1200x850"
+      },
+      {
+        "name": "received",
+        "sha256": "bea6354b69b4d5144c719eee8e680a4abde86d1382850174d515c82db662b702",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 0,
+        "agreement": "Peace",
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 4 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "cede"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignwithhold800-9/receipt.json",
+    "sha256": "e40c697c0f12e975962d77496ff87edc5acf93325b67b1c741cf8fbaa586279b",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "0e8a09937decacafca9e64651320eec59e74e883d852fc5a1b7a39bb13c9446f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5fda1061ffdf430ea3706bab21880d62c4debcf491914d6a953c94c465bbac99",
+        "size": "800x600"
+      },
+      {
+        "name": "give-technology1",
+        "sha256": "76a45a068ebfe152ab786518a05c06cc61d5bbb1aa9a1ecd06534f410254a1d6",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "ce1fd36dbdcaa23688dceac310ec119715eebd4fd9c32b2ea067475eeef8ca58",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "2269ff952d24ba5bb4cc923f94ef20a530de245d933b89c7c662e6709b0a81fd",
+        "size": "800x600"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 0,
+        "agreement": null,
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "withhold"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  },
+  {
+    "path": "build/m5a/foreignwithhold1200-9/receipt.json",
+    "sha256": "9de0f5310cdeaf29b57ef47653078828eef7ca8cdbb8d586607edff281341363",
+    "driver": "47a67f0ba5e7cfbb83b7390eafe8691729bd202b6ff38a9fadb5c06f2d2ff3d1",
+    "fixture": "8965e5a51166b6f44235abda727ff9cb61d0a0e6bbe7e7ad330a56ab5050cc82",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "5199eef809bd35a91afa35bfea7b754f37c085baccb90cdf63816b592950a6ad",
+        "size": "1200x850"
+      },
+      {
+        "name": "give-technology1",
+        "sha256": "4090593a3086545e12836a575123763262c5794d4b556b595196b62e20d5ab51",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "bc355031f6afbc9b80b3d3786652d25d0d7bf3dff1818bacd173cf4af04e96cb",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "7afb50ce72cb8ed596a1624c91006a2da0cc8ab88c284ca6a82bfa7e267b13f6",
+        "size": "1200x850"
+      },
+      {
+        "name": "treaty-result",
+        "remaining": 0,
+        "agreement": null,
+        "report": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 8 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=300",
+        "treasury": "foreign-report.government-capital-gold caf\u00e9 %STRING0 ^ | government=governments 2 | capital=Cedar Haven | number=300"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "withhold"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "cd12dfef3a35d015c86e39ffd006f89d820e351a3b0c5dad13d80f91fb2d3334"
+  }
+]

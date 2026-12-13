@@ -65,6 +65,50 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (foreignReport is "peace" or "cease" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var them = ref world.Civilizations[other];
+                    bool war = foreignReport is "peace" or "cease";
+                    bool demand = foreignReport is "tribute" or "resist" or "cede" or "withhold";
+                    us.Treaties[other] = them.Treaties[actor] = new() { Embassy = true, Peace = !war, War = war };
+                    them.Attitude[actor] = (byte)(demand || foreignReport is "price" or "declineprice" ? 50 : 0);
+                    us.Gold = 1200;
+                    us.Advances = them.Advances = default;
+                    us.NumAdvances = them.NumAdvances = 0;
+                    for (int advance = 0; advance < RuleLimits.Advances; advance++)
+                        world.Globals.AdvanceKnownBy[advance] = world.Globals.AdvanceKnownBy[advance].With(actor, false).With(other, false);
+                    us.Reputation = (byte)(demand ? 6 : 0);
+                    world.Globals.PowerRank[actor] = (byte)(war ? 6 : demand ? 1 : 3);
+                    world.Globals.PowerRank[other] = (byte)(war ? 1 : demand ? 7 : 2);
+                    if (!war)
+                    {
+                        world.Globals.Difficulty = demand ? Difficulty.Prince : Difficulty.Chieftain;
+                        world.Globals.Turn = 100;
+                    }
+                    if (demand)
+                    {
+                        if (foreignReport is "cede" or "withhold")
+                        {
+                            us.Gold = 0;
+                            us.Advances = us.Advances.With(12);
+                            us.NumAdvances = 1;
+                            world.Globals.AdvanceKnownBy[12] = world.Globals.AdvanceKnownBy[12].With(actor);
+                        }
+                        them.UnitsActive[UnitTypeIds.NuclearMissile] = 1;
+                        them.MilitaryStrength = 120;
+                        us.MilitaryStrength = 10;
+                    }
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
             if (foreignReport is "unit" or "rejected" or "vacant" or "share" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>

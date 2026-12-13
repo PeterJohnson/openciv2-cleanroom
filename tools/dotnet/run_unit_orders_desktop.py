@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('peace','cease','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -674,7 +674,89 @@ def main():
                     answer(-1)
                 else:
                     other=min(int(n) for n in initial['choices'] if 0<int(n)<8)
-                    if args.foreign in ('unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','audience','patience'):
+                    if args.foreign in ('peace', 'cease', 'pact', 'cancelpact', 'price', 'declineprice', 'tribute', 'resist', 'cede', 'withhold'):
+                        def terms(key):
+                            pending=wait(lambda s:(s.get('prompt') or '').startswith(key+' '))
+                            capture(key.split('.')[1]+str(len(checks)))
+                            assert pending['audience']['Nation']=='Cedar Union'
+                            return pending
+                        def table():
+                            return terms('audience.conversation')['audience']['Agreement']
+                        answer(other+16)
+                        if args.foreign in ('peace','cease'):
+                            first=terms('diplomacy.opening-grant-cease')
+                            assert first['audience']['Agreement']=='At war'
+                            wait(lambda s:s.get('focusedReply')==1)
+                            answer(0)
+                            follow=terms('diplomacy.opening-peace')
+                            assert follow['audience']['Agreement']=='Ceasefire'
+                            wait(lambda s:s.get('focusedReply')==1)
+                            if args.foreign=='peace': answer(0)
+                            else: driver.key('Return')
+                        elif args.foreign in ('pact','cancelpact'):
+                            terms('diplomacy.opening-alliance')
+                            wait(lambda s:s.get('focusedReply')==1)
+                            answer(0)
+                            if args.foreign=='cancelpact':
+                                assert table()=='Alliance'
+                                answer(6)
+                        elif args.foreign in ('price','declineprice'):
+                            assert table()=='Peace'
+                            answer(1)
+                            cost=terms('diplomacy.treaty-gold')
+                            assert 'number=550' in cost['prompt'],cost['prompt']
+                            wait(lambda s:s.get('focusedReply')==0)
+                            answer(1 if args.foreign=='price' else 0)
+                        elif args.foreign in ('cede','withhold'):
+                            demand=terms('audience.give-technology')
+                            assert 'dialog.about.12' in demand['termsHelp']
+                            answer(1 if args.foreign=='cede' else 0)
+                        else:
+                            demand=terms('audience.tribute')
+                            assert 'number=1000' in demand['prompt'],demand['prompt']
+                            assert 'nuclear-weapons' in demand['audience']['Statement']
+                            answer(1 if args.foreign=='tribute' else 0)
+                        time.sleep(.6)
+                        if read().get('prompt'):
+                            position=table()
+                            answer(0)
+                        else:
+                            position=None
+                        closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                        paid={'tribute':1000,'price':550}.get(args.foreign,0)
+                        initial_gold=0 if args.foreign in ('cede','withhold') else 1200
+                        assert closed['play']['Gold']==initial_gold-paid,closed['play']['Gold']
+                        if args.foreign=='resist':
+                            driver.click(window,read()['controls']['tools'])
+                            log=wait(lambda s:'audience-provoke' in (s.get('log') or ''))['log']
+                            capture('consequences')
+                            checks.append(dict(name='refusal',log=log))
+                            driver.key('Escape')
+                            wait(lambda s:s.get('log') is None)
+                        driver.key('F3')
+                        result=report('heading')
+                        capture('standing')
+                        expected={'peace':'peace','cease':'ceasefire','pact':'alliance','cancelpact':'peace',
+                                  'price':'alliance','declineprice':'peace','tribute':'peace','resist':'war',
+                                  'cede':'peace','withhold':'war'}[args.foreign]
+                        row=next(line for line in result['prompt'].splitlines() if 'Cedar Union' in line)
+                        assert 'treaty-'+expected in row,row
+                        if position: assert position.lower()==expected,position
+                        answer(other)
+                        relations=report('intelligence-heading')['prompt']
+                        capture('embassy')
+                        treasury=next(line for line in relations.splitlines() if 'government-capital-gold' in line)
+                        assert 'number='+str(300+paid) in treasury,treasury
+                        if args.foreign=='withhold':
+                            assert '3' not in read()['choices']
+                        if args.foreign=='cede':
+                            answer(3)
+                            received=report('known-advances')
+                            capture('received')
+                            assert '112' in received['choices']
+                        answer(-1)
+                        checks.append(dict(name='treaty-result',remaining=closed['play']['Gold'],agreement=position,report=row,treasury=treasury))
+                    elif args.foreign in ('unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','audience','patience'):
                         def meeting(prefix):
                             return wait(lambda s:(s.get('prompt') or '').startswith('audience.'+prefix))
                         answer(other+16)

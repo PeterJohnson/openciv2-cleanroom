@@ -42,6 +42,21 @@ public sealed record AudienceDisplay(string Heading, string Actor, string Nation
             Technology(prompt, world, rules, offered, null);
             return;
         }
+        if (audience.Offer is { } demand)
+        {
+            Demand(prompt, world, rules, demand, null);
+            return;
+        }
+        if (audience.Opening?.Offer is { } opening)
+        {
+            Opening(prompt, world, rules, opening, null);
+            return;
+        }
+        if (conversation?.Proposal?.Treaty?.Offer is { } treaty)
+        {
+            Treaty(prompt, world, rules, treaty, null);
+            return;
+        }
         if (conversation is not { } saved)
         {
             return;
@@ -59,6 +74,32 @@ public sealed record AudienceDisplay(string Heading, string Actor, string Nation
         {
             Favor(prompt, world, rules, saved.Other, favor, null);
         }
+    }
+    internal static void Demand(InteractionSpec prompt, GameState world, RuleState rules, AudienceOffer offer, List<(int Recipient, string Text)>? messages)
+        => Bind(prompt, world, rules, offer.Recipient, offer.Partner.Civilization, offer.Kind switch
+        {
+            AudienceOfferKind.JoinWar => "Call to arms",
+            AudienceOfferKind.Tribute => "Demand for tribute",
+            _ => "Technology demand"
+        }, false, messages, offer.Advance);
+    internal static void Opening(InteractionSpec prompt, GameState world, RuleState rules, OpeningTreatyOffer offer, List<(int Recipient, string Text)>? messages)
+        => Bind(prompt, world, rules, offer.Recipient, offer.Partner.Civilization, offer.Kind switch
+        {
+            OpeningTreatyOfferKind.Alliance => "Alliance proposal",
+            OpeningTreatyOfferKind.Solidarity => "Alliance conditions",
+            OpeningTreatyOfferKind.Peace or OpeningTreatyOfferKind.GoldForPeace => "Peace proposal",
+            _ => "Ceasefire proposal"
+        }, false, messages, offer.Advance);
+    internal static void Treaty(InteractionSpec prompt, GameState world, RuleState rules, TreatyNegotiationDecision offer, List<(int Recipient, string Text)>? messages)
+    {
+        var (actor, partner, alliance) = offer switch
+        {
+            TreatyNegotiationDecision.Technology t => (t.Recipient, t.Partner, t.Alliance),
+            TreatyNegotiationDecision.Gold g => (g.Recipient, g.Partner, g.Alliance),
+            TreatyNegotiationDecision.Solidarity s => (s.Recipient, s.Partner, true),
+            _ => throw new InvalidOperationException("Expected treaty terms")
+        };
+        Bind(prompt, world, rules, actor, partner.Civilization, alliance ? "Alliance conditions" : "Peace conditions", false, messages, (offer as TreatyNegotiationDecision.Technology)?.Advance);
     }
     internal static void Present(InteractionSpec prompt, OperationContext context, DiplomaticConversationDecision decision)
     {

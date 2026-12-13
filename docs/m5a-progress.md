@@ -932,6 +932,32 @@ exchange-native.json SHA-256 `eb0dfccaa69caab686c80944f328663e91c28f4b0830de7c05
 These synthetic positions do not establish visual parity or independent
 original behavior.
 
+## Treaty terms and threats
+
+[Twenty X11 runs](validation/m5a-treaties.json) at both sizes exercised
+incoming and proposed terms in F3. Inspected the greeting, agreement,
+price, knowledge link, reply order, result notices and subsequent F3
+and embassy views. Opening peace, ceasefire and alliance use zero for
+acceptance, while payment uses one. The first declared reply is focused.
+After accepting a ceasefire, Enter declined peace and left a ceasefire.
+Clicking Accept established peace. An alliance could be made and cancelled
+back to peace. Paying 550 for a conditional alliance left 650 and 850 in
+the two treasuries. Declining kept peace and balances of 1,200 and 300.
+
+The nuclear greeting and tribute demand used the native diagnostic
+text fixture. Paying 1,000 left 200 and 1,300. In a separate position
+with no money, giving Advance 12 enabled its entry in the recipient's
+embassy report. In both refusal positions war followed, without a transfer.
+The empty knowledge list correctly had no button. V05 §6 makes these two
+demands separate accept/decline branches. It does not permit replacing a
+live gold demand with an arbitrary advance. The refusal log and renewed
+contact report identified the consequence.
+
+[Desktop regressions](validation/m5a-treaties-regression.json) included
+1,573 advisor checks and private handoffs. Native suite passed
+3,324 cases (local treaties-native.json SHA-256
+`d050b8be3e2f0fad1112ffffcef8af177be841dbfb015a62272adf9d61f2f586`). These are cleanroom fixtures.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1032,11 +1058,11 @@ original behavior.
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
-| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. Compulsory, nuclear and caller checks remain. |
+| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). Compulsory and caller checks remain. |
 | DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP03 | Technology exchange or sale · V05 §3 | desktop checked | [Trade and help](#technology-and-military-gifts). |
-| DP04 | Tribute, threats and restitution · V05 §6 | open | — |
-| DP05 | Treaty and alliance · V04/V05 | open | — |
+| DP04 | Tribute, threats and restitution · V05 §6 | desktop checked | [Demands and escalation](#treaty-terms-and-threats). |
+| DP05 | Treaty and alliance · V04/V05 | open | [Agreements and conditions](#treaty-terms-and-threats). Scenario veto checked under AD03. Senate restriction review remains. |
 | DP06 | Gifts and requests for aid · V05 §§4–5 | desktop checked | [Gold, aid and map exchange](#audiences-and-favors). [Unit, technology and invalid amount](#technology-and-military-gifts). |
 | DP07 | Favor and third-party war · V05 §4 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP08 | Alliance called or violated · V04/V05 | open | — |

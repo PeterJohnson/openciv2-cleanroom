@@ -82,8 +82,10 @@ internal static class DiplomaticAudienceInteraction
                     AudienceOfferKind.OverABarrel => AudienceText.Read(context, AudienceTextKind.OverABarrel, $"The {offer.Partner.Plural} also demand {offer.Advance!.Name}. Accept?", new(Name: offer.Partner.Plural, Advance: offer.Advance!.Name)),
                     _ => throw new InvalidOperationException("Unknown audience offer")
                 };
-                return new(title, recipient(offer.Recipient), null, new([0, 1]))
+                InteractionSpec terms = new(title, recipient(offer.Recipient), null, new([0, 1]))
                 { Options = new([new(0, AudienceText.Read(context, AudienceTextKind.Decline, "Decline")), new(1, AudienceText.Read(context, AudienceTextKind.Accept, "Accept"))]) };
+                AudienceDisplay.Demand(terms, context.World, context.Process.Rules, offer, context.Statements);
+                return terms;
             default:
                 throw new InvalidOperationException("Unknown audience decision");
         }

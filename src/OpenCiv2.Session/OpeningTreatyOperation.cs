@@ -79,7 +79,9 @@ internal static class OpeningTreatyInteraction
             _ => throw new InvalidOperationException("Unknown opening treaty offer")
         };
         int accept = ZeroAccepts(offer.Kind) ? 0 : 1, decline = 1 - accept;
-        return new(title, recipient(offer.Recipient), null, Choices(offer.Kind))
+        InteractionSpec terms = new(title, recipient(offer.Recipient), null, Choices(offer.Kind))
         { Options = new([new(decline, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(accept, DiplomacyText.Read(context, DiplomacyTextKind.Accept, "Accept"))]) };
+        AudienceDisplay.Opening(terms, context.World, context.Process.Rules, offer, context.Statements);
+        return terms;
     }
 }

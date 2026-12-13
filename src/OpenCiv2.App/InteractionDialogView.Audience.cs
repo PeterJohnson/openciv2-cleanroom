@@ -66,7 +66,8 @@ internal sealed partial class InteractionDialogView
         }
         choices.Children.Add(new ScrollViewer { Content = replies, MaxHeight = 212 });
         // Focus the noncommittal reply, even when the visual order puts End last.
-        initialReply = buttons.GetValueOrDefault(-1) ?? buttons.GetValueOrDefault(0) ?? buttons.Values.First();
+        // Opening treaties can encode acceptance as zero. The explicit choice order puts refusal first.
+        initialReply = buttons.Values.First();
         static TextBlock Words(string text, int size, IBrush ink) => new() { Text = text, FontSize = size, Foreground = ink, TextWrapping = TextWrapping.Wrap };
     }
 }

@@ -7,7 +7,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>V05 §2 emissary information in the receiving civilization's notice history.
 /// Reception and intelligence decisions remain in their retained operations. The desktop
-/// uses textual leader context; there is no separate portrait window to open or close.</summary>
+/// shows the ruler and greeting alongside the current private decision.</summary>
 public sealed class SinglePlayerEmissaryPresentation(Func<OperationContext> current) : IEmissaryEffects
 {
     private OperationContext Current => current();
