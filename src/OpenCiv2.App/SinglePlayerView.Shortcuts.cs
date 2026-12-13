@@ -1,0 +1,241 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class SinglePlayerView
+{
+    private readonly HashSet<Key> heldShortcuts = [];
+
+    private void AttachGameShortcuts()
+    {
+        // The window may still own focus after startup or closing a popup.
+        Window? host = null;
+        AttachedToVisualTree += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window window)
+            {
+                return;
+            }
+
+            host = window;
+            window.KeyDown += GameKeyDown;
+            window.AddHandler(KeyUpEvent, GameKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
+            window.Deactivated += ClearShortcuts;
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            if (host is not { } window)
+            {
+                return;
+            }
+
+            host = null;
+            window.KeyDown -= GameKeyDown;
+            window.RemoveHandler(KeyUpEvent, GameKeyUp);
+            window.Deactivated -= ClearShortcuts;
+            heldShortcuts.Clear();
+        };
+    }
+
+    private void ClearShortcuts(object? sender, EventArgs e) => heldShortcuts.Clear();
+    private void GameKeyUp(object? sender, KeyEventArgs e) => heldShortcuts.Remove(e.Key);
+
+    private void GameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || !IsEffectivelyVisible || !main.IsVisible || !main.IsEffectivelyEnabled
+            || !owner.Ready || owner.Stopped || owner.Busy || boundPlayer is null || pauseForControl
+            || gameMenu.IsOpen || finder.IsVisible || optionPanel.IsVisible || dialog.IsVisible || hotseatGate?.IsVisible == true
+            || e.Source is TextBox or ComboBox || input.IsKeyboardFocusWithin
+            || e.Source is Control source && source != sender && source != this && !this.IsVisualAncestorOf(source))
+        { return; }
+
+        int command = ShortcutCommand(e);
+        string? control = command switch
+        {
+            0 when e.KeyModifiers == KeyModifiers.Control && e.Key == Key.H && owner is HotseatDesktopGame => "exit-hotseat",
+            0 when e.KeyModifiers == KeyModifiers.None && e.Key == Key.C && e.KeySymbol != "C" => "locate",
+            _ => DesktopMenuActions.ClassicControl(command)
+        };
+        if (control is null || !controls.ContainsKey(control))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (!heldShortcuts.Add(e.Key))
+        {
+            return;
+        }
+
+        var (route, available) = CommandRoute(command, control);
+        DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext());
+    }
+
+    // P05 §8 determines commands independently of localized MENU hint text.
+    private int ShortcutCommand(KeyEventArgs e)
+    {
+        if (e.KeyModifiers == KeyModifiers.Control)
+        {
+            return e.Key switch
+            {
+                Key.D => 0x508,
+                Key.F when owner is SinglePlayerDesktopGame => 0x801,
+                Key.G => 0x327,
+                Key.L when owner is SinglePlayerDesktopGame => 0x120,
+                Key.N => 0x490,
+                Key.O => 0x101,
+                Key.P => 0x102,
+                Key.Q => 0x1f1,
+                Key.R => 0x1f0,
+                Key.S => 0x110,
+                Key.T => 0x132,
+                Key.W => 0x131,
+                Key.X => 0x324,
+                Key.Z => 0x320,
+                Key.Y => 0x104,
+                Key.J => 0x130,
+                Key.K when owner is SinglePlayerDesktopGame => 0x701,
+                _ => 0
+            };
+        }
+        if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.T)
+        {
+            return 0x500;
+        }
+
+        if (owner is SinglePlayerDesktopGame && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            return e.Key switch
+            {
+                >= Key.D1 and <= Key.D8 => 0x802 + (e.Key - Key.D1),
+                Key.C => 0x760,
+                Key.D => 0x750,
+                Key.K => 0x765,
+                Key.P => 0x768,
+                Key.S => 0x770,
+                Key.U => 0x755,
+                Key.F6 => 0x732,
+                Key.F8 => 0x748,
+                _ => 0
+            };
+        }
+        if (owner is SinglePlayerDesktopGame && e.KeyModifiers == KeyModifiers.Shift && e.Key is >= Key.F1 and <= Key.F9)
+        {
+            return e.Key switch
+            {
+                Key.F1 => 0x711,
+                Key.F2 => 0x712,
+                Key.F3 => 0x713,
+                Key.F4 => 0x721,
+                Key.F5 => 0x722,
+                Key.F6 => 0x731,
+                Key.F7 => 0x740,
+                Key.F8 => 0x748,
+                Key.F9 => 0x752,
+                _ => 0
+            };
+        }
+        if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
+        {
+            return 0;
+        }
+
+        if (e.KeyModifiers == KeyModifiers.None)
+        {
+            int report = e.Key switch
+            {
+                Key.F1 => 0x501,
+                Key.F2 => 0x502,
+                Key.F3 => 0x503,
+                Key.F4 => 0x504,
+                Key.F5 => 0x505,
+                Key.F6 => 0x506,
+                Key.F7 => 0x601,
+                Key.F8 => 0x602,
+                Key.F9 => 0x603,
+                Key.F11 => 0x605,
+                Key.F12 => 0x606,
+                _ => 0
+            };
+            if (report != 0)
+            {
+                return report;
+            }
+        }
+
+        if (e.Key is not (>= Key.A and <= Key.Z) && e.Key != Key.Space)
+        {
+            return 0;
+        }
+
+        bool upper = e.KeySymbol is { Length: 1 } symbol ? char.IsUpper(symbol[0]) : e.KeyModifiers == KeyModifiers.Shift;
+        if (upper)
+        {
+            int global = e.Key switch
+            {
+                Key.C => 0x210,
+                Key.D => 0x460,
+                Key.H when owner is SinglePlayerDesktopGame => 0x205,
+                Key.R => 0x220,
+                Key.S => 0x110,
+                Key.T => 0x201,
+                Key.X => 0x322,
+                Key.Z => 0x321,
+                _ => 0
+            };
+            if (global != 0 || e.Key == Key.H)
+            {
+                return global;
+            }
+        }
+
+        bool moving = boundPlayer is { } player && Settings?.ReadOptions(player)?.MovementMode == MovementMode.MoveUnits;
+        switch (e.Key)
+        {
+            case Key.V:
+                return moving ? 0x302 : 0x301;
+            case Key.X:
+                return 0x311;
+            case Key.Z:
+                return 0x310;
+            case Key.A:
+                return 0x468;
+            case Key.C when !moving:
+                return 0x340;
+        }
+        if (!moving || panel.View.SinglePlayer is not { CanAct: true, ActiveUnit: { } active } play || unit != active)
+        { return 0; }
+        var status = play.Units.FirstOrDefault(u => u.Unit.Slot == active.Slot && u.Unit.Token == active.Token);
+        if (status is null)
+        {
+            return 0;
+        }
+
+        return e.Key switch
+        {
+            Key.Space => 0x480,
+            Key.W => 0x470,
+            Key.B => 0x401,
+            Key.E => 0x417,
+            Key.I => 0x411,
+            Key.M => 0x412,
+            Key.O => 0x413,
+            Key.R => 0x410,
+            Key.F => status.Settler ? 0x418 : 0x450,
+            Key.G => 0x440,
+            Key.H => 0x445,
+            Key.K => 0x41b,
+            Key.L => 0x442,
+            Key.S => 0x451,
+            Key.U => 0x430,
+            Key.P when !upper && status.Paradrop => 0x441,
+            Key.P when status.Settler => 0x420,
+            Key.P when upper => 0x421,
+            _ => 0
+        };
+    }
+}

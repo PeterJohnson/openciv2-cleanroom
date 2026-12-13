@@ -50,6 +50,7 @@ internal sealed partial class SinglePlayerView
                 CaptureContext();
             }
         }, handledEventsToo: true);
+        AttachGameShortcuts();
         gameMenu.AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel);
         gameMenu.Opened += (_, _) => CaptureContext();
         gameMenu.Closed += (_, _) => menuContext = null;
@@ -203,6 +204,11 @@ internal sealed partial class SinglePlayerView
     {
         // Classic MENU uses & for access keys. Native labels and tab-separated
         // shortcut hints are literal, and never define command bindings.
+        if (classic)
+        {
+            label = label.Replace('|', '\t');
+        }
+
         if (!classic || !label.Contains('&'))
         { return new TextBlock { Text = label }; }
 
@@ -266,30 +272,34 @@ internal sealed partial class SinglePlayerView
             {
                 string control = entry.Action!["desktop.".Length..];
                 ulong generation = menuGeneration;
-                Action? route = null;
-                Func<bool>? available = null;
-                if (classicCommands.TryGetValue((group, entry.Id), out int command))
-                {
-                    if (DesktopMenuActions.ClassicAdvisor(command) is { } advisor)
-                    { route = () => OpenAdvisor(advisor); }
-                    else if (DesktopMenuActions.ClassicEncyclopedia(command) is { } category)
-                    { route = () => OpenEncyclopedia(null, null, category); }
-                    else if (DesktopMenuActions.ClassicEditor(command) is { } section)
-                    {
-                        available = () => editor?.CanOpenClassicSection(section) == true;
-                        route = () => OpenEditor(section);
-                    }
-                    else if (control != "toggle-mode" && DesktopMenuActions.ClassicWorldEditor(command) is { } action)
-                    {
-                        available = () => owner is SinglePlayerDesktopGame && editor?.CanOpenClassicAction(action, presentation.Cursor) == true;
-                        route = () => OpenEditor(null, action);
-                    }
-                }
+                classicCommands.TryGetValue((group, entry.Id), out int command);
+                var (route, available) = CommandRoute(command, control);
                 menuLeaves.Add(new(control, item, controls.TryGetValue(control, out var source) ? ((Button)source).Content?.ToString() : null, available));
                 item.Click += (_, e) => { e.Handled = true; DispatchMenu(control, generation, route, available); };
             }
             parent.Items.Add(item);
         }
+    }
+
+    private (Action? Route, Func<bool>? Available) CommandRoute(int command, string control)
+    {
+        Action? route = null;
+        Func<bool>? available = null;
+        if (DesktopMenuActions.ClassicAdvisor(command) is { } advisor)
+        { route = () => OpenAdvisor(advisor); }
+        else if (DesktopMenuActions.ClassicEncyclopedia(command) is { } category)
+        { route = () => OpenEncyclopedia(null, null, category); }
+        else if (DesktopMenuActions.ClassicEditor(command) is { } section)
+        {
+            available = () => editor?.CanOpenClassicSection(section) == true;
+            route = () => OpenEditor(section);
+        }
+        else if (control != "toggle-mode" && DesktopMenuActions.ClassicWorldEditor(command) is { } action)
+        {
+            available = () => owner is SinglePlayerDesktopGame && editor?.CanOpenClassicAction(action, presentation.Cursor) == true;
+            route = () => OpenEditor(null, action);
+        }
+        return (route, available);
     }
 
     private void DispatchMenu(string control, ulong generation, Action? route, Func<bool>? available)
@@ -301,6 +311,11 @@ internal sealed partial class SinglePlayerView
 
         var acceptedContext = menuContext;
         menuContext = null;
+        DispatchCommand(control, generation, route, available, acceptedContext);
+    }
+
+    private void DispatchCommand(string control, ulong generation, Action? route, Func<bool>? available, MenuContext? acceptedContext)
+    {
         Refresh();
         if (generation != menuGeneration || acceptedContext is null || acceptedContext != CurrentMenuContext() || !MenuVisible(control)
             || !controls[control].IsEffectivelyEnabled || !(available?.Invoke() ?? true) || !menuHandlers.TryGetValue(control, out var execute))

@@ -31,6 +31,8 @@ internal static partial class DesktopAdvisorChecks
         Directory.CreateDirectory(source); Directory.CreateDirectory(saves);
         File.WriteAllText(Path.Combine(source, "MENU.FRE"), FoundationSuite.ClassicMenuFixture()
             .Replace("_GAME café", "&GAME café")
+            .Replace("ADVISORS row 3\tCtrl+Q", "&City status|F1")
+            .Replace("ORDERS row 2\tCtrl+Q", "Build road|r")
             .Replace("GAME row 1\t", "Game && &Options\t"), Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "DESCRIBE.FRE"), ClassicInformationDescribe, Encoding.Latin1);
         File.WriteAllText(Path.Combine(source, "PEDIA.FRE"), DesktopEncyclopediaFixture.Pedia, Encoding.Latin1);
@@ -315,6 +317,80 @@ internal static partial class DesktopAdvisorChecks
                         "restored captured classic menu opens its exact category without original files");
                 }
                 finally { nextWindow.Close(); }
+            }
+            finally { window.Close(); }
+        });
+        FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+        {
+            var presentation = new SinglePlayerDesktopPresentation();
+            using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
+            owner.ConfigureClassicMenus(() => resources.Menus.Read());
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var window = new Window { Width = 1100, Height = 850, Content = view };
+            window.Show();
+            try
+            {
+                SessionPanel? panel = null;
+                view.AttachAutomation((_, current) => { panel = current; return null; });
+                view.Activate();
+                Dispatcher.UIThread.RunJobs();
+                var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+                var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
+                var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+                var console = view.GetLogicalDescendants().OfType<TextBox>().Single(t => AutomationProperties.GetAutomationId(t) == "single-player.command");
+                bool Press(Control target, Key key, string? symbol = null, KeyModifiers modifiers = KeyModifiers.None)
+                {
+                    var down = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeySymbol = symbol, KeyModifiers = modifiers };
+                    target.RaiseEvent(down);
+                    target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = key });
+                    Dispatcher.UIThread.RunJobs();
+                    return down.Handled;
+                }
+                Require(OpenClassicMenu(view, "ADVISORS", 0x501).Header is AccessText { Text: "_City status\tF1" },
+                    "classic pipe separates mnemonic caption and function key");
+                menu.Close();
+                ulong cursor = game.Player.SubmissionCursor;
+                console.Focus();
+                Press(console, Key.R, "r");
+                Press(console, Key.F1);
+                Require(game.Player.SubmissionCursor == cursor, "console owns its input");
+                map.Focus();
+                bool grid = map.Display.Grid;
+                for (int repeat = 0; repeat < 2; ++repeat)
+                    map.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.G, KeyModifiers = KeyModifiers.Control });
+                map.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.G });
+                Require(map.Display.Grid != grid, "holding Ctrl+G toggles grid only once");
+                Press(map, Key.G, modifiers: KeyModifiers.Control);
+                Require(map.Display.Grid == grid, "key release admits the next Ctrl+G");
+                Press(map, Key.F1, modifiers: KeyModifiers.Shift);
+                Require(game.Player.SubmissionCursor == cursor && !report.IsVisible, "Shift+F1 never falls through to City Status");
+                Require(Press(map, Key.F1), "F1 handled on map");
+                for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+                Require(report.Report?.Kind == AdvisorKind.CityStatus && game.Player.SubmissionCursor == cursor + 1,
+                    "F1 prepares City Status once");
+                cursor = game.Player.SubmissionCursor;
+                Press(view, Key.R, "r");
+                Require(game.Player.SubmissionCursor == cursor, "report owns keyboard input");
+                Click((Button)report.Controls["close"]);
+                view.Tick(false);
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x302));
+                view.Tick(false);
+                cursor = game.Player.SubmissionCursor;
+                Press(map, Key.R, "r");
+                Require(game.Player.SubmissionCursor == cursor, "r is inactive while viewing terrain");
+                ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x301));
+                view.Tick(false);
+                var road = OpenClassicMenu(view, "ORDERS", 0x410);
+                Require(road.Header is TextBlock { Text: "Build road\tr" }, "road hint uses a tab");
+                menu.Close();
+                cursor = game.Player.SubmissionCursor;
+                Require(road.IsEnabled, "active settler can build a road");
+                var active = panel!.View.SinglePlayer!.ActiveUnit!.Value;
+                Require(Press(map, Key.R, "r"), "lowercase r handled");
+                for (int i = 0; i < 200 && panel.View.Command?.Status != CommandStatus.Completed; ++i) view.Tick(false);
+                Require(game.Player.SubmissionCursor == cursor + 1 && runtime.World.Entities.Units.At(active.Slot).Orders == UnitOrder.Road,
+                    "r orders road work exactly once");
             }
             finally { window.Close(); }
         });

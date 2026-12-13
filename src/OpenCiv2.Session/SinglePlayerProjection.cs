@@ -87,7 +87,8 @@ public sealed partial class SessionRuntime
                 int allowance = UnitMovement.Allowance(world, rules, unit), maximum = UnitMovement.MaximumHitPoints(rules, unit);
                 units.Add(new(new(slot, unit.Token, unit.Position, unit.Type, unit.MovesUsed, unit.Damage, unit.Orders, unit.Home),
                     RuleText.Display(rule.Identity.Name), (int)rule.Domain, allowance, Math.Max(0, unchecked(allowance - unit.MovesUsed)),
-                    maximum, Math.Max(0, maximum - (world.Globals.Rules.NormalCombat ? unit.Damage : 0)), unit.Flags.Veteran));
+                    maximum, Math.Max(0, maximum - (world.Globals.Rules.NormalCombat ? unit.Damage : 0)), unit.Flags.Veteran)
+                { Settler = rule.Role == RuleRole.Settle, Paradrop = rule.Abilities.Paradrop });
                 if (world.Globals.ActiveUnit == slot)
                 { active = new(slot, unit.Token); }
             }

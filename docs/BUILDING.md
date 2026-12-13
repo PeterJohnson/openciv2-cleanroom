@@ -153,6 +153,14 @@ Classic menus expose the same actions through View and Orders.
 Use **Find city…** to center on a city in your map view. Cancelling keeps the
 current view. Classic Pick Music opens the media library when available.
 
+With the map focused, press **F1** for City Status, **Ctrl+G** to toggle the
+grid, or **V** to switch between viewing and moving. In **Move pieces**,
+lowercase **r** orders an eligible active settler to build a road or railroad.
+Uppercase **R** requests Revolution. In classic menus, **Alt** plus an
+underlined letter opens a menu. Press an underlined item letter inside that
+menu. The text after `|` is a shortcut hint. Changing a label does not rebind
+the [P05 shortcuts](algorithms/P05-input-and-command-dispatch.md).
+
 In **Command console**, use **Complete** with a command prefix, argument or
 owned unit/city reference. **Previous** and **Next** browse up to 32 parsed
 commands and return to the unfinished draft. History stays in the current

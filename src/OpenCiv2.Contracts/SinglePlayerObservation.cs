@@ -3,7 +3,11 @@ using OpenCiv2.Base;
 namespace OpenCiv2.Contracts;
 
 public sealed record PlayerUnitStatus(OwnUnit Unit, string Name, int Domain, int MovementAllowance,
-    int MovesLeft, int MaximumHitPoints, int HitPoints, bool Veteran);
+    int MovesLeft, int MaximumHitPoints, int HitPoints, bool Veteran)
+{
+    public bool Settler { get; init; }
+    public bool Paradrop { get; init; }
+}
 public sealed record PlayerResearchStatus(int? Advance, string? Name, int Progress, int Cost, int FutureTechnologies,
     OwnedList<PlayOption> Discovered);
 
