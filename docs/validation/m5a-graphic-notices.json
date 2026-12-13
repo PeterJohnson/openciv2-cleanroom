@@ -1,0 +1,190 @@
+[
+  {
+    "path": "build/m5a/foreigngraphics800-20/receipt.json",
+    "sha256": "ccb0b6446b289ca7762a7c0bf4e626aa93680fc0b6e190a1fdd785d7286ba4d1",
+    "driver": "31ebb755be0897e814a04c8979e18114e5acdb5b5480509c0525dd3f67635dd7",
+    "fixture": "69cb37478bac2d023c44b33ee1611ffe8176e21bdf9c5f9a8061895c416821f1",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "graphics",
+        "sha256": "2d9ad5acdc62c78312d85aff4aeff6bc299d5dee3c49f1f6b9d1b5d364a0391f",
+        "size": "800x600"
+      },
+      {
+        "name": "off",
+        "sha256": "38eab6d2f9d55e595e79a52a36c6604e6599a1b4cfe03749289ff41b78814320",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "2aae40bc773570706d491cc796b3bbbeb2a43367d7f56a73b5951e2b9887a082",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "383a5eac32801ac428c9f7b66b4fb8e4965c0886a6616ef239531c0f63bea672",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "74578a9f8b01e5e38c0f9f784f6a76bb4f518f9cc24f63a8e36029a1c85b4ee3"
+  },
+  {
+    "path": "build/m5a/foreigngraphics1200-20/receipt.json",
+    "sha256": "00c3ec6d1ad782a4e2ea3d37c357e7cba6e7dd15ae6182f8e0179213fd83c1e7",
+    "driver": "31ebb755be0897e814a04c8979e18114e5acdb5b5480509c0525dd3f67635dd7",
+    "fixture": "daa38610ec06030d9900abd18eb7ba0a54ff823cc7b451f468ae6baecd3f987a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "graphics",
+        "sha256": "9e4fbaa32ca9328e53fd1e4d8beda526743bfa65e061a7b5375e47c737d81b30",
+        "size": "1200x850"
+      },
+      {
+        "name": "off",
+        "sha256": "ad0a5a92f8e700e07354f791ed674af08f4ba6f9e6f60e0d171d32cb9f8b94d9",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "e3f5c7ba883e806677be312eb79dcd3b1c14c711ee96eb8a61e11417b14ccf6d",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e18293d6510b286dfd4ffa403078d2a3406ff01441f2696a87478775ec9dace4",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "74578a9f8b01e5e38c0f9f784f6a76bb4f518f9cc24f63a8e36029a1c85b4ee3"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo800-20/receipt.json",
+    "sha256": "a1a75d49b42d7c4cd444e618c2d7079b8ca8c35f13a0c9c5cdd3736e4db6cb9c",
+    "driver": "31ebb755be0897e814a04c8979e18114e5acdb5b5480509c0525dd3f67635dd7",
+    "fixture": "54d8e303da6aa385a1cfe95d8247627542f35ac19ae31882fd0b2ea862598ec5",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "invitation",
+        "sha256": "8079dee077b99e9c545fd5efd86618257b2a803d5892d4c708af897145dd3fd7",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "a5419472e719d6f943bc37504d3bfad49efef6f3a0e1991766aac97bfc052ecf",
+        "size": "800x600"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "d2c1d805ee843ddd18d116e604d084d575825ef17442a275a0ded4596c046242",
+        "size": "800x600"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "74578a9f8b01e5e38c0f9f784f6a76bb4f518f9cc24f63a8e36029a1c85b4ee3"
+  },
+  {
+    "path": "build/m5a/foreignstatusquo1200-20/receipt.json",
+    "sha256": "c7ed3347179e40d0ad02db3a9f252937ca29ee6464ec04e0a0e387b8a02e10a5",
+    "driver": "31ebb755be0897e814a04c8979e18114e5acdb5b5480509c0525dd3f67635dd7",
+    "fixture": "a5bd01ea916eaac7b015c062af181bb790900d31c8ae4b310d0a143e1a34a298",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "invitation",
+        "sha256": "1d3f8e95606eec279c580e3665c0de5e33ac62ca6393df3c39eac266dae12860",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help",
+        "sha256": "06241debaabb80f4c718a0d54811e844292d7067caf77969a0c3d1ca0b31c22b",
+        "size": "1200x850"
+      },
+      {
+        "name": "captured-help-reference",
+        "content": "Advance 54\nRequires: None.",
+        "subject": "Acquired from Cedar Union"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e25fe96139d63e9b0ca4e5c46d5f7747b620b46427570f5f9f3fd5135087971f",
+        "size": "1200x850"
+      },
+      {
+        "name": "government",
+        "original": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "final": {
+          "Id": 1,
+          "Name": "governments 1"
+        },
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "74578a9f8b01e5e38c0f9f784f6a76bb4f518f9cc24f63a8e36029a1c85b4ee3"
+  }
+]

@@ -1252,6 +1252,25 @@ this build. It does not establish the intent of an unknown historical caller.
 - XR05. TutorialTextKind enumerates the fourteen informational topics.
   There is no END topic. A section marker cannot request a tutorial.
 
+## Graphic Options
+
+OP02 and Game 102. The two-column [bundled runs](validation/m5a-graphics.json)
+checked all six F03 graphics fields at each size. Inspected both layouts.
+Ctrl+P changed then cancelled, Game → Graphics changed then saved, Alt+G
+then G reopened the changed values. Restored and checked the original six.
+The first large-window driver stopped at a legitimate opening Historian
+report. It now acknowledges that report and the movement hint separately.
+The duplicate form title seen in the pilot was removed.
+
+[Acquisition comparison](validation/m5a-graphic-notices.json) used the same
+captured Monarchy fixture with Advance Civilopedia enabled and disabled.
+Disabling suppressed its topic and log entry. Both retained the government
+decision and returned to play. [Bundled checks](validation/m5a-graphic-modes.json)
+also verified this setting through a saved pending command and autosave in
+both local modes. The 51 focused F03 cases passed. F03 assigns mouse go-to,
+enemy movement, pauses and slide speed to [Game Options](#options-and-privacy).
+The six graphic switches do not change those settings.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1277,7 +1296,7 @@ this build. It does not establish the intent of an unknown historical caller.
 | HS04 | Join during play · N04 §6 | open | — |
 | HS05 | Leave hotseat · N04 §7 | open | — |
 | OP01 | Game Options · P05/F06 | checked | [Options and privacy](#options-and-privacy) |
-| OP02 | Graphic Options · P05/F06 | open | — |
+| OP02 | Graphic Options · P05/F06 | desktop checked | [Graphic Options](#graphic-options). |
 | OP03 | City Report Options · P05/F06 | desktop checked | [Options and privacy](#options-and-privacy), [notification and zoom](#city-notifications-and-cargo) |
 | OP04 | Multiplayer Options · N01/N04 | checked | [Options and privacy](#options-and-privacy) |
 | OP05 | Game Profile · P05/N04 | checked | [Options and privacy](#options-and-privacy) |
@@ -1430,7 +1449,7 @@ the specification does not remove the menu test.
 | ID | Dialog | Expected shortcut | Status | Evidence or scope |
 | --- | --- | --- | --- | --- |
 | 101 | OP01 | Ctrl+O | open | [Options and privacy](#options-and-privacy) |
-| 102 | OP02 | Ctrl+P | open | — |
+| 102 | OP02 | Ctrl+P | desktop checked | [Graphic Options](#graphic-options). |
 | 103 | OP03 | Ctrl+E | open | [Turn layout](#turn-layout) Ctrl+E. Check menu and mnemonic. |
 | 104 | OP04 | Ctrl+Y | open | [Options and privacy](#options-and-privacy) |
 | 105 | OP05 | — | open | [Options and privacy](#options-and-privacy) |

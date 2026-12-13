@@ -576,7 +576,7 @@ def main():
     incidents=('clemency','scandal','terror','rupture')
     espionage=incidents+('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
     deliveries=('freight','donate','shipfood','continue','domestic','export','hometown')
-    governments=('revolt','newrule','monarch','statusquo')
+    governments=('revolt','newrule','monarch','statusquo','graphics')
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
@@ -598,6 +598,7 @@ def main():
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    if args.foreign=='graphics': variant='statusquo'
     if args.switch_wait:
         if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
         variant = 'wait' if args.turn == 'auto' else 'auto'
@@ -739,7 +740,23 @@ def main():
                     return wait(lambda s:not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
                 before=done()['play']['Government']
                 capture('before')
-                if args.foreign in ('monarch','statusquo'):
+                if args.foreign=='graphics':
+                    def toggle():
+                        return wait(lambda s:(s.get('optionFields') or {}).get('options.field.3'))['optionFields']
+                    driver.chord('Control_L','p')
+                    fields=toggle()
+                    capture('graphics')
+                    assert fields['options.field.3']['value']
+                    driver.click(window,fields['options.field.3']['box'])
+                    wait(lambda s:not s['optionFields']['options.field.3']['value'])
+                    driver.click(window,toggle()['options.apply']['box'])
+                    wait(lambda s:not s.get('optionsOpen'))
+                    driver.play_command(window,wait,'options.graphics')
+                    assert not toggle()['options.field.3']['value']
+                    capture('off')
+                    driver.click(window,toggle()['options.cancel']['box'])
+                    wait(lambda s:not s.get('optionsOpen'))
+                if args.foreign in ('monarch','statusquo','graphics'):
                     driver.key('Right')
                     for label,value in [('Unit 47',2),('Risk a treaty',1),('Choose technology to steal',1),('Choose captured technology',54)]:
                         wait(lambda s:label in (s.get('prompt') or ''))
@@ -747,7 +764,10 @@ def main():
                     invitation=opened()['governmentDecision']
                     assert invitation['Keep']==0 and invitation['Proposed']=='governments 2'
                     capture('invitation')
-                    discovery('captured-help','Acquired from Cedar Union')
+                    if args.foreign=='graphics':
+                        assert not read()['discoveries']
+                    else:
+                        discovery('captured-help','Acquired from Cedar Union')
                     wait(lambda s:s.get('focusedReply')==0)
                     if args.foreign=='monarch':
                         reply(1)
@@ -778,7 +798,7 @@ def main():
                         capture('rates')
                         reply(1)
                 result=done()['play']
-                if args.foreign=='statusquo':
+                if args.foreign in ('statusquo','graphics'):
                     assert result['Government']==before
                 elif args.foreign=='newrule':
                     assert result['CanRevolt'] and result['Government']!=before
@@ -789,6 +809,7 @@ def main():
                 capture('outcome')
                 if args.foreign=='newrule': assert 'governments 2' in log
                 if args.foreign in ('monarch','statusquo'): assert 'Advance 54' in log
+                if args.foreign=='graphics': assert 'Advance 54' not in log
                 checks.append(dict(name='government',original=before,final=result['Government'],log=log))
                 driver.key('Escape')
                 if args.foreign=='revolt':

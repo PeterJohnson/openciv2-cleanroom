@@ -244,11 +244,15 @@ def main():
                 destinations=[('501','F1',0,'s'),('502','F2',3,'d'),('504','F4',1,'a'),('505','F5',5,'t'),
                               ('506','F6',6,'v'),('508','Ctrl+D',9,'u'),('601','F7',7,'w'),('602','F8',2,'t'),('605','F11',8,'d')]
                 visits=[]
-                state=wait(lambda s:(s.get('play') or {}).get('CanAct') or (s.get('choices',{}).get('0') or {}).get('height',0)>0)
-                if not state['play']['CanAct']:
-                    assert state['prompt'].startswith('Select one of your units') and list(state['choices'])==['0']
+                acknowledged=set()
+                while True:
+                    state=wait(lambda s:(s.get('play') or {}).get('CanAct') or
+                        (s.get('choices',{}).get('0') or {}).get('height',0)>0 and s.get('prompt') not in acknowledged)
+                    if state['play']['CanAct']: break
+                    assert state['prompt'].startswith(('Select one of your units','Historian report')) and list(state['choices'])==['0']
+                    acknowledged.add(state['prompt'])
+                    capture('opening-'+str(len(acknowledged)))
                     driver.click(window,state['choices']['0'])
-                    state=wait(lambda s:s['play']['CanAct'])
                 assert not state.get('prompt')
                 chat='single-player.menu/classic.ADVISORS/507'
                 assert not state['menu'][chat][-1]['enabled']
@@ -267,6 +271,40 @@ def main():
                 checked=wait(lambda s:(s.get('play') or {}).get('CanAct'))
                 assert not checked.get('prompt') and checked.get('command')==state.get('command')
                 assert checked['play']['Observation']==state['play']['Observation']
+                graphics='single-player.menu/classic.GAME/102'
+                def settings():
+                    return wait(lambda s:len(s.get('optionFields') or {})>=8)['optionFields']
+                def values():
+                    options=settings()
+                    return [options['options.field.'+str(i)]['value'] for i in range(6)]
+                def change():
+                    for i in range(6):
+                        key='options.field.'+str(i)
+                        field=settings()[key]
+                        driver.click(window,field['box'])
+                        wait(lambda s:s['optionFields'][key]['value']!=field['value'])
+                def dismiss(button):
+                    driver.click(window,settings()['options.'+button]['box'])
+                    wait(lambda s:not s.get('optionsOpen') and s['play']['CanAct'])
+                driver.chord('Control_L','p')
+                original=values()
+                capture('graphics')
+                change()
+                dismiss('cancel')
+                driver.play_command(window,wait,graphics)
+                assert values()==original
+                change()
+                capture('changed')
+                dismiss('apply')
+                driver.chord('Alt_L','g')
+                wait(lambda s:s['menu'][graphics][0]['open'])
+                driver.key('g')
+                assert values()==[not flag for flag in original]
+                change()
+                dismiss('apply')
+                driver.chord('Control_L','p')
+                assert values()==original
+                dismiss('cancel')
                 if args.view:
                     exercise_view(driver, window, wait, capture, root, phase, state)
                     return

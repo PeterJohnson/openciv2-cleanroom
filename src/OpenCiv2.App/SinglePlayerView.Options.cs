@@ -140,7 +140,10 @@ internal sealed partial class SinglePlayerView
                 if (form is not null)
                 {
                     fields = form.Fields.Select(field => (field.Label, field.Checked)).ToArray();
-                    optionPanel.Children.Add(new TextBlock { Text = form.Title + "\n" + form.Body, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+                    if (!string.IsNullOrWhiteSpace(form.Body))
+                    {
+                        optionPanel.Children.Add(new TextBlock { Text = form.Body, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+                    }
                 }
                 else if (owner.ReadHeraldWarning() is { } warning)
                 {
@@ -169,7 +172,7 @@ internal sealed partial class SinglePlayerView
 
             container.Children.Add(CityOverview.Panel(heading, panel));
         }
-        if (group is OptionGroup.Game or OptionGroup.Messages)
+        if (group is OptionGroup.Game or OptionGroup.Messages or OptionGroup.Graphics)
         {
             var left = new StackPanel { Spacing = 6 };
             var right = new StackPanel { Spacing = 6 };
@@ -179,6 +182,11 @@ internal sealed partial class SinglePlayerView
                 Group(left, "Audio", 0, 1);
                 Group(right, "Movement", 4, 5, 6);
                 Group(right, "Guidance", 7, 8);
+            }
+            else if (group == OptionGroup.Graphics)
+            {
+                Group(left, "Screens and reports", 0, 1, 3);
+                Group(right, "Animation and movies", 2, 4, 5);
             }
             else
             {
@@ -214,7 +222,7 @@ internal sealed partial class SinglePlayerView
         deskHeading.Text = group switch
         {
             OptionGroup.Game => "Game options",
-            OptionGroup.Graphics => "Graphics options",
+            OptionGroup.Graphics => form?.Title ?? "Graphics options",
             OptionGroup.Multiplayer => "Hotseat options",
             _ => "City report options"
         };

@@ -151,6 +151,9 @@ internal static class DesktopBundledContentChecks
                 Require(((CheckBox)Find(view, "options.field.10")).IsChecked == false, "autosave restores disabled Enter closes city");
                 Click(Find(view, "options.cancel")); Tick();
                 var previousLoaded = File.ReadAllBytes(owner.SavePath);
+                MenuAction("options.graphics"); Tick();
+                Require(((CheckBox)Find(view, "options.field.3")).IsChecked == false, "autosave restores Advance Civilopedia");
+                Click(Find(view, "options.cancel")); Tick();
                 MenuAction("save"); Tick();
                 Require(!previousLoaded.SequenceEqual(File.ReadAllBytes(owner.SavePath)), "resaving replaces the manual continuation with the autosave state");
                 var bytes = File.ReadAllBytes(owner.SavePath);
@@ -359,6 +362,9 @@ internal static class DesktopBundledContentChecks
                 Tick(true);
                 Require(submitted > beforeSubmit && owner.Player.SubmissionCursor == submitted && owner.Player.ObserveCity(new(rome.Slot, rome.Token)) is not null,
                     "console prepares the live city exactly once");
+                MenuAction("options.graphics"); Tick();
+                ((CheckBox)Find(view, "options.field.3")).IsChecked = false;
+                Click(Find(view, "options.apply")); Tick();
                 MenuAction(SinglePlayerSession.EditRates); Tick();
                 int adjust = dialog.Model!.Spec.Options!.Single(o => o.Label == "Adjust tax").Value;
                 Click(dialog.Choices[adjust]); Tick();
@@ -398,6 +404,10 @@ internal static class DesktopBundledContentChecks
             Click(dialog.Choices[dialog.Model!.Spec.Options!.Single(o => o.Label == "30%").Value]); Tick();
             Click(dialog.Choices[dialog.Model!.Spec.Options!.Single(o => o.Label == "Apply rates").Value]); Tick();
             Require(!dialog.IsVisible && owner.CanSave && owner.Player.SubmissionCursor == cursor, "restored responses finish the original command without resubmission");
+            MenuAction("options.graphics"); Tick();
+            Require(((CheckBox)Find(view, "options.field.3")).IsChecked == false,
+                "Advance Civilopedia stays disabled through the pending command and cold restore");
+            Click(Find(view, "options.cancel")); Tick();
             var result = new Evidence(promptText, identity, before, Audit(), JsonSerializer.Serialize(owner.Player.ObserveNotices()), cursor);
             if (resume) Require(result == expected, "cold completion matches uninterrupted world, RNG and private notices without repeated effects");
             else File.WriteAllText(evidencePath, JsonSerializer.Serialize(result));
