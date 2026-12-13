@@ -21,6 +21,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null)
 {
     public Func<OwnedList<string>>? WonderEras { get; init; }
+    public Func<int, HistorianTopic, (string Author, string Subject)>? HistorianText { get; init; }
     public Func<bool, OwnedList<string>>? Fame { get; init; }
     public Func<EndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
     public Func<TextParameters, string?>? ArrivalText { get; init; }

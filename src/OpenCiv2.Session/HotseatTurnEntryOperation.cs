@@ -132,7 +132,7 @@ public sealed class HotseatTurnEntryOperation(GlobalTurn global, Func<ScenarioTr
                     case 0:
                         world.HumanWonders.Update(world);
                         if (world.Multiplayer.ResumeCiv == 0)
-                        { child = new GlobalTurnOperation(global.Begin(-1, call), recipient, intelligence, reports?.Throne); }
+                        { child = new GlobalTurnOperation(global.Begin(-1, call), recipient, intelligence, reports?.Throne, reports?.HistorianText); }
                         break;
                     case 1:
                         child = new ScheduledRetirementOperation(reports?.Calendar);

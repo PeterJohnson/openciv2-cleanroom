@@ -62,7 +62,7 @@ internal sealed partial class AdvisorView : UserControl
         var refresh = Button("refresh", "Refresh report", () => prepare(Kind));
         var toolbar = new Border
         {
-            Background = DesktopTheme.Ink,
+            Background = DesktopTheme.Gold,
             Padding = new(6, 3),
             Child = new WrapPanel { Children = { category, refresh, Button("close", "Close", close), actions } }
         };

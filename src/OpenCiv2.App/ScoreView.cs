@@ -34,6 +34,19 @@ internal sealed class ScoreView : StackPanel
         }
         switch (display)
         {
+            case ScoreDisplay.Chronicle(var author, var subject, var entries):
+                Row(author, subject, true);
+                foreach (var entry in entries)
+                {
+                    Row($"{entry.Rank}.   {entry.Name}", entry.Local ? "Your civilization" : "", entry.Local);
+                }
+
+                if (entries.Count == 0)
+                {
+                    Children.Add(Label("No known civilizations ranked.", DesktopTheme.Ink));
+                }
+
+                break;
             case ScoreDisplay.Components(var r, var rating):
                 if (r.Scenario || r.Cheated)
                 {

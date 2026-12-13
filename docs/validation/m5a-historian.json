@@ -1,0 +1,92 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-chronicle3/receipt.json",
+      "sha256": "f8ece9420035d9acfdbcbaa39c6ead07dc99cfc91eeaeabe289c1c7dba6482c3",
+      "driver": "1d0acfd05efd51420ef58a71e660fa96cc1812acdb5f4137cf20315f8b68d533",
+      "fixture": "3af423055d7de1dfc5b269560bc7aed35e2d9c82c11a4dcf52aa3652005eaf20",
+      "checks": [
+        {
+          "name": "eras",
+          "sha256": "cf1f4056576ce191ea1e954dae148b527b627e88e98b6d6d907add72590d4608",
+          "size": "800x600"
+        },
+        {
+          "name": "chronicle",
+          "sha256": "ebf6930e880ad3722034cab2c8b27c902a498440639f0f940c6c22c081ec68d3",
+          "size": "800x600"
+        },
+        {
+          "name": "dated-ranking",
+          "turn": 61,
+          "report": {
+            "Author": "Reed",
+            "Subject": "Contentment",
+            "Rows": [
+              {
+                "Rank": 2,
+                "Name": "Launch people",
+                "Local": true
+              }
+            ],
+            "Heading": "Historian report"
+          }
+        },
+        {
+          "name": "resumed",
+          "sha256": "0e192c72ebd333b12772c0ce4797b5ef99b0556165ac1b303e158116314bcfcb",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "52701c552ae54f9114094da781d92851372667f7f14658dc0c5fe2223aa28d9a"
+    },
+    {
+      "path": "build/m5a/ship1200-chronicle3/receipt.json",
+      "sha256": "6ea599d82d7fd1c8e4ae1075ecf09ea3e702680adebd6ead7ab5de0b898b5e50",
+      "driver": "1d0acfd05efd51420ef58a71e660fa96cc1812acdb5f4137cf20315f8b68d533",
+      "fixture": "01fd2c392e3a44ae6ec24ec9f3f9ced9a12500e0bc92944677faca997831803c",
+      "checks": [
+        {
+          "name": "eras",
+          "sha256": "0522e5eb7c89a0576ef0b6b8848651bc23f76f87bd7b4e25633b5443fe8ea3f2",
+          "size": "1200x850"
+        },
+        {
+          "name": "chronicle",
+          "sha256": "ef108b0f08b9e6817ee4948bbbe136a9095d93632123d13f6f5713e9f43dcdf1",
+          "size": "1200x850"
+        },
+        {
+          "name": "dated-ranking",
+          "turn": 61,
+          "report": {
+            "Author": "Reed",
+            "Subject": "Contentment",
+            "Rows": [
+              {
+                "Rank": 2,
+                "Name": "Launch people",
+                "Local": true
+              }
+            ],
+            "Heading": "Historian report"
+          }
+        },
+        {
+          "name": "resumed",
+          "sha256": "b72e8e8b8994c4b2cb85fca9075776fc33cf75764ac592ce721dac291c32f3dc",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "52701c552ae54f9114094da781d92851372667f7f14658dc0c5fe2223aa28d9a"
+    }
+  ],
+  "native": {
+    "cases": 3324,
+    "path": "build/m5a/chronicle-native.json",
+    "sha256": "c09b0f514365fdce2e5030bc540f28854a43756ac1a93791aa0727f7e33ba231",
+    "assembly": "38fba47144a2a64dfda00143f206faa1258b49a2dd28922b6f3f2a724693683b"
+  }
+}

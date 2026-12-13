@@ -141,6 +141,33 @@ public static partial class FoundationSuite
     }
     private static void HistorianRankingAndPrivacy()
     {
+        foreach (var topic in Enum.GetValues<HistorianTopic>())
+        {
+            var ranked = new GlobalTurnFixture([HistoryDraw((int)topic)]);
+            var world = ranked.World;
+            world.Globals.NextHistoryTurn = 0;
+            world.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
+            world.Civilizations[1].Gold = 25;
+            world.Civilizations[2].Gold = 10;
+            world.UnitTotals[1] = 1;
+            world.UnitTotals[2] = 3;
+            world.Civilizations[1].Advances = default(AdvanceSet).With(3).With(5);
+            world.Civilizations[2].Advances = default(AdvanceSet).With(6).With(89);
+            ranked.Data.AddCity(0, 1, new(10, 10));
+            ranked.Data.AddCity(1, 2, new(16, 10));
+            ref var one = ref world.Entities.Cities.Storage[0];
+            ref var two = ref world.Entities.Cities.Storage[1];
+            one.Size = 6; two.Size = 4;
+            one.Happy = 0; one.Unhappy = 3; two.Happy = 2; two.Unhappy = 0;
+            var expected = HistorianReport.Prepare(world, topic);
+            Equal(topic is HistorianTopic.Units or HistorianTopic.Happiness ? 2 : 1, expected.Ranks[0].Civilization);
+            using var op = ranked.Begin();
+            var question = (GlobalTurnDecision.History)op.Resume()!;
+            Equal(topic, question.Report.Topic);
+            Equal(question, op.Resume());
+            Equal(null, op.Resume(new GlobalTurnReply.Acknowledge()));
+            ranked.Complete(op);
+        }
         var f = new GlobalTurnFixture(); f.World.Globals.Difficulty = Difficulty.King;
         f.World.Globals.CivsAlive = CivilizationSet.Only(1).With(2).With(3).With(4).With(5);
         f.World.Civilizations[1].Gold = 50; f.World.Civilizations[2].Gold = 100; f.World.Civilizations[3].Gold = 100;

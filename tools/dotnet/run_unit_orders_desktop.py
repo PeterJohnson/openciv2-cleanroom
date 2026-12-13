@@ -34,6 +34,38 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
         assert ship['CanLaunch'] == ('1' in question['choices'])
         return ship
 
+    if variant=='chronicle':
+        driver.key('F7')
+        wonders = wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==7)
+        assert any(row['Era']==1 and 'Destroyed' in row['Detail'] for row in wonders['advisorRows'])
+        capture('eras')
+        driver.key('Escape')
+        wait(lambda s:not s.get('advisorsOpen') and (s.get('play') or {}).get('CanAct'))
+        driver.click(window, initial['controls']['end'])
+        previous = None
+        shown = False
+        for _ in range(12):
+            step = wait(lambda s: (s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,previous))
+                        or (shown and not s.get('prompt') and (s.get('play') or {}).get('CanAct')))
+            if not step.get('choices'):
+                assert step['play']['Turn']==61
+                capture('resumed')
+                return
+            previous = step['command']['Interaction']['Id']
+            if step['prompt'].startswith('Historian report'):
+                assert not shown
+                report = step['scoring']
+                assert report['Author']=='Reed' and report['Subject'] in ('Treasury','Forces','Inventions','Contentment','Citizens')
+                ranks = [r['Rank'] for r in report['Rows']]
+                assert ranks==[2] and report['Subject']=='Contentment'
+                assert sum(r['Local'] for r in report['Rows'])==1
+                capture('chronicle')
+                checks.append(dict(name='dated-ranking',turn=step['play']['Turn'],report=report))
+                shown = True
+            else:
+                assert step['prompt'].startswith('Choose the next advance'),step['prompt']
+            choose(next(iter(step['choices'])))
+        raise AssertionError('No return after historian')
     if variant in ('locked','low','score','retire','quit','scheduled','warning','limit','victory','loss'):
         def report(heading,name):
             step = wait(lambda s: (s.get('prompt') or '').startswith(heading) and (s.get('choices',{}).get('0') or {}).get('height',0)>0)
@@ -539,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss'))
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))

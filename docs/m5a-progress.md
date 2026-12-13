@@ -560,8 +560,39 @@ The retest has one rank per city and preserves the owner-only city button.
 [Advisor controls](validation/m5a-world-regression.json) include classic
 and native prepared reports with a custom named wonder and a destroyed
 wonder in separate eras. The sparse input exercises numbered era
-fallbacks. Full authored era text, cityless demographics, Shift previews
-and independent play review still need separate checks.
+fallbacks. For the named era and cityless variants see [Historian and report variants](#historian-and-report-variants). Shift previews and independent play review remain separate.
+
+## Historian and report variants
+
+The earlier periodic report always used wealth. P07 permits different stock
+flavor choices. The local implementation ranks wealth, units, known advances,
+happiness or city sizes using retained values. It selects the topic from
+the existing F04 scheduling draw modulo five and an author by turn, without
+advancing gameplay or presentation randomness. Ranking precedes disclosure.
+The native P07 historian case prepares all five with controlled deadlines,
+tests last-equal priority and preserves the original contact and difficulty
+checks. It also resumes the same question twice before acknowledgement.
+This is a local selection policy, without a claim of matching original draws.
+
+[Scheduled runs](validation/m5a-historian.json) use `--ship chronicle` on
+the order driver. At each size F7 rendered the authored second era and
+a destroyed wonder. The first rendering showed poor contrast in the toolbar.
+With the lighter background, close F7, end turn and read the authored
+historian and topic. The local entry is second. Rank one stays hidden.
+Continue restores playable turn 61. The selected report and dates come
+from the authored save, not an independent observation.
+
+[Cityless runs](validation/m5a-cityless.json) use the generated seed 99
+fixture and `--gesture-width` before founding. The first assertion incorrectly
+expected zero population. V02 defines a minimum of one population unit,
+so the corrected F11 check requires 10,000 people, no owned cities and
+all thirteen metrics. Close with Escape, inspect terrain and research,
+exercise movement and finish the round at both sizes.
+
+An intermediate build raced the formatter and failed source identity
+validation on ScoreView. Both window runs above used a fresh build after
+that edit. The native run checked the same behavior before final whitespace
+formatting. No stale window receipt was accepted.
 
 ## Dialogs
 
@@ -649,11 +680,11 @@ and independent play review still need separate checks.
 | RS01 | Choose research · V03 §§4–5 | open | — |
 | RS02 | Research goal · V03 §6 | open | — |
 | RS03 | Advance received · V03 §§9–12 | open | — |
-| WR01 | Wonders of the World · P07 §11 | open | [World reports](#world-reports). |
+| WR01 | Wonders of the World · P07 §11 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
 | WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |
 | WR03 | Civilization Score · P07 §15/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
-| WR04 | Demographics · P07 §12 | open | [World reports](#world-reports). |
-| WR05 | Historian · F04/P07 §5 | open | — |
+| WR04 | Demographics · P07 §12 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
+| WR05 | Historian · F04/P07 §5 | desktop checked | [Historian and report variants](#historian-and-report-variants). |
 | WR06 | Power history · P07 §14 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR07 | Fame and rating · P07 §16/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR08 | Hall of Fame · P07 §17/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |

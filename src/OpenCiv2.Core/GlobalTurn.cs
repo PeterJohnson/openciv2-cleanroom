@@ -221,7 +221,8 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
             world.Globals.NextHistoryTurn = unchecked((short)(world.Globals.Turn + draw + 20));
             if (!world.Multiplayer.Saved.AutoplayActive)
             {
-                yield return new GlobalTurnDecision.History(HistorianReport.Prepare(world));
+                // P07 presentation selection reuses the F04 draw without advancing any random stream.
+                yield return new GlobalTurnDecision.History(HistorianReport.Prepare(world, (HistorianTopic)(draw % 5)));
             }
         }
         operation.Arrival = SpaceshipArrival.Begin(world);

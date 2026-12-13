@@ -109,12 +109,19 @@ internal static class DesktopHutMoveFiles
                         else if (subtype < 6) owner.SpaceshipParts[subtype]--;
                     }
                     if (ship is "score" or "locked" or "retire" or "quit" or "low"
-                        or "scheduled" or "warning" or "limit" or "victory" or "loss")
+                        or "scheduled" or "warning" or "limit" or "victory" or "loss" or "chronicle")
                     {
                         string Names(string heading, string prefix) => "@" + heading + "\n" + string.Join("\n", Enumerable.Range(1, 24).Select(i => $"%STRING0 the {prefix} {i}")) + "\n@END\n";
                         File.WriteAllText(Path.Combine(root, "GAME.TXT"), Names("MALEFAME", "Explorer") + Names("FEMALEFAME", "Navigator"));
                         world.Globals.Status.Scored = ship is "locked" or "low";
                         world.Globals.Turn = 60;
+                        if (ship == "chronicle")
+                        {
+                            world.Globals.NextHistoryTurn = 0;
+                            world.Globals.WonderCity[7] = -2;
+                            File.AppendAllText(Path.Combine(root, "GAME.TXT"), "@WONDERS\nDawn era\nSunrise era\nNoon era\nDusk era\n@END\n");
+                            File.AppendAllText(Path.Combine(root, "GAME.TXT"), "@HISTORIANS\n1\nReed\n@END\n@HISTORIES\nTreasury\nForces\nInventions\nContentment\nCitizens\n@END\n");
+                        }
                         if (ship is "scheduled" or "warning" or "limit" or "victory" or "loss")
                         {
                             var calendar = GameplayContent.Builtin.Values.Calendar;

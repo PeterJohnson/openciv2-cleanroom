@@ -10,6 +10,8 @@ namespace OpenCiv2.Session;
 /// <summary>Presentation data scoped to an issued V08 question. A repaint cannot run a scoring query.</summary>
 public abstract record ScoreDisplay(string Heading)
 {
+    public sealed record Entry(int Rank, string Name, bool Local);
+    public sealed record Chronicle(string Author, string Subject, OwnedList<Entry> Rows) : ScoreDisplay("Historian report");
     public sealed record Components(ScoreReport Report, bool IncludeRating) : ScoreDisplay("Civilization score");
     public sealed record Ladder(string Ruler, int Rating, OwnedList<string> Titles) : ScoreDisplay("Civilization rating");
     public sealed record Records(OwnedList<HallRow> Rows, OwnedList<string> Titles, int Highlight) : ScoreDisplay("Hall of Fame");

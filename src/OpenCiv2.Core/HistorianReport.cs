@@ -5,19 +5,44 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
+public enum HistorianTopic { Wealth, Units, Knowledge, Happiness, Size }
+
 public sealed record HistorianRank(int Rank, int Civilization);
 
-/// <summary>P07 §5 adopted ranking/disclosure. The stock topic is wealth; presentation
-/// topics and wording may change. No simulation or content random sample is needed.</summary>
+/// <summary>P07 §5 retained values and local disclosure. Ranking precedes filtering.</summary>
 public sealed record HistorianReport(OwnedList<HistorianRank> Ranks)
 {
-    public static HistorianReport Prepare(GameState world)
+    public HistorianTopic Topic { get; init; }
+
+    public static HistorianReport Prepare(GameState world, HistorianTopic topic = HistorianTopic.Wealth)
     {
         MapKnowledge.RequireLocal(world);
         var totals = new int[EntityLimits.Civilizations];
-        for (int c = 0; c < totals.Length; ++c)
+        if (topic is HistorianTopic.Size or HistorianTopic.Happiness)
         {
-            totals[c] = world.Civilizations[c].Gold;
+            foreach (ref readonly var city in world.Entities.Cities.Scanned)
+            {
+                if (!city.Token.Occupied || (uint)city.Owner.Value >= totals.Length)
+                {
+                    continue;
+                }
+
+                int mood = topic == HistorianTopic.Happiness ? unchecked((sbyte)city.Happy - (sbyte)city.Unhappy) : 0;
+                totals[city.Owner.Value] += city.Size + mood;
+            }
+        }
+        else
+        {
+            for (int c = 1; c < totals.Length; ++c)
+            {
+                totals[c] = topic switch
+                {
+                    HistorianTopic.Wealth => world.Civilizations[c].Gold,
+                    HistorianTopic.Units => world.UnitTotals[c],
+                    HistorianTopic.Knowledge => Enumerable.Range(0, 100).Count(a => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, a)),
+                    _ => throw new ArgumentOutOfRangeException(nameof(topic))
+                };
+            }
         }
 
         List<HistorianRank> ranks = [];
@@ -41,6 +66,6 @@ public sealed record HistorianReport(OwnedList<HistorianRank> Ranks)
                 ranks.Add(new(rank, selected));
             }
         }
-        return new(new OwnedList<HistorianRank>(ranks));
+        return new(new OwnedList<HistorianRank>(ranks)) { Topic = topic };
     }
 }

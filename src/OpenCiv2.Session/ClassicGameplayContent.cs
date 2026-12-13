@@ -72,6 +72,15 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return new(titles);
         }
 
+        (string Author, string Subject) Historian(int turn, HistorianTopic topic)
+        {
+            var names = Titles("HISTORIANS"u8.ToArray(), 256);
+            var topics = Titles("HISTORIES"u8.ToArray(), 5);
+            string name = names.Count > 1 && int.TryParse(names[0], out int count) && count > 0
+                ? names[1 + Math.Abs(turn) % Math.Min(count, names.Count - 1)] : "";
+            return (name, (int)topic < topics.Count ? topics[(int)topic] : "");
+        }
+
         ThroneUpgradeText Throne()
         {
             using var reader = Reader();
@@ -94,6 +103,7 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
         {
             Fame = female => Titles(female ? "FEMALEFAME"u8.ToArray() : "MALEFAME"u8.ToArray(), 24),
+            HistorianText = Historian,
             WonderEras = () => Titles("WONDERS"u8.ToArray(), 4),
             Throne = Throne,
             EndingText = Endings,

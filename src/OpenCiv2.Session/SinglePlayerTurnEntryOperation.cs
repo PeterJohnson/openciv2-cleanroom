@@ -113,7 +113,7 @@ public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<Scena
                         case 0:
                             world.HumanWonders.Update(world);
                             if (world.Multiplayer.ResumeCiv == 0)
-                            { child = new GlobalTurnOperation(global.Begin(accelerationSelection, call), recipient, intelligence, reports?.Throne); }
+                            { child = new GlobalTurnOperation(global.Begin(accelerationSelection, call), recipient, intelligence, reports?.Throne, reports?.HistorianText); }
                             break;
                         case 1:
                             child = new TurnOpeningOperation(hall, reports);

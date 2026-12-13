@@ -1,0 +1,478 @@
+[
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture800-hist3.json",
+    "sha256": "895da3313b1f6fc419c8004e7c60e8ed469ef2316c15745180732c9c14c48a3c",
+    "sdk": "11.0.101",
+    "build": "52701c552ae54f9114094da781d92851372667f7f14658dc0c5fe2223aa28d9a",
+    "driver": "ae7b32b45a86edbb7114f4d6243256fb0a03e9930d1ca120818b055fd001bcdf",
+    "checks": [
+      "no-cities",
+      "edge-scroll-modal-stop",
+      "terrain-double-click",
+      "tree-explore-back",
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "automatic-last-move",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 800,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ],
+        "dropRange": null,
+        "hint": null
+      },
+      "sha256": "d756e9c2fdba513a1af70676a4f19e029ef0e4dde6a2f50b0b241274f57ec2b7"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 3
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    },
+    "demographics": {
+      "name": "no-cities",
+      "rows": [
+        {
+          "Key": "metric.0",
+          "Name": "Approval",
+          "Detail": "0% \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.1",
+          "Name": "Population",
+          "Detail": "10,000 people \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.2",
+          "Name": "Gross national product",
+          "Detail": "0 M$ \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.3",
+          "Name": "Manufacturing",
+          "Detail": "0 Mtons \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.4",
+          "Name": "Land",
+          "Detail": "1,000 sq. miles \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.5",
+          "Name": "Literacy",
+          "Detail": "4% \u00b7 Rank 2",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.6",
+          "Name": "Disease",
+          "Detail": "50% \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.7",
+          "Name": "Pollution",
+          "Detail": "0 tons \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.8",
+          "Name": "Life expectancy",
+          "Detail": "25 years \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.9",
+          "Name": "Family size",
+          "Detail": "2.0 children \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.10",
+          "Name": "Military service",
+          "Detail": "0 years \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.11",
+          "Name": "Annual income",
+          "Detail": "$0 per capita \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.12",
+          "Name": "Productivity",
+          "Detail": "0 \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        }
+      ],
+      "sha256": "37f4cf6f151dbcdca4eccef63eaecd47ca2eb0ebe071370d8b8ad2ccda6efe20"
+    },
+    "terrain": {
+      "name": "terrain-double-click",
+      "topic": "classic:4:13",
+      "target": {
+        "X": 67,
+        "Y": 15
+      },
+      "sha256": "253fc34304349b55b528667fd5959c91b5edf3405d4e2500766887ff613f12c1"
+    },
+    "tree": {
+      "name": "tree-explore-back",
+      "root": "classic:0:0",
+      "branch": "classic:0:66",
+      "sha256": "2daf11e2cbd08aac61746de4d4d4a4056a75c1b0d1b581288af052b995741a64"
+    },
+    "scroll": {
+      "name": "edge-scroll-modal-stop",
+      "before": {
+        "X": -2467.5,
+        "Y": -33,
+        "Zoom": 1.25
+      },
+      "after": {
+        "X": -2491.5,
+        "Y": -33,
+        "Zoom": 1.25
+      }
+    }
+  },
+  {
+    "scope": "new-game",
+    "topology": "cylindrical",
+    "maximumRounds": 1,
+    "ended": false,
+    "receipt": "build/m5a/gesture1200-hist3.json",
+    "sha256": "29bce65924ca1f6503f2282a5bb98779dd0244c327a321a73e56732f3a178d51",
+    "sdk": "11.0.101",
+    "build": "52701c552ae54f9114094da781d92851372667f7f14658dc0c5fe2223aa28d9a",
+    "driver": "ae7b32b45a86edbb7114f4d6243256fb0a03e9930d1ca120818b055fd001bcdf",
+    "checks": [
+      "no-cities",
+      "edge-scroll-modal-stop",
+      "terrain-double-click",
+      "tree-explore-back",
+      "early-release",
+      "drag-cancels-hold",
+      "hold-preview-cancel",
+      "modal-cancels-shift-target",
+      "shift-goto",
+      "automatic-last-move",
+      "selected-rule-identity",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc8212b5eedece671b0da190f3091acd15ea3d8f66cba2fc768c9ba5abe3b935",
+      "bytes": 43339
+    },
+    "width": 1200,
+    "route": {
+      "name": "hold-preview-cancel",
+      "target": {
+        "destination": {
+          "X": 67,
+          "Y": 15
+        },
+        "preview": [
+          {
+            "X": 69,
+            "Y": 15
+          },
+          {
+            "X": 67,
+            "Y": 15
+          }
+        ],
+        "dropRange": null,
+        "hint": null
+      },
+      "sha256": "43cf2a27ab8d91a6c3fd3eebc136b0e6db3ccbc9f5a05bd355f046c4c8873a14"
+    },
+    "command": {
+      "Correlation": {
+        "Runtime": {
+          "Value": 1
+        },
+        "Session": {
+          "Value": 1
+        },
+        "Command": {
+          "Value": 3
+        }
+      },
+      "Status": 3,
+      "Code": "",
+      "Result": [
+        {
+          "Name": "result",
+          "Value": {
+            "Kind": 0
+          }
+        }
+      ],
+      "Interaction": null,
+      "Committed": [
+        {
+          "Index": 1,
+          "Name": "unit-orders.completed",
+          "Values": [
+            {
+              "Name": "result",
+              "Value": {
+                "Kind": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "Slot": {
+        "Value": 0
+      },
+      "Token": {
+        "Value": 1,
+        "Occupied": true
+      },
+      "Position": {
+        "X": 67,
+        "Y": 15
+      },
+      "Type": {
+        "Value": 0
+      },
+      "MovesUsed": 3,
+      "Damage": 0,
+      "Orders": -1,
+      "Home": null
+    },
+    "demographics": {
+      "name": "no-cities",
+      "rows": [
+        {
+          "Key": "metric.0",
+          "Name": "Approval",
+          "Detail": "0% \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.1",
+          "Name": "Population",
+          "Detail": "10,000 people \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.2",
+          "Name": "Gross national product",
+          "Detail": "0 M$ \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.3",
+          "Name": "Manufacturing",
+          "Detail": "0 Mtons \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.4",
+          "Name": "Land",
+          "Detail": "1,000 sq. miles \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.5",
+          "Name": "Literacy",
+          "Detail": "4% \u00b7 Rank 2",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.6",
+          "Name": "Disease",
+          "Detail": "50% \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.7",
+          "Name": "Pollution",
+          "Detail": "0 tons \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.8",
+          "Name": "Life expectancy",
+          "Detail": "25 years \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.9",
+          "Name": "Family size",
+          "Detail": "2.0 children \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.10",
+          "Name": "Military service",
+          "Detail": "0 years \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.11",
+          "Name": "Annual income",
+          "Detail": "$0 per capita \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        },
+        {
+          "Key": "metric.12",
+          "Name": "Productivity",
+          "Detail": "0 \u00b7 Rank 1",
+          "Era": null,
+          "Rank": 0
+        }
+      ],
+      "sha256": "359c6195e5e8f2767938e02c427d6d3fe2cb23bfd6515473df42b457ee6c53da"
+    },
+    "terrain": {
+      "name": "terrain-double-click",
+      "topic": "classic:4:13",
+      "target": {
+        "X": 67,
+        "Y": 15
+      },
+      "sha256": "2299a057bc80998d45c30de78c2ceadcd6c033a8feab0ae7f62147e8d4ed5b9d"
+    },
+    "tree": {
+      "name": "tree-explore-back",
+      "root": "classic:0:0",
+      "branch": "classic:0:66",
+      "sha256": "48aae594c0d2e69924db1d878c91dcbe080bbedef0e33ffcc0d14862483ebe0d"
+    },
+    "scroll": {
+      "name": "edge-scroll-modal-stop",
+      "before": {
+        "X": -2304,
+        "Y": 92,
+        "Zoom": 1.25
+      },
+      "after": {
+        "X": -2328,
+        "Y": 92,
+        "Zoom": 1.25
+      }
+    }
+  }
+]

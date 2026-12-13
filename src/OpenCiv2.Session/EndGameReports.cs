@@ -11,6 +11,7 @@ namespace OpenCiv2.Session;
 public sealed record GameReportServices(CivilizationScore Score, CalendarValues Calendar)
 {
     public Func<int, bool, string>? FormatCalendar { get; init; }
+    public Func<int, HistorianTopic, (string Author, string Subject)>? HistorianText { get; init; }
     public Func<bool, OwnedList<string>>? Fame { get; init; }
     public Func<EndingKind, OwnedList<ClassicEndingCaption>>? EndingText { get; init; }
     public Func<TextParameters, string?>? ArrivalText { get; init; }

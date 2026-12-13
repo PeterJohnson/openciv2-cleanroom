@@ -27,6 +27,17 @@ def check_targeting(driver, window, wait, read, width, output, checks):
     driver.x.XFlush(driver.display)
     time.sleep(.7)
     start = wait(lambda s: s.get('mode') == 'MoveUnits' and s.get('worldMap', {}).get('width', 0) > width * .65)
+    assert not start['cities']['Records']
+    driver.key('F11')
+    demographics = wait(lambda s: s.get('advisorPrepared') and s.get('advisorKind')==8)
+    rows = demographics['advisorRows']
+    assert len(rows)==13 and any(r['Key']=='metric.1' and r['Detail'].startswith('10,000 people') for r in rows)
+    time.sleep(.45)
+    report = Path(str(output)+'.demographics.png')
+    subprocess.run(['import', '-window', str(window), str(report)], check=True, timeout=10)
+    checks.append(dict(name='no-cities',rows=rows,sha256=identity.sha(report)))
+    driver.key('Escape')
+    start = wait(lambda s:not s.get('advisorsOpen') and (s.get('play') or {}).get('CanAct'))
     box = start['worldMap']
     x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
     unit = start['play']['Units'][0]['Unit']

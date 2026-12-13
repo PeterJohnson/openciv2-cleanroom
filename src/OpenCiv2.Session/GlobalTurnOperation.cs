@@ -9,7 +9,7 @@ public sealed record GlobalTurnOperationState(GlobalTurnThroneState Global, Thro
 /// <summary>F04 private decisions and report acknowledgements around a retained real
 /// global advance. Game-over presentation belongs to the subsequent turn-loop phase.</summary>
 public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int, ParticipantId> recipient,
-    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null) : IContinuation
+    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null, Func<int, HistorianTopic, (string Author, string Subject)>? historianText = null) : IContinuation
 {
     private GlobalTurnDecision? pending;
     private InteractionSpec? window;
@@ -33,13 +33,13 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
         { throw new ArgumentException("Retained throne prompt does not match its selection"); }
     }
     public static GlobalTurnOperation Restore(GlobalTurn global, Func<int, ParticipantId> recipient, GlobalTurnOperationState saved,
-        Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null)
+        Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null, Func<int, HistorianTopic, (string Author, string Subject)>? historianText = null)
     {
         ValidateState(saved);
         if (recipient(saved.Global.Upgrade.Civilization) != saved.Prompt.Recipient)
         { throw new InvalidDataException("Retained throne belongs to a different recipient"); }
         var operation = global.RestoreThrone(saved.Global);
-        return new(operation, recipient, intelligence, throneContent)
+        return new(operation, recipient, intelligence, throneContent, historianText)
         { pending = operation.Pending, window = saved.Prompt, throneText = saved.Text, throneTextPrepared = true, progressPublished = true };
     }
     public OperationStep Resume(OperationContext context, OperationInput input)
@@ -100,10 +100,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
                 {
                     GlobalTurnDecision.Lifecycle choice => LifecycleInteraction.Prompt(context, choice.Choice, recipient, ref window, intelligence),
                     GlobalTurnDecision.Throne choice => window = ThroneInteraction.Prompt(context, choice.Upgrade, recipient, throneText),
-                    GlobalTurnDecision.History history => window ??= new("Historian report — wealth\n" + string.Join("\n",
-                        history.Report.Ranks.Select(r => $"{r.Rank}. {OutcomeText.Plural(context, r.Civilization)}")),
-                        recipient(context.World.Multiplayer.LocalHuman), null, new([0]), Cancellable: false)
-                    { Options = new([new(0, "Continue")]) },
+                    GlobalTurnDecision.History history => window ??= Chronicle(context, history.Report),
                     GlobalTurnDecision.Landing landing => window ??= OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, landing.Arrival.Civilization)} spaceship has arrived.\n{OutcomeText.Date(context.World, context.World.Globals.Year)}"),
                     _ => throw new InvalidOperationException("Unknown global turn decision")
                 };
@@ -123,5 +120,35 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
         finally { advancing = false; }
     }
+    private InteractionSpec Chronicle(OperationContext context, HistorianReport report)
+    {
+        int turn = context.World.Globals.Turn;
+        var (author, subject) = historianText?.Invoke(turn, report.Topic) ?? ("", "");
+        if (string.IsNullOrWhiteSpace(author))
+        {
+            author = new[] { "Mira", "Lin", "Aster", "Samira", "Felix" }[Math.Abs(turn) % 5];
+        }
+
+        if (string.IsNullOrWhiteSpace(subject))
+        {
+            subject = report.Topic switch
+            {
+                HistorianTopic.Wealth => "Wealth",
+                HistorianTopic.Units => "Army size",
+                HistorianTopic.Knowledge => "Knowledge",
+                HistorianTopic.Happiness => "Happiness",
+                _ => "Population"
+            };
+        }
+
+        var rows = new OwnedList<ScoreDisplay.Entry>(report.Ranks.Select(rank =>
+            new ScoreDisplay.Entry(rank.Rank, OutcomeText.Plural(context, rank.Civilization), rank.Civilization == context.World.Multiplayer.LocalHuman)));
+        var prompt = new InteractionSpec($"Historian report — {subject}\n{author}\n" + string.Join("\n", rows.Select(r => $"{r.Rank}. {r.Name}")),
+            recipient(context.World.Multiplayer.LocalHuman), null, new([0]), Cancellable: false)
+        { Options = new([new(0, "Continue")]) };
+        new ScoreDisplay.Chronicle(author, subject, rows).Attach(prompt);
+        return prompt;
+    }
+
     public void Dispose() { disposed = true; operation.Dispose(); }
 }
