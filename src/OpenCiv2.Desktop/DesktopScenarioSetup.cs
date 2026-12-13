@@ -149,7 +149,8 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
     private int ShowBriefing(ScenarioBriefing model)
     {
         string name = native?.ScenarioId ?? model.Arguments.Name;
-        string summary = $"{Path.GetFileName(selectedPath)}  ·  {name}  ·  Technology cost {model.Arguments.TechnologyParadigm}/10";
+        string briefingSource = native is null ? Path.GetFileName(selectedPath) : $"Briefing from {native.DocumentsSource.Owner.Id}";
+        string summary = $"{briefingSource}  ·  {name}  ·  Technology cost {model.Arguments.TechnologyParadigm}/10";
         string dates = $"{model.Arguments.Start} – {model.Arguments.End}";
         if (native is not null)
         {

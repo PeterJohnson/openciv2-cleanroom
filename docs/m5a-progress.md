@@ -13,7 +13,7 @@ and return point. Local denial remains required on peer-only rows.
 
 | ID | Deliverable | Status | Evidence / next check |
 | --- | --- | --- | --- |
-| M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
+| M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
@@ -1436,8 +1436,7 @@ production effects. Local SHA-256 receipts under `build/m5a` follow.
 - `campaign-task-native.json` — `4f33e2922ab5ed1f52aa0ca57df0e831e3c75a5072af7bfd2166dd465d05e8ca`
 - `campaign-task-browser.json` — `c3280683cb0152603c6bd25e3917fb2d911ec6ce0489e0fdf268bad7f25505cc`
 
-The inherited cursor is covered below. Follow up the missing source label
-on mounted package briefings.
+The inherited cursor and mounted briefing source are covered below.
 
 ## Private turns
 
@@ -1485,6 +1484,28 @@ checks repeated with cold resume (`scriptseat-r9.json`, SHA-256
 `3ae5237975ec002770eec3215e1fe695debcaf8c227c06a1e6be77e59884b9c9`). Live listening
 and unassisted play remain separate. No classic password qualification.
 
+## File selection
+
+[Load and Save runs](validation/m5a-choosers.json) use
+`run_unit_orders_desktop.py --reload` and `--save-as` on isolated
+Linux desktops. At each review size, 28 and 19 checks respectively cover
+the Game menu, Alt+G then L or S, hotkeys and the earlier rejection cases
+above. The Load summary identifies the selected name and type by extension.
+Validation stays with the actual reader. Typing never opens private files.
+Cancel the system chooser, return to play, then select the earlier position
+with Ctrl+L inside the chooser. Check its veteran's order, cancel another
+Load and restore the later position. An initial comparison used the wrong
+side of that replacement. The retest compares each cancellation to its
+immediate caller. Cancelling the folder picker restores destination focus,
+then Escape restores map focus. A failed write and declined overwrite
+preserve existing bytes. Accept replacement and load the result.
+
+[Package runs](validation/m5a-briefing-source.json) passed ten checks
+at each size including fallback and continued play. The briefing now names
+the package supplying its document. [Owner and restoration checks](validation/m5a-picker-controls.json),
+161 focused F06/S01/P05 checks, both format verifications and Release build
+passed. This covers the local Linux chooser, without additional platform claims.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1500,8 +1521,8 @@ and unassisted play remain separate. No classic password qualification.
 | ST09 | Pick rivals · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
 | ST10 | Scenario or package · S01/F06 | desktop checked | [Scenario and seat setup](#scenario-and-seat-setup).  |
 | ST11 | World ready · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
-| ST12 | Load game · F06 | open | [Current-game Load](#current-game-load). |
-| ST13 | Save game · F06 | open | [Save destinations](#save-destinations). |
+| ST12 | Load game · F06 | desktop checked | [Current-game Load](#current-game-load). [File selection](#file-selection). |
+| ST13 | Save game · F06 | desktop checked | [Save destinations](#save-destinations). [File selection](#file-selection). |
 | ST14 | Graphics, audio or resource failure · P03/P10 | desktop checked | [Graphics recovery](#title-and-setup) and [optional movie](#opening-movie). Physical audio review pending. |
 | ST15 | Scenario side selection · S01 §§4–7 | desktop checked | [Scenario and seat setup](#scenario-and-seat-setup).  |
 | HS01 | Start hotseat · N04 §§2–3 | desktop checked | [Private turns](#private-turns). |
@@ -1668,8 +1689,8 @@ the specification does not remove the menu test.
 | 104 | OP04 | Ctrl+Y | desktop checked | [Private turns](#private-turns). |
 | 105 | OP05 | — | desktop checked | [Private turns](#private-turns). |
 | 106 | OP07 | — | open | [Music](#music) menu. Mnemonic sweep pending. |
-| 110 | ST13 | Ctrl+S, S | open | [Save destinations](#save-destinations). |
-| 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
+| 110 | ST13 | Ctrl+S, S | desktop checked | [Save destinations](#save-destinations). [File selection](#file-selection). |
+| 120 | ST12 | Ctrl+L | desktop checked | [Current-game Load](#current-game-load). [File selection](#file-selection). |
 | 130 | HS04 | Ctrl+J | desktop checked | [Private turns](#private-turns). |
 | 131 | HS02 | Ctrl+W | desktop checked | [Private turns](#private-turns). |
 | 132 | OP06 | Ctrl+T | desktop checked | [Private turns](#private-turns). |

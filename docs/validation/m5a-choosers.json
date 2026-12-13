@@ -1,0 +1,1216 @@
+[
+  {
+    "path": "build/m5a/filereload800-2/receipt.json",
+    "sha256": "bcec9018c302a7be9697e9046f7c69dbd56b042d61d3b9903b7fe787577246f9",
+    "driver": "f652ad9f9ce833ae4e7bfaf8a1aac211bc1682ae4d1506c63bf24c9c55f2feec",
+    "fixture": "70fea44c60f2439a4c21caa64a426ef376edb6aaa374b4f9521e06a4edb2beda",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "ef28f7ce17b0c001baa3605d82bcbd0f65044af7f88b8cebe41688126ae4ce6c",
+        "size": "800x600"
+      },
+      {
+        "name": "stack",
+        "sha256": "572fd27fd7c3e321234fc88b03a3e0725dad00dd85ce048f1809451218113f1d",
+        "size": "800x600"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "a9541d54388bbfb7e0ab88faaaa7f2b46e1b2748fa8eeca716afbcc3ec053499",
+        "size": "800x600"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "334f580570c095ea5887906b8c79165c764ad28c781ecd1fb76be9ec6d94cc47",
+        "size": "800x600"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "6b67a0882b86e82c1db5297416468ab1a04107cf046ebc180861ef699727904b",
+        "size": "800x600"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "34777ba1fc05aee3c758ccd7b6baac77da1060ce3f8368683c37481f2772b2a0"
+      },
+      {
+        "name": "load-picker",
+        "sha256": "34df635a05c54e614fb699562a32b5c3aeeebaa38a89a5c9bc7ab45405b824b3",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-current-load"
+      },
+      {
+        "name": "game-load-mnemonic"
+      },
+      {
+        "name": "load-bad",
+        "sha256": "19204f8efa68f9839cd6be2b46a10de746a22d6791dc4a2e2e8c64a581172060",
+        "size": "800x600"
+      },
+      {
+        "name": "rejected-bad.oc2save",
+        "error": "Could not load the game. Invalid desktop single-player save"
+      },
+      {
+        "name": "load-new",
+        "sha256": "cfdbaee2078ab1c9ca13a9cace58f41dce3c41e9f8b4239cf0ed8f49fd899caf",
+        "size": "800x600"
+      },
+      {
+        "name": "rejected-new.oc2save",
+        "error": "Could not load the game. Unsupported desktop save version. Use a compatible build or choose another save."
+      },
+      {
+        "name": "load-seat",
+        "sha256": "b9f0137aa164b7febb359586b241e3781c9134aa55e0d602914c0202597eacf5",
+        "size": "800x600"
+      },
+      {
+        "name": "rejected-seat.oc2save",
+        "error": "Could not load the game. This is a hotseat save. Choose Hotseat and then Load a Saved Game."
+      },
+      {
+        "name": "load-classic",
+        "sha256": "59512a346373b805f2bb57f2c6ac5e8212eb4428813269d7a7e27ff9772dac72",
+        "size": "800x600"
+      },
+      {
+        "name": "rejected-classic.sav",
+        "error": "Could not load the game. Choose a classic content folder and a valid whole-number seed for this save format."
+      },
+      {
+        "name": "selected-source",
+        "sha256": "6e33073c461bf1d688e641f84da634c5c42da181400ee739b43ee14a78c48509",
+        "size": "800x600"
+      },
+      {
+        "name": "choose-existing-file",
+        "summary": "Native save  \u00b7  stack.oc2save"
+      },
+      {
+        "name": "loaded-before-order",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 2,
+          "Home": null
+        }
+      },
+      {
+        "name": "game-load-mnemonic-after-replacement"
+      },
+      {
+        "name": "loaded",
+        "sha256": "424debcc2bd1dbd8f40b326110e02b144953cdb571b7d57c24748e51ccc94e5c",
+        "size": "800x600"
+      },
+      {
+        "name": "replacement-reached-defense-and-returned"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d4f7c0c60e29e03fef16809151a9c20d58b925785ce493ffdb3cae13214d6a11"
+  },
+  {
+    "path": "build/m5a/filereload1200-2/receipt.json",
+    "sha256": "1824b720853af5c2c762defe7cdae02d173f79790319774bf0b8357beee4235e",
+    "driver": "f652ad9f9ce833ae4e7bfaf8a1aac211bc1682ae4d1506c63bf24c9c55f2feec",
+    "fixture": "785cf5a0c91c6432ce62ae902d23398818673fb0182586a36f21c0b9c9a03e49",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "10d2d08da939e2b716203ba7a5f664d6e28037311768b5c3ac4713cec185557d",
+        "size": "1200x850"
+      },
+      {
+        "name": "stack",
+        "sha256": "0c214626f07be71a14830564a77d701f47bd41cabaaa3ee52fdd8f9e807e560f",
+        "size": "1200x850"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "80df5adc004a3c4e0992531959cb906cbad829136b27571866264ef31214da25",
+        "size": "1200x850"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "e60870e540151f84cf4e8e091f7bf49cd95f008785c3e7f4c34eaf49fea82ec5",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "11ec64023ab8e7150d3cd27961224ca98e8ce651908dea449de2bcdb929fc12d",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "e5a84ff1dbbea577dd18a242d539eafd014ce2cfcb7e6bfc64dfee8b3397e176"
+      },
+      {
+        "name": "load-picker",
+        "sha256": "d269f1292de7c121160b86f7202d6182c1f486a2b4188c1d4374ac4db9955e85",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-current-load"
+      },
+      {
+        "name": "game-load-mnemonic"
+      },
+      {
+        "name": "load-bad",
+        "sha256": "bd6d2831eac4959fcce5501c5e2caf3f1c547fd658709dc4ed4206afb31ddb0d",
+        "size": "1200x850"
+      },
+      {
+        "name": "rejected-bad.oc2save",
+        "error": "Could not load the game. Invalid desktop single-player save"
+      },
+      {
+        "name": "load-new",
+        "sha256": "811b674dd949c0c5debb323341953dce58d7d54432e7e46fd30667bdb2a213f7",
+        "size": "1200x850"
+      },
+      {
+        "name": "rejected-new.oc2save",
+        "error": "Could not load the game. Unsupported desktop save version. Use a compatible build or choose another save."
+      },
+      {
+        "name": "load-seat",
+        "sha256": "8b24bd89e551b2205229a48a9b6d1be8446abfe7cb7845c135cf24b2e77d9245",
+        "size": "1200x850"
+      },
+      {
+        "name": "rejected-seat.oc2save",
+        "error": "Could not load the game. This is a hotseat save. Choose Hotseat and then Load a Saved Game."
+      },
+      {
+        "name": "load-classic",
+        "sha256": "d51ef46f3fc4cc47395e69ab09849a3d0e116b9aa75913e2a5970966928ff6bd",
+        "size": "1200x850"
+      },
+      {
+        "name": "rejected-classic.sav",
+        "error": "Could not load the game. Choose a classic content folder and a valid whole-number seed for this save format."
+      },
+      {
+        "name": "selected-source",
+        "sha256": "1bf71fbb01ef1adc4e978708126f0fad8d3f1dd0fe53a500c7b1633fd7f6ca2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "choose-existing-file",
+        "summary": "Native save  \u00b7  stack.oc2save"
+      },
+      {
+        "name": "loaded-before-order",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 2,
+          "Home": null
+        }
+      },
+      {
+        "name": "game-load-mnemonic-after-replacement"
+      },
+      {
+        "name": "loaded",
+        "sha256": "be0577a42681fac88189bed5557fe0d1f0a9eb2a83f4a890c1fa02ad70f6b38e",
+        "size": "1200x850"
+      },
+      {
+        "name": "replacement-reached-defense-and-returned"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d4f7c0c60e29e03fef16809151a9c20d58b925785ce493ffdb3cae13214d6a11"
+  },
+  {
+    "path": "build/m5a/filesave-as800-2/receipt.json",
+    "sha256": "3229f6884734b7c23ab23ced7caff1ec6c1206af76c65bcc4498e5faadf74db1",
+    "driver": "f652ad9f9ce833ae4e7bfaf8a1aac211bc1682ae4d1506c63bf24c9c55f2feec",
+    "fixture": "1725191588a27f922214ce4b2ad5c7c99907b8c9480cdf2599b4319a325ad4c1",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "ef28f7ce17b0c001baa3605d82bcbd0f65044af7f88b8cebe41688126ae4ce6c",
+        "size": "800x600"
+      },
+      {
+        "name": "stack",
+        "sha256": "572fd27fd7c3e321234fc88b03a3e0725dad00dd85ce048f1809451218113f1d",
+        "size": "800x600"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "a9541d54388bbfb7e0ab88faaaa7f2b46e1b2748fa8eeca716afbcc3ec053499",
+        "size": "800x600"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "334f580570c095ea5887906b8c79165c764ad28c781ecd1fb76be9ec6d94cc47",
+        "size": "800x600"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "6b67a0882b86e82c1db5297416468ab1a04107cf046ebc180861ef699727904b",
+        "size": "800x600"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "2ebfc34c490f42c1e010999ebb1ef9c1dfa06cd0272e7a893ec7307b59a56a6a"
+      },
+      {
+        "name": "save-game",
+        "sha256": "39d0c032c2d602ad5727c6766886abef09584048738b39ea60014a5ca305cda1",
+        "size": "800x600"
+      },
+      {
+        "name": "save-return",
+        "sha256": "7226664bd9de16dfdb64f2d944f85e8d4b70f53806be06a5f58e18e1e5369f08",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-folder-return-path-and-map"
+      },
+      {
+        "name": "both-save-shortcuts-cancelled"
+      },
+      {
+        "name": "game-save-mnemonic"
+      },
+      {
+        "name": "save-failed",
+        "sha256": "9b4986ae99e07c9de1eca331b03c42bc255c001890a896f6322fdc64d68b80c8",
+        "size": "800x600"
+      },
+      {
+        "name": "save-replace",
+        "sha256": "8020d4b4c3aec974ba81c6e9f8992264ac5da0cd26ff3b6b578eeb3c73f069ab",
+        "size": "800x600"
+      },
+      {
+        "name": "failed-write-decline-replace-quick-save-reload",
+        "sha256": "2ebfc34c490f42c1e010999ebb1ef9c1dfa06cd0272e7a893ec7307b59a56a6a"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d4f7c0c60e29e03fef16809151a9c20d58b925785ce493ffdb3cae13214d6a11"
+  },
+  {
+    "path": "build/m5a/filesave-as1200-2/receipt.json",
+    "sha256": "946bfbd8261f34c098d0cdeee2bcb8efd09be69110fd753b44aa58b9d6055bc6",
+    "driver": "f652ad9f9ce833ae4e7bfaf8a1aac211bc1682ae4d1506c63bf24c9c55f2feec",
+    "fixture": "430b6bb06d2a757c70645a2da7a72adda8187198611569a212563db0730ef4a0",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "10d2d08da939e2b716203ba7a5f664d6e28037311768b5c3ac4713cec185557d",
+        "size": "1200x850"
+      },
+      {
+        "name": "stack",
+        "sha256": "0c214626f07be71a14830564a77d701f47bd41cabaaa3ee52fdd8f9e807e560f",
+        "size": "1200x850"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "80df5adc004a3c4e0992531959cb906cbad829136b27571866264ef31214da25",
+        "size": "1200x850"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "e60870e540151f84cf4e8e091f7bf49cd95f008785c3e7f4c34eaf49fea82ec5",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "11ec64023ab8e7150d3cd27961224ca98e8ce651908dea449de2bcdb929fc12d",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "5f64101538abb9a0530c8526f4f8066e2670407380d332b9f85d09ececf662aa"
+      },
+      {
+        "name": "save-game",
+        "sha256": "9b462c63fe813de25b39d4b9ce152b237484c3558c11fba92d8b7bf01df60f1a",
+        "size": "1200x850"
+      },
+      {
+        "name": "save-return",
+        "sha256": "70be9fe40e7a437efbfb1e1306933df91692196e095ded32e9df368cddbe79b2",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-folder-return-path-and-map"
+      },
+      {
+        "name": "both-save-shortcuts-cancelled"
+      },
+      {
+        "name": "game-save-mnemonic"
+      },
+      {
+        "name": "save-failed",
+        "sha256": "0ddc00c6cddaec54a22b36731f49d719676f76e40ab6d128c1e015a3cb596f50",
+        "size": "1200x850"
+      },
+      {
+        "name": "save-replace",
+        "sha256": "71ac06adcd3fefcf99c9c96323aea6c6ea6655631ace51588b5699fa20239a5b",
+        "size": "1200x850"
+      },
+      {
+        "name": "failed-write-decline-replace-quick-save-reload",
+        "sha256": "5f64101538abb9a0530c8526f4f8066e2670407380d332b9f85d09ececf662aa"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "d4f7c0c60e29e03fef16809151a9c20d58b925785ce493ffdb3cae13214d6a11"
+  }
+]

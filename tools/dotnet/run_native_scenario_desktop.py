@@ -752,6 +752,7 @@ end
                 checks.append({'name':'missing-parent-cancel-preserves-game','state':returned})
 
                 click('new-game'); load(package, scenario_setup=True); brief = package_briefing()
+                assert 'Briefing from fixture.base' in brief['prompt']['ScenarioSummary']
                 assert 'scenario.campaign' in brief['prompt']['ScenarioSummary'] and '17/10' in brief['prompt']['ScenarioSummary']
                 assert brief['prompt']['Title'] == 'fr package briefing'
                 assert 'Literal %STRING0 世界' in brief['prompt']['Description'] and 'Cost 17/10' in brief['prompt']['Description']

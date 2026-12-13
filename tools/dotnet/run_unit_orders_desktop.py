@@ -2028,6 +2028,22 @@ def main():
                 wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
                 subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(saved)], check=True)
                 checks.append(dict(name='restored-veteran-destination', sha256=identity.sha(saved)))
+                def system_picker():
+                    # Under isolated KWin, the toolkit chooser takes input
+                    # focus asynchronously. Never send a path to the map.
+                    def focused(_):
+                        focus, revert = ctypes.c_ulong(), ctypes.c_int()
+                        driver.x.XGetInputFocus(driver.display, ctypes.byref(focus), ctypes.byref(revert))
+                        return focus.value not in (0, 1, window)
+                    wait(focused)
+                    time.sleep(.45)
+
+                def type_path(path):
+                    for char in str(path):
+                        if char == '_': driver.chord('Shift_L', 'minus')
+                        elif char.isupper(): driver.chord('Shift_L', char.lower())
+                        else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
+
                 if args.save_as:
                     def picker_control(key):
                         state = wait(lambda s: (((s.get('savePicker') or {}).get('controls') or {}).get(key) or {}).get('height', 0) > 0)
@@ -2047,8 +2063,15 @@ def main():
                     driver.chord('Control_L', 's')
                     picker_control('path')
                     capture('save-game')
+                    select('browse')
+                    wait(lambda s: not s['savePicker']['controls']['browse']['enabled'])
+                    system_picker()
                     driver.key('Escape')
-                    wait(lambda s: not s.get('savePicker'))
+                    wait(lambda s: s['savePicker']['pathFocused'] and s['savePicker']['controls']['browse']['enabled'])
+                    capture('save-return')
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('savePicker') and s.get('mapFocused'))
+                    checks.append(dict(name='cancel-folder-return-path-and-map'))
                     assert saved.read_bytes() == original
                     driver.chord('Shift_L', 's')
                     picker_control('save')
@@ -2056,6 +2079,11 @@ def main():
                     wait(lambda s: not s.get('savePicker'))
                     checks.append(dict(name='both-save-shortcuts-cancelled'))
 
+                    driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('s')
+                    picker_control('path')
+                    select('cancel')
+                    wait(lambda s: not s.get('savePicker') and s.get('mapFocused'))
+                    checks.append(dict(name='game-save-mnemonic'))
                     driver.play_command(window, wait, 'single-player.menu/classic.GAME/110')
                     (root/'blocked.oc2save').mkdir(exist_ok=True)
                     destination('blocked.oc2save')
@@ -2097,19 +2125,26 @@ def main():
                     current = picker()
                     assert 'start' not in current['controls']
                     capture('load-picker')
+                    driver.click(window, current['controls']['browse-save'])
+                    wait(lambda s: s.get('picking'))
+                    system_picker()
+                    driver.key('Escape')
+                    wait(lambda s: not s.get('picking') and s.get('fileSummary') == current['fileSummary'])
                     driver.key('Escape')
                     assert play_again()['play'] == old
                     checks.append(dict(name='cancel-current-load'))
 
+                    driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('l')
+                    picker()
+                    driver.key('Escape')
+                    assert play_again()['play'] == old
+                    checks.append(dict(name='game-load-mnemonic'))
                     driver.play_command(window, wait, 'single-player.menu/classic.GAME/120')
                     def load_file(path):
                         current = picker()
                         driver.click(window, current['controls']['load-path'])
                         driver.chord('Control_L', 'a')
-                        for char in str(path):
-                            if char == '_': driver.chord('Shift_L', 'minus')
-                            elif char.isupper(): driver.chord('Shift_L', char.lower())
-                            else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
+                        type_path(path)
                         driver.click(window, picker()['controls']['load'])
 
                     image = saved.read_bytes()
@@ -2131,11 +2166,28 @@ def main():
                     # Native saves carry the runtime identity. Distinguish the owners
                     # by the veteran's order before and after the saved command.
                     driver.chord('Control_L', 'l')
-                    load_file(source)
+                    driver.click(window, picker()['controls']['browse-save'])
+                    wait(lambda s: s.get('picking'))
+                    system_picker()
+                    driver.chord('Control_L', 'l')
+                    driver.chord('Control_L', 'a')
+                    type_path(source)
+                    time.sleep(.65)
+                    driver.key('Return')
+                    selected = wait(lambda s: not s.get('picking') and source.name in (s.get('fileSummary') or ''))
+                    assert 'Native save' in selected['fileSummary']
+                    capture('selected-source')
+                    checks.append(dict(name='choose-existing-file', summary=selected['fileSummary']))
+                    driver.click(window, selected['controls']['load'])
                     earlier = play_again()
                     prior = next(u['Unit'] for u in earlier['play']['Units'] if u['Veteran'])
                     assert prior['Orders'] != actor['Orders']
                     checks.append(dict(name='loaded-before-order', unit=prior))
+                    driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('l')
+                    picker()
+                    driver.key('Escape')
+                    assert play_again()['play'] == earlier['play']
+                    checks.append(dict(name='game-load-mnemonic-after-replacement'))
                     driver.play_command(window, wait, 'single-player.menu/classic.GAME/120')
                     driver.click(window, picker()['controls']['load'])
                     resumed = play_again()

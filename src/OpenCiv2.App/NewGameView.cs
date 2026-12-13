@@ -36,7 +36,7 @@ public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
 /// each question carries values only and awaits a real user reply.</summary>
 internal sealed partial class NewGameView : UserControl
 {
-    private readonly TextBox directory = new() { PlaceholderText = "Leave empty to use bundled English content" };
+    private readonly TextBox directory = new();
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
     private readonly CheckBox hotseat = new() { Content = "Hotseat: several people on this computer" };
@@ -78,6 +78,14 @@ internal sealed partial class NewGameView : UserControl
         this.fullGraphics = fullGraphics;
         icons = new(atlas);
         icons.Select(art);
+        loadPath.TextChanging += (_, _) =>
+        {
+            if (sourceHint.Parent == body)
+            {
+                message.Text = "";
+                DescribeFile();
+            }
+        };
         questionScroll = new ScrollViewer { Content = body, Padding = new(3, 0, 12, 0) };
         var page = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 12 };
         Grid.SetRow(questionScroll, 1);
@@ -256,6 +264,7 @@ internal sealed partial class NewGameView : UserControl
         prompt = null;
         Reset("Advanced launch", "Leave the first two paths blank to use bundled content. Classic files need a data folder.");
         body.Spacing = 5;
+        directory.PlaceholderText = "Leave empty to use bundled English content";
         Add("directory", "Classic content folder (optional for new games)", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
@@ -346,8 +355,21 @@ internal sealed partial class NewGameView : UserControl
                 AllowMultiple = false,
                 FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.hot", "*.HOT", "*.scn", "*.SCN", "*.oc2pack", "*.OC2PACK", "*.mp", "*.MP", "*.json"] }]
             });
-            if (!closed && files.Count > 0 && controls.GetValueOrDefault("browse-save") == button)
-            { loadPath.Text = files[0].TryGetLocalPath(); }
+            try
+            {
+                if (!closed && files.Count > 0 && controls.GetValueOrDefault("browse-save") == button)
+                {
+                    if (files[0].TryGetLocalPath() is { } path)
+                    { loadPath.Text = path; }
+                    else
+                    { message.Text = "Choose a local file or enter its path."; }
+                }
+            }
+            finally
+            {
+                foreach (var item in files)
+                { item.Dispose(); }
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
         { message.Text = "Enter the file path. " + error.Message; }
@@ -659,6 +681,7 @@ internal sealed partial class NewGameView : UserControl
         opening,
         openingFrames,
         picking,
+        fileSummary = sourceHint.IsEffectivelyVisible && sourceHint.Parent == body ? sourceHint.Text : null,
         openingResult,
         selectedRow = (controls.GetValueOrDefault("options") as ListBox)?.SelectedIndex,
         prompt,

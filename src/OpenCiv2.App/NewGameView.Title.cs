@@ -183,6 +183,35 @@ internal sealed partial class NewGameView
         FilePage("save");
     }
 
+    private readonly TextBlock sourceHint = new()
+    {
+        FontWeight = FontWeight.Bold,
+        Foreground = DesktopTheme.Highlight,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        MaxWidth = 596,
+        HorizontalAlignment = HorizontalAlignment.Left
+    };
+
+    private void DescribeFile()
+    {
+        // A filename is an aid to selection. Only the candidate reader
+        // validates the file. Never inspect a private seat's game on typing.
+        string file = Path.GetFileName(loadPath.Text?.Trim()) ?? "";
+        string kind = Path.GetExtension(file).ToUpperInvariant() switch
+        {
+            ".OC2SAVE" => "Native save",
+            ".HOT" => "Classic hotseat save",
+            ".SAV" => "Classic saved game",
+            ".SCN" => "Classic scenario",
+            ".MP" => "Premade map",
+            ".OC2PACK" or ".JSON" => "Content package or manifest",
+            _ => "Selected file"
+        };
+        sourceHint.IsVisible = file.Length != 0;
+        sourceHint.Text = $"{kind}  ·  {file}";
+        ToolTip.SetTip(sourceHint, sourceHint.Text);
+    }
+
     private void FilePage(string mode, bool seats = false)
     {
         hotseat.IsChecked = seats;
@@ -195,7 +224,10 @@ internal sealed partial class NewGameView
         };
         Reset(seats ? "Hotseat · " + title : title, hint);
         Add("load-path", "Game file", loadPath);
+        DescribeFile();
+        body.Children.Add(sourceHint);
         Button("browse-save", "Browse files…", async () => await BrowseSave());
+        directory.PlaceholderText = "Required for classic files";
         Add("directory", "Classic data folder (classic files only)", directory);
         Button("browse", "Browse folder…", async () => await Browse());
         message.Text = "";

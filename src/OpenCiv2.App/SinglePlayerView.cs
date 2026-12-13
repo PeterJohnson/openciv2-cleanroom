@@ -1815,6 +1815,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
+        mapFocused = map.IsKeyboardFocusWithin,
         cityOpen = cityManagement.IsVisible,
         creditsOpen = credits.IsVisible,
         scoring = boundPlayer is not null && dialog.Model is { } question ? (object?)ScoreDisplay.Read(question.Spec) : null,
@@ -1858,7 +1859,7 @@ internal sealed partial class SinglePlayerView : UserControl
             enabled = boundPlayer is not null && pair.Value.Enabled,
             visible = boundPlayer is not null && pair.Value.Visible
         }),
-        savePicker = saveLayer.IsVisible ? new { message = saveMessage, controls = saveControls.ToDictionary(x => x.Key, x => Box(x.Value)) } : null,
+        savePicker = saveLayer.IsVisible ? new { message = saveMessage, pathFocused = saveControls.GetValueOrDefault("path")?.IsKeyboardFocusWithin, controls = saveControls.ToDictionary(x => x.Key, x => Box(x.Value)) } : null,
         findResults = finder.IsEffectivelyVisible ? knownCities.Items.Cast<string>().ToArray() : null,
         playlist = refreshPlaylist is not null && optionPanel.IsEffectivelyVisible && boundPlayer is not null && owner.Music is { } playerMusic ?
             new { focus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement()?.GetType().Name, selected = playerMusic.SelectedTrack, enabled = playerMusic.Enabled, status = playerMusic.Status, tracks = playerMusic.Tracks.Select(t => t.Number).ToArray() } : null,
