@@ -910,6 +910,28 @@ herald playback, handoffs and expiry. Native suite passed 3,324
 cases (local talk-native.json SHA-256
 `627c361fd35616691500871f3894e7d0766e68f9926bf4f6bab5b6d9f1d86523`). No independent original observation.
 
+## Technology and military gifts
+
+[Twenty X11 runs](validation/m5a-exchange.json) exercised ten F3 routes
+at each size. The authored test pack uses diagnostic strings and lacks
+full Civilopedia data. Its original blank help panel also lost Escape.
+Inspected the revised offer, rule-derived reference and return to the
+same pending question. In F6 and the F3 embassy, exchange gave the
+player Advance 13 and Cedar Union Advance 12. Sale took 1,000 of 1,200
+gold. Both refusals kept the original holdings. A large gap yielded
+Advance 23 as a gift. Identical knowledge produced the unavailable notice.
+
+Giving Advance 12 updated the embassy. The first military fixture had
+insufficient research. With equal counts, acceptance removed one unit
+from the donor, while inadequate strength and an empty city removed none.
+Inspected the city and unit choices and outcomes. The
+[1,573 advisor checks and privacy probes](validation/m5a-exchange-regression.json)
+include rejection of an unlisted amount before saving and resuming the
+valid gold gift. Native suite passed 3,324 cases (local
+exchange-native.json SHA-256 `eb0dfccaa69caab686c80944f328663e91c28f4b0830de7c054c139fa44c98b6`).
+These synthetic positions do not establish visual parity or independent
+original behavior.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1010,12 +1032,12 @@ cases (local talk-native.json SHA-256
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
-| DP01 | Emissary and audience · V05 §§2,6 | open | — |
+| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. Compulsory, nuclear and caller checks remain. |
 | DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
-| DP03 | Technology exchange or sale · V05 §3 | open | — |
+| DP03 | Technology exchange or sale · V05 §3 | desktop checked | [Trade and help](#technology-and-military-gifts). |
 | DP04 | Tribute, threats and restitution · V05 §6 | open | — |
 | DP05 | Treaty and alliance · V04/V05 | open | — |
-| DP06 | Gifts and requests for aid · V05 §§4–5 | open | [Gold, aid and map exchange](#audiences-and-favors). Unit and technology branches remain. |
+| DP06 | Gifts and requests for aid · V05 §§4–5 | desktop checked | [Gold, aid and map exchange](#audiences-and-favors). [Unit, technology and invalid amount](#technology-and-military-gifts). |
 | DP07 | Favor and third-party war · V05 §4 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP08 | Alliance called or violated · V04/V05 | open | — |
 | DP09 | Withdraw troops or resolve intrusion · V04/V05 | open | — |

@@ -46,16 +46,20 @@ internal static class TechnologyNegotiationInteraction
         if (decision is TechnologyNegotiationDecision.Sale sale)
         {
             var offer = sale.Offer;
-            return new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologySale, $"Buy {offer.Advance.Name} from the {offer.Counterpart.Plural} for {offer.Price} gold?", new(Advance: offer.Advance.Name, Name: offer.Counterpart.Plural, Number: DiplomacyText.Number(offer.Price))),
+            InteractionSpec purchase = new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologySale, $"Buy {offer.Advance.Name} from the {offer.Counterpart.Plural} for {offer.Price} gold?", new(Advance: offer.Advance.Name, Name: offer.Counterpart.Plural, Number: DiplomacyText.Number(offer.Price))),
                 recipient(offer.Recipient), null, new([0, 1]))
             { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.BuyTechnology, "Buy technology"))]) };
+            AudienceDisplay.Technology(purchase, context.World, context.Process.Rules, sale, context.Statements);
+            return purchase;
         }
         var exchange = ((TechnologyNegotiationDecision.Exchange)decision).Offer;
         List<InteractionOption> choices = [new(0, DiplomacyText.Read(context, DiplomacyTextKind.Decline, "Decline")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.OfferTechnology, $"Offer {exchange.Best.Name}", new(Advance: exchange.Best.Name)))];
         if (exchange.Alternative is { } alternate)
         { choices.Add(new(2, DiplomacyText.Read(context, DiplomacyTextKind.OfferTechnology, $"Offer {alternate.Name}", new(Advance: alternate.Name)))); }
-        return new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologyExchange, $"The {exchange.Counterpart.Plural} propose a technology exchange, offering {exchange.Wanted.Name}.", new(Name: exchange.Counterpart.Plural, Advance: exchange.Wanted.Name)),
+        InteractionSpec trade = new(DiplomacyText.Read(context, DiplomacyTextKind.TechnologyExchange, $"The {exchange.Counterpart.Plural} propose a technology exchange, offering {exchange.Wanted.Name}.", new(Name: exchange.Counterpart.Plural, Advance: exchange.Wanted.Name)),
             recipient(exchange.Recipient), null, new(choices.Select(c => c.Value)))
         { Options = new(choices) };
+        AudienceDisplay.Technology(trade, context.World, context.Process.Rules, decision, context.Statements);
+        return trade;
     }
 }

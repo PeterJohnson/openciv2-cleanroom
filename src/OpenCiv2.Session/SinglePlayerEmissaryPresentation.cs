@@ -30,8 +30,9 @@ public sealed class SinglePlayerEmissaryPresentation(Func<OperationContext> curr
                 + (notice.Variant == 2 ? AudienceText.Read(context, AudienceTextKind.BothNuclearWeapons, " Their civilization also has nuclear weapons.") : ""),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         };
-        (context.Notify ?? throw new InvalidOperationException("Emissary presentation requires a scoped notice publisher"))(
-            new((byte)recipient), context.AudienceText is null ? text : AudienceText.Bound(text));
+        string message = context.AudienceText is null ? text : AudienceText.Bound(text);
+        (context.Notify ?? throw new InvalidOperationException("Emissary presentation requires a scoped notice publisher"))(new((byte)recipient), message);
+        (context.Statements ??= []).Add((recipient, message));
     }
 
     // The greeting itself supplies leader context in the persistent notice panel.

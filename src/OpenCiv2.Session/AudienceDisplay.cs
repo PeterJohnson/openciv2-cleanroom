@@ -8,14 +8,45 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Session;
 
+public sealed record AudienceAdvance(int Value, string Label, string Reference);
+
 /// <summary>V05 presentation facts bound to an issued question. Never runs an appraisal.</summary>
 public sealed record AudienceDisplay(string Heading, string Actor, string Nation, string Ruler, byte Portrait, string Attitude, string Agreement,
-    int Requests, int Patience, string Statement, bool Menu, OwnedList<InteractionOption> Advances)
+    int Requests, int Patience, string Statement, bool Menu, OwnedList<AudienceAdvance> Advances)
 {
     private static readonly ConditionalWeakTable<InteractionSpec, AudienceDisplay> displays = new();
     public static AudienceDisplay? Read(InteractionSpec? spec) => spec is not null && displays.TryGetValue(spec, out var result) ? result : null;
-    internal static void Restore(InteractionSpec prompt, GameState world, RuleState rules, DiplomaticConversationState saved)
+    internal static void Technology(InteractionSpec prompt, GameState world, RuleState rules, TechnologyNegotiationDecision decision, List<(int Recipient, string Text)>? messages)
     {
+        if (decision is TechnologyNegotiationDecision.Sale { Offer: var offer })
+        {
+            Bind(prompt, world, rules, offer.Recipient, offer.Counterpart.Civilization, "Technology sale", false, messages, offer.Advance);
+        }
+        else if (decision is TechnologyNegotiationDecision.Exchange { Offer: var trade })
+        {
+            Bind(prompt, world, rules, trade.Recipient, trade.Counterpart.Civilization, "Exchange advances", false, messages, trade.Wanted, trade.Best, trade.Alternative);
+        }
+    }
+    internal static void Restore(InteractionSpec prompt, GameState world, RuleState rules, DiplomaticAudienceState audience)
+    {
+        var conversation = audience.Conversation;
+        var tech = audience.Exchange ?? conversation?.Favor?.Exchange ?? conversation?.Proposal?.Demand?.Exchange;
+        var reception = audience.Emissary ?? conversation?.Emissary ?? audience.Opening?.Emissary ?? tech?.Emissary;
+        if (reception?.Pending is EmissaryDecision.Receive { Offer: var received })
+        {
+            Bind(prompt, world, rules, received.Actor.Civilization, received.Counterpart.Civilization, "Receive an emissary", false, null);
+            return;
+        }
+        if ((tech?.Sale?.Offer ?? tech?.Offer) is { } offered)
+        {
+            Technology(prompt, world, rules, offered, null);
+            return;
+        }
+        if (conversation is not { } saved)
+        {
+            return;
+        }
+
         if (saved.Menu is not null)
         {
             Bind(prompt, world, rules, saved.Actor, saved.Other, "Diplomatic audience", true, null);
@@ -96,6 +127,6 @@ public sealed record AudienceDisplay(string Heading, string Actor, string Nation
         displays.GetValue(prompt, _ => new(heading, string.IsNullOrWhiteSpace(name) ? "You" : name, string.IsNullOrWhiteSpace(nation) ? $"Civilization {other}" : nation,
             CivilizationText.Title(world, rules, other) + " " + CivilizationText.Leader(world, rules, other),
             unchecked((byte)world.Civilizations[other].Tribe), RuleText.Display(rules.Definitions.DiplomaticAttitudes[category].Name), agreement,
-            world.Civilizations[other].DiploRequestCount, DiplomaticStance.Patience(world, rules, actor, other), string.Join("\n", lines), menu, new(advances.OfType<ResearchOption>().Select(a => new InteractionOption(a.Identity, a.Name)))));
+            world.Civilizations[other].DiploRequestCount, DiplomaticStance.Patience(world, rules, actor, other), string.Join("\n", lines), menu, new(advances.OfType<ResearchOption>().Where(a => a.Identity is >= 0 and < RuleLimits.Advances).Select(a => new AudienceAdvance(a.Identity, a.Name, ResearchReference.Text(rules, ResearchTopic.Advance, a.Identity))))));
     }
 }

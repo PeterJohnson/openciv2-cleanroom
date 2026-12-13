@@ -161,8 +161,26 @@ internal sealed partial class EncyclopediaView : UserControl
             }
         }, DispatcherPriority.Input);
     }
-    internal void Reset(string message)
-    { Conceal(); IsVisible = true; error.Text = message; }
+    internal string? RuleReference { get; private set; }
+    internal void Reset(string message, string? reference = null)
+    {
+        Conceal();
+        IsVisible = true;
+        error.Text = message;
+        RuleReference = reference;
+        if (reference is not null)
+        {
+            detail.Children.Add(Text("Advance · Current rules", 20, true));
+            detail.Children.Add(Text(reference, 16));
+        }
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IsEffectivelyVisible && book is null)
+            {
+                controls["close"].Focus();
+            }
+        }, DispatcherPriority.Input);
+    }
     internal void RefreshArt()
     {
         foreach (var illustration in detail.GetLogicalDescendants().OfType<EncyclopediaIllustrationView>())
@@ -176,6 +194,7 @@ internal sealed partial class EncyclopediaView : UserControl
             IsVisible = false;
             book = null;
             Page = null;
+            RuleReference = null;
             history.Clear();
             position = -1;
             detail.Children.Clear();

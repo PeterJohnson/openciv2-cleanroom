@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -674,7 +674,7 @@ def main():
                     answer(-1)
                 else:
                     other=min(int(n) for n in initial['choices'] if 0<int(n)<8)
-                    if args.foreign in ('allies','intervene','refuse','audience','patience'):
+                    if args.foreign in ('unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','audience','patience'):
                         def meeting(prefix):
                             return wait(lambda s:(s.get('prompt') or '').startswith('audience.'+prefix))
                         answer(other+16)
@@ -686,7 +686,96 @@ def main():
                         menu=meeting('conversation')
                         capture('audience')
                         assert menu['audience']['Nation']=='Cedar Union'
-                        if args.foreign in ('intervene','refuse','allies'):
+                        if args.foreign in ('unit','rejected','vacant','share'):
+                            answer(8)
+                            meeting('gift')
+                            answer(1 if args.foreign=='share' else 3)
+                            if args.foreign=='share':
+                                meeting('gift-technology')
+                                capture('gift-technology')
+                                answer(1)
+                            else:
+                                cities=meeting('gift-city')
+                                capture('gift-city')
+                                answer(next(n for n in cities['choices'] if n!='-1'))
+                                if args.foreign=='unit':
+                                    units=meeting('gift-unit')
+                                    capture('gift-unit')
+                                    answer(next(n for n in units['choices'] if n!='-1'))
+                            returned=meeting('conversation')
+                            capture('outcome')
+                            message=returned['audience']['Statement']
+                            assert 'gift-notice-'+{'unit':'accept','share':'accept','vacant':'military-none','rejected':'military-no'}[args.foreign] in message,message
+                            answer(0)
+                            closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                            if args.foreign=='share':
+                                driver.key('F3')
+                                report('heading')
+                                answer(other)
+                                report('intelligence-heading')
+                                answer(3)
+                                assert '112' in report('known-advances')['choices']
+                                answer(-1)
+                            else:
+                                delta=len(initial['play']['Units'])-len(closed['play']['Units'])
+                                assert delta==(1 if args.foreign=='unit' else 0)
+                            checks.append(dict(name='gift-result',result=message))
+                        elif args.foreign in ('exchange','decline','sale','nosale','known','grant'):
+                            answer(7)
+                            wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.favor'))
+                            answer(1)
+                            if args.foreign not in ('grant','known'):
+                                action='sale' if args.foreign in ('sale','nosale') else 'exchange'
+                                state=wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.technology-'+action))
+                                capture('terms')
+                                if action=='sale':
+                                    assert 'number=1000' in state['prompt']
+                                else:
+                                    assert 'dialog.about.12' in state['termsHelp']
+                                driver.click(window,read()['termsHelp']['dialog.about.13'])
+                                page=wait(lambda s:s.get('encyclopediaOpen'))
+                                assert page['encyclopediaReference'].startswith('Advance 13\nRequires:')
+                                capture('reference')
+                                driver.key('Escape')
+                                same=wait(lambda s:s and not s.get('encyclopediaOpen'))
+                                assert same['command']['Interaction']['Id']==state['command']['Interaction']['Id']
+                                answer(1 if args.foreign in ('sale','exchange') else 0)
+                                if args.foreign=='exchange':
+                                    wait(lambda s:'13' in s.get('choices',{}))
+                                    capture('receive')
+                                    answer(13)
+                                    wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.favor'))
+                                    answer(0)
+                            reply=meeting('conversation')
+                            capture('reply')
+                            if args.foreign in ('grant','known'):
+                                notice='gift' if args.foreign=='grant' else 'unavailable'
+                                assert 'technology-notice-'+notice in reply['audience']['Statement']
+                            answer(0)
+                            closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                            driver.key('F6')
+                            science=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==6)
+                            capture('ours')
+                            known=[r['Key'] for r in science['advisorRows']]
+                            driver.key('Escape')
+                            wait(lambda s:not s.get('advisorsOpen'))
+                            driver.key('F3')
+                            report('heading')
+                            answer(other)
+                            report('intelligence-heading')
+                            answer(3)
+                            theirs=report('known-advances')
+                            capture('theirs')
+                            answer(-1)
+                            expected={'advance.8'}
+                            if args.foreign in ('exchange','decline'): expected.add('advance.12')
+                            if args.foreign in ('sale','exchange'): expected.add('advance.13')
+                            if args.foreign=='grant': expected.add('advance.23')
+                            assert set(known)==expected,known
+                            assert ('112' in theirs['choices'])==(args.foreign=='exchange'),theirs['choices']
+                            assert closed['play']['Gold']==(200 if args.foreign=='sale' else 1200)
+                            checks.append(dict(name='technology-result',remaining=closed['play']['Gold'],known=known,other=list(theirs['choices'])))
+                        elif args.foreign in ('intervene','refuse','allies'):
                             def favor(prefix):
                                 return wait(lambda s:(s.get('prompt') or '').startswith('diplomacy.'+prefix))
                             answer(7)

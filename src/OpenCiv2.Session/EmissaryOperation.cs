@@ -54,8 +54,10 @@ internal static class EmissaryInteraction
         List<InteractionOption> options = [new(0, AudienceText.Read(context, AudienceTextKind.Receive, "Receive emissary")), new(1, AudienceText.Read(context, AudienceTextKind.Refuse, "Refuse"))];
         if (offer.AllowIntelligence)
         { options.Add(new(2, AudienceText.Read(context, AudienceTextKind.Intelligence, "Intelligence report"))); }
-        return new(AudienceText.Read(context, AudienceTextKind.ReceivePrompt, $"Receive an emissary from {offer.Counterpart.Title} {offer.Counterpart.Leader} of the {offer.Counterpart.Plural}?", new(Title: offer.Counterpart.Title, Leader: offer.Counterpart.Leader, Name: offer.Counterpart.Plural)),
+        InteractionSpec receive = new(AudienceText.Read(context, AudienceTextKind.ReceivePrompt, $"Receive an emissary from {offer.Counterpart.Title} {offer.Counterpart.Leader} of the {offer.Counterpart.Plural}?", new(Title: offer.Counterpart.Title, Leader: offer.Counterpart.Leader, Name: offer.Counterpart.Plural)),
             recipient(offer.Actor.Civilization), null, new(options.Select(o => o.Value)))
         { Options = new(options) };
+        AudienceDisplay.Bind(receive, context.World, context.Process.Rules, offer.Actor.Civilization, offer.Counterpart.Civilization, "Receive an emissary", false, context.Statements);
+        return receive;
     }
 }

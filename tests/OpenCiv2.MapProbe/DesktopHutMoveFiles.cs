@@ -65,6 +65,59 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (foreignReport is "unit" or "rejected" or "vacant" or "share" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var them = ref world.Civilizations[other];
+                    us.Gold = 1200;
+                    us.Researching = them.Researching = -1;
+                    us.Advances = them.Advances = default;
+                    us.NumAdvances = them.NumAdvances = 0;
+                    for (int advance = 0; advance < RuleLimits.Advances; advance++)
+                    {
+                        var known = world.Globals.AdvanceKnownBy[advance].With(actor, false).With(other, false);
+                        if (advance == 8 || (advance == 12 && foreignReport is "unit" or "rejected" or "vacant" or "exchange" or "decline" or "share"))
+                        {
+                            known = known.With(actor);
+                            us.Advances = us.Advances.With(advance);
+                            us.NumAdvances++;
+                        }
+                        if (advance == 8 || advance == 13 && foreignReport != "known" || (advance >= 15 && advance <= 23 && foreignReport == "grant"))
+                        {
+                            known = known.With(other);
+                            them.Advances = them.Advances.With(advance);
+                            them.NumAdvances++;
+                        }
+                        world.Globals.AdvanceKnownBy[advance] = known;
+                    }
+                    if (foreignReport is "unit" or "rejected" or "vacant")
+                    {
+                        var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                        var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create, () => throw new InvalidOperationException("City fixture full"));
+                        var position = new MapPoint(10, 6);
+                        world.Map.TileAt(position).Terrain = Terrain.Grassland;
+                        var home = towns.Create(new((byte)actor), position) ?? throw new InvalidOperationException("No home");
+                        world.Entities.Cities.At(home).Name = "Woodbridge";
+                        if (foreignReport != "vacant")
+                        {
+                            var reserve = create.Create(new(UnitTypeIds.Warriors), new((byte)actor), position) ?? throw new InvalidOperationException("No reserve");
+                            world.Entities.Units.At(reserve).Home = home;
+                        }
+                        world.Globals.PowerRank[actor] = 6;
+                        world.Globals.PowerRank[other] = 2;
+                        us.MilitaryStrength = (ushort)(foreignReport == "rejected" ? 1 : 40);
+                        them.MilitaryStrength = 20;
+                    }
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
             if (foreignReport is "allies" or "intervene" or "refuse")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>

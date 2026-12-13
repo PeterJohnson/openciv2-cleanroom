@@ -1,0 +1,1058 @@
+[
+  {
+    "path": "build/m5a/foreignexchange800-9/receipt.json",
+    "sha256": "d1c9473f8e12663c1d12230f2672a42af6c34b39ff8683580b40b86b35f59864",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "f9d8516b12f286136721bae1bd0229bdd6caf6a70b00cad3c22f025e2cb1da03",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "d5108075178f49a5977ae31e39786a31cd39c77c82fa645a312399901ca81d1b",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "5d0e645a709b2d5d514156432a74e00f240ab8c1dbe10ff6db5de4b646ef7f3f",
+        "size": "800x600"
+      },
+      {
+        "name": "reference",
+        "sha256": "718e0b424ecf44cf09e7701fd415ae1364ccd7be8cc73e74b42093a0384d4e36",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "b8fff064fc1d35ece853ef351a7923936acf1a1bcb96d1b0331214223a91c4e3",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "28e1add9f898ec9c71479fcf59b8257adb93e73fd76d194486d04e324785ab54",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "25d560ed48d48084071e511a1da967699bafb7a231f4d40d67270978308b40a9",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "75f58856ba15c917ae297a7bbe31d350a8f9febe91ee8f32278411b72e58900d",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.12",
+          "advance.13"
+        ],
+        "other": [
+          "108",
+          "112",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "exchange"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignexchange1200-9/receipt.json",
+    "sha256": "d2bdd0f93164b779dbeb7eb5424eaf9e76e51521e5c0b43a753d0907eceb71e4",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "903e0b8ecce1b338d05ec64910096098c5480cf788d7eae65d65821ae99c8daa",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "0024d9d50d7f1f0426e4e2fd3d3960f26fbf6356a47d734e87a0375178a401e8",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "1f0769ec44a320800fded43c6e0b82e091687521f1e9754b3c13452220baff77",
+        "size": "1200x850"
+      },
+      {
+        "name": "reference",
+        "sha256": "99db25f222bc71ad76bb959a176e3adecfe91e7066370b20214aca010d4605bd",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "766c1d554d581cc738d6ed14d9ebdf92086e991f3620e5f0b0bab3cc772530d3",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "09a78ea46909e56793a7fc08413494e232b510dba6a0dcc2ac43bf2a24831a18",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "3050988e2e6522d422fd045633ace6bdd10e5daeb52c07f6f9894970cc9a59c4",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "f275af94aa4edbf6870622ae4e893df3129f1d3bb643f7cba7da535b715ea2fb",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.12",
+          "advance.13"
+        ],
+        "other": [
+          "108",
+          "112",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "exchange"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignsale800-9/receipt.json",
+    "sha256": "f6cab13b385580e88d8983491869f561f7b84d7ac4eec7f32481596bbc6c6575",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "67ff8a2e4691f29a4d7419e366cf143ae39bbd2f2c6d836b7e88e34368992b9e",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "ad22d66b056123a444770d556c88b263d49aaf9f8fb30fc650ee5f9b7cbc28ad",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "2a14ef7d8aad99866001880953fd4af4376ac002c560f004d2267157eca22972",
+        "size": "800x600"
+      },
+      {
+        "name": "reference",
+        "sha256": "718e0b424ecf44cf09e7701fd415ae1364ccd7be8cc73e74b42093a0384d4e36",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "7e13f20a7e603b5f1cb9b5063a11ca6e67f42747a5117a4c89fbdf26d89d73f1",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "8f7ded4d78d4ce07db71c843c36432c5fe0bbea775cbf4682a72ed04c3323e2e",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "adc0bba3681075ab2606af2f7ee30cba95c54d1b9f8b8317a99849561cfae213",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 200,
+        "known": [
+          "advance.8",
+          "advance.13"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "sale"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignsale1200-9/receipt.json",
+    "sha256": "370431b6bd17a14f2644fa5463c277c18ad8bfefdbc7105a6d34c43e7592bfd1",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "3d078ccc2e6d578ee4770fe4d09ed239e2696c6828b2ec17d7ade755a6ba7b97",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "11b4775e83a98e27b555662a327fdd837e3694fea45e9d30d7788008f98404b6",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "1b1a6c0f55d190383fb598c38024ada6ba1bf54b1a2a879e1c3da12612e3d0c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "reference",
+        "sha256": "99db25f222bc71ad76bb959a176e3adecfe91e7066370b20214aca010d4605bd",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "24ad4b0264ba2cacf37a41d40a4d5bd0f7b8dcb516d5e21ad7dc7e02d5c07299",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "f66876f670dbf2bbf61421a1e13624717e94a9cda85f3232d96118a5a3d0498f",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "5626dcb25edd97c743b63b9f545b08f7d6e0a89c69358bcc8924d21b92b4532e",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 200,
+        "known": [
+          "advance.8",
+          "advance.13"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "sale"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignknown800-9/receipt.json",
+    "sha256": "850d95e63ca2c6fd7f8a29debe5c782ca9f0ff2417ba84477639932124e5aa5c",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "dde2bcb5c9318dbf03420ebd7df302eeaddbe8129ba296f2d74f34dff6dbae7f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "ad22d66b056123a444770d556c88b263d49aaf9f8fb30fc650ee5f9b7cbc28ad",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "74aa7ea4a8405194574bab5bec85005ad27b50b825fede61d9ea05ec5dcb84a4",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "8a0ac5827b25ad6f5fbf58943ee2fd0dd350c91ba20cce1110f1b02be58bde33",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "ae43763bd9efc77e45d3c5d1768419925e4b138ff7c1f8f4cd894b5aca056117",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8"
+        ],
+        "other": [
+          "108",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "known"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignknown1200-9/receipt.json",
+    "sha256": "aa8dfb1ce48db84f6e3f7489452c091bfd32a526b2b74deeaa54cad4409a8ff7",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "41398f372cbd821a11e05bf54306df3453a9859c8769bf4316f1f16cca9883a8",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "11b4775e83a98e27b555662a327fdd837e3694fea45e9d30d7788008f98404b6",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "75339e782b38fb87893e9e618e066497cdb16d85fcfe498cc3405bb1c58f2f70",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "38fdd769b66a8f4dd91237fb8d4a515eb5cb8f376cfb64daf82d9edb5e17b82a",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "ab1e213d8b3749076b006ec803847f1b1ca96a49c7ff378b220eddb51778d171",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8"
+        ],
+        "other": [
+          "108",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "known"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreigngrant800-9/receipt.json",
+    "sha256": "b6f5ea11d101d94ea5498b1eca7bec47c543b8fde3754397f175af82046bceef",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "e600cc2ea3ae8df811d3ddbbc2675d9674761c49e225481237af5dc979c34b34",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "ad22d66b056123a444770d556c88b263d49aaf9f8fb30fc650ee5f9b7cbc28ad",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "ca822e7c086800173aa31cec2dc0c9d9837f576e550599e5c7162c66b76040ec",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "22de65ae1f21188a5289946f24d84e80c71f538f3ed8bc172898a12004fcb56c",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "c6fb83ea4eb45ca61253fe06d546dee6a92447cfa47edb3709177860fecdd456",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.23"
+        ],
+        "other": [
+          "108",
+          "113",
+          "115",
+          "116",
+          "117",
+          "118",
+          "119",
+          "120",
+          "121",
+          "122",
+          "123",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "grant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreigngrant1200-9/receipt.json",
+    "sha256": "b22f09b138f2ada08d0e3d4455d452e83339f17ca184881e0e853d94ae651d90",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "d6fcea070970bea39be65db699c42f83f2038f513d7a9dc3017cd7790012367a",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "11b4775e83a98e27b555662a327fdd837e3694fea45e9d30d7788008f98404b6",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "e4a3db2d2decafab7e3bc916d930957305e067686eb74893478a72faf10df066",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "2f7166e67721dd065722bcfdbe6514c8640b4d48b1a7f18cdda8dd1b44dd7698",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "f26c0369f8ff526a3d56f6ad786727fcf66931e7cb0d665575a7d4d7dde74aeb",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.23"
+        ],
+        "other": [
+          "108",
+          "113",
+          "115",
+          "116",
+          "117",
+          "118",
+          "119",
+          "120",
+          "121",
+          "122",
+          "123",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "grant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignunit800-9/receipt.json",
+    "sha256": "cecad2e376db4c8e8e365e4b1f22c36da4e4b59372dd4e449b2249e3207a03d0",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "c7aaf455db2c9aba121670be9cf8c80e0bc032a3a75fde43bcc3ce70a49bf907",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "9328ea72a61c21f1cea089a97b15d9664ff0a5818bed6ee2e7d39b2fc3d33240",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "bfb117343b21a3c50988be59cdf6a24d1de8a79ca3bbca3cb4ca40f9c1725680",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "b2ecc198e43dc0e9b9d9e65783b62fda70a2dde4ba09dce2a14c4e25369814d4",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-unit",
+        "sha256": "1f5a4ae3d7c23cfff2d0c5417f8887cece02e2f176376913a192f074366d3125",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "f6ffd083d1c43bd0047ede572f0e304da27f458235be6ba5452fab5d4f932d8b",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-accept caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "unit"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignunit1200-9/receipt.json",
+    "sha256": "314310cdde25638df30ca700424da9a4e8637aba367cf33fd3e940d05065f2d9",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "c2d031a08a811298127352e0b84f93834e2a9b94a58dc15a6305228de49c1e76",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "8bf6d51524172a8737e2c830ce10c6f102aa49359e06ccc01fc35e67bd50a432",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "c1fa29e45cf8b9880b4623b0a674e436a0c288d3c79b146234f0fa06bcfaf94d",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "4a15a258420c867197b9abb9becd851268d64e05d8d65bf7861d39d42f5ddf13",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-unit",
+        "sha256": "9fa283d562e307893cfdae0b7ef19749c4ff65291b0a4fd4e28178c6e1fcefc2",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "29ac7d6cd14f30a358376f676457d22848424f3fd352df4da55e705926d3aaa9",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-accept caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "unit"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignshare800-9/receipt.json",
+    "sha256": "8369c7c3187af10a0b79d3fe974b7830325b725618bfb585431237d84de071a1",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "73836046a775094d967e7853746ab925af62f43b80bdef1c62ad4a7166fa670f",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "d5108075178f49a5977ae31e39786a31cd39c77c82fa645a312399901ca81d1b",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-technology",
+        "sha256": "339bf90b0dd56d01a41c4962d3dd7ad0a2402a32f1dc26e7b6f590f022bf4e2d",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "6afa2b0ca97f8773659e2a17ad52fc66d71f6b00999e65cc5423192c3d043a58",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-accept caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "share"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignshare1200-9/receipt.json",
+    "sha256": "57120be74cb9a6ffa1701a9f0633e4947e05737c2fad9ef89358b6fe8291f1ee",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "0390a6e6a3d6f61fa569a86b09f6953cdae8b1538b15f839c08fd046ba242961",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "0024d9d50d7f1f0426e4e2fd3d3960f26fbf6356a47d734e87a0375178a401e8",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-technology",
+        "sha256": "0a4341a1d31efae1dca010bf0557ddffb1128ad9245f8a50714664ba4188212c",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "ba537f3d11443995f2784c2e34726fb64ba73e7b4f42bd6a0e8b085daf4449b7",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-accept caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "share"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignrejected800-9/receipt.json",
+    "sha256": "b6c863c1dbeb380aefa9dfb2e579b08c45286ca0ebc208f9afedb32d5d5754a7",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "7865a06e2ab9f5e1805d37a3eaa556f56ef85baeb84891b2be2272df94b28257",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "9328ea72a61c21f1cea089a97b15d9664ff0a5818bed6ee2e7d39b2fc3d33240",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "bfb117343b21a3c50988be59cdf6a24d1de8a79ca3bbca3cb4ca40f9c1725680",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "b2ecc198e43dc0e9b9d9e65783b62fda70a2dde4ba09dce2a14c4e25369814d4",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "b9bff40e5e93665e3a6a2d458b4e3d1cc13566bcc2dcd8afbf3a75f578bb7eab",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-military-no caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "rejected"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignrejected1200-9/receipt.json",
+    "sha256": "63b1e240f9ebb526f2593a2091a244b80a20b57cee110356da7f94b8c3772899",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "c12aa8dcc4ba760755d936d80b9bb57657653824412f941290cbeebd6d9b2b5e",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "8bf6d51524172a8737e2c830ce10c6f102aa49359e06ccc01fc35e67bd50a432",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "c1fa29e45cf8b9880b4623b0a674e436a0c288d3c79b146234f0fa06bcfaf94d",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "4a15a258420c867197b9abb9becd851268d64e05d8d65bf7861d39d42f5ddf13",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "afd395c2b7b8335d48e6b1752e5d0563651e0c7cfd2f9453043db49166c22822",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-military-no caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "rejected"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignvacant800-9/receipt.json",
+    "sha256": "9935b6a359946749a7a20dfae7089ce4f9bd44944b1087f999147d59df30cc8f",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "4484eefd8f50d1b841483bc8ba4d6d8e5424ca79faa074227b7fb291ab58606b",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "9328ea72a61c21f1cea089a97b15d9664ff0a5818bed6ee2e7d39b2fc3d33240",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "bfb117343b21a3c50988be59cdf6a24d1de8a79ca3bbca3cb4ca40f9c1725680",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "b2ecc198e43dc0e9b9d9e65783b62fda70a2dde4ba09dce2a14c4e25369814d4",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "5a3f32a32b40b46b7f8a04b552426f23c13a57878e96f5802315f2b46de8777f",
+        "size": "800x600"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-military-none caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "vacant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignvacant1200-9/receipt.json",
+    "sha256": "f7844af38b59b9dcbd3311286032b803db410e20fd70eab997faa0241cc9366c",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "72ae408af4872fa95709e1bf6e08adade765f366c192db5bed5b821f3a34bbdf",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "da14f3768957a9dbb5aef9e2342e250080356b3adf13508af292ba2b3d2c8157",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "076ae20330f0e42d1c738aa868acbfcbe040137b461b3082351598de2e024c0d",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-city",
+        "sha256": "3b0f766e938492b9cd9b34f1788ca57ee72591a9672838e1f1f7d694fcc68bf6",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "1aaf65a50926e311f186d2012bbccb38fa890efde78f344163c41840b4a7cd97",
+        "size": "1200x850"
+      },
+      {
+        "name": "gift-result",
+        "result": "audience.gift-notice-military-none caf\u00e9 %STRING0 ^ | name=Cedar Union"
+      },
+      {
+        "name": "foreign-return",
+        "variant": "vacant"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreigndecline800-9/receipt.json",
+    "sha256": "c721441966ff1e2a449f6200e19bbdefd5d5784f8124f76313354a4f7d0a1521",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "eb43f08fa9fd97c957268cabbee832bf0bba5e6a43e5b6a650a10e7e3d4498af",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "d5108075178f49a5977ae31e39786a31cd39c77c82fa645a312399901ca81d1b",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "5d0e645a709b2d5d514156432a74e00f240ab8c1dbe10ff6db5de4b646ef7f3f",
+        "size": "800x600"
+      },
+      {
+        "name": "reference",
+        "sha256": "718e0b424ecf44cf09e7701fd415ae1364ccd7be8cc73e74b42093a0384d4e36",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "24c92ea815db0a425ded3267a1fa8b8b99c9241fc760b2a6f56921937b1f8c88",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "9444769536d62e459a9d9bc09c63e33b8b42936ec4692529181256d154d7ca63",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "adc0bba3681075ab2606af2f7ee30cba95c54d1b9f8b8317a99849561cfae213",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.12"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "decline"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreigndecline1200-9/receipt.json",
+    "sha256": "0294bc6c07556984ac34e8a13b057ad7cc8fdb346ebf5ca3e3d0443f0340614a",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "1037cde265ef276abe35ae9ce045eecbaa1e56395ab92dc6296729ba9076acaf",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "0024d9d50d7f1f0426e4e2fd3d3960f26fbf6356a47d734e87a0375178a401e8",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "1f0769ec44a320800fded43c6e0b82e091687521f1e9754b3c13452220baff77",
+        "size": "1200x850"
+      },
+      {
+        "name": "reference",
+        "sha256": "99db25f222bc71ad76bb959a176e3adecfe91e7066370b20214aca010d4605bd",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "b8e90faa8caa2f5be154917a3c059086a152ed7e2bcf45bb064c5054c432f22e",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "d3b27f4a4c2ef784e0fae6892eb94bb0a8f572e7ab065ef89607bd7fdc504a1d",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "8186902612c820bb2cef7e9cf9b7e7d5f10e8271f33f7caed38381533e7d518d",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8",
+          "advance.12"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "decline"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignnosale800-9/receipt.json",
+    "sha256": "ca0e5d66cc4e54f6d2a48c894e83dc1c22d2e41915b2144ad13f4977ad972525",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "1b4074c0142366c449bbf853099ab1845bc7c74103889ff065497b22d5e7f1da",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "3cdaa6f79a3cedb0218d1391d0f1f532a58c9040404492bc059d1723b1b8b4d7",
+        "size": "800x600"
+      },
+      {
+        "name": "audience",
+        "sha256": "ad22d66b056123a444770d556c88b263d49aaf9f8fb30fc650ee5f9b7cbc28ad",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "2a14ef7d8aad99866001880953fd4af4376ac002c560f004d2267157eca22972",
+        "size": "800x600"
+      },
+      {
+        "name": "reference",
+        "sha256": "718e0b424ecf44cf09e7701fd415ae1364ccd7be8cc73e74b42093a0384d4e36",
+        "size": "800x600"
+      },
+      {
+        "name": "reply",
+        "sha256": "24c92ea815db0a425ded3267a1fa8b8b99c9241fc760b2a6f56921937b1f8c88",
+        "size": "800x600"
+      },
+      {
+        "name": "ours",
+        "sha256": "8a0ac5827b25ad6f5fbf58943ee2fd0dd350c91ba20cce1110f1b02be58bde33",
+        "size": "800x600"
+      },
+      {
+        "name": "theirs",
+        "sha256": "adc0bba3681075ab2606af2f7ee30cba95c54d1b9f8b8317a99849561cfae213",
+        "size": "800x600"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "nosale"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  },
+  {
+    "path": "build/m5a/foreignnosale1200-9/receipt.json",
+    "sha256": "e468b11f7c1fef2af8059efddc06837708395153b03854c464ca64573eab8e56",
+    "driver": "949a1291443687bf2ee87be69da47b0da9e8c6415bdcd3dd0375543e24534031",
+    "fixture": "f5b6a4dc0f4afc1ac5b21c19ab7d36c8010df5af17bc7af122e2a3b892d74564",
+    "checks": [
+      {
+        "name": "foreign",
+        "sha256": "d4ae26ba24c0c6e5207eb0b92afa997229ea0de539ef03dbb3533461db0fea52",
+        "size": "1200x850"
+      },
+      {
+        "name": "audience",
+        "sha256": "11b4775e83a98e27b555662a327fdd837e3694fea45e9d30d7788008f98404b6",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "1b1a6c0f55d190383fb598c38024ada6ba1bf54b1a2a879e1c3da12612e3d0c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "reference",
+        "sha256": "99db25f222bc71ad76bb959a176e3adecfe91e7066370b20214aca010d4605bd",
+        "size": "1200x850"
+      },
+      {
+        "name": "reply",
+        "sha256": "b8e90faa8caa2f5be154917a3c059086a152ed7e2bcf45bb064c5054c432f22e",
+        "size": "1200x850"
+      },
+      {
+        "name": "ours",
+        "sha256": "38fdd769b66a8f4dd91237fb8d4a515eb5cb8f376cfb64daf82d9edb5e17b82a",
+        "size": "1200x850"
+      },
+      {
+        "name": "theirs",
+        "sha256": "8186902612c820bb2cef7e9cf9b7e7d5f10e8271f33f7caed38381533e7d518d",
+        "size": "1200x850"
+      },
+      {
+        "name": "technology-result",
+        "remaining": 1200,
+        "known": [
+          "advance.8"
+        ],
+        "other": [
+          "108",
+          "113",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "name": "foreign-return",
+        "variant": "nosale"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e3685ca7b25c3b7476ba325c0287c5262723242251186f5fefea56153a3afb81"
+  }
+]

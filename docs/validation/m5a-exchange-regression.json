@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regexchange9/desktop-advisors": {
+    "identitySha256": "f57457cc7b3c9642835ac25c1f8e8831f420056424c0c8aa68ef63318da76632",
+    "result": {
+      "passed": true,
+      "checks": 1573,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "84a10f61f3ec1f51c7119b897b305d25f474d62a4035e04f2d33f0b635134fa8",
+      "OpenCiv2.MapProbe": "bae7e82ad4bbeaa125ee4edf83090d77c2ab919abe04ee17f9607c244db95adb",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regexchange9/desktop-bindings": {
+    "identitySha256": "8e008e93922ba6e179c30b8d47755610a6d3a0607880c1a5db188b719eaa0fb0",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "84a10f61f3ec1f51c7119b897b305d25f474d62a4035e04f2d33f0b635134fa8",
+      "OpenCiv2.MapProbe": "bae7e82ad4bbeaa125ee4edf83090d77c2ab919abe04ee17f9607c244db95adb"
+    }
+  },
+  "build/m5a/ship-regexchange9/desktop-hotseat-owner": {
+    "identitySha256": "b782be846c86dcec897add3d41f771a2e3d5e3af1d9ab9afbcbf9a7d29836b4f",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "84a10f61f3ec1f51c7119b897b305d25f474d62a4035e04f2d33f0b635134fa8",
+      "OpenCiv2.MapProbe": "bae7e82ad4bbeaa125ee4edf83090d77c2ab919abe04ee17f9607c244db95adb"
+    }
+  }
+}

@@ -1175,11 +1175,13 @@ internal sealed partial class SinglePlayerView : UserControl
         ConcealCredits();
         encyclopediaInteraction = interaction;
         encyclopediaSubject = subject;
+        string? ruleDetails = interaction is not null && subject?.Kind == EncyclopediaSubjectKind.Advance
+            ? AudienceDisplay.Read(dialog.Model?.Spec)?.Advances.FirstOrDefault(a => a.Value == subject.Slot)?.Reference : null;
         try
         {
             var pages = owner.PrepareEncyclopediaPages();
             if (pages is null)
-            { encyclopedia.Reset("Civilopedia content is unavailable for this game."); }
+            { encyclopedia.Reset("Civilopedia content is unavailable for this game.", ruleDetails); }
             else
             {
                 encyclopediaObserver = pages.Observer;
@@ -1191,12 +1193,12 @@ internal sealed partial class SinglePlayerView : UserControl
                     _ => subject.Slot >= 39 ? OpenCiv2.Formats.Content.EncyclopediaKind.Wonder : OpenCiv2.Formats.Content.EncyclopediaKind.Improvement
                 }, subject.Slot).TopicId;
                 if ((subject is not null || terrainSlot is not null) && topic is null)
-                { encyclopedia.Reset("No Civilopedia entry is available for this subject."); }
+                { encyclopedia.Reset("No Civilopedia entry is available for this subject.", ruleDetails); }
                 else
                 { encyclopedia.Open(pages, topic, category); }
             }
         }
-        catch (Exception problem) { encyclopedia.Reset("Unable to load Civilopedia: " + problem.Message); }
+        catch (Exception problem) { encyclopedia.Reset("Unable to load Civilopedia: " + problem.Message, ruleDetails); }
         Refresh();
     }
     private void ExportScenario() => ExportWorld(false);
@@ -1671,6 +1673,9 @@ internal sealed partial class SinglePlayerView : UserControl
         command = panel.View.Command,
         lastMovement = boundPlayer is null ? null : lastMovement,
         audience = AudienceDisplay.Read(dialog.Model?.Spec),
+        termsHelp = boundPlayer is not null && dialog.IsVisible && AudienceDisplay.Read(dialog.Model?.Spec) is not null ?
+            dialog.GetLogicalDescendants().OfType<Button>().Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("dialog.about.", StringComparison.Ordinal) == true)
+              .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
         foreignHelp = dialog.ForeignHelp is { } help ? Box(help) : null,
         embassyCities = dialog.EmbassyCities is { } cities ? Box(cities) : null,
         embassyCity = dialog.EmbassyDetail?.Text,
@@ -1691,6 +1696,7 @@ internal sealed partial class SinglePlayerView : UserControl
         throneOpen = throne.IsVisible,
         throneRoom = boundPlayer is not null && throne.IsVisible ? throne.Presentation?.Room : null,
         encyclopediaOpen = encyclopedia.IsVisible,
+        encyclopediaReference = encyclopedia.RuleReference,
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,
         encyclopediaTree = encyclopedia.TreeVisible,
         encyclopediaControls = boundPlayer is not null && encyclopedia.IsVisible ? encyclopedia.Controls.ToDictionary(x => x.Key, x => Box(x.Value)) : null,

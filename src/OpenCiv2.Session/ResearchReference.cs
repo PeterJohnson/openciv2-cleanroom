@@ -22,10 +22,12 @@ internal static class ResearchReference
         }, page.Identity).Target() : null;
 
     internal static string Text(OperationContext context, ResearchTopic topic, int identity)
+        => Text(context.Process.Rules, topic, identity, context);
+    internal static string Text(RuleState rules, ResearchTopic topic, int identity, OperationContext? context = null)
     {
-        var snapshot = context.Process.Rules.Definitions.Snapshot();
+        var snapshot = rules.Definitions.Snapshot();
         string Text(ResearchInformationKind kind, string stock, ResearchInformationValues? values = null)
-            => ResearchText.Information(context, kind, stock, values);
+            => context is null ? stock : ResearchText.Information(context, kind, stock, values);
         string Prerequisite(int? advance) => advance is { } value ? RuleText.Display(snapshot.Advances[value].Identity.Name) : Text(ResearchInformationKind.None, "None");
         static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
         string Dependent(EncyclopediaDependent dependent)
@@ -99,7 +101,7 @@ internal static class ResearchReference
             default:
                 throw new ArgumentOutOfRangeException(nameof(topic));
         }
-        if (context.ResearchInformationText is not null && page.Length > NativeResearchInformationText.MaximumCharacters)
+        if (context?.ResearchInformationText is not null && page.Length > NativeResearchInformationText.MaximumCharacters)
         { throw new InvalidDataException("Research reference exceeds the supported message bound"); }
         return page;
     }

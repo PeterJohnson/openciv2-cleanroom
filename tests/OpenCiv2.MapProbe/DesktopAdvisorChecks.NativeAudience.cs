@@ -52,6 +52,9 @@ internal static partial class DesktopAdvisorChecks
                     && dialog.Model!.Spec.Options!.Any(o => o.Label.Contains("audience.gold-amount", StringComparison.Ordinal)), "gift choices use native labels and Core amounts");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                 var options = dialog.Model.Spec.Options;
+                Require(!game.Player.Reply(identity.Interaction, int.MaxValue).Accepted, "A gift outside the offered amounts is rejected");
+                view.Tick(false);
+                Require(dialog.Model?.Identity == identity && runtime.World.Civilizations[actor].Gold == 200 && runtime.World.Civilizations[other].Gold == 300, "Invalid gift retains the private decision and both balances");
                 Require(Find(view, "single-player.save").IsEffectivelyEnabled, "native decision admits Save");
                 Click(Find(view, "single-player.save")); Require(saves == 1, "Save writes the native private gift boundary");
                 var saved = NativeScenarioOwnerStateCodec.Decode(File.ReadAllBytes(path)); var command = saved.PendingPlayerCommand!.Value;
