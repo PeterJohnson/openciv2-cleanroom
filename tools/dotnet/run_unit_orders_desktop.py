@@ -217,6 +217,66 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_encounter(driver, window, wait, read, capture, checks, variant, root, probe):
+    start = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
+    active = start['play']['ActiveUnit']
+    def free(s):
+        return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    capture('approach')
+    driver.key('Left' if variant=='outside' else 'Right')
+    if variant!='outside':
+        def offer():
+            shown=wait(lambda s:'Expel' in (s.get('prompt') or '') and s.get('focusedReply')==0)
+            assert 'Near Juniper' in shown['visiblePrompt'] and ('Cease-fire' if variant=='truce' else 'Peace') in shown['visiblePrompt']
+            assert set(shown['choices'])=={'0','1','2'}
+            return shown
+        offer()
+        capture('encounter')
+        if variant=='standdown':
+            driver.key('Escape')
+            assert wait(free)['play']['ActiveUnit']==active
+            driver.key('Right')
+            offer()
+            time.sleep(.2)
+            driver.click(window,read()['choices']['2'])
+        elif variant in ('expel','unnamed'):
+            driver.key('Return')
+        else:
+            driver.click(window,read()['choices']['1'])
+    if variant in ('challenge','outside','overrule','reprisal','truce'):
+        relation='Cease-fire and tribute' if variant=='truce' else 'Peace'
+        warning=wait(lambda s:relation in (s.get('visiblePrompt') or '') and s.get('focusedReply')==0 and '2' not in (s.get('choices') or {}))
+        capture('warning')
+        if variant=='truce':
+            driver.key('Return')
+        else:
+            driver.click(window,read()['choices']['1' if variant in ('overrule','reprisal') else '0'])
+    result=wait(free)
+    # U06 charges movement on combat entry, before V04 checks the treaty.
+    after = result['play']['ActiveUnit']
+    assert after and (after==active)==(variant in ('standdown','expel','unnamed'))
+    capture('result')
+    driver.click(window,read()['controls']['tools'])
+    log=wait(lambda s:s.get('log') is not None)['log']
+    if variant=='overrule':
+        assert 'blocks an attack' in log,log
+    if variant=='reprisal':
+        assert 'because of their aggression' in log,log
+    if variant=='outside':
+        assert 'cannot be expelled' in log,log
+    if variant in ('expel','unnamed'):
+        assert ('Hillside' if variant=='expel' else 'an undisclosed location') in log,log
+    capture('notices')
+    driver.key('Escape')
+    wait(lambda s:s.get('log') is None)
+    saved=root/'Single-Loaded.oc2save'
+    saved.unlink(missing_ok=True)
+    driver.play_command(window,wait,'save')
+    wait(lambda s:s.get('message','').startswith('Saved to ') and saved.exists())
+    subprocess.run(['dotnet',str(probe),'--verify-encounter',str(saved),variant],check=True)
+    checks.append(dict(name=variant,active=active,nextUnit=after,log=log,save=identity.sha(saved)))
+
+
 def check_market(driver, window, wait, read, capture, checks, variant):
     start = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits')
     driver.key('v')
@@ -1045,6 +1105,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
@@ -1054,12 +1115,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -1142,7 +1203,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.market:
+            if args.encounter:
+                check_encounter(driver, window, wait, read, capture, checks, args.encounter, root, args.probe)
+            elif args.market:
                 check_market(driver, window, wait, read, capture, checks, args.market)
             elif args.landing:
                 check_landing(driver, window, wait, read, capture, checks, args.landing, args.route)

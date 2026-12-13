@@ -1693,6 +1693,32 @@ binding, hotseat and bundled saves. The two generated gesture runs passed
 14 checks each and the city runs passed 43 each. The focused P01, P06,
 W03 and C07 selection passed 61 checks. All 3,324 native cases passed.
 
+## Border encounters
+
+[Sixteen runs](validation/m5a-encounters.json) exercise U02 movement
+from a native position at both sizes. Each ends in Save and a separate
+process checking the saved result. The initial pilot also opened an
+emissary audience. The fixtures here set recent contact to isolate combat
+entry. See [Borders and diplomatic news](#borders-and-diplomatic-news)
+for V04 protests, withdrawal and the DP10 notices.
+
+- **MP14** Check the intruder, Juniper, tile, treaty and default Expel.
+  Press Escape, retry and select Cancel. Expel to Hillside with Enter,
+  repeat with an unnamed destination and verify the notice fallback.
+  Both cancellation and expulsion leave the mover ready. Outside friendly
+  territory, check the refusal in the log and decline the subsequent
+  attack. Verify the visitor's position and treaty in both directions.
+- **MP15** Choose Attack. Decline a peace violation and use the safe
+  default on a cease-fire with tribute. Proceed under Democracy and
+  check the Senate veto. U06 charges movement before V04 admission.
+  All three leave the treaty intact and select the next unit. In the
+  permitted reprisal case, check the Senate reason, combat, focus and
+  bilateral war. These checks cover entry, not MP16 visual effects.
+
+The [desktop controls](validation/m5a-encounter-controls.json) cover
+advisors, binding, hotseat and bundled saves. The U02, U06 and V04
+selection passed 265 checks. All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1739,8 +1765,8 @@ W03 and C07 selection passed 61 checks. All 3,324 native cases passed.
 | MP11 | Paradrop · U05 | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
 | MP12 | Airlift · U05 | desktop checked | [Transport](#transport). |
 | MP13 | Movement interruption · U02/U05 | open | — |
-| MP14 | Border encounter · U02/V04 | open | — |
-| MP15 | Hostile action · U06/V04 | open | — |
+| MP14 | Border encounter · U02/V04 | desktop checked | [Border encounters](#border-encounters). |
+| MP15 | Hostile action · U06/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP16 | Battle, special attack and result · U06/U07 | open | — |
 | MP17 | Village, landing or uprising · W06/U02 | open | — |
 | MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |

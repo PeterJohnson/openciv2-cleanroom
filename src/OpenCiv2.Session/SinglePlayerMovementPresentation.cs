@@ -71,12 +71,16 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
         ForeignUnitNoticeKind.RequiresFighter => MovementText.Read(Current, MovementTextKind.ForeignRequiresFighter, $"Your {notice.UnitName} cannot make this attack. A fighter is required.", new(Unit: notice.UnitName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
-    public void Notice(ExpulsionNotice notice) => Tell(notice.Recipient, notice.Kind switch
+    public void Notice(ExpulsionNotice notice)
     {
-        ExpulsionNoticeKind.CannotExpel => MovementText.Read(Current, MovementTextKind.ExpulsionCannotExpel, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} cannot be expelled.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName)),
-        ExpulsionNoticeKind.VictimReturned => MovementText.Read(Current, MovementTextKind.ExpulsionVictimReturned, $"The {notice.Offer.ActorPlural} expelled the {notice.Offer.VictimAdjective} {notice.Offer.TargetName} to {notice.CityName}.", new(Name: notice.Offer.ActorPlural, Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
-        ExpulsionNoticeKind.AlliedReturn => MovementText.Read(Current, MovementTextKind.ExpulsionAlliedReturn, $"The allied {notice.Offer.VictimAdjective} {notice.Offer.TargetName} returned to {notice.CityName}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
-        ExpulsionNoticeKind.Expelled => MovementText.Read(Current, MovementTextKind.ExpulsionExpelled, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} was expelled to {notice.CityName}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: notice.CityName)),
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+        string place = string.IsNullOrWhiteSpace(notice.CityName) ? "an undisclosed location" : notice.CityName;
+        Tell(notice.Recipient, notice.Kind switch
+        {
+            ExpulsionNoticeKind.CannotExpel => MovementText.Read(Current, MovementTextKind.ExpulsionCannotExpel, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} cannot be expelled.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName)),
+            ExpulsionNoticeKind.VictimReturned => MovementText.Read(Current, MovementTextKind.ExpulsionVictimReturned, $"The {notice.Offer.ActorPlural} expelled the {notice.Offer.VictimAdjective} {notice.Offer.TargetName} to {place}.", new(Name: notice.Offer.ActorPlural, Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
+            ExpulsionNoticeKind.AlliedReturn => MovementText.Read(Current, MovementTextKind.ExpulsionAlliedReturn, $"The allied {notice.Offer.VictimAdjective} {notice.Offer.TargetName} returned to {place}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
+            ExpulsionNoticeKind.Expelled => MovementText.Read(Current, MovementTextKind.ExpulsionExpelled, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} was expelled to {place}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
+            _ => throw new ArgumentOutOfRangeException(nameof(notice))
+        });
+    }
 }

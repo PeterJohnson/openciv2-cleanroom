@@ -943,6 +943,46 @@ internal static class DesktopHutMoveFiles
                             MapKnowledge.Remember(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, from);
                         }
+                        if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce")
+                        {
+                            int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
+                            var other = new CivilizationSlot((byte)rival);
+                            definitions.Units[2] = definitions.Units[0] with
+                            { Identity = definitions.Units[2].Identity, Attack = 4, Role = RuleRole.Attack };
+                            definitions.Units[46] = definitions.Units[0] with
+                            { Identity = definitions.Units[46].Identity, Attack = 0, Role = RuleRole.Diplomacy };
+                            ref var us = ref world.Civilizations[observer.Value];
+                            us.UnitsActive[0]--;
+                            us.UnitsActive[2]++;
+                            world.Entities.Units.At(settler.Slot).Type = new(2);
+                            us.Treaties[rival] = world.Civilizations[rival].Treaties[observer.Value] =
+                                new() { Contact = true, Peace = true };
+                            if (order is "overrule" or "reprisal")
+                            {
+                                us.Government = Government.Democracy;
+                                us.DiploRandom = (byte)(order == "overrule" ? 90 : 0);
+                                world.Civilizations[rival].Treaties[observer.Value].SneakAttack = order == "reprisal";
+                            }
+                            if (order == "truce")
+                                us.Treaties[rival] = world.Civilizations[rival].Treaties[observer.Value] =
+                                    new() { Contact = true, Ceasefire = true, Tribute = true };
+                            var position = new MapPoint(from.X + (order == "outside" ? -2 : 2), from.Y);
+                            var home = new MapPoint(from.X - 4, from.Y);
+                            foreach (var point in new[] { position, home })
+                            {
+                                world.Map.TileAt(point).Terrain = Terrain.Grassland;
+                                world.Map.TileAt(point).Region = site.Region;
+                            }
+                            var refuge = towns.Create(other, home) ?? throw new InvalidOperationException("Missing refuge");
+                            world.Entities.Cities.At(refuge).Name = order == "unnamed" ? "" : "Hillside";
+                            world.Entities.Cities.At(refuge).Size = 6;
+                            BuildingQueries.SetBuilding(world, refuge, BuildingIds.Palace, true);
+                            us.LastContactTurn[rival] = world.Civilizations[rival].LastContactTurn[observer.Value] = world.Globals.Turn;
+                            var intruder = create.Create(new(46), other, position) ?? throw new InvalidOperationException("Missing intruder");
+                            MapKnowledge.Explore(world, observer.Value, position);
+                            MapKnowledge.Remember(world, observer.Value, position);
+                            MapKnowledge.MarkUnitSeen(world, intruder, observer.Value);
+                        }
                         if (order is "market" or "unseen" or "notrade" or "investigated" or "ownvisit")
                         {
                             int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
@@ -1119,6 +1159,43 @@ internal static class DesktopHutMoveFiles
         }
         if (!Escorts(before, false).SequenceEqual(Escorts(after, true))) throw new InvalidDataException("Escort order changed");
     }
+    internal static void CheckEncounter(string path, string outcome)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+        {
+            var world = runtime.World;
+            if (outcome == "reprisal")
+            {
+                int local = owner.Game.Player.Identity.Observer.Value;
+                int rival = Enumerable.Range(1, 7).First(i => i != local && world.Globals.CivsAlive.Contains(i));
+                if (!world.Civilizations[local].Treaties[rival].War || !world.Civilizations[rival].Treaties[local].War)
+                    throw new InvalidDataException("The attack did not produce war.");
+                return;
+            }
+            var actor = owner.Game.Player.OwnUnits().Records.Single(u => u.Type.Value == 2);
+            int us = owner.Game.Player.Identity.Observer.Value;
+            bool charged = outcome is not ("standdown" or "expel" or "unnamed");
+            if (actor.Position != new MapPoint(22, 20) || world.Globals.ActiveUnit is null ||
+                (world.Globals.ActiveUnit != actor.Slot) != charged || (world.Entities.Units.At(actor.Slot).MovesUsed != 0) != charged)
+                throw new InvalidDataException("Wrong position or focus after the encounter.");
+            var expected = new MapPoint(outcome is "expel" or "unnamed" ? 18 : outcome == "outside" ? 20 : 24, 20);
+            for (int i = 0; i < world.Entities.Units.End; ++i)
+            {
+                ref var unit = ref world.Entities.Units.Storage[i];
+                if (!unit.Token.Occupied || unit.Type.Value != 46) continue;
+                int them = unit.Owner.Value;
+                if (outcome == "truce" && unit.Position == expected && world.Civilizations[us].Treaties[them].Ceasefire &&
+                    world.Civilizations[them].Treaties[us].Ceasefire) return;
+                if (unit.Position != expected || them == us || !world.Civilizations[us].Treaties[them].Peace ||
+                    !world.Civilizations[them].Treaties[us].Peace)
+                    throw new InvalidDataException("Wrong return or treaty after the encounter.");
+                return;
+            }
+            throw new InvalidDataException("Missing visitor after the encounter.");
+        });
+    }
+
     internal static void CheckAirports(string path)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

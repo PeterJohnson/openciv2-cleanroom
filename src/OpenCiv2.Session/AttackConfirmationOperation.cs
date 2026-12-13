@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -50,7 +51,26 @@ internal static class AttackConfirmationInteraction
             AttackWarningKind.Ceasefire => DiplomacyText.Read(context, DiplomacyTextKind.BreakCeasefire, "This will violate your ceasefire."),
             _ => DiplomacyText.Read(context, DiplomacyTextKind.Anger, "This will anger their civilization.")
         };
-        return new(DiplomacyText.Read(context, DiplomacyTextKind.Attack, $"Attack the {request.Victim.Plural}? {consequence}", new(Name: request.Victim.Plural, Consequence: consequence)), recipient, null, new([0, 1]))
+        var spec = new InteractionSpec(DiplomacyText.Read(context, DiplomacyTextKind.Attack, $"Attack the {request.Victim.Plural}? {consequence}", new(Name: request.Victim.Plural, Consequence: consequence)), recipient, null, new([0, 1]))
         { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Cancel, "Cancel")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Proceed, "Proceed"))]) };
+        return AttackDisplay.Attach(spec, request);
+    }
+}
+
+public sealed record AttackDisplay(string Counterpart, string Treaty)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, AttackDisplay> entries = new();
+    public static AttackDisplay? Read(InteractionSpec spec) => entries.TryGetValue(spec, out var display) ? display : null;
+
+    internal static InteractionSpec Attach(InteractionSpec spec, AttackWarning request)
+    {
+        entries.Add(spec, new(request.Victim.Plural, request.Kind switch
+        {
+            AttackWarningKind.Peace => "Peace",
+            AttackWarningKind.TributeCeasefire => "Cease-fire and tribute",
+            AttackWarningKind.Ceasefire => "Cease-fire",
+            _ => "Contact"
+        }));
+        return spec;
     }
 }

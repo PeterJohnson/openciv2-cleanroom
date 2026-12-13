@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -60,13 +61,35 @@ internal static class ForeignUnitInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, Func<CaptureCityVisit, InteractionSpec> city,
         ref InteractionSpec? intelligenceWindow, ref InteractionSpec? cityWindow) => pending switch
         {
-            ForeignUnitDecision.Expel expel => new InteractionSpec(MovementText.Read(context, MovementTextKind.ExpelPrompt, $"Expel the {expel.Offer.VictimAdjective} {expel.Offer.TargetName}?", new(Adjective: expel.Offer.VictimAdjective, Unit: expel.Offer.TargetName)),
+            ForeignUnitDecision.Expel expel => ExpulsionDisplay.Attach(context, expel.Offer, new InteractionSpec(MovementText.Read(context, MovementTextKind.ExpelPrompt, $"Expel the {expel.Offer.VictimAdjective} {expel.Offer.TargetName}?", new(Adjective: expel.Offer.VictimAdjective, Unit: expel.Offer.TargetName)),
                 recipient(expel.Offer.Actor), null, new([0, 1, 2]))
-            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Expel, "Expel")), new(1, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(2, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) },
+            { Options = new([new(0, MovementText.Read(context, MovementTextKind.Expel, "Expel")), new(1, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(2, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) }),
             ForeignUnitDecision.Fatigue fatigue => new InteractionSpec(MovementText.Read(context, MovementTextKind.Fatigue, $"Attack with {fatigue.Choice.MovementLeft} of {fatigue.Choice.RoadMultiplier} movement remaining?", new(Number: MovementText.Number(fatigue.Choice.MovementLeft), Remaining: MovementText.Number(fatigue.Choice.RoadMultiplier))),
                 recipient(fatigue.Choice.Actor), null, new([0, 1]))
             { Options = new([new(0, MovementText.Read(context, MovementTextKind.Attack, "Attack")), new(1, MovementText.Read(context, MovementTextKind.Cancel, "Cancel"))]) },
             ForeignUnitDecision.Combat child => CombatInteraction.Prompt(context, child.Decision, recipient, intelligence, city, ref intelligenceWindow, ref cityWindow),
             _ => throw new InvalidOperationException("Unknown foreign-unit decision")
         };
+}
+
+/// <summary>Local context for the current U02 offer. Never disclose the destination of a possible return.</summary>
+public sealed record ExpulsionDisplay(string Territory, string Treaty)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, ExpulsionDisplay> entries = new();
+    public static ExpulsionDisplay? Read(InteractionSpec spec) => entries.TryGetValue(spec, out var display) ? display : null;
+
+    internal static InteractionSpec Attach(OperationContext context, ExpulsionOffer offer, InteractionSpec spec)
+    {
+        var world = context.World;
+        ref var target = ref world.Entities.Units.At(offer.Target.Slot);
+        var tile = target.Position;
+        if (target.Token == offer.Target.Token && CityQueries.Nearest(world, tile).Slot is { } nearest &&
+            world.Entities.Cities.At(nearest).Owner.Value == offer.Actor)
+        {
+            var treaty = world.Civilizations[offer.Actor].Treaties[offer.Victim];
+            entries.Add(spec, new($"Near {world.Entities.Cities.At(nearest).Name} · Tile {tile.X}, {tile.Y}",
+                treaty.Peace ? "Peace" : "Cease-fire"));
+        }
+        return spec;
+    }
 }

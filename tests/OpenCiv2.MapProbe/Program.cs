@@ -51,6 +51,11 @@ if (args is ["--verify-caravan-stack", string freightBefore, string freightAfter
     DesktopHutMoveFiles.CheckCaravanStack(freightBefore, freightAfter);
     return;
 }
+if (args is ["--verify-encounter", string encounterFile, string outcome])
+{
+    DesktopHutMoveFiles.CheckEncounter(encounterFile, outcome);
+    return;
+}
 if (args is ["--verify-airports", string liftFile])
 {
     DesktopHutMoveFiles.CheckAirports(liftFile);
@@ -81,7 +86,7 @@ if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && va
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;
 }
-if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity" or "market" or "unseen" or "notrade" or "investigated" or "ownvisit" or "coast" or "port" or "unload" or "stranded" or "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship"])
+if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity" or "market" or "unseen" or "notrade" or "investigated" or "ownvisit" or "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "coast" or "port" or "unload" or "stranded" or "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship"])
 {
     DesktopHutMoveFiles.Create(orderPath, stack: true, order: args[2]);
     return;

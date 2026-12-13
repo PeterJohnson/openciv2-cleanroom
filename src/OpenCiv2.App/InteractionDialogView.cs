@@ -720,6 +720,18 @@ internal sealed partial class InteractionDialogView : UserControl
                 (warning ? "" : "\nBoth airports will be used for this turn.");
             initialReply = buttons.GetValueOrDefault(warning ? 0 : -1);
         }
+        if (AttackDisplay.Read(view.Spec) is { } hostility)
+        {
+            title.Text = "Hostile action";
+            prompt.Text = $"{hostility.Counterpart} · {hostility.Treaty}\n{prompt.Text}";
+            initialReply = buttons.GetValueOrDefault(0);
+        }
+        if (ExpulsionDisplay.Read(view.Spec) is { } incident)
+        {
+            title.Text = "Border encounter";
+            prompt.Text = $"{incident.Territory} · {incident.Treaty}\n{prompt.Text}\n\nExpel sends the visitor home. Reaching the treaty warning costs movement, even if you cancel there.";
+            initialReply = buttons.GetValueOrDefault(0);
+        }
         if (LandingDisplay.Read(view.Spec) is { } shore)
         {
             title.Text = "Landfall";
@@ -785,7 +797,8 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        bool hasDecline = AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
+        bool hasDecline = AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
+            AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
         Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;

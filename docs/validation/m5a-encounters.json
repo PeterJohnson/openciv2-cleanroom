@@ -1,0 +1,890 @@
+[
+  {
+    "path": "build/m5a/encounterexpel800-5/receipt.json",
+    "sha256": "1b0775243d8e835ab25d54f9d38a0c79da1c4dfe392529aaa9dc9db4d64e2fe2",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "88969c96389d5d20afff55dceb63156e903f45144dbf2bc00ce0af73035f8e0d",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "886242e8a5b0bb57e7395f0250ded0bc44c62c8834b8facc82e7d6fd810ae62d",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "1a807735f4222e6b32dcdc86647ed1b9331434f2bf8ee4e9df03b972490a5de7",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "384b82e652e741954ded7541d5dcf7ef537e80187f1b0a32d7d52f04ac6fe867",
+        "size": "800x600"
+      },
+      {
+        "name": "expel",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 was expelled to Hillside.",
+        "save": "1c7c1a2a2cce49be326961face6426cac7c033de06912f16e689b10abe3a9863"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterexpel1200-5/receipt.json",
+    "sha256": "8f4fe1bb810aac64598bc6fa5d8cf1305a818c029e7551bab2d682240100568b",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "c67c25f611162bd4a94086d4debdaee023160cbdf31b6bb2884a289737465231",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "62f2b4145406a54640546835839a9eaa3ee02aa4ed67736691e6156bc7590e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "5ca08419018d190c335f3c291e8fc0bf06971cc1fe233d0de9479c1e44c54b0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "7f7f3005ced981db1b0a2d141d393fba535fa1d715f7fb74e6dffdb2b85d2de7",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "3bd36df1babccd6a9a8bed18dd7c73bce7e27f4ce92ddf9d5a745edd480c835a",
+        "size": "1200x850"
+      },
+      {
+        "name": "expel",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 was expelled to Hillside.",
+        "save": "1a6961ab4258f55796c634684154de40d621ad171991b966d286158f73d73cd9"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterunnamed800-5/receipt.json",
+    "sha256": "a21d8d610e2bbfc0cc3fa0fe5d1e5e47d1de172fb5e9e043d817bcf67d2a1160",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "45ccd560699c8d784468387c77d13f47d334fdee6651b2a17ff85bdb985048ac",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "886242e8a5b0bb57e7395f0250ded0bc44c62c8834b8facc82e7d6fd810ae62d",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "518c7b0e7c9ec3b9ac0cb3b7820ecb7dbd14cbd60037f36adbab0423afe17b6e",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "a4fcd431aeb9c2693af6c152a9a96bcd229faecd65184c06d16e9b3bac8cbe76",
+        "size": "800x600"
+      },
+      {
+        "name": "unnamed",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 was expelled to an undisclosed location.",
+        "save": "28ead4080e6612f1e13ac262b4a3cd815837882af96cdba4073d63e81dd5392c"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterunnamed1200-5/receipt.json",
+    "sha256": "51bf3f7787652019153dbd4ea060bbdaffd1427de5a46ae2abf95ab3043016fa",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "1d50dd5eb5e894e4ad5d57261c0530a552ae829a450a9fbfa988ee972eb3b74f",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "62f2b4145406a54640546835839a9eaa3ee02aa4ed67736691e6156bc7590e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "5ca08419018d190c335f3c291e8fc0bf06971cc1fe233d0de9479c1e44c54b0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "9c4900599877df1da6b3154828885386dd2294d408391b8715f9e112b506545b",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "22366c6f81fa33e893998a27f526fa7f656f10210ed4463ec8caf8d9fc303ede",
+        "size": "1200x850"
+      },
+      {
+        "name": "unnamed",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 was expelled to an undisclosed location.",
+        "save": "081a1f94bbaeb15d12fcfc19f3b161aaa26212d439aeb821a29e5a4c796a690a"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterstanddown800-5/receipt.json",
+    "sha256": "424082ab71580713bbacfda30af25f37bd39378910384a36b9666401b4f74287",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "74e229214d59761874ce863a0a2383e22c8a8128caeebf6dfda9444a0e056764",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "886242e8a5b0bb57e7395f0250ded0bc44c62c8834b8facc82e7d6fd810ae62d",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "3d17f26c84ed2bda2c1f062d9d9b19ded94dc769b8c8353a18ab4f6c06b8da0a",
+        "size": "800x600"
+      },
+      {
+        "name": "standdown",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "b2755c1204551d2efedc42614e6f358a344f0e1f449bbe9c0303c58b76769e7a"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterstanddown1200-5/receipt.json",
+    "sha256": "b9c918452956b6b584fb7f119ab990ff108b9102be8d281f426be2e4e19e61ca",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "c41bc716779d4ef0890e459db2df71cbe076b591480da65c8ffa0d4211d5f262",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "bab564e6c82ae186f3f5de799a952ba486d32715d5e3ce8de9d2e0e6cc13fdc3",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "5ca08419018d190c335f3c291e8fc0bf06971cc1fe233d0de9479c1e44c54b0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "84a4cba86daa62c9cc9ee6ed628d17b10b5b98141678b616a930ca710788fc08",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "8e4a643404d793d19ce0ea3f48099f67c499a62be6ad54666b4278c9aa18702c",
+        "size": "1200x850"
+      },
+      {
+        "name": "standdown",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "3a16be72a76f956ec31f03d42769640afdfc6b4c7c2ef2950fc5b57a4efbb942"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterchallenge800-5/receipt.json",
+    "sha256": "85b69818db9b954a0581c73755b9b47d00d4fec28f82700f0e72911f9f7a51f6",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "8edbc2465fa9177aa5eb32f0cc8f2b6ed181b0555326b7938545cce0215a6a0c",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "886242e8a5b0bb57e7395f0250ded0bc44c62c8834b8facc82e7d6fd810ae62d",
+        "size": "800x600"
+      },
+      {
+        "name": "warning",
+        "sha256": "f94bd0d94301a0240365bd74b6057625bdf54592614096c99f3c707da151d565",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "b7d6a7d5edc6f13b34962a4f8aede55d9f1af038f605d5b9ffa83070d34a2af3",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "f41f4fcb36073b946d3b1b19b70c7a4132255a7ab7d2c2ed47e3985fc62668a0",
+        "size": "800x600"
+      },
+      {
+        "name": "challenge",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "93ead4f7759f170b392ff490590b3afc242d3132c0bd6e25aebd0ae75993122d"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterchallenge1200-5/receipt.json",
+    "sha256": "1e19533d117146f00d26f9dabecb77414c2247c438b3a7f335e23e094b796058",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "74fdd9c8430ce1aa17dcf888d9a4eb5094045c75d8f11fb01a4beac636f44494",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "bab564e6c82ae186f3f5de799a952ba486d32715d5e3ce8de9d2e0e6cc13fdc3",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "5ca08419018d190c335f3c291e8fc0bf06971cc1fe233d0de9479c1e44c54b0b",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning",
+        "sha256": "7720fc9ebfdbf7a35c7d187488992cdcf97835f0656373f01c60220356faf9c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "8d863c09fd0fe90ca10e0423e37a056c3b4990dc98e26ca97ade23f321f35e90",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "1c902cc546002acaba0825ac0bca0af44c83c0fdb7ce0390adb2cc1e1e04b33b",
+        "size": "1200x850"
+      },
+      {
+        "name": "challenge",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "f7ff26b7c809d390cca0f70b227213a5efd18e3b1e618afeb9eab7b6ed4fdf62"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounteroutside800-5/receipt.json",
+    "sha256": "b126c3dfb3276165e4728a053fb949155cee5bc8adc768743e44e283d4b033d6",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "655feedce4f795a57aea5aa389bba2b188102c559f3176c5ab1c367b3afb2be4",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "384a13bc77d42879745f4e02f454cd62cb42a373bcb876a3e03bd8a65f014f6c",
+        "size": "800x600"
+      },
+      {
+        "name": "warning",
+        "sha256": "721648f07dbda6613b0d3b3a15c14350c1fed402ecc9317e0419b7df83ce9f80",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "5a8acfb2bd2676a61ace4561306581c999e8557b0d7723468398aadd0739a04e",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "a34217c4c0a63aa767bd91213a6720c4115b6f5766cf62501cdcc9c2d18c29d2",
+        "size": "800x600"
+      },
+      {
+        "name": "outside",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 cannot be expelled.",
+        "save": "0b3609e707d0713d6dcdb37783b3c727977842dec1e28a5f403d5fe3e93a4b5d"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounteroutside1200-5/receipt.json",
+    "sha256": "e6d3a869dc4958ce0a58f45e35e58dfed8182a9c14e2f389eb6d820aa50a37b0",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "1cd1d5d3b72256d3e94be4672718c8fa3f69b66ccd03b8864c3fe6d492463398",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "3cfb6fefe33bc4e1a4099d73b3f3fe2199da78f216d09827e7e9fe30255567fb",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning",
+        "sha256": "1b9b4aaa98db9f616ea08750daec2898df2b4d64cff3a032e322d4beb80f541d",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "ac4e0417e7d8d49a39a770b17e5814bc66a7a638988b66cc768a3d34c1d87894",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "6d4aa2d0d9adfef8ead495602adf41a3c3acf58ef4cb850e54258079533b8af4",
+        "size": "1200x850"
+      },
+      {
+        "name": "outside",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The Example Unit 46 cannot be expelled.",
+        "save": "1f162296700c3f7d065db1b8890960333c0020ae4ec7e841b0247157bacba069"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encountertruce800-5/receipt.json",
+    "sha256": "2b2a63b4d8d90e89267887d989c4797768ac1df5ac9a5b7d2d461ad56beea4e8",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "31e14f362683b64d9f006617dc54097c945c5a694911ede5470fa68d0fad85cf",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "5a4157cc3819f65db69e62accf28a05fbc7231ea83aa50cad09efabdcd60d952",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "f1a0b812e4205cc58427a9934fafdfd5c9438d2d96b8c67ed0e776475505756a",
+        "size": "800x600"
+      },
+      {
+        "name": "warning",
+        "sha256": "8110a9f99f528cf1cdef4afdd58c55607467c7c1cb950aa1104251c0bc447be0",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "fb8ab7dc3018045cbdba8aaa83d3e7f3ec799824e960355ab5b27a7afff303fc",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "f41f4fcb36073b946d3b1b19b70c7a4132255a7ab7d2c2ed47e3985fc62668a0",
+        "size": "800x600"
+      },
+      {
+        "name": "truce",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "8c064e9144e628fa1635bb184fae8dd0508d340a13c646722c15912cb71a87c0"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encountertruce1200-5/receipt.json",
+    "sha256": "49a0393d2e30893e330425ce3a785c6a28619ec0ea99eeb508d5497d340d4b19",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "4f2231df6d35918ea16afa3b273c0318f0918293587f423292ecd05a5a58801f",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "bab564e6c82ae186f3f5de799a952ba486d32715d5e3ce8de9d2e0e6cc13fdc3",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "e4c7a470990c709f2eaee35de9d9b8e80feb7e1877fc861b9affb7ed9048d963",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning",
+        "sha256": "2e92641bfbacd381ad14b052a8acab915efc59a2d584a473242f7f49a217ec58",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "8d863c09fd0fe90ca10e0423e37a056c3b4990dc98e26ca97ade23f321f35e90",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "1c902cc546002acaba0825ac0bca0af44c83c0fdb7ce0390adb2cc1e1e04b33b",
+        "size": "1200x850"
+      },
+      {
+        "name": "truce",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "0d1c6bfadba511a951f169b5af8a09ff60f95c5cbfe16977407b33c949269e84"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounteroverrule800-5/receipt.json",
+    "sha256": "783e5f7103b1922a9a6f2664c7e501d3649a0ce9bce666200b9dcae87a565fcd",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "47bd6c15f9f5a5a9e6b9278c9a294c7aeb4ca2cdd4dc34e4eb5f89dcdf354f72",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "2e744df40e89c1087766d5e179e426c37416ab3eff78a2143c250e95a1c47a37",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "0e299c81f35bc3b319a76183716d8a0953566682b9c01268c43750e573568b91",
+        "size": "800x600"
+      },
+      {
+        "name": "warning",
+        "sha256": "178d6889cff00d4d5177d51809fb1de96883df4a9252eb05549282b65d82dd8c",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "10708971a453c4d4afe06e88349f00e7a9e897a23caa4d7fa0b43efe9b822703",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "4e0164095bdb8a0e9724f7dc38008876c0af2561d0b79404d19ec2757e590742",
+        "size": "800x600"
+      },
+      {
+        "name": "overrule",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The senate under governments 6 blocks an attack on the tribes 14.",
+        "save": "07f063bfb0e936131c0c116618740631bb70a6bb117e1e27950bed5df594e5e8"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounteroverrule1200-5/receipt.json",
+    "sha256": "850ccdd3eae8aab87aaadaff910c40da0d3c3247f0f173ef1240e622d0af15c2",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "3bee8da5a85182d4f12e14837cee04d53749f631d0b5bf7ae1fcd2194ea6d2db",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "9ad285153996ffc8273c0a5806bd224a60eb2e427de327fb72ce3c07e356504b",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "e129d5570f3974f7da30afc012356f3851295e05e1539e58acc972ade565ca36",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning",
+        "sha256": "0178890f9560eba3c205c53ce0a762571e4e1517165229ef984d0e8e1be50a8e",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "414178587493cf7307b037267ddf219824ea68a8f0f60d7e0481ab4f37e187a6",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "7be928ca08b5533518e297fe75340c37f4742ed486c7a24304c0cf402eb8a07d",
+        "size": "1200x850"
+      },
+      {
+        "name": "overrule",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The senate under governments 6 blocks an attack on the tribes 14.",
+        "save": "ff18413bfaeee6619d637420eb615fc7415d7c4bef510fa9c27f45388f4f46a8"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterreprisal800-5/receipt.json",
+    "sha256": "e595ebb666183f4cc56a668d263ea081f4ab68a3c92171303376db31dbf433a7",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "4b2f2c49f0cfae01054e463a97f585d68efc4dc0c2d34b8f1ace8e94270eb2ac",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "2e744df40e89c1087766d5e179e426c37416ab3eff78a2143c250e95a1c47a37",
+        "size": "800x600"
+      },
+      {
+        "name": "encounter",
+        "sha256": "0e299c81f35bc3b319a76183716d8a0953566682b9c01268c43750e573568b91",
+        "size": "800x600"
+      },
+      {
+        "name": "warning",
+        "sha256": "178d6889cff00d4d5177d51809fb1de96883df4a9252eb05549282b65d82dd8c",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "79b2d4d6ba75847645edf0f1770b0355041fe5efdbb1809b4cc855a5a6b6d45f",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "dc4b30e94b24b7049e6ecc5125a269213fc3bd33d86a9a30664f57288c34d50d",
+        "size": "800x600"
+      },
+      {
+        "name": "reprisal",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The battle between the tribes 3 and the tribes 14 has ended their peace agreement.\nThe senate permits an attack on the tribes 14 because of their aggression.",
+        "save": "a6e5a280649ad96d57872319e966571796e664a65c631bce0e36e012646ad201"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  },
+  {
+    "path": "build/m5a/encounterreprisal1200-5/receipt.json",
+    "sha256": "48f40392b7d25f66357088964d3d338e302c508f0367c9e05b1c230364fb2c6e",
+    "driver": "f351fc2ec443116bd0c02719a4ce014c965b8702fc50742581e9df6e670f8df5",
+    "fixture": "f3140338b36b6d8ae6629eaf9d6d368a07cf8a0a4f469a2654abb32f2b8e28e3",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "9ad285153996ffc8273c0a5806bd224a60eb2e427de327fb72ce3c07e356504b",
+        "size": "1200x850"
+      },
+      {
+        "name": "encounter",
+        "sha256": "e129d5570f3974f7da30afc012356f3851295e05e1539e58acc972ade565ca36",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning",
+        "sha256": "0178890f9560eba3c205c53ce0a762571e4e1517165229ef984d0e8e1be50a8e",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "195853174a92d8129fb78e8b61bbf3d5cbc1ba37dd70d1a889b87dd852366b62",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "0c6de8399c94a6e99fd6dec0e091b76b76a8ed7aa858688088560ce48959a599",
+        "size": "1200x850"
+      },
+      {
+        "name": "reprisal",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "The battle between the tribes 3 and the tribes 14 has ended their peace agreement.\nThe senate permits an attack on the tribes 14 because of their aggression.",
+        "save": "e1ee4ebad229579b77be1d9a4f8f7ba5cf42177b10c261b795e8d7a2fe02e470"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "30b6934990e5cab1a2a31839543b05c626c919e9aba83fade7b80b07c3331139"
+  }
+]
