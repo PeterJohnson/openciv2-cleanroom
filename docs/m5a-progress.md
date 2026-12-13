@@ -1753,6 +1753,29 @@ the winner. These transient reports clear on handoff and reload.
   per size and the generated map runs passed 14 checks each. All 3,324
   native cases passed.
 
+## Battle audio
+
+The [twelve X11 runs](validation/m5a-sound.json) at both sizes cover
+stock decoding for a visible battle and a special impact, a captured
+two-sample PCM WAV, a malformed override, an undisclosed defender and
+Sound turned off with Ctrl+O. The setup deletes the temporary sound
+folder before launch. A present but malformed override stays silent.
+A missing effect can use the free catalog. Each route still reaches
+the saved outcome and passes a separate restore check.
+
+The desktop coalesces cosmetic cues within a pump, cancels playback
+when the player changes and keeps gameplay independent of decoding and
+device availability. New classic resource acquisition includes available
+unit WAVs within the existing capture limits. Older saves use their
+captured resources. The view preference for reduced motion is separate
+from muting audio.
+
+[Control runs](validation/m5a-sound-controls.json) cover advisors,
+binding, hotseat and bundled saves. The free media probe decoded 89
+audio entries and checked two movies. The silent media UI passed 19
+checks and P10, S04, U06 and U07 passed 328 focused cases. All 3,324 native cases passed. Playback
+through speakers and subjective sound quality remain unverified.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |

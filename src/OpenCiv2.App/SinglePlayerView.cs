@@ -227,7 +227,7 @@ internal sealed partial class SinglePlayerView : UserControl
         throne = new(CloseThrone);
         credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction, LocateAdvisorCasualty);
-        DetachedFromVisualTree += (_, _) => { ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
+        DetachedFromVisualTree += (_, _) => { StopSound(); ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
@@ -642,6 +642,7 @@ internal sealed partial class SinglePlayerView : UserControl
             ClearConsole();
             status.Text = selection.Text = message.Text = help.Text = automationStatus.Text = "";
             returnToLog = null;
+            StopSound();
             reports.Clear();
             ClearNotices();
             terrainWork = null;
@@ -1678,6 +1679,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 _ => error.Code
             }
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
+        RefreshSound(reboundMap);
         ShowBattles(reboundMap);
         RefreshNotices(view.Notices);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
@@ -1781,6 +1783,7 @@ internal sealed partial class SinglePlayerView : UserControl
         // S03 changes control within the retained turn. Clear controller-owned displays,
         // not the cursor or the session's input continuation as at a hotseat handoff.
         presentation.ClearMovement();
+        StopSound();
         reports.Clear();
         ClearNotices();
         ClearTerrain();
@@ -1875,6 +1878,7 @@ internal sealed partial class SinglePlayerView : UserControl
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
         locateBattle = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
             .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "notice.battle.0") is { } locate ? Box(locate) : null,
+        lastSound = boundPlayer is null ? null : lastSound,
         reducedMotion = map.Display.ReducedMotion,
         mapNotices = boundPlayer is not null ? map.CurrentFrame.Notices.Count : 0,
         impacts = boundPlayer is not null ? map.CurrentFrame.Effects.Select(e => e.Effect.Kind.ToString()).ToArray() : null,

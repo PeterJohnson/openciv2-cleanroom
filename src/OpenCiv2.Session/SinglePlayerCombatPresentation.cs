@@ -59,12 +59,50 @@ public sealed partial class SinglePlayerCombatPresentation(
              world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal))
         {
             SpecialImpact?.Invoke(observer, target);
+            Cue(observer, UnitSoundEffect.NuclearExplosion);
         }
 
         Publish();
     }
     public void Animate(UnitSlot unit, MapPoint approach, MapPoint target, int direction) => Publish();
-    public void Sound(CombatSound sound, int argument) { }
+    internal Action<int, UnitSoundEffect>? PlayCue { get; init; }
+
+    private void Cue(int observer, UnitSoundEffect effect)
+    {
+        if (observer > 0 && observer == viewer() && Current.World.Globals.GameOptions.Sound)
+        {
+            PlayCue?.Invoke(observer, effect);
+        }
+    }
+
+    private bool Disclosed(UnitSlot slot, MapPoint tile, int observer)
+    {
+        var world = Current.World;
+        ref var unit = ref world.Entities.Units.At(slot);
+        return observer > 0 && observer == world.Multiplayer.LocalHuman &&
+            (unit.Owner.Value == observer || unit.Visibility.Contains(observer) && world.Map.IsRevealedTo(tile, observer) ||
+             world.Globals.RevealMap != 0 || world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal);
+    }
+
+    public void Sound(PreparedCombat combat, CombatSound sound, int argument)
+    {
+        if (PlayCue is not null && Disclosed(combat.Attacker, combat.Origin, viewer()) && Disclosed(combat.Defender, combat.Target, viewer()))
+        {
+            Sound(sound, argument);
+        }
+    }
+
+    public void Sound(CombatSound sound, int argument)
+    {
+        if (sound == CombatSound.Helicopter)
+        {
+            Cue(viewer(), UnitSoundEffect.HelicopterShot);
+        }
+        else if (Enum.TryParse<UnitSoundEffect>(sound.ToString(), out var effect) && Enum.IsDefined(effect))
+        {
+            Cue(viewer(), effect);
+        }
+    }
     public void BarracksSound() { }
     public void InfantrySound() { }
     public void SpaceshipLost(SpaceshipLossNotice notice) => new SinglePlayerLifecyclePresentation(current, viewer).SpaceshipLost(notice);
@@ -131,8 +169,7 @@ public sealed partial class SinglePlayerCombatPresentation
         {
             ref var unit = ref world.Entities.Units.At(slot);
             bool own = unit.Owner.Value == observer;
-            if (!own && !(unit.Visibility.Contains(observer) && world.Map.IsRevealedTo(tile, observer)) &&
-                world.Globals.RevealMap == 0 && !(world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal))
+            if (!Disclosed(slot, tile, observer))
             {
                 return new("Unidentified unit", null, null);
             }
@@ -149,7 +186,7 @@ public sealed partial class SinglePlayerCombatPresentation
             return;
         }
 
-        string modifier = combat.Scramble ? "Scramble" : combat.ShoreBombard && attacker.Type is not null ? "Shore bombardment" : "";
+        string modifier = combat.Scramble && defender.Type is not null ? "Scramble" : combat.ShoreBombard && attacker.Type is not null ? "Shore bombardment" : "";
         Battle(new(observer, combat.Origin, combat.Target, attacker, defender, attackerWon, world.Globals.GameOptions.FastSlide, modifier));
     }
 }

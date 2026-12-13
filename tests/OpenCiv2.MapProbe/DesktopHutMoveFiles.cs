@@ -71,7 +71,18 @@ internal static class DesktopHutMoveFiles
         {
             void Write(SinglePlayerGame game, SessionRuntime runtime, OpenCiv2.Contracts.UnitTarget? unit)
             {
-                var resources = ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
+                bool authored = order is "customsound" or "badwave";
+                if (authored)
+                {
+                    var w = new OpenCiv2.IO.ByteWriter();
+                    w.Append("RIFF"u8); w.I32(38); w.Append("WAVEfmt "u8);
+                    w.I32(16); w.U16(1); w.U16(1); w.I32(8000); w.I32(8000); w.U16(1); w.U16(8);
+                    w.Append("data"u8); w.I32(2); w.Append([128, 128]);
+                    Directory.CreateDirectory(Path.Combine(root, "SOUND"));
+                    File.WriteAllBytes(Path.Combine(root, "SOUND", "SWORDFGT.WAV"), order == "badwave" ? [1, 2] : w.ToArray());
+                }
+                var resources = authored ? DesktopStockMedia.Capture(new(root), new(root, root, root), "GAME", new(), root, root) :
+                    ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);
                 var view = new SinglePlayerDesktopPresentation { Cursor = unit is { } active ? runtime.World.Entities.Units.At(active.Slot).Position : game.Player.OwnCities().Records.First().Position }.Capture() with { SelectedUnit = unit };
                 if (ship == "pending") view = view with { PendingShip = -Enumerable.Range(1, 7).First(i => i != runtime.World.Multiplayer.LocalHuman) };
                 File.WriteAllBytes(path, foreignReport is not null ? DesktopNativeContentSaveCodec.Encode(new(game.CaptureNativeScenarioOwner(), view, resources)) : DesktopSinglePlayerSaveCodec.Encode(new(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty)));
@@ -943,7 +954,7 @@ internal static class DesktopHutMoveFiles
                             MapKnowledge.Remember(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, from);
                         }
-                        if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced" or "declinespecial" or "shield" or "special")
+                        if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced" or "declinespecial" or "shield" or "special")
                         {
                             int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
                             var other = new CivilizationSlot((byte)rival);
@@ -978,7 +989,7 @@ internal static class DesktopHutMoveFiles
                             world.Entities.Cities.At(refuge).Size = 6;
                             BuildingQueries.SetBuilding(world, refuge, BuildingIds.Palace, true);
                             us.LastContactTurn[rival] = world.Civilizations[rival].LastContactTurn[observer.Value] = world.Globals.Turn;
-                            if (order is "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced")
+                            if (order is "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced")
                             {
                                 if (order == "chieftain")
                                 {
@@ -991,7 +1002,7 @@ internal static class DesktopHutMoveFiles
                                     new() { Contact = true, War = true };
                                 world.Globals.Rules.NormalCombat = true;
                                 world.Globals.GameOptions.FastSlide = order == "swift";
-                                world.Globals.GameOptions.Sound = order != "swift";
+                                world.Globals.GameOptions.Sound = true;
                                 definitions.Terrain[(int)Terrain.Grassland] = definitions.Terrain[(int)Terrain.Grassland] with { DefenseFactor = 2 };
                                 bool lost = order == "lostattack";
                                 definitions.Units[2] = definitions.Units[2] with { Attack = (byte)(lost ? 1 : 18), Firepower = 2 };
@@ -1011,6 +1022,7 @@ internal static class DesktopHutMoveFiles
                             }
                             if (order is "declinespecial" or "shield" or "special")
                             {
+                                world.Globals.GameOptions.Sound = true;
                                 definitions.Units[2] = definitions.Units[2] with { Attack = 99 };
                                 definitions.Units[46] = definitions.Units[46] with { Attack = 1, Role = RuleRole.Defend };
                                 if (order == "shield") BuildingQueries.SetBuilding(world, refuge, BuildingIds.SdiDefense, true);
@@ -1213,7 +1225,7 @@ internal static class DesktopHutMoveFiles
                     throw new InvalidDataException("Special attack result differs from the saved position.");
                 return;
             }
-            if (outcome is "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced")
+            if (outcome is "stackwin" or "lostattack" or "chieftain" or "swift" or "customsound" or "badwave" or "obscured" or "reduced")
             {
                 var roster = owner.Game.Player.OwnUnits().Records;
                 if (outcome == "chieftain" && world.Civilizations[owner.Game.Player.Identity.Observer.Value].Gold != 130)

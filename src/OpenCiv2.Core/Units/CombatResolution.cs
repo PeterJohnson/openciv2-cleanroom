@@ -9,6 +9,7 @@ namespace OpenCiv2.Core.Units;
 public interface ICombatResolutionEffects
 {
     void Sound(CombatSound sound, int argument);
+    void Sound(PreparedCombat combat, CombatSound sound, int argument) => Sound(sound, argument);
     void Synchronize();
     void Redraw(MapPoint origin, MapPoint target);
     void Explosion(MapPoint point, int kind);
@@ -48,7 +49,7 @@ public sealed partial class CombatResolution(GameState world, RuleTables rules, 
             {
                 state.LastSound = selected;
                 state.SoundArgument = 1;
-                effects.Sound(selected, 1);
+                effects.Sound(combat, selected, 1);
             }
         }
         effects.Synchronize();

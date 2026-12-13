@@ -1,0 +1,854 @@
+[
+  {
+    "path": "build/m5a/encounterstackwin800-15/receipt.json",
+    "sha256": "725ddb8be7626b5b59961c4bc3b94b8d0c03be689e028511572ed2d897c1083f",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "0c7abcc326ffabaa9b293d92966e9b26bbf5ca95af0f3eb71c356d2367665993",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "2f4593acd45bbf3d7632b077c291f8b39c64917d2b6eed50921f3841d52989d8",
+        "size": "800x600"
+      },
+      {
+        "name": "battle",
+        "sha256": "3e62cd623141c2dccbf275879e473d898be514dcac77022940f02cf973cf3a74",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "c394792c749daead760418728db3fac176fcf3cb16a3cf3331fbbf8b679da89a",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "f68c9d0a05e3a0ba12c08eb5f3fdf1eda7b12acb60314c665b17840992887a67",
+        "size": "800x600"
+      },
+      {
+        "name": "sound",
+        "cue": "Stock SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "69a2e680aed74df5154fd0c122d2b01452902253202a7ae1a09c0cb6a2f0ff88",
+        "size": "800x600"
+      },
+      {
+        "name": "stackwin",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "You defeated 2 units in the battle between the tribes 3 and the tribes 14.\nYour Unit 2 has become a veteran.",
+        "save": "28ef91d09c857493eef199c81d3e4a4ef6465c51de50f4fd82e463af7c6037b6"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterstackwin1200-15/receipt.json",
+    "sha256": "4558d34763c613e20dd9afe2253115771b5eca1e2171d155f715510f14970314",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "4513b65aa32063386c8148b70f9cf7d06366ac973e771b70971224ac97b06efa",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "93472d47d10aa8847b3b7dc0f701c807bf7ed8e5cc2dbfb75bdfc0ae6bbf3e66",
+        "size": "1200x850"
+      },
+      {
+        "name": "battle",
+        "sha256": "67586783b36618f70f9d674b8ac7001dc121ed98967d069b92faa25957d5f90c",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "5c2a9d289088f0d50585dc8e05025c9bbbc81954aa534390e8aa7c137e11f5ff",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "5da01e47aed0c250e5f0ecd6892716a935a20a8e5ba0b101c3b7638cfc3c8d1a",
+        "size": "1200x850"
+      },
+      {
+        "name": "sound",
+        "cue": "Stock SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "ca68d5742e12a9b54753762a2e3fc118c2171db2f3f350cace0da8c2cf567045",
+        "size": "1200x850"
+      },
+      {
+        "name": "stackwin",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "You defeated 2 units in the battle between the tribes 3 and the tribes 14.\nYour Unit 2 has become a veteran.",
+        "save": "d4b599cf7d50fc874a36413be7a971734b87eb06f10c1c6dc79a755d1529c122"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterswift800-15/receipt.json",
+    "sha256": "4f3a38e21efad8a11167443118a63e9793fee1b3e2bc3044e5d501fd2290193b",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "66bb28137ccf3f63dbf2a89a92aeb2eb253b554b6d97a09c550d8a5758e10555",
+    "checks": [
+      {
+        "name": "muted",
+        "sha256": "7181e6f7fa64f1da71d118ed5d31e7fa4e887824a7d6532befe4c419a8190af6",
+        "size": "800x600"
+      },
+      {
+        "name": "approach",
+        "sha256": "2b3fab5dcac9cdd2b0df05234ab5151279c769a5afca08109a48ec60686e03ec",
+        "size": "800x600"
+      },
+      {
+        "name": "battle",
+        "sha256": "973aac14ab8583121ff03642c8ea2fe757b2cddc0ff97b22d0c84bcdb0095593",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "09cbdd188936b79a94590a8c364d475aa40cdeef970108eee2b946bd2431b173",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "78cc04c3e530fd7468bde964fdd7dc3a8946750e4c4dd2e00ae172c24778e96d",
+        "size": "800x600"
+      },
+      {
+        "name": "muted",
+        "cue": null
+      },
+      {
+        "name": "battle-site",
+        "sha256": "603c3c086135376cd04d280d2a56db639a3cb509753d294f64e41766a9154956",
+        "size": "800x600"
+      },
+      {
+        "name": "swift",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "35c9fe3c560d9bb030483fb334734ac0ef716780d694a283566019da86d81f03"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterswift1200-15/receipt.json",
+    "sha256": "77295197c5ef67e470418585a419908a50f67bf42eddeaba2f669a0a5b7e22bb",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "1733e462621d70dba3ff480cd7244bce8301eebe95ec6942785bfaf962774642",
+    "checks": [
+      {
+        "name": "muted",
+        "sha256": "f1d494fbc2e6446d01a08c086d6bf5147e315713359994476e5e6b72cfd1ed87",
+        "size": "1200x850"
+      },
+      {
+        "name": "approach",
+        "sha256": "73aa885d14354331391d75edde9ff2129df09f39d6c9cdf0d29f8b884f1ca938",
+        "size": "1200x850"
+      },
+      {
+        "name": "battle",
+        "sha256": "da6381ed73bae3c2838bd2ffbc150da9150266f5601d606275e54c75182a9b1e",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "983e458ad0ddba6ab11bedcff08ff00e98633ff67b7c6740cde0b1b1d6499ac2",
+        "size": "1200x850"
+      },
+      {
+        "name": "muted",
+        "cue": null
+      },
+      {
+        "name": "battle-site",
+        "sha256": "c704e7bb8822417534b553a06ec8724d66a4efe183c350a657d8c7489835e696",
+        "size": "1200x850"
+      },
+      {
+        "name": "swift",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "064d6204ae6879c849cb173631030802e9fdd7ae6bd33b206eb5d27f15438c07"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterobscured800-15/receipt.json",
+    "sha256": "d2f20a48d2c4dde31c0a6df569b8d9dbde06a105c6fa7dff999032a4a2bc9ca6",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "a8602a72a6dc02793affb36820ab13fb2c3df3046b8aec64f3a4544dd3016236",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+        "size": "800x600"
+      },
+      {
+        "name": "obscured",
+        "sha256": "d1fa7813f531afd6c050438c81c7cf12cf300e4c4d79279cdfc95028041e455a",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "7c1ed0e62ba2c8b4ed17ddf28014b9b0c27c1797b074346a5f7035368f6826b3",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "ef80f1058ed72c7236cbc9214d9772b90f37c7c18f571538b3821b4e9e967b5d",
+        "size": "800x600"
+      },
+      {
+        "name": "withheld",
+        "cue": null
+      },
+      {
+        "name": "battle-site",
+        "sha256": "69a2e680aed74df5154fd0c122d2b01452902253202a7ae1a09c0cb6a2f0ff88",
+        "size": "800x600"
+      },
+      {
+        "name": "obscured",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "You defeated 2 units in the battle between the tribes 3 and the tribes 14.\nYour Unit 2 has become a veteran.",
+        "save": "e02f31f32c5ee99234d496cff5c77f5cb5035e3c55c52828af21ff82abfa86d4"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterobscured1200-15/receipt.json",
+    "sha256": "8134f89b8700ced7365f445d9c69f2f9873a4fc2924f73bacb8191ce3975f841",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "2106154413fbd4827ac7e2210dfcb9e341c80f7981fd48c28e2a46f186025740",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "62f2b4145406a54640546835839a9eaa3ee02aa4ed67736691e6156bc7590e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "obscured",
+        "sha256": "19afc174ed9596c8a3bdcc4d900868c9ffa01740afaddaf6aaff5ce8b7221744",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "6f921ac8539ea5024380819ae8e8ec8a83e7c5b0e5a2c6e40241fe20201c8ef8",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "cca427647f177562d0e6842fb534d6bd026b99658d76b8ea535bf41ff2254e56",
+        "size": "1200x850"
+      },
+      {
+        "name": "withheld",
+        "cue": null
+      },
+      {
+        "name": "battle-site",
+        "sha256": "46699786f90b69306b5832f9ec5c2fba723e615747105cee0080d07a09438976",
+        "size": "1200x850"
+      },
+      {
+        "name": "obscured",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "You defeated 2 units in the battle between the tribes 3 and the tribes 14.\nYour Unit 2 has become a veteran.",
+        "save": "35bde1438b1a43939503a96cb14418939b851920d7708a18a25ba6763a0b5394"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encountercustomsound800-15/receipt.json",
+    "sha256": "1739fe794914877671138aaec0157908352ea17fbfd204c7cb67752af3fce423",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "464505ed2a34054f10edd7b1698ea85769690e5a79b75fe899bf0f9462cd4beb",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "5a4157cc3819f65db69e62accf28a05fbc7231ea83aa50cad09efabdcd60d952",
+        "size": "800x600"
+      },
+      {
+        "name": "battle",
+        "sha256": "4d6011f37d204df6db2348098d9acc694676271b0549c0cecc4e017ab554dec2",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "2f5178cd2d423ffe28339cb0842752a07b855129ee27e1ac0dab5dff46423642",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "78cc04c3e530fd7468bde964fdd7dc3a8946750e4c4dd2e00ae172c24778e96d",
+        "size": "800x600"
+      },
+      {
+        "name": "sound",
+        "cue": "WAV SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "d906ca6f6245b7b063940273e429c9fc78e6cc209c06b20d412b178a2439143a",
+        "size": "800x600"
+      },
+      {
+        "name": "customsound",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "6624556ecda28002ba00d33f4556671336239b0a7109fbf0ff803831706235bb"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encountercustomsound1200-15/receipt.json",
+    "sha256": "afc0f217b07da0190b1d8a27e3bfb349eff88e867774c4b019f9d070e27fb1c3",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "a02961707adcdc7644c901666cc71d82dde7511083f83f80bb7e4cc38509bec3",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "62f2b4145406a54640546835839a9eaa3ee02aa4ed67736691e6156bc7590e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "battle",
+        "sha256": "2712b0909a670dde4d59e51756621019ecece3d7bd3d92ee05647498ed81411c",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "15207a37b0bc2111ff87721817a298f34c2e68da414481202097d4a6d454ea45",
+        "size": "1200x850"
+      },
+      {
+        "name": "sound",
+        "cue": "WAV SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "c704e7bb8822417534b553a06ec8724d66a4efe183c350a657d8c7489835e696",
+        "size": "1200x850"
+      },
+      {
+        "name": "customsound",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "0c06d3de963ee2adc43869e43585d12f40b4e04ef8e740c3d27a993f7adbba40"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterbadwave800-15/receipt.json",
+    "sha256": "6464a0a3c8dfd5dfb46a5309263af25e59526efbd7b2f0949b2e302a1f9ea3b0",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "40c2d7c718b6c15b02d2a84684e28feeb7d520af75b62deea4ca0eb0a791103d",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "5a4157cc3819f65db69e62accf28a05fbc7231ea83aa50cad09efabdcd60d952",
+        "size": "800x600"
+      },
+      {
+        "name": "battle",
+        "sha256": "0510bbf28c55b727e0b25c808c4d5e4d96e2d4d912cd19f264ace62318700795",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "2f5178cd2d423ffe28339cb0842752a07b855129ee27e1ac0dab5dff46423642",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "78cc04c3e530fd7468bde964fdd7dc3a8946750e4c4dd2e00ae172c24778e96d",
+        "size": "800x600"
+      },
+      {
+        "name": "sound",
+        "cue": "Unavailable SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "603c3c086135376cd04d280d2a56db639a3cb509753d294f64e41766a9154956",
+        "size": "800x600"
+      },
+      {
+        "name": "badwave",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "639312735c47da77da5a53655fe3e4ab5e8cd23212e1c2e292b4a21a51665e88"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterbadwave1200-15/receipt.json",
+    "sha256": "a26f96f882e089bf243c6b1e6bd03da2e3edf47eed06dd0dd4d73fc2b0d68719",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "302f9478941cb0a9d9cd4f2ae753572f67030854860e798cd90592aac4e08a39",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "62f2b4145406a54640546835839a9eaa3ee02aa4ed67736691e6156bc7590e5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "battle",
+        "sha256": "2712b0909a670dde4d59e51756621019ecece3d7bd3d92ee05647498ed81411c",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "battles": [
+          "Your Unit 2 defeated Example Unit 46 at 24, 20"
+        ],
+        "effects": [
+          "CombatParticipant",
+          "CombatParticipant",
+          "Explosion"
+        ]
+      },
+      {
+        "name": "result",
+        "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "15207a37b0bc2111ff87721817a298f34c2e68da414481202097d4a6d454ea45",
+        "size": "1200x850"
+      },
+      {
+        "name": "sound",
+        "cue": "Unavailable SWORDFGT.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "c704e7bb8822417534b553a06ec8724d66a4efe183c350a657d8c7489835e696",
+        "size": "1200x850"
+      },
+      {
+        "name": "badwave",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "51453dfec0def90d309d6f0e4106336d0070701e2aa1774965944ef5f9033f95"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterspecial800-15/receipt.json",
+    "sha256": "e029b55daed5636b132d249b4b17e61d160c589da463da6b0de69d2b525c0021",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "ec314ebb88809987cb93c5e47640b7d0b1eec50ec41ceac1d338689c13f6c0c4",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "71010aad5b95425ffd9620443449996d87c90a61f3ef7d6fa96cd49db3d8ee8e",
+        "size": "800x600"
+      },
+      {
+        "name": "special-warning",
+        "sha256": "a3d65955517aa9bf1609dd902a745600b7af67eeea95987b81bcee3153dcbcd8",
+        "size": "800x600"
+      },
+      {
+        "name": "impact",
+        "sha256": "0d6c26390d0bf628f1f59d6c460976f0be196b0a19b9790003214b70d97edb04",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "1c0453dc43c296ba0016536583d70b1609f75ad02e7113a516a5285da2a92c44",
+        "size": "800x600"
+      },
+      {
+        "name": "notices",
+        "sha256": "b3aff8feb9279427d906b08e79c7e003e82587970c23c610d92d227813541323",
+        "size": "800x600"
+      },
+      {
+        "name": "sound",
+        "cue": "Stock NUKEXPLO.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "a96acf4867f64e99c99e434e875726b9911f59954752edbf569c9981f09aeadb",
+        "size": "800x600"
+      },
+      {
+        "name": "special",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 5
+          },
+          "Token": {
+            "Value": 7,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "39dd395edab992895deae6fe8e1e28a7c027b6951455af78edc508b9a31d9132"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  },
+  {
+    "path": "build/m5a/encounterspecial1200-15/receipt.json",
+    "sha256": "274b309ecf8cf1f12a7a8885bba53c976a4f65f8efcb50b96e7cca373dd1056c",
+    "driver": "f12693d2dcfbcbf8a65e20a961f5ff7ba21e5fb9804e5ec2913749ce6dceaedd",
+    "fixture": "5c836574201f9fe7dee4d58fb0e5f7e65160c976554c24cb1c685c70a59c44e8",
+    "checks": [
+      {
+        "name": "approach",
+        "sha256": "917426ac9f9b84e886e6a4862a7731d67ef1dbb4c027f97e90900c282a9b7e70",
+        "size": "1200x850"
+      },
+      {
+        "name": "special-warning",
+        "sha256": "ca6211df44cfbdc581abd2aedc090188229ed34bbe8547957e6f5811c6875825",
+        "size": "1200x850"
+      },
+      {
+        "name": "impact",
+        "sha256": "0eaca741cd7d18065a74392287ead34ff501fafaae7adb4e91dcf99723b7b883",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "44d23aa3f2845fcf08d0f5753a828834850e715e9d3c1255f00ab29c0837b1fd",
+        "size": "1200x850"
+      },
+      {
+        "name": "notices",
+        "sha256": "33e95aae6c1247907d324670e60013d0fa1ef02b2259be77fe322418d667ce3f",
+        "size": "1200x850"
+      },
+      {
+        "name": "sound",
+        "cue": "Stock NUKEXPLO.WAV"
+      },
+      {
+        "name": "battle-site",
+        "sha256": "1e120662b958c0e141dda9946ca51203fe40fa3592252f468ba09dbfbe04d187",
+        "size": "1200x850"
+      },
+      {
+        "name": "special",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 5
+          },
+          "Token": {
+            "Value": 7,
+            "Occupied": true
+          }
+        },
+        "log": "",
+        "save": "b09ac54aafa03c4136bb0d9fd368fd5ec20a8b85acb6f81f2142cfb266627510"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "03c7805877376726d944100f0bc2466aaeff0bf858a4831953d0595ddbee29c4"
+  }
+]

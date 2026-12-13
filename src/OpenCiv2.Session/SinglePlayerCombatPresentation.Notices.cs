@@ -28,6 +28,13 @@ public sealed partial class SinglePlayerCombatPresentation
     public void Opening(CombatOpeningPresentation presentation)
     {
         Focus(presentation.Target, presentation.Recipient);
+        if (PlayCue is not null && presentation.Recipient == viewer() && presentation.Sound is { } cue &&
+            Disclosed(presentation.Attacker.Slot, presentation.Origin, presentation.Recipient) &&
+            Disclosed(presentation.Defender.Slot, presentation.Target, presentation.Recipient))
+        {
+            Sound(cue.Sound, cue.Argument);
+        }
+
         foreach (var notice in presentation.Notices)
         {
             var arguments = notice.Arguments;

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
@@ -20,8 +21,25 @@ internal static class DesktopStockMedia
         waves.Clear();
     }
     internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string mission, EventCollection events, string scenario, string home) =>
-        AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+        string mission, EventCollection events, string scenario, string home)
+    {
+        var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+        // Capture user-provided unit sounds at acquisition only. A broken optional effect
+        // must not prevent entry, evict an event wave or require a lookup during restoration.
+        foreach (string leaf in Enum.GetValues<UnitSoundEffect>().Select(ClassicUnitSoundFile.FileName))
+        {
+            try
+            {
+                if (storage.EntryExists(scenario + "\\SOUND\\" + leaf) || storage.EntryExists(home + "\\SOUND\\" + leaf))
+                {
+                    captured = captured.CaptureAdditionalWaves([leaf]);
+                }
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+            { }
+        }
+        return captured;
+    }
 
     internal static ClassicGameplayResources AddStockResources(ClassicGameplayResources resources)
     {

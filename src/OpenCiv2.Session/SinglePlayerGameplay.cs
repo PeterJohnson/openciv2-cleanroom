@@ -41,6 +41,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     public Func<SpaceshipTextKind, SpaceshipTextValues, string>? SpaceshipText { get; init; }
     public Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; init; }
     public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
+    public Func<string, OwnedList<byte>?>? EffectWave { get; init; }
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
     public Func<IProductionAdviceText?> ProductionAdvice { get; init; } = () => null;
     public IBarbarianRansomText? Ransom { get; init; }
@@ -88,11 +89,13 @@ public sealed class SinglePlayerGameplay
     internal CouncilOperation RestoreCouncil(GameState world, CouncilOperationState saved) => CouncilOperation.Restore(world, council, councilContent, saved);
     public CouncilOperation BeginCouncil(int actor, ParticipantId recipient) => new(actor, recipient, council, councilContent);
 
+    public Func<string, OwnedList<byte>?>? EffectWave { get; }
     public SinglePlayerGameplay(GameState world, ProcessContext process, GameplayRandom random,
         SinglePlayerGameplayContent content, SinglePlayerGameplayEffects effects, string call,
         StackBudget? budget = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(call);
+        EffectWave = content.EffectWave;
         ProductionAdviceText = content.ProductionAdvice;
         var rules = process.Rules.Definitions;
         var stackBudget = budget ?? new(5_000_000, 64);

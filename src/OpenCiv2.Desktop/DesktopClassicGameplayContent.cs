@@ -52,7 +52,17 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
             new(), starts, bundle.Values, map, this,
             prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
             "Food", " (Spy)", resources.Context.MissionFilename, loadCityContent: !nativeEvents) with
-        { Council = PrepareCouncil };
+        { Council = PrepareCouncil, EffectWave = EffectWave };
+    }
+
+    private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf)
+    {
+        OpenCiv2.Base.OwnedList<byte>? Read(string directory)
+        {
+            string path = directory.TrimEnd('/', '\\') + "\\SOUND\\" + leaf;
+            return resources.Waves.FirstOrDefault(w => StringComparer.OrdinalIgnoreCase.Equals(w.Path, path))?.Bytes;
+        }
+        return Read(ScenarioDirectory) ?? Read(HomeDirectory);
     }
     private ClassicCouncilResources? councilSource;
     private NativeCouncilCatalog? council;

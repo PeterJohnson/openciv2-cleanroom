@@ -222,6 +222,15 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     active = start['play']['ActiveUnit']
     def free(s):
         return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    if variant=='swift':
+        driver.chord('Control_L','o')
+        field=wait(lambda s:'options.field.0' in (s.get('optionFields') or {}))['optionFields']['options.field.0']
+        assert field['value']
+        driver.click(window,field['box'])
+        muted=wait(lambda s:not s['optionFields']['options.field.0']['value'])
+        capture('muted')
+        driver.click(window,muted['optionFields']['options.apply']['box'])
+        wait(lambda s:not s.get('optionsOpen') and free(s))
     if variant=='reduced':
         for action in ('cancel','apply'):
             driver.chord('Control_L','p')
@@ -234,7 +243,7 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
             wait(lambda s:not s.get('optionsOpen') and s['reducedMotion']==(action=='apply'))
     capture('approach')
     driver.key('Left' if variant=='outside' else 'Right')
-    live = variant in ('stackwin','lostattack','chieftain','swift','obscured','reduced')
+    live = variant in ('stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced')
     special=variant in ('declinespecial','shield','special')
     if special:
         question=wait(lambda s:'nuclear' in (s.get('visiblePrompt') or '') and s.get('focusedReply')==0)
@@ -314,6 +323,15 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     if variant in ('expel','unnamed'):
         assert ('Hillside' if variant=='expel' else 'an undisclosed location') in log,log
     capture('notices')
+    if live or variant=='special':
+        if variant in ('swift','obscured'):
+            assert not read().get('lastSound')
+            checks.append(dict(name='muted' if variant=='swift' else 'withheld',cue=None))
+        else:
+            cue=wait(lambda s:s.get('lastSound'))['lastSound']
+            source={'customsound':'WAV ', 'badwave':'Unavailable '}.get(variant,'Stock ')
+            assert cue==source+('NUKEXPLO.WAV' if variant=='special' else 'SWORDFGT.WAV'),cue
+            checks.append(dict(name='sound',cue=cue))
     if variant=='stackwin':
         assert 'defeated 2' in log and 'veteran' in log,log
     if variant=='chieftain':
@@ -1162,7 +1180,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
-    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','obscured','reduced','declinespecial','shield','special'])
+    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
