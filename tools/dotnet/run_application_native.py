@@ -46,6 +46,9 @@ class X11:
             'XResizeWindow': ([C.c_void_p, C.c_ulong, C.c_uint, C.c_uint], C.c_int),
             'XDestroyImage': ([C.c_void_p], C.c_int),
             'XRaiseWindow': ([C.c_void_p, C.c_ulong], C.c_int),
+            'XGetInputFocus': ([C.c_void_p, C.POINTER(C.c_ulong), C.POINTER(C.c_int)], C.c_int),
+            'XGetTransientForHint': ([C.c_void_p, C.c_ulong, C.POINTER(C.c_ulong)], C.c_int),
+            'XFetchName': ([C.c_void_p, C.c_ulong, C.POINTER(C.c_char_p)], C.c_int),
             'XSetInputFocus': ([C.c_void_p, C.c_ulong, C.c_int, C.c_ulong], C.c_int),
             'XTranslateCoordinates': ([C.c_void_p, C.c_ulong, C.c_ulong, C.c_int, C.c_int, C.POINTER(C.c_int), C.POINTER(C.c_int), C.POINTER(C.c_ulong)], C.c_int),
             'XSendEvent': ([C.c_void_p, C.c_ulong, C.c_int, C.c_long, C.POINTER(Event)], C.c_int),
@@ -196,10 +199,43 @@ class X11:
             return True
         return False
 
-    def close_window(self, window):
+    def request_close(self, window):
         event = Event(); event.message = ClientMessage(33, 0, 1, self.display, window, self.x.XInternAtom(self.display, b'WM_PROTOCOLS', 0), 32,
             (C.c_long * 5)(self.x.XInternAtom(self.display, b'WM_DELETE_WINDOW', 0), 0, 0, 0, 0))
         self.x.XSendEvent(self.display, window, 0, 0, C.byref(event)); self.x.XFlush(self.display)
+
+    def exit_prompt(self, window):
+        focused, revert, owner = C.c_ulong(), C.c_int(), C.c_ulong()
+        self.x.XGetInputFocus(self.display, C.byref(focused), C.byref(revert))
+        if focused.value in (0, 1, window):
+            return None
+        if not self.x.XGetTransientForHint(self.display, focused, C.byref(owner)) or owner.value != window:
+            return None
+        title = C.c_char_p()
+        if self.x.XFetchName(self.display, focused, C.byref(title)):
+            try:
+                if title.value == b'Exit OpenCiv2?':
+                    return focused.value
+            finally:
+                self.x.XFree(title)
+        return None
+
+    def close_window(self, window):
+        # Teardown closes the application without accepting a player's Quit
+        # command. During that decision a second close offers application exit.
+        self.request_close(window)
+        for attempt in range(50):
+            time.sleep(.1)
+            if self.exit_prompt(window):
+                self.key('Tab')
+                self.key('Return')
+                return
+            focused, revert = C.c_ulong(), C.c_int()
+            self.x.XGetInputFocus(self.display, C.byref(focused), C.byref(revert))
+            if focused.value in (0, 1) and attempt >= 5:
+                return
+            if attempt == 9 and focused.value == window:
+                self.request_close(window)
 
     def fullscreen(self, window, enabled):
         event = Event(); event.message = ClientMessage(33, 0, 1, self.display, window,

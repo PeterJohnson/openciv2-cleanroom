@@ -107,9 +107,9 @@ def main():
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('desktop', nargs='+')
     parser.add_argument('--seat-save', type=Path, help='Hotseat-Loaded.oc2save from bundled-resume with the synthetic seat password.')
-    parser.add_argument('--departure', choices=('exit', 'quit', 'retire'))
+    parser.add_argument('--departure', choices=('exit', 'quit', 'retire', 'close', 'single'))
     args = parser.parse_args()
-    if args.departure and not (args.seat_save and args.reports):
+    if args.departure and not (args.reports and (args.departure == 'single' or args.seat_save)):
         parser.error('--departure needs --seat-save and --reports')
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
@@ -167,6 +167,33 @@ def main():
             captures[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
             print(path.name, flush=True)
 
+        def close_game(player):
+            for cancel in (True, False):
+                driver.request_close(window)
+                dialog = wait(lambda s: s.get('prompt') == 'Quit this game?' and (s.get('choices') or {}).get('1'))
+                capture('close-cancel' if cancel else 'close-accept')
+                assert dialog['play']['Ruler'] == player
+                if cancel:
+                    driver.key('Return')
+                    back = wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                    assert back['play']['Ruler'] == player
+                    continue
+                driver.click(window, dialog['choices']['1'])
+                if args.departure == 'single':
+                    wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+                    capture('back-to-title')
+                else:
+                    handoff = wait(lambda s: 'Hammurabi' in (s.get('handoff') or ''))
+                    assert not handoff['play'] and not handoff['mapDrawn'] and not handoff['command']
+                    capture('next-seat')
+                    driver.request_close(window)
+                    wait(lambda s: driver.exit_prompt(window))
+                    capture('application-exit', popup=True)
+                    driver.key('Escape')
+                    wait(lambda s: not driver.exit_prompt(window) and s.get('handoff') == handoff['handoff'])
+                driver.close_window(window)
+                assert process.wait(timeout=10) == 0
+
         def question(name):
             return wait(lambda s: (s.get('prompt') or {}).get('Id') == name and
                         (s.get('controls', {}).get('accept') or {}).get('height', 0) > 0)
@@ -184,35 +211,43 @@ def main():
             for key in ('hotseat-new','hotseat-custom','hotseat-map','hotseat-scenario','hotseat-load','home'):
                 assert control(key)['enabled']
             capture('multiplayer')
-            if args.departure:
+            if args.departure and args.departure != "single":
                 save = root / 'resume.oc2save'
                 save.write_bytes(args.seat_save.read_bytes())
                 click('hotseat-load')
                 enter('load-path', str(save.resolve()))
                 click('load')
-                for _ in range(10):
-                    state = wait(lambda s: s.get('kind') == 'hotseat' and (
-                        (s.get('handoffControls') or {}).get('continue') or
-                        (s.get('play') or {}).get('CanAct') or s.get('choices')))
-                    if state.get('handoff'):
-                        assert not state.get('play') and not state['mapDrawn']
-                        controls = state['handoffControls']
-                        if controls.get('password'):
-                            driver.click(window, controls['password'])
-                            for char in 'BundledFixture':
-                                if char.isupper(): driver.chord('Shift_L', char.lower())
-                                else: driver.key(char)
-                        driver.click(window, controls['continue'])
-                        wait(lambda s: s.get('handoff') != state['handoff'])
-                    elif state.get('choices'):
-                        assert list(state['choices']) == ['0'], state['prompt']
-                        driver.click(window, state['choices']['0'])
-                        wait(lambda s: s.get('prompt') != state['prompt'])
+
+                def reveal_seat():
+                    for _ in range(10):
+                        state = wait(lambda s: s.get('kind') == 'hotseat' and (
+                            (s.get('handoffControls') or {}).get('continue') or
+                            (s.get('play') or {}).get('CanAct') or s.get('choices')))
+                        if state.get('handoff'):
+                            assert not state.get('play') and not state['mapDrawn']
+                            controls = state['handoffControls']
+                            if controls.get('password'):
+                                driver.click(window, controls['password'])
+                                secret = 'SecondFixture' if 'Hammurabi' in state['handoff'] else 'BundledFixture'
+                                for char in secret:
+                                    if char.isupper(): driver.chord('Shift_L', char.lower())
+                                    else: driver.key(char)
+                            driver.click(window, controls['continue'])
+                            wait(lambda s: (s.get('handoff'), s.get('handoffText')) != (state['handoff'], state['handoffText']))
+                        elif state.get('choices'):
+                            assert list(state['choices']) == ['0'], state['prompt']
+                            driver.click(window, state['choices']['0'])
+                            wait(lambda s: s.get('prompt') != state['prompt'])
+                        else:
+                            return state
                     else:
-                        break
-                else:
-                    raise RuntimeError('Could not reach the active seat')
+                        raise RuntimeError('Could not reach the active seat')
+
+                state = reveal_seat()
                 player = state['play']['Ruler']
+                if args.departure == 'close':
+                    close_game(player)
+                    return
                 key, code = {'exit': ('h', '1f2'), 'quit': ('q', '1f1'), 'retire': ('r', '1f0')}[args.departure]
                 for route in ('shortcut', 'mnemonic', 'menu'):
                     if route == 'menu':
@@ -250,6 +285,15 @@ def main():
                         capture('after-departure')
                         assert not departed.get('play') and not departed.get('mapDrawn') and not departed.get('command')
                         assert player == 'Caesar'
+                        if key == 'q':
+                            last = reveal_seat()
+                            assert last['play']['Ruler'] == 'Hammurabi'
+                            driver.chord('Control_L', 'q')
+                            confirm = wait(lambda s: s.get('prompt') == 'Quit this game?' and (s.get('choices') or {}).get('1'))
+                            capture('last-player')
+                            driver.click(window, confirm['choices']['1'])
+                            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+                            capture('last-left')
                 return
             click('home')
             control('start')
@@ -325,6 +369,9 @@ def main():
                     capture('opening-'+str(len(acknowledged)))
                     driver.click(window,state['choices']['0'])
                 assert not state.get('prompt')
+                if args.departure == 'single':
+                    close_game(state['play']['Ruler'])
+                    return
                 chat='single-player.menu/classic.ADVISORS/507'
                 assert not state['menu'][chat][-1]['enabled']
                 blocked=driver.play_command(window,wait,chat,open_only=True)

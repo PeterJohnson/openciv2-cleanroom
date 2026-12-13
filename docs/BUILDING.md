@@ -160,6 +160,14 @@ In single-player, **Game → Load game** (Ctrl+L) opens the file picker
 directly. After a failed load, correct the path or return to the current
 game. Use **New / load game** for other startup choices.
 
+At the map, **Game → Quit game** (Ctrl+Q) or closing the window asks the
+current player to leave. Press Enter to keep playing. **Retire** (Ctrl+R)
+shows the final reports before departure. In hotseat the remaining players
+continue. The last player's departure returns to the title in the ordinary
+launcher. **Exit hotseat** (Ctrl+H) asks to close the application for everyone.
+During a private handoff or pending decision, closing the window also asks to
+exit the application. Cancel and save first to keep unsaved changes.
+
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.
 Players use concealed handoff screens and the same gameplay controls as ordinary

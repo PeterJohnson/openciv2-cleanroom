@@ -1288,6 +1288,27 @@ Both format checks, Release build, 120 focused N04/V08 cases and
 [bundled startup, resume and autosave](validation/m5a-departure-modes.json)
 (200, 138 and 56 checks) passed.
 
+## Window close
+
+EN02 and HS05. [Eight X11 runs](validation/m5a-window-close.json) at 800×600
+and 1200×850 used the same two-seat fixture and a new bundled single-player
+world. Sent WM_DELETE_WINDOW, cancelled with Enter and checked the same
+ruler retained control. Confirming with the mouse returned single-player
+to the title. In hotseat it reached the next seat with map and command
+concealed. Closing during authentication asked about exiting for **everyone**.
+Escape retained the handoff. Confirmed application exit and observed process
+status 0. Rechecked Ctrl+H separately. No retirement reports appeared.
+
+Quitting both players exposed an empty terminal handoff in the first run.
+After the fix, authenticated the second player, confirmed the last-player
+warning and saw the title again. Reviewed the warning, confirmation, exit
+and title captures. The launcher retains a failed session's diagnostic.
+At the map, cancel Quit and use Save before leaving. Application close
+never forces a save or answers a pending interaction.
+
+Release build, both format checks, [desktop regressions](validation/m5a-window-regression.json)
+and [bundled round trips](validation/m5a-window-modes.json) passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1417,7 +1438,7 @@ Both format checks, Release build, 120 focused N04/V08 cases and
 | HL09 | Event message or scenario choice · S01/S02 | open | — |
 | HL10 | About and credits · P05/P10 §16 | open | — |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
-| EN02 | Quit or close · V08/N04 | open | [Scores and retirement](#scores-and-retirement). [Local departures](#local-departures). Window close still open. |
+| EN02 | Quit or close · V08/N04 | desktop checked | [Scores and retirement](#scores-and-retirement). [Local departures](#local-departures). [Window close](#window-close). |
 | EN03 | Space victory or rival arrival · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN04 | Defeat or conquest · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN05 | Scenario conclusion and continued play · S01/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |

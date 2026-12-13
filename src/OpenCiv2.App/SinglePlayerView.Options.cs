@@ -23,6 +23,26 @@ internal sealed partial class SinglePlayerView
         public void Synchronize() => music?.SetEnabled(true);
     }
 
+    internal bool ExitConfirmed { get; private set; }
+
+    // N04 §7. A main-frame close belongs to the same local player as Game → Quit.
+    // Never answer a pending interaction or issue a command behind a private screen.
+    internal bool RequestLocalQuit()
+    {
+        if (!main.IsEffectivelyVisible || !main.IsEffectivelyEnabled || boundPlayer is null ||
+            !owner.Ready || owner.Stopped || owner.Busy || pauseForControl ||
+            gameMenu.IsOpen || desk.IsVisible || finder.IsVisible || optionPanel.IsVisible ||
+            dialog.IsVisible || hotseatGate?.IsVisible == true || saveLayer.IsVisible ||
+            editor?.IsVisible == true || cityOpen || advisors.IsVisible || encyclopedia.IsVisible ||
+            wonderMovie.IsVisible || credits.IsVisible || terrainLayer.IsEffectivelyVisible ||
+            panel.View.SinglePlayer is not { CanAct: true } ||
+            gameCommands[SinglePlayerSession.Quit] is not { Visible: true, Enabled: true } quit)
+        { return false; }
+        map.CancelGesture();
+        quit.Execute();
+        return true;
+    }
+
     private void ConfirmHotseat(HotseatDesktopGame local, bool exit)
     {
         if (boundPlayer is not { } player || !local.Game.CanSave)
@@ -45,7 +65,7 @@ internal sealed partial class SinglePlayerView
             if (exit)
             {
                 if (TopLevel.GetTopLevel(this) is Window window)
-                { window.Close(); }
+                { ExitConfirmed = true; window.Close(); }
                 return;
             }
             if (local.Game.ToggleMode(player, status!, true))

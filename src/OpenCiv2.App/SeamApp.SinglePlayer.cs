@@ -145,6 +145,60 @@ public sealed partial class SeamApp
                 { gameView?.RestoreModalFocus(); }
             }, DispatcherPriority.Input);
         };
+        // A suspended game, unfinished choice or concealed handoff has no
+        // available player command. Ask before discarding the whole session.
+        Window? exitPrompt = null;
+        bool confirmed = false;
+        window.Closing += (_, args) =>
+        {
+            if (confirmed || gameView is null or { ExitConfirmed: true } or { GameClosed: true })
+            { return; }
+            args.Cancel = true;
+            if (exitPrompt is not null)
+            { exitPrompt.Activate(); return; }
+            if (window.Content == gameView && gameView.RequestLocalQuit())
+            { return; }
+
+            var keep = new Button { Content = "Keep playing", IsCancel = true };
+            var exit = new Button { Content = "Exit OpenCiv2" };
+            var prompt = new Window
+            {
+                Title = "Exit OpenCiv2?",
+                CanResize = false,
+                ShowInTaskbar = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 412,
+                SizeToContent = SizeToContent.Height,
+                Content = DesktopTheme.Frame(new StackPanel
+                {
+                    Spacing = 14,
+                    Margin = new(12),
+                    Children =
+                    {
+                        new TextBlock { Text = "Exit OpenCiv2?", FontFamily = DesktopTheme.Display, FontSize = 20 },
+                        new TextBlock
+                        {
+                            Text = singlePlayer is HotseatDesktopGame
+                                ? "This will close the game for everyone. Unsaved changes will be lost."
+                                : "Unsaved changes will be lost.",
+                            TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                        },
+                        new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12, Children = { keep, exit } }
+                    }
+                })
+            };
+            exitPrompt = prompt;
+            keep.Click += (_, _) => prompt.Close();
+            exit.Click += (_, _) => { confirmed = true; prompt.Close(); };
+            prompt.Opened += (_, _) => keep.Focus();
+            prompt.Closed += (_, _) =>
+            {
+                exitPrompt = null;
+                if (confirmed)
+                { Dispatcher.UIThread.Post(window.Close); }
+            };
+            Dispatcher.UIThread.Post(() => _ = prompt.ShowDialog(window));
+        };
         desktop.Exit += (_, _) => Stop();
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         timer.Tick += (_, _) =>
