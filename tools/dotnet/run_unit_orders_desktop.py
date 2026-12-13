@@ -571,7 +571,8 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    espionage=('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
+    variants.add_argument('--foreign',choices=espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -658,7 +659,7 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign in ('established', 'spyback', 'embassyvisit', 'investigate', 'quote', 'broke', 'incite', 'immune', 'doublepay', 'theft', 'sabotage', 'poison'):
+            if args.foreign in espionage+('established', 'spyback', 'embassyvisit', 'investigate', 'quote', 'broke', 'incite', 'immune', 'doublepay', 'theft', 'sabotage', 'poison'):
                 def reply(value):
                     time.sleep(.3)
                     driver.click(window,read()['choices'][str(value)])
@@ -671,6 +672,8 @@ def main():
                 capture('missions')
                 assert offered['mission']['Location']=='Hilltop'
                 choices={'1','2','3','4','6'}
+                major=args.foreign in ('majorback','exposed','unknownagent','intercepted')
+                if major: choices.add('5')
                 if args.foreign!='established': choices.add('0')
                 assert set(offered['choices'])==choices,offered['choices']
                 before=start['play']['Gold']
@@ -710,17 +713,73 @@ def main():
                             assert acquired['command']['Interaction']['Spec']['CityReport']['Owner']['Value']==4
                             capture('capture')
                             reply(0)
+                elif major:
+                    reply(5)
+                    ask('Risk a major')
+                    capture('incident')
+                    reply(0 if args.foreign=='majorback' else 1)
                 else:
-                    reply({'theft':2,'sabotage':3,'poison':4}[args.foreign])
+                    damage=args.foreign in ('targetworks','targetbuilding','randomdamage','protect','hardback','backtarget','sabotage')
+                    reply(3 if damage else 4 if args.foreign=='poison' else 2)
                     ask('Risk a treaty')
                     capture('breach')
                     reply(1)
-                    if args.foreign=='theft':
-                        ask('Choose technology to steal')
+                    if damage and args.foreign!='sabotage':
+                        ask('Choose a sabotage')
+                        capture('targeting')
+                        reply(0 if args.foreign=='randomdamage' else 1)
+                        if args.foreign!='randomdamage':
+                            targets=ask('Sabotage target')
+                            assert {'0','4'}<=set(targets['choices'])
+                            capture('targets')
+                            if args.foreign=='backtarget':
+                                driver.key('Escape')
+                            else:
+                                reply({'targetworks':0,'protect':17,'hardback':8}.get(args.foreign,4))
+                                if args.foreign=='hardback':
+                                    ask('Attempt difficult')
+                                    capture('difficult')
+                                    reply(0)
+                    elif args.foreign=='repeattheft':
+                        ask('Attempt another theft')
+                        capture('repeat')
                         reply(1)
-                        ask('Choose captured technology')
-                        capture('stolen')
-                        reply(12)
+                    elif not damage and args.foreign not in ('poison','emptyvault'):
+                        ask('Choose technology to steal')
+                        capture('risk')
+                        if args.foreign=='canceltheft':
+                            driver.key('Escape')
+                        elif args.foreign=='randomtech':
+                            reply(0)
+                        else:
+                            reply(1)
+                            if args.foreign!='failedtheft':
+                                ask('Choose captured technology')
+                                capture('stolen')
+                                if args.foreign=='stealgoal':
+                                    reply(100)
+                                    goals=wait(lambda s:'201' in s.get('choices',{}))
+                                    capture('goals')
+                                    reply(0)
+                                    path=wait(lambda s:list(s.get('choices',{}))==['0'])
+                                    capture('path')
+                                    assert 'No available advances to steal' in path['prompt']
+                                    reply(0)
+                                    ask('Choose captured technology')
+                                    reply(100)
+                                    wait(lambda s:s.get('focusedReply')==0 and '201' in s['choices'])
+                                    for _ in range(24):
+                                        driver.key('Tab')
+                                    wait(lambda s:s.get('focusedReply')==12)
+                                    capture('goal12')
+                                    driver.key('Return')
+                                    path=wait(lambda s:list(s.get('choices',{}))==['0'])
+                                    assert 'Advance 12' in path['prompt'] and 'No available' not in path['prompt']
+                                    capture('available')
+                                    checks.append(dict(name='path-message',message=path['prompt']))
+                                    reply(0)
+                                    ask('Choose captured technology')
+                                reply(12)
                 closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
                 capture('outcome')
                 assert closed['play']['Gold']==before-{'incite':29,'doublepay':100}.get(args.foreign,0),closed['play']['Gold']
@@ -728,7 +787,7 @@ def main():
                 towns=[r['Name'] for r in closed['cities']['Records']]
                 assert ('Hilltop' in towns)==(args.foreign in ('incite','doublepay'))
                 if args.foreign=='immune': assert 'cannot be incited' in closed['strip']
-                if args.foreign in ('spyback','quote','broke','immune','investigate','established','embassyvisit'):
+                if args.foreign in ('majorback','canceltheft','hardback','protect','backtarget','spyback','quote','broke','immune','investigate','established','embassyvisit'):
                     agent=closed['play']['Units'][0]['Unit']
                     expected=dict(start['play']['Units'][0]['Unit'])
                     if args.foreign in ('investigate','established','embassyvisit'): expected['MovesUsed']+=1
@@ -764,6 +823,50 @@ def main():
                     log=wait(lambda s:s.get('log'))['log']
                     capture('plunder')
                     assert 'Plunder: 42 gold' in log,log
+                if args.foreign in espionage:
+                    driver.click(window,read()['controls']['tools'])
+                    log=wait(lambda s:s.get('log'))['log']
+                    capture('result')
+                    expected={
+                        'emptyvault':'no technology available to steal in Hilltop',
+                        'failedtheft':'Unit 47 was caught and lost',
+                        'randomtech':'Technology theft in Hilltop: Advance 12',
+                        'repeattheft':'Technology theft in Hilltop: Advance 12',
+                        'targetworks':'sabotaged production of improvements 10 in Hilltop',
+                        'targetbuilding':'sabotaged improvements 4 in Hilltop',
+                        'randomdamage':'sabotaged improvements 4 in Hilltop',
+                        'protect':'improvements 17 in Hilltop cannot be sabotaged',
+                        'exposed':'in Hilltop. The River League were identified',
+                        'unknownagent':'in Hilltop. Those responsible were not identified',
+                        'intercepted':'Unit 47 was caught and lost',
+                        'stealgoal':'died during the escape attempt',
+                    }.get(args.foreign)
+                    if expected:
+                        assert expected in log,log
+                    else:
+                        assert log==start['strip'],log
+                    if args.foreign in ('failedtheft','intercepted','targetworks','targetbuilding','repeattheft','stealgoal'):
+                        assert not closed['play']['Units']
+                    assert start['cities']['Records']==closed['cities']['Records']
+                    checks.append(dict(name='aftermath',log=log))
+                    driver.key('Escape')
+                    wait(lambda s:s.get('log') is None)
+                    if args.foreign in ('emptyvault','randomtech','failedtheft','canceltheft','repeattheft','stealgoal'):
+                        driver.key('F6')
+                        science=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==6)
+                        acquired=[r['Key'] for r in science['advisorRows'] if r['Key'] in ('advance.12','advance.13')]
+                        capture('science')
+                        assert acquired==(['advance.12'] if args.foreign in ('randomtech','repeattheft','stealgoal') else [])
+                        checks.append(dict(name='knowledge',acquired=acquired))
+                        driver.key('Escape')
+                    if major:
+                        driver.key('F3')
+                        summary=ask('Foreign Minister')
+                        row=next(line for line in summary['prompt'].splitlines() if 'Cedar Union' in line)
+                        capture('relations')
+                        checks.append(dict(name='relations',row=row))
+                        assert (' War.' if args.foreign=='exposed' else ' Peace.') in row,row
+                        reply(-1)
                 checks.append(dict(name='mission-result',strip=closed['strip'],gold=closed['play']['Gold'],units=len(closed['play']['Units']),towns=towns))
             elif args.foreign in ('warning', 'withdraw', 'violate', 'democracy', 'demand'):
                 def reply(value):

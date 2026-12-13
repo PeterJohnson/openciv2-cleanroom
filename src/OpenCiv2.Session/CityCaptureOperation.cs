@@ -89,12 +89,15 @@ internal static class CityCaptureInteraction
                 break;
             case CityCaptureDecision.Technology technology:
                 var choice = technology.Choice;
-                var options = choice.Options.Select(a => new InteractionOption(a.Identity, a.Name)).ToList();
+                var options = choice.Options.Select(a => new InteractionOption(a.Identity, a.Name)
+                { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, a.Identity) }).ToList();
                 if (options.Count == 0)
                 { options.Add(new(choice.Recommendation, context.Process.Rules.Definitions.Advances[choice.Recommendation].Identity.Name)); }
                 options.Add(new(100, MovementText.Read(context, MovementTextKind.ResearchGoal, "Research goal")));
                 prompt = new(MovementText.Read(context, MovementTextKind.CapturedTechnology, "Choose captured technology"), recipient(choice.Civilization), null, new(options.Select(o => o.Value)), Cancellable: false)
                 { Options = new(options) };
+                ResearchDisplay.Attach(prompt, "Captured knowledge",
+                    $"Recommended: {context.Process.Rules.Definitions.Advances[choice.Recommendation].Identity.Name}   ·   Research goal shows the path before you choose.");
                 break;
             default:
                 throw new InvalidOperationException("Unknown city capture decision");

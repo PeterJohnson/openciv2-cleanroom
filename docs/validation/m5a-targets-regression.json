@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regtargets9/desktop-advisors": {
+    "identitySha256": "cbb3a285c813a11bfe408e450639753e9ee408595bc143ebe2cd580fe6a7d86d",
+    "result": {
+      "passed": true,
+      "checks": 1577,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "67b4610c10c8bd4c290afc0e7b9171eba12606d99d1771fb80f5c1f4ab49035f",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regtargets9/desktop-bindings": {
+    "identitySha256": "efc9a13470ad0c5d8b7abd9767cdadea2abc4424264834c32f8c13d75bcafd80",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "67b4610c10c8bd4c290afc0e7b9171eba12606d99d1771fb80f5c1f4ab49035f"
+    }
+  },
+  "build/m5a/ship-regtargets9/desktop-hotseat-owner": {
+    "identitySha256": "31e983bc59380f1e722e0dd2ab6950af196a32fda0d77ae7e43311c19f3c0d2d",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "67b4610c10c8bd4c290afc0e7b9171eba12606d99d1771fb80f5c1f4ab49035f"
+    }
+  }
+}

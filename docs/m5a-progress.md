@@ -1034,6 +1034,33 @@ advisors, private bindings and owner expiry. All 3,324 native
 cases passed. Local missions-native.json SHA-256
 `d763c95fc9676ddc71c53b005c139e4c499ddc21bc8371928bc9728858f007f6`. Cleanroom evidence only.
 
+## Mission targets and consequences
+
+[Thirty-eight X11 runs](validation/m5a-targets.json) with synthetic native
+positions at 800×600 and 1200×850. Inspected risk prompts, illustrated
+improvement choices, the recommendation and keyboard scrolling to advance
+12. Research goal returned to the same captured-knowledge chooser after
+both an exhausted path to advance 0 and an available path to 12. F6 showed
+no gain after cancellation, an empty rival list or capture before theft.
+Random, repeat and selected theft gave 12, including when the agent died
+on the way out. Rechecked the revolt chooser and water supply mission.
+
+The log named Hilltop and distinguished production from improvement 4.
+Checked random selection, both targets, refusal of a difficult mission,
+a protected improvement and Escape at the list. The player's city records
+were unchanged. The V06.city-sabotage and V06.city-damage regressions
+separately check the affected city's mutations. The major incident warning
+allowed refusal. Interception lost the agent. F3 showed war after public
+identification and peace after refusal, interception or an anonymous result.
+An initial test expected catalog keys. The retest checks displayed words.
+The anonymous local notice withheld the actor. V06.device-identification
+and V06.device-session-privacy check treaty effects and recipient isolation.
+No claim about network notices or independent original-game observations.
+
+[Advisor and private-owner probes](validation/m5a-targets-regression.json)
+passed alongside 3,324 native cases. Local targets-native.json
+SHA-256 `e92db328c151ac2968938097aa6d509c85ab27e98beaa08cd328fbd4aff773a8`.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1118,7 +1145,7 @@ cases passed. Local missions-native.json SHA-256
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
 | GV03 | Government selection · V02 | open | — |
 | RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
-| RS02 | Research goal · V03 §6 | open | [Research paths](#science-and-research). Theft and exhausted paths remain. |
+| RS02 | Research goal · V03 §6 | desktop checked | [Research paths](#science-and-research). [Mission targets](#mission-targets-and-consequences). |
 | RS03 | Advance received · V03 §§9–12 | open | — |
 | WR01 | Wonders of the World · P07 §11 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
 | WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |
@@ -1145,9 +1172,9 @@ cases passed. Local missions-native.json SHA-256
 | DP09 | Withdraw troops or resolve intrusion · V04/V05 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
 | DP10 | Diplomatic news · V04/U06 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
 | ES01 | City mission · V06 §§3–4 | desktop checked | [City missions](#city-missions). |
-| ES02 | Technology theft · V06 §5 | open | [Partial coverage](#city-missions). |
-| ES03 | Sabotage or poison · V06 §6 | open | [Partial coverage](#city-missions). |
-| ES04 | Plant device · V06 §7 | open | — |
+| ES02 | Technology theft · V06 §5 | desktop checked | [Partial coverage](#city-missions). [Mission targets](#mission-targets-and-consequences). |
+| ES03 | Sabotage or poison · V06 §6 | desktop checked | [Partial coverage](#city-missions). [Mission targets](#mission-targets-and-consequences). |
+| ES04 | Plant device · V06 §7 | desktop checked | [Mission targets](#mission-targets-and-consequences). |
 | ES05 | Incite revolt · V06 §8 | desktop checked | [City missions](#city-missions). |
 | ES06 | Unit mission · V06 §9 | open | — |
 | ES07 | Agent result · V06 §2 | open | [Partial coverage](#city-missions). |

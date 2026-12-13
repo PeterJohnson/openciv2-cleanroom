@@ -107,7 +107,8 @@ internal static class CityMissionInteraction
                 return CityCaptureInteraction.Prompt(context, new CityCaptureDecision.Technology(technology.Choice), recipient, captureWindow, ref capturePrompt, ref intelligenceWindow, intelligence);
             case CityEspionageDecision.Question question:
                 var options = question.Targets is { } targets
-                    ? new OwnedList<InteractionOption>(targets.Select(t => new InteractionOption(t.Building, t.Name)))
+                    ? new OwnedList<InteractionOption>(targets.Select(t => new InteractionOption(t.Building, t.Building == 0 ? $"Production · {t.Name}" : t.Name)
+                    { Illustration = t.Building > 0 ? ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Improvement, t.Building) : null }))
                     : new([new(0, question.Kind switch
                     {
                         CityEspionageQuestion.SpecificSabotage => "Random target",
@@ -135,7 +136,15 @@ internal static class CityMissionInteraction
                 var victim = context.World.Entities.Cities.At(question.City.Slot).Owner.Value;
                 var relation = context.World.Civilizations[question.Actor].Treaties[victim];
                 string treaty = relation.War ? "At war" : relation.Alliance ? "Alliance" : relation.Peace ? "Peace" : relation.Ceasefire ? "Ceasefire" : "No treaty";
-                return MissionDisplay.Bind(terms, new("Mission orders", question.Name, treaty, SeparateCancel: question.Targets is not null || question.Kind is CityEspionageQuestion.SpecificTheft or CityEspionageQuestion.SpecificSabotage));
+                string risk = question.Kind switch
+                {
+                    CityEspionageQuestion.SpecificTheft => "Choosing a technology risks capture before the theft.",
+                    CityEspionageQuestion.SpecificSabotage => "Choosing a target risks capture before the attack.",
+                    CityEspionageQuestion.HardSabotage or CityEspionageQuestion.HardTheft => "The agent risks capture before the mission can succeed.",
+                    CityEspionageQuestion.MajorIncident => "High risk of capture. Discovery may turn other nations against you.",
+                    _ => ""
+                };
+                return MissionDisplay.Bind(terms, new("Mission orders", question.Name, risk.Length == 0 ? treaty : $"{treaty}   ·   {risk}", SeparateCancel: question.Targets is not null || question.Kind is CityEspionageQuestion.SpecificTheft or CityEspionageQuestion.SpecificSabotage));
             default:
                 throw new InvalidOperationException("Unknown mission body decision");
         }

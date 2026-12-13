@@ -50,6 +50,13 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
+    internal static bool CityMissionFixture(string? name) => name is
+        "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
+        or "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget"
+        or "majorback" or "exposed" or "unknownagent" or "intercepted"
+        or "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke"
+        or "incite" or "immune" or "doublepay" or "theft" or "sabotage" or "poison";
+
     internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null, string? turn = null, string? throne = null, string? ship = null, string? cargo = null, bool science = false, bool future = false, string? defense = null, string? foreignReport = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
@@ -65,7 +72,7 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
-            if (foreignReport is "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke" or "incite" or "immune" or "doublepay" or "theft" or "sabotage" or "poison")
+            if (CityMissionFixture(foreignReport))
             {
                 FoundationSuite.WithNativeEspionageOwner((game, runtime, unit, city) =>
                 {
@@ -91,9 +98,34 @@ internal static class DesktopHutMoveFiles
                     us.NumAdvances = 0;
                     them.Advances = default(AdvanceSet).With(12).With(13);
                     them.NumAdvances = 2;
+                    if (foreignReport == "emptyvault")
+                    {
+                        them.Advances = default;
+                        them.NumAdvances = 0;
+                    }
+                    if (foreignReport == "repeattheft") target.Flags.TechnologyStolen = true;
+                    if (foreignReport is "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget")
+                    {
+                        BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Temple, true);
+                        if (foreignReport == "protect") BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.SdiDefense, true);
+                        if (foreignReport == "hardback") BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.CityWalls, true);
+                    }
+                    if (foreignReport is "majorback" or "exposed" or "unknownagent" or "intercepted")
+                    {
+                        us.Advances = us.Advances.With(AdvanceIds.Rocketry).With(AdvanceIds.NuclearFission);
+                        us.NumAdvances = 2;
+                        world.Globals.WonderCity[WonderIds.Manhattan] = BuildingQueries.Destroyed;
+                        if (foreignReport == "unknownagent") us.Government = Government.Fundamentalism;
+                    }
+                    // Select deterministic pre-move positions without altering gameplay rolls or live commands.
+                    if (foreignReport is "failedtheft" or "intercepted")
+                    {
+                        for (int draw = 0; draw < 3; draw++)
+                            runtime.GameplayRandom.PrimaryModulo(new OpenCiv2.Base.Randomness.ChoiceKey("fixture", draw.ToString()), 100);
+                    }
                     for (int i = 0; i < RuleLimits.Advances; i++)
                     {
-                        world.Globals.AdvanceKnownBy[i] = world.Globals.AdvanceKnownBy[i].With(actor, false).With(other, i is 12 or 13);
+                        world.Globals.AdvanceKnownBy[i] = world.Globals.AdvanceKnownBy[i].With(actor, us.Advances.Contains(i)).With(other, them.Advances.Contains(i));
                     }
                     world.Globals.ActiveUnit = unit.Slot;
                     world.MovementMode = MovementMode.MoveUnits;
