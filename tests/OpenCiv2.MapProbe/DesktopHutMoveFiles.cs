@@ -943,7 +943,7 @@ internal static class DesktopHutMoveFiles
                             MapKnowledge.Remember(world, observer.Value, landing);
                             MapKnowledge.Remember(world, observer.Value, from);
                         }
-                        if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce")
+                        if (order is "expel" or "unnamed" or "standdown" or "challenge" or "outside" or "overrule" or "reprisal" or "truce" or "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced" or "declinespecial" or "shield" or "special")
                         {
                             int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
                             var other = new CivilizationSlot((byte)rival);
@@ -978,6 +978,46 @@ internal static class DesktopHutMoveFiles
                             world.Entities.Cities.At(refuge).Size = 6;
                             BuildingQueries.SetBuilding(world, refuge, BuildingIds.Palace, true);
                             us.LastContactTurn[rival] = world.Civilizations[rival].LastContactTurn[observer.Value] = world.Globals.Turn;
+                            if (order is "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced")
+                            {
+                                if (order == "chieftain")
+                                {
+                                    other = new(0);
+                                    rival = 0;
+                                    world.Globals.BarbarianActivity = 2;
+                                    us.Gold = 30;
+                                }
+                                us.Treaties[rival] = world.Civilizations[rival].Treaties[observer.Value] =
+                                    new() { Contact = true, War = true };
+                                world.Globals.Rules.NormalCombat = true;
+                                world.Globals.GameOptions.FastSlide = order == "swift";
+                                world.Globals.GameOptions.Sound = order != "swift";
+                                definitions.Terrain[(int)Terrain.Grassland] = definitions.Terrain[(int)Terrain.Grassland] with { DefenseFactor = 2 };
+                                bool lost = order == "lostattack";
+                                definitions.Units[2] = definitions.Units[2] with { Attack = (byte)(lost ? 1 : 18), Firepower = 2 };
+                                definitions.Units[46] = definitions.Units[46] with
+                                {
+                                    Defense = (byte)(lost ? 20 : 1),
+                                    Firepower = 2,
+                                    Role = order == "chieftain" ? RuleRole.Diplomacy : RuleRole.Defend
+                                };
+                                if (order is "stackwin" or "obscured")
+                                {
+                                    world.Globals.WonderCity[WonderIds.SunTzu] = (short)city.Value;
+                                    definitions.WonderObsolescence[WonderIds.SunTzu] = AdvanceReference.Never;
+                                    var guard = create.Create(new(46), other, position) ?? throw new InvalidOperationException("Missing second defender");
+                                    if (order == "stackwin") MapKnowledge.MarkUnitSeen(world, guard, observer.Value);
+                                }
+                            }
+                            if (order is "declinespecial" or "shield" or "special")
+                            {
+                                definitions.Units[2] = definitions.Units[2] with { Attack = 99 };
+                                definitions.Units[46] = definitions.Units[46] with { Attack = 1, Role = RuleRole.Defend };
+                                if (order == "shield") BuildingQueries.SetBuilding(world, refuge, BuildingIds.SdiDefense, true);
+                                var reserve = new MapPoint(from.X - 2, from.Y);
+                                world.Map.TileAt(reserve).Terrain = Terrain.Grassland;
+                                _ = create.Create(new(0), observer, reserve) ?? throw new InvalidOperationException("Missing reserve");
+                            }
                             var intruder = create.Create(new(46), other, position) ?? throw new InvalidOperationException("Missing intruder");
                             MapKnowledge.Explore(world, observer.Value, position);
                             MapKnowledge.Remember(world, observer.Value, position);
@@ -1165,6 +1205,26 @@ internal static class DesktopHutMoveFiles
         FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
         {
             var world = runtime.World;
+            if (outcome is "declinespecial" or "shield" or "special")
+            {
+                bool retained = owner.Game.Player.OwnUnits().Records.Any(u => u.Type.Value == 2);
+                bool present = world.Entities.Units.Scanned.ToArray().Any(u => u.Token.Occupied && u.Type.Value == 46);
+                if (retained != (outcome == "declinespecial") || present != (outcome != "special"))
+                    throw new InvalidDataException("Special attack result differs from the saved position.");
+                return;
+            }
+            if (outcome is "stackwin" or "lostattack" or "chieftain" or "swift" or "obscured" or "reduced")
+            {
+                var roster = owner.Game.Player.OwnUnits().Records;
+                if (outcome == "chieftain" && world.Civilizations[owner.Game.Player.Identity.Observer.Value].Gold != 130)
+                    throw new InvalidDataException("Missing ransom.");
+                bool lost = outcome == "lostattack";
+                var visitor = world.Entities.Units.Scanned.ToArray().Count(u => u.Token.Occupied && u.Type.Value == 46);
+                if (visitor != (lost ? 1 : 0) || roster.Any(u => u.Type.Value == 2) == lost ||
+                    outcome == "stackwin" && !world.Entities.Units.At(roster.Single(u => u.Type.Value == 2).Slot).Flags.Veteran)
+                    throw new InvalidDataException("Incorrect battle casualties or promotion.");
+                return;
+            }
             if (outcome == "reprisal")
             {
                 int local = owner.Game.Player.Identity.Observer.Value;

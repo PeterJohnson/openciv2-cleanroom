@@ -5,7 +5,7 @@ namespace OpenCiv2.Core.Units;
 
 public abstract record CombatDecision
 {
-    public sealed record Attack(AttackWarning Warning) : CombatDecision;
+    public sealed record Attack(AttackWarning Warning, MapPoint? SpecialTarget = null) : CombatDecision;
     public sealed record Lifecycle(LifecycleDecision Decision) : CombatDecision;
     public sealed record Help(AllyHelpDecision Decision) : CombatDecision;
     public sealed record Continuation(CombatContinuationDecision Decision) : CombatDecision;

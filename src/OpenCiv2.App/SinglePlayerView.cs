@@ -642,6 +642,7 @@ internal sealed partial class SinglePlayerView : UserControl
             ClearConsole();
             status.Text = selection.Text = message.Text = help.Text = automationStatus.Text = "";
             returnToLog = null;
+            reports.Clear();
             ClearNotices();
             terrainWork = null;
             productionChoices = null;
@@ -1677,6 +1678,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 _ => error.Code
             }
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
+        ShowBattles(reboundMap);
         RefreshNotices(view.Notices);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
         var report = prepared?.City;
@@ -1779,6 +1781,8 @@ internal sealed partial class SinglePlayerView : UserControl
         // S03 changes control within the retained turn. Clear controller-owned displays,
         // not the cursor or the session's input continuation as at a hotseat handoff.
         presentation.ClearMovement();
+        reports.Clear();
+        ClearNotices();
         ClearTerrain();
         automation?.PlayerControlChanged();
         ConcealGameMenu();
@@ -1868,6 +1872,12 @@ internal sealed partial class SinglePlayerView : UserControl
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,
+        battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
+        locateBattle = boundPlayer is not null && tools.IsVisible && noticeRows.GetLogicalDescendants().OfType<Button>()
+            .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "notice.battle.0") is { } locate ? Box(locate) : null,
+        reducedMotion = map.Display.ReducedMotion,
+        mapNotices = boundPlayer is not null ? map.CurrentFrame.Notices.Count : 0,
+        impacts = boundPlayer is not null ? map.CurrentFrame.Effects.Select(e => e.Effect.Kind.ToString()).ToArray() : null,
         log = boundPlayer is not null && tools.IsVisible ? noticeLog : null,
         turnOptions = boundPlayer is not null && Settings?.ReadOptions(boundPlayer) is { } liveOptions ?
             new { liveOptions.Game.Wait, liveOptions.EndOfTurn, liveOptions.ResumeMovement } : null,

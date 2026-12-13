@@ -222,9 +222,28 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     active = start['play']['ActiveUnit']
     def free(s):
         return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    if variant=='reduced':
+        for action in ('cancel','apply'):
+            driver.chord('Control_L','p')
+            field=wait(lambda s:'options.motion' in (s.get('optionFields') or {}))['optionFields']['options.motion']
+            assert field['value'] is False
+            driver.click(window,field['box'])
+            selected=wait(lambda s:s['optionFields']['options.motion']['value'])
+            capture('motion-'+action)
+            driver.click(window,selected['optionFields']['options.'+action]['box'])
+            wait(lambda s:not s.get('optionsOpen') and s['reducedMotion']==(action=='apply'))
     capture('approach')
     driver.key('Left' if variant=='outside' else 'Right')
-    if variant!='outside':
+    live = variant in ('stackwin','lostattack','chieftain','swift','obscured','reduced')
+    special=variant in ('declinespecial','shield','special')
+    if special:
+        question=wait(lambda s:'nuclear' in (s.get('visiblePrompt') or '') and s.get('focusedReply')==0)
+        capture('special-warning')
+        if variant=='declinespecial':
+            driver.key('Escape')
+        else:
+            driver.click(window,read()['choices']['1'])
+    if not special and not live and variant!='outside':
         def offer():
             shown=wait(lambda s:'Expel' in (s.get('prompt') or '') and s.get('focusedReply')==0)
             assert 'Near Juniper' in shown['visiblePrompt'] and ('Cease-fire' if variant=='truce' else 'Peace') in shown['visiblePrompt']
@@ -251,13 +270,41 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
             driver.key('Return')
         else:
             driver.click(window,read()['choices']['1' if variant in ('overrule','reprisal') else '0'])
-    result=wait(free)
+    result=wait(lambda s:free(s) and (not live or s.get('battles')))
+    if variant=='special':
+        flash=wait(lambda s:'Nuclear' in (s.get('impacts') or []))
+        capture('impact')
+        wait(lambda s:not s.get('impacts'))
+    elif special:
+        assert not result['impacts']
+    if variant=='reduced':
+        battle=wait(lambda s:s.get('mapNotices'))
+        assert not battle.get('impacts') and battle['battles']
+        capture('reduced')
+    elif variant=='obscured':
+        battle=wait(lambda s:s.get('impacts'))
+        assert battle['impacts']==['CombatParticipant'] and 'unidentified unit' in battle['battles'][0]
+        capture('obscured')
+        wait(lambda s:not s.get('impacts'))
+    elif live or variant=='reprisal':
+        battle = wait(lambda s:s.get('battles') and 'Explosion' in (s.get('impacts') or []))
+        assert battle['impacts'].count('CombatParticipant')==2, battle['battles']
+        capture('battle')
+        if variant!='swift' and battle['worldMap']['width']<700:
+            assert read()['impacts']
+            driver.key('Escape')
+            assert not wait(lambda s:not s.get('impacts'))['mapNotices']
+        else:
+            wait(lambda s:not s.get('impacts'))
+        checks.append(dict(name='outcome',battles=battle['battles'],effects=battle['impacts']))
     # U06 charges movement on combat entry, before V04 checks the treaty.
     after = result['play']['ActiveUnit']
     assert after and (after==active)==(variant in ('standdown','expel','unnamed'))
     capture('result')
     driver.click(window,read()['controls']['tools'])
     log=wait(lambda s:s.get('log') is not None)['log']
+    if variant=='shield':
+        assert 'intercepted' in log,log
     if variant=='overrule':
         assert 'blocks an attack' in log,log
     if variant=='reprisal':
@@ -267,7 +314,17 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     if variant in ('expel','unnamed'):
         assert ('Hillside' if variant=='expel' else 'an undisclosed location') in log,log
     capture('notices')
-    driver.key('Escape')
+    if variant=='stackwin':
+        assert 'defeated 2' in log and 'veteran' in log,log
+    if variant=='chieftain':
+        assert '100 gold in ransom' in log,log
+    if live or variant in ('reprisal','special'):
+        driver.click(window,read()['locateBattle'])
+        visit = wait(lambda s:s.get('cursor')=={'X':24,'Y':20} and s.get('log') is None)
+        assert visit['play']['ActiveUnit']==after
+        capture('battle-site')
+    else:
+        driver.key('Escape')
     wait(lambda s:s.get('log') is None)
     saved=root/'Single-Loaded.oc2save'
     saved.unlink(missing_ok=True)
@@ -1105,7 +1162,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
-    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce'])
+    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])

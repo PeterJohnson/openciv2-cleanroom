@@ -67,7 +67,7 @@ internal static class CombatInteraction
         Func<EmissaryIntelligence, InteractionSpec> intelligence, Func<CaptureCityVisit, InteractionSpec> city,
         ref InteractionSpec? intelligenceWindow, ref InteractionSpec? cityWindow) => pending switch
         {
-            CombatDecision.Attack attack => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization)),
+            CombatDecision.Attack attack => AttackConfirmationInteraction.Prompt(context, attack.Warning, recipient(attack.Warning.Actor.Civilization), attack.SpecialTarget),
             CombatDecision.Lifecycle incident => LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence),
             CombatDecision.Help help => AllyHelpInteraction.Prompt(context, help.Decision, recipient, intelligence, ref intelligenceWindow),
             CombatDecision.Continuation child => CombatContinuationInteraction.Prompt(context, child.Decision, recipient, city, ref cityWindow, ref intelligenceWindow, intelligence),

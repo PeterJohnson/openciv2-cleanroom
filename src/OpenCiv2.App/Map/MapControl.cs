@@ -190,6 +190,17 @@ internal sealed partial class MapControl : Control
     internal bool Queue(MapEffect effect) =>
         scene is not null && timeline.Queue(scene.Map.Identity, effect, presentationClock());
 
+    internal bool SkipBattle()
+    {
+        if (!CurrentFrame.Effects.Any(f => f.Effect.Kind is MapEffectKind.CombatParticipant or MapEffectKind.Nuclear))
+        {
+            return false;
+        }
+
+        CancelPresentation();
+        return true;
+    }
+
     internal void CancelPresentation()
     {
         timeline.CancelAll();
@@ -692,6 +703,11 @@ internal sealed partial class MapControl : Control
             case Key.Escape:
                 if (PlayInput && (Targeting || pointer is not null))
                 { CancelGesture(); break; }
+                if (PlayInput && e.KeyModifiers == KeyModifiers.None && SkipBattle())
+                {
+                    break;
+                }
+
                 ReleasePointer();
                 Select(null, notify: true);
                 Hover(null);

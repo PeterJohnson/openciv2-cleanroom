@@ -14,6 +14,7 @@ public interface INuclearEffects
     void Notice(NuclearNotice notice);
     /// <summary>P10 semantic effect completion before the first unit lookup; invisible targets still take damage.</summary>
     void Animate(MapPoint target);
+    void Animate(MapPoint target, int actor, int occupant) => Animate(target);
     void Redraw(MapPoint point);
 }
 
@@ -106,7 +107,7 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
                 return false;
             }
         }
-        Present(() => effects.Animate(target), failures);
+        Present(() => effects.Animate(target, attacker, targetOwner), failures);
         return true;
     }
     private CivilizationElimination.Operation? BeginLoss(int attacker, MapPoint target, int index, string call, out int first)

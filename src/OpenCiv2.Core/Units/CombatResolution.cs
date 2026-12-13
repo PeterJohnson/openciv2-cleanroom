@@ -13,6 +13,8 @@ public interface ICombatResolutionEffects
     void Redraw(MapPoint origin, MapPoint target);
     void Explosion(MapPoint point, int kind);
     void RedrawNeighbors(MapPoint point);
+    // Only called for the local viewer admitted by CombatOpening, before casualties remove either participant.
+    void ShowResult(int viewer, PreparedCombat combat, bool attackerWon) { }
 }
 public sealed record CombatResolutionServices(CombatPromotion Promotion, CombatCasualties Casualties,
     UnitCargo Cargo, CityRemoval Removal, CivilizationElimination Lifecycle, EspionageIncidents Incidents,
@@ -56,6 +58,7 @@ public sealed partial class CombatResolution(GameState world, RuleTables rules, 
         {
             if (!state.Seen[viewer] || viewer != world.Multiplayer.LocalHuman)
             { continue; }
+            effects.ShowResult(viewer, combat, won);
             effects.Redraw(combat.Origin, combat.Target);
             if (!state.ExplosionShown)
             {

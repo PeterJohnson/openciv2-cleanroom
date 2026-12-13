@@ -141,7 +141,8 @@ public sealed partial class CombatExecution
             catch { faulted = true; DisposeChildren(); throw; }
             finally { advancing = false; }
         }
-        private static CombatDecision? AttackDecision(AttackWarning? warning) => warning is null ? null : new CombatDecision.Attack(warning);
+        private CombatDecision? AttackDecision(AttackWarning? warning) => warning is null ? null :
+            new CombatDecision.Attack(warning, Combat is { } prepared && parent.Services.Continuation.IsNuclear(prepared) ? prepared.Target : null);
         private static CombatDecision? LossDecision(LifecycleDecision? decision) => decision is null ? null : new CombatDecision.Lifecycle(decision);
         private static CombatDecision? HelpDecision(AllyHelpDecision? decision) => decision is null ? null : new CombatDecision.Help(decision);
         private static CombatDecision? ContinuationDecision(CombatContinuationDecision? decision) => decision is null ? null : new CombatDecision.Continuation(decision);

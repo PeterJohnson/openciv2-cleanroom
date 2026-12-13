@@ -238,6 +238,13 @@ internal sealed partial class SinglePlayerView
             }
         }
 
+        CheckBox? motion = null;
+        if (group == OptionGroup.Graphics)
+        {
+            motion = new CheckBox { Content = "Reduce map motion for this session", IsChecked = map.Display.ReducedMotion };
+            AutomationProperties.SetAutomationId(motion, "options.motion");
+            optionPanel.Children.Add(motion);
+        }
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
         var cancel = new Button { Content = form?.Cancel ?? "Cancel", IsDefault = form?.Default == "cancel" };
         AutomationProperties.SetAutomationId(apply, "options.apply");
@@ -278,7 +285,12 @@ internal sealed partial class SinglePlayerView
                 OptionGroup.Multiplayer => options with { Multiplayer = new(v[0], v[1], v[2], v[3]) },
                 _ => options with { Messages = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) }
             };
+            bool reduce = motion?.IsChecked == true;
             ApplyOptions(player, group, options, changed);
+            if (motion is not null && !optionPanel.IsVisible && ReferenceEquals(player, boundPlayer))
+            {
+                map.Display = map.Display with { ReducedMotion = reduce };
+            }
         };
     }
 }

@@ -1,6 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 
@@ -8,7 +9,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>U05/U06/U07/C09 local combat information and observation publication.
 /// The host supplies casualty-history colors from selected content and actual paradrop
-/// targeting. Cosmetic sound/animation are omitted; Core still executes every gameplay step.
+/// targeting. Core decides the outcome and eligible viewer before any optional desktop animation.
 /// Retained combat, capture and contact decisions belong to their session operations.</summary>
 public sealed partial class SinglePlayerCombatPresentation(
     Func<OperationContext> current, Func<int> viewer, Func<int, int> secondaryColor, Action<UnitSlot> targetParadrop) :
@@ -48,6 +49,20 @@ public sealed partial class SinglePlayerCombatPresentation(
     private void Focus(MapPoint point, int observer) => new SinglePlayerEmissaryPresentation(current).EnsureVisible(point, observer);
     public void Explosion(MapPoint point, int kind) => Publish();
     public void Animate(MapPoint target) => Publish();
+    internal Action<int, MapPoint>? SpecialImpact { get; init; }
+    public void Animate(MapPoint target, int actor, int occupant)
+    {
+        int observer = viewer();
+        var world = Current.World;
+        if (observer > 0 && observer == world.Multiplayer.LocalHuman &&
+            (actor == observer || occupant == observer || world.Globals.RevealMap != 0 ||
+             world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal))
+        {
+            SpecialImpact?.Invoke(observer, target);
+        }
+
+        Publish();
+    }
     public void Animate(UnitSlot unit, MapPoint approach, MapPoint target, int direction) => Publish();
     public void Sound(CombatSound sound, int argument) { }
     public void BarracksSound() { }
@@ -91,4 +106,50 @@ public sealed partial class SinglePlayerCombatPresentation(
         CombatFinalNoticeKind.AllyAttacking => MovementText.Read(Current, MovementTextKind.CombatAllyAttacking, $"Your allies, the {notice.AttackerName}, are attacking the {notice.DefenderName}.", new(Winner: notice.AttackerName, Loser: notice.DefenderName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
+}
+
+
+/// <summary>One viewer's disposable combat result. No foreign target identities, stack counts or private statistics.</summary>
+public sealed record BattleDisplay(int Observer, MapPoint Origin, MapPoint Target, BattleParticipant Attacker,
+    BattleParticipant Defender, bool AttackerWon, bool Fast, string Modifier);
+public sealed record BattleParticipant(string Label, int? Type, int? Strength, CivilizationSlot? Owner = null);
+
+public sealed partial class SinglePlayerCombatPresentation
+{
+    internal Action<BattleDisplay>? Battle { get; init; }
+
+    public void ShowResult(int observer, PreparedCombat combat, bool attackerWon)
+    {
+        if (Battle is null || observer != viewer())
+        {
+            return;
+        }
+
+        var world = Current.World;
+        var rules = Current.Process.Rules;
+        BattleParticipant Identify(UnitSlot slot, MapPoint tile, int strength)
+        {
+            ref var unit = ref world.Entities.Units.At(slot);
+            bool own = unit.Owner.Value == observer;
+            if (!own && !(unit.Visibility.Contains(observer) && world.Map.IsRevealedTo(tile, observer)) &&
+                world.Globals.RevealMap == 0 && !(world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal))
+            {
+                return new("Unidentified unit", null, null);
+            }
+
+            string name = RuleText.Display(rules.Definitions.Units[unit.Type.Value].Identity.Name);
+            string side = own ? "Your" : CivilizationText.Adjective(world, rules, unit.Owner.Value);
+            return new($"{side} {name}", unit.Type.Value, own ? strength : null, unit.Owner);
+        }
+
+        var attacker = Identify(combat.Attacker, combat.Origin, combat.Attack);
+        var defender = Identify(combat.Defender, combat.Target, combat.Defense);
+        if (attacker.Type is null && defender.Type is null)
+        {
+            return;
+        }
+
+        string modifier = combat.Scramble ? "Scramble" : combat.ShoreBombard && attacker.Type is not null ? "Shore bombardment" : "";
+        Battle(new(observer, combat.Origin, combat.Target, attacker, defender, attackerWon, world.Globals.GameOptions.FastSlide, modifier));
+    }
 }

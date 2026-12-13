@@ -722,8 +722,13 @@ internal sealed partial class InteractionDialogView : UserControl
         }
         if (AttackDisplay.Read(view.Spec) is { } hostility)
         {
-            title.Text = "Hostile action";
+            title.Text = hostility.SpecialTarget is { } tile ? $"Nuclear attack · Tile {tile.X}, {tile.Y}" : "Hostile action";
             prompt.Text = $"{hostility.Counterpart} · {hostility.Treaty}\n{prompt.Text}";
+            if (hostility.SpecialTarget is not null)
+            {
+                prompt.Text += "\nProceeding risks nuclear devastation around the target.";
+            }
+
             initialReply = buttons.GetValueOrDefault(0);
         }
         if (ExpulsionDisplay.Read(view.Spec) is { } incident)

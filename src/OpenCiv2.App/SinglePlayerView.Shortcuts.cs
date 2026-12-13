@@ -78,6 +78,12 @@ internal sealed partial class SinglePlayerView
             || e.Source is Control source && source != sender && source != this && !this.IsVisualAncestorOf(source))
         { return; }
 
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && !map.Targeting && !map.Dropping &&
+            map.SkipBattle())
+        {
+            e.Handled = true;
+            return;
+        }
         if ((e.Key == Key.Escape && map.Targeting) || (map.Dropping && e.Key == Key.P && e.KeyModifiers == KeyModifiers.None && e.KeySymbol != "P"))
         {
             if (e.Key == Key.P && !heldShortcuts.Add(e.Key))

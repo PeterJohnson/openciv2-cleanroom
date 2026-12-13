@@ -42,7 +42,7 @@ internal static class AttackConfirmationInteraction
         OperationInputKind.Cancel or OperationInputKind.Timeout => 0,
         _ => null
     };
-    internal static InteractionSpec Prompt(OperationContext context, AttackWarning request, ParticipantId recipient)
+    internal static InteractionSpec Prompt(OperationContext context, AttackWarning request, ParticipantId recipient, MapPoint? special = null)
     {
         string consequence = request.Kind switch
         {
@@ -53,16 +53,16 @@ internal static class AttackConfirmationInteraction
         };
         var spec = new InteractionSpec(DiplomacyText.Read(context, DiplomacyTextKind.Attack, $"Attack the {request.Victim.Plural}? {consequence}", new(Name: request.Victim.Plural, Consequence: consequence)), recipient, null, new([0, 1]))
         { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Cancel, "Cancel")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Proceed, "Proceed"))]) };
-        return AttackDisplay.Attach(spec, request);
+        return AttackDisplay.Attach(spec, request, special);
     }
 }
 
-public sealed record AttackDisplay(string Counterpart, string Treaty)
+public sealed record AttackDisplay(string Counterpart, string Treaty, MapPoint? SpecialTarget)
 {
     private static readonly ConditionalWeakTable<InteractionSpec, AttackDisplay> entries = new();
     public static AttackDisplay? Read(InteractionSpec spec) => entries.TryGetValue(spec, out var display) ? display : null;
 
-    internal static InteractionSpec Attach(InteractionSpec spec, AttackWarning request)
+    internal static InteractionSpec Attach(InteractionSpec spec, AttackWarning request, MapPoint? special)
     {
         entries.Add(spec, new(request.Victim.Plural, request.Kind switch
         {
@@ -70,7 +70,7 @@ public sealed record AttackDisplay(string Counterpart, string Treaty)
             AttackWarningKind.TributeCeasefire => "Cease-fire and tribute",
             AttackWarningKind.Ceasefire => "Cease-fire",
             _ => "Contact"
-        }));
+        }, special));
         return spec;
     }
 }

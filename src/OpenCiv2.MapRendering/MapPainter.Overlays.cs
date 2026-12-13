@@ -345,6 +345,11 @@ public sealed partial class MapPainter
 
                             break;
                         case MapEffectKind.CombatParticipant:
+                            if (effect.Unit is { } participant)
+                            {
+                                DrawUnit(canvas, scene, participant, 1, center - 32 * zoom, y - 32 * zoom, zoom, tier,
+                                    MapTileArt.Detail(camera.Zoom), frame.Display, ink, bodyPaint, font, grey);
+                            }
                             StrokeDiamond(canvas, center, y, zoom, new(0xffff9055));
                             break;
                         case MapEffectKind.Explosion:

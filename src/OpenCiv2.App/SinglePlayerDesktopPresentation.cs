@@ -14,6 +14,18 @@ public sealed class SinglePlayerDesktopPresentation
     private readonly Queue<WonderMovieNotice> wonderMovies = new();
     // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
     internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
+    internal sealed record Incident(int Observer, MapPoint Target, BattleDisplay? Battle);
+    private readonly Queue<Incident> battles = new();
+    internal Incident? NextBattle() => battles.TryDequeue(out var result) ? result : null;
+    private void RememberBattle(Incident result)
+    {
+        if (battles.Count == 8)
+        {
+            battles.Dequeue();
+        }
+
+        battles.Enqueue(result);
+    }
     internal void ClearSlide() => Slide = null;
     // U02 can request a pause without ever producing a slide. Start timing at
     // the desktop pump boundary so work inside AdvanceOne cannot eat the delay.
@@ -47,6 +59,7 @@ public sealed class SinglePlayerDesktopPresentation
     internal void ClearMovement()
     {
         ClearSlide();
+        battles.Clear();
         pendingPause = activePause = null;
     }
 
@@ -117,7 +130,8 @@ public sealed class SinglePlayerDesktopPresentation
         var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
             unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot,
             slide: move => Slide = (Viewer(), move, world.Globals.GameOptions.FastSlide ? 80 : 200),
-            enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks));
+            enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks), battle: battle => RememberBattle(new(battle.Observer, battle.Target, battle)),
+            specialImpact: (observer, tile) => RememberBattle(new(observer, tile, null)));
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
             (city, zoom) =>

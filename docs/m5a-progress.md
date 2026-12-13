@@ -1719,6 +1719,40 @@ The [desktop controls](validation/m5a-encounter-controls.json) cover
 advisors, binding, hotseat and bundled saves. The U02, U06 and V04
 selection passed 265 checks. All 3,324 native cases passed.
 
+## Battle feedback
+
+The [20 MP16 runs](validation/m5a-battles.json) cover both sizes on
+virtual X11 with authored cleanroom saves. U06 supplies the result to
+the authorized observer before removing the participants. The desktop
+highlights the two units and shows the impact and outcome. Log & tools
+retains the eight most recent reports for the current view, with unit
+art and the player's effective strengths in rule units. Locate rechecks
+the binding and map disclosure and moves the camera without activating
+the winner. These transient reports clear on handoff and reload.
+
+- Exercise an attack after Senate permission and a lost attack. Check
+  the next active unit, interrupt the effect with Escape at 800×600 and
+  let it finish at 1200×850. Compare a two-unit loss and a promotion
+  with the restored roster. Repeat with an undisclosed defender. Only
+  the attacker's marker appears and the defender stays unidentified.
+  Verify 100 gold in ransom for the leader against the restored treasury.
+- Repeat in fast mode. In Graphics options cancel, then apply **Reduce
+  map motion for this session**. The message remains, without animation.
+  This view preference leaves the six classic graphics values intact.
+- Exercise the treaty question for a special attack. Escape cancels.
+  In a second position the defenses intercept it. Only a completed hit
+  shows the U07 effect and a location report. Verify survivors in
+  fresh processes. The prompt uses the existing decision and default.
+- Inspect the live effects, settled tiles, reports, warnings and next
+  focus. A pilot left a duplicate unit on the stack unseen, so the
+  recorded fixtures separately exercise disclosed and withheld defenders.
+  [Control runs](validation/m5a-battle-controls.json) cover hotseat,
+  binding, advisor and bundled saves. U02, U06, U07, V04 and W03
+  contributed 293 focused cases in total. The P02 raster probe passed.
+  The existing title, Graphics and report runs completed with 27 routes
+  per size and the generated map runs passed 14 checks each. All 3,324
+  native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1767,7 +1801,7 @@ selection passed 265 checks. All 3,324 native cases passed.
 | MP13 | Movement interruption · U02/U05 | open | — |
 | MP14 | Border encounter · U02/V04 | desktop checked | [Border encounters](#border-encounters). |
 | MP15 | Hostile action · U06/V04 | desktop checked | [Border encounters](#border-encounters). |
-| MP16 | Battle, special attack and result · U06/U07 | open | — |
+| MP16 | Battle, special attack and result · U06/U07 | desktop checked | [Battle feedback](#battle-feedback). |
 | MP17 | Village, landing or uprising · W06/U02 | open | — |
 | MP18 | Inspect foreign city · P01 §7/P06 | desktop checked | [Foreign city inspection](#foreign-city-inspection). |
 | CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |

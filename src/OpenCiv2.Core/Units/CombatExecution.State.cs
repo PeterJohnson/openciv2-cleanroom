@@ -114,7 +114,7 @@ public sealed partial class CombatExecution
             try
             {
                 if (saved.Entry is { } entry)
-                { op.entry = parent.Services.Entry.Restore(entry); op.Pending = AttackDecision(op.entry.Pending); }
+                { op.entry = parent.Services.Entry.Restore(entry); op.Pending = op.AttackDecision(op.entry.Pending); }
                 if (saved.Rounds is { } rounds)
                 { op.rounds = parent.Services.Rounds.Restore(rounds); }
                 if (saved.Resolution is { } resolution)
