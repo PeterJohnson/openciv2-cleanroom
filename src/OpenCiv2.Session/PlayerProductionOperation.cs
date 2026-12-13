@@ -61,6 +61,17 @@ public sealed class ProductionDisplay(string title, int? current, OwnedList<stri
     }
 }
 
+/// <summary>The A02 alternatives that went with this local result. Reviewing them
+/// must never advance either random stream or issue another production command.</summary>
+public sealed record ProductionAdviceDisplay(CityTarget City, OwnedList<ProductionAdviceDisplay.Recommendation> Options)
+{
+    public sealed record Recommendation(int Item, string Name, bool Military, bool Preferred, string Explanation);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<OwnedList<NamedValue>, ProductionAdviceDisplay> entries = new();
+    public static ProductionAdviceDisplay? Read(OwnedList<NamedValue>? result) =>
+        result is not null && entries.TryGetValue(result, out var entry) ? entry : null;
+    internal void Attach(OwnedList<NamedValue> result) => entries.Add(result, this);
+}
+
 public enum PlayerProductionAction { Choose, Set, Buy, Sell, Advice, Automate }
 
 /// <summary>C06 player transactions over the shared actual economy/production/A02 graph.
@@ -119,8 +130,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                 }
                 gameplay.Economy.Calculate(city.Slot, false);
                 gameplay.Production.SaveBuildState(city.Slot);
-                if (World.Globals.GameOptions.Advice)
-                { Advice(); }
+                var instant = World.Globals.GameOptions.Advice ? ProductionAdviceDisplay.Read(Advice()) : null;
                 if (action == PlayerProductionAction.Automate)
                 {
                     ref var record = ref World.Entities.Cities.At(city.Slot);
@@ -160,6 +170,10 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                         { text = "Convert production to gold"; }
                         int loss = World.Production.SavedStock - o.Stock;
                         string detail = $"{text} · {category}";
+                        if (instant?.Options.FirstOrDefault(candidate => candidate.Item == o.Item) is { } advice)
+                        {
+                            detail += advice.Military ? " · Military advice" : " · Domestic advice";
+                        }
                         if (o.Item != -BuildingIds.Capitalization)
                         {
                             detail += $" · Cost {cost}";
@@ -212,6 +226,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
             new("choice", new CommandValue.Integer(choice)), new("unit", new CommandValue.Integer(unit.Value)),
             new("building", new CommandValue.Integer(building.Value))]);
         Current.Effect("city.production.advice", result);
+        var recommendations = new List<ProductionAdviceDisplay.Recommendation>();
         if (unit.Value != 999 || building.Value != 999)
         {
             var text = gameplay.ProductionAdviceText();
@@ -228,6 +243,11 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                 string name = item >= 0 ? RuleText.Display(rules.Units[item].Identity.Name)
                     : RuleText.Display(rules.Improvements[-item].Identity.Name);
                 var message = text?.Read(military, name, item < -BuildingIds.Capitalization);
+                string fallback = item >= 0 ? $"Attack {rules.Units[item].Attack} · Defense {rules.Units[item].Defense} · Firepower {rules.Units[item].Firepower}"
+                    : item < -BuildingIds.Capitalization ? "Only one city can finish this wonder."
+                    : item == -BuildingIds.Capitalization ? "Convert shields into gold."
+                    : $"Upkeep {rules.Improvements[-item].Upkeep} gold.";
+                recommendations.Add(new(item, name, military, item == choice, message?.Body ?? fallback));
                 if (message is not null)
                 {
                     Current.Notify?.Invoke(World.Entities.Cities.At(city.Slot).Owner,
@@ -235,6 +255,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                 }
             }
         }
+        new ProductionAdviceDisplay(city, new(recommendations)).Attach(result);
         return result;
     }
     private OperationStep BeginChange(int item)
@@ -268,6 +289,8 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
             ProductionPurchaseAvailability.InsufficientFunds => ProductionText.Read(Current, ProductionTextKind.PurchaseInsufficient, $"Buying {quote.Name} costs {quote.Price} gold; treasury has {quote.Treasury}.", new(Name: quote.Name, Price: ProductionText.Number(quote.Price), Treasury: ProductionText.Number(quote.Treasury))),
             _ => ProductionText.Read(Current, ProductionTextKind.Purchase, $"Buy shields for {quote.Name} for {quote.Price} gold? Treasury: {quote.Treasury}. Production completes during the city turn.", new(Name: quote.Name, Price: ProductionText.Number(quote.Price), Treasury: ProductionText.Number(quote.Treasury)))
         };
+        if (quote.Availability == ProductionPurchaseAvailability.Disorder)
+        { prompt += $"\n{quote.Name} · {quote.Price} gold · Treasury {quote.Treasury}"; }
         return Ask(prompt, quote.Owner, quote.Availability == ProductionPurchaseAvailability.Available ? ProductionText.Read(Current, ProductionTextKind.Buy, "Buy shields") : "", quote.Availability == ProductionPurchaseAvailability.Available);
     }
     private OperationStep BeginSale()
@@ -275,7 +298,12 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         sale = service!.BeginSale(city.Slot, operand);
         if (sale is null)
         { return Fail("sale_not_available"); }
-        return Ask(ProductionText.Read(Current, ProductionTextKind.Sell, $"Sell {sale.Quote.Name} for {sale.Quote.Price} gold?", new(Name: sale.Quote.Name, Price: ProductionText.Number(sale.Quote.Price))), World.Entities.Cities.At(city.Slot).Owner.Value, ProductionText.Read(Current, ProductionTextKind.SellImprovement, "Sell improvement"));
+        int owner = World.Entities.Cities.At(city.Slot).Owner.Value;
+        string prompt = ProductionText.Read(Current, ProductionTextKind.Sell, $"Sell {sale.Quote.Name} for {sale.Quote.Price} gold?", new(Name: sale.Quote.Name, Price: ProductionText.Number(sale.Quote.Price)));
+        prompt += $"\nTreasury {World.Civilizations[owner].Gold} gold. The city loses this improvement.";
+        if (!PlayerProduction.UnrestrictedSales(World))
+        { prompt += " No more sales here this turn."; }
+        return Ask(prompt, owner, ProductionText.Read(Current, ProductionTextKind.SellImprovement, "Sell improvement"));
     }
     private OperationStep Ask(string text, int owner, string accept, bool permitted = true)
     {

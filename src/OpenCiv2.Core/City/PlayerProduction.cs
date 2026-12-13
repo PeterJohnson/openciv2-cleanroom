@@ -36,7 +36,7 @@ public sealed class PlayerProduction(GameState world, RuleTables rules, CityEcon
     private ProductionOrders Orders => orders;
     private IPlayerProductionEffects Effects => effects;
     private bool MayControl(int owner) => world.Multiplayer.LocalHuman == owner || world.Globals.RevealMap != 0;
-    private bool ScenarioEdit => world.Globals.RevealMap != 0 && world.Globals.Status.HasScenario;
+    public static bool UnrestrictedSales(GameState world) => world.Globals.RevealMap != 0 && world.Globals.Status.HasScenario;
     private CityTarget Target(CitySlot slot) => new(slot, world.Entities.Cities.At(slot).Token);
     private bool Live(CityTarget target) => world.Entities.Cities.Live(target.Slot)
         && world.Entities.Cities.At(target.Slot).Token == target.Token;
@@ -78,7 +78,7 @@ public sealed class PlayerProduction(GameState world, RuleTables rules, CityEcon
             return null;
         }
 
-        if (city.Flags.ImprovementSold && !ScenarioEdit)
+        if (city.Flags.ImprovementSold && !UnrestrictedSales(world))
         {
             Deny(slot, ProductionSaleDenial.AlreadySold);
             return null;
@@ -90,7 +90,7 @@ public sealed class PlayerProduction(GameState world, RuleTables rules, CityEcon
             return null;
         }
 
-        if (improvement == BuildingIds.Palace && !ScenarioEdit)
+        if (improvement == BuildingIds.Palace && !UnrestrictedSales(world))
         {
             Deny(slot, ProductionSaleDenial.Palace);
             return null;

@@ -783,6 +783,8 @@ internal sealed partial class SinglePlayerView : UserControl
     {
         if (!panel.Submit(request))
         { return; }
+        if (request.Name != SinglePlayerSession.PrepareCity)
+        { cityManagement.SetAdvice(null); }
         if (request.Name == SinglePlayerSession.Paradrop)
         {
             focusCommand = panel.View.Command?.Correlation.Command;
@@ -1487,6 +1489,9 @@ internal sealed partial class SinglePlayerView : UserControl
             feedback = "";
             editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
         }
+        if (cityOpen && panel.View.Command is { Status: CommandStatus.Completed } completedCity &&
+            ProductionAdviceDisplay.Read(completedCity.Result) is { } advice && advice.City == presentation.SelectedCity)
+        { cityManagement.SetAdvice(advice); }
         ResumeAdvisorAction();
         CompleteAdvisor();
         // An automatic turn segment replaces the current receipt. Keep the
@@ -1991,6 +1996,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
         cityFeedback = cityManagement.Feedback,
+        productionAdvice = boundPlayer is not null && cityManagement.IsVisible ? cityManagement.Advice : null,
         workTile = cityManagement.WorkTile,
         panorama = cityManagement.IsVisible && cityManagement.Panorama is { } viewCity
             ? new { offset = viewCity.Offset, close = Box(viewCity.ReturnButton) } : null,

@@ -164,6 +164,13 @@ a candidate opens its Civilopedia page or current rules. Escape returns to
 that candidate. Expand **Unavailable here** to see why other products are
 blocked. Check the retained shields before confirming a category change.
 
+**Advice** shows the available military and domestic recommendations in
+the Automation tab. Selecting an automation mode sets the build immediately.
+Choose a product manually to take control again. **Buy…** fills the shield
+box for completion during city processing. **Sell…** removes the selected
+building. In ordinary play the Palace is protected and each city can sell
+only one improvement per turn.
+
 In **Units & trade**, select a unit under **Present** to change its orders
 or home city. **Open home** takes you to its current supporting city.
 Select an away unit under **Support** and choose **Go home** to set its

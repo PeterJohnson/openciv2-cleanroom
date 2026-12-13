@@ -75,7 +75,7 @@ public sealed partial class SessionRuntime
                 rules.Units[unit.Type.Value].Role == RuleRole.Settle ? work.SettlerFood : 0, unhappy));
         }
         var prepared = new PreparedCityReport(new(state.Identity, state.Session, state.Revision, report.Owner), report);
-        state.CityDetails.Add(prepared, new(new(stages), new(support)));
+        state.CityDetails.Add(prepared, new(new(stages), new(support)) { UnrestrictedSales = PlayerProduction.UnrestrictedSales(world) });
         state.CityReports[report.City] = prepared;
     }
 

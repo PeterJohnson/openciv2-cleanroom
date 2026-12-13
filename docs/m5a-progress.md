@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. Production and turn notices remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. Turn notices remain. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1905,6 +1905,29 @@ advisor, binding, hotseat owner and bundled start, resume and autosave.
 P04, P06, C06 and A02 passed 122 focused cases.
 All 3,324 native cases passed.
 
+## Production advice and transactions
+
+[Desktop input](validation/m5a-deals.json) at 800×600 and 1200×850 used
+`--industry advice`, `purchase`, `disorder`, `poor` and `sell`. Advice
+showed both A02 alternatives and left the current build alone. Unit,
+building and unrestricted automation selected unit 2, improvement 3
+and unit 2 respectively. Cycling away and back preserved the automatic
+build and a manual choice cleared automation. These synthetic cities
+use fallback text. The authored advice probe separately checks notice
+delivery and stable repaint with no additional random draws.
+
+Declining preserved stock and treasury. Buying the remaining 14 shields
+cost 37 gold and left 263, with the unit still due for city processing.
+Disorder and insufficient funds offered only Close. The sale case clicked
+the protected Palace, declined and accepted the 80-gold improvement sale,
+then clicked the disabled second sale. Ownership, remaining upkeep and
+treasury matched each result. These checks cover ordinary play. The
+scenario edit exemption follows the same C06 predicate as the command.
+[Desktop probes](validation/m5a-deals-controls.json) passed for the advisor,
+bindings, hotseat owner, bundled startup, resume and autosave. P04, P06,
+C06 and A02 passed 122 focused cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1962,9 +1985,9 @@ All 3,324 native cases passed.
 | CI04 | Present and supported units · P06 §6 | desktop checked | [City unit orders](#city-unit-orders) and [empty state](#city-details). |
 | CI05 | Change Production · P06/C06 | desktop checked | [Production chooser](#production-chooser) |
 | CI06 | Switch production · C06 | desktop checked | [Production chooser](#production-chooser) |
-| CI07 | Advisor and automatic production · P06/A02 | open | [City input](#city-input) |
-| CI08 | Buy · C06 | open | [City input](#city-input) |
-| CI09 | Sell · C06 | open | [City input](#city-input) |
+| CI07 | Advisor and automatic production · P06/A02 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
+| CI08 | Buy · C06 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
+| CI09 | Sell · C06 | desktop checked | [Production advice and transactions](#production-advice-and-transactions) |
 | CI10 | Production completion · C06/P06 | open | — |
 | CI11 | Supplies, growth and upkeep · C03–C05 | open | — |
 | CI12 | Order and celebration · C04/V02 | open | — |

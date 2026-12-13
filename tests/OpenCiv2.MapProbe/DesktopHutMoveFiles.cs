@@ -863,7 +863,7 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
-            if (order is "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
+            if (order is "advice" or "poor" or "purchase" or "disorder" or "sell" or "industry" or "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
@@ -919,7 +919,7 @@ internal static class DesktopHutMoveFiles
                     }
                     neighbor.WorkedTiles = new CityWorkSet().With(20, true).With(5, true);
                     city.WorkedTiles = new CityWorkSet().With(20, true);
-                    if (order == "industry")
+                    if (order is "industry" or "advice" or "poor" or "purchase" or "disorder" or "sell")
                     {
                         world.Globals.Difficulty = Difficulty.Prince;
                         world.Globals.MessageOptions.ProductionPenalty = false;
@@ -933,11 +933,18 @@ internal static class DesktopHutMoveFiles
                                 ObsoleteBy = AdvanceReference.Never
                             };
                         for (int i = 1; i < rules.Improvements.Length; i++)
-                            rules.Improvements[i] = rules.Improvements[i] with { Prerequisite = i is 1 or 4 or 38 or 39 ? AdvanceReference.None : AdvanceReference.Never };
+                            rules.Improvements[i] = rules.Improvements[i] with { Prerequisite = i is 1 or 4 or 38 or 39 || order == "advice" && i == BuildingIds.Granary ? AdvanceReference.None : AdvanceReference.Never };
                         rules.Units[4] = rules.Units[4] with { CostRows = 7 };
                         rules.Improvements[4] = rules.Improvements[4] with { CostRows = 8 };
                         rules.Improvements[39] = rules.Improvements[39] with { CostRows = 20 };
                         city.ShieldBox = 36;
+                        world.Civilizations[observer.Value].Gold = order == "poor" ? 1 : 300;
+                        city.Flags.Disorder = order == "disorder";
+                        if (order == "sell")
+                        {
+                            BuildingQueries.SetBuilding(world, slot, 4, true);
+                            BuildingQueries.SetBuilding(world, slot, 6, true);
+                        }
                         city.Flags.Autobuild = false;
                     }
                     if (order == "garrison")

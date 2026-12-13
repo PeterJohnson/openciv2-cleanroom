@@ -35,4 +35,7 @@ public sealed record PreparedCityReport(LiveObservation Observation, CityManagem
 
 /// <summary>Transient P06 display details for the exact prepared report. The existing
 /// persisted city record is independent of window-specific presentation data.</summary>
-public sealed record CityDisplayDetails(OwnedList<CityMoodStage> Mood, OwnedList<CityUnitSupport> Support);
+public sealed record CityDisplayDetails(OwnedList<CityMoodStage> Mood, OwnedList<CityUnitSupport> Support)
+{
+    public bool UnrestrictedSales { get; init; }
+}

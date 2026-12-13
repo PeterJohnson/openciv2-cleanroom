@@ -258,6 +258,127 @@ def check_industry(driver, window, wait, read, capture, checks, variant):
         assert (actual["Item"], actual["Stock"]) == (item, amount)
         checks.append(dict(name="stock", item=item, shields=amount))
 
+    def control(name):
+        shown = wait(lambda s: ready(s) and (s["cityControls"][name] or {}).get("width", 0) > 0)
+        driver.click(window, shown["cityControls"][name])
+
+    def click_disabled(box):
+        assert not box["enabled"]
+        driver.move(window, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        driver.button(1, 1)
+        driver.button(1, 0)
+
+    if variant in ("sell", "poor", "disorder", "purchase"):
+        selling = variant == "sell"
+        gold = city["play"]["Gold"]
+
+        def items(s):
+            return {o["Item"] for o in report(s)["Facilities"]}
+
+        if selling:
+            assert {1, 4, 6} <= items(city)
+            assert not city["cityControls"]["sell.1"]["enabled"]
+            click_disabled(city["cityControls"]["sell.1"])
+            capture("palace")
+            assert not read()["prompt"] and items(read()) == items(city)
+        for reply in ([0] if variant in ("poor", "disorder") else [0, 1]):
+            control("sell.4" if selling else "buy")
+            question = wait(lambda s: s.get("focusedReply") == 0 and s["choices"]["0"]["width"] > 0)
+            text = question["prompt"]
+            capture("offer" + str(reply))
+            assert str(gold) in text and ("improvements 4" if selling else "Unit 2") in text
+            assert ("1" in question["choices"]) == (variant in ("sell", "purchase"))
+            if variant == "disorder":
+                assert "disorder" in text.lower()
+            price = 80 if selling else 37
+            assert str(price) in text
+            hitbox = question["choices"][str(reply)]
+            driver.click(window, hitbox)
+            now = wait(ready)
+            assert now["play"]["Gold"] == gold + reply * (price if selling else -price)
+            assert report(now)["Production"]["Stock"] == (50 if reply and not selling else 36)
+            assert items(now) == (items(city) - {4} if reply and selling else items(city))
+            checks.append(
+                dict(
+                    name="transaction",
+                    prompt=text,
+                    reply=reply,
+                    gold=now["play"]["Gold"],
+                    facilities=report(now)["Facilities"],
+                    production=report(now)["Production"],
+                )
+            )
+        if selling:
+            now = wait(lambda s: ready(s) and (s["cityControls"]["sell.6"] or {}).get("width", 0) > 0)
+            assert report(now)["ImprovementSold"] and not now["cityControls"]["sell.6"]["enabled"]
+
+            def upkeep(s):
+                return sum(o["Upkeep"] for o in report(s)["Facilities"])
+
+            assert upkeep(city) - upkeep(now) == next(
+                o["Upkeep"] for o in report(city)["Facilities"] if o["Item"] == 4
+            )
+            click_disabled(now["cityControls"]["sell.6"])
+            capture("second")
+            assert (
+                not read()["prompt"] and items(read()) == items(now) and read()["play"]["Gold"] == gold + 80
+            )
+        capture("returned")
+        control("close")
+        wait(lambda s: not s.get("cityOpen"))
+        return
+
+    if variant == "advice":
+        control("advice")
+        received = wait(
+            lambda s: ready(s)
+            and s.get("productionAdvice")
+            and (s["cityControls"]["automate.1"] or {}).get("width", 0) > 0
+        )
+        assert report(received)["Production"] == report(city)["Production"]
+        capture("counsel")
+        entries = received["productionAdvice"]["Options"]
+        checks.append(dict(name="recommendations", options=entries))
+        assert {o["Military"] for o in entries} == {True, False} and all(
+            o["Name"] and o["Explanation"] for o in entries
+        )
+        for mode in (1, 2, 0):
+            control("automate." + str(mode))
+
+            def applied(s):
+                if not ready(s):
+                    return False
+                prod = report(s)["Production"]
+                return (
+                    prod["Automated"]
+                    and prod["UnitsOnly"] == (mode == 1)
+                    and prod["ImprovementsOnly"] == (mode == 2)
+                )
+
+            automated = wait(applied)
+            assert not automated.get("productionAdvice")
+            assert report(automated)["Production"]["Item"] == (-3 if mode == 2 else 2)
+            capture("auto" + str(mode))
+            checks.append(dict(name="automated", mode=mode, production=report(automated)["Production"]))
+        control("next")
+        wait(lambda s: ready(s) and report(s)["Name"] != report(city)["Name"])
+        control("previous")
+        back = wait(lambda s: ready(s) and report(s)["Name"] == report(city)["Name"])
+        assert report(back)["Production"] == report(automated)["Production"]
+        capture("revisited")
+        control("production")
+        wait(lambda s: (s.get("choices", {}).get("2") or {}).get("width", 0) > 0)
+        driver.click(window, read()["choices"]["2"])
+        manual = wait(lambda s: ready(s) or s.get("focusedReply") == 0)
+        if manual.get("prompt"):
+            driver.click(window, manual["choices"]["1"])
+        restored = wait(lambda s: ready(s) and not report(s)["Production"]["Automated"])
+        assert report(restored)["Production"]["Item"] == 2
+        capture("manual")
+        control("close")
+        wait(lambda s: not s.get("cityOpen"))
+        return
+
     opened = open_choices()
     capture("choose")
     assert {"2", "4", "-4", "-38", "-39"} == opened["choices"].keys()
@@ -1792,7 +1913,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
-    variants.add_argument('--industry',choices=['select','switch'])
+    variants.add_argument('--industry',choices=['select','switch','advice','poor','disorder','sell','purchase'])
     variants.add_argument('--garrison',choices=['station','recall','removeguard','recallvisit','activeclose'])
     variants.add_argument('--radius',choices=['workers', 'flatborder', 'wrapborder', 'tiny', 'crowded'])
     parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
@@ -1813,7 +1934,7 @@ def main():
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.industry if args.industry in ("advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.radius and args.route not in ('key','pointer'):
         parser.error('--radius uses --route key or pointer')
     if not args.radius and args.route=='pointer':

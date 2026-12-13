@@ -46,6 +46,18 @@ internal sealed class CityManagementView : Border
     private RuleIconSource? shownIcons;
     private long iconVersion = -1;
     private CityProductionChoices? shownChoices;
+    internal ProductionAdviceDisplay? Advice { get; private set; }
+    private bool revealAdvice;
+    internal void SetAdvice(ProductionAdviceDisplay? value)
+    {
+        if (ReferenceEquals(value, Advice))
+        {
+            return;
+        }
+
+        Advice = value;
+        revealAdvice = value is not null;
+    }
     private ulong generation;
     private string? restoreFocus;
     private CityWorkMap? labor;
@@ -108,7 +120,7 @@ internal sealed class CityManagementView : Border
         IsVisible = open && report is not null;
         body.IsEnabled = actions.IsEnabled = enabled;
         message.Text = feedback;
-        if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
+        if (!IsVisible || !revealAdvice && ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
         dismissOrders = null;
         bool changedCity = shown?.City != report!.City;
@@ -257,9 +269,26 @@ internal sealed class CityManagementView : Border
         body.Children.Add(strip);
         var production = new StackPanel { Spacing = 4 };
         var p = report.Production;
-        production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
-            (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
-            p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : null, "city-management.production.icon"));
+        if (Advice?.City != report.City)
+        {
+            production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
+                (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
+                p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : p.Item >= 0 ? icons?.Unit(p.Item) : null, "city-management.production.icon"));
+        }
+
+        if (Advice is { } counsel && counsel.City == report.City)
+        {
+            if (counsel.Options.Count == 0)
+            { production.Children.Add(Text("The advisors have no recommendation for this city.")); }
+            foreach (var option in counsel.Options)
+            {
+                var lane = option.Military ? "Military" : "Domestic";
+                var heading = lane + " · " + option.Name + (option.Preferred ? " · First choice" : "");
+                production.Children.Add(RuleIconControl.Row(heading + "\n" + option.Explanation,
+                    option.Item >= 0 ? icons?.Unit(option.Item) : icons?.Building(-option.Item),
+                    "city-management.advice." + lane));
+            }
+        }
         var choices = new WrapPanel();
         choices.Children.Add(Make("production", "Change…", () => Command(SinglePlayerSession.ChooseProduction)));
         choices.Children.Add(Make("buy", "Buy…", () => Command(SinglePlayerSession.Buy)));
@@ -294,10 +323,18 @@ internal sealed class CityManagementView : Border
         foreach (var facility in report.Facilities)
         {
             var row = new DockPanel { LastChildFill = true };
-            if (facility.Item is > 1 and < 39)
+            if (facility.Item is >= 1 and < 39)
             {
                 var sell = Make("sell." + facility.Item, "Sell…", () => Command(SinglePlayerSession.Sell, "improvement", new CommandValue.Integer(facility.Item)));
-                sell.IsEnabled = !report.ImprovementSold;
+                string? restriction = prepared?.UnrestrictedSales == true ? null : facility.Item == 1 ? "Palace cannot be sold" : report.ImprovementSold ? "Sold this turn" : null;
+                if (restriction is not null)
+                {
+                    sell.IsEnabled = false;
+                    sell.Content = facility.Item == 1 ? "Protected" : "Sold this turn";
+                    ToolTip.SetTip(sell, restriction);
+                    ToolTip.SetShowOnDisabled(sell, true);
+                    AutomationProperties.SetName(sell, facility.Name + " · " + restriction);
+                }
                 DockPanel.SetDock(sell, Dock.Right);
                 row.Children.Add(sell);
             }
@@ -479,10 +516,12 @@ internal sealed class CityManagementView : Border
 
         Tab("production-tab", "Automation", production);
         Tab("information", "Info", information);
-        tabs.SelectedIndex = Math.Max(0, selected);
+        tabs.SelectedIndex = revealAdvice && Advice?.City == report.City
+            ? tabs.Items.IndexOf(Controls["production-tab"]) : Math.Max(0, selected);
+        revealAdvice = false;
         // Give the tab content the available height so large custom-content lists scroll.
         var lower = new Grid { ColumnDefinitions = new("1.6*,2.12*"), ColumnSpacing = 5 };
-        Place(lower, Panel(report.ImprovementSold ? "Improvements · Sold this turn" : "Improvements and wonders",
+        Place(lower, Panel(report.ImprovementSold && prepared?.UnrestrictedSales != true ? "Improvements · Sold this turn" : "Improvements and wonders",
             new ScrollViewer { Content = facilities }), 0, 0);
         if (tabs.Parent is Grid old)
         {
@@ -516,7 +555,7 @@ internal sealed class CityManagementView : Border
             submit(command, report.City, key is null ? [] : [new(key, value!)]);
     }
 
-    public void Close() { dismissOrders = null; IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
+    public void Close() { SetAdvice(null); dismissOrders = null; IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
     public void Conceal()
     {
         ++generation;

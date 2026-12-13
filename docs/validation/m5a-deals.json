@@ -1,0 +1,778 @@
+[
+  {
+    "path": "build/m5a/industryadvice800-7/receipt.json",
+    "sha256": "0d8d1e7cc9758f16e84095d17982fa738bfcc366814f64a4aa4cc6530b5a6297",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "a37a6ca5adff9731c613ad1618933080d6f2109a3424fa5df78476bc5d8d5d3a",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "41099987c45581c2e83a751ddb3c388d6ee8ce0851a301197ef46e62aa1a5875",
+        "size": "800x600"
+      },
+      {
+        "name": "counsel",
+        "sha256": "c70b7155842850851ab85a36919fb0a504e87be243331e8e507a80342eb11e1e",
+        "size": "800x600"
+      },
+      {
+        "name": "recommendations",
+        "options": [
+          {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Military": true,
+            "Preferred": true,
+            "Explanation": "Attack 1 \u00b7 Defense 1 \u00b7 Firepower 1"
+          },
+          {
+            "Item": -3,
+            "Name": "improvements 3",
+            "Military": false,
+            "Preferred": false,
+            "Explanation": "Upkeep 1 gold."
+          }
+        ]
+      },
+      {
+        "name": "auto1",
+        "sha256": "7eb0fd7058ed0f2cc13df168a9a24266ed8df3a2e1b862246332385175315ae8",
+        "size": "800x600"
+      },
+      {
+        "name": "automated",
+        "mode": 1,
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": true,
+          "UnitsOnly": true,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "auto2",
+        "sha256": "9d703eeb8e43a269ee66ad9c5dfaef12b7c5ec872d46d86d3e36de327c3b95b0",
+        "size": "800x600"
+      },
+      {
+        "name": "automated",
+        "mode": 2,
+        "production": {
+          "Item": -3,
+          "Name": "improvements 3",
+          "Stock": 18,
+          "Cost": 100,
+          "Turns": 12,
+          "Automated": true,
+          "UnitsOnly": false,
+          "ImprovementsOnly": true
+        }
+      },
+      {
+        "name": "auto0",
+        "sha256": "3307f70037ffeee32c3f704d6cbeb0cf9d12f5bffe7062ea01ff0f1ffea77d99",
+        "size": "800x600"
+      },
+      {
+        "name": "automated",
+        "mode": 0,
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 9,
+          "Cost": 50,
+          "Turns": 6,
+          "Automated": true,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "revisited",
+        "sha256": "62333531d61528a00143de86e151c7ceed554f48c9efa19c55266008b8c806e2",
+        "size": "800x600"
+      },
+      {
+        "name": "manual",
+        "sha256": "a0fa8181fe4e34c4c67f245ee0c52f7604c0c5db8b10217fd94725743059d017",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industryadvice1200-7/receipt.json",
+    "sha256": "be3e8d5492b4e7d4cf21fa5534c9a3b2fbe68b98d0ad23093d71342a570f1a3e",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "3dfd7bcd23ac418607922d21701534d839a49a8b60c82edd73cb1009d167037d",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "2a25c9b3a354fe795d34ad892deb9b074e75d0cb43383c840b8cee3b741cf420",
+        "size": "1200x850"
+      },
+      {
+        "name": "counsel",
+        "sha256": "bb08522d441df3d48660b1585db4d96ea7b2d35b2ec129924b4fe9da25c32bd8",
+        "size": "1200x850"
+      },
+      {
+        "name": "recommendations",
+        "options": [
+          {
+            "Item": 2,
+            "Name": "Unit 2",
+            "Military": true,
+            "Preferred": true,
+            "Explanation": "Attack 1 \u00b7 Defense 1 \u00b7 Firepower 1"
+          },
+          {
+            "Item": -3,
+            "Name": "improvements 3",
+            "Military": false,
+            "Preferred": false,
+            "Explanation": "Upkeep 1 gold."
+          }
+        ]
+      },
+      {
+        "name": "auto1",
+        "sha256": "a444df1c94d67ff246e855ef00a3fa65aa42a6754481699e20e3f2d9275d35ed",
+        "size": "1200x850"
+      },
+      {
+        "name": "automated",
+        "mode": 1,
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": true,
+          "UnitsOnly": true,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "auto2",
+        "sha256": "1437b8f138985e807f025f27389d689337f8015428a61470fdecddc1eeb95ca9",
+        "size": "1200x850"
+      },
+      {
+        "name": "automated",
+        "mode": 2,
+        "production": {
+          "Item": -3,
+          "Name": "improvements 3",
+          "Stock": 18,
+          "Cost": 100,
+          "Turns": 12,
+          "Automated": true,
+          "UnitsOnly": false,
+          "ImprovementsOnly": true
+        }
+      },
+      {
+        "name": "auto0",
+        "sha256": "dee663b9dd282b616958d928a332085f2546fe00786083469cfb0f08e4240671",
+        "size": "1200x850"
+      },
+      {
+        "name": "automated",
+        "mode": 0,
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 9,
+          "Cost": 50,
+          "Turns": 6,
+          "Automated": true,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "revisited",
+        "sha256": "383d71a5b89e2b91a33a4e1b8a413f3561899bc3a8a2244715960d210481cceb",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual",
+        "sha256": "d36d655c2e15ed01b29042de5a3bfaf2340d1b16e80fd85fb42c6596c5a64d55",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrysell800-7/receipt.json",
+    "sha256": "a951daa0bc78a321c96d3f6751c151dc5e22ae8cf97a1dfd3870719866314048",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "b5fbd3f86c5c037781c1feccc5ff9e42c58b8b8120c2c6f1be83363884acd784",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "2368d28835b1917dd9751ba8b195037b0b1946c6a98f282846da2fb790d9bceb",
+        "size": "800x600"
+      },
+      {
+        "name": "palace",
+        "sha256": "2368d28835b1917dd9751ba8b195037b0b1946c6a98f282846da2fb790d9bceb",
+        "size": "800x600"
+      },
+      {
+        "name": "offer0",
+        "sha256": "b8943102121ba9c74348f63697e1639d79fc42e2254edb7c5beb3bbb2464493f",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Sell improvements 4 for 80 gold?\nTreasury 300 gold. The city loses this improvement. No more sales here this turn.",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 4,
+            "Name": "improvements 4",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 6,
+            "Name": "improvements 6",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "offer1",
+        "sha256": "b8943102121ba9c74348f63697e1639d79fc42e2254edb7c5beb3bbb2464493f",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Sell improvements 4 for 80 gold?\nTreasury 300 gold. The city loses this improvement. No more sales here this turn.",
+        "reply": 1,
+        "gold": 380,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 6,
+            "Name": "improvements 6",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "second",
+        "sha256": "f9db4b8c154099c08dc945565e751870380b5c7e1458e6fe60cd53c4eb6f6c8f",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "f9db4b8c154099c08dc945565e751870380b5c7e1458e6fe60cd53c4eb6f6c8f",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrysell1200-7/receipt.json",
+    "sha256": "2c77587078c51c27fb70da8a9723ca502e4b6966725514918e81d858b328089c",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "0c33d24ee8bf67258aeeb8614269ca0da7672eb98f9e49d6f5abe4d93c9e0c04",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "14effb2b680eb5e5cda9f28d2738c5759b124a73b6bc27450b48b3fbdff1d897",
+        "size": "1200x850"
+      },
+      {
+        "name": "palace",
+        "sha256": "14effb2b680eb5e5cda9f28d2738c5759b124a73b6bc27450b48b3fbdff1d897",
+        "size": "1200x850"
+      },
+      {
+        "name": "offer0",
+        "sha256": "0daa63e38b0134c87daa759041f7aa8f028fbdaf85848699d70684c90f9afe4f",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Sell improvements 4 for 80 gold?\nTreasury 300 gold. The city loses this improvement. No more sales here this turn.",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 4,
+            "Name": "improvements 4",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 6,
+            "Name": "improvements 6",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "offer1",
+        "sha256": "0daa63e38b0134c87daa759041f7aa8f028fbdaf85848699d70684c90f9afe4f",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Sell improvements 4 for 80 gold?\nTreasury 300 gold. The city loses this improvement. No more sales here this turn.",
+        "reply": 1,
+        "gold": 380,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          },
+          {
+            "Item": 6,
+            "Name": "improvements 6",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "second",
+        "sha256": "cd46f7b2288713f6cfcb1c549ea61696f016a1db5d3f0a0cd4b969af25252313",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "cd46f7b2288713f6cfcb1c549ea61696f016a1db5d3f0a0cd4b969af25252313",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrypurchase800-7/receipt.json",
+    "sha256": "a3c53fdbe7a0e8e6a521bd64c58490bb2c7cee4b79077b569830ee4b046f4cb8",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "90784ae05d7250625ddde3a7cf3d3b67418907e9317ea1ab7635d048b5b00126",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "41099987c45581c2e83a751ddb3c388d6ee8ce0851a301197ef46e62aa1a5875",
+        "size": "800x600"
+      },
+      {
+        "name": "offer0",
+        "sha256": "dd73410c2ba74be66c64f49f6da1f9a05f4bba34b1a8fc5ff1d58bf38b3d0066",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buy shields for Unit 2 for 37 gold? Treasury: 300. Production completes during the city turn.",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "offer1",
+        "sha256": "dd73410c2ba74be66c64f49f6da1f9a05f4bba34b1a8fc5ff1d58bf38b3d0066",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buy shields for Unit 2 for 37 gold? Treasury: 300. Production completes during the city turn.",
+        "reply": 1,
+        "gold": 263,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 50,
+          "Cost": 50,
+          "Turns": 1,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "415364f7dd117339bb82c48f31d93602e534db5cbae8549150bfe01236a42a4f",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrypurchase1200-7/receipt.json",
+    "sha256": "4d6218470a13f3a852cbffe20bbd8d6837009f52a0a1e7611e57d6026b4280bb",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "c3c5d6c87daf4a578693a0faf4af2ff0c8bb4bff1f54adf73fa2ad728fdff3f8",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "2a25c9b3a354fe795d34ad892deb9b074e75d0cb43383c840b8cee3b741cf420",
+        "size": "1200x850"
+      },
+      {
+        "name": "offer0",
+        "sha256": "07691ff6310c0f398948c4128b52152038ef2289041308927485c5a09ab0fbad",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buy shields for Unit 2 for 37 gold? Treasury: 300. Production completes during the city turn.",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "offer1",
+        "sha256": "07691ff6310c0f398948c4128b52152038ef2289041308927485c5a09ab0fbad",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buy shields for Unit 2 for 37 gold? Treasury: 300. Production completes during the city turn.",
+        "reply": 1,
+        "gold": 263,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 50,
+          "Cost": 50,
+          "Turns": 1,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "06615e9f3adca67425223871a5ab5112390e6a33b23cb47ae1cf8609bfdc5ca3",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrydisorder800-7/receipt.json",
+    "sha256": "b22fb44eea8d47defc3a8b97a396ad16baaf1a7c27e5547d6bc8f7509bdf1ab1",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "eae67fe90d77c97b7353151ce40801cdcc644bd894f4a81777754db5e6d6be27",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "6625085d3dcc81a90ffa22f54a0ab2474fc5f3ea0e42666e4d7d31bad725360d",
+        "size": "800x600"
+      },
+      {
+        "name": "offer0",
+        "sha256": "cc111e5424b7f5fbfc88465ed32287aa6f093d94498b7b85d0dbe3f63f625dbd",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Units cannot be purchased while this city is in disorder.\nUnit 2 \u00b7 37 gold \u00b7 Treasury 300",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "708f6afd55303862c1fb1204914ab46bdd1730ebfbcb60bc2bd95d1f4b14455d",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrydisorder1200-7/receipt.json",
+    "sha256": "576f6b5ec49c656203c7e6c31c8ffbad6eef90be697ae02306065d03eb5d1aeb",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "2415f90d2ecbeefdb6d9920071080ad11b3b8049166a6fd2a504bf6fc573aac3",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "ad7fca5ee74ed66df0643c77093d0b68091a19c7e67b3788b490795c0687ef3d",
+        "size": "1200x850"
+      },
+      {
+        "name": "offer0",
+        "sha256": "a9c82feb64316e95e9c9aeea8767c5a0f45c6bf9e18b84b1242a0958f8c26535",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Units cannot be purchased while this city is in disorder.\nUnit 2 \u00b7 37 gold \u00b7 Treasury 300",
+        "reply": 0,
+        "gold": 300,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "91ca4ba782dd0011753d02b4d7088e37c0a910164c263ce3e6af8c0121d19581",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrypoor800-7/receipt.json",
+    "sha256": "e806626db2d01e028b86d2e7a0272279f2de380f296ff9292583aeaec20c4919",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "17f87f1f039069727eeb3da0880fbc9329aebde4577ed578bb9d155ce41c3443",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "41099987c45581c2e83a751ddb3c388d6ee8ce0851a301197ef46e62aa1a5875",
+        "size": "800x600"
+      },
+      {
+        "name": "offer0",
+        "sha256": "63445e52d4c939ffb2f21cef33986e00d36998d0d198ff283b2bf2b45a75975e",
+        "size": "800x600"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buying Unit 2 costs 37 gold; treasury has 1.",
+        "reply": 0,
+        "gold": 1,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "886d1f21f745b7f4ff7749d8cc2487cc7fa16796eb3dd4350ac6de029f57aec7",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  },
+  {
+    "path": "build/m5a/industrypoor1200-7/receipt.json",
+    "sha256": "8b354003d754384333e9194e0920748d21066c23e0cf392b293bc37190b9f358",
+    "driver": "77bd501113f3fb6e571026c7e1de29da8b15964c08d4489446bf6beac349caf7",
+    "fixture": "56e920171a75aaaef4c13533a4fef6bbd2d8864dc367963add578d40019185ae",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "2a25c9b3a354fe795d34ad892deb9b074e75d0cb43383c840b8cee3b741cf420",
+        "size": "1200x850"
+      },
+      {
+        "name": "offer0",
+        "sha256": "1b3854b326013f1f71aa0f66bfe9c45d62dd40ee2687a50c7480b12c3f93b398",
+        "size": "1200x850"
+      },
+      {
+        "name": "transaction",
+        "prompt": "Buying Unit 2 costs 37 gold; treasury has 1.",
+        "reply": 0,
+        "gold": 1,
+        "facilities": [
+          {
+            "Item": 1,
+            "Name": "improvements 1",
+            "Upkeep": 1,
+            "Expired": false
+          }
+        ],
+        "production": {
+          "Item": 2,
+          "Name": "Unit 2",
+          "Stock": 36,
+          "Cost": 50,
+          "Turns": 2,
+          "Automated": false,
+          "UnitsOnly": false,
+          "ImprovementsOnly": false
+        }
+      },
+      {
+        "name": "returned",
+        "sha256": "b7c0997d136394d6dd1091e97080c0228afd98d2399f2fa2fe9908ef69256f7e",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b84a779a4b50fef8c89ec0e6719152925656a1aa877b0178f0e913dba321deec"
+  }
+]
