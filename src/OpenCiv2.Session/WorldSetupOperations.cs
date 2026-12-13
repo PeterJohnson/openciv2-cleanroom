@@ -48,7 +48,7 @@ public static class WorldSetupOperations
     }
 
     // Decimal prefix conversion into the signed cyclic 16-bit domain, before admission limits.
-    private static short Dimension(string text)
+    public static short ParseDimension(string text)
     {
         int i = 0;
         while (i < text.Length && (text[i] == ' ' || text[i] is >= '\t' and <= '\r'))
@@ -71,6 +71,9 @@ public static class WorldSetupOperations
         return unchecked((short)(negative ? -value : value));
     }
 
+    public static (short Width, short Height) PresetDimensions(int row) =>
+        ((short)(row == 0 ? 40 : row == 2 ? 75 : 50), (short)(row == 0 ? 50 : row == 2 ? 120 : 80));
+
     public static bool SelectSize(SessionRuntime runtime, IWorldSizeInteraction services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -91,8 +94,7 @@ public static class WorldSetupOperations
                     if (preset.Row >= 0)
                     {
                         remembered = (WorldSize)unchecked((short)preset.Row);
-                        setup.Width = (short)(preset.Row == 0 ? 40 : preset.Row == 2 ? 75 : 50);
-                        setup.Height = (short)(preset.Row == 0 ? 50 : preset.Row == 2 ? 120 : 80);
+                        (setup.Width, setup.Height) = PresetDimensions(preset.Row);
                         success = true;
                     }
                     done = true;
@@ -122,8 +124,8 @@ public static class WorldSetupOperations
                         throw new ArgumentException("Unknown custom-size status");
                     }
 
-                    setup.Width = Dimension(custom.Width);
-                    setup.Height = Dimension(custom.Height);
+                    setup.Width = ParseDimension(custom.Width);
+                    setup.Height = ParseDimension(custom.Height);
                     int area = setup.Width * setup.Height;
                     if (setup.Width is >= 20 and <= 250 && setup.Height is >= 20 and <= 250
                         && area is >= 1000 and <= 10000)

@@ -433,6 +433,20 @@ internal sealed partial class NewGameView : UserControl
             fields.Add(field.Id, input);
             Add(field.Id, field.Label, input);
         }
+        if (question.Id == "custom-size")
+        {
+            var preview = new TextBlock { FontFamily = DesktopTheme.Display, FontSize = 17, Foreground = DesktopTheme.Highlight };
+            void MeasureWorld()
+            {
+                int width = OpenCiv2.Session.WorldSetupOperations.ParseDimension(fields["width"].Text ?? "");
+                int height = OpenCiv2.Session.WorldSetupOperations.ParseDimension(fields["height"].Text ?? "");
+                preview.Text = $"{width} × {height}   ·   {width * height:N0} tiles";
+            }
+            foreach (var field in fields.Values)
+            { field.TextChanged += (_, _) => MeasureWorld(); }
+            MeasureWorld();
+            body.Children.Add(preview);
+        }
         foreach (var check in question.Checks ?? [])
         {
             var toggle = new CheckBox { Content = check.Label, IsChecked = check.Value, IsEnabled = check.Enabled };
@@ -484,11 +498,14 @@ internal sealed partial class NewGameView : UserControl
         controls["accept"].IsEnabled = question.AcceptEnabled;
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
-        if (question.CancelLabel.Length > 0 && question.Id != "size")
+        // F05 ends the attempt here. Other stages have a real Back destination.
+        bool endsSetup = question.Id == "size" || question.CancelLabel == "Cancel" &&
+            (question.Id is "difficulty" or "rules" || question.Id.StartsWith("parameter.", StringComparison.Ordinal));
+        if (question.CancelLabel.Length > 0 && !endsSetup)
         { Button("back", question.CancelLabel == "Cancel" ? "Go back" : question.CancelLabel, () => Reply(-1)); }
         Button("cancel-setup", "Cancel setup", () =>
         {
-            if (question.Id == "size")
+            if (endsSetup)
             {
                 Reply(-1);
             }
@@ -553,6 +570,7 @@ internal sealed partial class NewGameView : UserControl
         opening,
         openingFrames,
         openingResult,
+        selectedRow = (controls.GetValueOrDefault("options") as ListBox)?.SelectedIndex,
         prompt,
         busy = cancellation is not null,
         message = message.Text,

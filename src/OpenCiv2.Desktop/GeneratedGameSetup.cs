@@ -10,14 +10,17 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
 {
     private readonly List<string> roster = [];
     private bool retrySize;
+    private string worldSize = "";
+    private readonly List<string> terrain = [];
+    private string WorldSummary => string.Join("  ·  ", new[] { worldSize }.Concat(terrain));
     private string plural = "", leader = "";
     private SetupReply Ask(SetupPrompt question)
     {
         cancellation.ThrowIfCancellationRequested();
         return ask(question).WaitAsync(cancellation).GetAwaiter().GetResult();
     }
-    private int Choose(string id, string title, string[] choices, int selected = 0, string cancel = "Back") =>
-        Ask(new(id, title, "", choices.Select((label, i) => new SetupOption(i, label)).ToArray(), selected, CancelLabel: cancel)).Choice;
+    private int Choose(string id, string title, string[] choices, int selected = 0, string cancel = "Back", string description = "") =>
+        Ask(new(id, title, description, choices.Select((label, i) => new SetupOption(i, label)).ToArray(), selected, CancelLabel: cancel)).Choice;
     private static SetupNumericChoice Numeric(int choice, int random) => choice == random
         ? new SetupNumericChoice.Random() : new SetupNumericChoice.Selected(choice);
 
@@ -29,15 +32,23 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset)
     {
         retrySize = false;
-        int choice = Choose("size", "World size", ["Small (2,000 tiles)", "Normal (4,000 tiles)", "Large (9,000 tiles)", "Custom"], (int)rememberedPreset, "Cancel");
+        terrain.Clear();
+        string[] sizes = ["Small", "Normal", "Large", "Custom"];
+        int choice = Choose("size", "World size", sizes, (int)rememberedPreset, "Cancel",
+            "Choose a map scale or enter custom dimensions.");
+        worldSize = choice >= 0 ? sizes[choice] : "";
         return choice == 3 ? new WorldSizeChoice.Custom() : new WorldSizeChoice.Preset(choice);
     }
     public CustomSizeResponse ChooseCustom(string widthDefault, string heightDefault)
     {
         var reply = Ask(new("custom-size", "Custom world size",
-            (retrySize ? "That size is outside the allowed range. " : "") + "Choose 20–250 for each dimension and 1,000–10,000 tiles in total.", [],
+            (retrySize ? "The previous size was outside the allowed range. Both fields have been reset. " : "") + "Choose 20–250 for each dimension and 1,000–10,000 tiles in total.", [],
             Fields: [new("width", "Tiles per row", widthDefault), new("height", "Rows", heightDefault)]));
         retrySize = reply.Choice >= 0;
+        if (retrySize)
+        {
+            worldSize = $"{WorldSetupOperations.ParseDimension(reply.Fields["width"])} × {WorldSetupOperations.ParseDimension(reply.Fields["height"])}";
+        }
         return new(reply.Choice < 0 ? CustomSizeStatus.Cancelled : CustomSizeStatus.Accepted, reply.Fields["width"], reply.Fields["height"]);
     }
     public WorldParameterChoice Parameter(WorldParameter parameter, short remembered)
@@ -51,11 +62,14 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
             WorldParameter.Age => ["Young", "Mature", "Old", "Random"],
             _ => throw new ArgumentOutOfRangeException(nameof(parameter))
         };
-        int choice = Choose("parameter." + parameter, parameter switch
-        { WorldParameter.LandMass => "Land mass", WorldParameter.LandForm => "Land form", _ => parameter.ToString() }, choices, remembered + 1, "Cancel");
+        string label = parameter switch
+        { WorldParameter.LandMass => "Land mass", WorldParameter.LandForm => "Land form", _ => parameter.ToString() };
+        int choice = Choose("parameter." + parameter, label, choices, remembered + 1, "Cancel", WorldSummary);
+        if (choice >= 0)
+        { terrain.Add($"{label} — {choices[choice]}"); }
         return choice == 3 ? new WorldParameterChoice.Random() : new WorldParameterChoice.Selected(choice);
     }
-    public int ChooseDifficulty(Difficulty remembered) => Choose("difficulty", "Difficulty", ["Chieftain", "Warlord", "Prince", "King", "Emperor", "Deity"], (int)remembered, "Cancel");
+    public int ChooseDifficulty(Difficulty remembered) => Choose("difficulty", "Difficulty", ["Chieftain", "Warlord", "Prince", "King", "Emperor", "Deity"], (int)remembered, "Cancel", WorldSummary);
     public SetupNumericChoice ChooseOpponents(short remembered) => Numeric(Choose("opponents", "Opponents", ["6", "5", "4", "3", "2", "Random"], remembered), 5);
     public SetupNumericChoice ChooseBarbarians(short remembered) => Numeric(Choose("barbarians", "Barbarian activity", ["Villages only", "Roving bands", "Restless tribes", "Raging hordes", "Random"], remembered), 4);
     public int ChooseRules(RuleSelection remembered) => Choose("rules", "Game rules", ["Standard", "Advanced"], (int)remembered, "Cancel");

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -13,6 +14,49 @@ internal sealed partial class NewGameView
 
     private void Illustrate(ListBox list, SetupPrompt question)
     {
+        if (question.Id == "size")
+        {
+            // Areas are nominal tile counts. The F05 map stores doubled X.
+            var sizesList = new List<ListBoxItem>();
+            foreach (var option in question.Options)
+            {
+                var row = new Grid { ColumnDefinitions = new("102,*,155"), ColumnSpacing = 10 };
+                bool preset = option.Id is >= 0 and <= 2;
+                var (width, height) = WorldSetupOperations.PresetDimensions(option.Id);
+                string dimensions = "20–250 per side", area = "1,000–10,000 tiles";
+                if (preset)
+                {
+                    dimensions = $"{width} × {height}";
+                    area = $"{width * height:N0} tiles";
+                }
+                var name = new TextBlock { Text = option.Label, FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold };
+                var scale = new StackPanel { Spacing = 4 };
+                scale.Children.Add(new TextBlock { Text = dimensions, FontSize = 15 });
+                if (preset)
+                {
+                    scale.Children.Add(new Border
+                    {
+                        Height = 5,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Width = width * height / 42.0,
+                        Background = DesktopTheme.Gradient("#EBC77B", "#9D682D")
+                    });
+                }
+                var count = new TextBlock { Text = area, HorizontalAlignment = HorizontalAlignment.Right };
+                Grid.SetColumn(scale, 1);
+                Grid.SetColumn(count, 2);
+                row.Children.Add(name);
+                row.Children.Add(scale);
+                row.Children.Add(count);
+                var item = new ListBoxItem { Content = row, Padding = new(14, 10), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+                AutomationProperties.SetName(item, $"{option.Label}, {dimensions}, {area}");
+                sizesList.Add(item);
+            }
+            int selected = list.SelectedIndex;
+            list.ItemsSource = sizesList;
+            list.SelectedIndex = selected;
+            return;
+        }
         if (question.Id is "tribe" or "hotseat-tribe")
         {
             var monogram = new TextBlock

@@ -109,7 +109,10 @@ def main():
     parser.add_argument('--seat-save', type=Path, help='Hotseat-Loaded.oc2save from bundled-resume with the synthetic seat password.')
     parser.add_argument('--departure', choices=('exit', 'quit', 'retire', 'close', 'single'))
     parser.add_argument('--opening', choices=('key', 'click', 'finish', 'invalid', 'absent'))
+    parser.add_argument('--world', choices=('selected', 'random'))
     args = parser.parse_args()
+    if args.world and (not args.reports or args.departure or args.opening):
+        parser.error('--world requires --reports and an independent launch')
     if args.opening and (not args.reports or args.departure):
         parser.error('--opening requires --reports and a separate run from --departure')
     if args.departure and not (args.reports and (args.departure == 'single' or args.seat_save)):
@@ -389,12 +392,59 @@ def main():
             question('size')
             time.sleep(.4)
             driver.key('End')
+            if args.world:
+                capture('presets')
             click('accept')
             question('custom-size')
             enter('width', '19')
             click('accept')
             wait(lambda s: 'outside' in (s.get('prompt') or {}).get('Description', ''))
             capture('invalid-size')
+            if args.world:
+                defaults = {f['Id']: f['Value'] for f in question('custom-size')['prompt']['Fields']}
+                assert defaults == {'width': '50', 'height': '80'}
+                enter('width', '45')
+                enter('height', '60')
+                capture('corrected-size')
+                click('accept')
+                summary = ['45 × 60']
+                for part, label in [('LandMass', 'Land mass'), ('LandForm', 'Land form'),
+                                    ('Climate', 'Climate'), ('Temperature', 'Temperature'), ('Age', 'Age')]:
+                    screen = question('parameter.' + part)
+                    assert 'back' not in screen['controls']
+                    prompt = screen['prompt']
+                    assert all(value in prompt['Description'] for value in summary)
+                    old = prompt['Selected']
+                    index = (old + 1) % 3 if args.world == 'selected' else 3
+                    assert prompt['Options'][3]['Label'] == 'Random'
+                    driver.select_setup_option(click, prompt, index)
+                    wait(lambda s: s.get('selectedRow') == index)
+                    if part == 'Climate':
+                        driver.key('Home' if index else 'End')
+                        wait(lambda s: s.get('selectedRow') != index)
+                        driver.select_setup_option(click, prompt, index)
+                        wait(lambda s: s.get('selectedRow') == index)
+                    capture(part)
+                    summary.append(label + ' — ' + prompt['Options'][index]['Label'])
+                    click('accept')
+                difficulty = question('difficulty')['prompt']
+                assert all(value in difficulty['Description'] for value in summary)
+                capture('world-summary')
+                for name, index in [('difficulty', 1), ('opponents', 4), ('barbarians', 0), ('rules', 0),
+                                    ('gender', 0), ('tribe', 0), ('names', None), ('style', 1), ('introduction', None)]:
+                    prompt = question(name)['prompt']
+                    if index is not None:
+                        driver.select_setup_option(click, prompt, index)
+                        wait(lambda s: s.get('selectedRow') == index)
+                    click('accept')
+                settled = wait(lambda s: s.get('ready') and s.get('mapDrawn') and s.get('overview'))
+                overview = settled['overview']
+                assert (overview['Width'], overview['Height']) == (90, 60)
+                capture('generated')
+                (root / (phase + '-world.json')).write_text(json.dumps(dict(summary=summary, overview=overview), indent=2) + '\n')
+                driver.close_window(window)
+                assert process.wait(timeout=10) == 0
+                return
             click('back')
             for name in ('size', 'parameter.LandMass', 'parameter.LandForm', 'parameter.Climate',
                          'parameter.Temperature', 'parameter.Age', 'difficulty', 'opponents',

@@ -1,0 +1,191 @@
+{
+  "driver": "d1cf0babc143b01876849054b1e9f7ab49a62635507a28b4bc8fa2bcaed48ff7",
+  "800selected": {
+    "directory": "build/m5a/title-menusworldselected800-2",
+    "setup": {
+      "summary": [
+        "45 \u00d7 60",
+        "Land mass \u2014 Large",
+        "Land form \u2014 Continents",
+        "Climate \u2014 Wet",
+        "Temperature \u2014 Warm",
+        "Age \u2014 Old"
+      ],
+      "overview": {
+        "bounds": {
+          "x": 585,
+          "y": 32,
+          "width": 215,
+          "height": 177,
+          "enabled": true
+        },
+        "Width": 90,
+        "Height": 60,
+        "Flat": false
+      }
+    },
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-presets.png": "7ab975301ce3ec6d61d82710d255ab511ee857a9d594b5df8a0bdc48e6c5d917",
+      "small-invalid-size.png": "3edbc1404634ff3de688bcebe02f36cee792dbd72e8669b7ac622469c4361d47",
+      "small-corrected-size.png": "f6fccb6e9a3dc6ae7f1e7837e6571fcfdaa5c5b4f3659bf224eff106049aa184",
+      "small-LandMass.png": "faa5050dea074f7c5a5f41969549da7cc9459e41092c0d7c3e0ffe469b44d791",
+      "small-LandForm.png": "7e0744bf3bfe43ce4e4cb8f1bf39fa1299c87c1805d3d01aa948949cbe224c20",
+      "small-Climate.png": "a2f6e75319d4d65d6c13a805f8967b972a6a4900c5874577812a92c66f752e24",
+      "small-Temperature.png": "4d363e836964501394145bdd067823b0fb87037cb575a516003320c7545f2ab0",
+      "small-Age.png": "1e6076bc99afc658a963de142c80abd89878df9ef78b30b2ced219fdd1ea2362",
+      "small-world-summary.png": "408c584a1873e502c36365605cb5821999d6ef47703222b3ae3d8783e8edb3cf",
+      "small-generated.png": "7666c27613358c1782794eea1728254fab9c5189960e11cb0a9471b3b1b81305"
+    },
+    "identitySha256": "5d141331c12a73ad0a9b8bcbca1ab4eeb5e4a66318c2e39710a97f6fce62fe83",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "9d0b072edfb0f9d3f34604c2a2e67922f1e16baad9e5e2f715ebc168b1691466",
+      "OpenCiv2.Desktop": "422ee02856b07a822dd555a2fb3a3f985fb207eb0773db7b32a1f9336b5608dc"
+    }
+  },
+  "800random": {
+    "directory": "build/m5a/title-menusworldrandom800-2",
+    "setup": {
+      "summary": [
+        "45 \u00d7 60",
+        "Land mass \u2014 Random",
+        "Land form \u2014 Random",
+        "Climate \u2014 Random",
+        "Temperature \u2014 Random",
+        "Age \u2014 Random"
+      ],
+      "overview": {
+        "bounds": {
+          "x": 585,
+          "y": 32,
+          "width": 215,
+          "height": 177,
+          "enabled": true
+        },
+        "Width": 90,
+        "Height": 60,
+        "Flat": false
+      }
+    },
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-presets.png": "7ab975301ce3ec6d61d82710d255ab511ee857a9d594b5df8a0bdc48e6c5d917",
+      "small-invalid-size.png": "3edbc1404634ff3de688bcebe02f36cee792dbd72e8669b7ac622469c4361d47",
+      "small-corrected-size.png": "f6fccb6e9a3dc6ae7f1e7837e6571fcfdaa5c5b4f3659bf224eff106049aa184",
+      "small-LandMass.png": "d3f02be112cc866d1b8447e77c4c3f2e46479308a29e397eb22100b32f444e27",
+      "small-LandForm.png": "07a3f0e1b9ecce9190c4ca984aaa9d5c2b42ff37d53c248b0b6911ac289bec61",
+      "small-Climate.png": "47d5cb08ff805d917af2d12b90881adfc87cac1bff6f44e96259a0f6f8c43324",
+      "small-Temperature.png": "17e944c490a9f1a5d9d1f9381797e29a9e54ce4c6dbfc53eea4a5e9dcb07cc38",
+      "small-Age.png": "ecb430f02f16420bb452b24d2823e32c47b5237af8872b9a4126623a711e2fbb",
+      "small-world-summary.png": "b68625ae00168ecbb8dade8bbc7a67cca3455ef565499f75d6ca7773e8a094aa",
+      "small-generated.png": "76cd420e722cfca4a6d29d5fc219555f795c111c5e211f39962aebe8374a93df"
+    },
+    "identitySha256": "5d141331c12a73ad0a9b8bcbca1ab4eeb5e4a66318c2e39710a97f6fce62fe83",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "9d0b072edfb0f9d3f34604c2a2e67922f1e16baad9e5e2f715ebc168b1691466",
+      "OpenCiv2.Desktop": "422ee02856b07a822dd555a2fb3a3f985fb207eb0773db7b32a1f9336b5608dc"
+    }
+  },
+  "1200selected": {
+    "directory": "build/m5a/title-menusworldselected1200-2",
+    "setup": {
+      "summary": [
+        "45 \u00d7 60",
+        "Land mass \u2014 Large",
+        "Land form \u2014 Continents",
+        "Climate \u2014 Wet",
+        "Temperature \u2014 Warm",
+        "Age \u2014 Old"
+      ],
+      "overview": {
+        "bounds": {
+          "x": 912,
+          "y": 52,
+          "width": 288,
+          "height": 245,
+          "enabled": true
+        },
+        "Width": 90,
+        "Height": 60,
+        "Flat": false
+      }
+    },
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-presets.png": "990eadc65c1edd95942245f2958d3a8223e70d340cd9f3f10f0899bc65314d39",
+      "normal-invalid-size.png": "a93bace40369492109b2c8cd0bafb3dd4dacac033c3f6f3ce655bd7b7e5350e0",
+      "normal-corrected-size.png": "357a7f5d930c1b97d43e14aadbbe72554ed89d5c2248b1d20d6100062e809ca8",
+      "normal-LandMass.png": "145388a410979032167fc4ab17aaadb85d51b4007bd7452d24ca5252a669eb93",
+      "normal-LandForm.png": "e4925ca875fa16f3df479a4fc9945b3db21255776005b6bd3a40e1521bffad00",
+      "normal-Climate.png": "d2e840e583ac3cb8eaa726bb0ee344fe2f24c8166d41afd9d8f486f2c1059735",
+      "normal-Temperature.png": "aa75d103bc7bc296f5b47d863fd8db8421b6f02d4e49618fba37b95779232e57",
+      "normal-Age.png": "c4c545df50fd184c2ac92fd385c2423477ea7f672b53d999b17259a3fbc0a890",
+      "normal-world-summary.png": "c80a0d190a24540d238c311fb640435e0c2d98147197d1f6332492e6f3d884bb",
+      "normal-generated.png": "a7dd00a0e2d67e453e21f22eac07c246dc6c47b027916dd57dda5e5017622938"
+    },
+    "identitySha256": "5d141331c12a73ad0a9b8bcbca1ab4eeb5e4a66318c2e39710a97f6fce62fe83",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "9d0b072edfb0f9d3f34604c2a2e67922f1e16baad9e5e2f715ebc168b1691466",
+      "OpenCiv2.Desktop": "422ee02856b07a822dd555a2fb3a3f985fb207eb0773db7b32a1f9336b5608dc"
+    }
+  },
+  "1200random": {
+    "directory": "build/m5a/title-menusworldrandom1200-2",
+    "setup": {
+      "summary": [
+        "45 \u00d7 60",
+        "Land mass \u2014 Random",
+        "Land form \u2014 Random",
+        "Climate \u2014 Random",
+        "Temperature \u2014 Random",
+        "Age \u2014 Random"
+      ],
+      "overview": {
+        "bounds": {
+          "x": 912,
+          "y": 52,
+          "width": 288,
+          "height": 245,
+          "enabled": true
+        },
+        "Width": 90,
+        "Height": 60,
+        "Flat": false
+      }
+    },
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-presets.png": "990eadc65c1edd95942245f2958d3a8223e70d340cd9f3f10f0899bc65314d39",
+      "normal-invalid-size.png": "a93bace40369492109b2c8cd0bafb3dd4dacac033c3f6f3ce655bd7b7e5350e0",
+      "normal-corrected-size.png": "357a7f5d930c1b97d43e14aadbbe72554ed89d5c2248b1d20d6100062e809ca8",
+      "normal-LandMass.png": "eedf0b4cf99ca1c63db8565422541d98956d6b16a9fab66cf2ee7f1bae791b35",
+      "normal-LandForm.png": "6b89cf26e28c529154364c058430654789ea6a283e6e57d106ab73266e426203",
+      "normal-Climate.png": "23daa42b4f8bed607b4ba88be1415d3158501d31254d25c2059231c7bef3adbc",
+      "normal-Temperature.png": "2abbaaacfb5138776164a7014348038a5e40d14b4e4854250ea430442c259846",
+      "normal-Age.png": "161528643c0ea7338d014297b7d8d7728360c1e5389d29998f7af3745d321c77",
+      "normal-world-summary.png": "b09d8a18453504f0bfa22b27d724e371b5a3bdeeff57d17f69106b5a81b08164",
+      "normal-generated.png": "51dcab7eaa5c0a46bff66cc2f0d13e3c5c86f6057b28cd9848f0fda0af9a0b74"
+    },
+    "identitySha256": "5d141331c12a73ad0a9b8bcbca1ab4eeb5e4a66318c2e39710a97f6fce62fe83",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "6fc5423cca4095b7b5fe94d55418585c1296f05375443e2fa8cf00659ff647ed",
+      "OpenCiv2.App": "9d0b072edfb0f9d3f34604c2a2e67922f1e16baad9e5e2f715ebc168b1691466",
+      "OpenCiv2.Desktop": "422ee02856b07a822dd555a2fb3a3f985fb207eb0773db7b32a1f9336b5608dc"
+    }
+  }
+}

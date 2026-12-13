@@ -1328,14 +1328,32 @@ passed. The virtual desktop had no physical audio output. Decode and
 cancellation checks cannot attest to perceived volume or audible cutoff.
 Stock media still has no opening. No original movie was tested.
 
+## World generation
+
+ST03 and ST04. [Four X11 launches](validation/m5a-world-size.json) used clean
+bundled profiles and `run_title_desktop.py --world selected` or `random`
+at both sizes. Reviewed the size scale, rejected and corrected totals,
+terrain cards, summary and first turn. Width 19 failed. The F05 retry
+reset both fields to 50 and 80. Entered 45 and 60. Changed all five
+parameters, revisited the Climate selection before accepting, checked the
+accumulating summary through difficulty and entered the generated map.
+The random runs preserved Random in all five labels. The map reported
+90 doubled X coordinates by 60 rows in each run. No seed equality or
+particular Random outcome inferred. The pilot incorrectly labelled setup
+cancellation as Go back on parameter screens. The rerun checked that
+only Continue and Cancel setup remained there, preserving F05 exits.
+
+Both format verifications, Release build, 90 focused F05/W02 cases and
+[394 bundled checks](validation/m5a-world-size-modes.json) passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
 | --- | --- | --- | --- |
 | ST01 | Launch, return to title · F05/P10 | desktop checked | [Title](#title-and-setup) and [opening](#opening-movie). |
 | ST02 | Select multiplayer · N01/N04 | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
-| ST03 | Choose a world · F05/W02 | open | [Baseline](#baseline) choice failed. [Retest](#title-and-setup) |
-| ST04 | Customize a world · F05/W02 | open | [Title and setup](#title-and-setup), partial |
+| ST03 | Choose a world · F05/W02 | desktop checked | [Baseline](#baseline) choice failed. [World generation](#world-generation). |
+| ST04 | Customize a world · F05/W02 | desktop checked | [World generation](#world-generation). |
 | ST05 | Start on a premade map · F05/F06 | open | — |
 | ST06 | Game challenge · F05/N04 | open | [Title and setup](#title-and-setup), partial |
 | ST07 | Rules and exceptions · F05 | open | — |
