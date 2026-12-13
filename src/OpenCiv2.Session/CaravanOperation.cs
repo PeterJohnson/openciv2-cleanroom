@@ -62,6 +62,7 @@ internal static class CaravanInteraction
             prompt = new(MovementText.Read(context, MovementTextKind.Caravan, $"{request.CargoName} caravan at {request.CityName}.{demand}", new(Cargo: request.CargoName, City: request.CityName, Demand: demand)), recipient(request.Actor),
                 new CommandValue.City(request.City), new(options.Select(o => o.Value)))
             { Options = options };
+            CaravanDisplay.Bind(context, prompt, request);
         }
         else if (decision is CaravanDecision.Lifecycle incident)
         { prompt = LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence); }

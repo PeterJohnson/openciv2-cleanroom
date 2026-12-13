@@ -1,0 +1,742 @@
+[
+  {
+    "path": "build/m5a/foreignfreight800-17/receipt.json",
+    "sha256": "3fbdff08fd1f9e2f0b40c88e6dfd525214b6f71d364fcc52558347467fa9e5e5",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "e637ae055974618771d123df917c264d72aa3791803eade5e7f4424a0185f166",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "a91be0ec3b8f66d5c2aa86d52cbe0c95cf23bfaa877dd4e8ad3450787ead6614",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "96c7d2f70ff4970a7adc7734a4b430d98219580efbe215bddea7b2a46a9423b1",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "4563e1e723bf4dea72a34936bee14873fc90a8b01d9a5f1c8a9d6bd17ec90cbf",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 16,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 49
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "payment": 0,
+        "message": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignfreight1200-17/receipt.json",
+    "sha256": "c5af343eaa6bd99d0874b0cfe6c4524db0b5184d71cf0b1b30c2224fa9f8acde",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "02ecd4269f6439675d27d3715eb7a22c8ce3ecd3610037b1df98e4a98fb3b768",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "2c5e1c0f16e2a8355fd8169a1be3f7309a32c4d4c95a65730f25c3d6c0a741e4",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "39ee0fa9358f668669e00f84052b3c88fe575b5b4331da9fdb2d2da0e19f1d03",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "bc3f84b3d5d68545dce839149ba4252b8ec726d3488fc1195c7ce6b9dd005ea4",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 16,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 49
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          }
+        ],
+        "payment": 0,
+        "message": "Recommended research: Advance 47."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigncontinue800-17/receipt.json",
+    "sha256": "7826962e46523fe2aaeeeee19f29bd56fe0acf3812af29479461354a4808b0de",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "82eb86e838e11b139194c30c221a571e059ce48b96c6b67373b2723ab184f690",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "970390699024e9488b5353ee46b4099c74f50fefe933c7dc692793e7cf6eda0e",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "96c7d2f70ff4970a7adc7734a4b430d98219580efbe215bddea7b2a46a9423b1",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "ac7415cfd05e2bbf207e4b96c2ce45276411352d0e64a3f173e7ab900c0b8044",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 16,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 49
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 2,
+            "Home": {
+              "Value": 1
+            }
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 4,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 2,
+            "Home": {
+              "Value": 1
+            }
+          }
+        ],
+        "payment": 0,
+        "message": "Recommended research: Advance 47."
+      },
+      {
+        "name": "escorts-in-order",
+        "saved": "283439a4f54f94218a946ccd67250d9644ffc540c0f09cf6a9d87cb247001974"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigncontinue1200-17/receipt.json",
+    "sha256": "ce3b55035d12fc150f38d158352beda02a99fa95a20e81da11fb2fdc8176b456",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "68b5ce8a754c8f67e1ec761e11b26524a25a5b44f71934dd530c5783f241e35c",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "5953926e56e73f5e932ba17478b1a4965b64b3857ae8b91c7f801f6edccdc3a9",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "39ee0fa9358f668669e00f84052b3c88fe575b5b4331da9fdb2d2da0e19f1d03",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "c74f04c5f40ac5ebc81e4da85ed0cfe77c1f4deb0b4992fdae2c4aacc1820dea",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [
+          {
+            "Slot": {
+              "Value": 0
+            },
+            "Token": {
+              "Value": 1,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 16,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 49
+            },
+            "MovesUsed": 3,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 0
+            }
+          },
+          {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 3,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 2,
+            "Home": {
+              "Value": 1
+            }
+          },
+          {
+            "Slot": {
+              "Value": 2
+            },
+            "Token": {
+              "Value": 4,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 14,
+              "Y": 16
+            },
+            "Type": {
+              "Value": 2
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": 2,
+            "Home": {
+              "Value": 1
+            }
+          }
+        ],
+        "payment": 0,
+        "message": "Recommended research: Advance 47."
+      },
+      {
+        "name": "escorts-in-order",
+        "saved": "fa4340a2bd12d4b9b2cc41eb96017d5ff60fe79c27e3b45a9b36c575d37dd896"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigndonate800-17/receipt.json",
+    "sha256": "bee99a0bc6246c4f4cc4f54ed883237888fe38ea40b12128771b9b6ee99af867",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "113c31e185a328c5bf4aab9ca6bdf7a566180c28958ef2d47e4272968ae59228",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "a91be0ec3b8f66d5c2aa86d52cbe0c95cf23bfaa877dd4e8ad3450787ead6614",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "96c7d2f70ff4970a7adc7734a4b430d98219580efbe215bddea7b2a46a9423b1",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "71c73c693df1519f19e761d7b7430630886cbe8019d4340a084ca840dc915677",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Hilltop received 20 shields toward its wonder. 80 shields remain to be produced."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigndonate1200-17/receipt.json",
+    "sha256": "a78ad9a712ad5abbf89b6bac6fd93d790f9b949216828be7b167edac82ed9dbe",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "1fe4b6392ff0b2104a2165ea96838ed1e436b42807c6f5a919f90d158e5af79d",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "8bffe1c2f54bbf94a2e822a87afd961e9b6b789074871852487cbc339a348eed",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "39ee0fa9358f668669e00f84052b3c88fe575b5b4331da9fdb2d2da0e19f1d03",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "15a39871d6ad3d9609bfd8fbedfe6bc18e4b62392a6d0fa2d36d5d1d9367b1fe",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Hilltop received 20 shields toward its wonder. 80 shields remain to be produced."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignhometown800-17/receipt.json",
+    "sha256": "02b4a56a99055e0cfe63b177f9691a270c9ebc34d68fa8fa293f47fc7fcde9c0",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "e38d8999e92c13f7ed192bd1f533f5503d521af0292118116d60421f3b8be112",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "a91be0ec3b8f66d5c2aa86d52cbe0c95cf23bfaa877dd4e8ad3450787ead6614",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "f859719cab8fbb7454677cfcc203792c60c748e8ce5da6882970860074f7f806",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "71c73c693df1519f19e761d7b7430630886cbe8019d4340a084ca840dc915677",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Hilltop received 20 shields toward its wonder. 80 shields remain to be produced."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignhometown1200-17/receipt.json",
+    "sha256": "d7b5d0fd8b4ec55a6877dc45fa5503b0546f054f78d791ff998ed0185f7e202f",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "b416fc9fc7ca611a78d7b2d5e58bf892c5a129690f786b5ced57dffa35510485",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "2c5e1c0f16e2a8355fd8169a1be3f7309a32c4d4c95a65730f25c3d6c0a741e4",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "c524c9ebc90ff3908501fdfebb950a82575122d97c7ae00622e4f79300466eb4",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "15a39871d6ad3d9609bfd8fbedfe6bc18e4b62392a6d0fa2d36d5d1d9367b1fe",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Hilltop received 20 shields toward its wonder. 80 shields remain to be produced."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigndomestic800-17/receipt.json",
+    "sha256": "0c9ede1d7283cc88c8e4bd3994123e91529d3ecbe583e4b661b75a7a0266ca57",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "ac22b1b8313dde2fb1b611c394c7d00c274561541d08b24cbf1d7bf4862ecbbd",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "a91be0ec3b8f66d5c2aa86d52cbe0c95cf23bfaa877dd4e8ad3450787ead6614",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "96c7d2f70ff4970a7adc7734a4b430d98219580efbe215bddea7b2a46a9423b1",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "d8756446c99a1655394c119ac11d40d7c8f528597173c3d0b79f3a270b2de5ee",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 16,
+        "message": "End of turn  \u00b7  commodities 1 delivery from Homeland to Hilltop. Payment: 16 gold and 16 research."
+      },
+      {
+        "name": "routes",
+        "sha256": "d1a4148bffa748570c99d75e12dcdb811f7246b9b695c75cbcf7a56d665cfac4",
+        "size": "800x600"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "PartnerName": "Hilltop",
+            "Commodity": 1,
+            "Trade": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreigndomestic1200-17/receipt.json",
+    "sha256": "c7173aefebcddf9ca76e2dd081d915a33a8c604137838eb543f702c667e238d8",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "ce92a3ce6fcfb83fafe03e3164bd9a7f70ea5d8f2d96eaae4100f51c4c97748f",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "2c5e1c0f16e2a8355fd8169a1be3f7309a32c4d4c95a65730f25c3d6c0a741e4",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "39ee0fa9358f668669e00f84052b3c88fe575b5b4331da9fdb2d2da0e19f1d03",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "3256ebae8942de0ddafc4d39002431babe4949fdef47865a328244e4df72308b",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 16,
+        "message": "End of turn  \u00b7  commodities 1 delivery from Homeland to Hilltop. Payment: 16 gold and 16 research."
+      },
+      {
+        "name": "routes",
+        "sha256": "a50b9689df8befb5a559df154f97dc20fbf54e25ee8f6dfb4090fe1d54e0b4ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "PartnerName": "Hilltop",
+            "Commodity": 1,
+            "Trade": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignexport800-17/receipt.json",
+    "sha256": "c65293d96287c78a465803974194a70937c544d94136c78ac34047265b5f575e",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "8e0b186a640d3c253822613690fc44a83b0f27a1346279519e8ebdbc9ed36dc8",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "307b10e3c096f11c31c626dd19062020552159b9fd36ae6bc690b23c9695efbc",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "45b60760604c51b47437704121f05e74359bf7b10fca74ee024713807b654e1a",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 40,
+        "message": "End of turn  \u00b7  commodities 1 delivery from Homeland to Hilltop. Payment: 40 gold and 40 research."
+      },
+      {
+        "name": "routes",
+        "sha256": "343569c61a586a64a9a46fae325f141b7cc7096abce5a0ab2b8fce7c6cebd5da",
+        "size": "800x600"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": null,
+            "PartnerName": "Hilltop",
+            "Commodity": 1,
+            "Trade": 1
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignexport1200-17/receipt.json",
+    "sha256": "b32227a4454cf64127c17b9076298c83eef97108c05523f92775ace50f8a00cf",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "9e194ee496864d0a1417fb4889bb7907c080a35244cbb37be4e271ff06f5877d",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "d43ef1db1df8b253b86a33b50cfb3396ed6cf87e88a3afcd5a51956ff56fe1e9",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "90e32a494d9d429bdc9b05b9f13e8caed283cd26d6d595025d3d2af8769989a3",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 40,
+        "message": "End of turn  \u00b7  commodities 1 delivery from Homeland to Hilltop. Payment: 40 gold and 40 research."
+      },
+      {
+        "name": "routes",
+        "sha256": "261876bbded1c9eae9625e008f96b40a8f58335892303cbe91e44174747b193a",
+        "size": "1200x850"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": null,
+            "PartnerName": "Hilltop",
+            "Commodity": 1,
+            "Trade": 1
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignshipfood800-17/receipt.json",
+    "sha256": "f1584231d9ca6ce34f52b22cba2ae2cff572c0e261e1b4ddd330029bc7959209",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "6f56c5efacbb31fd89022900e87f0e65a08f5fad2a2682c3c3c53921836b2b4d",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "a91be0ec3b8f66d5c2aa86d52cbe0c95cf23bfaa877dd4e8ad3450787ead6614",
+        "size": "800x600"
+      },
+      {
+        "name": "arrival",
+        "sha256": "95ca87844e1b0746aa5db372e88711e623b27218b7f3d34b21644975cdad49c9",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "ebc8644c4e5fdd3e87db64f6949e25d0f247edaa4dec65acf585233ed8ad4a39",
+        "size": "800x600"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Food delivery from Homeland to Hilltop. Food shipment."
+      },
+      {
+        "name": "routes",
+        "sha256": "69c9de40b4a8e78f1fbe40a201f17f45d4aef5339ed9e0d8754fd739e2bdbf41",
+        "size": "800x600"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "PartnerName": "Hilltop",
+            "Commodity": -1,
+            "Trade": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  },
+  {
+    "path": "build/m5a/foreignshipfood1200-17/receipt.json",
+    "sha256": "0a6d6cfa91770cc5f47d7f1938e144fd0812df4d1d89d797274342ae79d51302",
+    "driver": "ff910354f80ec687c11a587d4acd180c2bda5068a4829001ea6b7c689bdb628f",
+    "fixture": "0f9ab195993fc69aaff7182fef6d47fdaa72a5bea198e6de7683e954a1cf082f",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "8bffe1c2f54bbf94a2e822a87afd961e9b6b789074871852487cbc339a348eed",
+        "size": "1200x850"
+      },
+      {
+        "name": "arrival",
+        "sha256": "21f004698eb512e4d1edb6d410f32e925fe7c39b82f3c3d3bfb5dd8d2d8ef99b",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "1fb10d0a7dd521cfdf8398abfdf72ea51f15bdae56e96e360b34989e5076d6d1",
+        "size": "1200x850"
+      },
+      {
+        "name": "entry",
+        "units": [],
+        "payment": 0,
+        "message": "End of turn  \u00b7  Food delivery from Homeland to Hilltop. Food shipment."
+      },
+      {
+        "name": "routes",
+        "sha256": "3faeb7e13c86a6597288605c7a6618c93657710649c46ed7953e259dc2c22645",
+        "size": "1200x850"
+      },
+      {
+        "name": "routes",
+        "routes": [
+          {
+            "Partner": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "PartnerName": "Hilltop",
+            "Commodity": -1,
+            "Trade": 0
+          }
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2a87efe58a87e5fa5babec3abe17bfabe896f40bb84e1c6d4e4af0fb618ac708"
+  }
+]

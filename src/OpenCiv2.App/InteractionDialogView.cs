@@ -273,6 +273,7 @@ internal sealed partial class InteractionDialogView : UserControl
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             ClearForeign();
+            var caravan = CaravanDisplay.Read(view.Spec);
             var government = GovernmentDisplay.Read(view.Spec);
             discovery.Content = null;
             if (previousNotice > prior && session.View.Notices is { } news)
@@ -464,7 +465,7 @@ internal sealed partial class InteractionDialogView : UserControl
                     detail = "This request can end the audience.";
                 }
                 bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
-                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: government is not null || rates is not null || foreign is not null || audience is not null || mission is not null);
+                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: caravan is not null || government is not null || rates is not null || foreign is not null || audience is not null || mission is not null);
                 if (wake)
                 {
                     AutomationProperties.SetName(button, label);
@@ -478,7 +479,7 @@ internal sealed partial class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (government is not null || rates is not null || mission is not null || audience is not null || foreign is not null || research is not null)
+                if (caravan is not null || government is not null || rates is not null || mission is not null || audience is not null || foreign is not null || research is not null)
                 {
                     continue;
                 }
@@ -532,7 +533,44 @@ internal sealed partial class InteractionDialogView : UserControl
                     choices.Children.Add(row);
                 }
             }
-            if (government is not null)
+            if (caravan is not null)
+            {
+                title.Text = "Caravan arrival";
+                card.MinWidth = card.MaxWidth = 500;
+                var route = new DockPanel();
+                if (icons is not null)
+                {
+                    var image = new RuleIllustrationView(icons, new(RuleIllustrationKind.Unit, caravan.Unit), caravan.Cargo) { Margin = new(0, 0, 12, 0) };
+                    DockPanel.SetDock(image, Dock.Left);
+                    route.Children.Add(image);
+                }
+                var label = new StackPanel();
+                label.Children.Add(new TextBlock
+                {
+                    Text = $"{caravan.Origin}  →  {caravan.Destination}",
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = DesktopTheme.Gold,
+                    FontSize = 18,
+                    FontWeight = FontWeight.Bold
+                });
+                string demand = caravan.Demanded switch { true => "In demand", false => "No demand", null => "Food shipment" };
+                label.Children.Add(new TextBlock
+                {
+                    Text = $"{caravan.Cargo}   ·   {demand}",
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = DesktopTheme.Cream,
+                    FontSize = 15
+                });
+                route.Children.Add(label);
+                choices.Children.Add(new Border { Background = DesktopTheme.Ink, Padding = new(12, 8), Child = route });
+                foreach (var action in buttons.Values)
+                {
+                    choices.Children.Add(action);
+                }
+
+                initialReply = buttons[0];
+            }
+            else if (government is not null)
             {
                 ShowGovernment(government, view.Spec);
             }

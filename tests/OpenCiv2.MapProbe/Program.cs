@@ -46,6 +46,11 @@ if (args is ["--read-throne-save", string throneSave])
     DesktopHutMoveFiles.ReadThrone(throneSave);
     return;
 }
+if (args is ["--verify-caravan-stack", string freightBefore, string freightAfter])
+{
+    DesktopHutMoveFiles.CheckCaravanStack(freightBefore, freightAfter);
+    return;
+}
 if (args is ["--verify-stack-order", string orderFile])
 {
     DesktopHutMoveFiles.CheckStackOrder(orderFile);

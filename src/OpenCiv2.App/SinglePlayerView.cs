@@ -1852,6 +1852,7 @@ internal sealed partial class SinglePlayerView : UserControl
         discoveries = boundPlayer is not null && (tools.IsVisible || dialog.IsVisible) ?
             (dialog.IsVisible ? (Control)dialog : noticeRows).GetLogicalDescendants().OfType<AdvanceCard>()
                 .Select(c => new { c.Info.Subject, c.Info.Name, help = Box(c.Help), reference = c.Details.IsVisible ? c.Details.Text : null }).ToArray() : null,
+        caravan = boundPlayer is not null && dialog.IsVisible ? CaravanDisplay.Read(dialog.Model?.Spec) : null,
         governmentDecision = boundPlayer is not null && dialog.IsVisible ? GovernmentDisplay.Read(dialog.Model?.Spec) : null,
         rateDraft = boundPlayer is not null && dialog.IsVisible ? RateDisplay.Read(dialog.Model?.Spec) : null,
         mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,

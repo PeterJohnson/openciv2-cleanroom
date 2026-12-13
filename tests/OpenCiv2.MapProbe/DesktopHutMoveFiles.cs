@@ -56,6 +56,7 @@ internal static class DesktopHutMoveFiles
     internal static bool CityMissionFixture(string? name) => UnitTargetFixture(name) || name is
         "pretext" or "pardon" or "disavow" or "forgive" or
         "clemency" or "scandal" or "terror" or "rupture" or
+        "freight" or "donate" or "shipfood" or "continue" or "domestic" or "export" or "hometown" or
         "revolt" or "newrule" or "monarch" or "statusquo" or "emptyvault" or "randomtech" or "failedtheft" or "canceltheft" or "repeattheft" or "stealgoal"
         or "targetworks" or "targetbuilding" or "randomdamage" or "protect" or "hardback" or "backtarget"
         or "majorback" or "exposed" or "unknownagent" or "intercepted"
@@ -103,6 +104,33 @@ internal static class DesktopHutMoveFiles
                     us.NumAdvances = 0;
                     them.Advances = default(AdvanceSet).With(12).With(13);
                     them.NumAdvances = 2;
+                    if (foreignReport is "freight" or "donate" or "shipfood" or "continue" or "domestic" or "export" or "hometown")
+                    {
+                        ref var caravan = ref world.Entities.Units.At(unit.Slot);
+                        var rules = runtime.Process.Rules.Definitions;
+                        rules.Units[UnitTypeIds.Freight] = rules.Units[UnitTypeIds.Spy] with
+                        { Identity = rules.Units[UnitTypeIds.Freight].Identity, Role = RuleRole.Trade };
+                        us.UnitsActive[UnitTypeIds.Spy] = 0;
+                        us.UnitsActive[UnitTypeIds.Freight] = 1;
+                        caravan.Type = new(UnitTypeIds.Freight);
+                        var home = game.Player.OwnCities().Records.First().Slot;
+                        caravan.Home = foreignReport == "hometown" ? city.Slot : home;
+                        caravan.Counter = foreignReport == "shipfood" ? byte.MaxValue : (byte)1;
+                        target.Demands[0] = 1;
+                        target.Production = -40;
+                        target.BaseTrade = 8;
+                        world.Entities.Cities.At(home).BaseTrade = 6;
+                        if (foreignReport != "export") target.Owner = caravan.Owner;
+                        if (foreignReport == "continue")
+                        {
+                            var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                            for (int i = 0; i < 2; ++i)
+                            {
+                                var escort = create.Create(new(UnitTypeIds.Warriors), caravan.Owner, caravan.Position) ?? throw new InvalidOperationException("No escort");
+                                world.Entities.Units.At(escort).Orders = UnitOrder.Fortified;
+                            }
+                        }
+                    }
                     if (foreignReport is "revolt" or "newrule" or "monarch" or "statusquo")
                     {
                         us.Government = Government.Despotism;
@@ -866,6 +894,34 @@ internal static class DesktopHutMoveFiles
             Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(owner.Game.ReadThrone()!.Room)));
     }
 
+    internal static void CheckCaravanStack(string before, string after)
+    {
+        static int[] Escorts(string path, bool arrived)
+        {
+            var saved = DesktopNativeContentSaveCodec.Decode(File.ReadAllBytes(path));
+            int[] order = [];
+            FoundationSuite.WithRestoredNativeOwnerState(saved.Engine, (owner, runtime) =>
+            {
+                var units = owner.Game.Player.OwnUnits().Records;
+                var freight = units.Single(u => u.Type.Value == UnitTypeIds.Freight);
+                var origin = new MapPoint(14, 16);
+                if (freight.Position != (arrived ? new MapPoint(16, 16) : origin)) throw new InvalidDataException("Freight position");
+                var stacks = new StackOperations(runtime.World, new(100000, 128));
+                var first = stacks.First(units.First(u => u.Position == origin).Slot.Value);
+                var slots = new List<int>();
+                for (int slot = first; slot >= 0; slot = stacks.Next(slot))
+                {
+                    if (slots.Contains(slot) || !units.Any(u => u.Slot.Value == slot && u.Position == origin))
+                        throw new InvalidDataException("Invalid stack link");
+                    slots.Add(slot);
+                }
+                if (slots.Count != (arrived ? 2 : 3)) throw new InvalidDataException("Incomplete stack");
+                order = slots.Where(s => s != freight.Slot.Value).ToArray();
+            });
+            return order;
+        }
+        if (!Escorts(before, false).SequenceEqual(Escorts(after, true))) throw new InvalidDataException("Escort order changed");
+    }
     internal static void CheckStackOrder(string path)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

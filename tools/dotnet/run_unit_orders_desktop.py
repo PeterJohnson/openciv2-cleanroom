@@ -575,8 +575,9 @@ def main():
     field_missions=('bribeback','bribeno','bribeimmune','bribepoor','bribeone','bribetwo','hitunit')
     incidents=('clemency','scandal','terror','rupture')
     espionage=incidents+('emptyvault', 'randomtech', 'failedtheft', 'canceltheft', 'repeattheft', 'stealgoal', 'targetworks', 'targetbuilding', 'randomdamage', 'protect', 'hardback', 'backtarget', 'majorback', 'exposed', 'unknownagent', 'intercepted')
+    deliveries=('freight','donate','shipfood','continue','domestic','export','hometown')
     governments=('revolt','newrule','monarch','statusquo')
-    variants.add_argument('--foreign',choices=governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -675,7 +676,60 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.foreign in governments:
+            if args.foreign in deliveries:
+                before=wait(lambda s:s['commandState']['move.1']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])
+                def destination(s):
+                    return next(c for c in s['cities']['Records'] if c['Name']=='Hilltop')
+                capture('before')
+                driver.key('Right')
+                if args.foreign!='export':
+                    arrived=wait(lambda s:s.get('caravan'))
+                    route=arrived['caravan']
+                    assert route['Origin']==('Hilltop' if args.foreign=='hometown' else 'Homeland')
+                    assert route['Destination']=='Hilltop' and route['Unit']==49
+                    assert route['Demanded']==(None if args.foreign=='shipfood' else True)
+                    assert set(arrived['choices'])==({'0','2'} if args.foreign=='hometown' else {'0','1','2'})
+                    capture('arrival')
+                    assert read()['focusedReply']==0
+                    if args.foreign=='freight': driver.key('Escape')
+                    elif args.foreign=='continue': driver.key('Return')
+                    else:
+                        action='2' if args.foreign in ('donate','hometown') else '1'
+                        driver.click(window,read()['choices'][action])
+                after=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'] and s.get('command')!=before.get('command'))
+                capture('after')
+                remaining=[row['Unit'] for row in after['play']['Units']]
+                amount=after['play']['Gold']-before['play']['Gold']
+                checks.append(dict(name='entry',units=remaining,payment=amount,message=after['strip']))
+                if args.foreign in ('freight','continue'):
+                    assert next(u for u in remaining if u['Type']['Value']==49)['Position']==dict(X=16,Y=16)
+                    if args.foreign=='continue':
+                        saved=root/'Single-Loaded.oc2save'
+                        saved.unlink(missing_ok=True)
+                        driver.play_command(window,wait,'save')
+                        wait(lambda s:s.get('message','').startswith('Saved to ') and saved.exists())
+                        subprocess.run(['dotnet',str(args.probe),'--verify-caravan-stack',str(source),str(saved)],check=True)
+                        checks.append(dict(name='escorts-in-order',saved=identity.sha(saved)))
+                else:
+                    assert not remaining
+                if args.foreign in ('hometown','donate'):
+                    assert destination(after)['ShieldBox']-destination(before)['ShieldBox']==20
+                if args.foreign=='shipfood':
+                    assert destination(after)['FoodBox']-destination(before)['FoodBox']==20
+                if args.foreign in ('domestic','export','shipfood'):
+                    assert after['play']['Research']['Progress']-before['play']['Research']['Progress']==amount
+                    assert amount==(16 if args.foreign=='domestic' else 0 if args.foreign=='shipfood' else 40),amount
+                    driver.chord('Shift_L','c')
+                    picker=wait(lambda s:s.get('findResults'))
+                    driver.click(window,picker['controls']['find.search'])
+                    for letter in 'homeland': driver.key(letter)
+                    wait(lambda s:len(s.get('findResults') or [])==1 and s['findResults'][0].startswith('Homeland'))
+                    driver.chord('Control_L','Return')
+                    home=wait(lambda s:(s.get('city') or {}).get('City',{}).get('Name')=='Homeland')['city']['City']
+                    capture('routes')
+                    checks.append(dict(name='routes',routes=home['Routes']))
+                    assert any(c['PartnerName']=='Hilltop' and c['Commodity']==(-1 if args.foreign=='shipfood' else 1) for c in home['Routes']),home['Routes']
+            elif args.foreign in governments:
                 def reply(value):
                     time.sleep(.32)
                     driver.click(window,read()['choices'][str(value)])

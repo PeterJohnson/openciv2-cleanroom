@@ -1183,6 +1183,24 @@ Saved while choosing, restored the pending decision and compared the
 continued world, both random streams and notices against uninterrupted
 selection. The focused V03, V05 and V06 run passed 329 cases. This is cleanroom integration evidence.
 
+## Caravan arrivals
+
+TR02 [freight runs](validation/m5a-deliveries.json) use seven synthetic
+positions at each size. Inspected the unit sprite, origin and destination,
+food and demand labels, and the resulting route in the home city's report.
+Escape and Enter both continued into Hilltop without consuming the freight.
+Quick save and native restoration checked the order of the two escorts
+left at the origin. At the home city itself Deliver was absent. Both wonder
+donations consumed the unit and added 20 shields.
+
+C07 offers the menu only at a qualifying owned city. Automatic foreign
+delivery paid 40 gold and 40 research versus 16 each domestically. Food
+increased the destination box by 20 with no money or science. All three
+consumed freight and produced the expected partner and commodity in the
+origin report. These amounts describe the fixture only. The 202 focused
+U01, U02 and C07 cases and [binding checks](validation/m5a-deliveries-regression.json)
+also passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1251,7 +1269,7 @@ selection. The focused V03, V05 and V06 run passed 329 cases. This is cleanroom 
 | CI15 | Capital threatened · C09/V01 | open | — |
 | CI16 | Turn news · F04/V01/W05 | open | — |
 | TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo)  · [Dismissal](#science-and-research) |
-| TR02 | Caravan city entry · U02/C07 | open | — |
+| TR02 | Caravan city entry · U02/C07 | desktop checked | [Caravan arrivals](#caravan-arrivals). |
 | TR03 | Commodity search · P07 §7/C07 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD01 | City Status · P07 §3 | desktop checked | [Domestic advisors](#domestic-advisors) |
 | AD02 | Defense Minister · P07 §6 | desktop checked | [Defense and casualties](#defense-and-casualties). |
