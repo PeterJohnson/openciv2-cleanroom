@@ -29,6 +29,7 @@ public sealed partial class SeamApp
     public static void ConfigurePackageWorkspace(IScenarioPackageWorkspace? workspace) => packageWorkspace = workspace;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
+    public static OpeningMovie? Opening { private get; set; }
     private NewGameView? setupView;
     private IDesktopGame? pendingSinglePlayer;
     public static void ConfigureNewGames(NewGameFactory? factory, bool initially, bool replacements = true, NewGameRequest? initial = null)
@@ -134,7 +135,12 @@ public sealed partial class SeamApp
             catch { candidate.Dispose(); throw; }
         }
         else
-        { ShowSetup(); }
+        {
+            bool showOpening = initialRequest is null;
+            ShowSetup();
+            if (showOpening && Opening is { } movie)
+            { setupView!.PlayOpening(movie); }
+        }
         window.Activated += (_, _) =>
         {
             Dispatcher.UIThread.Post(() =>

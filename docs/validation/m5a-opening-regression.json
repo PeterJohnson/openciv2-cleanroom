@@ -1,0 +1,72 @@
+{
+  "build/m5a/ship-regintro2/desktop-bindings": {
+    "identitySha256": "c354d12c74d5f9d3ed49e81274dcb4de4812789a8d7b9e92e8c68ed7a06f3bee",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.MapProbe": "9f27085f3ce558b03c407e9f0c6d924b27dd7d6b06b53d9c4e34e86b213d74f2"
+    }
+  },
+  "build/m5a/ship-regintro2/desktop-hotseat-owner": {
+    "identitySha256": "1284a17a0d449c10a2979a52d56fa4bd8caf1a6aed1ccdc7ae70eade33b69db3",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.MapProbe": "9f27085f3ce558b03c407e9f0c6d924b27dd7d6b06b53d9c4e34e86b213d74f2"
+    }
+  },
+  "build/m5a/intro-media": {
+    "result": {
+      "passed": true,
+      "decodedAudio": 89,
+      "longestSeconds": 272,
+      "movies": [
+        {
+          "Id": "wonder.pyramids",
+          "frames": 165,
+          "width": 854,
+          "height": 480,
+          "seconds": 11.0144181,
+          "Diagnostic": "Video completed; audio was skipped."
+        },
+        {
+          "Id": "herald.russians",
+          "frames": 180,
+          "width": 356,
+          "height": 598,
+          "seconds": 14.9516641,
+          "Diagnostic": null
+        }
+      ],
+      "evidence": "Pinned replacement media decode/playback; silent audio, no speaker or original-game claim."
+    },
+    "probeSha256": "e6e97749d94936f4425f67bbf6bf28f5e98e6e94a6cdffb03f2b808acb787bed"
+  }
+}

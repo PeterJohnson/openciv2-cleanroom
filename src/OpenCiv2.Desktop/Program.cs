@@ -290,6 +290,32 @@ public static class DesktopHost
                         ? scenarioAutomation?.Invoke(game, panel) ?? throw new InvalidOperationException("Scenario interpreter unavailable")
                         : singlePlayerAutomation?.Invoke(game, panel));
                 SeamApp.ConfigureHotseatAutomation(hotseatAutomation);
+                if (installation is not null && !generatedGame && !loadedGame && singlePlayerReplay is null)
+                {
+                    var source = new ClassicStorage(installation);
+                    const string opening = @"VIDEO\OPENING.AVI";
+                    if (source.Exists(source.Working, opening))
+                    {
+                        SeamApp.Opening = async (frame, token) =>
+                        {
+                            if (!OperatingSystem.IsLinux())
+                            { return new(OpenCiv2.Base.MediaResult.Unavailable, "AVI playback requires the Linux decoder."); }
+                            using var input = source.OpenReadStream(source.Working, opening, out _)
+                                ?? throw new FileNotFoundException("The selected opening movie has moved.");
+                            if (input.Length is <= 0 or > NativeVideoDecoder.MaximumEncodedBytes)
+                            { throw new InvalidDataException("The opening movie is empty or exceeds 128 MiB."); }
+                            byte[] bytes = new byte[(int)input.Length];
+                            await input.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
+                            token.ThrowIfCancellationRequested();
+                            var preferences = new ProcessContext();
+                            bool audible = !Directory.Exists(saveDirectory) ||
+                                PreferenceFiles.Load(preferences, new(1024, true), new ClassicStorage(saveDirectory)) != PreferenceLoadStatus.Input
+                                && preferences.OrdinaryPreferences.GameOptions.Sound;
+                            var player = new NativeVideoPlayer(mediaDecoder, audible ? new NativeAudio() : new OpenCiv2.Base.SilentMedia());
+                            return await player.PlayAsync(new(opening, "Opening", bytes, 0, null), frame, token).ConfigureAwait(false);
+                        };
+                    }
+                }
                 SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {

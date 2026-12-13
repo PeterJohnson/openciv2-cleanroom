@@ -550,6 +550,9 @@ internal sealed partial class NewGameView : UserControl
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = "new-game-setup",
+        opening,
+        openingFrames,
+        openingResult,
         prompt,
         busy = cancellation is not null,
         message = message.Text,

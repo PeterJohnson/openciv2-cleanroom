@@ -108,7 +108,10 @@ def main():
     parser.add_argument('desktop', nargs='+')
     parser.add_argument('--seat-save', type=Path, help='Hotseat-Loaded.oc2save from bundled-resume with the synthetic seat password.')
     parser.add_argument('--departure', choices=('exit', 'quit', 'retire', 'close', 'single'))
+    parser.add_argument('--opening', choices=('key', 'click', 'finish', 'invalid', 'absent'))
     args = parser.parse_args()
+    if args.opening and (not args.reports or args.departure):
+        parser.error('--opening requires --reports and a separate run from --departure')
     if args.departure and not (args.reports and (args.departure == 'single' or args.seat_save)):
         parser.error('--departure needs --seat-save and --reports')
     root = args.output
@@ -121,7 +124,21 @@ def main():
 
     def launch(phase, width, height):
         observation = root / (phase + '.json')
-        process = subprocess.Popen([*args.desktop, '--storage-directory', str(store), '--game', 'new',
+        extra = []
+        if args.opening:
+            installation = root / 'art'
+            video = installation / 'Video' / 'Opening.Avi'
+            video.parent.mkdir(parents=True)
+            if args.opening == 'invalid':
+                video.write_bytes(b'bad AVI')
+            elif args.opening != 'absent':
+                # Independent moving test pattern with an embedded tone.
+                subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'lavfi', '-i',
+                                'testsrc=size=320x200:rate=12', '-f', 'lavfi', '-i', 'sine=frequency=440',
+                                '-t', '4', '-c:v', 'rawvideo', '-pix_fmt', 'bgr24', '-c:a', 'pcm_s16le',
+                                str(video)], check=True)
+            extra = ['--installation-art', str(installation), '--assets', str(args.assets), '--fonts', str(args.fonts)]
+        process = subprocess.Popen([*args.desktop, *extra, '--storage-directory', str(store), '--game', 'new',
                                     '--map-renderer', 'cpu', '--observe', str(observation)])
 
         def wait(test):
@@ -199,11 +216,48 @@ def main():
                         (s.get('controls', {}).get('accept') or {}).get('height', 0) > 0)
 
         try:
-            control('start')
+            if args.opening:
+                wait(lambda s: s.get('kind') == 'new-game-setup')
+            else:
+                control('start')
             window = driver.window_for(process.pid)
             driver.wait_placement(window)
             driver.x.XResizeWindow(driver.display, window, width, height)
             driver.x.XFlush(driver.display)
+            if args.opening:
+                if args.opening == 'invalid':
+                    wait(lambda s: s.get('openingResult') == 'unavailable')
+                    capture('unavailable')
+                    click('home')
+                elif args.opening != 'absent':
+                    wait(lambda s: s.get('openingFrames', 0) and s['opening'])
+                    capture('movie')
+                    if args.opening == 'key':
+                        driver.key('Return')
+                    elif args.opening == 'click':
+                        driver.move(window, width // 2, height // 2)
+                        driver.button(1, 1)
+                        driver.button(1, 0)
+                    result = wait(lambda s: not s.get('opening'))
+                    assert result['openingResult'] == ('completed' if args.opening == 'finish' else 'skipped')
+                    assert result['openingFrames'] == 48 if args.opening == 'finish' else 0 < result['openingFrames'] < 48
+                capture('title')
+                title = wait(lambda s: (s.get('controls') or {}).get('start'))
+                assert not title['prompt'] and not title['busy'] and not title['opening']
+                if args.opening == 'absent':
+                    assert title['openingResult'] is None and title['openingFrames'] == 0
+                driver.key('Return')
+                question('size')
+                click('cancel-setup')
+                control('start')
+                click('start')
+                question('size')
+                capture('reentered')
+                click('cancel-setup')
+                control('quit')
+                click('quit')
+                assert process.wait(timeout=10) == 0
+                return
             capture('title')
             for key in ('start', 'custom', 'map', 'play-scenario', 'load-game', 'local', 'settings', 'tools', 'quit'):
                 assert control(key)['enabled']

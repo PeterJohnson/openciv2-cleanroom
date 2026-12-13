@@ -45,6 +45,13 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+The bundled game opens directly on the illustrated title. With explicit
+graphics and font paths and `--installation-art ROOT`, the Linux launcher
+also looks for an optional `VIDEO/OPENING.AVI` in that folder. Click or press
+a key to skip. Use **Continue to title** if the selected clip cannot play.
+This uses the desktop AVI decoder and the saved Sound setting. Starting a
+game or replay directly bypasses the opening.
+
 **Edit world… → Human control and map view** offers **Set human**, **Reveal map**
 and **Toggle reveal**. Choose a civilization or **No human**, then Apply; human
 selection has no implicit default. Reveal offers all civilizations, **Reveal all**

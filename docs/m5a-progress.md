@@ -1309,11 +1309,30 @@ never forces a save or answers a pending interaction.
 Release build, both format checks, [desktop regressions](validation/m5a-window-regression.json)
 and [bundled round trips](validation/m5a-window-modes.json) passed.
 
+## Opening movie
+
+ST01 and ST14. [Ten desktop launches](validation/m5a-opening.json) on Linux
+used `run_title_desktop.py --reports 800` or `1200` and `--opening` with
+key, click, finish, absent and invalid. The driver supplies an independent
+FFmpeg test pattern with a tone, a malformed file or an empty installation.
+Both full runs rendered all 48 frames. Enter and click skipped within 16
+frames and left the title ready. Enter started a game, cancellation returned
+to the title, and the mouse reached world size again. Missing media went
+straight to the title. The first malformed file failed before window attachment
+and its warning was lost. Both retests showed the affected file and
+Continue to title. Reviewed movie, title, warning and re-entry captures.
+
+Both format checks, Release build, 88 focused P10/F05 cases and
+[bindings, hotseat owner and free media](validation/m5a-opening-regression.json)
+passed. The virtual desktop had no physical audio output. Decode and
+cancellation checks cannot attest to perceived volume or audible cutoff.
+Stock media still has no opening. No original movie was tested.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
 | --- | --- | --- | --- |
-| ST01 | Launch, return to title · F05/P10 | open | [Baseline](#baseline) launcher failed. [Retest](#title-and-setup) |
+| ST01 | Launch, return to title · F05/P10 | desktop checked | [Title](#title-and-setup) and [opening](#opening-movie). |
 | ST02 | Select multiplayer · N01/N04 | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | ST03 | Choose a world · F05/W02 | open | [Baseline](#baseline) choice failed. [Retest](#title-and-setup) |
 | ST04 | Customize a world · F05/W02 | open | [Title and setup](#title-and-setup), partial |
@@ -1326,7 +1345,7 @@ and [bundled round trips](validation/m5a-window-modes.json) passed.
 | ST11 | World ready · F05 | open | [Title and setup](#title-and-setup), partial |
 | ST12 | Load game · F06 | open | [Current-game Load](#current-game-load). |
 | ST13 | Save game · F06 | open | [Save destinations](#save-destinations). |
-| ST14 | Graphics, audio or resource failure · P03/P10 | open | [Title and setup](#title-and-setup), partial |
+| ST14 | Graphics, audio or resource failure · P03/P10 | desktop checked | [Graphics recovery](#title-and-setup) and [optional movie](#opening-movie). Physical audio review pending. |
 | ST15 | Scenario side selection · S01 §§4–7 | open | — |
 | HS01 | Start hotseat · N04 §§2–3 | open | — |
 | HS02 | Set, change or verify password · N04 | open | [Options and privacy](#options-and-privacy) |

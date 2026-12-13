@@ -1,0 +1,191 @@
+{
+  "driver": "ca02162868e2664fc00dca328de5fd1c14d32a0ddfa225ffbea89ea1de2383f2",
+  "800key": {
+    "directory": "build/m5a/title-menusopeningkey800-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 14,
+    "result": "skipped",
+    "captures": {
+      "small-movie.png": "bc06c4c04d3045eeb0718c4333dd43a9dbd66bd7fbbd6e10316f4a2bdd64efa8",
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-reentered.png": "209e3aa9d87510a1b6d4bf161e593ef9873b2d3bd86917836c192ef2afd75a5f"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "800click": {
+    "directory": "build/m5a/title-menusopeningclick800-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 15,
+    "result": "skipped",
+    "captures": {
+      "small-movie.png": "bc06c4c04d3045eeb0718c4333dd43a9dbd66bd7fbbd6e10316f4a2bdd64efa8",
+      "small-title.png": "e3381cbf5179b2d8084b27749299a496273659c9995ae5b7576dfb11afe2ea90",
+      "small-reentered.png": "209e3aa9d87510a1b6d4bf161e593ef9873b2d3bd86917836c192ef2afd75a5f"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "800finish": {
+    "directory": "build/m5a/title-menusopeningfinish800-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 48,
+    "result": "completed",
+    "captures": {
+      "small-movie.png": "bc06c4c04d3045eeb0718c4333dd43a9dbd66bd7fbbd6e10316f4a2bdd64efa8",
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-reentered.png": "209e3aa9d87510a1b6d4bf161e593ef9873b2d3bd86917836c192ef2afd75a5f"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "800invalid": {
+    "directory": "build/m5a/title-menusopeninginvalid800-2",
+    "fixtureSha256": "58c185e32a9299e0600afe5e7a62ca8c0a8f622bad13fc44beb67b05135d61e3",
+    "frames": 0,
+    "result": "unavailable",
+    "captures": {
+      "small-unavailable.png": "ba19bba005c0b371ff19fb19bfde2f5f7a5b664c048fe540edd93654289173cf",
+      "small-title.png": "3ba66d0ccf2ac0272e09ff25a1f5d8d1ce547922ef77cdceb5df62199abd982e",
+      "small-reentered.png": "209e3aa9d87510a1b6d4bf161e593ef9873b2d3bd86917836c192ef2afd75a5f"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "800absent": {
+    "directory": "build/m5a/title-menusopeningabsent800-2",
+    "fixtureSha256": null,
+    "frames": 0,
+    "result": null,
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-reentered.png": "209e3aa9d87510a1b6d4bf161e593ef9873b2d3bd86917836c192ef2afd75a5f"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "1200key": {
+    "directory": "build/m5a/title-menusopeningkey1200-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 15,
+    "result": "skipped",
+    "captures": {
+      "normal-movie.png": "e961da147f4627ae78c48e23e00c840e0df90dfebf6372e83636d2cdfbfab9f8",
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-reentered.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "1200click": {
+    "directory": "build/m5a/title-menusopeningclick1200-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 16,
+    "result": "skipped",
+    "captures": {
+      "normal-movie.png": "e961da147f4627ae78c48e23e00c840e0df90dfebf6372e83636d2cdfbfab9f8",
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-reentered.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "1200finish": {
+    "directory": "build/m5a/title-menusopeningfinish1200-2",
+    "fixtureSha256": "596d222175a21c28eca0dfb2a996f0ef0cb8bb9a45c381f83b2b6651e8c86b8b",
+    "frames": 48,
+    "result": "completed",
+    "captures": {
+      "normal-movie.png": "e961da147f4627ae78c48e23e00c840e0df90dfebf6372e83636d2cdfbfab9f8",
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-reentered.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "1200invalid": {
+    "directory": "build/m5a/title-menusopeninginvalid1200-2",
+    "fixtureSha256": "58c185e32a9299e0600afe5e7a62ca8c0a8f622bad13fc44beb67b05135d61e3",
+    "frames": 0,
+    "result": "unavailable",
+    "captures": {
+      "normal-unavailable.png": "551d7dcf9bf2ff420d004b61b222d0ac7ba7123608e4083bd8c7836b80982b5a",
+      "normal-title.png": "ba221e504090044ca08069a73bed4e4d4cf2e05a8f130caac0dde79a36562ba9",
+      "normal-reentered.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  },
+  "1200absent": {
+    "directory": "build/m5a/title-menusopeningabsent1200-2",
+    "fixtureSha256": null,
+    "frames": 0,
+    "result": null,
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-reentered.png": "acd812d75cc8c11f92006cb6b84142644770f6a4f04029cc8d18f092db107556"
+    },
+    "identitySha256": "5c23b513963baf3e0ce30d4da1c528a9890e3c576c4483a6873d321794ed381c",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "2774ae19da38fa0d6d51e3b0cd1732e8f12bbff252f94a03c468409cf5564ac1",
+      "OpenCiv2.Desktop": "b864323465710ec87ebc075eb686621b017e3366d23df2ec329b9ac182d0f594",
+      "OpenCiv2.Platform.Native": "5f9b119f46f560969ef3a4147796f4442c2de025f4bc2536a2e54c3d399a4c1e"
+    }
+  }
+}
