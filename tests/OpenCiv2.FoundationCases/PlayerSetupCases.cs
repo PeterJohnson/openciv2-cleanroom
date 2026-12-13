@@ -26,7 +26,7 @@ public static partial class FoundationSuite
         public Func<Gender, int> Gender = _ => 1;
         public Func<SetupAdvancedChoices, SetupAdvancedResponse> Advanced = _ => throw new Exception("Unexpected advanced rules");
         public Func<AccelerationYears, short, int> Acceleration = (_, _) => throw new Exception("Unexpected acceleration");
-        public Func<OwnedList<SetupTribeOption>, short, SetupTribeChoice> Tribe = (options, _) => { Equal(21, options.Count); Equal(new SetupTribeOption(3, SetupText("Tribe3"), 4), options[3]); return new(3); };
+        public Func<OwnedList<SetupTribeOption>, short, SetupTribeChoice> Tribe = (options, _) => { Equal(21, options.Count); Equal(new SetupTribeOption(3, SetupText("Tribe3"), 4, SetupText("Female3")), options[3]); return new(3); };
         public Func<bool, SetupNames, SetupNameResponse> Names = (_, current) => new(SetupNameAction.Accept, current);
         public Func<GovernmentTitles, SetupTitleResponse> Titles = _ => throw new Exception("Unexpected title editor");
         public Action<CivilizationSlot> Portrait = _ => throw new Exception("Unexpected portrait editor");

@@ -95,6 +95,11 @@ settings. They use the normal clock seed and are not paired RNG comparisons.
   editor and reopen, package startup and resume, and launch UI passed 570
   checks combined. These exercise controls and owners. The package tests
   do not establish visual acceptance of every briefing or file error.
+- **Native follow-up.** Five F05 cases initially expected the old choice
+  without a leader. The fixture now checks the female leader supplied by
+  its rules. The Linux Release FoundationProbe rerun on SDK 11.0.101 passed
+  all 3,323 cases. Local report `build/m5a/native-check.json` SHA-256
+  `2838172cf6aee4075ce823d41ba284cd1daaac7d48cb230e941322df6155ab21`.
 - **Open.** Review all ST variants, original comparison and fractional scale.
   The stock package omits the opening movie. No skip or audio result is
   inferred. First-turn captures still show the old turn layout and decision
