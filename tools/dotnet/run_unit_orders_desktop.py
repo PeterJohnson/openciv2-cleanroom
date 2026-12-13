@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private unit selection from an authored, two-settler desktop save under isolated X11."""
+"""Stack selection, city orders and paradrop targeting from authored native saves under isolated X11."""
 import argparse
 import ctypes
 import json
@@ -12,20 +12,102 @@ from run_application_native import X11
 import write_identity as identity
 
 
+def check_drop(driver, window, wait, read, capture, checks, variant):
+    state = read()
+    box = state['worldMap']
+    x, y = box['x']+box['width']/2, box['y']+box['height']/2
+    step = 64*state['camera']['Zoom']
+    unit = next(u['Unit'] for u in state['play']['Units'] if u['Paradrop'])
+    assert unit['Position'] == {'X': 22, 'Y': 20}
+
+    def arm(menu=False):
+        if menu:
+            driver.play_command(window, wait, 'paradrop')
+        else:
+            driver.key('p')
+        return wait(lambda s: (s.get('targeting') or {}).get('dropRange') == 2)
+
+    def hover(offset, hint):
+        driver.move(window, x+step*offset, y)
+        landing = {'X': 22+2*offset, 'Y': 20}
+        shown = wait(lambda s: (s.get('targeting') or {}).get('destination') == landing)
+        assert shown['targeting']['hint'] == hint and not shown['targeting']['preview']
+        checks.append(dict(name=hint or 'valid', target=landing))
+
+    def click(button=1):
+        driver.button(button, 1)
+        driver.button(button, 0)
+
+    def cancel(key):
+        driver.key(key)
+        result = wait(lambda s: s.get('play') and not s.get('targeting'))
+        assert result['play']['Units'] == state['play']['Units']
+        checks.append(dict(name='cancel-'+key))
+
+    def refused(fragment, name):
+        response = wait(lambda s: fragment in (s.get('strip') or '').lower() and not s.get('targeting'))
+        assert response['play']['Units'] == unit_list and response['mode'] == 'MoveUnits'
+        checks.append(dict(name=name, message=response['strip']))
+        capture(name + '-notice')
+
+    unit_list = state['play']['Units']
+    if variant != 'base':
+        driver.key('p')
+        refused('already moved' if variant == 'moved' else 'airbase', variant)
+        return
+
+    arm()
+    hover(1, None)
+    cancel('Escape')
+    arm(True)
+    cancel('p')
+    before = arm()
+    driver.play_command(window, wait, 'paradrop')
+    wait(lambda s: s.get('play') and not s.get('targeting'))
+    time.sleep(.25)
+    after = read()
+    assert not after['targeting'] and after['command'] == before['command'] and after['play']['Units'] == unit_list
+    checks.append(dict(name='cancel-repeat-menu'))
+    for offset, hint, message in [(3, 'Out of range', 'beyond'), (-1, 'Ocean', 'ocean'), (-2, 'Occupied', 'foreign unit')]:
+        arm()
+        hover(offset, hint)
+        capture(hint.lower().replace(' ', '-'))
+        click()
+        refused(message, 'reject-' + message.replace(' ', '-'))
+    armed = arm()
+    hover(1, None)
+    click(3)
+    centered = wait(lambda s: s.get('targeting') and s['camera'] != state['camera'])
+    assert centered['command'] == armed['command'] and centered['mode'] == 'MoveUnits'
+    checks.append(dict(name='right-click-center'))
+    driver.move(window, x, y)
+    wait(lambda s: (s.get('targeting') or {}).get('destination') == {'X': 24, 'Y': 20})
+    capture('landing')
+    click()
+    landed = wait(lambda s: not s.get('targeting') and any(
+        u['Unit']['Token'] == unit['Token'] and u['Unit']['Position'] == {'X': 24, 'Y': 20}
+        for u in (s.get('play') or {}).get('Units', [])))
+    assert [e['Name'] for e in landed['command']['Committed']].count('movement.paradrop.completed') == 1
+    assert landed['cursor'] == {'X': 24, 'Y': 20} and 'Paradrop completed' in landed['strip']
+    checks.append(dict(name='landing-completed', destination=landed['cursor'], message=landed['strip']))
+    capture('landed')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('assets', 'fonts', 'probe', 'output'):
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
+    parser.add_argument('--drop', choices=('base', 'field', 'moved'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    source = root / 'stack.oc2save'
+    source = root / ('drop.oc2save' if args.drop else 'stack.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    subprocess.run(['dotnet', str(args.probe), '--desktop-stack-fixture', str(source)], check=True)
+    subprocess.run(['dotnet', str(args.probe), '--desktop-drop-fixture' if args.drop else '--desktop-stack-fixture', str(source), *([args.drop] if args.drop else [])], check=True)
     cmd = [*args.adapter, '--assets', str(args.assets.resolve()), '--fonts', str(args.fonts.resolve()),
            '--game', 'loaded', '--load-save', str(source), '--observe', str(snapshot),
            '--storage-directory', str(root), '--renderer-settings', str(root / 'renderer.json')]
@@ -65,80 +147,83 @@ def main():
                 assert size == f'{args.width}x{height}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
 
-            def stack(previous=None):
-                return wait(lambda s: (s.get('prompt') or '').startswith('Select a unit')
-                            and s['command']['Interaction']['Id'] != previous
-                            and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
+            if args.drop:
+                check_drop(driver, window, wait, read, capture, checks, args.drop)
+            else:
+                def stack(previous=None):
+                    return wait(lambda s: (s.get('prompt') or '').startswith('Select a unit')
+                                and s['command']['Interaction']['Id'] != previous
+                                and (s.get('choices', {}).get('0') or {}).get('height', 0) > 0)
 
-            def rows(s):
-                return s['command']['Interaction']['Spec']['Options']
+                def rows(s):
+                    return s['command']['Interaction']['Spec']['Options']
 
-            def choose(s, value):
-                driver.click(window, s['choices'][str(value)])
+                def choose(s, value):
+                    driver.click(window, s['choices'][str(value)])
 
-            def settled():
-                return wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+                def settled():
+                    return wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
 
-            capture('start')
-            box = read()['worldMap']
-            driver.click(window, box)
-            first = stack()
-            capture('stack')
-            veteran = next(o for o in rows(first) if 'Veteran' in o['Label'] and 0 <= o['Value'] < 9)
-            assert 'Fortified' in veteran['Detail'] and veteran['Illustration']
-            choose(first, veteran['Value'] + 9)
-            second = stack(first['command']['Interaction']['Id'])
-            assert 'Fortified' not in next(o['Detail'] for o in rows(second) if o['Value'] == veteran['Value'])
-            driver.key('Escape')
-            cancel = settled()
-            assert cancel['play']['ActiveUnit'] == start['play']['ActiveUnit']
-            checks.append(dict(name='wake-then-cancel', initial=rows(first), updated=rows(second)))
-            driver.key('a')
-            third = stack()
-            choose(third, veteran['Value'])
-            selected = settled()
-            wanted = next(row['Unit'] for row in selected['play']['Units'] if row['Veteran'])
-            assert selected['play']['ActiveUnit'] == {k: wanted[k] for k in ('Slot','Token')}
-            capture('activated')
-            driver.play_command(window, wait, 'unit.select')
-            fourth = stack()
-            assert fourth['command']['Interaction']['Id'] != third['command']['Interaction']['Id']
-            driver.key('Escape')
-            final = settled()
-            assert final['play']['ActiveUnit'] == selected['play']['ActiveUnit']
-            checks.append(dict(name='activate-veteran-and-cancel-menu', unit=final['play']['ActiveUnit']))
-            def city_list():
-                return wait(lambda s: (s.get('prompt') or '').startswith('Go to city')
-                            and (s.get('choices', {}).get('-2') or {}).get('height', 0) > 0)
+                capture('start')
+                box = read()['worldMap']
+                driver.click(window, box)
+                first = stack()
+                capture('stack')
+                veteran = next(o for o in rows(first) if 'Veteran' in o['Label'] and 0 <= o['Value'] < 9)
+                assert 'Fortified' in veteran['Detail'] and veteran['Illustration']
+                choose(first, veteran['Value'] + 9)
+                second = stack(first['command']['Interaction']['Id'])
+                assert 'Fortified' not in next(o['Detail'] for o in rows(second) if o['Value'] == veteran['Value'])
+                driver.key('Escape')
+                cancel = settled()
+                assert cancel['play']['ActiveUnit'] == start['play']['ActiveUnit']
+                checks.append(dict(name='wake-then-cancel', initial=rows(first), updated=rows(second)))
+                driver.key('a')
+                third = stack()
+                choose(third, veteran['Value'])
+                selected = settled()
+                wanted = next(row['Unit'] for row in selected['play']['Units'] if row['Veteran'])
+                assert selected['play']['ActiveUnit'] == {k: wanted[k] for k in ('Slot','Token')}
+                capture('activated')
+                driver.play_command(window, wait, 'unit.select')
+                fourth = stack()
+                assert fourth['command']['Interaction']['Id'] != third['command']['Interaction']['Id']
+                driver.key('Escape')
+                final = settled()
+                assert final['play']['ActiveUnit'] == selected['play']['ActiveUnit']
+                checks.append(dict(name='activate-veteran-and-cancel-menu', unit=final['play']['ActiveUnit']))
+                def city_list():
+                    return wait(lambda s: (s.get('prompt') or '').startswith('Go to city')
+                                and (s.get('choices', {}).get('-2') or {}).get('height', 0) > 0)
 
-            driver.key('g')
-            own = city_list()
-            city = next(o for o in rows(own) if o['Label'].startswith('Juniper'))
-            assert 'pollution' in city['Label']
-            capture('destinations')
-            choose(own, -2)
-            more = wait(lambda s: s.get('prompt') and s['command']['Interaction']['Id'] != own['command']['Interaction']['Id']
-                        and any(o['Label'] == 'Show own cities' for o in rows(s)))
-            assert city in rows(more)
-            driver.key('Escape')
-            cancelled = settled()
-            assert cancelled['play']['Units'] == final['play']['Units']
-            checks.append(dict(name='city-toggle-cancel', initial=rows(own), expanded=rows(more)))
-            driver.play_command(window, wait, 'goto')
-            reopened = city_list()
-            choose(reopened, city['Value'])
-            ordered = settled()
-            actor = next(u['Unit'] for u in ordered['play']['Units'] if u['Veteran'])
-            assert actor['Position'] == wanted['Position'] and actor['Orders'] == 11
-            assert any(e['Name'] == 'unit.goto-city' for e in ordered['command']['Committed'])
-            checks.append(dict(name='city-order-without-coordinate-step', unit=actor, destination=city))
-            capture('ordered')
-            saved = root / 'Single-Loaded.oc2save'
-            saved.unlink(missing_ok=True)
-            driver.play_command(window, wait, 'save')
-            wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
-            subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(saved)], check=True)
-            checks.append(dict(name='restored-veteran-destination', sha256=identity.sha(saved)))
+                driver.key('g')
+                own = city_list()
+                city = next(o for o in rows(own) if o['Label'].startswith('Juniper'))
+                assert 'pollution' in city['Label']
+                capture('destinations')
+                choose(own, -2)
+                more = wait(lambda s: s.get('prompt') and s['command']['Interaction']['Id'] != own['command']['Interaction']['Id']
+                            and any(o['Label'] == 'Show own cities' for o in rows(s)))
+                assert city in rows(more)
+                driver.key('Escape')
+                cancelled = settled()
+                assert cancelled['play']['Units'] == final['play']['Units']
+                checks.append(dict(name='city-toggle-cancel', initial=rows(own), expanded=rows(more)))
+                driver.play_command(window, wait, 'goto')
+                reopened = city_list()
+                choose(reopened, city['Value'])
+                ordered = settled()
+                actor = next(u['Unit'] for u in ordered['play']['Units'] if u['Veteran'])
+                assert actor['Position'] == wanted['Position'] and actor['Orders'] == 11
+                assert any(e['Name'] == 'unit.goto-city' for e in ordered['command']['Committed'])
+                checks.append(dict(name='city-order-without-coordinate-step', unit=actor, destination=city))
+                capture('ordered')
+                saved = root / 'Single-Loaded.oc2save'
+                saved.unlink(missing_ok=True)
+                driver.play_command(window, wait, 'save')
+                wait(lambda s: s.get('message', '').startswith('Saved to ') and saved.exists())
+                subprocess.run(['dotnet', str(args.probe), '--verify-stack-order', str(saved)], check=True)
+                checks.append(dict(name='restored-veteran-destination', sha256=identity.sha(saved)))
             build = json.loads(Path(str(snapshot) + '.identity.json').read_text())
             validate(build)
             driver.close_window(window)

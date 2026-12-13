@@ -47,7 +47,7 @@ internal static class DesktopHutMoveFiles
         public void SynchronizeCreation() { }
     }
 
-    internal static void Create(string path, bool capture = false, bool stack = false)
+    internal static void Create(string path, bool capture = false, bool stack = false, string? drop = null)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -62,13 +62,37 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
-            if (stack)
+            if (stack || drop is not null)
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
                     var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
                     var world = runtime.World;
                     var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    if (drop is not null)
+                    {
+                        var definitions = runtime.Process.Rules.Definitions;
+                        definitions.Units[0] = definitions.Units[0] with { Abilities = new() { Paradrop = true } };
+                        definitions.Cosmic = definitions.Cosmic with { ParadropRange = 2 };
+                        if (drop == "moved") world.Entities.Units.At(settler.Slot).MovesUsed = 1;
+                        if (drop == "field") world.Map.TileAt(settler.Position).Features &= ~MapFeatures.CitySite;
+                        else world.Map.TileAt(settler.Position).Features |= MapFeatures.CitySite | MapFeatures.Fortification;
+                        foreach (int offset in new[] { -4, -2, 0, 2, 4, 6 })
+                        {
+                            MapPoint tile = new(settler.Position.X + offset, settler.Position.Y);
+                            world.Map.TileAt(tile).Terrain = offset == -2 ? Terrain.Ocean : Terrain.Grassland;
+                            MapKnowledge.Explore(world, game.Player.Identity.Observer.Value, tile);
+                            MapKnowledge.Remember(world, game.Player.Identity.Observer.Value, tile);
+                        }
+                        var other = Enumerable.Range(1, 7).First(i => i != game.Player.Identity.Observer.Value && world.Globals.CivsAlive.Contains(i));
+                        var foreign = create.Create(settler.Type, new((byte)other), new(settler.Position.X - 4, settler.Position.Y))
+                            ?? throw new InvalidOperationException("Missing observed foreign unit");
+                        MapKnowledge.MarkUnitSeen(world, foreign, game.Player.Identity.Observer.Value);
+                        world.Globals.ActiveUnit = settler.Slot;
+                        world.MovementMode = MovementMode.MoveUnits;
+                        Write(game, runtime, new(settler.Slot, settler.Token));
+                        return;
+                    }
                     var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
                         ?? throw new InvalidOperationException("A second settler is required");
                     ref var added = ref world.Entities.Units.At(second);

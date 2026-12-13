@@ -47,7 +47,10 @@ internal sealed partial class MapControl : Control
         }
 
         movement = value;
-        Cursor = null;
+        if (!Targeting)
+        {
+            Cursor = null;
+        }
     }
 
     // P01 nominal 64 × 32 directional zones in desktop camera coordinates.
@@ -427,13 +430,26 @@ internal sealed partial class MapControl : Control
         base.OnPointerPressed(e);
         if (PlayInput && scene is not null && pointer is null && e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
         {
-            CancelGesture();
+            if (!Dropping)
+            {
+                CancelGesture();
+            }
+
             var at = e.GetPosition(this);
             e.Handled = true;
             if (scene.Pick(camera, at.X, at.Y, terrainOnly: true) is { } tile)
             {
                 Focus();
-                InspectionRequested?.Invoke(tile.Position);
+                if (Dropping)
+                {
+                    Recenter(tile.Position);
+                    destination = null;
+                    Cursor = TargetCursor;
+                }
+                else
+                {
+                    InspectionRequested?.Invoke(tile.Position);
+                }
             }
             return;
         }
@@ -526,12 +542,13 @@ internal sealed partial class MapControl : Control
         }
         else if (Targeting)
         {
+            bool drop = Dropping;
             var target = actor;
             var tile = scene?.Pick(camera, point.X, point.Y, terrainOnly: true);
             CancelGesture();
             if (pick && target is { } current && tile is { } chosen && scene!.InRegion(chosen.Position))
             {
-                GotoRequested?.Invoke(current.Unit, chosen.Position);
+                DestinationRequested?.Invoke(current.Unit, chosen.Position, drop);
             }
         }
         else if (pick && direction is int requested)
@@ -769,7 +786,7 @@ internal sealed partial class MapControl : Control
             return;
         }
 
-        if (PlayInput && !dragged && (Targeting || pointer is not null))
+        if (PlayInput && !dragged && (Targeting && !Dropping || pointer is not null))
         {
             CancelGesture();
         }
@@ -778,7 +795,7 @@ internal sealed partial class MapControl : Control
             ReleasePointer();
         }
 
-        Cursor = null;
+        Cursor = Dropping ? TargetCursor : null;
         camera = value;
         InvalidateVisual();
         CameraChanged?.Invoke(this, EventArgs.Empty);

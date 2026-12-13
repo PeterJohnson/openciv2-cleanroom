@@ -50,7 +50,7 @@ internal sealed partial class SinglePlayerView
         { Register(CommandGroup.Orders, name, title, () => UnitCommand(name)); }
         Register(CommandGroup.Orders, SinglePlayerSession.Select, "Activate…", () => ActivateStack(false));
         Register(CommandGroup.Orders, "goto", "Go to city…", () => UnitCommand(LocalGameplaySession.GotoCity));
-        Register(CommandGroup.Orders, "paradrop", "Paradrop to selected tile", () => Destination(SinglePlayerSession.Paradrop));
+        Register(CommandGroup.Orders, "paradrop", "Paradrop…", () => UnitCommand(LocalGameplaySession.BeginParadrop));
         foreach (var (name, title) in new[] { (SinglePlayerSession.EditRates, "Tax rates"), (SinglePlayerSession.Revolution, "Revolution"),
             (SinglePlayerSession.ResearchGoal, "Research goal"), (SinglePlayerSession.ViewScore, "Score"),
             (SinglePlayerSession.History, "History"), (SinglePlayerSession.Hall, "Hall of Fame"),
@@ -149,6 +149,7 @@ internal sealed partial class SinglePlayerView
     private void RefreshCommands(LocalOptions? options, bool worldAvailable)
     {
         var play = panel.View.SinglePlayer;
+        var canDrop = play?.ActiveUnit is { } actor && play.Units.Any(u => u.Unit.Slot == actor.Slot && u.Unit.Token == actor.Token && u.Paradrop);
         bool acting = worldAvailable && play?.CanAct == true;
         var task = automation?.State;
         var scenario = (automation as IDesktopCombinedAutomation)?.ScenarioState;
@@ -159,6 +160,8 @@ internal sealed partial class SinglePlayerView
         {
             command.Visible = command.Group switch
             {
+                // P05 and classic-compatibility.json, Combined Arms slot 13.
+                CommandGroup.Orders when id == "paradrop" => canDrop || play?.Research.Discovered.Any(a => a.Id == 13) == true,
                 CommandGroup.Automation => id.StartsWith("scenario-script.", StringComparison.Ordinal)
                     ? scenario is not null : task is not null || owner.ScenarioScriptCount > 0,
                 _ => id != "cancel-control-pause" || pauseForControl
@@ -190,6 +193,7 @@ internal sealed partial class SinglePlayerView
                 },
                 CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
+                CommandGroup.Orders when id == "paradrop" => acting && canDrop && play!.ActiveUnit == unit && options?.MovementMode == MovementMode.MoveUnits,
                 CommandGroup.Orders when id == SinglePlayerSession.Select => acting && StackActor(false) is not null,
                 CommandGroup.Movement or CommandGroup.Orders => acting && unit is { } target &&
                     (id != PlayerMovementCommands.Skip || play!.Units.Any(u => u.Unit.Slot == target.Slot && u.Unit.Token == target.Token && u.MovesLeft > 0)),

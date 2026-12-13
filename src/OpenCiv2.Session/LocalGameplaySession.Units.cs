@@ -12,7 +12,7 @@ public abstract partial class LocalGameplaySession
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
         Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", GotoCity = "unit.goto-city", Found = "city.found",
         Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
-        Airlift = "unit.airlift", Paradrop = "unit.paradrop";
+        Airlift = "unit.airlift", Paradrop = "unit.paradrop", BeginParadrop = "unit.begin-paradrop";
 
     private void RegisterUnitCommands(MovementDispatchInputs inputs, Func<int, ParticipantId> recipient, HallOfFame hall)
     {
@@ -92,6 +92,27 @@ public abstract partial class LocalGameplaySession
             (context, _) => new PlayerAirliftOperation(new PlayerAirlift(world, context.Process.Rules, Gameplay.Stacks, context.Gameplay,
                 life.Elimination, life.Incidents, presentation.Units).Begin(Call(context, "airlift")),
                 recipient, presentation.Intelligence), requiresSelectable: false);
+        // A targeting request performs U05's origin checks, but spends no
+        // movement and does not release the input boundary.
+        string? DropAdmission(CommandActor actor, CommandRequest request)
+        {
+            if (SelectionAdmission(actor, request) is { } reason)
+            {
+                return reason;
+            }
+
+            var slot = Target(request).Slot;
+            return world.Globals.ActiveUnit == slot && world.MovementMode == MovementMode.MoveUnits &&
+                rules.Units[world.Entities.Units.At(slot).Type.Value].Abilities.Paradrop ? null : "paradrop_not_available";
+        }
+        runtime.RegisterCommand(new(new(1, BeginParadrop, "Check the active unit and arm the paradrop cursor.",
+            AccessClass.Player, new([new("unit", ValueKind.Unit)]), new([])),
+            (actor, request, _) => new(DropAdmission(actor, request)), request => new Scoped(this,
+                context => DropAdmission(context.Actor, request), _ => Immediate(() =>
+                {
+                    Gameplay.Combat.Paradrop.Enter();
+                    return new();
+                }), true, consumesInput: false)));
         Register(Paradrop, "Paradrop to an accepted coordinate after checking player entry conditions.",
             [new("x"), new("y")], [new("landed", ValueKind.Boolean)],
             (context, request) => new ParadropOperation(Gameplay.Combat.Paradrop.BeginPlayer(Target(request).Slot,

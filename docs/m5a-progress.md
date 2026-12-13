@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). Paradrop, effects and progression remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). Effects and progression remain. |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -278,6 +278,36 @@ rerun checks dispatch once and leaves the early return to U04. All 87
 focused U04 cases passed including `U04.goto-city-destinations`. Both
 solutions passed formatting checks. These are cleanroom exercises.
 
+## Paradrop
+
+MP11 and 441 use P01, P05 and U05. In the authored native save, unit type
+zero has the paradrop ability, range two and an airbase at (22, 20).
+Use [the orders driver](../tools/dotnet/run_unit_orders_desktop.py) with
+`--drop base`. Cancel with Escape, repeated **p** and the repeated menu item.
+Hover and click the distant grassland, ocean and visible foreign occupant.
+Check red invalid targets, specific refusals and unchanged units. Right-click
+the legal target to center without entering View. Left-click to land once at
+(24, 20) and inspect the map, selection and status. Repeat with `--drop field`
+and `--drop moved` for origin refusals.
+
+Opening the menu initially lost the targeting state before dispatch and
+rearmed the cursor. The first landing capture also retained the old selection
+and the last refusal. The revised checks verify both corrections. The
+[run records](validation/m5a-paradrop.json) separate the earlier 3,324-case
+native rerun for stack and city orders from the targeting runs. The first
+native process was interrupted and its empty output was discarded as evidence.
+The focused U05 rerun passed all 48 cases including capture and contact.
+At 800×600 and 1200×850 each base run passed 21 checks and captures.
+The moved and field variants passed two each at each size. The reviewed
+screenshots show range and location in the status strip, including a gold
+target for the legal tile. Stack selection (10) and coordinate orders (9)
+also passed. [Menu and privacy checks](validation/m5a-paradrop-regression.json)
+passed 1,449 advisor/menu checks, both concealed handoffs, authentication
+and timer expiry. These are local cleanroom fixtures with supplemental menus.
+The GAME PARADROPRULES and PARADROPTARGET variants have semantic refusal
+coverage here. Authored strings, the foreign announcement and an installed
+menu mnemonic still need review.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -321,7 +351,7 @@ solutions passed formatting checks. These are cleanroom exercises.
 | MP08 | Terrain job · W04 | open | — |
 | MP09 | Pillage · W04 | open | — |
 | MP10 | Transport and landfall · U05 | open | — |
-| MP11 | Paradrop · U05 | open | — |
+| MP11 | Paradrop · U05 | open | [Paradrop](#paradrop). |
 | MP12 | Airlift · U05 | open | — |
 | MP13 | Movement interruption · U02/U05 | open | — |
 | MP14 | Border encounter · U02/V04 | open | — |
@@ -497,7 +527,7 @@ the specification does not remove the menu test.
 | 421 | MP09 | P | open | — |
 | 430 | MP10 | u | open | — |
 | 440 | MP04 | g | open | [Stack and city orders](#stack-and-city-orders). |
-| 441 | MP11 | p | open | — |
+| 441 | MP11 | p | open | [Paradrop](#paradrop). Authored mnemonic review open. |
 | 442 | MP12 | l | open | — |
 | 445 | MP05 | h | open | — |
 | 450 | MP02 | f for other roles | open | — |

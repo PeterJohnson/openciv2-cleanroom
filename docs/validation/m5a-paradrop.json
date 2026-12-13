@@ -1,0 +1,330 @@
+{
+  "ordersNative": {
+    "path": "build/m5a/orders-native2.json",
+    "sha256": "de5bffbc7ace267997d458fc6168485c5aee90bec1ab0510816cb7b2016478c6",
+    "passed": 3324,
+    "buildSha256": "4acb275829aa04d223d2bbc8483b1579ccf6c0eebf656399f44a1840062b7d7c"
+  },
+  "paradrop": [
+    {
+      "path": "build/m5a/drop800-base5/receipt.json",
+      "sha256": "dd2b525ee37786bed791df8fea312150baaf0a4f0c16223671b6ba4efe61a763",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "e18043e4abdf9710017a452ce652dc980ba9083c427e6f15fe8ca165c4ca077b",
+      "checks": [
+        {
+          "name": "valid",
+          "target": {
+            "X": 24,
+            "Y": 20
+          }
+        },
+        {
+          "name": "cancel-Escape"
+        },
+        {
+          "name": "cancel-p"
+        },
+        {
+          "name": "cancel-repeat-menu"
+        },
+        {
+          "name": "Out of range",
+          "target": {
+            "X": 28,
+            "Y": 20
+          }
+        },
+        {
+          "name": "out-of-range",
+          "sha256": "1305daca5147a56cd7774ce9336566bc94368518de94a09cb1af60e17be5648f",
+          "size": "800x600"
+        },
+        {
+          "name": "reject-beyond",
+          "message": "The destination is beyond this unit's paradrop range of 2."
+        },
+        {
+          "name": "reject-beyond-notice",
+          "sha256": "c3a259992b08f5911384851e5d381df497f593ecb3da820fad5abd26b3542f94",
+          "size": "800x600"
+        },
+        {
+          "name": "Ocean",
+          "target": {
+            "X": 20,
+            "Y": 20
+          }
+        },
+        {
+          "name": "ocean",
+          "sha256": "42408cc4ea332060714903438ef35227daf1d5f6d5d6c8574b11e440bd5db7be",
+          "size": "800x600"
+        },
+        {
+          "name": "reject-ocean",
+          "message": "A paradrop cannot land in the ocean."
+        },
+        {
+          "name": "reject-ocean-notice",
+          "sha256": "e1a0ffff27a15af23984ff4a96d3b077f748f7ae60e0439c3a43d89b5e25e1fc",
+          "size": "800x600"
+        },
+        {
+          "name": "Occupied",
+          "target": {
+            "X": 18,
+            "Y": 20
+          }
+        },
+        {
+          "name": "occupied",
+          "sha256": "eef968c58b4e77fa10f894038dc7ab3b301f7839fcd8399fd849935ab7295968",
+          "size": "800x600"
+        },
+        {
+          "name": "reject-foreign-unit",
+          "message": "A foreign unit occupies the paradrop destination."
+        },
+        {
+          "name": "reject-foreign-unit-notice",
+          "sha256": "a2963c925ac96efa1659e73aecd65e22bb62fc7ed55283c88f87594ff63f0a19",
+          "size": "800x600"
+        },
+        {
+          "name": "valid",
+          "target": {
+            "X": 24,
+            "Y": 20
+          }
+        },
+        {
+          "name": "right-click-center"
+        },
+        {
+          "name": "landing",
+          "sha256": "f2657e2a9a7f7cf7b14638196f09c86441eef8d60c6c6f622c70fc786f417c76",
+          "size": "800x600"
+        },
+        {
+          "name": "landing-completed",
+          "destination": {
+            "X": 24,
+            "Y": 20
+          },
+          "message": "Paradrop completed at (24, 20)."
+        },
+        {
+          "name": "landed",
+          "sha256": "f78d951a4e0f66411fc3bcaf06fb951c8fc01aa927f7a7fdff4ae8359549adb2",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    },
+    {
+      "path": "build/m5a/drop800-field5/receipt.json",
+      "sha256": "95571af5acb52e3640dbdbef5e68c9a097f3ad7cb89dd984f8c6d73afb3e803e",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "ee14a182b3b77d1f0d95803aca394db29327b6f6775365db2b3e44687fd2c4d4",
+      "checks": [
+        {
+          "name": "field",
+          "message": "A paradrop must begin in a city or at an airbase."
+        },
+        {
+          "name": "field-notice",
+          "sha256": "9935b7ec3068475727c9123af57877a88cfa3d46846026fe4a2312c67fbba953",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    },
+    {
+      "path": "build/m5a/drop800-moved5/receipt.json",
+      "sha256": "b18682a0eefc8c66316db159c6b723229dfd552710577c557e00ec6f35922172",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "09a8593b7d45c22c2a811a3842b94a93eda006075d20a175a9449276e45b1f7f",
+      "checks": [
+        {
+          "name": "moved",
+          "message": "This unit has already moved or paradropped this turn."
+        },
+        {
+          "name": "moved-notice",
+          "sha256": "4eac139090decad3c31bf4665fffe1656aa79510011fdb8342699357aff8e7a9",
+          "size": "800x600"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    },
+    {
+      "path": "build/m5a/drop1200-base5/receipt.json",
+      "sha256": "fc8b21b90c3bbe9c7aa8ad35b7fb2383c552d4990465c5e91777a48f11ba1b88",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "f1691c620cd5ffc73027aad3324c66cf148b02a9280dd3d804a5a0fed90af732",
+      "checks": [
+        {
+          "name": "valid",
+          "target": {
+            "X": 24,
+            "Y": 20
+          }
+        },
+        {
+          "name": "cancel-Escape"
+        },
+        {
+          "name": "cancel-p"
+        },
+        {
+          "name": "cancel-repeat-menu"
+        },
+        {
+          "name": "Out of range",
+          "target": {
+            "X": 28,
+            "Y": 20
+          }
+        },
+        {
+          "name": "out-of-range",
+          "sha256": "208ace32bb61c7a6551b7f2c202c9b7899b2f5e806c006d29b2e74be72cd512a",
+          "size": "1200x850"
+        },
+        {
+          "name": "reject-beyond",
+          "message": "The destination is beyond this unit's paradrop range of 2."
+        },
+        {
+          "name": "reject-beyond-notice",
+          "sha256": "2c69933afe352e2b9699b666c75b838ac1b7d91046c32e0d7724de337af05d41",
+          "size": "1200x850"
+        },
+        {
+          "name": "Ocean",
+          "target": {
+            "X": 20,
+            "Y": 20
+          }
+        },
+        {
+          "name": "ocean",
+          "sha256": "dbbc5a41a0f897abc04647c6d0e29cb648b2877d502aeb2529d65c2537ee3dcb",
+          "size": "1200x850"
+        },
+        {
+          "name": "reject-ocean",
+          "message": "A paradrop cannot land in the ocean."
+        },
+        {
+          "name": "reject-ocean-notice",
+          "sha256": "5ffeb609de9e5b34c91917e0784f6d80c2cb82d3789bdf6b3aa54130b24d3d58",
+          "size": "1200x850"
+        },
+        {
+          "name": "Occupied",
+          "target": {
+            "X": 18,
+            "Y": 20
+          }
+        },
+        {
+          "name": "occupied",
+          "sha256": "5a5e55ddea50fb8c721d652202ced0123f49109de379850e2af3eb5094746bba",
+          "size": "1200x850"
+        },
+        {
+          "name": "reject-foreign-unit",
+          "message": "A foreign unit occupies the paradrop destination."
+        },
+        {
+          "name": "reject-foreign-unit-notice",
+          "sha256": "d8f11936214bab6ea96ed8f09cbb55cef7925139f1f368c867595ff319b6782a",
+          "size": "1200x850"
+        },
+        {
+          "name": "valid",
+          "target": {
+            "X": 24,
+            "Y": 20
+          }
+        },
+        {
+          "name": "right-click-center"
+        },
+        {
+          "name": "landing",
+          "sha256": "c890bed0e5dfd7a2909906982f7df22b9fd627cbb3f213a8581d8c9898360122",
+          "size": "1200x850"
+        },
+        {
+          "name": "landing-completed",
+          "destination": {
+            "X": 24,
+            "Y": 20
+          },
+          "message": "Paradrop completed at (24, 20)."
+        },
+        {
+          "name": "landed",
+          "sha256": "5c063ca726bd4d7f0de7ee19f09ccd4bf3be4b3de5781e31feccb1a1c2f9d47f",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    },
+    {
+      "path": "build/m5a/drop1200-field5/receipt.json",
+      "sha256": "b642f1d686492adb1cdf7403363e64422cd55969da9a3976d190f530b50f5e87",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "c58f688e2b07a7551cd18ad8be33af3a8e6e7acb3b498f2a6c603341874d0b09",
+      "checks": [
+        {
+          "name": "field",
+          "message": "A paradrop must begin in a city or at an airbase."
+        },
+        {
+          "name": "field-notice",
+          "sha256": "be3be61a2ea3c49468b851a7bed3f68c0dd7ad6aeab4f8ee735b7cbf5086828f",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    },
+    {
+      "path": "build/m5a/drop1200-moved5/receipt.json",
+      "sha256": "7ed8164e01c6e07ccb1473a3dec3db505a33780b3c5b7b66f5b43f9e943015bd",
+      "driver": "9756b3284bc0fcc40ff6ea7f8bd279c64bb0a4a5e4a7e7ced0228f0adac3e645",
+      "fixture": "c23dcc795878dedadfcfb544eecfdc29fb304a5131ca2342d3b60371dcd9c2b4",
+      "checks": [
+        {
+          "name": "moved",
+          "message": "This unit has already moved or paradropped this turn."
+        },
+        {
+          "name": "moved-notice",
+          "sha256": "26e826e77682bf5b337e475e5193262c289c5c0b1b11c0a1b201cfb8af33f0c5",
+          "size": "1200x850"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "40e795f5699659bc2c2f9c24c80c64e3e466bfce1e3c982b1e85eb6abe1931af"
+    }
+  ],
+  "otherRuns": {
+    "build/m5a/stack800-drop5/receipt.json": {
+      "sha256": "e1cb6d3d8d922781099ed4a22c7e0feccac7d0e5ed853985be9a71b000fb2b69",
+      "checks": 10
+    },
+    "build/m5a/gesture1200-drop5.json": {
+      "sha256": "3102f2f2c2f1c75d3fdd6f7be8f43173d35e224292de471e92823a4c6b566013",
+      "checks": 9
+    }
+  }
+}

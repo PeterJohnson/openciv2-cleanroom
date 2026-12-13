@@ -399,7 +399,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 Refresh();
             }
         };
-        map.GotoRequested += (target, goal) =>
+        map.DropCancelled += () => presentation.ParadropUnit = null;
+        map.DestinationRequested += (target, goal, drop) =>
         {
             if (boundPlayer is null || !map.IsEffectivelyEnabled || panel.View.SinglePlayer is not { CanAct: true } play
                 || play.ActiveUnit != target || Settings?.ReadOptions(boundPlayer)?.MovementMode != MovementMode.MoveUnits)
@@ -407,7 +408,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 return;
             }
 
-            Submit(SinglePlayerSession.Goto, new("unit", new CommandValue.Unit(target)),
+            Submit(drop ? SinglePlayerSession.Paradrop : SinglePlayerSession.Goto, new("unit", new CommandValue.Unit(target)),
                 new("x", new CommandValue.Integer(goal.X)), new("y", new CommandValue.Integer(goal.Y)));
         };
         map.DirectionRequested += (target, direction) =>
@@ -647,6 +648,10 @@ internal sealed partial class SinglePlayerView : UserControl
     {
         if (!panel.Submit(request))
         { return; }
+        if (request.Name == SinglePlayerSession.Paradrop)
+        {
+            focusCommand = panel.View.Command?.Correlation.Command;
+        }
         if (request.Name == SinglePlayerSession.PrepareCity
             && request.Arguments.FirstOrDefault(argument => argument.Name == "city")?.Value is CommandValue.City city)
         { presentation.SelectedCity = city.Value; cityDirty = false; }
@@ -665,8 +670,6 @@ internal sealed partial class SinglePlayerView : UserControl
         { feedback = "Select an owned city first."; Refresh(); return; }
         Submit(name, new NamedValue("city", new CommandValue.City(target)));
     }
-    private void Destination(string name) => UnitCommand(name, new("x", new CommandValue.Integer(presentation.Cursor.X)),
-        new("y", new CommandValue.Integer(presentation.Cursor.Y)));
     private void PrepareCity() => CityCommand(SinglePlayerSession.PrepareCity);
     private void FindCity()
     {
@@ -1269,12 +1272,17 @@ internal sealed partial class SinglePlayerView : UserControl
             && receipt.Status.Terminal())
         {
             focusCommand = null;
-            if (receipt.Status == CommandStatus.Completed && play?.ActiveUnit is { } active && map.Scene?.Locate(active) is { } location)
+            var landing = receipt.Result.FirstOrDefault(r => r.Name == "landed")?.Value as CommandValue.Boolean;
+            if (receipt.Status == CommandStatus.Completed && landing?.Value != false && play?.ActiveUnit is { } active && map.Scene?.Locate(active) is { } location)
             {
                 unit = active;
                 presentation.Cursor = location;
                 map.Select(new(location, MapPickKind.Unit));
                 map.Recenter(location);
+                if (landing is not null)
+                {
+                    feedback = $"Paradrop completed at ({location.X}, {location.Y}).";
+                }
             }
         }
         if (play is { CanAct: true, ActiveUnit: { } nextActive } && nextActive != lastActive && (positioned || !presentation.Restored) &&
@@ -1392,7 +1400,13 @@ internal sealed partial class SinglePlayerView : UserControl
             play is { CanAct: true, ActiveUnit: { } currentActor } &&
             play.Units.FirstOrDefault(u => u.Unit.Slot == currentActor.Slot && u.Unit.Token == currentActor.Token) is { MovesLeft: > 0 } acting
             ? (currentActor, acting.Unit.Position, acting.Domain, play.Observation.Revision) : null);
-        turnMessage.Text = map.Targeting ? "Go to — click a destination or press Esc to cancel" : !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
+        if (options is not null && presentation.ParadropUnit is { } pendingDrop && map.CanStartDrop(pendingDrop) &&
+            play!.Units.Any(u => u.Unit.Slot == pendingDrop && u.Paradrop))
+        {
+            map.StartDrop(options.ParadropRange);
+        }
+
+        turnMessage.Text = map.Dropping ? map.TargetHint : map.Targeting ? "Go to — click a destination or press Esc to cancel" : !string.IsNullOrEmpty(message.Text) ? message.Text : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
         ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
@@ -1483,6 +1497,7 @@ internal sealed partial class SinglePlayerView : UserControl
         command = panel.View.Command,
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
+        strip = boundPlayer is null ? null : turnMessage.Text,
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,

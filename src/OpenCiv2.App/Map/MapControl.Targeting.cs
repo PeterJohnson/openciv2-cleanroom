@@ -16,8 +16,60 @@ internal sealed partial class MapControl
     private MapPoint? destination;
     private MapPoint[] preview = [];
     internal bool Targeting { get; private set; }
-    internal event Action<UnitTarget, MapPoint>? GotoRequested;
-    internal object? TargetSnapshot => Targeting ? new { destination, preview } : null;
+    internal event Action<UnitTarget, MapPoint, bool>? DestinationRequested;
+    internal event Action? DropCancelled;
+    private int? dropRange;
+    private static readonly Cursor InvalidTarget = new(StandardCursorType.No);
+    internal bool Dropping => dropRange.HasValue;
+    internal bool CanStartDrop(UnitSlot slot) => actor is { } a && a.Unit.Slot == slot;
+    internal string? TargetHint => dropRange is { } range
+        ? $"Paradrop · Range {range} · {DropHint() ?? "Choose a landing tile"} · Esc cancels" : null;
+
+    private string? DropHint()
+    {
+        if (scene is null || destination is not { } tile || actor is not { } current || dropRange is not int range)
+        {
+            return null;
+        }
+
+        int dx = Math.Abs(tile.X - current.Source.X);
+        if (!scene.Map.Flat)
+        {
+            dx = Math.Min(dx, scene.Map.Width - dx);
+        }
+
+        if ((dx + Math.Abs(tile.Y - current.Source.Y)) / 2 > range)
+        {
+            return "Out of range";
+        }
+
+        if (scene.Tile(tile).Terrain == 10)
+        {
+            return "Ocean";
+        }
+
+        if (scene.Objects(tile).Unit is { Target: null })
+        {
+            return "Occupied";
+        }
+
+        return null;
+    }
+
+    internal void StartDrop(int range)
+    {
+        if (actor is null || Dropping)
+        {
+            return;
+        }
+
+        CancelGesture();
+        dropRange = range;
+        Targeting = true;
+        Cursor = TargetCursor;
+        Focus();
+    }
+    internal object? TargetSnapshot => Targeting ? new { destination, preview, dropRange, hint = DropHint() } : null;
 
     internal void SetActor((UnitTarget Unit, MapPoint Source, int Domain, ulong Revision)? value)
     {
@@ -38,6 +90,11 @@ internal sealed partial class MapControl
         }
 
         ReleasePointer();
+        if (Dropping)
+        {
+            dropRange = null;
+            DropCancelled?.Invoke();
+        }
         arming = Targeting = false;
         destination = null;
         preview = [];
@@ -68,7 +125,12 @@ internal sealed partial class MapControl
         }
 
         destination = tile;
-        preview = scene is not null && tile is { } goal && actor is { } active
+        if (Dropping)
+        {
+            Cursor = DropHint() is null ? TargetCursor : InvalidTarget;
+        }
+
+        preview = !Dropping && scene is not null && tile is { } goal && actor is { } active
             ? Route(scene, active.Source, goal, active.Domain) : [];
         InvalidateVisual();
     }
@@ -132,7 +194,7 @@ internal sealed partial class MapControl
         }
 
         var shadow = new Pen(Brushes.Black, 4);
-        var line = new Pen(Brushes.Gold, 2);
+        var line = new Pen(DropHint() is null ? Brushes.Gold : Brushes.OrangeRed, 2);
         using var clip = context.PushClip(new Rect(Bounds.Size));
         double period = scene.Map.Width * MapCamera.HalfWidth * camera.Zoom;
         for (int i = 1; i < preview.Length; i++)

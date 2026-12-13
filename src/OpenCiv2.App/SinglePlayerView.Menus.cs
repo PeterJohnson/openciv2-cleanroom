@@ -28,6 +28,7 @@ internal sealed partial class SinglePlayerView
     private bool menuLoaded;
     private ulong menuGeneration;
     private MenuContext? menuContext;
+    private bool menuCancelledDrop;
 
     private void AttachGameMenu(StackPanel toolbar)
     {
@@ -36,9 +37,19 @@ internal sealed partial class SinglePlayerView
         menuBar.Children.Add(gameMenu);
         menuBar.Children.Add(menuError);
         toolbar.Children.Insert(0, menuBar);
+        // Focus transfers to the popup before Click, cancelling the map
+        // gesture. P05 consumes a repeated Paradrop even after that transfer.
+        gameMenu.AddHandler(PointerPressedEvent, (_, _) =>
+        {
+            if (menuContext is null)
+            {
+                menuCancelledDrop = map.Dropping;
+            }
+        }, RoutingStrategies.Tunnel);
         void CaptureContext()
         {
             Refresh();
+            menuCancelledDrop |= map.Dropping;
             menuContext = CurrentMenuContext();
         }
 
@@ -53,7 +64,7 @@ internal sealed partial class SinglePlayerView
         AttachGameShortcuts();
         gameMenu.AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel);
         gameMenu.Opened += (_, _) => CaptureContext();
-        gameMenu.Closed += (_, _) => menuContext = null;
+        gameMenu.Closed += (_, _) => { menuContext = null; menuCancelledDrop = false; };
     }
 
     private void OnMenuKey(object? sender, KeyEventArgs e)
@@ -80,6 +91,7 @@ internal sealed partial class SinglePlayerView
     private void ConcealGameMenu()
     {
         menuContext = null;
+        menuCancelledDrop = false;
         gameMenu.Close();
         menuBar.IsVisible = false;
         ++menuGeneration;
@@ -409,7 +421,17 @@ internal sealed partial class SinglePlayerView
             return;
         }
 
+        bool cancelDrop = map.Dropping || menuCancelledDrop && gameMenu.IsOpen;
         gameMenu.Close();
+        if (cancelDrop)
+        {
+            map.CancelGesture();
+            if (control == "paradrop")
+            {
+                Refresh();
+                return;
+            }
+        }
         if (desk.IsVisible)
         {
             CloseDesk();
