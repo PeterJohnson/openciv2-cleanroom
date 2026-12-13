@@ -15,7 +15,7 @@ Browser delivery and additional-platform qualification remain deferred.
 [M2’s tracked deferrals](docs/m2-closeout.md) still apply. Whole-game
 original equivalence remains unqualified.
 
-**[M5a is next](docs/m5a-desktop.md), before network implementation.** It
+**[M5a is underway](docs/m5a-progress.md), before network implementation.** It
 starts with an [illustrated title menu and game setup](docs/m5a-desktop.md#game-startup)
 and a graphical city map with worker assignments, yields, growth and production
 visible together. The [turn screen](docs/m5a-desktop.md#turn-screen) gives
@@ -42,11 +42,13 @@ For the desktop application, restore the optional solution:
 dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
 ```
 
-**Map graphics require explicit asset and font paths.** Obtain and verify the
+**Full map graphics need the asset and font folders.** Obtain and verify the
 pinned graphics package and DejaVu fonts as described in the
 [graphics setup instructions](docs/BUILDING.md#avalonia-desktop).
 The asset root must contain `package.json` and `data/atlas-hd.pack`; the font root
-must contain `LICENSE` and `ttf/`. Supply both paths together:
+must contain `LICENSE` and `ttf/`. On the title screen open **Settings**, then
+**Preview graphics**, select both folders and choose **Verify and save**.
+Restart to apply them. Command-line paths take precedence for one launch.
 
 ```sh
 dotnet run --project src/OpenCiv2.Desktop -c Release -- \
@@ -63,8 +65,8 @@ dotnet run --project src/OpenCiv2.Desktop -c Release -- \
 ```
 
 These packages are not included in a source checkout, and the launcher does not
-discover them automatically. A bare `dotnet run --project src/OpenCiv2.Desktop -c Release`
-uses limited preview graphics: plain shapes/outlines in place of map sprites.
+discover them automatically. Without a valid saved or supplied pair,
+the desktop shows preview shapes and outlines in place of map sprites.
 Selecting a classic game/content folder supplies gameplay data and text; it does
 not load the graphics atlas. Add `--no-build` before `--` when reusing an existing
 Release build.

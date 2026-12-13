@@ -86,6 +86,7 @@ internal static class DesktopPackageStartupChecks
             }), (owner, display) => { installed = owner; presentation = display; });
             var window = new Window { Width = 1100, Height = 900, Content = setup }; window.Show();
             Dispatcher.UIThread.RunJobs();
+            Click(Find(setup, "setup.tools")); Click(Find(setup, "setup.advanced"));
             ((TextBox)Find(setup, "setup.directory")).Text = "";
             ((TextBox)Find(setup, "setup.load-path")).Text = resume ? saved : "authored-content.json";
             ((CheckBox)Find(setup, "setup.hotseat")).IsChecked = hotseat;
@@ -106,7 +107,7 @@ internal static class DesktopPackageStartupChecks
                     {
                         int index = prompt.Id == "scenario-civilization" ? Array.FindIndex(prompt.Options, o => o.Id == 4)
                             : prompt.Id == "hotseat-count" ? Array.FindIndex(prompt.Options, o => o.Label == "2") : 0;
-                        ((ComboBox)Find(setup, "setup.options")).SelectedIndex = Math.Max(index, 0);
+                        ((ListBox)Find(setup, "setup.options")).SelectedIndex = Math.Max(index, 0);
                     }
                     Click(Find(setup, "setup.accept"));
                 }

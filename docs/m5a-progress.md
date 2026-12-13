@@ -13,7 +13,7 @@ and return point. Local denial remains required on peer-only rows.
 
 | ID | Deliverable | Status | Evidence / next check |
 | --- | --- | --- | --- |
-| M5a-01 | Illustrated title, setup and first turn | open | Launcher and setup |
+| M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | Worker map |
 | M5a-03 | Complete city management | open | City panels and cycling |
 | M5a-04 | Map, status and orders | open | Turn layout |
@@ -68,24 +68,56 @@ hashes the assembly entry in its adjacent local identity file as sorted compact 
   all entries against the independent checklist, and exercise the final
   visible menus and keyboard paths in both local modes.
 
+## Title and setup
+
+[Release identities, reports and 25 capture hashes](validation/m5a-title.json)
+cover the [title driver](../tools/dotnet/run_title_desktop.py) and eight
+MapProbe runs. Native X11 input, isolated Xwayland, CPU rendering, bundled
+English rules, no classic installation. Reproduce with the
+[desktop driver instructions](testing/README.md). The two wizard runs share
+settings. They use the normal clock seed and are not paired RNG comparisons.
+
+- **Preview, 800×600.** Start with no saved graphics, reject empty folders,
+  verify both packages and return to the title. Tools → Advanced launch
+  rejects a missing game folder and returns to the title. A fourth process
+  with a moved asset path shows Preview and the repair prompt in Settings.
+- **Full graphics, 800×600 and 1200×850.** Enter selects the first row.
+  Escape from size returns to title. Click Customize World, choose Custom,
+  submit width 19, read the bounds error, go back and accept a preset.
+  Continue through all five questions, choose Old and change civilization
+  and city style with the keyboard. The introduction precedes a rendered
+  turn-one decision. The first review exposed a clipped Advanced launch row,
+  a landscape overpainting starting knowledge and an Escape failure. After
+  spacing, clipping and focus fixes, the final run reached both first turns.
+  Screenshots show all six rows, enabled utilities and four distinct atlas
+  city styles. Pointer hover and keyboard focus can highlight different rows.
+- **Regression coverage.** Bundled startup, resume and autosave, package
+  editor and reopen, package startup and resume, and launch UI passed 570
+  checks combined. These exercise controls and owners. The package tests
+  do not establish visual acceptance of every briefing or file error.
+- **Open.** Review all ST variants, original comparison and fractional scale.
+  The stock package omits the opening movie. No skip or audio result is
+  inferred. First-turn captures still show the old turn layout and decision
+  panel. No independent human playability signoff is recorded.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
 | --- | --- | --- | --- |
-| ST01 | Launch, return to title · F05/P10 | failed | [Baseline](#baseline) launcher |
+| ST01 | Launch, return to title · F05/P10 | open | [Baseline](#baseline) launcher failed. [Retest](#title-and-setup) |
 | ST02 | Select multiplayer · N01/N04 | open | — |
-| ST03 | Choose a world · F05/W02 | failed | [Baseline](#baseline) choice |
-| ST04 | Customize a world · F05/W02 | open | — |
+| ST03 | Choose a world · F05/W02 | open | [Baseline](#baseline) choice failed. [Retest](#title-and-setup) |
+| ST04 | Customize a world · F05/W02 | open | [Title and setup](#title-and-setup), partial |
 | ST05 | Start on a premade map · F05/F06 | open | — |
-| ST06 | Game challenge · F05/N04 | open | — |
+| ST06 | Game challenge · F05/N04 | open | [Title and setup](#title-and-setup), partial |
 | ST07 | Rules and exceptions · F05 | open | — |
-| ST08 | Choose civilization · F05 | open | — |
+| ST08 | Choose civilization · F05 | open | [Title and setup](#title-and-setup), partial |
 | ST09 | Pick rivals · F05 | open | — |
-| ST10 | Scenario or package · S01/F06 | open | — |
-| ST11 | World ready · F05 | open | — |
+| ST10 | Scenario or package · S01/F06 | open | [Title and setup](#title-and-setup), partial |
+| ST11 | World ready · F05 | open | [Title and setup](#title-and-setup), partial |
 | ST12 | Load game · F06 | open | — |
 | ST13 | Save game · F06 | open | — |
-| ST14 | Graphics, audio or resource failure · P03/P10 | open | — |
+| ST14 | Graphics, audio or resource failure · P03/P10 | open | [Title and setup](#title-and-setup), partial |
 | ST15 | Scenario side selection · S01 §§4–7 | open | — |
 | HS01 | Start hotseat · N04 §§2–3 | open | — |
 | HS02 | Set, change or verify password · N04 | open | — |

@@ -54,7 +54,7 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError('City desktop timeout; see failure.json')
 
-            wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
+            wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
@@ -69,6 +69,7 @@ def main():
                 state = wait(stable); driver.click(window, state[group][name])
 
             def enter(name, value, group='controls'):
+                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name, group); driver.chord('Control_L', 'a')
                 for char in value:
                     if char == '_': driver.chord('Shift_L', 'minus')

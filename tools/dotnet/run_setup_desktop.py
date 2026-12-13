@@ -95,6 +95,7 @@ def main():
                 driver.click(window, state['controls'][name])
 
             def enter(name, value):
+                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 for char in value:
                     if char == '_': driver.chord('Shift_L', 'minus')
@@ -108,9 +109,7 @@ def main():
             def option(name, value):
                 state = question(name)
                 index = next(i for i, row in enumerate(state['prompt']['Options']) if row['Id'] == value)
-                click('options'); driver.key('Home')
-                for _ in range(index): driver.key('Down')
-                driver.key('Return')
+                driver.select_setup_option(click, state['prompt'], index)
 
             def choose(name, value):
                 option(name, value); click('accept')

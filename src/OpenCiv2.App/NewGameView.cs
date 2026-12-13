@@ -3,11 +3,13 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
 
 namespace OpenCiv2.App;
 
@@ -16,20 +18,21 @@ public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize
 {
     public bool SeedValid { get; init; } = true;
 }
-public sealed record SetupOption(int Id, string Label);
+public sealed record SetupOption(int Id, string Label, string? Leader = null);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null, bool Secret = false);
 public sealed record SetupCheck(string Id, string Label, bool Value, bool Enabled = true);
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
     int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
-    PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true);
+    PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true,
+    int? BriefingUnit = null, string? Dates = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
 
 /// <summary>Desktop setup presentation. The host owns the serialized candidate game;
 /// each question carries values only and awaits a real user reply.</summary>
-internal sealed class NewGameView : UserControl
+internal sealed partial class NewGameView : UserControl
 {
     private readonly TextBox directory = new() { PlaceholderText = "Leave empty to use bundled English content" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
@@ -37,8 +40,19 @@ internal sealed class NewGameView : UserControl
     private readonly CheckBox hotseat = new() { Content = "Hotseat: several people on this computer" };
     private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game, scenario, map, or content package" };
     private readonly TextBox gameplayPath = new() { PlaceholderText = "Optional gameplay.json; leave empty for classic rules" };
-    private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly StackPanel body = new() { Spacing = 12 };
+    private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#862E1B") };
+    private readonly StackPanel body = new() { Spacing = 8 };
+    private readonly TextBlock heading = new()
+    {
+        FontSize = 26,
+        FontWeight = FontWeight.Bold,
+        Foreground = DesktopTheme.Ink,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        TextWrapping = TextWrapping.Wrap,
+        FontFamily = DesktopTheme.Display
+    };
+    private readonly Border questionFrame;
+    private readonly ScrollViewer questionScroll;
     private readonly Dictionary<string, Control> controls = [];
     private readonly NewGameFactory factory;
     private readonly IScenarioPackageWorkspace? packageWorkspace;
@@ -52,31 +66,107 @@ internal sealed class NewGameView : UserControl
     private bool closed, loading;
 
     public NewGameView(NewGameFactory factory,
-        Action<IDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null, IScenarioPackageWorkspace? packageWorkspace = null)
+        Action<IDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null, IScenarioPackageWorkspace? packageWorkspace = null, bool fullGraphics = false,
+        AssetAtlas? atlas = null, MapArtSelection? art = null)
     {
         this.factory = factory;
         this.packageWorkspace = packageWorkspace;
         this.install = install;
         this.back = back;
-        Content = new ScrollViewer
+        this.fullGraphics = fullGraphics;
+        icons = new(atlas);
+        icons.Select(art);
+        questionScroll = new ScrollViewer { Content = body, Padding = new(3, 0, 12, 0) };
+        var page = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 12 };
+        Grid.SetRow(questionScroll, 1);
+        Grid.SetRow(footer, 2);
+        page.Children.Add(heading);
+        page.Children.Add(questionScroll);
+        page.Children.Add(footer);
+        questionFrame = DesktopTheme.Frame(page);
+        questionFrame.VerticalAlignment = VerticalAlignment.Center;
+        questionFrame.HorizontalAlignment = HorizontalAlignment.Center;
+        questionFrame.Width = 670;
+        Content = new Grid { Children = { new TitleLandscape { IsHitTestVisible = false }, stage } };
+        AddHandler(KeyDownEvent, (_, e) =>
         {
-            Content = new Border
+            if (e.Key != Key.Escape || e.Handled || packageEditor is not null || closed)
             {
-                Padding = new(28),
-                MaxWidth = 760,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Child = body
+                return;
             }
-        };
+
+            if (controls.GetValueOrDefault("back") is Button button && button.IsEnabled)
+            {
+                button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            }
+            else if (controls.GetValueOrDefault("home") is Button home)
+            {
+                home.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            }
+            else if (controls.GetValueOrDefault("cancel-setup") is Button cancel)
+            {
+                cancel.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+            }
+            else
+            {
+                return;
+            }
+
+            e.Handled = true;
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Home();
+    }
+
+    private void ResetPage()
+    {
+        onTitle = false;
+        ClearSecrets();
+        foreach (var grid in body.Children.OfType<Grid>())
+        {
+            // Release reusable launch fields before detaching the grouped row.
+            foreach (var child in grid.Children.ToArray())
+            {
+                if (controls.ContainsValue(child))
+                { grid.Children.Remove(child); Grid.SetColumn(child, 0); }
+            }
+        }
+        controls.Clear();
+        body.Children.Clear();
+        body.Spacing = 8;
+        footer.Children.Clear();
+        stage.Children.Clear();
+        questionScroll.Offset = default;
     }
 
     private void Reset(string title, string description)
     {
-        ClearSecrets();
-        body.Children.Clear();
-        controls.Clear();
-        body.Children.Add(new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeight.Bold });
+        ResetPage();
+        heading.Text = title;
+        stage.Children.Add(questionFrame);
+        if (prompt?.Id == "introduction")
+        {
+            body.Children.Add(new TitleLandscape { Height = 180, ClipToBounds = true });
+        }
+
+        if (prompt?.Dates is { } dates)
+        {
+            var banner = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
+            if (prompt.BriefingUnit is { } type && icons.Unit(type) is { } image)
+            {
+                var unit = new RuleIconControl();
+                unit.Show(image, "Active unit");
+                banner.Children.Add(unit);
+            }
+            banner.Children.Add(new TextBlock
+            {
+                Text = dates,
+                FontFamily = DesktopTheme.Display,
+                FontSize = 18,
+                Foreground = DesktopTheme.Highlight,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            body.Children.Add(banner);
+        }
         if (description.Length != 0)
         { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
     }
@@ -90,14 +180,44 @@ internal sealed class NewGameView : UserControl
     }
     private void Button(string id, string label, Action action)
     {
-        var button = new Button { Content = label };
-        button.Click += (_, _) => action();
-        Add(id, "", button);
+        bool primary = id is "accept" or "start" or "load" or "premade" or "native-scenario";
+        var button = new Button
+        {
+            Content = label,
+            MinHeight = 34,
+            FontSize = 15,
+            CornerRadius = new(2),
+            Padding = new(13, 5),
+            BorderThickness = new(1),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            Background = primary ? DesktopTheme.Highlight : Brush.Parse("#EADAB5"),
+            BorderBrush = Brush.Parse("#846436"),
+            Foreground = primary ? DesktopTheme.Cream : DesktopTheme.Ink
+        };
+        button.Click += (_, _) =>
+        {
+            if (controls.GetValueOrDefault(id) == button && button.IsEffectivelyEnabled && !closed && packageEditor is null)
+            {
+                action();
+            }
+        };
+        controls.Add(id, button);
+        AutomationProperties.SetAutomationId(button, "setup." + id);
+        if (id is "accept" or "home" or "back" or "cancel-setup")
+        {
+            footer.Children.Add(button);
+        }
+        else
+        {
+            body.Children.Add(button);
+        }
     }
-    private void Home()
+    private void Advanced()
     {
         prompt = null;
-        Reset("Local game", "Start a new game with bundled English content, or choose a Civilization II content folder. Full native saves restore their captured content; classic saves and maps require a content folder.");
+        Reset("Advanced launch", "Leave the first two paths blank to use bundled content. Classic files need a data folder.");
+        body.Spacing = 5;
         Add("directory", "Classic content folder (optional for new games)", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
@@ -110,24 +230,32 @@ internal sealed class NewGameView : UserControl
         Button("start", "Set up game", async () => await Start());
         Add("load-path", "Saved game, scenario, classic map, or content package", loadPath);
         Button("browse-save", "Browse game files…", async () => await BrowseSave());
-        var fileActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        foreach (var (id, label, action) in new (string, string, Action)[] {
-            ("load", "Load game", async () => await Start(load: true)),
-            ("premade", "Set up from map", async () => await Start(premade: true)),
-            ("scenario", "Start scenario", async () => await Start(scenario: true)),
-            ("native-scenario", "Start package", async () => await Start(nativeScenario: true)) })
+        Button("load", "Load game", async () => await Start(load: true));
+        Button("premade", "From map", async () => await Start(premade: true));
+        Button("scenario", "Start scenario", async () => await Start(scenario: true));
+        Button("native-scenario", "Start package", async () => await Start(nativeScenario: true));
+        Join("directory", "browse");
+        Join("gameplay-path", "browse-gameplay");
+        Join("customize", "hotseat");
+        Join("load-path", "browse-save");
+        Join("load", "premade", "scenario", "native-scenario");
+        FocusLater(directory);
+
+        void Join(params string[] keys)
         {
-            var button = new Button { Content = label };
-            AutomationProperties.SetAutomationId(button, "setup." + id);
-            controls.Add(id, button);
-            button.Click += (_, _) => action();
-            fileActions.Children.Add(button);
+            int row = body.Children.IndexOf(controls[keys[0]]);
+            var grid = new Grid { ColumnSpacing = 6 };
+            foreach (var key in keys)
+            {
+                var control = controls[key];
+                body.Children.Remove(control);
+                Grid.SetColumn(control, grid.Children.Count);
+                grid.ColumnDefinitions.Add(new ColumnDefinition(control is TextBox ? GridLength.Star : GridLength.Auto));
+                grid.Children.Add(control);
+            }
+            body.Children.Insert(row, grid);
         }
-        body.Children.Add(fileActions);
-        if (packageWorkspace is not null)
-        { Button("package-editor", "Edit scenario package…", OpenPackageEditor); }
-        if (back is not null)
-        { Button("return", "Return to game", back); }
+        Button("home", "Back to title", Home);
     }
     private void OpenPackageEditor()
     {
@@ -204,7 +332,15 @@ internal sealed class NewGameView : UserControl
         bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
         if (!nativeSave && ((premade || scenario) && string.IsNullOrWhiteSpace(directory.Text)
             || !validSeed))
-        { message.Text = "Enter a whole-number seed from 0 to 18446744073709551615. Classic games also need a content folder."; return; }
+        {
+            if (onTitle || controls.ContainsKey("hotseat-new"))
+            {
+                SettingsPage();
+            }
+
+            message.Text = !validSeed ? "Enter a whole-number seed from 0 to 18446744073709551615." : "Choose the classic data folder for this file.";
+            return;
+        }
         if ((load || premade || scenario || nativeScenario) && string.IsNullOrWhiteSpace(loadPath.Text))
         { message.Text = "Choose a saved game, scenario, classic map, or content package."; return; }
         var request = new NewGameRequest(directory.Text ?? "", number, customize.IsChecked == true,
@@ -274,7 +410,10 @@ internal sealed class NewGameView : UserControl
     private void Show(SetupPrompt question)
     {
         prompt = question;
-        Reset(question.Title, question.Description);
+        bool secret = question.Fields?.Any(f => f.Secret) == true;
+        string title = hotseat.IsChecked == true && !secret && !question.Title.StartsWith("Hotseat", StringComparison.Ordinal)
+            ? "Hotseat · " + question.Title : question.Title;
+        Reset(title, question.Description);
         if (question.PowerHistory is { } power)
         { var history = new PowerHistoryView(); history.Show(power); body.Children.Add(history); }
         if (question.CityReport is { } report)
@@ -300,22 +439,29 @@ internal sealed class NewGameView : UserControl
             checks.Add(check.Id, toggle);
             Add(check.Id, "", toggle);
         }
-        ComboBox? options = null;
+        ListBox? options = null;
         if (question.Options.Length > 0)
         {
-            options = new ComboBox
+            options = new ListBox
             {
                 ItemsSource = question.Options.Select(option => option.Label).ToArray(),
                 SelectedIndex = Math.Max(0, Array.FindIndex(question.Options, option => option.Id == question.Selected)),
-                HorizontalAlignment = HorizontalAlignment.Stretch
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                MaxHeight = 276,
+                FontSize = 16,
+                SelectionMode = SelectionMode.AlwaysSelected,
+                Background = Brush.Parse("#FFF9E9"),
+                BorderBrush = Brush.Parse("#A68549"),
+                BorderThickness = new(1)
             };
+            Illustrate(options, question);
             Add("options", "", options);
         }
         message.Text = "";
         body.Children.Add(message);
         void Reply(int choice)
         {
-            if (answer is not { } source)
+            if (!ReferenceEquals(prompt, question) || answer is not { } source)
             { return; }
             if (choice >= 0)
             {
@@ -338,11 +484,49 @@ internal sealed class NewGameView : UserControl
         controls["accept"].IsEnabled = question.AcceptEnabled;
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
-        if (question.CancelLabel.Length > 0)
-        { Button("back", question.CancelLabel, () => Reply(-1)); }
-        Button("cancel-setup", "Cancel setup", () => cancellation?.Cancel());
+        if (question.CancelLabel.Length > 0 && question.Id != "size")
+        { Button("back", question.CancelLabel == "Cancel" ? "Go back" : question.CancelLabel, () => Reply(-1)); }
+        Button("cancel-setup", "Cancel setup", () =>
+        {
+            if (question.Id == "size")
+            {
+                Reply(-1);
+            }
+            else
+            {
+                cancellation?.Cancel();
+            }
+        });
         var focus = fields.Values.FirstOrDefault() as Control ?? options ?? controls[question.AcceptEnabled ? "accept" : "cancel-setup"];
-        Dispatcher.UIThread.Post(() => { if (!closed && ReferenceEquals(prompt, question)) { focus.Focus(); } });
+        if (options is ListBox list)
+        {
+            list.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter && question.AcceptEnabled && ReferenceEquals(prompt, question) && list.SelectedIndex >= 0)
+                { e.Handled = true; Reply(question.Options[list.SelectedIndex].Id); }
+            };
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(prompt, question))
+                {
+                    list.ScrollIntoView(list.SelectedIndex);
+                }
+            });
+        }
+        if (focus is ListBox choices)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(prompt, question) && choices.SelectedIndex >= 0)
+                {
+                    (choices.ContainerFromIndex(choices.SelectedIndex) ?? choices).Focus(NavigationMethod.Tab);
+                }
+            }, DispatcherPriority.Loaded);
+        }
+        else
+        {
+            FocusLater(focus);
+        }
     }
     private void ClearSecrets()
     {
@@ -363,6 +547,11 @@ internal sealed class NewGameView : UserControl
     {
         if (!control.IsEffectivelyVisible || control.TranslatePoint(new(0, 0), this) is not { } point)
         { return null; }
-        return new { x = point.X, y = point.Y, width = control.Bounds.Width, height = control.Bounds.Height, enabled = control.IsEffectivelyEnabled };
+        if (control.TranslatePoint(new(control.Bounds.Width, control.Bounds.Height), this) is not { } end)
+        {
+            return null;
+        }
+
+        return new { x = point.X, y = point.Y, width = end.X - point.X, height = end.Y - point.Y, enabled = control.IsEffectivelyEnabled };
     }
 }

@@ -52,6 +52,7 @@ internal static class DesktopWorldPackageChecks
             return native is null ? null : LoadedGame.StartNativeScenario("", storage, request.Seed, presentation, ask, cancel, native);
         }), (owner, presentation) => { installed = owner; display = presentation; }, packageWorkspace: workspace);
         var window = new Window { Width = 1100, Height = 1000, Content = setup }; window.Show();
+        Click(Find(setup, "setup.tools")); Click(Find(setup, "setup.advanced"));
         ((TextBox)Find(setup, "setup.directory")).Text = "";
         ((TextBox)Find(setup, "setup.seed")).Text = "123";
         if (open) ((TextBox)Find(setup, "setup.load-path")).Text = restore ? saved : path;
@@ -62,7 +63,7 @@ internal static class DesktopWorldPackageChecks
             if (!state.GetProperty("busy").GetBoolean()) throw new InvalidOperationException(setup.Snapshot());
             if (state.GetProperty("prompt").ValueKind != JsonValueKind.Object) return;
             var prompt = state.GetProperty("prompt").Deserialize<SetupPrompt>()!; prompts.Add(prompt.Id);
-            if (prompt.Options.Length > 0) ((ComboBox)Find(setup, "setup.options")).SelectedIndex = 0;
+            if (prompt.Options.Length > 0) ((ListBox)Find(setup, "setup.options")).SelectedIndex = 0;
             Click(Find(setup, "setup.accept"));
         });
         using var game = (SinglePlayerDesktopGame)installed!; setup.Close();

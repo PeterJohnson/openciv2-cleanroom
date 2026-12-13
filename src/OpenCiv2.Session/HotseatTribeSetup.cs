@@ -69,7 +69,7 @@ internal static class HotseatTribeSetup
                 if (Free(color))
                 { Restore(leader); }
                 string plural = world.Globals.HumanPlayers.Contains(color) && leader.Plural.Custom ? world.Names[color].Tribe : leader.Plural.Text;
-                offered.Add(new(i, plural, leader.Color, Free(color)));
+                offered.Add(new(i, plural, leader.Color, Free(color), Free(color) ? leader.Names[gender].Text : ""));
             }
             if (services.SessionLost || !offered.Any(o => o.Enabled))
             { return Finish(); }

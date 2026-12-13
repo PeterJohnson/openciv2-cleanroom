@@ -88,6 +88,7 @@ def main():
                     box = state['controls'][name]; stable = time.monotonic()
             driver.click(window, box)
         def enter(name, value):
+            if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
             click(name); driver.chord('Control_L', 'a')
             for char in value:
                 if char == '_': driver.chord('Shift_L', 'minus')
@@ -95,9 +96,8 @@ def main():
                 else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
         def choose(state, value):
             index = next(i for i, row in enumerate(state['prompt']['Options']) if row['Id'] == value)
-            click('options'); driver.key('Home')
-            for _ in range(index): driver.key('Down')
-            driver.key('Return'); click('accept')
+            driver.select_setup_option(click, state['prompt'], index)
+            click('accept')
         def launch(name, saved=None):
             nonlocal process, window
             observation.unlink(missing_ok=True)

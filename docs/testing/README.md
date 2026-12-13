@@ -1974,7 +1974,21 @@ does not establish gameplay compatibility. The default bounded checks do not
 establish complete outcomes. The desktop work record separately records the completed generated retirement run; other outcome
 paths, full controls and automation remain open.
 
-`run_setup_desktop.py` drives the default graphical launcher through selected-content
+`run_title_desktop.py` uses X11 input in four fresh processes with one new
+storage directory. It captures first-run graphics setup, failed content admission,
+the bundled wizard and first turn at both review sizes, and a moved graphics
+folder. Use a new output path for each run. Inspect the PNGs and keep the build
+identities with the results. The capture hashes alone do not establish usability.
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --screen 1600x1050 \
+  --compositor-log build/title.log python3 tools/dotnet/run_title_desktop.py \
+  --output build/title-review --assets build/desktop/content/assets \
+  --fonts build/desktop/content/fonts dotnet \
+  src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
+
+`run_setup_desktop.py` drives **Tools → Advanced launch** through selected-content
 failure/retry, invalid custom size and Back, player Back, retained custom names and
 accepted/cancelled title edits, advanced rules and selected opponents. It also
 cancels a candidate while another game is paused and compares the original save,

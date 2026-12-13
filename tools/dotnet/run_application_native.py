@@ -139,6 +139,22 @@ class X11:
         try: return self.x.XGetPixel(image, 0, 0)
         finally: self.x.XDestroyImage(image)
 
+    @staticmethod
+    def advanced_setup(wait, click):
+        """Reach the combined launch form through the visible title menu."""
+        state = wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy') and s.get('controls'))
+        if 'seed' in state['controls']: return
+        if 'home' in state['controls']: click('home')
+        click('tools')
+        click('advanced')
+        wait(lambda s: (s.get('controls', {}).get('seed') or {}).get('height', 0) > 0)
+
+    def select_setup_option(self, click, prompt, index):
+        click('options')
+        self.key('Home')
+        horizontal = prompt['Id'] == 'style' or prompt['Id'].startswith('parameter.')
+        for _ in range(index): self.key('Right' if horizontal else 'Down')
+
     def click(self, window, box):
         if not box['enabled']: raise RuntimeError('Control is disabled')
         self.x.XRaiseWindow(self.display, window)

@@ -21,6 +21,7 @@ public sealed partial class SeamApp
     public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
     private static Func<SinglePlayerGame, string, CoreSaveStatus>? mapExport;
     public static void ConfigureMapExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => mapExport = write;
+    public static IGraphicsPreferences? GraphicsPreferences { get; set; }
     private static NewGameFactory? newGameFactory;
     private static IScenarioPackageWorkspace? packageWorkspace;
     public static void ConfigurePackageWorkspace(IScenarioPackageWorkspace? workspace) => packageWorkspace = workspace;
@@ -103,7 +104,7 @@ public sealed partial class SeamApp
             { return; }
             singlePlayer?.Suspend();
             setupView = new(newGameFactory, Install, gameView is null ? null : () =>
-            { setupView?.Close(); setupView = null; window.Content = gameView; gameView!.Activate(); singlePlayer!.Resume(); window.Title = "OpenCiv2 · " + singlePlayer.ModeName; }, packageWorkspace);
+            { setupView?.Close(); setupView = null; window.Content = gameView; gameView!.Activate(); singlePlayer!.Resume(); window.Title = "OpenCiv2 · " + singlePlayer.ModeName; }, packageWorkspace, pinnedFonts, iconAtlas, baselineArt);
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
             if (initialRequest is { } request)

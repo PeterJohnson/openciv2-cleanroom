@@ -8,6 +8,8 @@ using OpenCiv2.Session;
 internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, Func<uint>? patternSeed = null)
     : IWorldSizeInteraction, IPlayerSetupInteraction, IHotseatOptionsInteraction, IHotseatRosterInteraction
 {
+    private readonly List<string> roster = [];
+    private bool retrySize;
     private string plural = "", leader = "";
     private SetupReply Ask(SetupPrompt question)
     {
@@ -26,13 +28,16 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
 
     public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset)
     {
+        retrySize = false;
         int choice = Choose("size", "World size", ["Small (2,000 tiles)", "Normal (4,000 tiles)", "Large (9,000 tiles)", "Custom"], (int)rememberedPreset, "Cancel");
         return choice == 3 ? new WorldSizeChoice.Custom() : new WorldSizeChoice.Preset(choice);
     }
     public CustomSizeResponse ChooseCustom(string widthDefault, string heightDefault)
     {
-        var reply = Ask(new("custom-size", "Custom world size", "Use 20–250 tiles per row and rows, with 1,000–10,000 tiles in total. Invalid sizes return here.", [],
+        var reply = Ask(new("custom-size", "Custom world size",
+            (retrySize ? "That size is outside the allowed range. " : "") + "Choose 20–250 for each dimension and 1,000–10,000 tiles in total.", [],
             Fields: [new("width", "Tiles per row", widthDefault), new("height", "Rows", heightDefault)]));
+        retrySize = reply.Choice >= 0;
         return new(reply.Choice < 0 ? CustomSizeStatus.Cancelled : CustomSizeStatus.Accepted, reply.Fields["width"], reply.Fields["height"]);
     }
     public WorldParameterChoice Parameter(WorldParameter parameter, short remembered)
@@ -69,7 +74,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     public int ChooseGender(Gender remembered) => Choose("gender", "Leader", ["Male", "Female"], (int)remembered);
     public SetupTribeChoice ChooseTribe(OwnedList<SetupTribeOption> options, short remembered)
     {
-        var reply = Ask(new("tribe", "Civilization", "", options.Select(option => new SetupOption(option.Tribe, option.Plural)).ToArray(), remembered,
+        var reply = Ask(new("tribe", "Civilization", "", options.Select(option => new SetupOption(option.Tribe, option.Plural, option.Leader)).ToArray(), remembered,
             Checks: [new("custom", "Customize civilization names and titles", false)]));
         if (reply.Choice >= 0)
         { plural = options.Single(option => option.Tribe == reply.Choice).Plural; }
@@ -85,7 +90,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         var names = new SetupNames(reply.Fields["leader"], custom ? reply.Fields["plural"] : current.Plural,
             custom ? reply.Fields["adjective"] : current.Adjective);
         if (reply.Choice >= 0)
-        { leader = names.Leader; if (custom) { plural = names.Plural; } }
+        { leader = names.Leader; if (custom) { plural = names.Plural; if (roster.Count > 0) { roster[^1] = plural; } } }
         return new(reply.Choice < 0 ? SetupNameAction.Cancel : reply.Choice == 1 ? SetupNameAction.Titles : SetupNameAction.Accept, names);
     }
     public SetupTitleResponse ChooseTitles(GovernmentTitles current)
@@ -137,12 +142,19 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     public bool CustomNamesRequested { get; private set; }
     public int? ChooseTribe(int player, OwnedList<SetupAvailableTribe> options, int selected)
     {
-        var reply = Ask(new("hotseat-tribe", "Civilization for player " + (player + 1), "Claimed colors are unavailable.",
-            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural)).ToArray(), selected,
+        if (player < roster.Count)
+        {
+            roster.RemoveRange(player, roster.Count - player);
+        }
+
+        string seats = string.Join("   ·   ", roster.Select((name, index) => $"{index + 1}. {name}"));
+        var reply = Ask(new("hotseat-tribe", "Civilization for player " + (player + 1),
+            seats.Length == 0 ? "Claimed colors are unavailable." : "Players so far   " + seats,
+            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural, o.Leader)).ToArray(), selected,
             Checks: [new("custom", "Customize civilization names and titles", false)]));
         CustomNamesRequested = reply.Checks["custom"];
         if (reply.Choice >= 0)
-        { plural = options.Single(o => o.Tribe == reply.Choice).Plural; }
+        { plural = options.Single(o => o.Tribe == reply.Choice).Plural; roster.Add(plural); }
         return reply.Choice;
     }
     public SetupPasswordResponse CheckPassword(CivilizationSlot civilization, string player, bool incorrect)

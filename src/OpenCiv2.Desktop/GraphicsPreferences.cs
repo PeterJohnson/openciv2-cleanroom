@@ -1,0 +1,74 @@
+using System.Text.Json;
+using OpenCiv2.App;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.IO.Native;
+
+/// <summary>Desktop-local package roots. Keep installation paths out of saves and content profiles.</summary>
+internal sealed class GraphicsPreferences(string directory) : IGraphicsPreferences
+{
+    private readonly NativeByteStore store = new(Path.Combine(directory, "settings"));
+    private const string Key = "graphics";
+    public string Assets { get; private set; } = "";
+    public string Fonts { get; private set; } = "";
+    public string Diagnostic { get; private set; } = "";
+
+    private static bool Recoverable(Exception error) => error is IOException or InvalidDataException or
+        UnauthorizedAccessException or ArgumentException or JsonException or OverflowException or NotSupportedException;
+
+    public (AssetAtlas Atlas, PinnedFonts Fonts)? Load()
+    {
+        try
+        {
+            var bytes = store.ReadAsync(Key).GetAwaiter().GetResult();
+            if (bytes is null)
+            {
+                return null;
+            }
+
+            if (JsonSerializer.Deserialize<string[]>(bytes) is not [string assets, string fonts]
+                || !Path.IsPathFullyQualified(assets) || !Path.IsPathFullyQualified(fonts))
+            {
+                throw new InvalidDataException("Invalid graphics settings.");
+            }
+
+            Assets = assets;
+            Fonts = fonts;
+            return Validate(assets, fonts);
+        }
+        catch (Exception error) when (Recoverable(error))
+        {
+            Diagnostic = "Saved graphics unavailable. Choose both folders again. " + error.Message;
+            return null;
+        }
+    }
+
+    private static (AssetAtlas, PinnedFonts) Validate(string assets, string fonts)
+    {
+        var faces = PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
+        return (PinnedGraphics.LoadAtlas(new ContentDirectory(assets).OpenRead), faces);
+    }
+
+    public async Task<string> SaveAsync(string assets, string fonts)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(assets) || string.IsNullOrWhiteSpace(fonts))
+            {
+                return "Choose both the graphics package folder and the DejaVu font folder.";
+            }
+
+            assets = Path.GetFullPath(assets);
+            fonts = Path.GetFullPath(fonts);
+            await Task.Run(() => Validate(assets, fonts));
+            await store.WriteAsync(Key, JsonSerializer.SerializeToUtf8Bytes(new[] { assets, fonts }));
+            Assets = assets;
+            Fonts = fonts;
+            Diagnostic = "";
+            return "Both packages verified. Restart OpenCiv2 to use the saved graphics.";
+        }
+        catch (Exception error) when (Recoverable(error))
+        {
+            return "Could not save graphics settings. Check both folders. " + error.Message;
+        }
+    }
+}

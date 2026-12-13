@@ -19,6 +19,7 @@ internal sealed class RuleIconSource(AssetAtlas? stock = null)
     internal RgbaImage? Technology(int category, int epoch) => Image(RuleIconBindings.Technology(category, epoch));
     internal RgbaImage? Building(int item) => Image(RuleIconBindings.Building(item));
     internal RgbaImage? Government(int item) => Image(RuleIconBindings.Government(item));
+    internal RgbaImage? City(int style) => Image(MapArtCatalog.Stock.Cities[8 * style + 4].Body);
     internal RgbaImage? Unit(int item) => item is >= 0 and < RuleLimits.UnitTypes ? Image(MapArtCatalog.Stock.Units[item].Body) : null;
     internal IReadOnlyList<RgbaImage> Terrain(int item)
     {

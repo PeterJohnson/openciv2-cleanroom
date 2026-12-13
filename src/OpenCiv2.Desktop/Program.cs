@@ -201,6 +201,16 @@ public static class DesktopHost
             }
 
             long admissionStart = 0, admissionEnd = 0;
+            if (!localGame && showcase is null && gameMode != "riverbend")
+            {
+                var graphics = new GraphicsPreferences(storageDirectory ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                SeamApp.GraphicsPreferences = graphics;
+                if (assets is null && graphics.Load() is { } remembered)
+                {
+                    SeamApp.ConfigureGraphics(remembered.Atlas, remembered.Fonts);
+                }
+            }
             if (assets is not null && fonts is not null)
             {
                 admissionStart = Stopwatch.GetTimestamp();

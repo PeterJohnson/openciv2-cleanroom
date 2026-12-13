@@ -127,6 +127,16 @@ Launch the desktop without game arguments to open graphical local-game setup:
 dotnet run --project src/OpenCiv2.Desktop -c Release --no-build
 ```
 
+On the illustrated title screen, use the arrow keys and Enter or click a row.
+**Start a New Game** goes straight to world size with bundled English content.
+**Customize World** adds five illustrated world questions. **Settings** holds the
+seed, optional classic data and gameplay rules, and the graphics package chooser.
+Select the atlas and DejaVu folders together, verify them and restart. The desktop
+stores their paths in `settings/graphics.oc2data` under its storage directory.
+Missing or moved packages leave the title accessible with preview graphics.
+Use **Tools** for the scenario package editor or the combined **Advanced launch**
+form. Explicit graphics arguments override the saved pair for this launch.
+
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.
 Players use concealed handoff screens and the same gameplay controls as ordinary
@@ -222,7 +232,7 @@ Password-free HOT files passed a two-seat [original exchange](m5-desktop.md#orig
 is deferred because the original rejected its own protected saves in the test
 environment. Use native saves to resume password-protected desktop games.
 
-Choose a classic content folder and seed. The wizard runs F05's actual size,
+To use installed classic data, choose a folder and seed in **Settings**. The wizard runs F05's actual size,
 world-parameter and player choices, including custom sizes, advanced rules,
 accelerated starts, custom names/titles and selected opponents. Back follows the
 setup contract; **Cancel setup** discards the candidate. **New game…** in a running
@@ -233,12 +243,12 @@ uses the entered seed for a fresh reproducible RNG stream; classic saves do not
 contain this engine's RNG metadata. Scenario-loaded decisions and unit cleanup
 finish before replacement. **Cancel loading** discards a pending candidate.
 Manual saves from this path go to `Loaded.SAV` in the selected storage directory.
-For a classic `.MP` file, choose **Set up from map**. F05 asks whether to retain
+For a classic `.MP` file, choose **Start on a Premade World**. F05 asks whether to retain
 its special-resource pattern and any stored tribe starting locations, then runs
 player setup and the retained-terrain W02 path. Keeping the pattern avoids a clock
 read; replacing it uses the native millisecond clock under F05's seed rule.
 The map's topology supplies the advanced-rule default, which remains editable.
-For a classic `.SCN` or `.SAV`, choose **Start scenario**. Loading finishes
+For a classic `.SCN` or `.SAV`, choose **Play a Scenario**, then **Start scenario**. Loading finishes
 scenario events before showing the associated authored briefing (or the installed
 generic briefing), civilization, difficulty, gender and leader-name choices.
 Back follows S01's retry boundaries; cancellation preserves the previous game.
@@ -288,7 +298,7 @@ dotnet run --project src/OpenCiv2.Desktop -c Release --no-build -- --game alder-
 ```
 
 For ordinary generated or loaded games, select a gameplay JSON manifest in the
-setup screen's optional **Rules bundle** field, or pass `--gameplay PATH` with
+optional gameplay field under **Settings**, or pass `--gameplay PATH` with
 `--game generated` or `--game loaded`. The selected manifest must explicitly
 declare every behavior source; adjacent scripts are never discovered. Blank
 selection uses the built-in classic bundle. The game displays the custom bundle

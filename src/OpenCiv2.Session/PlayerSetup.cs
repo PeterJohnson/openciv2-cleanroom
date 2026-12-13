@@ -52,11 +52,12 @@ public static class PlayerSetup
         names.Titles = new(titles);
     }
 
-    private static OwnedList<SetupTribeOption> Tribes(RuleState rules, short? color = null) =>
+    private static OwnedList<SetupTribeOption> Tribes(RuleState rules, short? color = null, int? gender = null) =>
         new(rules.Leaders.Select((leader, i) => (leader, i))
         .Where(item => color is null || item.leader.Color == color)
             .Select(
-                item => new SetupTribeOption(item.i, item.leader.Plural.Text, item.leader.Color)));
+                item => new SetupTribeOption(item.i, item.leader.Plural.Text, item.leader.Color,
+                    gender is int index ? item.leader.Names[index].Text : "")));
 
     private static void Row(int value, int maximum)
     {
@@ -285,7 +286,7 @@ public static class PlayerSetup
                         break;
                     case Step.Tribe:
                         {
-                            var choices = Tribes(rules);
+                            var choices = Tribes(rules, gender: gender);
                             Publish();
                             var choice = services.ChooseTribe(choices, preferences.Tribe);
                             Row(choice.Tribe, RuleLimits.Tribes - 1);

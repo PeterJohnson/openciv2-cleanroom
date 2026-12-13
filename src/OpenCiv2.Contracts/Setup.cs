@@ -37,7 +37,7 @@ public abstract record SetupNumericChoice
     public sealed record Random : SetupNumericChoice;
 }
 // Setup choices carry logical Unicode text; file encodings belong to the adapters.
-public sealed record SetupTribeOption(int Tribe, string Plural, short PreferredColor);
+public sealed record SetupTribeOption(int Tribe, string Plural, short PreferredColor, string Leader = "");
 public sealed record SetupTribeChoice(int Tribe = -1, bool Custom = false);
 public sealed record SetupAdvancedChoices(bool SimplifiedCombat = false, bool FlatWorld = false,
     bool PickOpponents = false, bool AcceleratedStartup = false, bool Bloodlust = false, bool NoRestart = false);
@@ -112,7 +112,7 @@ public interface IHotseatOptionsInteraction : IGameOptionsInteraction, ISetupTim
 }
 
 public sealed record SetupPlayerCountOption(int Choice, int Players, bool Enabled);
-public sealed record SetupAvailableTribe(int Tribe, string Plural, short PreferredColor, bool Enabled);
+public sealed record SetupAvailableTribe(int Tribe, string Plural, short PreferredColor, bool Enabled, string Leader = "");
 public sealed record SetupPasswordResponse(bool Accepted, string? Password = null);
 public interface IHotseatRosterInteraction
 {

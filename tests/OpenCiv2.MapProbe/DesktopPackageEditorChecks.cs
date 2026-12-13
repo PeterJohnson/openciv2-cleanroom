@@ -89,13 +89,14 @@ internal static partial class DesktopPackageEditorChecks
             var setup = new NewGameView((_, _, _, _) => throw new InvalidOperationException("Editing started a game"),
                 (_, _) => throw new InvalidOperationException("Editing installed a game"), packageWorkspace: workspace);
             var window = new Window { Width = 1100, Height = 900, Content = setup }; window.Show(); Dispatcher.UIThread.RunJobs();
+            Click(Find(setup, "setup.tools"));
             Click(Find(setup, "setup.package-editor"));
             Require(setup.Content is ScenarioPackageEditorView, "actual setup opens the package authoring view");
             setup.StartRequest(new("", 1, false)).GetAwaiter().GetResult();
             Require(setup.Content is ScenarioPackageEditorView, "a stale start request cannot replace the open editor");
             var launched = (ScenarioPackageEditorView)setup.Content!;
             Click((Button)launched.Controls["close"]);
-            Require(setup.Content is ScrollViewer, "closing returns to the existing setup without a candidate game");
+            Require(setup.Content is Grid, "closing returns to the existing setup without a candidate game");
             Click(Find(setup, "setup.package-editor"));
             var reopenedEditor = (ScenarioPackageEditorView)setup.Content!;
             Click(launched.Controls["close"]);
@@ -251,6 +252,7 @@ internal static partial class DesktopPackageEditorChecks
                 return LoadedGame.StartNativeScenario("", Path.Combine(output, "game"), request.Seed, presentation, ask, cancel, native);
             }), (game, presentation) => { installed = game; display = presentation; });
             var window = new Window { Width = 1100, Height = 900, Content = setup }; window.Show(); Dispatcher.UIThread.RunJobs();
+            Click(Find(setup, "setup.tools")); Click(Find(setup, "setup.advanced"));
             ((CheckBox)Find(setup, "setup.hotseat")).IsChecked = hotseat;
             ((TextBox)Find(setup, "setup.load-path")).Text = archivePath;
             ((TextBox)Find(setup, "setup.seed")).Text = "123";
@@ -268,7 +270,7 @@ internal static partial class DesktopPackageEditorChecks
                     if (prompt.Options.Length != 0)
                     {
                         int selected = prompt.Id == "scenario-civilization" ? Array.FindIndex(prompt.Options, o => o.Id == 4) : prompt.Id == "hotseat-count" ? Array.FindIndex(prompt.Options, o => o.Label == "2") : 0;
-                        ((ComboBox)Find(setup, "setup.options")).SelectedIndex = Math.Max(selected, 0);
+                        ((ListBox)Find(setup, "setup.options")).SelectedIndex = Math.Max(selected, 0);
                     }
                     Click(Find(setup, "setup.accept"));
                 }

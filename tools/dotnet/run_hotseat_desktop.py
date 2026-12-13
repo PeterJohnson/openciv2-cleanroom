@@ -121,6 +121,7 @@ def main():
                     else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
 
             def enter(name, value):
+                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 if not value: driver.key('BackSpace')
                 type_text(value)
@@ -132,9 +133,8 @@ def main():
             def choose(name, choice):
                 state = question(name)
                 index = next(i for i, row in enumerate(state['prompt']['Options']) if row['Id'] == choice)
-                click('options'); driver.key('Home')
-                for _ in range(index): driver.key('Down')
-                driver.key('Return'); click('accept')
+                driver.select_setup_option(click, state['prompt'], index)
+                click('accept')
 
             enter('directory', str(data)); enter('seed', '99'); click('hotseat'); click('start')
             question('size'); click('cancel-setup')

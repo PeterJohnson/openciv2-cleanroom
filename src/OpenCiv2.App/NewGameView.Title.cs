@@ -1,0 +1,244 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class NewGameView
+{
+    private readonly Grid stage = new() { Margin = new(22) };
+    private readonly StackPanel footer = new() { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly bool fullGraphics;
+    private bool onTitle;
+
+    private void Home()
+    {
+        message.Text = "";
+        prompt = null;
+        ResetPage();
+        onTitle = true;
+        var title = new TextBlock
+        {
+            Text = "OpenCiv2",
+            FontSize = 59,
+            FontWeight = FontWeight.Bold,
+            FontFamily = DesktopTheme.Display,
+            Foreground = DesktopTheme.Gradient("#FFF8DC", "#FFE09A", "#ECA74F"),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Effect = new DropShadowEffect { Color = Color.Parse("#070E1A"), OffsetY = 4, BlurRadius = 5 }
+        };
+        var panel = new StackPanel { Width = 324, Spacing = 2 };
+        DesktopTheme.HighlightRows(panel);
+        var small = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4 };
+        var buttons = new List<Button>();
+        void Row(string id, string label, Action action, bool utility = false)
+        {
+            var row = new Button
+            {
+                Content = label,
+                Background = Brushes.Transparent,
+                Foreground = utility ? DesktopTheme.Gold : DesktopTheme.Cream,
+                BorderBrush = Brushes.Transparent,
+                BorderThickness = new(1),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Padding = new(10, 1),
+                Height = utility ? 32 : 37,
+                FontFamily = DesktopTheme.Display,
+                FontSize = utility ? 16 : 18,
+                CornerRadius = new(0)
+            };
+            AutomationProperties.SetAutomationId(row, "setup." + id);
+            controls.Add(id, row);
+            row.Click += (_, _) =>
+            {
+                if (onTitle && controls.GetValueOrDefault(id) == row && packageEditor is null)
+                {
+                    action();
+                }
+            };
+            (utility ? small : panel).Children.Add(row);
+            buttons.Add(row);
+        }
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Choose a Game",
+            Foreground = DesktopTheme.Gold,
+            FontFamily = DesktopTheme.Display,
+            FontSize = 21,
+            FontWeight = FontWeight.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center
+        });
+        static Border Line() => new() { Height = 1, Background = DesktopTheme.Gold, Margin = new(4, 6) };
+        panel.Children.Add(Line());
+        Row("start", "Start a New Game", () => NewWorld(false, false));
+        Row("custom", "Customize World", () => NewWorld(true, false));
+        Row("map", "Start on a Premade World", () => FilePage("map"));
+        Row("play-scenario", "Play a Scenario", () => FilePage("scenario"));
+        Row("load-game", "Load a Saved Game", () => FilePage("save"));
+        Row("local", "Hotseat", HotseatPage);
+        if (back is not null)
+        {
+            Row("return", "Return to Game", back);
+        }
+
+        panel.Children.Add(Line());
+        Row("settings", "Settings", SettingsPage, true);
+        Row("tools", "Tools", ToolsPage, true);
+        Row("quit", "Quit", () => (TopLevel.GetTopLevel(this) as Window)?.Close(), true);
+        panel.Children.Add(small);
+        var page = new StackPanel { Spacing = 13, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        page.Children.Add(title);
+        page.Children.Add(DesktopTheme.Frame(panel, true));
+        var caption = new TextBlock
+        {
+            Text = fullGraphics ? "Full graphics" : "Preview graphics  ·  Open Settings for full graphics",
+            FontSize = 14,
+            Foreground = DesktopTheme.Cream,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center
+        };
+        page.Children.Add(new Border { Background = Brush.Parse("#D5142237"), Padding = new(12, 4), Child = caption, HorizontalAlignment = HorizontalAlignment.Center });
+        page.KeyDown += (_, key) =>
+        {
+            if (!onTitle || key.KeyModifiers != KeyModifiers.None)
+            {
+                return;
+            }
+
+            int index = buttons.FindIndex(b => b.IsFocused);
+            int next = key.Key switch
+            {
+                Key.Up or Key.Left => (index + buttons.Count - 1) % buttons.Count,
+                Key.Down or Key.Right => (index + 1) % buttons.Count,
+                Key.Home => 0,
+                Key.End => buttons.Count - 1,
+                _ => -1
+            };
+            if (next < 0)
+            {
+                return;
+            }
+
+            key.Handled = true;
+            buttons[next].Focus(NavigationMethod.Directional);
+        };
+        stage.Children.Add(new Viewbox { Stretch = Stretch.Uniform, Child = page, MaxHeight = 690 });
+        FocusLater(buttons[0]);
+        if (!string.IsNullOrEmpty(feedback) && feedback != "Setup cancelled.")
+        {
+            string error = feedback;
+            feedback = "";
+            Reset("Unable to start", error);
+            message.Text = error;
+            Button("settings", "Review settings", SettingsPage);
+            if (back is not null)
+            {
+                Button("return", "Return to Game", back);
+            }
+
+            Button("home", "Return to title", Home);
+            FocusLater(controls["home"]);
+        }
+        feedback = "";
+    }
+
+    private void FocusLater(Control target) => Dispatcher.UIThread.Post(() =>
+    {
+        if (!closed && target.IsEffectivelyVisible && TopLevel.GetTopLevel(target) is not null)
+        {
+            target.Focus(NavigationMethod.Tab);
+        }
+    }, DispatcherPriority.Loaded);
+
+    private void NewWorld(bool custom, bool seats)
+    {
+        hotseat.IsChecked = seats;
+        customize.IsChecked = custom;
+        _ = Start();
+    }
+
+    private void HotseatPage()
+    {
+        Reset("Hotseat", "Share this computer. Each player will take a private turn.");
+        Button("hotseat-new", "Start a New Game", () => NewWorld(false, true));
+        Button("hotseat-custom", "Customize World", () => NewWorld(true, true));
+        Button("hotseat-map", "Premade World", () => FilePage("map", true));
+        Button("hotseat-scenario", "Play a Scenario", () => FilePage("scenario", true));
+        Button("hotseat-load", "Load a Saved Game", () => FilePage("save", true));
+        Button("home", "Back", Home);
+        FocusLater(controls["hotseat-new"]);
+    }
+
+    private void FilePage(string mode, bool seats = false)
+    {
+        hotseat.IsChecked = seats;
+        customize.IsChecked = false;
+        var (title, hint) = mode switch
+        {
+            "map" => ("Premade World", "Choose a .MP map and the classic data folder it uses."),
+            "scenario" => ("Play a Scenario", "Choose a native .oc2pack package or a classic .SCN or .SAV scenario."),
+            _ => ("Load a Saved Game", "Native .oc2save games carry their own content. Classic saves need their data folder.")
+        };
+        Reset(seats ? "Hotseat · " + title : title, hint);
+        Add("load-path", "Game file", loadPath);
+        Button("browse-save", "Browse files…", async () => await BrowseSave());
+        Add("directory", "Classic data folder (classic files only)", directory);
+        Button("browse", "Browse folder…", async () => await Browse());
+        message.Text = "";
+        body.Children.Add(message);
+        if (mode == "scenario")
+        {
+            Button("native-scenario", "Start package", async () => await Start(nativeScenario: true));
+            Button("scenario", "Start classic scenario", async () => await Start(scenario: true));
+        }
+        else if (mode == "map")
+        {
+            Button("premade", "Use map", async () => await Start(premade: true));
+        }
+        else
+        {
+            Button("load", "Load game", async () => await Start(load: true));
+        }
+
+        Button("home", "Back", seats ? HotseatPage : Home);
+        FocusLater(controls["browse-save"]);
+    }
+
+    private void ToolsPage()
+    {
+        Reset("Tools", "Prepare and inspect local content.");
+        if (packageWorkspace is not null)
+        {
+            Button("package-editor", "Edit scenario package…", OpenPackageEditor);
+        }
+
+        Button("advanced", "Advanced launch…", Advanced);
+        Button("home", "Back", Home);
+        FocusLater(controls.Values.First());
+    }
+
+    private void SettingsPage()
+    {
+        Reset("Settings", "Leave the content folder and rules empty for bundled English play.");
+        if (SeamApp.GraphicsPreferences is { } graphics)
+        {
+            Button("graphics", fullGraphics ? "Full graphics · Change folders…" : "Preview graphics · Set up full graphics…", () => GraphicsPage(graphics));
+        }
+
+        Add("directory", "Classic data folder", directory);
+        Button("browse", "Browse…", async () => await Browse());
+        Add("gameplay-path", "Optional gameplay.json rules bundle", gameplayPath);
+        Button("browse-gameplay", "Browse rules…", async () => await BrowseGameplay());
+        Add("seed", "World seed", seed);
+        message.Text = "";
+        body.Children.Add(message);
+        Button("home", "Done", Home);
+        FocusLater(directory);
+    }
+}

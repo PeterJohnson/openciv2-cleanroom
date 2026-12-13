@@ -65,7 +65,7 @@ def main():
                 Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
                 raise RuntimeError('Scenario desktop timeout: ' + json.dumps(read()))
 
-            wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
+            wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
@@ -75,6 +75,7 @@ def main():
                 driver.click(window, state['controls'][name])
 
             def enter(name, value):
+                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 for char in value:
                     if char == '_': driver.chord('Shift_L', 'minus')
@@ -107,9 +108,8 @@ def main():
             def choose(name, value):
                 state = question(name)
                 index = next(i for i, row in enumerate(state['prompt']['Options']) if row['Id'] == value)
-                click('options'); driver.key('Home')
-                for _ in range(index): driver.key('Down')
-                driver.key('Return'); click('accept')
+                driver.select_setup_option(click, state['prompt'], index)
+                click('accept')
 
             def load_event():
                 state = question('scenario-load-decision')

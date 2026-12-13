@@ -113,6 +113,7 @@ end
                 driver.click(window, wait(stable)[group][name])
 
             def enter(name, value):
+                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 if not value: driver.key('BackSpace')
                 for char in value:
@@ -127,9 +128,8 @@ end
             def choose(name, value):
                 state = question(name)
                 index = next(i for i, row in enumerate(state['prompt']['Options']) if row['Id'] == value)
-                click('options'); driver.key('Home')
-                for _ in range(index): driver.key('Down')
-                driver.key('Return'); click('accept')
+                driver.select_setup_option(click, state['prompt'], index)
+                click('accept')
 
             cold_password = False
             secrets = {}
