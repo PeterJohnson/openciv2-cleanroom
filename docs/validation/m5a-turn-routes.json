@@ -1,0 +1,610 @@
+[
+  {
+    "path": "build/m5a/paritykey800-1/receipt.json",
+    "sha256": "164f625c705bd31878a3efe49b0745ac12f7ee7c77dfe12b5b5aed158a22e051",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "9669f58f5888e54ab2907e2a10a245305f0db1757939fec5414c828cec98e6e0",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "77a7e961cd560e49bb958f90f016c20133a08784b0e0470ca5cdff1bc16029b6",
+        "size": "800x600"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "557aaaca05224b4ef0706de83247147f86934b35abd505c9071c39c3c4a78d97",
+        "size": "800x600"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "49f7aebb0ff8417d25ebc8666630ca599ad275254e1cbb2cb7cf5a175a3dde21",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "1aebaecea45dbba6e916b7003335f6dc067b41162de39131af68c9fe4c6e3428",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2fe1fd2056c43ac6ff490d21a5e24faffd4639fa4b08c6a84a10dbf6f0fef3fa",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritykey1200-1/receipt.json",
+    "sha256": "b05a67a15772e5d4837edb78e88a3cb3daee59db68a9d9bbb6efb9d224160d50",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "7f406506ad83ca98291ef071e3fff7a7b1dbc37b8b067568961dded224490124",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dacd43e56bf605b98f83173050d843d26d17b4ce15dde33882cf31d8004cf94e",
+        "size": "1200x850"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "a5ba75c8e24aaaa9f980bdc8d62865dc42602dd5126d835fe4b218f077c39cea",
+        "size": "1200x850"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "9458d719c41fe71bec8ec93ac6443fd2469f2379bfdcdc3a0bef09f43baaa4c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "6f6306c3e750fb515ad55269d54bdbe16913cd6747e6056212d9707a3c06aedd",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2f4f5006b9aac1106c2211c7375a0ef72c785aa306d1b26474d07466edc1d7c9",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritymenu800-1/receipt.json",
+    "sha256": "df2a84700e5622131ae70ccabaecd9161b6dad0c382f63d14fd63da02784a1de",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "6f34d0411208f3ad5e428ac7a9902c06968e0fcabd64f326129c624de2f5c286",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "77a7e961cd560e49bb958f90f016c20133a08784b0e0470ca5cdff1bc16029b6",
+        "size": "800x600"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "5614bee4582ef9c8a75eb10b3d1a2ba90f2f616a3f2e4cb4aed2ae52915394cd",
+        "size": "800x600"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "90503332bd4b622784702ce3d2be715dafdfaf7de611439cdefd92f1d01f0861",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "1aebaecea45dbba6e916b7003335f6dc067b41162de39131af68c9fe4c6e3428",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2fe1fd2056c43ac6ff490d21a5e24faffd4639fa4b08c6a84a10dbf6f0fef3fa",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritymenu1200-1/receipt.json",
+    "sha256": "dfcb35d5f1160b6503cb46073ead93446396285dd377ed4d1f07ea9d39c8e80c",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "cfe378ebcbc004a2f8e5b332b2b3f17023ca137b6e8473dda05c9aafa6ca5d71",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dacd43e56bf605b98f83173050d843d26d17b4ce15dde33882cf31d8004cf94e",
+        "size": "1200x850"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "a5ba75c8e24aaaa9f980bdc8d62865dc42602dd5126d835fe4b218f077c39cea",
+        "size": "1200x850"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "2d3b10dd8ca78ad2854476061316fb277b5140bf616e2dfebfeffd4d0d422a7d",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "6f6306c3e750fb515ad55269d54bdbe16913cd6747e6056212d9707a3c06aedd",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "2f4f5006b9aac1106c2211c7375a0ef72c785aa306d1b26474d07466edc1d7c9",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritymnemonic800-1/receipt.json",
+    "sha256": "689461e6303d905521a214a5e29c6ca3fa85207589408a74f6c086df1cadaae1",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "9c82034139ea466ed6822ccd35497aaae2ffcf538c06645cc7fb695e3b1c05bc",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "77a7e961cd560e49bb958f90f016c20133a08784b0e0470ca5cdff1bc16029b6",
+        "size": "800x600"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "5614bee4582ef9c8a75eb10b3d1a2ba90f2f616a3f2e4cb4aed2ae52915394cd",
+        "size": "800x600"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "49f7aebb0ff8417d25ebc8666630ca599ad275254e1cbb2cb7cf5a175a3dde21",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "1aebaecea45dbba6e916b7003335f6dc067b41162de39131af68c9fe4c6e3428",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "00693704026db0561979d447269074c4df7ba8558bb01203b7bd03d577815146",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritymnemonic1200-1/receipt.json",
+    "sha256": "42d9adcde51a622ac9d0b103717cac6aaac4110c0c6e9590b3f30e0c6bf20a03",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "c54a3658a36b9d515b34cc09efcaefcd67ea53d38822b34abf561f4241af6960",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dacd43e56bf605b98f83173050d843d26d17b4ce15dde33882cf31d8004cf94e",
+        "size": "1200x850"
+      },
+      {
+        "name": "wait-switch",
+        "sha256": "c934c0cffc01f8b0f30743a8c53da356353f5bb4863179f20cb26d7053ce771b",
+        "size": "1200x850"
+      },
+      {
+        "name": "skip-return",
+        "sha256": "2d3b10dd8ca78ad2854476061316fb277b5140bf616e2dfebfeffd4d0d422a7d",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-pair",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "6f6306c3e750fb515ad55269d54bdbe16913cd6747e6056212d9707a3c06aedd",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "dd0c09ac9ba4f99be204481b1548a8a6da6547e47501102a8d879ce9613d298c",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritydrop800-1/receipt.json",
+    "sha256": "3a3efd3ec5eb1c02326f362c8bec5852a05c2b01e8373cc6acb0e974b5177677",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "1670ff85dc565b23d5cd090733adf675e7cd76f97bbf385b164fbda93ad2c4f0",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "cd1453e46e48751eba528e8f676da2d6813dcc409664b73f444f42dde95d29e9"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "mnemonic-drop",
+        "sha256": "b56a8f93b70db54cb61acfca0e94856ee2177d2caa583ef4e1b67c211d595ec4",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "387a2e77a92e887494aaf76901b2530dd727f4e847c780b354d115bbe8f9c53e",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "56b52bec895a7ed6f2012d72af6e107d70bbb761f1703c1fe17d78b7d099353e",
+        "size": "800x600"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "ce397f876a9f0806379b7749e21df2ba623e9324dbb025e1cd13a479a756a639",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "fc7178660233169a28f77d2b75a14cda5c343ef232be09ee6d16475bc2758511",
+        "size": "800x600"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "91a8148129ee8768a9098c32d35536423e9b11c082810f700ce47dcc2eacbd84",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "0747c43840070fa441cae36abd2b09dbd223b627c588e49ac3fca854a661cb2a",
+        "size": "800x600"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "f6d945f01bf6850407e0cc7f70ff6607017b25ffa60b5b57e0d93b64d4c2095e",
+        "size": "800x600"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "fa884791c489f487a8d5c107b938b4f5032897c4b51c6b286a08d2c8998bd725",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  },
+  {
+    "path": "build/m5a/paritydrop1200-1/receipt.json",
+    "sha256": "18862502e873402d129ddc7b007c121c72843af8130813b85d842b6a0ea67eca",
+    "driver": "2a2c13f66644f45a65227c9239a93bc66d01e55403488f328ddbedddba72d1e3",
+    "fixture": "1c86619529d6c174e6d9aeb75ef4dafb65f2142cba9da49bae1d43d14da481e7",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "cd1453e46e48751eba528e8f676da2d6813dcc409664b73f444f42dde95d29e9"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "mnemonic-drop",
+        "sha256": "4ce2095f6db5312b05885b705e63625295c3dd23a14e4a6bd415c56f6392ce99",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "a0c625b408f81f8d1bcd838d5a8feca33a2758bf70245cdce21745970886a8f8",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "165a53262e48546b9abf2bf2de292bda3b27de12fe0d4ac75ab93d88e66cdfb4",
+        "size": "1200x850"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "b2fe7a3ab8127a165fe65f57dfe9762ebce4daa478df9dd097413a630a0dbb7f",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "31930c3771c376ea29d54d2f6e74301114728c3bc656722f4122c30be2d3fe5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "2d5d2f1265d53d3e896a350815a89e119305ca1e2030dae215c4506ef50500a6",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "11505b1237bb5c34e09616062a0d4a2f534eea446b8637f616a15c644d27c8d2",
+        "size": "1200x850"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "7b69af1d3c9a8ade6412605f3554f4d87521d71329e2dfad209fc1c38e0a9aa5",
+        "size": "1200x850"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "4fd6a68963a53fd3351a10d05e3ab93cec2dc2416b1b6a4675012dba07f176d7",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2ea990aa1a3151e44965a844d4e8c1412e00aa9745806966d48d6e02237ef0de"
+  }
+]

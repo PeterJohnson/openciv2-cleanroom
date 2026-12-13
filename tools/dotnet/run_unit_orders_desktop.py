@@ -674,6 +674,12 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
     arm()
     hover(1, None)
     cancel('Escape')
+    driver.chord('Alt_L','o')
+    time.sleep(.3)
+    driver.key('j')
+    wait(lambda s: (s.get('targeting') or {}).get('dropRange') == 2)
+    capture('mnemonic-drop')
+    cancel('Escape')
     arm(True)
     cancel('p')
     before = arm()
@@ -708,7 +714,19 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
     capture('landed')
 
 
-def check_turn(driver, window, wait, read, capture, checks, variant):
+def check_turn(driver, window, wait, read, capture, checks, variant, route):
+    def issue(code):
+        if route == 'menu':
+            driver.play_command(window,wait,'single-player.menu/classic.ORDERS/'+code)
+        elif route == 'mnemonic':
+            driver.chord('Alt_L','o')
+            time.sleep(.3)
+            driver.key({'470':'w','480':'v','490':'n'}[code])
+        elif code == '490':
+            driver.chord('Control_L','n')
+        else:
+            driver.key('w' if code == '470' else 'space')
+
     start = read()
     play = start['play']
     assert start['turnOptions']['Wait'] == (variant in ('wait', 'pair'))
@@ -724,16 +742,16 @@ def check_turn(driver, window, wait, read, capture, checks, variant):
         driver.click(window, read()['cityControls']['close'])
         wait(lambda s: not s.get('cityOpen') and s.get('mode') == 'MoveUnits')
     elif variant == 'pair':
-        driver.key('w')
+        issue('470')
         second = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') and s['play']['ActiveUnit'] != play['ActiveUnit'])
         assert all(u['Unit']['MovesUsed'] == 0 for u in second['play']['Units'])
         assert second['cursor'] == {'X':24, 'Y':20}
         capture('wait-switch')
-        driver.key('space')
+        issue('480')
         first = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') == play['ActiveUnit'] and s['cursor'] == {'X':22, 'Y':20})
         assert sorted(u['MovesLeft'] for u in first['play']['Units']) == [0, 3]
         capture('skip-return')
-    driver.key('space')
+    issue('480')
     if variant == 'auto':
         advanced = wait(lambda s: (s.get('play') or {}).get('Turn',0) > play['Turn'] and s['play']['CanAct'])
         assert advanced['play']['Turn'] == play['Turn'] + 1 and advanced['play']['ActiveUnit'] == play['ActiveUnit']
@@ -763,7 +781,10 @@ def check_turn(driver, window, wait, read, capture, checks, variant):
     accepted = wait(lambda s: s.get('mode')=='View' and s.get('turnOptions') and not s['turnOptions']['EndOfTurn'])
     assert accepted['play']['Turn'] == play['Turn'] and not accepted['cityOpen']
     checks.append(dict(name='accept-wait-without-ending-phase'))
-    driver.click(window, accepted['controls']['end'])
+    if variant == 'pair':
+        issue('490')
+    else:
+        driver.click(window, accepted['controls']['end'])
     manual = wait(lambda s: (s.get('play') or {}).get('Turn',0)>play['Turn'] and (s['play']['CanAct'] or s.get('prompt')))
     assert manual['play']['Turn'] == play['Turn'] + 1
     checks.append(dict(name='manual-advance',turn=manual['play']['Turn'],prompt=manual.get('prompt')))
@@ -2165,7 +2186,7 @@ def main():
                         result=wait(lambda s:not s.get('optionsOpen') and s.get('turnOptions'))
                         assert result['turnOptions']['Wait']==(expected if confirm else not expected)
                         checks.append(dict(name='apply' if confirm else 'cancel',wait=result['turnOptions']['Wait']))
-                check_turn(driver, window, wait, read, capture, checks, args.turn)
+                check_turn(driver, window, wait, read, capture, checks, args.turn, args.route)
             elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)
             else:

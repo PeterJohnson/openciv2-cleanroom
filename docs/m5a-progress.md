@@ -1605,6 +1605,20 @@ The [control runs](validation/m5a-job-controls.json) cover hotseat, binding,
 advisors and bundled saves. The W04, U04 and F04 focus run passed 249 cases. All
 3,324 native cases passed.
 
+## Turn routes
+
+[Eight X11 runs](validation/m5a-turn-routes.json) repeat the two-unit turn
+with `--turn pair` and `--route key|menu|mnemonic` at each client size.
+Compare w, Space and Ctrl+N with the three bundled Orders entries and
+Alt+O then W, V or N. Wait retains both movement allowances. Skip exhausts
+one actor and returns to the other. The last Skip reaches the end cue.
+Accept it from View and confirm that End Turn advances exactly one turn.
+
+The `--drop trooper` runs add Alt+O then J to the [Paradrop](#paradrop)
+exercise. Escape disarms without changing units. The repeat checks also
+cover menu and key cancellation, range, occupation, ocean and landing.
+These checks concern the bundled command tree, not translated menu files.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1639,7 +1653,7 @@ advisors and bundled saves. The W04, U04 and F04 focus run passed 249 cases. All
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
-| MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). Menu parity still open. |
+| MP02 | Orders and end turn · F04/U04/W04 | desktop checked | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). [Turn routes](#turn-routes). |
 | MP03 | Select from stack · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | MP04 | Goto City · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | MP05 | Home City · U04/C05 | desktop checked | [Unit orders](#unit-orders). |
@@ -1648,7 +1662,7 @@ advisors and bundled saves. The W04, U04 and F04 focus run passed 249 cases. All
 | MP08 | Terrain job · W04 | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | MP09 | Pillage · W04 | desktop checked | [Work orders](#work-orders). |
 | MP10 | Transport and landfall · U05 | open | — |
-| MP11 | Paradrop · U05 | open | [Paradrop](#paradrop). |
+| MP11 | Paradrop · U05 | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
 | MP12 | Airlift · U05 | open | — |
 | MP13 | Movement interruption · U02/U05 | open | — |
 | MP14 | Border encounter · U02/V04 | open | — |
@@ -1824,16 +1838,16 @@ the specification does not remove the menu test.
 | 421 | MP09 | P | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | 430 | MP10 | u | open | [Order menu context](#order-menu-context). |
 | 440 | MP04 | g | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
-| 441 | MP11 | p | open | [Paradrop](#paradrop). Authored mnemonic review open. |
+| 441 | MP11 | p | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
 | 442 | MP12 | l | open | — |
 | 445 | MP05 | h | desktop checked | [Unit orders](#unit-orders). |
 | 450 | MP02 | f for other roles | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | 451 | MP02 | s | desktop checked | [Work orders](#work-orders). |
 | 460 | MP06 | D | desktop checked | [Unit orders](#unit-orders). |
 | 468 | MP03 | a | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
-| 470 | MP02 | w | open | [Turn flow](#turn-flow) key. Menu parity open. |
-| 480 | MP02 | Space in Move | open | [Turn flow](#turn-flow) key. Menu parity open. |
-| 490 | MP02 | Ctrl+N | open | [Turn flow](#turn-flow) strip. Menu and key open. |
+| 470 | MP02 | w | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
+| 480 | MP02 | Space in Move | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
+| 490 | MP02 | Ctrl+N | desktop checked | [Turn flow](#turn-flow) strip. [Turn routes](#turn-routes). |
 | 507 | NW05 | Ctrl+C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | 500 | AD09 | Ctrl+Shift+T | desktop checked | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). [Report routes](#report-routes). |
 | 501 | AD01 | F1 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
