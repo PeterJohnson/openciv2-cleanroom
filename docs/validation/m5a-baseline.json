@@ -1,0 +1,23 @@
+{
+  "source": "f3988a04b4b7113c39206e7d6e8541dec67b23d6",
+  "scope": "Cleanroom Linux Xwayland, SDK 11.0.101, Release CPU rendering, full atlas, scale 1. Baseline only.",
+  "sha256": {
+    "build/m5a/baseline/choice-1200.png": "8cff7dd7262932b09e7cd794bea041ad976302b76e804b11b21b1ef08dd554b0",
+    "build/m5a/baseline/choice-800.png": "4580b31914cd888aea17fc8381e5baf62c1bdd6875efa10ea9f1a7a30f6ae0ad",
+    "build/m5a/baseline/city-1200.png": "3a40dfed67fc48590b95083f5c71ed22eeab756ac181f8921a4674bacaff2d3c",
+    "build/m5a/baseline/city-800.png": "61d71217f9f68e08c470c37b23f8136ad36016f58145f3422360bd770d361048",
+    "build/m5a/baseline/launcher-1200.png": "cff6542075500f6fa694ea4a5919d5907b33b5dfce7f74c1b033d3cf6997adde",
+    "build/m5a/baseline/launcher-800.png": "b9850ccee9df03194e35c5fb904eec4dfcfc1df42539f5a9259c2f48f8d25fdc",
+    "build/m5a/baseline/map-1200.png": "a1fbe435caf7cc91f5868f83766ba592823424aa64e3f1f29f57e4c4584cefee",
+    "build/m5a/baseline/map-800.png": "dc5b4087e9594dcbf6411d0b5761abe905b28bc5e0734cc69519734f1cc3dca5",
+    "build/m5a/baseline/rates-1200.png": "0ae0e1d0591f50aaa7762307c2a18b0313f9801571556d21e29163a86dfcbd77",
+    "build/m5a/baseline/rates-800.png": "2df59ddf67d3ab173480646bcb8e1954a34c5dea9d86ef6249bf9b5a84b6d2a3",
+    "build/m5a/baseline/loaded.json.identity.json": "0c61e81ea9ee8a8c06d00a05f9880c6b0a095ab0950eed958243044510fca9c5",
+    "build/m5a/baseline/new.json.identity.json": "0c61e81ea9ee8a8c06d00a05f9880c6b0a095ab0950eed958243044510fca9c5",
+    "build/test-results/m5-final-saves/bundled/single/Single-Generated.oc2save": "292ad8870e1568fd5d5c203fc56d315ac6f5fcaf7057bcad75617bc930ff3e5e",
+    "build/m2-browser-content/runtime/data/atlas-hd.pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+    "build/local/_deps/dejavu-src/ttf/DejaVuSans.ttf": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+    "src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.App.dll": "2ae9a1cc2a137a0e2f0b2ac7b2e3d4b197d52c2faa233ed2a9c95434eb51a914",
+    "src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll": "3fdd4c7b1fb6f5b668da51e1edfabb1a7990e8968989728038051ea6280021d3"
+  }
+}

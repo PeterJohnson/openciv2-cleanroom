@@ -76,6 +76,18 @@ def check(directory):
         raise ValueError("Expected 99 fixed entries and one hotseat command")
     compare("Menu IDs", menu, commands)
 
+    ledger = (DOCS / "m5a-progress.md").read_text(encoding="utf-8")
+    delivery, dialogs = ledger.split("## Dialogs\n")
+    dialogs, routes = dialogs.split("## Command routes\n")
+    compare("Delivery ledger", [f"M5a-{i:02d}" for i in range(1, 8)],
+            [row[0] for row in rows(delivery, "ID", 4)])
+    compare("Dialog ledger", cases, [row[0] for row in rows(dialogs, "Case", 4)])
+    destinations = {command: case for case, ids, *_ in rows(references, "Case", 4)
+                    for command in ids.split()}
+    bindings = re.findall(r"^\| ([0-9a-f]{3}) \| ([^|]+?) \|", checklist, re.M)
+    compare("Command ledger", [(key, destinations[key], chord) for key, chord in bindings],
+            [tuple(row[:3]) for row in rows(routes, "ID", 5)])
+
     catalog = ROOT / "data/content/classic-en/text.en.json"
     messages = json.loads(catalog.read_text(encoding="utf-8"))["messages"]
     families = {item["id"].split(".")[0] for item in messages}

@@ -1,0 +1,326 @@
+# M5a desktop review ledger
+
+**In progress. M6 remains blocked.** See the [delivery order](m5a-desktop.md#delivery-order),
+[dialog variants](m5a-dialogs.md), [resource index](testing/m5a-dialog-index.md),
+[commands](m5a-commands.md) and [playthroughs](testing/m5a-playability.md).
+The tables track all rows from the specifications independently of the controls
+an implementation registers. Open includes untested variants. A failed row
+records an observed defect. Keep failures when adding a retest. Link each
+result to its build, input, starting context, layout, actual outcome, state
+and return point. Local denial remains required on peer-only rows.
+
+## Deliverables
+
+| ID | Deliverable | Status | Evidence / next check |
+| --- | --- | --- | --- |
+| M5a-01 | Illustrated title, setup and first turn | open | Launcher and setup |
+| M5a-02 | Graphical city and worker assignment | open | Worker map |
+| M5a-03 | Complete city management | open | City panels and cycling |
+| M5a-04 | Map, status and orders | open | Turn layout |
+| M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
+| M5a-06 | Complete menus and hotkeys | open | Independent command state and route checks |
+| M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
+
+## Baseline
+
+At `f3988a04`, [capture hashes](validation/m5a-baseline.json) identify
+local artifacts under `build/m5a/baseline`. Both sizes are real client areas
+on an isolated 1600×1050 KWin display. Use the Release desktop with
+`--map-renderer cpu`, the listed atlas and font roots, separate storage and
+read-only observation. For each view resize to 800×600 and 1200×850 at
+scale 1. Files use the view name and client width. No original installation
+was used. The comparison here is against the product specification.
+
+- **launcher / choice** — Start with `--game new`, leave paths empty and
+  click Set up game. The form places file and seed fields before the main
+  choices. At minimum size the file actions fall below the fold. World size
+  hides the alternatives in a collapsed selector.
+- **rates / map** — Launch `--game loaded --load-save` with the listed
+  bundled single-player save. Caesar, turn 1, 4000 BC. The pending tax
+  decision scrolls past the bottom at minimum size. Escape returns to the
+  map. The sidebar consumes 370 of 800 pixels, orders extend below the
+  window and Rome is cut off at the right edge after resize.
+- **city** — Click Manage selected city for Rome. The worker controls use
+  coordinates. Production and information are on separate tabs and the
+  minimum size clips the bottom of the list. There is no worker map.
+
+These are scripted X11 regression observations. Audio output was unavailable.
+They do not count toward live play, original comparisons or human review.
+
+## Dialogs
+
+| Case | Subject and owner | Status | Evidence or scope |
+| --- | --- | --- | --- |
+| ST01 | Launch, return to title · F05/P10 | failed | [Baseline](#baseline) launcher |
+| ST02 | Select multiplayer · N01/N04 | open | — |
+| ST03 | Choose a world · F05/W02 | failed | [Baseline](#baseline) choice |
+| ST04 | Customize a world · F05/W02 | open | — |
+| ST05 | Start on a premade map · F05/F06 | open | — |
+| ST06 | Game challenge · F05/N04 | open | — |
+| ST07 | Rules and exceptions · F05 | open | — |
+| ST08 | Choose civilization · F05 | open | — |
+| ST09 | Pick rivals · F05 | open | — |
+| ST10 | Scenario or package · S01/F06 | open | — |
+| ST11 | World ready · F05 | open | — |
+| ST12 | Load game · F06 | open | — |
+| ST13 | Save game · F06 | open | — |
+| ST14 | Graphics, audio or resource failure · P03/P10 | open | — |
+| ST15 | Scenario side selection · S01 §§4–7 | open | — |
+| HS01 | Start hotseat · N04 §§2–3 | open | — |
+| HS02 | Set, change or verify password · N04 | open | — |
+| HS03 | Pass control · N04 §§4–5 | open | — |
+| HS04 | Join during play · N04 §6 | open | — |
+| HS05 | Leave hotseat · N04 §7 | open | — |
+| OP01 | Game Options · P05/F06 | open | — |
+| OP02 | Graphic Options · P05/F06 | open | — |
+| OP03 | City Report Options · P05/F06 | open | — |
+| OP04 | Multiplayer Options · N01/N04 | open | — |
+| OP05 | Game Profile · P05/N04 | open | — |
+| OP06 | Turn timer · N01/N03/N04 | open | — |
+| OP07 | Pick Music · P10 | open | — |
+| OP08 | Find City · P05/W03 | open | — |
+| OP09 | Menu or shared prompt · P04/P05 | open | — |
+| MP01 | View menu, map and minimap · P01/P02 | failed | [Baseline](#baseline) map |
+| MP02 | Orders and end turn · F04/U04/W04 | open | — |
+| MP03 | Select from stack · U04 | open | — |
+| MP04 | Goto City · U04 | open | — |
+| MP05 | Home City · U04/C05 | open | — |
+| MP06 | Disband · U01/U04 | open | — |
+| MP07 | Build or join city · C01 | open | — |
+| MP08 | Terrain job · W04 | open | — |
+| MP09 | Pillage · W04 | open | — |
+| MP10 | Transport and landfall · U05 | open | — |
+| MP11 | Paradrop · U05 | open | — |
+| MP12 | Airlift · U05 | open | — |
+| MP13 | Movement interruption · U02/U05 | open | — |
+| MP14 | Border encounter · U02/V04 | open | — |
+| MP15 | Hostile action · U06/V04 | open | — |
+| MP16 | Battle, special attack and result · U06/U07 | open | — |
+| MP17 | Village, landing or uprising · W06/U02 | open | — |
+| MP18 | Inspect foreign city · P01 §7/P06 | open | — |
+| CI01 | Open city or change detail · P06 §§2–7 | failed | [Baseline](#baseline) city |
+| CI02 | City View · P06 §9 | open | — |
+| CI03 | Rename · C01/P06 | open | — |
+| CI04 | Present and supported units · P06 §6 | open | — |
+| CI05 | Change Production · P06/C06 | open | — |
+| CI06 | Switch production · C06 | open | — |
+| CI07 | Advisor and automatic production · P06/A02 | open | — |
+| CI08 | Buy · C06 | open | — |
+| CI09 | Sell · C06 | open | — |
+| CI10 | Production completion · C06/P06 | open | — |
+| CI11 | Supplies, growth and upkeep · C03–C05 | open | — |
+| CI12 | Order and celebration · C04/V02 | open | — |
+| CI13 | Wonder race and completion · C06/C08/P10 | open | — |
+| CI14 | City capture or revolt · C09/V01/V03 | open | — |
+| CI15 | Capital threatened · C09/V01 | open | — |
+| CI16 | Turn news · F04/V01/W05 | open | — |
+| TR01 | Produce caravan or freight · C07 | open | — |
+| TR02 | Caravan city entry · U02/C07 | open | — |
+| TR03 | Commodity search · P07 §7/C07 | open | — |
+| AD01 | City Status · P07 §3 | open | — |
+| AD02 | Defense Minister · P07 §6 | open | — |
+| AD03 | Foreign Minister · P07 §10 | open | — |
+| AD04 | Embassy and intelligence · P07 §9 | open | — |
+| AD05 | Attitude Advisor · P07 §3 | open | — |
+| AD06 | Trade Advisor · P07 §7 | open | — |
+| AD07 | Science Advisor · P07 §8 | open | — |
+| AD08 | Casualties · P07 §13 | open | — |
+| AD09 | High Council · P09 §§2–6 | open | — |
+| AD10 | Throne Room · P09 §§7–11 | open | — |
+| GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
+| GV02 | Revolution · V02 §5/V03 §11 | open | — |
+| GV03 | Government selection · V02 | open | — |
+| RS01 | Choose research · V03 §§4–5 | open | — |
+| RS02 | Research goal · V03 §6 | open | — |
+| RS03 | Advance received · V03 §§9–12 | open | — |
+| WR01 | Wonders of the World · P07 §11 | open | — |
+| WR02 | Top Five Cities · P07 §4 | open | — |
+| WR03 | Civilization Score · P07 §15/V08 | open | — |
+| WR04 | Demographics · P07 §12 | open | — |
+| WR05 | Historian · F04/P07 §5 | open | — |
+| WR06 | Power history · P07 §14 | open | — |
+| WR07 | Fame and rating · P07 §16/V08 | open | — |
+| WR08 | Hall of Fame · P07 §17/V08 | open | — |
+| SP01 | World → Spaceships or F12 · P05/V07 §7 | open | — |
+| SP02 | Build or add a part · C06/V07 §§4–5 | open | — |
+| SP03 | Inspect current or rival ship · P07 §19 | open | — |
+| SP04 | Launch and return · V07 §§6–7/P10 | open | — |
+| SP05 | Graphical initialization fails · V07 §7 | open | — |
+| SP06 | Arrival, recall or loss · V07 §8/F04 | open | — |
+| DP01 | Emissary and audience · V05 §§2,6 | open | — |
+| DP02 | Diplomatic conversation · V05 §§5–6 | open | — |
+| DP03 | Technology exchange or sale · V05 §3 | open | — |
+| DP04 | Tribute, threats and restitution · V05 §6 | open | — |
+| DP05 | Treaty and alliance · V04/V05 | open | — |
+| DP06 | Gifts and requests for aid · V05 §§4–5 | open | — |
+| DP07 | Favor and third-party war · V05 §4 | open | — |
+| DP08 | Alliance called or violated · V04/V05 | open | — |
+| DP09 | Withdraw troops or resolve intrusion · V04/V05 | open | — |
+| DP10 | Diplomatic news · V04/U06 | open | — |
+| ES01 | City mission · V06 §§3–4 | open | — |
+| ES02 | Technology theft · V06 §5 | open | — |
+| ES03 | Sabotage or poison · V06 §6 | open | — |
+| ES04 | Plant device · V06 §7 | open | — |
+| ES05 | Incite revolt · V06 §8 | open | — |
+| ES06 | Unit mission · V06 §9 | open | — |
+| ES07 | Agent result · V06 §2 | open | — |
+| ES08 | Incident and scandal · V06 §11 | open | — |
+| HL01 | Civilopedia and contextual help · P04/P08 | open | — |
+| HL02 | Advances and technology tree · P08 §§12–13 | open | — |
+| HL03 | Improvements and wonders · P08 §11 | open | — |
+| HL04 | Units · P08 §11 | open | — |
+| HL05 | Governments · P08 | open | — |
+| HL06 | Terrain and resources · P08 §10 | open | — |
+| HL07 | Concepts · P08 | open | — |
+| HL08 | Tutorial and contextual hints · P04/P05/F04 | open | — |
+| HL09 | Event message or scenario choice · S01/S02 | open | — |
+| HL10 | About and credits · P05/P10 §16 | open | — |
+| EN01 | Retire or reach the end year · V08 §§5–7 | open | — |
+| EN02 | Quit or close · V08/N04 | open | — |
+| EN03 | Space victory or rival arrival · V08/P10 | open | — |
+| EN04 | Defeat or conquest · V08/P10 | open | — |
+| EN05 | Scenario conclusion and continued play · S01/V08 | open | — |
+| ED01 | Toggle Cheat · S03 §2 | open | — |
+| ED02 | Create Unit · S03 §4 | open | — |
+| ED03 | Reveal Map and human assignment · S03 §3 | open | — |
+| ED04 | Year, funds and civilization edits · S03 §3 | open | — |
+| ED05 | Research and technology edits · S03 §3 | open | — |
+| ED06 | Change Terrain or Destroy Units · S03 §§3–4 | open | — |
+| ED07 | Edit Unit · S03 §5 | open | — |
+| ED08 | Edit City · S03 §5 | open | — |
+| ED09 | Edit King · S03 §6 | open | — |
+| ED10 | Scenario parameters · S01/S03 §7 | open | — |
+| ED11 | Scenario mode and save · S03 §7 | open | — |
+| ED12 | Advances editor · S04 §3 | open | — |
+| ED13 | Cities editor · S04 | open | — |
+| ED14 | Effects editor · S04 §7 | open | — |
+| ED15 | Improvements editor · S04 §4 | open | — |
+| ED16 | Terrain editor · S04 §6 | open | — |
+| ED17 | Tribes editor · S04 §7 | open | — |
+| ED18 | Units editor · S04 §5 | open | — |
+| ED19 | Events editor · S03 §§8–12 | open | — |
+| ED20 | Trigger details · S03 §§9–10 | open | — |
+| ED21 | Action details · S03 §11 | open | — |
+| ED22 | Shared graphics and sound tools · S04 §§9–12 | open | — |
+| ED23 | Contextual cheat actions and warnings · S03/P05 | open | — |
+| NW01 | Network entry and discovery · N01 §§2–5 | open | Positive peer case in M6. Check local denial. |
+| NW02 | Lobby, connection and joining · N01 §§6–10 | open | Positive peer case in M6. Check local denial. |
+| NW03 | Waiting and turn transition · N02/N03 | open | Positive peer case in M6. Check local denial. |
+| NW04 | Timer and rules proposals · N01/N03 | open | Positive peer case in M6. Check local denial. |
+| NW05 | Chat and interception · P07/V06 | open | Positive peer case in M6. Check local denial. |
+| NW06 | Human audience and parley · P07/V05 | open | Positive peer case in M6. Check local denial. |
+| NW07 | Leave, loss and host transfer · N01 §§11–13 | open | Positive peer case in M6. Check local denial. |
+| XR01 | Dormant e-mail branches · N04 §9 | open | E-mail play outside profile. Check absence and retained formats. |
+| XR02 | Optional providers and legacy host errors · X01/N01/P10 | open | Check supported failures and unavailable providers. |
+| XR03 | Companion map editor candidates · P05/F05 | open | Companion executable outside profile. Trace shared pickers. |
+| XR04 | Unconfirmed diagnostics or placeholders · P04 | open | Trace live callers before exclusion. |
+| XR05 | Tutorial boundary · P04 | open | Check tutorial marker exclusion. |
+
+## Command routes
+
+IDs and gestures are expectations from the checklist. Test menu, mnemonic
+and each direct key separately, including refusals. An absent shortcut in
+the specification does not remove the menu test.
+
+| ID | Dialog | Expected shortcut | Status | Evidence or scope |
+| --- | --- | --- | --- | --- |
+| 101 | OP01 | Ctrl+O | open | — |
+| 102 | OP02 | Ctrl+P | open | — |
+| 103 | OP03 | Ctrl+E | open | Check Ctrl+E independently of menu. |
+| 104 | OP04 | Ctrl+Y | open | — |
+| 105 | OP05 | — | open | — |
+| 106 | OP07 | — | open | — |
+| 110 | ST13 | Ctrl+S, S | open | — |
+| 120 | ST12 | Ctrl+L | open | — |
+| 130 | HS04 | Ctrl+J | open | — |
+| 131 | HS02 | Ctrl+W | open | — |
+| 132 | OP06 | Ctrl+T | open | — |
+| 1f0 | EN01 | Ctrl+R | open | — |
+| 1f1 | EN02 | Ctrl+Q | open | — |
+| 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
+| 201 | GV01 | T | open | — |
+| 205 | AD10 | H | open | — |
+| 210 | OP08 | C | open | — |
+| 220 | GV02 | R | open | — |
+| 301 | MP01 | v from View | open | — |
+| 302 | MP01 | v from Move | open | — |
+| 310 | MP01 | z | open | — |
+| 311 | MP01 | x | open | — |
+| 320 | MP01 | Ctrl+Z | open | — |
+| 321 | MP01 | Z | open | — |
+| 322 | MP01 | X | open | — |
+| 324 | MP01 | Ctrl+X | open | — |
+| 327 | MP01 | Ctrl+G | open | — |
+| 328 | MP01 | — | open | — |
+| 330 | MP01 | t | open | — |
+| 340 | MP01 | c in View | open | — |
+| 401 | MP07 | b | open | — |
+| 410 | MP08 | r | open | — |
+| 411 | MP08 | i | open | — |
+| 412 | MP08 | m | open | — |
+| 413 | MP08 | o | open | — |
+| 417 | MP08 | e | open | — |
+| 418 | MP08 | f for Settle | open | — |
+| 41b | MP02 | k | open | — |
+| 420 | MP08 | p or P for Settle | open | — |
+| 421 | MP09 | P | open | — |
+| 430 | MP10 | u | open | — |
+| 440 | MP04 | g | open | Check city chooser and destination eligibility. |
+| 441 | MP11 | p | open | — |
+| 442 | MP12 | l | open | — |
+| 445 | MP05 | h | open | — |
+| 450 | MP02 | f for other roles | open | — |
+| 451 | MP02 | s | open | — |
+| 460 | MP06 | D | open | — |
+| 468 | MP03 | a | open | — |
+| 470 | MP02 | w | open | — |
+| 480 | MP02 | Space in Move | open | — |
+| 490 | MP02 | Ctrl+N | open | — |
+| 507 | NW05 | Ctrl+C | open | M6 chat. Verify local denial including Ctrl+C. |
+| 500 | AD09 | Ctrl+Shift+T | open | — |
+| 501 | AD01 | F1 | open | — |
+| 502 | AD02 | F2 | open | — |
+| 503 | AD03 | F3 | open | — |
+| 504 | AD05 | F4 | open | — |
+| 505 | AD06 | F5 | open | — |
+| 506 | AD07 | F6 | open | — |
+| 508 | AD08 | Ctrl+D | open | — |
+| 601 | WR01 | F7 | open | — |
+| 602 | WR02 | F8 | open | — |
+| 603 | WR03 | F9 | open | — |
+| 605 | WR04 | F11 | open | — |
+| 606 | SP01 | F12 | open | — |
+| 701 | ED01 | Ctrl+K | open | — |
+| 711 | ED02 | Shift+F1 | open | — |
+| 712 | ED03 | Shift+F2 | open | — |
+| 713 | ED03 | Shift+F3 | open | — |
+| 721 | ED04 | Shift+F4 | open | — |
+| 722 | ED04 | Shift+F5 | open | — |
+| 731 | ED05 | Shift+F6 | open | — |
+| 732 | ED05 | Ctrl+Shift+F6 | open | — |
+| 740 | ED04 | Shift+F7 | open | — |
+| 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | open | — |
+| 750 | ED06 | Ctrl+Shift+D | open | — |
+| 752 | ED04 | Shift+F9 | open | — |
+| 755 | ED07 | Ctrl+Shift+U | open | — |
+| 760 | ED08 | Ctrl+Shift+C | open | — |
+| 765 | ED09 | Ctrl+Shift+K | open | — |
+| 768 | ED10 | Ctrl+Shift+P | open | — |
+| 770 | ED11 | Ctrl+Shift+S | open | — |
+| 801 | ED11 | Ctrl+F | open | — |
+| 802 | ED12 | Ctrl+Shift+1 | open | — |
+| 803 | ED13 | Ctrl+Shift+2 | open | — |
+| 804 | ED14 | Ctrl+Shift+3 | open | — |
+| 805 | ED15 | Ctrl+Shift+4 | open | — |
+| 806 | ED16 | Ctrl+Shift+5 | open | — |
+| 807 | ED17 | Ctrl+Shift+6 | open | — |
+| 808 | ED18 | Ctrl+Shift+7 | open | — |
+| 809 | ED19 | Ctrl+Shift+8 | open | — |
+| 901 | HL02 | — | open | — |
+| 903 | HL03 | — | open | — |
+| 905 | HL03 | — | open | — |
+| 907 | HL04 | — | open | — |
+| 909 | HL05 | — | open | — |
+| 90b | HL06 | — | open | — |
+| 90d | HL07 | — | open | — |
+| 9f0 | HL10 | — | open | — |

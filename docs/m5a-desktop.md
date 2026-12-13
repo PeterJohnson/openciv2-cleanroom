@@ -1,6 +1,6 @@
 # M5a — Desktop layout and playability
 
-**Planned · Linux desktop · single-player and hotseat · blocks M6 implementation**
+**In progress · Linux desktop · single-player and hotseat · blocks M6 implementation**
 
 From an illustrated title screen, a player should be able to start a world,
 choose a civilization and reach the first turn without configuring paths.
@@ -36,7 +36,7 @@ all drawing-time side effects superseded by explicit preparation. Preserve the
 
 ## Delivery order
 
-Each row is open. Record the build, evidence and remaining defects against the
+Track each row in the [review ledger](m5a-progress.md). Record the build, evidence and remaining defects against the
 row as it lands. Start the [command](m5a-commands.md) and [dialog](m5a-dialogs.md)
 inventories with the baseline. Wire menus and keys as each destination lands.
 The startup and city work can proceed together. Review both before extending
