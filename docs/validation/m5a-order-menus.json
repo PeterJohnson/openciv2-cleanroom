@@ -1,0 +1,766 @@
+[
+  {
+    "path": "build/m5a/ctx800-stack4/receipt.json",
+    "sha256": "55648c742bf471b9b87a554471a51e8d5abcffca6f15f3a9f0272aaf22837e71",
+    "driver": "bc678c41082c7a71be823df64e3ce0611bd54eb4e2cdacf3908fa0dd57b8f028",
+    "fixture": "9b955bac58ffcc9de8c0a113ae5dfd6124b65e014e21d68aac16705f2744e0c9",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "5a08608014a60fe3699d71bab927cd4d922899d565c49caf86f87d72050fe98b",
+        "size": "800x600"
+      },
+      {
+        "name": "stack",
+        "sha256": "572fd27fd7c3e321234fc88b03a3e0725dad00dd85ce048f1809451218113f1d",
+        "size": "800x600"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "0c1dda64619a2373883e5328a32af859b53e8848abccdc59be2052aa3d397f87",
+        "size": "800x600"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "334f580570c095ea5887906b8c79165c764ad28c781ecd1fb76be9ec6d94cc47",
+        "size": "800x600"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "6b67a0882b86e82c1db5297416468ab1a04107cf046ebc180861ef699727904b",
+        "size": "800x600"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "f364873272387a5b306fd522727f2d7767d8af43ba8a6ccd052c1442e4516568"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4f14bc4465cd8ac55021d3c8fb1182055e9cde07b031f947cdb40c3ad0aa1d5c"
+  },
+  {
+    "path": "build/m5a/ctx800-drop5/receipt.json",
+    "sha256": "fbbfbde63eea0c9a25e5c3c42d17662fb4f09fb3ec6bdbbd0b9ed8ba55a2f864",
+    "driver": "bc678c41082c7a71be823df64e3ce0611bd54eb4e2cdacf3908fa0dd57b8f028",
+    "fixture": "6a84dc023166cbc39cf2d2297f1cf5707dede33137c591c96853a02233c890a4",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "6046d69479ef3307ae69542d482252485418fc74cd7d37daae40c96837f28c14"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "83f04baf65d46f3e439d29529947fbbbde8c5552910878eda22e0def485b8fc2",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "8c9ee57c5f6137209e30fa446a178bf511d29b873c1dddbeb383fe41b4b31549",
+        "size": "800x600"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "9645c6063d1782b4484ae8236a5dbb446f437efab0dc14d20d80433fcfe73251",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "3dc2578abd05dd50c3a85736d0769af2136c15ea018a40a5eed919b6126c8b1c",
+        "size": "800x600"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "66a376757feeaf3bba109327ef1fb6d3dc3b84f586548495f2f2a45badd625c9",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "ba2bdf434f4bfea8c8437cb4f3eb893ff9447a904943e44afb01f42abff06249",
+        "size": "800x600"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "0fd73305e4b2661da2a44e8fad34a1d1693905af40d5e090fd47f1919f62ed0b",
+        "size": "800x600"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "92ee0b168cda453f1b37b0f14002ef22f26cb20e31f787e5b7d7eb8bcc70aef6",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4f14bc4465cd8ac55021d3c8fb1182055e9cde07b031f947cdb40c3ad0aa1d5c"
+  },
+  {
+    "path": "build/m5a/ctx1200-stack4/receipt.json",
+    "sha256": "2c8c911278761075ef86414ce022a53dae51f62eb9bf89b43709731177cbbcca",
+    "driver": "bc678c41082c7a71be823df64e3ce0611bd54eb4e2cdacf3908fa0dd57b8f028",
+    "fixture": "eaaffc206ef40004228e5133e691230f6043b13aad31ce905c2c02bb3f515960",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "401": true,
+          "410": true,
+          "411": false,
+          "412": false,
+          "41b": true,
+          "420": false,
+          "440": true,
+          "445": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "a7af2ec0419659477fbdcb04c260687729115d887953ea5ce60b4066d257c83e"
+      },
+      {
+        "name": "start",
+        "sha256": "3b236583c23370d7758f2f5fb4054cb8842a356f77a592018d0a7347408431a0",
+        "size": "1200x850"
+      },
+      {
+        "name": "stack",
+        "sha256": "0c214626f07be71a14830564a77d701f47bd41cabaaa3ee52fdd8f9e807e560f",
+        "size": "1200x850"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "80df5adc004a3c4e0992531959cb906cbad829136b27571866264ef31214da25",
+        "size": "1200x850"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "e60870e540151f84cf4e8e091f7bf49cd95f008785c3e7f4c34eaf49fea82ec5",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "1e134e5070e82489e38a34f137e3a7be731c78a04e387c23882742fe34b880f4",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "9e95717b911a10bc6b00d171679d4574383b234dc23f44bb3323c9faddf4e3b1"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4f14bc4465cd8ac55021d3c8fb1182055e9cde07b031f947cdb40c3ad0aa1d5c"
+  },
+  {
+    "path": "build/m5a/ctx1200-drop5/receipt.json",
+    "sha256": "6c854c8104a3364b22d491c4b26e56b1314ce5ff6c6a03e3149e3e4800c9b047",
+    "driver": "bc678c41082c7a71be823df64e3ce0611bd54eb4e2cdacf3908fa0dd57b8f028",
+    "fixture": "a038510c4ed31b21e7a6f8e4cff95cdc36da7db9f22b6c3cefdfa7ade0cc4fb1",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "6046d69479ef3307ae69542d482252485418fc74cd7d37daae40c96837f28c14"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "4edced85d2c6eff09e715644d0c6bbb240eacb46938bf042c0360821c86947ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "c72dfe18d48b4cd4277ddfab948d8511d9f51e794b057cbfdb6cb77284fd8175",
+        "size": "1200x850"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "4f9ea576f1a0a662dff8f1deacb9fca515b8b171cf0c5122f45e06fc96ac207f",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "942d3b6336e55d4b8599243859a76dab7bc0e5c8a0fb54a91f8f8b1234fff706",
+        "size": "1200x850"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "0d9c4c153e71034a5712f64c52c90c69ac18bd3de04157657891d4ca0fbf4f10",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "f54d864962a236f233d64164cfdb8797e833d9210d0172843fa56dde547bb4c9",
+        "size": "1200x850"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "c670ca6b5ef8ce25e22fd699557cf4f53adaeb8ddcca6420441215db0deb6e25",
+        "size": "1200x850"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "97a4de63e4128beaec6a31066126cb3cca866eee9f161724096418f7bb2ac7a4",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4f14bc4465cd8ac55021d3c8fb1182055e9cde07b031f947cdb40c3ad0aa1d5c"
+  }
+]

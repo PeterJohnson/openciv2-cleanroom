@@ -37,7 +37,8 @@ public sealed partial class SessionRuntime
                 {
                     var rejected = TerrainWorkOrders.Check(current.World, rules, target.Slot, (UnitOrder)job.Id);
                     return new TerrainWorkOption(job.Id, UnitActionText.WorkLabel(host.UnitActionText, (UnitOrder)job.Id, job.Name), rejected, rejected is null ? null : RuleRejectionPresentation.Describe(rejected, rules, host.UnitActionText));
-                })));
+                })))
+            { Menu = UnitOrderMenu.Observe(current.World, rules, target.Slot) };
         }
 
         public CityProductionChoices? ObserveProductionChoices(CityTarget target)

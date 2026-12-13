@@ -41,7 +41,7 @@ if (args is ["--desktop-turn-fixture", string turnFile, string flow] && flow is 
     DesktopHutMoveFiles.Create(turnFile, turn: flow);
     return;
 }
-if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && variant is "base" or "field" or "moved")
+if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && variant is "base" or "field" or "moved" or "trooper")
 {
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;

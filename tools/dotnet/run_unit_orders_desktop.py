@@ -461,7 +461,7 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
         capture(name + '-notice')
 
     unit_list = state['play']['Units']
-    if variant != 'base':
+    if variant not in ('base','trooper'):
         driver.key('p')
         refused('already moved' if variant == 'moved' else 'airbase', variant)
         return
@@ -574,7 +574,7 @@ def main():
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
-    variants.add_argument('--drop', choices=('base', 'field', 'moved'))
+    variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
@@ -625,6 +625,28 @@ def main():
                 size = subprocess.check_output(['identify', '-format', '%wx%h', str(path)]).decode()
                 assert size == f'{args.width}x{height}'
                 checks.append(dict(name=name, sha256=identity.sha(path), size=size))
+
+            if kind == 'stack' or args.drop == 'trooper':
+                state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('terrainWork'))
+                active = state['play']['ActiveUnit']
+                before = state.get('command')
+                route = 'single-player.menu/classic.ORDERS/'
+                opened = driver.play_command(window, wait, route+'490', open_only=True)
+                orders = {k[len(route):]: v[-1]['enabled'] for k, v in opened['menu'].items() if k.startswith(route)}
+                if kind == 'stack':
+                    assert {'401', '41b'} <= orders.keys() and not {'450', '421', '430'} & orders.keys(), orders
+                else:
+                    assert orders['441'] and '450' in orders and not {'401', '41b', '417', '418'} & orders.keys(), orders
+                    assert not orders['410'] and not orders['430'], orders
+                time.sleep(.4)
+                popup = driver.window_for(process.pid, excluding=window, visible=True)
+                assert popup
+                path = root / 'orders-menu.png'
+                subprocess.run(['import', '-window', str(popup), str(path)], check=True, timeout=10)
+                driver.click(window, opened['menu'][route+'490'][0]['bounds'])
+                closed = wait(lambda s: not s['menu'][route+'490'][0]['open'])
+                assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
+                checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
             if args.ship:
                 check_ship(driver, window, wait, read, capture, checks, args.ship, root, args.probe)

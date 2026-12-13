@@ -636,6 +636,29 @@ showed inapplicable settler orders and an empty Game separator gap.
 The first attempt waited on tutorial input and a later capture failed
 to select a popup. Only the rerun using owned popup windows is counted.
 
+## Order menu context
+
+[Restored X11 runs](validation/m5a-order-menus.json) at both sizes
+compared the Orders popups before the stack and paradrop exercises.
+An owned settler had Build City and Automate, without Fortify, Pillage
+or Unload. The separate attack-role fixture with the paradrop ability
+had Fortify and Paradrop, no settler-only actions, and disabled Road
+and Unload. The earlier drop fixture deliberately gives a settler the
+ability and cannot establish the second role. Opening and closing the
+menus preserved the active unit and submission. Both stack orders
+round-tripped. The targeting runs cancelled and completed one drop.
+Early trials found only More for empty captured MENU. The desktop now
+identifies the missing section and supplies the absent groups from
+owned captions. Partial resources retain their captured groups.
+
+[Regressions](validation/m5a-order-menus-regression.json) exercise live
+Radio, Construction, road and Railroad changes, restoration of the
+original road caption and a single lowercase r submission. The hotseat
+credits test previously selected the first matching route. It now checks
+that About is disabled and supplemental credits remain usable until
+expiry. These are display and routing checks. Eligibility still depends
+on the live command checks. The full matrix of work outcomes remains open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -676,7 +699,7 @@ to select a popup. Only the rerun using owned popup windows is counted.
 | MP05 | Home City · U04/C05 | open | — |
 | MP06 | Disband · U01/U04 | open | — |
 | MP07 | Build or join city · C01 | open | — |
-| MP08 | Terrain job · W04 | open | — |
+| MP08 | Terrain job · W04 | open | [Order menu context](#order-menu-context). |
 | MP09 | Pillage · W04 | open | — |
 | MP10 | Transport and landfall · U05 | open | — |
 | MP11 | Paradrop · U05 | open | [Paradrop](#paradrop). |
@@ -843,22 +866,22 @@ the specification does not remove the menu test.
 | 328 | MP01 | — | open | — |
 | 330 | MP01 | t | open | — |
 | 340 | MP01 | c in View | open | — |
-| 401 | MP07 | b | open | — |
-| 410 | MP08 | r | open | — |
+| 401 | MP07 | b | open | [Order menu context](#order-menu-context). |
+| 410 | MP08 | r | open | [Order menu context](#order-menu-context). |
 | 411 | MP08 | i | open | — |
 | 412 | MP08 | m | open | — |
 | 413 | MP08 | o | open | — |
-| 417 | MP08 | e | open | — |
-| 418 | MP08 | f for Settle | open | — |
+| 417 | MP08 | e | open | [Order menu context](#order-menu-context). |
+| 418 | MP08 | f for Settle | open | [Order menu context](#order-menu-context). |
 | 41b | MP02 | k | open | — |
 | 420 | MP08 | p or P for Settle | open | — |
-| 421 | MP09 | P | open | — |
-| 430 | MP10 | u | open | — |
+| 421 | MP09 | P | open | [Order menu context](#order-menu-context). |
+| 430 | MP10 | u | open | [Order menu context](#order-menu-context). |
 | 440 | MP04 | g | open | [Stack and city orders](#stack-and-city-orders). |
 | 441 | MP11 | p | open | [Paradrop](#paradrop). Authored mnemonic review open. |
 | 442 | MP12 | l | open | — |
 | 445 | MP05 | h | open | — |
-| 450 | MP02 | f for other roles | open | — |
+| 450 | MP02 | f for other roles | open | [Order menu context](#order-menu-context). |
 | 451 | MP02 | s | open | — |
 | 460 | MP06 | D | open | — |
 | 468 | MP03 | a | open | [Stack and city orders](#stack-and-city-orders). |

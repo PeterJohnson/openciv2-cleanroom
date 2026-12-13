@@ -15,11 +15,13 @@ namespace OpenCiv2.App;
 internal sealed partial class SinglePlayerView
 {
     private sealed record MenuContext(ClientIdentity Client, UnitTarget? Unit, CityTarget? City, MapPoint Cursor);
-    private sealed class MenuLeaf(string control, MenuItem item, string? initial, Func<bool>? available)
+    private sealed class MenuLeaf(string control, MenuItem item, int command, string caption, Func<bool>? available)
     {
         public string Control { get; } = control;
         public MenuItem Item { get; } = item;
-        public string? LastControlText { get; set; } = initial;
+        public int Command { get; } = command;
+        public string Caption { get; } = caption;
+        public string CurrentCaption { get; set; } = caption;
         public Func<bool>? Available { get; } = available;
     }
     private readonly Menu gameMenu = new();
@@ -160,7 +162,12 @@ internal sealed partial class SinglePlayerView
                 }
 
                 var mapped = new HashSet<string>(StringComparer.Ordinal);
-                var selected = classic.Groups.Select(group => new MenuGroup("classic." + group.Section, group.Label,
+                // Retain captured groups and their diagnostic. Supply only absent
+                // sections with owned captions, never by rereading an installation.
+                int captured = classic.Groups.Count;
+                var sections = classic.MissingSection is null ? classic.Groups.AsEnumerable()
+                    : classic.Groups.Concat(BundledDesktopMenu.Create().Groups.Where(g => classic.Groups.All(c => c.Section != g.Section)));
+                var selected = sections.Select(group => new MenuGroup("classic." + group.Section, group.Label,
                     new(SessionItems(group).Select((entry, index) =>
                     {
                         string? control = entry.Command == 0x701 && owner is HotseatDesktopGame
@@ -168,38 +175,39 @@ internal sealed partial class SinglePlayerView
                         if (entry.Command != 0)
                         { classicCommands.Add(("classic." + group.Section, entry.Command.ToString("x")), entry.Command); }
                         // The general editor also owns mode preparation and world edits.
-                        if (control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
-                            && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null && control != "encyclopedia")
+                        if ((classic.MissingSection is null || captured == 0 || classic.Groups.Contains(group)) && control is not null && DesktopMenuActions.ClassicEditor(entry.Command) is null
+                            && DesktopMenuActions.ClassicWorldEditor(entry.Command) is null && control != "encyclopedia" && !(control == "credits" && owner is HotseatDesktopGame))
                         { mapped.Add(control); }
                         return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
                             entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
                             control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
                     })))).ToArray();
-                if (authored)
+                int direct = authored ? 0 : captured == 0 ? selected.Length : captured;
+                foreach (var group in selected.Take(direct))
+                {
+                    AddGroup(group, true);
+                }
+
+                if (direct < selected.Length)
                 {
                     var supplement = new MenuItem { Header = MenuCaption(true, "&Commands"), Padding = new(6, 4) };
                     AutomationProperties.SetAutomationId(supplement, "single-player.menu/supplement");
-                    foreach (var group in selected)
+                    foreach (var group in selected.Skip(direct))
                     {
                         AddGroup(group, true, supplement);
                     }
 
                     gameMenu.Items.Add(supplement);
                 }
-                else
+                if (!authored)
                 {
-                    foreach (var group in selected)
-                    {
-                        AddGroup(group, true);
-                    }
-
                     var additional = DefaultMenuGroups(mapped).ToArray();
                     if (additional.Length > 0)
                     {
                         AddGroup(new MenuGroup("group.additional", "&More", new(additional.Select(group =>
                             new MenuEntry(group.Id, MenuEntryKind.Submenu, null, group.Label, group.Items)))), true);
                     }
-                    menuError.Text = classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ".";
+                    menuError.Text = classic.MissingSection is null ? "" : "MENU stopped at missing section " + classic.MissingSection + ". Using bundled commands for missing groups.";
                 }
             }
             catch (Exception error) when (error is ContentException or InvalidDataException or TextException or InvalidOperationException)
@@ -234,8 +242,13 @@ internal sealed partial class SinglePlayerView
         foreach (var leaf in menuLeaves)
         {
             bool exists = gameCommands.TryGetValue(leaf.Control, out var command);
-            leaf.Item.IsVisible = exists && command!.Visible;
-            leaf.Item.IsEnabled = leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
+            // P05 keeps the last order visibility when there is no active unit.
+            // The entire menu is discarded at a seat change.
+            if (leaf.Command is < 0x401 or > 0x480 || OrderFacts is not null || !exists)
+            {
+                leaf.Item.IsVisible = exists ? command!.Visible && MenuVisible(leaf.Command) : leaf.Command is 0x104 or 0x105 or 0x130 or 0x132;
+            }
+            leaf.Item.IsEnabled = exists && leaf.Item.IsVisible && command!.Enabled && (leaf.Available?.Invoke() ?? true);
             if (command?.Group == CommandGroup.Terrain)
             {
                 ToolTip.SetTip(leaf.Item, command.Hint ?? command.Label);
@@ -246,10 +259,11 @@ internal sealed partial class SinglePlayerView
                 leaf.Item.ToggleType = MenuItemToggleType.CheckBox;
                 leaf.Item.IsChecked = mark;
             }
-            if (leaf.Available is null && command is not null && command.Label != leaf.LastControlText)
+            string caption = leaf.Command == 0 && command?.Group == CommandGroup.Automation ? command.Label : OrderCaption(leaf.Command, leaf.Caption);
+            if (caption != leaf.CurrentCaption)
             {
-                leaf.Item.Header = new TextBlock { Text = command.Label };
-                leaf.LastControlText = command.Label;
+                leaf.Item.Header = MenuCaption(leaf.Command != 0, caption);
+                leaf.CurrentCaption = caption;
             }
         }
         bool RefreshGroup(MenuItem item)
@@ -260,9 +274,27 @@ internal sealed partial class SinglePlayerView
             }
 
             bool any = false;
-            foreach (var child in item.Items.OfType<MenuItem>())
+            Separator? divider = null;
+            foreach (var entry in item.Items)
             {
-                any |= RefreshGroup(child);
+                if (entry is Separator separator)
+                {
+                    separator.IsVisible = false;
+                    if (any)
+                    {
+                        divider = separator;
+                    }
+                }
+                else if (entry is MenuItem child && RefreshGroup(child))
+                {
+                    if (divider is not null)
+                    {
+                        divider.IsVisible = true;
+                    }
+
+                    divider = null;
+                    any = true;
+                }
             }
 
             item.IsVisible = any;
@@ -275,6 +307,97 @@ internal sealed partial class SinglePlayerView
 
         gameMenu.IsVisible = gameMenu.Items.Count > 0;
         menuError.IsVisible = !string.IsNullOrEmpty(menuError.Text);
+    }
+
+    // The direct key controller has its own P05 predicates. Re-evaluate
+    // popup-only eligibility on dispatch as well as when drawing the item.
+    private OrderMenuFacts? OrderFacts => panel.View.SinglePlayer?.ActiveUnit is { } active &&
+        terrainWork?.Unit == active ? terrainWork.Menu : null;
+
+    private bool MenuVisible(int id)
+    {
+        if (OrderFacts is not { } facts)
+        {
+            return true;
+        }
+
+        return id switch
+        {
+            0x401 or 0x41b => facts.Settler,
+            0x450 or 0x430 or 0x421 => !facts.Settler,
+            0x418 => facts.Settler && facts.Construction,
+            0x417 => facts.Settler && facts.Radio,
+            0x442 => facts.Radio,
+            0x413 => !facts.Settler || facts.CanProduceEngineers,
+            _ => true
+        };
+    }
+
+    private bool MenuEnabled(int id)
+    {
+        if (!MenuVisible(id))
+        {
+            return false;
+        }
+
+        if (id is 0x301 or 0x302)
+        {
+            return gameCommands[DesktopMenuActions.ClassicControl(id)!].Checked != true;
+        }
+
+        if (id is 0x120 or 0x9f0)
+        {
+            return owner is not HotseatDesktopGame;
+        }
+
+        if (id is < 0x401 or > 0x480 || id is 0x460 or 0x468)
+        {
+            return true;
+        }
+
+        if (OrderFacts is not { } facts)
+        {
+            return false;
+        }
+
+        return id switch
+        {
+            0x401 => facts.CanFound,
+            0x410 or 0x411 or 0x412 or 0x420 => facts.Settler,
+            0x413 => facts.Settler && facts.Engineer && facts.TransformationTarget is not null,
+            0x421 => facts.CanPillage,
+            0x430 => facts.Holds,
+            0x442 => facts.InCity,
+            _ => true
+        };
+    }
+
+    private string OrderCaption(int id, string original)
+    {
+        if (OrderFacts is not { } f)
+        {
+            return original;
+        }
+
+        string? title = id switch
+        {
+            0x401 when f.InCity => "Join city (&B)",
+            0x410 when f.Railroad => "Build &railroad",
+            0x411 when f.IrrigationTarget is { } target => "&Irrigate to " + Literal(target),
+            0x411 when f.Irrigated => "Build farmland (&I)",
+            0x412 when f.MiningTarget is { } target => "&Mine to " + Literal(target),
+            0x413 when f.TransformationTarget is { } target => "Transf&orm to " + Literal(target),
+            0x445 when !f.InCity => "Find &home city",
+            _ => null
+        };
+        if (title is null)
+        {
+            return original;
+        }
+
+        int hint = original.IndexOfAny(['|', '\t']);
+        return title + (hint < 0 ? "" : original[hint..]);
+        static string Literal(string text) => text.Replace("&", "&&").Replace('|', ' ').Replace('\t', ' ');
     }
 
     private IEnumerable<ClassicMenuItem> SessionItems(ClassicMenuGroup group)
@@ -375,7 +498,12 @@ internal sealed partial class SinglePlayerView
                 ulong generation = menuGeneration;
                 classicCommands.TryGetValue((group, entry.Id), out int command);
                 var (route, available) = CommandRoute(command, control);
-                menuLeaves.Add(new(control, item, gameCommands.GetValueOrDefault(control)?.Label, available));
+                if (command != 0)
+                {
+                    var supported = available;
+                    available = () => MenuEnabled(command) && (supported?.Invoke() ?? true);
+                }
+                menuLeaves.Add(new(control, item, command, entry.Label, available));
                 if (control == LocalGameplaySession.Council || command is 0x601 or 0x602 or 0x603 or 0x605 or 0x606)
                 {
                     item.AddHandler(PointerReleasedEvent, (_, e) => menuShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), RoutingStrategies.Tunnel);

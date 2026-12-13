@@ -108,7 +108,11 @@ internal static partial class DesktopAdvisorChecks
             var credits = view.GetLogicalDescendants().OfType<CreditsView>().Single();
             Require(owner.PrepareCreditsPages() is null && reads == 0, "authentication gate does not invoke credits provider");
             owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled();
-            Click(Find(view, "single-player.credits"));
+            var about = OpenClassicMenu(view, "PEDIA", 0x9f0);
+            Require(!about.IsEnabled, "P05 disables About in hotseat");
+            var localCredits = OpenMenuAction(view, "credits");
+            Require(localCredits.IsEnabled, "authenticated seat retains supplemental access to credits");
+            ClickMenuItem(localCredits);
             Require(credits.IsVisible && credits.Pages?.Observer.Observer.Value == 1, "authenticated seat can open credits");
             ulong cursor = owner.Player!.SubmissionCursor;
             for (int i = 0; i < 5; ++i) view.Tick(false);

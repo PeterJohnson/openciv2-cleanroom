@@ -11,6 +11,8 @@ using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
@@ -380,6 +382,33 @@ internal static partial class DesktopAdvisorChecks
                 Require(game.Player.SubmissionCursor == cursor, "r is inactive while viewing terrain");
                 ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x301));
                 view.Tick(false);
+                var actor = panel!.View.SinglePlayer!.ActiveUnit!.Value;
+                var worker = runtime.World.Entities.Units.At(actor.Slot);
+                var civ = runtime.World.Civilizations[worker.Owner.Value];
+                var advances = civ.Advances;
+                var originalFeatures = runtime.World.Map.TileAt(worker.Position).Features;
+                try
+                {
+                    runtime.World.Civilizations[worker.Owner.Value].Advances = default;
+                    view.Tick(false);
+                    Require(!OpenClassicMenu(view, "ORDERS", 0x417).IsVisible && !OpenClassicMenu(view, "ORDERS", 0x418).IsVisible,
+                        "airbase and fortress are hidden before the required advances");
+                    menu.Close();
+                    runtime.World.Civilizations[worker.Owner.Value].Advances = advances.With(AdvanceIds.Radio).With(AdvanceIds.Construction).With(AdvanceIds.Railroad);
+                    runtime.World.Map.TileAt(worker.Position).Features |= MapFeatures.Road;
+                    view.Tick(false);
+                    Require(OpenClassicMenu(view, "ORDERS", 0x417).IsVisible && OpenClassicMenu(view, "ORDERS", 0x418).IsVisible,
+                        "radio and construction show the two settler orders");
+                    Require(OpenClassicMenu(view, "ORDERS", 0x410).Header is AccessText { AccessKey: "r", Text: "Build _railroad\tr" },
+                        "railroad replaces road while preserving the shortcut");
+                }
+                finally
+                {
+                    menu.Close();
+                    runtime.World.Civilizations[worker.Owner.Value].Advances = advances;
+                    runtime.World.Map.TileAt(worker.Position).Features = originalFeatures;
+                    view.Tick(false);
+                }
                 var road = OpenClassicMenu(view, "ORDERS", 0x410);
                 Require(road.Header is TextBlock { Text: "Build road\tr" }, "road hint uses a tab");
                 menu.Close();

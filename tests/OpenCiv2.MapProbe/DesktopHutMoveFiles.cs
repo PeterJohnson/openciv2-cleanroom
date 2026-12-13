@@ -259,6 +259,8 @@ internal static class DesktopHutMoveFiles
                     {
                         var definitions = runtime.Process.Rules.Definitions;
                         definitions.Units[0] = definitions.Units[0] with { Abilities = new() { Paradrop = true } };
+                        if (drop == "trooper")
+                            definitions.Units[0] = definitions.Units[0] with { Role = OpenCiv2.Core.Rules.RuleRole.Attack, Attack = 4, Capacity = 0 };
                         definitions.Cosmic = definitions.Cosmic with { ParadropRange = 2 };
                         if (drop == "moved") world.Entities.Units.At(settler.Slot).MovesUsed = 1;
                         if (drop == "field") world.Map.TileAt(settler.Position).Features &= ~MapFeatures.CitySite;
