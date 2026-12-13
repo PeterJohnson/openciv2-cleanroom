@@ -1013,6 +1013,27 @@ available without another submission. A subsequent Replay began at frame
 zero, and answering closed the audience. Synthetic decoder and cleanroom
 game evidence only.
 
+## City missions
+
+[Twenty-four X11 runs](validation/m5a-missions.json) at both sizes used
+synthetic native positions. The first Right key after load reached Hilltop
+without a preliminary map click. Escape preserved the agent. Investigation
+opened a restricted city report and consumed one movement point. F3 withheld
+Cedar's treasury until an embassy disclosed 100 gold. With an existing
+embassy the menu omitted the duplicate action and retained investigation.
+
+Checked government and funds at the revolt decision. Declining, insufficient
+funds and immunity preserved the agent. Paying 71 or 142 from 10,023 and
+receiving 42 in plunder left 9,994 or 9,923 respectively. Both runs took
+advance 12 and listed Hilltop as owned. Selected theft delivered advance 12
+in F6 despite losing the agent. Production sabotage and water poisoning
+reported veteran returns to Homeland, confirmed against the live unit.
+
+[Desktop regressions](validation/m5a-missions-regression.json) cover
+advisors, private bindings and owner expiry. All 3,324 native
+cases passed. Local missions-native.json SHA-256
+`d763c95fc9676ddc71c53b005c139e4c499ddc21bc8371928bc9728858f007f6`. Cleanroom evidence only.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1077,7 +1098,7 @@ game evidence only.
 | CI11 | Supplies, growth and upkeep · C03–C05 | open | — |
 | CI12 | Order and celebration · C04/V02 | open | — |
 | CI13 | Wonder race and completion · C06/C08/P10 | open | — |
-| CI14 | City capture or revolt · C09/V01/V03 | open | — |
+| CI14 | City capture or revolt · C09/V01/V03 | open | [Partial coverage](#city-missions). |
 | CI15 | Capital threatened · C09/V01 | open | — |
 | CI16 | Turn news · F04/V01/W05 | open | — |
 | TR01 | Produce caravan or freight · C07 | desktop checked | [Production cargo](#city-notifications-and-cargo)  · [Dismissal](#science-and-research) |
@@ -1123,13 +1144,13 @@ game evidence only.
 | DP08 | Alliance called or violated · V04/V05 | desktop checked | [Allied appeals and follow-up](#incoming-contacts). |
 | DP09 | Withdraw troops or resolve intrusion · V04/V05 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
 | DP10 | Diplomatic news · V04/U06 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
-| ES01 | City mission · V06 §§3–4 | open | — |
-| ES02 | Technology theft · V06 §5 | open | — |
-| ES03 | Sabotage or poison · V06 §6 | open | — |
+| ES01 | City mission · V06 §§3–4 | desktop checked | [City missions](#city-missions). |
+| ES02 | Technology theft · V06 §5 | open | [Partial coverage](#city-missions). |
+| ES03 | Sabotage or poison · V06 §6 | open | [Partial coverage](#city-missions). |
 | ES04 | Plant device · V06 §7 | open | — |
-| ES05 | Incite revolt · V06 §8 | open | — |
+| ES05 | Incite revolt · V06 §8 | desktop checked | [City missions](#city-missions). |
 | ES06 | Unit mission · V06 §9 | open | — |
-| ES07 | Agent result · V06 §2 | open | — |
+| ES07 | Agent result · V06 §2 | open | [Partial coverage](#city-missions). |
 | ES08 | Incident and scandal · V06 §11 | open | — |
 | HL01 | Civilopedia and contextual help · P04/P08 | open | [Civilopedia](#civilopedia). |
 | HL02 | Advances and technology tree · P08 §§12–13 | open | [Civilopedia](#civilopedia). |

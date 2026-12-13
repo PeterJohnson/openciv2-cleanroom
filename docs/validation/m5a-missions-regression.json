@@ -1,0 +1,60 @@
+{
+  "build/m5a/ship-regmissions9/desktop-advisors": {
+    "identitySha256": "e5fb0e570e65d4d2fd9d9f5760cd957d52994ba4cc437ddcca6ab1f818a3784c",
+    "result": {
+      "passed": true,
+      "checks": 1577,
+      "councilVideo": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "c281dd8fcdbcb99368ed5811e6df8811f72f62858d1735679bd88a0af412ba40",
+      "OpenCiv2.Desktop": "92969b4261819bc3c0833c717df6fda63663e751f2c8a9a8644ffbb1911441eb"
+    }
+  },
+  "build/m5a/ship-regmissions9/desktop-bindings": {
+    "identitySha256": "b9e169b72dead6c0d791809a826df647c4eaea7ab44e4b9a68e4ac30df61dc00",
+    "result": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "c281dd8fcdbcb99368ed5811e6df8811f72f62858d1735679bd88a0af412ba40"
+    }
+  },
+  "build/m5a/ship-regmissions9/desktop-hotseat-owner": {
+    "identitySha256": "0eff5f18dbd3b25030bbadb240f17e4e7be66cad60838968372962e9663a4d78",
+    "result": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "f185f4f072e5148405d4df60293fed9eba19fb05ac97ad3359fca7d330422404",
+      "OpenCiv2.MapProbe": "c281dd8fcdbcb99368ed5811e6df8811f72f62858d1735679bd88a0af412ba40"
+    }
+  }
+}

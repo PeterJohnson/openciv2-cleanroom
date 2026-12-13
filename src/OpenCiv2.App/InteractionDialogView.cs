@@ -267,6 +267,7 @@ internal sealed partial class InteractionDialogView : UserControl
             card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
             title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             ClearForeign();
+            var mission = MissionDisplay.Read(view.Spec);
             var audience = AudienceDisplay.Read(view.Spec);
             var foreign = ForeignDisplay.Read(view.Spec);
             var research = ResearchDisplay.Read(view.Spec);
@@ -432,12 +433,16 @@ internal sealed partial class InteractionDialogView : UserControl
                     detail = "Keep playing the current turn";
                 }
 
+                if (mission?.Price is int price && value > 0)
+                {
+                    detail = $"{price * value} gold";
+                }
                 if (audience is { Menu: true } && value is 3 or 4)
                 {
                     detail = "This request can end the audience.";
                 }
                 bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
-                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: foreign is not null || audience is not null);
+                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration, compact: foreign is not null || audience is not null || mission is not null);
                 if (wake)
                 {
                     AutomationProperties.SetName(button, label);
@@ -451,7 +456,7 @@ internal sealed partial class InteractionDialogView : UserControl
                     // The portrait owns this exact reply button.
                     continue;
                 }
-                if (audience is not null || foreign is not null || research is not null)
+                if (mission is not null || audience is not null || foreign is not null || research is not null)
                 {
                     continue;
                 }
@@ -517,6 +522,10 @@ internal sealed partial class InteractionDialogView : UserControl
             {
                 ShowAudience(identity, audience, view.Spec.Prompt);
             }
+            else if (mission is not null)
+            {
+                ShowMission(mission, view.Spec.Prompt);
+            }
 
             if (display is not null)
             {
@@ -549,6 +558,11 @@ internal sealed partial class InteractionDialogView : UserControl
             AutomationProperties.SetAutomationId(Cancel, "dialog.cancel");
             Cancel.Click += (_, _) => Respond(identity, null);
             body.Children.Add(Cancel);
+            if (mission is not null && mission.SeparateCancel && view.Spec.Cancellable)
+            {
+                Cancel.Content = "Cancel";
+                initialReply = Cancel;
+            }
         }
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
@@ -595,7 +609,7 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        Cancel.IsVisible = MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

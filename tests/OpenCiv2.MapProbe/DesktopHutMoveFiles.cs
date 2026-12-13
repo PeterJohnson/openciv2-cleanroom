@@ -65,6 +65,42 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (foreignReport is "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke" or "incite" or "immune" or "doublepay" or "theft" or "sabotage" or "poison")
+            {
+                FoundationSuite.WithNativeEspionageOwner((game, runtime, unit, city) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    ref var target = ref world.Entities.Cities.At(city.Slot);
+                    int other = target.Owner.Value;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var them = ref world.Civilizations[other];
+                    target.Name = "Hilltop";
+                    world.Names[actor].Tribe = "River League";
+                    world.Names[actor].Adjective = "River";
+                    world.Names[other].Tribe = "Cedar Union";
+                    world.Names[other].Adjective = "Cedar";
+                    world.Names[other].Leader = "Morgan";
+                    us.Treaties[other].Contact = them.Treaties[actor].Contact = true;
+                    us.LastContactTurn[other] = them.LastContactTurn[actor] = world.Globals.Turn;
+                    if (foreignReport == "established") us.Treaties[other].Embassy = true;
+                    if (foreignReport == "broke") us.Gold = 1;
+                    if (foreignReport == "immune") them.Government = Government.Democracy;
+                    us.Advances = default;
+                    us.NumAdvances = 0;
+                    them.Advances = default(AdvanceSet).With(12).With(13);
+                    them.NumAdvances = 2;
+                    for (int i = 0; i < RuleLimits.Advances; i++)
+                    {
+                        world.Globals.AdvanceKnownBy[i] = world.Globals.AdvanceKnownBy[i].With(actor, false).With(other, i is 12 or 13);
+                    }
+                    world.Globals.ActiveUnit = unit.Slot;
+                    world.MovementMode = MovementMode.MoveUnits;
+                    Write(game, runtime, unit);
+                });
+                return;
+            }
             if (foreignReport is "warning" or "withdraw" or "violate" or "democracy" or "demand")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>

@@ -1,0 +1,1110 @@
+[
+  {
+    "path": "build/m5a/foreignestablished800-9/receipt.json",
+    "sha256": "8676d5aba78b7a7258a21f8e26aa9eab49753c2f7238797ee68cd16d691168b1",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "d419ceef86f4eae5f47d220fc699e316a64ea20d59eeed147b99780b68dcc796",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "495c02dfb776dda5c725e9974d7f481d21f5fb69571f36189a7ba4f9cfd079b0",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "6f4ce602273fbf840254cd2262c791531cac766ce9d488da5db8d8492d3f8688",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e720e21ffbcd0b517778b3f1dbd4a3fcba3c80f9f622e6778e5385d61eda8323",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign",
+        "sha256": "02c4816e8bc1926d6aa14f04b826de99cfe1dc487ccbc3faaa3d6f21a5111522",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. Treasury: 100."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignestablished1200-9/receipt.json",
+    "sha256": "12d95c661d64b37b1e3de335d70abaf678a99d9d5ca93a2c55c7369e01246794",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "fdfd25cc15681110b276827d6296e59318093451cbff63c0f79b7d427e802929",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "68b265f7a5f162523b324a0e590df447da53bde218d7722b602416b5f1760c67",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "a1e7ed230fc394a121ba2fde1e4ade55f396c27d8d0a71b6bb3d439ea76254d4",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "5471967aa56232911f2279390b1c88a274ff0c3938483483faf20b0ad152cea2",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign",
+        "sha256": "298558d13c238da2d5d0a76137de797616bc2a30c021c84e5c401b3df165efe7",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. Treasury: 100."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignspyback800-9/receipt.json",
+    "sha256": "630cad8386f73b638f51acce5de704d20ea2fb75bd629573d0b8421b65729fd1",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "83c1e1890da4c63afbc802123f7615ce23319c739a2506f3a03098d02a0c57ce",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignspyback1200-9/receipt.json",
+    "sha256": "34ddf412e18cfa7eb05eaaf5fed64868c0071dc74457d298bf31d8c9e9a8a55c",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "80ece44e4a9994023c24fff00ddf94c09c0a977f26f35fb0d8794c58444941cc",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "252b08ffbf3d23255f4a33db1bdecd872c4370994405bdcb8d8f27a3225ccd4d",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignembassyvisit800-9/receipt.json",
+    "sha256": "21809c81ea44f36b0e3a44640dab384624f71db14cfd64bcb7f7eebaa52d6a33",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "0dff9249291001cb05558a6d015b0300293a3f5f6c9ec5da9add463cbcb6f6d0",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "00f67135c5e6b1c3039dbf7fd9d1f35f6ac7d651164f72984f6d86600b36e047",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e720e21ffbcd0b517778b3f1dbd4a3fcba3c80f9f622e6778e5385d61eda8323",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign",
+        "sha256": "602346aafb8a704b8c8eca79c1f51cba3d3d778b09075e7a0b40e1cd000ec071",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. Treasury: 100."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignembassyvisit1200-9/receipt.json",
+    "sha256": "8007c5be228c4b0686306403f8fd18f9dbda0149cfdc309664e0a6de013c3411",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "0aadf97df3b980aaa068a5796eb8121330b30fc7e9354c370d9cbc142345766f",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "098c58ffdd6a19a3921a043ae79913787e0128a4e0228da830528c3477291557",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "d544028bc3d1d06642928f93ac0e167cd6a9fefc201afa3f409bad5068113157",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "5471967aa56232911f2279390b1c88a274ff0c3938483483faf20b0ad152cea2",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign",
+        "sha256": "ab8e86ead81fe2aac7c281fa477191f0ff2433fe0beaf922701fb08da0fd1ae8",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. Treasury: 100."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigninvestigate800-9/receipt.json",
+    "sha256": "1a0d142000eecb67de1b1339a28264b93dc07a19b0500f1162ccf833082c252b",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "57f93eb312074db79e4d3f74b00189fd4a1598e9e7c9694467c492eb962a32f0",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "report",
+        "sha256": "6f4ce602273fbf840254cd2262c791531cac766ce9d488da5db8d8492d3f8688",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e720e21ffbcd0b517778b3f1dbd4a3fcba3c80f9f622e6778e5385d61eda8323",
+        "size": "800x600"
+      },
+      {
+        "name": "foreign",
+        "sha256": "d904f8458dc654882d27e4cd7ced31145749e5844c91e12b1c280f3124305459",
+        "size": "800x600"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigninvestigate1200-9/receipt.json",
+    "sha256": "881f20f94a1819b7636c7ad354361d4a3e6eeafab1ea559f5a2e250d6dc1d2f9",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "b3df902b0e7567d09c52d481fa5fcdc4f70fae60160b6018604de1af45286f0e",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "report",
+        "sha256": "a1e7ed230fc394a121ba2fde1e4ade55f396c27d8d0a71b6bb3d439ea76254d4",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "68212bd091f7d0c7f5fb9fa8c46f204089b86a0759750c1231ae8707d7762c3b",
+        "size": "1200x850"
+      },
+      {
+        "name": "foreign",
+        "sha256": "ca76bbb0ebc347626d09245c88effd1dde2cec2a72b64340822c6875336ad4ac",
+        "size": "1200x850"
+      },
+      {
+        "name": "disclosure",
+        "heading": "Leader Morgan of the Cedar Union: diplomaticAttitudes 3; Peace. No embassy."
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignquote800-9/receipt.json",
+    "sha256": "a12cdfbe12f5adb8eb94f3fcd2556bba5303ce8ebb3cac7387fc7b3208dd194c",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "ef0e99f121e0316c83266e3ae101caa3862ab218b9269a0b5d5e66730c5bc2d4",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "acff0bcc6dd548651c7507771586012c55ec7e8dd606af012869300dc7dba5c0",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignquote1200-9/receipt.json",
+    "sha256": "54cdd9f6a17717b4a3b8bef7b5f10b998ca7d560bc232ca3cf480b7f548880a8",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "77e329a768213d505f04b5ced3b44f37eb04169baf4cf7d1578c639cc3e823e5",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "61a077f8a5c706c586e0eca7fca04f83476844ee8788a3cf8884b14aa12449fd",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "252b08ffbf3d23255f4a33db1bdecd872c4370994405bdcb8d8f27a3225ccd4d",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignbroke800-9/receipt.json",
+    "sha256": "679e0cd6da0c8c59387e5daf8c5a740d1e3522414c06afa1947f8092d0656564",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "923fb8a52e853a00f8eb00b0d3dbc394d5c88c2c0d852cc773fe8ea62b7c39c7",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "f03a34d0133edad1a88ca33319fb41b497fb856c9a36591871745c2a84aacd52",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "bd2a9d39f325a1c37f88f0010e002e3897e62f9357fa0cf2e3f9dc3b8352fe5e",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "ef2077ee651876f9563524bde436381eae78e4ec3f5740c0266dcc5f91129b8f",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "f03a34d0133edad1a88ca33319fb41b497fb856c9a36591871745c2a84aacd52",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 1,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignbroke1200-9/receipt.json",
+    "sha256": "5473da39122e484fa77883a8cddb13cff010985fb857af472f5846788681a05c",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "056f65937ccede7758fb6ab9b04f6c8124cd1111fd227c729d091d8dc821ecdf",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "4c1a91a2daa4309730c57e05ddd686ccaca3643361b3d3fd9b682497f26a6e62",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "328af01e5decfb6fdd56fc8fdd415b7b1c9ccb7cc1aa3622c55783d59bcea172",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "e5fa00f29a8d36fe472e8e4e7f7dcfc2d382bf464645315e368f0fd73cf8c25f",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "14b31ac5aaf41cc06586dbb2e240c5d0643c1b3d3a84ee5ffb8c4cfc3b2c88f8",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Recommended research: Advance 47.",
+        "gold": 1,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignincite800-9/receipt.json",
+    "sha256": "7abad0c5aadc2e17c22271a7f87596931db34e0ea2b9571d9a78dc06e3d36cd2",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "4195b8a2f7d29be76f5ed78599d71f60212c6a3b893f639b231751e1b8cc1188",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "acff0bcc6dd548651c7507771586012c55ec7e8dd606af012869300dc7dba5c0",
+        "size": "800x600"
+      },
+      {
+        "name": "acquire",
+        "sha256": "e91ea717e6661f8c693521783f010f1cee6260fbb110ee3d544a8dc5b0ef84d3",
+        "size": "800x600"
+      },
+      {
+        "name": "capture",
+        "sha256": "c7d86ce4628c8a98294e67193b3964f1406bb89adeb93f8fb44fcd6c2e62e934",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "7ca52ee31183c56c83c130b865fdeccc844c360e5e32ee1e1bee815a0eb733be",
+        "size": "800x600"
+      },
+      {
+        "name": "plunder",
+        "sha256": "4e278eaef100ca3a25ba0b665f214d1957c17889890eee8042e94c3b7abfe130",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Advance 12\nRequires: None.",
+        "gold": 9994,
+        "units": 0,
+        "towns": [
+          "Homeland",
+          "Hilltop"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignincite1200-9/receipt.json",
+    "sha256": "8621281dc440d9d9515b1ed1d9c673e2d499289f1ef79333745fc661560b1d6a",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "8d61181ed594768cd8c67e631bb5e8abb6a1d591d4fa8caccfa1ea1203ce2c44",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "0c6e657bf6b273712a64d16530b5eecdeb0a9f765acf22d9c5f2072994178381",
+        "size": "1200x850"
+      },
+      {
+        "name": "acquire",
+        "sha256": "dbf55d7c68ab0b7eff991c7e9d90cf6dbd77373e60e9c55ee2dc040eaf4d9aad",
+        "size": "1200x850"
+      },
+      {
+        "name": "capture",
+        "sha256": "1c7317c447b79fff046b0c517a899910e9d216096d0c7308d79095ab2f766d85",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "9e0f91d18d81997cc5d5022937f6572f1de058cf9f9e161c88bc07e0d9c236de",
+        "size": "1200x850"
+      },
+      {
+        "name": "plunder",
+        "sha256": "2ed3e6efe5160c7b819f462efbfb564af3881cbdf4169e9a0b9e85a94b2442b5",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Advance 12\nRequires: None.",
+        "gold": 9994,
+        "units": 0,
+        "towns": [
+          "Homeland",
+          "Hilltop"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignimmune800-9/receipt.json",
+    "sha256": "57b40164d8d58a854c4c7df0b215a1e5b989c78b378945baf5daef40b22ae713",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "4b71637f6c8a87ecb6a3603332fd8ee8d5a7dd10b960c552d2558379e88147d4",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "7f3c3d91113ee7fe0df58e35874b5e486d7488f8e061bdb7377daa5418dba4d6",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Hilltop cannot be incited to revolt under governments 6.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignimmune1200-9/receipt.json",
+    "sha256": "b430900fe05c13d998ec1a87071187dabcbb6bc28285c17fbd6ef08ef045f6c2",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "88e4637bd1ba68c4c229127d0756fa8268dc24d6765f93a4d1d5bb7e0a98d8a5",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "6bf58e5ec761c098923645344309b8448d00203bd79ef3197c9ab148f7777eba",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "Hilltop cannot be incited to revolt under governments 6.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigndoublepay800-9/receipt.json",
+    "sha256": "1e2b8668c0c3e646bf1ea21378ce839d8c095111579841437bd8338bf4b5e054",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "02a501a4ebc27b043228003bc336baa404439b246113abdebc2cb9fd57991968",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "quote",
+        "sha256": "acff0bcc6dd548651c7507771586012c55ec7e8dd606af012869300dc7dba5c0",
+        "size": "800x600"
+      },
+      {
+        "name": "acquire",
+        "sha256": "d5ff20432e026085244be94e362e6ae64ab9abf44e457dd1f6e9c1080074f111",
+        "size": "800x600"
+      },
+      {
+        "name": "capture",
+        "sha256": "1fef710e7e25372df55bbc6c9a5b3dabd7e3f15a9c5d4a172f85ea25f61db94e",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "abc2e30d0e8d6b2ecedbee2ce936e3ef3dc0ed962c6d16787778c567d8dc7715",
+        "size": "800x600"
+      },
+      {
+        "name": "plunder",
+        "sha256": "e2eeedadcecc90c1821fe4a82939477343454089aeb605db391cc3ea6b087b4b",
+        "size": "800x600"
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Advance 12\nRequires: None.",
+        "gold": 9923,
+        "units": 0,
+        "towns": [
+          "Homeland",
+          "Hilltop"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigndoublepay1200-9/receipt.json",
+    "sha256": "50cd64c97b1a999b9aa482bbb4da951dac5308858f6d95fe9b5696bd9b05cccc",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "9cde82d77e57b86b8022f7c54b210144424e328cb50be5eff8a1c99ece9cf5a4",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "098c58ffdd6a19a3921a043ae79913787e0128a4e0228da830528c3477291557",
+        "size": "1200x850"
+      },
+      {
+        "name": "quote",
+        "sha256": "61a077f8a5c706c586e0eca7fca04f83476844ee8788a3cf8884b14aa12449fd",
+        "size": "1200x850"
+      },
+      {
+        "name": "acquire",
+        "sha256": "3bf10cc3f48f70b8d5fddc1fc4304e40dba8e402469403a8fa386ffb1e8fed32",
+        "size": "1200x850"
+      },
+      {
+        "name": "capture",
+        "sha256": "b4f3991b9d4206835e40442f80d0f5ba635d43d68afc665465d50a5c4a2141b3",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "ad2ebc728c8591b9e4cb3c36f49d736526b3e526d3ce46d68735585aac454305",
+        "size": "1200x850"
+      },
+      {
+        "name": "plunder",
+        "sha256": "27ce85ea34c192874dd240889e79aaeb7ca98f5cfd66f56178f302f6116fea01",
+        "size": "1200x850"
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Advance 12\nRequires: None.",
+        "gold": 9923,
+        "units": 0,
+        "towns": [
+          "Homeland",
+          "Hilltop"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigntheft800-9/receipt.json",
+    "sha256": "230ce6fefe2ff1317785e5032a458d2d8a7bda0dc79d4cb2f3cf077fd4c02df4",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "47c5266cde013a2273eca304113829e325c78910f81def8a0232c478cdb66326",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ca9744b12930a5d1af496bbe863162da498ae23f67da3bb6cdf5fd0d57fa98d1",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "e2f090c052710839fe4637894f9959d4f0900a5a62a99292c0c2f696d29cb170",
+        "size": "800x600"
+      },
+      {
+        "name": "stolen",
+        "sha256": "d7589a76bb1a99d478428f9b0725326c51e00d2468b2d6c6d9105f82e3e8c202",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "a13deab5b38209f48a42e2f3b7c3a0592090073697068cba68d8d9bab620f400",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "9ae35cee46b960e5c6527cc13cb7fbadd7327dd35c9c25acf189d4eff10156ac",
+        "size": "800x600"
+      },
+      {
+        "name": "science",
+        "sha256": "7223a851e3049cb64377e10d5642109cfacc97b66df3f3902318fc643f060d6d",
+        "size": "800x600"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your espionage against the Cedar Union has become a cause for war.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreigntheft1200-9/receipt.json",
+    "sha256": "97663410c6a9319df550d22a531fbdf104b04fd4870f7dc7399aad46c8e3e380",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "d202106c5c84a6abd58a0b15e184a0f6cb56c37a766d8eb7c78aa14e8dd63868",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "b323141c315d78521c8573adfe45897385e2f6059aeb581a7a28cb9bf1bb8f59",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "7d8c2c9f3144b94c0ad1d651e12b05386645bebee39ccd459140fd975b594065",
+        "size": "1200x850"
+      },
+      {
+        "name": "stolen",
+        "sha256": "31b4445068be59da88f397c2f6cc2021fc5386f3507cda3af3ddb95cd2d53ea3",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "4e93c3806ad05cc72fecff1d7a549701632ae8fdda7aea5ae2fb8cc6b20f334b",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "06a4657184f7cbe999747f1bda4e3d97a22defb1bb84927913f5595173c36940",
+        "size": "1200x850"
+      },
+      {
+        "name": "science",
+        "sha256": "a39005b4ac1d25e266d78b6dffb6430ae9c7621a7d24cee133b2c0d22561bdd2",
+        "size": "1200x850"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your espionage against the Cedar Union has become a cause for war.",
+        "gold": 10023,
+        "units": 0,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignsabotage800-9/receipt.json",
+    "sha256": "3ed6c7a51064d81e399cc645015a8f6d2520a56a0151e40be00f51d52492c548",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "c58544d6871225a22f366b37de260c8fd82f5723c4274120ec9f2cb79f05cc12",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "e2f090c052710839fe4637894f9959d4f0900a5a62a99292c0c2f696d29cb170",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "510782b8a11f302ff8e60aa3a9a69d8af6f49ba32383b0cc916308317ec5d1c7",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "352fde292e4886a12720d8b49815740830f5e1e211ddc134b6014c571b2178dc",
+        "size": "800x600"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents sabotaged production of improvements 10 in Hilltop.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignsabotage1200-9/receipt.json",
+    "sha256": "6d339bf465837eb7d3e1fe028c67f16d3e51c41461f53c669b4ca9556ae710ae",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "115c15e177f36483fc7ee81d888eda971e1d521d20c19788985f4dce95e4cb67",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "85410c886a747e65f87cdcd42b37da502ac2954c769afa51a410f8f7032b6e4f",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "2c9db8ba5fb9acf18a9c12132e8a193de0ec204fd11be6444e45ade19f463580",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "a99480e06c2d95c8a8d81fe9001e7e1db3b7f0d68812e1c0296663c8468d5d2f",
+        "size": "1200x850"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents sabotaged production of improvements 10 in Hilltop.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignpoison800-9/receipt.json",
+    "sha256": "a940c49d1fdd5f141c3ac88ce5b875ba371a5959fd114c98e135a928fb994011",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "7f9763bbc48609c6174da9e4d8eb1343a22d2abcba95fbf52762ebc1229eb6b3",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "36fd10da8eca5627b5ec267f275a1fd0f0c6219dc820a029f164c840b602ffc2",
+        "size": "800x600"
+      },
+      {
+        "name": "missions",
+        "sha256": "81f824cc032d57aa486afe76a05e13e5b2a0a07321bc68bac74ca83533a704d0",
+        "size": "800x600"
+      },
+      {
+        "name": "breach",
+        "sha256": "8ec4da062f1082109f656a29cd65604d5477fd48bde38c617993b3eb071025f3",
+        "size": "800x600"
+      },
+      {
+        "name": "outcome",
+        "sha256": "dc283e0e70567de5e7b8ceddf3f7cbf8c2ba0f7de8e66bb1120fb61ce930b87d",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "af92843bf6afe39675278cbe7f5d4c8d3a05d5127b6e17a4170d1f8813673a81",
+        "size": "800x600"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents poisoned the water supply of Hilltop.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  },
+  {
+    "path": "build/m5a/foreignpoison1200-9/receipt.json",
+    "sha256": "9d958aac1714ecbd62f8083d10268d619b285ee576d435357d24c37a48f741ab",
+    "driver": "3aae0bb66f668393a7980cced0c1e88a215fc678beba2528742267643452723d",
+    "fixture": "6aafcc86c1ab6098b910070c85d422ba64506432a17e78722878d33e807dca53",
+    "checks": [
+      {
+        "name": "agent",
+        "sha256": "ae5224d8831f37c4ebe7dad8596196e09ad39605a16f2cda9c0235b51ad48d2e",
+        "size": "1200x850"
+      },
+      {
+        "name": "missions",
+        "sha256": "7a1fad1e751591958a7a9e18b353d4cafa9cd7fd2da9865e4bd1a859576555c0",
+        "size": "1200x850"
+      },
+      {
+        "name": "breach",
+        "sha256": "e66b710e8bb4d06a8b37b7eb7de7e02a724cc06e6906107c0edb364ec0b024f8",
+        "size": "1200x850"
+      },
+      {
+        "name": "outcome",
+        "sha256": "e645cc06943b562904b2659dcc6cf3e34452c575a1df99897f922624d55d0254",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "1141ac98dc26d9a567f61e812b5b8cf30f280e81ca31ac944d9271e6a14baf42",
+        "size": "1200x850"
+      },
+      {
+        "name": "agent-result",
+        "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents poisoned the water supply of Hilltop.\nRecommended research: Advance 47."
+      },
+      {
+        "name": "mission-result",
+        "strip": "End of turn  \u00b7  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+        "gold": 10023,
+        "units": 1,
+        "towns": [
+          "Homeland"
+        ]
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "4164247c5df1359adae54a6c98fa13868e72675e39fad520b497b3cb1f1d7285"
+  }
+]

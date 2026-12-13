@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -658,7 +658,114 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign in ('warning', 'withdraw', 'violate', 'democracy', 'demand'):
+            if args.foreign in ('established', 'spyback', 'embassyvisit', 'investigate', 'quote', 'broke', 'incite', 'immune', 'doublepay', 'theft', 'sabotage', 'poison'):
+                def reply(value):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(value)])
+                def ask(key):
+                    return wait(lambda s:(s.get('prompt') or '').startswith(key))
+                wait(lambda s:s['commandState']['move.1']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])
+                capture('agent')
+                driver.key('Right')
+                offered=wait(lambda s:(s.get('mission') or {}).get('Agent')==47)
+                capture('missions')
+                assert offered['mission']['Location']=='Hilltop'
+                choices={'1','2','3','4','6'}
+                if args.foreign!='established': choices.add('0')
+                assert set(offered['choices'])==choices,offered['choices']
+                before=start['play']['Gold']
+                if args.foreign=='spyback':
+                    driver.key('Escape')
+                elif args.foreign=='embassyvisit':
+                    reply(0)
+                    embassy=ask('Intelligence:')
+                    capture('embassy')
+                    assert 'Cedar Union' in embassy['prompt']
+                    reply(0)
+                elif args.foreign in ('investigate','established'):
+                    reply(1)
+                    visit=ask('City: Hilltop')
+                    capture('report')
+                    assert set(visit['choices'])=={'0'} and not visit['cityOpen']
+                    assert visit['command']['Interaction']['Spec']['CityReport']['Owner']['Value']==1
+                    driver.key('b')
+                    unchanged=read()
+                    assert unchanged['command']['Interaction']['Id']==visit['command']['Interaction']['Id']
+                    reply(0)
+                elif args.foreign in ('quote','incite','broke','doublepay','immune'):
+                    reply(6)
+                    if args.foreign!='immune':
+                        quote=ask('Insufficient' if args.foreign=='broke' else 'Incite a revolt')
+                        capture('quote')
+                        assert str(before) in quote['mission']['Context']
+                        assert '71' in quote['prompt']
+                        if args.foreign=='broke': assert set(quote['choices'])=={'0'}
+                        price={'incite':1,'doublepay':2}.get(args.foreign,0)
+                        reply(price)
+                        if price:
+                            ask('Choose captured technology')
+                            capture('acquire')
+                            reply(12)
+                            acquired=ask('City: Hilltop')
+                            assert acquired['command']['Interaction']['Spec']['CityReport']['Owner']['Value']==4
+                            capture('capture')
+                            reply(0)
+                else:
+                    reply({'theft':2,'sabotage':3,'poison':4}[args.foreign])
+                    ask('Risk a treaty')
+                    capture('breach')
+                    reply(1)
+                    if args.foreign=='theft':
+                        ask('Choose technology to steal')
+                        reply(1)
+                        ask('Choose captured technology')
+                        capture('stolen')
+                        reply(12)
+                closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                capture('outcome')
+                assert closed['play']['Gold']==before-{'incite':29,'doublepay':100}.get(args.foreign,0),closed['play']['Gold']
+                assert closed['command']['Correlation']==offered['command']['Correlation']
+                towns=[r['Name'] for r in closed['cities']['Records']]
+                assert ('Hilltop' in towns)==(args.foreign in ('incite','doublepay'))
+                if args.foreign=='immune': assert 'cannot be incited' in closed['strip']
+                if args.foreign in ('spyback','quote','broke','immune','investigate','established','embassyvisit'):
+                    agent=closed['play']['Units'][0]['Unit']
+                    expected=dict(start['play']['Units'][0]['Unit'])
+                    if args.foreign in ('investigate','established','embassyvisit'): expected['MovesUsed']+=1
+                    assert agent==expected,agent
+                if args.foreign in ('embassyvisit','investigate','established'):
+                    driver.key('F3')
+                    heading=ask('Foreign Minister')
+                    capture('foreign')
+                    row=next(line for line in heading['prompt'].splitlines() if 'Cedar Union' in line)
+                    assert ('No embassy.' if args.foreign=='investigate' else 'Treasury: 100.') in row,row
+                    checks.append(dict(name='disclosure',heading=row))
+                    reply(-1)
+                if args.foreign in ('theft','sabotage','poison'):
+                    driver.click(window,read()['controls']['tools'])
+                    log=wait(lambda s:s.get('log'))['log']
+                    capture('result')
+                    if args.foreign=='theft':
+                        assert not closed['play']['Units'] and 'died during' in log and 'cause for war' in log,log
+                        driver.key('Escape')
+                        wait(lambda s:s.get('log') is None)
+                        driver.key('F6')
+                        science=wait(lambda s:s.get('advisorPrepared') and s['advisorKind']==6)
+                        assert any(r['Key']=='advance.12' for r in science['advisorRows'])
+                        capture('science')
+                        driver.key('Escape')
+                    else:
+                        assert ('sabotaged production' if args.foreign=='sabotage' else 'poisoned the water') in log,log
+                        assert 'Hilltop' in log and 'veteran' in log and 'Homeland' in log,log
+                        assert closed['play']['Units'][0]['Unit']['Position']==start['cities']['Records'][0]['Position']
+                    checks.append(dict(name='agent-result',log=log))
+                if args.foreign in ('incite','doublepay'):
+                    driver.click(window,read()['controls']['tools'])
+                    log=wait(lambda s:s.get('log'))['log']
+                    capture('plunder')
+                    assert 'Plunder: 42 gold' in log,log
+                checks.append(dict(name='mission-result',strip=closed['strip'],gold=closed['play']['Gold'],units=len(closed['play']['Units']),towns=towns))
+            elif args.foreign in ('warning', 'withdraw', 'violate', 'democracy', 'demand'):
                 def reply(value):
                     time.sleep(.3)
                     driver.click(window,read()['choices'][str(value)])

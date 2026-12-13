@@ -10,7 +10,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
-if (args is ["--desktop-foreign-fixture", string foreignFile, "warning" or "withdraw" or "violate" or "democracy" or "demand" or "assist" or "declinehelp" or "compulsory" or "news" or "receive" or "rebuff" or "consult" or "nuclear" or "peace" or "cease" or "senate" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold" or "share" or "vacant" or "unit" or "rejected" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant" or "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"])
+if (args is ["--desktop-foreign-fixture", string foreignFile, "established" or "spyback" or "embassyvisit" or "investigate" or "quote" or "broke" or "incite" or "immune" or "doublepay" or "theft" or "sabotage" or "poison" or "warning" or "withdraw" or "violate" or "democracy" or "demand" or "assist" or "declinehelp" or "compulsory" or "news" or "receive" or "rebuff" or "consult" or "nuclear" or "peace" or "cease" or "senate" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold" or "share" or "vacant" or "unit" or "rejected" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant" or "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"])
 {
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
     return;

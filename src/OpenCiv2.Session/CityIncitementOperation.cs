@@ -67,6 +67,7 @@ internal static class RevoltInteraction
                     : $"Incite a revolt in {offer.Request.CityName} for {offer.Request.Price}?";
                 prompt = new(title, recipient(offer.Request.Actor), new CommandValue.City(offer.Request.City), new(options.Select(o => o.Value)))
                 { Options = new(options) };
+                MissionDisplay.Revolt(prompt, context, offer.Request);
                 break;
             case RevoltDecision.Lifecycle incident:
                 prompt = LifecycleInteraction.Prompt(context, incident.Decision, recipient, ref intelligenceWindow, intelligence);

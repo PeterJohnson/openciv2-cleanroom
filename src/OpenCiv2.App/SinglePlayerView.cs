@@ -662,7 +662,22 @@ internal sealed partial class SinglePlayerView : UserControl
     { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.ZoomCity = presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
-    internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
+    internal void Activate()
+    {
+        RefreshGraphics(force: true);
+        map.Activate();
+        Refresh();
+        // Give the newly attached map its first key without waiting for a click.
+        // A pending decision, private handoff or open desk owns its own focus.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (map.IsEffectivelyVisible && map.IsEffectivelyEnabled && !IsKeyboardFocusWithin
+                && hotseatGate?.IsVisible != true && !dialog.IsVisible && !desk.IsVisible && !gameMenu.IsOpen)
+            {
+                map.Focus();
+            }
+        }, Avalonia.Threading.DispatcherPriority.Input);
+    }
 
     private void RefreshGraphics(bool force = false)
     {
@@ -1750,6 +1765,7 @@ internal sealed partial class SinglePlayerView : UserControl
         councilControls = boundPlayer is not null && dialog.Council is { } bench ? bench.GetLogicalDescendants().OfType<Button>()
             .Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("council.", StringComparison.Ordinal) == true)
             .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
+        mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         textInput = Box(dialog.TextEditor)
     });

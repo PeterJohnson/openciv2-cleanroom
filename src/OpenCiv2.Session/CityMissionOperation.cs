@@ -77,6 +77,7 @@ internal static class CityMissionInteraction
                 prompt = new($"{request.ActorAdjective} {request.UnitName} at {request.CityName}", recipient(request.Actor),
                     new CommandValue.City(request.City), new(options.Select(o => o.Value)))
                 { Options = options };
+                MissionDisplay.Bind(prompt, new("City mission", request.CityName, $"{request.ActorAdjective} {request.UnitName}".Trim(), request.Agent.Value, true));
                 break;
             case CityMissionDecision.Revolt revolt:
                 prompt = RevoltInteraction.Prompt(context, revolt.Decision, recipient, captureWindow, ref capturePrompt, ref intelligenceWindow, intelligence);
@@ -130,7 +131,11 @@ internal static class CityMissionInteraction
                     CityEspionageQuestion.MajorIncident => $"Risk a major incident by planting a nuclear device in {question.Name}?",
                     _ => throw new InvalidOperationException("Unknown city mission question")
                 };
-                return new(title, recipient(question.Actor), new CommandValue.City(question.City), new(options.Select(o => o.Value))) { Options = options };
+                InteractionSpec terms = new(title, recipient(question.Actor), new CommandValue.City(question.City), new(options.Select(o => o.Value))) { Options = options };
+                var victim = context.World.Entities.Cities.At(question.City.Slot).Owner.Value;
+                var relation = context.World.Civilizations[question.Actor].Treaties[victim];
+                string treaty = relation.War ? "At war" : relation.Alliance ? "Alliance" : relation.Peace ? "Peace" : relation.Ceasefire ? "Ceasefire" : "No treaty";
+                return MissionDisplay.Bind(terms, new("Mission orders", question.Name, treaty, SeparateCancel: question.Targets is not null || question.Kind is CityEspionageQuestion.SpecificTheft or CityEspionageQuestion.SpecificSabotage));
             default:
                 throw new InvalidOperationException("Unknown mission body decision");
         }

@@ -12,7 +12,10 @@ public sealed record CityMissionText(string Embassy, string Investigate, string 
     string Poison, string PlantNuclear, string Incite, string SpyAnnotation);
 public sealed record CityMissionOption(CityMission Mission, string Text);
 public sealed record CityMissionMenu(int Actor, CityTarget City, string ActorAdjective, string UnitName,
-    string CityName, OwnedList<CityMissionOption> Options);
+    string CityName, OwnedList<CityMissionOption> Options)
+{
+    public UnitType Agent { get; init; }
+}
 public abstract record CityMissionDecision
 {
     public sealed record Menu(CityMissionMenu Request) : CityMissionDecision;
@@ -71,7 +74,8 @@ public sealed class CityMissions(GameState world, RuleState ruleState, GameplayR
         if (!BuildingQueries.HasBuilding(world, m.City, BuildingIds.Palace))
         { options.Add(new(CityMission.Incite, text.Incite)); }
         return new(m.Actor, new(m.City, city.Token), CivilizationText.Adjective(world, ruleState, m.Actor),
-            rules.Units[world.Entities.Units.Storage[m.Unit].Type.Value].Identity.Name, city.Name, new(options));
+            rules.Units[world.Entities.Units.Storage[m.Unit].Type.Value].Identity.Name, city.Name, new(options))
+        { Agent = world.Entities.Units.Storage[m.Unit].Type };
     }
 
     public sealed class Operation : IDisposable
