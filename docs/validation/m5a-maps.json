@@ -1,0 +1,923 @@
+{
+  "driver": "706b74047c572c2c0716837c238979197cda111b86c3944d4b861a129e944234",
+  "line800-mapkeep2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-mapkeep2.json.map-picked.png": "c7a6e6ed25bfd57f132cfb8fb78b33d5830b4081306b089267cb871e8c9732cb",
+      "line800-mapkeep2.json.introduction-ready.png": "2277a271ad314998f8ddd241943a222a288705f9bc18f9defc1bd7163febc06b",
+      "line800-mapkeep2.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-mapkeep2.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-mapkeep2.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1",
+      "line800-mapkeep2.json.map-summary.png": "7ded265ec818d17b29bdb945f576092da91359b3a74650f6d4ea6cd441142190",
+      "line800-mapkeep2.json.game.png": "2b7b05f69aab0e84bf990fb2d325805c2b041c5b934c5be9f6c85ad1913d0b32",
+      "line800-mapkeep2.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e",
+      "line800-mapkeep2.json.introduction.png": "2277a271ad314998f8ddd241943a222a288705f9bc18f9defc1bd7163febc06b",
+      "line800-mapkeep2.json.locations.png": "c98a21fa4d1d0bd9a6c4b2b327abe9939d700535971bbbdd6320d2a3b340ae9c",
+      "line800-mapkeep2.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-mapkeep2.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-mapkeep2.json.pattern.png": "f0b55e82748c8e1ccaadcf63cc989b10f4e637a1afc0257ea7dc33cf882d03c5",
+      "line800-mapkeep2.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-mapkeep2.json.entered.png": "2b7b05f69aab0e84bf990fb2d325805c2b041c5b934c5be9f6c85ad1913d0b32",
+      "line800-mapkeep2.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-mapkeep2.json.opponent-count.png": "e0e1c2b7d954a1775e2509e7fc4955eaba36241634d22482520af9a7386d3d00",
+      "line800-mapkeep2.json.advanced-rules.png": "3a4b0dd5aa5ce0d3507d0023a82f830549ce70a12defaf2d0262392fb0133d0d",
+      "line800-mapkeep2.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e",
+      "line800-mapkeep2.json.style-revisit.png": "d248f74d0f17e8a0c6f6e08353e76c16ffecdda31a35bd27524c5811c617db3c"
+    },
+    "save": "738468d14b7ec75e30a9ca91489695545e37fc5e10e126082ef9fb42a113e7c8",
+    "receipt": "6950039baf360550c3a44273c20eadf9ae0a5ba1b0e867245e60e785f9e08dc2",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 19,
+          "Y": 45
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": false,
+        "savedSeed": 99,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line800-mapstarts2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-mapstarts2.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-mapstarts2.json.introduction-ready.png": "81e1fb31604619d637113b95f33a7f5dbfd595918a12bee9c84f79c7706de692",
+      "line800-mapstarts2.json.game.png": "e3679bb4b0357bd7d833448825a96b8dff3ec7c58e3b327662324523484bd959",
+      "line800-mapstarts2.json.advanced-rules.png": "3a4b0dd5aa5ce0d3507d0023a82f830549ce70a12defaf2d0262392fb0133d0d",
+      "line800-mapstarts2.json.locations.png": "c98a21fa4d1d0bd9a6c4b2b327abe9939d700535971bbbdd6320d2a3b340ae9c",
+      "line800-mapstarts2.json.style-revisit.png": "54cecb2ca23e3b0f0e951f45439ff3ff0fd7f568b69871021b937624a83bc566",
+      "line800-mapstarts2.json.opponent-count.png": "53653f12519a554a5bc5382a7e3456524e84baca0fd6b5e105e5351cc3881160",
+      "line800-mapstarts2.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-mapstarts2.json.map-summary.png": "c5cf5f27e589d67c67952f74d28ef3ead6ec915371a8556b6a87d975ac4ed4ba",
+      "line800-mapstarts2.json.map-picked.png": "c7a6e6ed25bfd57f132cfb8fb78b33d5830b4081306b089267cb871e8c9732cb",
+      "line800-mapstarts2.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e",
+      "line800-mapstarts2.json.entered.png": "e3679bb4b0357bd7d833448825a96b8dff3ec7c58e3b327662324523484bd959",
+      "line800-mapstarts2.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-mapstarts2.json.pattern.png": "f0b55e82748c8e1ccaadcf63cc989b10f4e637a1afc0257ea7dc33cf882d03c5",
+      "line800-mapstarts2.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1",
+      "line800-mapstarts2.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-mapstarts2.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-mapstarts2.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-mapstarts2.json.introduction.png": "81e1fb31604619d637113b95f33a7f5dbfd595918a12bee9c84f79c7706de692",
+      "line800-mapstarts2.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e"
+    },
+    "save": "b8bcf98458df2ad71ab5461fc4616d3d870d4f35456aa473ba35aa678f8ad3d0",
+    "receipt": "049401a8770a943b81f198a729cf9c5117db451d26d10a6459a34f437bc7115a",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 65,
+          "Y": 33
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": true,
+        "savedSeed": 99,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line800-mapresources2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-mapresources2.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-mapresources2.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-mapresources2.json.introduction.png": "2277a271ad314998f8ddd241943a222a288705f9bc18f9defc1bd7163febc06b",
+      "line800-mapresources2.json.introduction-ready.png": "2277a271ad314998f8ddd241943a222a288705f9bc18f9defc1bd7163febc06b",
+      "line800-mapresources2.json.entered.png": "f3dd344d27a4ae2c79ba1ef95aa71e3186b7cf3b37f0e0292db42f1094b9ef64",
+      "line800-mapresources2.json.locations.png": "59dd8a4e946efbb67159c9916a491c2df267ccc6d9366ce7f7c25a7f706c7bda",
+      "line800-mapresources2.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-mapresources2.json.game.png": "f3dd344d27a4ae2c79ba1ef95aa71e3186b7cf3b37f0e0292db42f1094b9ef64",
+      "line800-mapresources2.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1",
+      "line800-mapresources2.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-mapresources2.json.pattern.png": "f0b55e82748c8e1ccaadcf63cc989b10f4e637a1afc0257ea7dc33cf882d03c5",
+      "line800-mapresources2.json.advanced-rules.png": "3a4b0dd5aa5ce0d3507d0023a82f830549ce70a12defaf2d0262392fb0133d0d",
+      "line800-mapresources2.json.opponent-count.png": "e0e1c2b7d954a1775e2509e7fc4955eaba36241634d22482520af9a7386d3d00",
+      "line800-mapresources2.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-mapresources2.json.map-picked.png": "c7a6e6ed25bfd57f132cfb8fb78b33d5830b4081306b089267cb871e8c9732cb",
+      "line800-mapresources2.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e",
+      "line800-mapresources2.json.style-revisit.png": "d248f74d0f17e8a0c6f6e08353e76c16ffecdda31a35bd27524c5811c617db3c",
+      "line800-mapresources2.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-mapresources2.json.map-summary.png": "2dfe19bc4550ce64862b9fbd9e38020512546965ca0a710758f19f6cbd232423",
+      "line800-mapresources2.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e"
+    },
+    "save": "6e698a2d35053ea366cff63842ccbc3895549e2d28de4d6ccf6b488de684d6fc",
+    "receipt": "5672c25faae303e91444eb919e9751829425a1f9ff0df0be44e800d104c0c940",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 19,
+          "Y": 45
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": false,
+        "savedSeed": 9505,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line800-mapboth2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line800-mapboth2.json.map-picked.png": "c7a6e6ed25bfd57f132cfb8fb78b33d5830b4081306b089267cb871e8c9732cb",
+      "line800-mapboth2.json.opponent.6.png": "95babd4540cdfc888062e5e652217b92b2b9cf0dfedb73ac63e54280935d5ad1",
+      "line800-mapboth2.json.opponent.4.png": "31aa8269aa177d750259dc9fef5d62f3cc9254b7d6282912c4b54c74b0f9c1c8",
+      "line800-mapboth2.json.locations.png": "59dd8a4e946efbb67159c9916a491c2df267ccc6d9366ce7f7c25a7f706c7bda",
+      "line800-mapboth2.json.pattern.png": "f0b55e82748c8e1ccaadcf63cc989b10f4e637a1afc0257ea7dc33cf882d03c5",
+      "line800-mapboth2.json.opponent-count.png": "e0e1c2b7d954a1775e2509e7fc4955eaba36241634d22482520af9a7386d3d00",
+      "line800-mapboth2.json.entered.png": "c6daa19cc9d0f6bf4a97fb067725d10d46924a4377fa310a11f8060197b1d0aa",
+      "line800-mapboth2.json.titles.png": "661c490c95518d2ec587061c39f58f254d3ea793413eb0fce79eb2e3fce96293",
+      "line800-mapboth2.json.style-revisit.png": "d248f74d0f17e8a0c6f6e08353e76c16ffecdda31a35bd27524c5811c617db3c",
+      "line800-mapboth2.json.names.png": "c06298bb84e80f40f04e87f03fffca60bcd17d9798782bb99f030a6131e3202e",
+      "line800-mapboth2.json.map-summary.png": "e49c1be6e3a8ce98aefeb140582683db47f41560d97b3c04651c2b4e94f421e3",
+      "line800-mapboth2.json.introduction.png": "9bb2987197cc5a0d4767b49d2c0a3502c41c293397964eb76b0b413cf233eb2d",
+      "line800-mapboth2.json.opponent.1.png": "79c6f298b43911e629c6a3ea7a394db09d99e5c3086530224b0fb6722d7beebf",
+      "line800-mapboth2.json.opponent.7.png": "85e41b58db435c98230db42492ef6daf6973227a1e95370e932aabbdc5ee94ef",
+      "line800-mapboth2.json.random-rules.png": "49df3a6fe3a21a5ce9c67ae51e97253a3b09e19eb883998479bc93237e89da2e",
+      "line800-mapboth2.json.opponent.2.png": "0e98bdcbcd691349fa7973e0387e5572d76214f080deeb668efca76a47b8182e",
+      "line800-mapboth2.json.opponent.3.png": "d5eaadbfc48e2664ea4f0b05dcbbaae001be524777978ba4a1cfd3a4c839cae1",
+      "line800-mapboth2.json.game.png": "c6daa19cc9d0f6bf4a97fb067725d10d46924a4377fa310a11f8060197b1d0aa",
+      "line800-mapboth2.json.introduction-ready.png": "9bb2987197cc5a0d4767b49d2c0a3502c41c293397964eb76b0b413cf233eb2d",
+      "line800-mapboth2.json.advanced-rules.png": "3a4b0dd5aa5ce0d3507d0023a82f830549ce70a12defaf2d0262392fb0133d0d"
+    },
+    "save": "739e149ff6f0ab34b4ccffc80f85552aa85ea84228324ba6d4019df0d2c28cf0",
+    "receipt": "70ba417cfacfbe286903c7984c1b062d1a741951faebf02618a97d5560de1012",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 71,
+          "Y": 41
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": true,
+        "savedSeed": 9787,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 585,
+        "y": 32,
+        "width": 215,
+        "height": 177,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line1200-mapkeep2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-mapkeep2.json.entered.png": "809996d390534b937e4dd87a46215868393ab6804533d575aee5332cbfe84c32",
+      "line1200-mapkeep2.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-mapkeep2.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-mapkeep2.json.advanced-rules.png": "bf351d6a656d5c2c3a92b35220156eab9bfaa77b1ab4337903fb2718aba3074b",
+      "line1200-mapkeep2.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-mapkeep2.json.locations.png": "66ec2c00f8018e0f9e4aece101fc66f4424a04fd46e6e5b718cd3c0ec8b2ff5b",
+      "line1200-mapkeep2.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-mapkeep2.json.introduction-ready.png": "b99f9dcb9b009871e2f81ed953c8e3bbbf59e92437a4715caa1a07f3e8796e71",
+      "line1200-mapkeep2.json.map-picked.png": "cf46f5ad8748ed057283f7d6bd6543cc484ee63e7e2f3d72748d60f5270ecff4",
+      "line1200-mapkeep2.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-mapkeep2.json.map-summary.png": "49869c06cc347795bdcb18a035ef50ac7d5c8d4db0582ab6f3df0522838f9001",
+      "line1200-mapkeep2.json.introduction.png": "b99f9dcb9b009871e2f81ed953c8e3bbbf59e92437a4715caa1a07f3e8796e71",
+      "line1200-mapkeep2.json.opponent-count.png": "c291a5ba65b1f52408f651e23b8af9ca5fda9cda6f83c9e891e8210b07c1f395",
+      "line1200-mapkeep2.json.game.png": "809996d390534b937e4dd87a46215868393ab6804533d575aee5332cbfe84c32",
+      "line1200-mapkeep2.json.pattern.png": "620714ad241f8f82061f453bebd708d54f88dd65eb99edf099660cd8ad07aa10",
+      "line1200-mapkeep2.json.style-revisit.png": "1d54e2b4fabc1335811690152b89d72518ffb5fd0b014e9096e5c528aa49b832",
+      "line1200-mapkeep2.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede",
+      "line1200-mapkeep2.json.opponent.2.png": "202f2fea515a6a615ca3bd294096240a19e20eca40cdabec9cd765750f9664e7",
+      "line1200-mapkeep2.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-mapkeep2.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481"
+    },
+    "save": "738468d14b7ec75e30a9ca91489695545e37fc5e10e126082ef9fb42a113e7c8",
+    "receipt": "05cb579c9319caed432ddbbdcd47dc9ba4ddfeb3b73b940fa40ea83f906b86cf",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 19,
+          "Y": 45
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": false,
+        "savedSeed": 99,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line1200-mapstarts2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-mapstarts2.json.map-summary.png": "72936d0ff796734791943c86c06aae5c7dd28746d16fa4105cd5c06c27720a23",
+      "line1200-mapstarts2.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-mapstarts2.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-mapstarts2.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-mapstarts2.json.opponent.2.png": "737cc7b31de4f2090f96435e96e8d3bf31c0f6d218964ba2a4875b78d1f3be03",
+      "line1200-mapstarts2.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-mapstarts2.json.locations.png": "66ec2c00f8018e0f9e4aece101fc66f4424a04fd46e6e5b718cd3c0ec8b2ff5b",
+      "line1200-mapstarts2.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-mapstarts2.json.introduction.png": "862804903cd98438e0967ee94cee012f84f2a5a817d5346e70b67622aed38d85",
+      "line1200-mapstarts2.json.entered.png": "65c3bc20edcb48d4c2963b34ad67ba1deeb8eb93385c0dddaf5af639ad298b7b",
+      "line1200-mapstarts2.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481",
+      "line1200-mapstarts2.json.opponent-count.png": "c291a5ba65b1f52408f651e23b8af9ca5fda9cda6f83c9e891e8210b07c1f395",
+      "line1200-mapstarts2.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede",
+      "line1200-mapstarts2.json.introduction-ready.png": "862804903cd98438e0967ee94cee012f84f2a5a817d5346e70b67622aed38d85",
+      "line1200-mapstarts2.json.game.png": "65c3bc20edcb48d4c2963b34ad67ba1deeb8eb93385c0dddaf5af639ad298b7b",
+      "line1200-mapstarts2.json.pattern.png": "620714ad241f8f82061f453bebd708d54f88dd65eb99edf099660cd8ad07aa10",
+      "line1200-mapstarts2.json.style-revisit.png": "1d54e2b4fabc1335811690152b89d72518ffb5fd0b014e9096e5c528aa49b832",
+      "line1200-mapstarts2.json.map-picked.png": "cf46f5ad8748ed057283f7d6bd6543cc484ee63e7e2f3d72748d60f5270ecff4",
+      "line1200-mapstarts2.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-mapstarts2.json.advanced-rules.png": "bf351d6a656d5c2c3a92b35220156eab9bfaa77b1ab4337903fb2718aba3074b"
+    },
+    "save": "b8bcf98458df2ad71ab5461fc4616d3d870d4f35456aa473ba35aa678f8ad3d0",
+    "receipt": "dfb796291640f209288000f703849cc066b01c9c085d9d4124bc7b9d6dde745a",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 65,
+          "Y": 33
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": true,
+        "savedSeed": 99,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line1200-mapresources2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-mapresources2.json.introduction-ready.png": "b99f9dcb9b009871e2f81ed953c8e3bbbf59e92437a4715caa1a07f3e8796e71",
+      "line1200-mapresources2.json.map-summary.png": "f5c46f04e3830c0976b0c511fe924a72703c64194c96fe8aa256f570b876baa5",
+      "line1200-mapresources2.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-mapresources2.json.entered.png": "7dfa7b9e09629490214038aa76782bc187d8f194dfa7a3a0783156abaa5ec2d9",
+      "line1200-mapresources2.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-mapresources2.json.advanced-rules.png": "bf351d6a656d5c2c3a92b35220156eab9bfaa77b1ab4337903fb2718aba3074b",
+      "line1200-mapresources2.json.opponent.2.png": "202f2fea515a6a615ca3bd294096240a19e20eca40cdabec9cd765750f9664e7",
+      "line1200-mapresources2.json.style-revisit.png": "1d54e2b4fabc1335811690152b89d72518ffb5fd0b014e9096e5c528aa49b832",
+      "line1200-mapresources2.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-mapresources2.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-mapresources2.json.opponent-count.png": "a02ccdc4646b4e262ae6fdda1346922baf7e537256cbcd9865dce66e2e7f87c1",
+      "line1200-mapresources2.json.locations.png": "276606b2f185851e9c069b057e4b8464a02a4c86e9bb418f0f87946522c2eede",
+      "line1200-mapresources2.json.game.png": "7dfa7b9e09629490214038aa76782bc187d8f194dfa7a3a0783156abaa5ec2d9",
+      "line1200-mapresources2.json.map-picked.png": "cf46f5ad8748ed057283f7d6bd6543cc484ee63e7e2f3d72748d60f5270ecff4",
+      "line1200-mapresources2.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-mapresources2.json.introduction.png": "b99f9dcb9b009871e2f81ed953c8e3bbbf59e92437a4715caa1a07f3e8796e71",
+      "line1200-mapresources2.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-mapresources2.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481",
+      "line1200-mapresources2.json.pattern.png": "620714ad241f8f82061f453bebd708d54f88dd65eb99edf099660cd8ad07aa10",
+      "line1200-mapresources2.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede"
+    },
+    "save": "667510e5c67cb61fed39957c831b388bbe244c1f0da79126948252060845ca5a",
+    "receipt": "a36a4cc18f7d48ff2b2458b3edc023219627b7e696eed830409e6efbfcc8e167",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 19,
+          "Y": 45
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": false,
+        "savedSeed": 9290,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  },
+  "line1200-mapboth2": {
+    "checks": [
+      "failed-content-retry",
+      "map-picked",
+      "pattern",
+      "locations",
+      "map-summary",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "opponent-count",
+      "random-rules",
+      "advanced-rules",
+      "names",
+      "titles",
+      "custom-name-and-title-cancellation",
+      "style-revisit",
+      "opponent.1",
+      "opponent.2",
+      "opponent.3",
+      "opponent.4",
+      "opponent.6",
+      "opponent.7",
+      "introduction-ready",
+      "custom-generated-entry",
+      "entered",
+      "map-result",
+      "verified-slots",
+      "native-close"
+    ],
+    "captures": {
+      "line1200-mapboth2.json.game.png": "0c64c8e46b9b763def260383c946426b28c2fd31a7bf3430c452b936c8f79086",
+      "line1200-mapboth2.json.opponent.3.png": "1d2d0c05382b56acbc4bc328cd8e5eb8605c79711cf2e5dac64fd0613a6edff7",
+      "line1200-mapboth2.json.random-rules.png": "d1da8dba849397d6ead59672b178cb1015d066579861299d954382a38c614f27",
+      "line1200-mapboth2.json.introduction-ready.png": "9ffb025e2c8bd17c98fceb80f8730970ad5c64b3a0dbe6ba76021df54fa96c3a",
+      "line1200-mapboth2.json.advanced-rules.png": "bf351d6a656d5c2c3a92b35220156eab9bfaa77b1ab4337903fb2718aba3074b",
+      "line1200-mapboth2.json.opponent-count.png": "c291a5ba65b1f52408f651e23b8af9ca5fda9cda6f83c9e891e8210b07c1f395",
+      "line1200-mapboth2.json.opponent.4.png": "6edd6269293e72701b89ca58d046db2c5a7d08f07f6d91636b882285a6c94736",
+      "line1200-mapboth2.json.opponent.1.png": "e2ee8eee3a9b7f7ba6ac6d1245eb869c1b0a31887016c0d427e3d9ed448d7eb3",
+      "line1200-mapboth2.json.map-picked.png": "cf46f5ad8748ed057283f7d6bd6543cc484ee63e7e2f3d72748d60f5270ecff4",
+      "line1200-mapboth2.json.opponent.7.png": "1c9ebb2e44fd4a731045ff808638ba10ea17f03ddae22c62271fe03acef24ede",
+      "line1200-mapboth2.json.style-revisit.png": "1d54e2b4fabc1335811690152b89d72518ffb5fd0b014e9096e5c528aa49b832",
+      "line1200-mapboth2.json.map-summary.png": "598aae9803dfc9f8f383d408b46a5683ce1599504a4ce2f2e317d2f3a4909167",
+      "line1200-mapboth2.json.opponent.6.png": "da7a6abf9dc367353519aa3fe6a7b24c1322131c0d51bde55a3493320a5a33a2",
+      "line1200-mapboth2.json.names.png": "8d33a1f92d46b878d3cf81a212de31696fb6781471ec20cf30ff3f56ed17ead0",
+      "line1200-mapboth2.json.opponent.2.png": "202f2fea515a6a615ca3bd294096240a19e20eca40cdabec9cd765750f9664e7",
+      "line1200-mapboth2.json.locations.png": "276606b2f185851e9c069b057e4b8464a02a4c86e9bb418f0f87946522c2eede",
+      "line1200-mapboth2.json.pattern.png": "620714ad241f8f82061f453bebd708d54f88dd65eb99edf099660cd8ad07aa10",
+      "line1200-mapboth2.json.entered.png": "0c64c8e46b9b763def260383c946426b28c2fd31a7bf3430c452b936c8f79086",
+      "line1200-mapboth2.json.introduction.png": "9ffb025e2c8bd17c98fceb80f8730970ad5c64b3a0dbe6ba76021df54fa96c3a",
+      "line1200-mapboth2.json.titles.png": "76220970963dcbf5e74c4a9d2ed4c4dd1ff45c315339d5ffcf14173c42da3481"
+    },
+    "save": "68c4fa1d54afb13ec748e5c21565cdd83be474bc36fe280fcc2c18007b72ca65",
+    "receipt": "a27325091c9ec8801b3a522f2c03a1e944167d5c4bb301529df5f4fa35e5c8dd",
+    "slots": {
+      "name": "verified-slots",
+      "rivals": {
+        "1": 0,
+        "2": 8,
+        "3": 9,
+        "4": 10,
+        "6": 12,
+        "7": 13
+      },
+      "player": 5,
+      "rules": 33215
+    },
+    "maps": [
+      {
+        "name": "map-result",
+        "start": {
+          "X": 71,
+          "Y": 41
+        },
+        "hint": [
+          19,
+          45
+        ],
+        "newStarts": true,
+        "savedSeed": 9656,
+        "mapSeed": 99,
+        "tiles": 2700
+      }
+    ],
+    "turn": 1,
+    "year": -4000,
+    "map": {
+      "bounds": {
+        "x": 912,
+        "y": 52,
+        "width": 288,
+        "height": 245,
+        "enabled": true
+      },
+      "Width": 90,
+      "Height": 60,
+      "Flat": true
+    },
+    "title": "Guide",
+    "content": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced"
+    },
+    "mapInputs": {
+      "/home/peter/project/openciv2-cleanroom/build/m5a/rivals.MP": "ec0943a93db0dae2085fc1362a41129329aba1ed9aa665912d5546ab9eb18c6a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18"
+    }
+  }
+}

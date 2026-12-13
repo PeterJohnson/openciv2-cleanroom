@@ -28,9 +28,26 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         ? new SetupNumericChoice.Random() : new SetupNumericChoice.Selected(choice);
 
     public PremadeWorldChoices MapChoices => new(
-        () => Choose("map-pattern", "Special-resource pattern", ["Generate a new pattern", "Keep the map's pattern"], 1, ""),
-        () => Choose("map-starts", "Civilization starting locations", ["Choose new locations", "Use the map's starting locations"], 1, ""),
-        () => patternSeed is null ? unchecked((uint)Environment.TickCount) : patternSeed());
+        () => MapChoice("map-pattern", "Special-resource pattern", ["Generate a new pattern", "Keep the map's pattern"]),
+        () => MapChoice("map-starts", "Civilization starting locations", ["Choose new locations", "Use the map's starting locations"]),
+        () => patternSeed is null ? unchecked((uint)Environment.TickCount) : patternSeed())
+    {
+        Describe = map =>
+        {
+            terrain.Clear();
+            string topology = map.Flat ? "Flat" : "Wraps east–west";
+            string pattern = map.Pattern < 2 ? "New resource pattern" : $"Resource pattern {map.Pattern}";
+            worldSize = $"{map.Name}  ·  {map.TilesPerRow} × {map.Height}  ·  {topology}\n{pattern}  ·  {map.StartHints} start hints";
+        }
+    };
+
+    private int MapChoice(string id, string title, string[] labels)
+    {
+        int choice = Choose(id, title, labels, 1, "", WorldSummary);
+        terrain.Add(id == "map-pattern" ? choice == 0 ? "New resources" : "Keep resources"
+            : choice == 0 ? "New starts" : "Keep starts");
+        return choice;
+    }
 
     public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset)
     {

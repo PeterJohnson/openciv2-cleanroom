@@ -5,8 +5,11 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Session;
 
+public sealed record PremadeMapSummary(string Name, int TilesPerRow, int Height, bool Flat, int Pattern, int StartHints);
 public sealed record PremadeWorldChoices(Func<int> UseSeed, Func<int> UseStartLocations, Func<uint> Ticks)
 {
+    public Action<PremadeMapSummary>? Describe { get; init; }
+
     internal void Validate()
     {
         ArgumentNullException.ThrowIfNull(UseSeed);
@@ -173,6 +176,18 @@ public static class PremadeWorld
             starts = input.Starts;
             runtime.World.WorldSetup.Width = unchecked((short)input.Map.Width);
             runtime.World.WorldSetup.Height = unchecked((short)input.Map.Height);
+            if (services.Choices.Describe is { } describe)
+            {
+                int count = 0;
+                for (int i = 0; i < RuleLimits.Tribes; ++i)
+                {
+                    if (starts.Positions[i].X >= 0)
+                    { ++count; }
+                }
+                Publish(runtime);
+                describe(new(selectedPath[(selectedPath.LastIndexOfAny(['/', '\\']) + 1)..],
+                    input.Map.Width / 2, input.Map.Height, input.Map.Topology != 0, input.Map.Seed, count));
+            }
             var result = Prepare(runtime, ref starts, services.Choices);
             Publish(runtime);
             return result;

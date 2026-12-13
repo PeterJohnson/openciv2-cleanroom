@@ -1368,6 +1368,22 @@ provide no cross-build replay evidence. Both solutions formatted and verified,
 size changes and before these desktop edits produced lineup-native.json
 (SHA-256 `1dbff788743a91c0cb4eee2bfee1f841d0000403b531dac1713f6c963d79eb56`).
 
+## Premade maps
+
+[ST05 desktop comparisons](validation/m5a-maps.json) used FoundationProbe
+`--desktop-premade-map` on the preceding line800-6a2 desktop save. The
+resulting rivals.MP is a cleanroom fixture with seven start hints, flat,
+45 × 60 tiles and pattern 99. Each of the four combinations passed 26
+checks at 800×600 and 1200×850. Escape in the real file chooser preserved
+the typed path. The summary showed the input and separate choices through
+difficulty. Keeping starts put the settler at (19,45), replacing only starts
+at (65,33), replacing both at (71,41). Only new patterns changed the saved
+seed. All 2,700 terrain and river values matched, allowing the W02 resource
+suppression bit to change for new patterns. [Fresh replay](validation/m5a-map-replay.json)
+reproduced the save without the input map. Both solutions formatted and
+verified. All 3,324 native checks passed. Full native result mapsetup-native.json SHA-256
+`523440cb255b3f2131eb820d2976326e2734460cfa65bde7c5ecbfe04f1045c9`.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1376,7 +1392,7 @@ size changes and before these desktop edits produced lineup-native.json
 | ST02 | Select multiplayer · N01/N04 | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | ST03 | Choose a world · F05/W02 | desktop checked | [Baseline](#baseline) choice failed. [World generation](#world-generation). |
 | ST04 | Customize a world · F05/W02 | desktop checked | [World generation](#world-generation). |
-| ST05 | Start on a premade map · F05/F06 | open | — |
+| ST05 | Start on a premade map · F05/F06 | desktop checked | [Premade maps](#premade-maps) |
 | ST06 | Game challenge · F05/N04 | open | [Challenge and civilization](#challenge-and-civilization), F05 only |
 | ST07 | Rules and exceptions · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |
 | ST08 | Choose civilization · F05 | desktop checked | [Challenge and civilization](#challenge-and-civilization) |

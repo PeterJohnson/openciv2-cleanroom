@@ -1,0 +1,30 @@
+{
+  "driver": "706b74047c572c2c0716837c238979197cda111b86c3944d4b861a129e944234",
+  "currentsetup-8": {
+    "checks": [
+      "failed-content-retry",
+      "cancelled-initial-setup-retry",
+      "premade-pattern-and-starts",
+      "player-back-retains-difficulty",
+      "custom-name-and-title-cancellation",
+      "initial-gameplay-decisions",
+      "custom-generated-entry",
+      "native-close",
+      "setup-input-replay-save-equality"
+    ],
+    "equality": {
+      "name": "setup-input-replay-save-equality",
+      "capsuleSha256": "ad406ee8951364d3a076ef9d6bd2e526bf0127f356a954f26b3418922bd928b3",
+      "saveSha256": "80178254319c39d3eb649aa060d27020137802e0efd481c246c2ff2fcf0b1402"
+    },
+    "receipt": "d701522ff81e434ceec810a228baf6918f954ddd9e120ea63fec97c6eb4ffd17",
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.Session": "34bd355d447504720e73874ecbfd442da18f6c7423dcf0e547195a1e4878ee6a",
+      "OpenCiv2.App": "d8b3ff94024f0187fe98e109012422fc8352fc0b85e25a791aa0e408617ce6e1",
+      "OpenCiv2.Desktop": "dfb71804fae0cce44d9f847dcb3eac885669f11fac36e274f3556552634a8b18",
+      "OpenCiv2.Desktop.Automation": "f79a1dc7d106b99c8c6159b477ba0d40b07741ad9cb97d87229f1e1f23a2217b"
+    }
+  }
+}

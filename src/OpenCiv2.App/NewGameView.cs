@@ -307,11 +307,17 @@ internal sealed partial class NewGameView : UserControl
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { message.Text = error.Message; }
     }
 
+    private bool picking;
     private async Task BrowseSave()
     {
+        if (picking)
+        { return; }
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storage is null || !storage.CanOpen)
-        { return; }
+        { message.Text = "File selection is unavailable. Enter the path in Game file."; return; }
+        picking = true;
+        var button = controls["browse-save"];
+        button.IsEnabled = false;
         try
         {
             var files = await storage.OpenFilePickerAsync(new()
@@ -320,10 +326,18 @@ internal sealed partial class NewGameView : UserControl
                 AllowMultiple = false,
                 FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.hot", "*.HOT", "*.scn", "*.SCN", "*.oc2pack", "*.OC2PACK", "*.mp", "*.MP", "*.json"] }]
             });
-            if (!closed && files.Count > 0)
+            if (!closed && files.Count > 0 && controls.GetValueOrDefault("browse-save") == button)
             { loadPath.Text = files[0].TryGetLocalPath(); }
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { message.Text = error.Message; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
+        { message.Text = "Enter the file path. " + error.Message; }
+        finally
+        {
+            picking = false;
+            button.IsEnabled = true;
+            if (!closed && controls.GetValueOrDefault("browse-save") == button)
+            { FocusLater(loadPath); }
+        }
     }
     private async Task Browse()
     {
@@ -606,6 +620,7 @@ internal sealed partial class NewGameView : UserControl
         kind = "new-game-setup",
         opening,
         openingFrames,
+        picking,
         openingResult,
         selectedRow = (controls.GetValueOrDefault("options") as ListBox)?.SelectedIndex,
         prompt,

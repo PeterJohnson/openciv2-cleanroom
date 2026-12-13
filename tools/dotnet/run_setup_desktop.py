@@ -8,6 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import struct
 import tempfile
 import time
 
@@ -26,6 +27,7 @@ def main():
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
     parser.add_argument('--record-replacements', action='store_true', help='Include cancelled, failed, fresh and classic replacement attempts in the recording')
     parser.add_argument('--record-replay', action='store_true', help='Record initial wizard setup and replay its saved game')
+    parser.add_argument('--new-starts', action='store_true', help='Use fresh starting locations on a premade map')
     parser.add_argument('--new-map-pattern', action='store_true', help='Generate a new premade resource pattern using a captured clock input')
     parser.add_argument('--random', action='store_true', help='Use random world parameters through the graphical wizard')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
@@ -39,6 +41,7 @@ def main():
     if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
     if args.record_replacements and not args.record_replay: parser.error('--record-replacements requires --record-replay')
     if args.random and args.map: parser.error('--random and --map are separate setup modes')
+    if args.new_starts and not args.map: parser.error('--new-starts requires --map')
     if args.new_map_pattern and not args.map: parser.error('--new-map-pattern requires --map')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -116,8 +119,8 @@ def main():
                 state = wait(settled)
                 driver.click(window, state['controls'][name])
 
-            def enter(name, value):
-                if name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
+            def enter(name, value, advanced=True):
+                if advanced and name in ('directory', 'seed', 'load-path', 'gameplay-path'): driver.advanced_setup(wait, click)
                 click(name); driver.chord('Control_L', 'a')
                 for char in value:
                     if char == '_': driver.chord('Shift_L', 'minus')
@@ -146,7 +149,20 @@ def main():
                 if selected_rules: enter('gameplay-path', str(selected_rules) if use_rules else ' ')
                 # Each launcher instance begins with Customize unchecked; subsequent cancelled attempts preserve it.
                 if args.map:
-                    enter('load-path', str(selected_map)); click('premade'); question('map-pattern')
+                    if args.review_width:
+                        click('home')
+                        click('map')
+                        enter('load-path', str(selected_map), advanced=False)
+                        click('browse-save')
+                        wait(lambda s: s.get('picking'))
+                        time.sleep(.5)
+                        driver.key('Escape')
+                        wait(lambda s: not s.get('picking') and 'premade' in s['controls'])
+                        capture('map-picked')
+                    else:
+                        enter('load-path', str(selected_map))
+                    click('premade')
+                    question('map-pattern')
                 else:
                     if custom and not args.random: click('customize')
                     click('start'); question('size')
@@ -165,7 +181,22 @@ def main():
             def wizard(exercise_back=False):
                 rivals.clear()
                 if args.map:
-                    choose('map-pattern', 0 if args.new_map_pattern else 1); choose('map-starts', 1)
+                    if args.review_width:
+                        header = struct.unpack_from('<7H', args.map.read_bytes())
+                        hints = struct.unpack_from('<21h', args.map.read_bytes(), 14)
+                        for label in (args.map.name, f'{header[0]//2} × {header[1]}', 'Flat' if flat else 'Wraps east–west',
+                                      f'Resource pattern {header[4]}', f'{sum(x >= 0 for x in hints)} start hints'):
+                            assert label in question('map-pattern')['prompt']['Description']
+                        capture('pattern')
+                    choose('map-pattern', 0 if args.new_map_pattern else 1)
+                    question('map-starts')
+                    capture('locations')
+                    choose('map-starts', 0 if args.new_starts else 1)
+                    if args.review_width:
+                        summary = question('difficulty')['prompt']['Description']
+                        assert ('New starts' if args.new_starts else 'Keep starts') in summary
+                        assert ('New resources' if args.new_map_pattern else 'Keep resources') in summary
+                        capture('map-summary')
                     if exercise_back: checks.append({'name': 'premade-pattern-and-starts', 'map': map_input})
                 else:
                     choose('size', 3); question('custom-size')
@@ -349,6 +380,26 @@ def main():
                 assert word(12) & 0x8180 == (0x8180 if flat else 0x180)
                 assert first['overview']['Flat'] == flat
                 assert not first['menu']['single-player.menu/classic.WORLD/606'][-1]['enabled']
+                if args.map:
+                    raw = args.map.read_bytes()
+                    width, height, area, topology, seed = struct.unpack_from('<5H', raw)
+                    offset = civs + 8 * 0x594
+                    saved = struct.unpack_from('<5H', initial, offset)
+                    assert saved[:4] == (width, height, area, topology)
+                    assert (saved[4] != seed) == args.new_map_pattern
+                    terrain = offset + 14 + area * 7
+                    # W02 can update resource suppression (0x40) with a new pattern.
+                    # Compare every terrain and river, retaining all other high bits.
+                    original = raw[98:98+6*area:6]
+                    tiles = initial[terrain:terrain+6*area:6]
+                    assert len(original) == len(tiles) == area
+                    assert all((a ^ b) in (0, 0x40) for a, b in zip(original, tiles))
+                    if not args.new_map_pattern: assert original == tiles
+                    start = first['play']['Units'][0]['Unit']['Position']
+                    hint = (struct.unpack_from('<h', raw, 14+2*4)[0], struct.unpack_from('<h', raw, 56+2*4)[0])
+                    if not args.new_starts: assert (start['X'], start['Y']) == hint
+                    checks.append({'name': 'map-result', 'start': start, 'hint': hint,
+                                   'newStarts': args.new_starts, 'savedSeed': saved[4], 'mapSeed': seed, 'tiles': area})
                 checks.append({'name': 'verified-slots', 'rivals': rivals, 'player': player, 'rules': word(12) & 65535})
             elif not args.record_replay or args.record_replacements:
                 old_identity = first['play']['Observation']['Runtime']
