@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -75,13 +76,47 @@ internal static class RelationReviewInteraction
         { return EmissaryInteraction.Prompt(context, emissary.Decision, recipient, intelligence, ref window); }
         var request = ((RelationReviewDecision.Border)pending).Request;
         string location = request.Cities < 2 ? request.City : DiplomacyText.Read(context, DiplomacyTextKind.OtherCities, $"{request.City} and other cities", new(City: request.City));
-        return request.Repeated
+        InteractionSpec decision = request.Repeated
             ? new(DiplomacyText.Read(context, DiplomacyTextKind.WithdrawDemand, $"The {request.Owner.Plural} demand that your forces withdraw from near {location}.", new(Name: request.Owner.Plural, City: location)),
                 recipient(request.Recipient), null, new([0, 1]))
             { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Withdraw, "Withdraw")), new(1, DiplomacyText.Read(context, DiplomacyTextKind.Fight, "Refuse and fight"))]) }
             : new(DiplomacyText.Read(context, DiplomacyTextKind.BorderWarning, $"The {request.Owner.Plural} warn that your forces are intruding near {location}.", new(Name: request.Owner.Plural, City: location)),
                 recipient(request.Recipient), null, new([0]))
             { Options = new([new(0, DiplomacyText.Read(context, DiplomacyTextKind.Continue, "Continue"))]) };
+        // Counting intrusions mutates warning flags. Present the already marked
+        // units of this recipient only, without running the scan again.
+        var world = context.World;
+        List<string> units = [];
+        foreach (ref var unit in world.Entities.Units.Scanned)
+        {
+            if (unit.Token.Occupied && unit.Owner.Value == request.Recipient && unit.Flags.BorderIntruder)
+            {
+                var name = RuleText.Display(context.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name);
+                units.Add($"{name} ({unit.Position.X}, {unit.Position.Y})");
+            }
+        }
+        var facts = new List<(int Recipient, string Text)>();
+        if (units.Count > 0)
+        {
+            facts.Add((request.Recipient, "Your forces · " + string.Join(" · ", units)));
+        }
+        if (request.Repeated)
+        {
+            string warning = "Refusal means war.";
+            if (!(world.Globals.Status.Scenario && world.Scenario.Flags.RevolutionRestriction))
+            {
+                warning += world.Civilizations[request.Recipient].Government switch
+                {
+                    Government.Democracy => " Your government will fall.",
+                    Government.Republic => " Your government may fall.",
+                    _ => ""
+                };
+            }
+            facts.Insert(0, (request.Recipient, warning));
+        }
+        AudienceDisplay.Bind(decision, world, context.Process.Rules, request.Recipient, request.Owner.Civilization,
+            request.Repeated ? "Withdrawal demand" : "Border warning", false, facts);
+        return decision;
     }
 }
 

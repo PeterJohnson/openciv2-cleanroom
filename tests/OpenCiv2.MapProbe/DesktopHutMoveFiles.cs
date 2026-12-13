@@ -65,6 +65,37 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (foreignReport is "warning" or "withdraw" or "violate" or "democracy" or "demand")
+            {
+                FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
+                {
+                    var world = runtime.World;
+                    world.Globals.GameOptions.Wait = true;
+                    int actor = game.Player.Identity.Observer.Value;
+                    ref var us = ref world.Civilizations[actor];
+                    ref var them = ref world.Civilizations[other];
+                    us.Treaties[other] = them.Treaties[actor] = new() { Contact = true, Peace = true, Embassy = true };
+                    us.LastContactTurn[other] = them.LastContactTurn[actor] = -1;
+                    world.Globals.Turn = 12;
+                    us.Researching = 10;
+                    var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    var pos = new MapPoint(12, 8);
+                    world.Map.TileAt(pos).Terrain = Terrain.Grassland;
+                    var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create, () => throw new InvalidOperationException("No town slot"));
+                    var home = towns.Create(new((byte)actor), pos) ?? throw new InvalidOperationException("No player town");
+                    world.Entities.Cities.At(home).Name = "Woodbridge";
+                    var target = world.Entities.Cities.Scanned.ToArray().First(c => c.Token.Occupied && c.Owner.Value == other).Position;
+                    var near = foreignReport == "demand" ? pos : target;
+                    var intruder = new MapPoint(near.X + 2, near.Y);
+                    world.Map.TileAt(intruder).Terrain = Terrain.Grassland;
+                    var unit = create.Create(new(UnitTypeIds.Warriors), new((byte)(foreignReport == "demand" ? other : actor)), intruder) ?? throw new InvalidOperationException("No border unit");
+                    world.Entities.Units.At(unit).Flags.BorderWarned = foreignReport != "warning";
+                    if (foreignReport == "democracy") us.Government = Government.Democracy;
+                    var active = game.Player.OwnUnits().Records.First();
+                    Write(game, runtime, new(active.Slot, active.Token));
+                });
+                return;
+            }
             if (foreignReport is "assist" or "declinehelp" or "compulsory")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, ally) =>
@@ -109,7 +140,7 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
-            if (foreignReport is "receive" or "rebuff" or "consult" or "nuclear")
+            if (foreignReport is "news" or "receive" or "rebuff" or "consult" or "nuclear")
             {
                 FoundationSuite.WithNativeDiplomacyTextOwner((game, runtime, other) =>
                 {
@@ -121,6 +152,17 @@ internal static class DesktopHutMoveFiles
                     ref var them = ref world.Civilizations[other];
                     us.Treaties[other] = them.Treaties[actor] = new() { Embassy = foreignReport == "consult" };
                     us.LastContactTurn[other] = them.LastContactTurn[actor] = -1;
+                    if (foreignReport == "news")
+                    {
+                        us.Treaties[other] = them.Treaties[actor] = new() { Contact = true, Ceasefire = true };
+                        world.Globals.Difficulty = Difficulty.Chieftain;
+                        if (!them.Advances.Contains(AdvanceIds.Writing))
+                        {
+                            them.Advances = them.Advances.With(AdvanceIds.Writing);
+                            them.NumAdvances++;
+                            world.Globals.AdvanceKnownBy[AdvanceIds.Writing] = world.Globals.AdvanceKnownBy[AdvanceIds.Writing].With(other);
+                        }
+                    }
                     if (foreignReport == "nuclear")
                     {
                         them.UnitsActive[UnitTypeIds.NuclearMissile] = 1;

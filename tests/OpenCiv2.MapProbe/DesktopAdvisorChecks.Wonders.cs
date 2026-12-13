@@ -15,12 +15,18 @@ internal static partial class DesktopAdvisorChecks
 {
     private sealed class WonderVideo : IPresentationVideo
     {
+        internal bool FailNext;
         internal int Calls;
         internal Func<VideoPixels, CancellationToken, Task>? Frame;
         internal VideoRequest? Request;
         public async Task<VideoPlaybackResult> PlayAsync(VideoRequest request, Func<VideoPixels, CancellationToken, Task> frame, CancellationToken cancellation = default)
         {
             ++Calls; Frame = frame; Request = request;
+            if (FailNext)
+            {
+                FailNext = false;
+                throw new InvalidDataException("Test decoder rejected herald");
+            }
             await frame(new(1, 1, [0, 128, 255, 255]), cancellation);
             await Task.Delay(Timeout.Infinite, cancellation);
             return new(MediaResult.Completed);

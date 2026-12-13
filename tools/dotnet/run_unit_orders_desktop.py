@@ -571,7 +571,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--foreign',choices=('assist','declinehelp','compulsory','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
+    variants.add_argument('--foreign',choices=('warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle'))
     variants.add_argument('--research',choices=('normal','future'))
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade'))
@@ -658,7 +658,66 @@ def main():
                 assert closed['play']['ActiveUnit'] == active and closed.get('command') == before
                 checks.append(dict(name='orders-menu', orders=orders, sha256=identity.sha(path)))
 
-            if args.foreign in ('assist','declinehelp','compulsory'):
+            if args.foreign in ('warning', 'withdraw', 'violate', 'democracy', 'demand'):
+                def reply(value):
+                    time.sleep(.3)
+                    driver.click(window,read()['choices'][str(value)])
+                def ask(key):
+                    return wait(lambda s:(s.get('prompt') or '').startswith(key))
+                capture('before')
+                if args.foreign=='demand':
+                    driver.key('F3')
+                    contacts=ask('foreign-report.heading')
+                    other=min(int(n) for n in contacts['choices'] if 0<int(n)<8)
+                    reply(other+16)
+                    ask('diplomacy.opening-alliance')
+                    reply(1)
+                    table=ask('audience.conversation')
+                    capture('request')
+                    reply(5)
+                    result=wait(lambda s:'demand-notice-apologize' in (s.get('audience') or {}).get('Statement',''))
+                    capture('apology')
+                    reply(5)
+                    wait(lambda s:'demand-notice-no-violators' in (s.get('audience') or {}).get('Statement','') or not s.get('prompt'))
+                    if read().get('prompt'): reply(0)
+                    wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                    driver.click(window,read()['controls']['tools'])
+                    log=wait(lambda s:'no-violators' in (s.get('log') or ''))['log']
+                    capture('cleared')
+                    assert 'demand-notice-apologize' in log
+                    checks.append(dict(name='withdrawal-request',log=log))
+                else:
+                    driver.click(window,read()['controls']['end'])
+                    warning=args.foreign=='warning'
+                    request=ask('diplomacy.border-warning' if warning else 'diplomacy.withdraw-demand')
+                    capture('terms')
+                    details=request['audience']['Statement']
+                    assert 'Cedar Haven' in request['prompt'] and '(51, 23)' in details,details
+                    assert ('government will fall' in details)==(args.foreign=='democracy')
+                    assert set(request['choices'])==({'0'} if warning else {'0','1'})
+                    war=args.foreign in ('violate','democracy')
+                    reply(1 if war else 0)
+                    resumed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
+                    capture('returned')
+                    position=next(row['Unit']['Position'] for row in resumed['play']['Units'] if row['Unit']['Slot']['Value']==3)
+                    assert position==({'X':12,'Y':8} if args.foreign=='withdraw' else {'X':51,'Y':23}),position
+                    assert resumed['play']['Turn']==13
+                    if not warning:
+                        driver.click(window,read()['controls']['tools'])
+                        log=wait(lambda s:s.get('log'))['log']
+                        capture('notice')
+                        assert ('border-violation' if war else 'withdrawn-one') in log,log
+                        assert ('senate-scandal' in log)==(args.foreign=='democracy')
+                        driver.key('Escape')
+                        wait(lambda s:s.get('log') is None)
+                    driver.key('F3')
+                    heading=ask('foreign-report.heading')
+                    capture('standing')
+                    row=next(line for line in heading['prompt'].splitlines() if 'Cedar Union' in line)
+                    assert ('treaty-war' if war else 'treaty-peace') in row,row
+                    checks.append(dict(name='border-result',position=position,terms=details,standing=row))
+                    reply(-1)
+            elif args.foreign in ('assist','declinehelp','compulsory'):
                 def reply(value):
                     time.sleep(.3)
                     driver.click(window,read()['choices'][str(value)])
@@ -694,7 +753,7 @@ def main():
                 assert ('treaty-war' if args.foreign=='assist' else 'treaty-none') in rival,rival
                 checks.append(dict(name='ally-outcome',turn=resumed['play']['Turn'],log=log,standing=relations['prompt']))
                 reply(-1)
-            elif args.foreign in ('receive', 'rebuff', 'consult', 'nuclear'):
+            elif args.foreign in ('news', 'receive', 'rebuff', 'consult', 'nuclear'):
                 def step(prefix):
                     return wait(lambda s:(s.get('prompt') or '').startswith(prefix))
                 def choose(value):
@@ -724,9 +783,15 @@ def main():
                     assert 'audience.greeting' in peace['audience']['Statement']
                     if args.foreign=='nuclear':
                         assert 'both-nuclear-weapons' in peace['audience']['Statement']
+                    choose(1 if args.foreign=='news' else 0)
+                    expected='No treaty' if args.foreign=='news' else 'Peace'
+                    assert step('audience.conversation')['audience']['Agreement']==expected
                     choose(0)
-                    assert step('audience.conversation')['audience']['Agreement']=='Peace'
-                    choose(0)
+                    if args.foreign=='news':
+                        embassy=step('foreign-report.intelligence-heading')
+                        assert 'Cedar Union' in embassy['prompt']
+                        capture('embassy')
+                        choose(0)
                 closed=wait(lambda s:not s.get('prompt') and s.get('play') and s['play']['CanAct'])
                 capture('returned')
                 assert closed['play']['Turn']==start['play']['Turn']
@@ -734,6 +799,12 @@ def main():
                 assert closed['play']['ActiveUnit']=={key:selected[key] for key in ('Slot','Token')}
                 assert closed['play']['Units'][0]['Unit']==selected
                 assert closed['command']['Correlation']==receive['command']['Correlation']
+                if args.foreign=='news':
+                    driver.click(window,read()['controls']['tools'])
+                    log=wait(lambda s:s.get('log'))['log']
+                    capture('news')
+                    assert log.index('notice-ambassadors')<log.index('notice-cease-expire')<log.index('opening-notice-no-peace')
+                    checks.append(dict(name='diplomatic-news',log=log))
                 checks.append(dict(name='selection',active=closed['play']['ActiveUnit'],strip=closed['strip']))
             elif args.foreign:
                 def report(prefix):

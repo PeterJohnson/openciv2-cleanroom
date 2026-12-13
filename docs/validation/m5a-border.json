@@ -1,0 +1,526 @@
+[
+  {
+    "path": "build/m5a/foreignwarning800-9/receipt.json",
+    "sha256": "17366dcd1866d92e28d3d3d8aab104dfc8f9b253b1db41f193e550aaf749d190",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "74aca30630ba418b515ac860f527669c1ba97ca8f2c78588bc5d5b62d2b89b38",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "1a2cc73f46442b97ee14f8ab68ab2529625024ea2403f601a559d55dd2c5721f",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "a41a8da1c732fe0bff0baa389adb9f14c6cdb1cce76d098321d74f6438432bb8",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "91a6c09d13c8d2aea219fa2fbc37b7cf74e58f713ba5afb85d27e98dd456e417",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "0d2174574760f715b91bd12ace51c2e5d18a4a5d72bc880b80a27f816582e5a4",
+        "size": "800x600"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Your forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignwarning1200-9/receipt.json",
+    "sha256": "8571ad33ac3fadde5065f75d7e27e1e0b5a761b6fedeb6f5951c5538c0cd7920",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "c654f75580aee83cb85387fdc7460f0cd2c6ba22e2dab599cf08a3ca6371d6e5",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "02aeecb5c945c0c52c5eb270b6f3a437c1856aa6ef7af2e62fff6ea87fc04b10",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "31535e4adfd77435b73fa44428bdbc522dce66d38156e3f38aa1000471544b2a",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "a1237a3b11a906bd00a690d0c3321d664935fd6f539e16605fe2277e88cef75f",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "c279237176b90d7d497328a517d356ba5a3221c862d32c229697c4909bcf6477",
+        "size": "1200x850"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Your forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignwithdraw800-9/receipt.json",
+    "sha256": "174beecf9dccfde5b72aaad178fc449874f6cfefad38b6be00953f3962b72f93",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "0ae79a62eabc709ec314f56817a403792bf052cbac7087c112d937d9a49f150a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "1a2cc73f46442b97ee14f8ab68ab2529625024ea2403f601a559d55dd2c5721f",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "a7073de8bd067f5577e16c5fac8595656f8e10a1e4085428fe7ff1e02765b187",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "aa07ef5614a49ba2b8bab52dda58795ba2704419938db912aaff013b89196cd7",
+        "size": "800x600"
+      },
+      {
+        "name": "notice",
+        "sha256": "89eb7af2c22f5c28e2aacaeecdf0837ba23303a156d1a0979c3042cf030706c5",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "2762e9f4e4ebeda562cb21dfcdc8a9e535779fcdd953fd5bff08df6bc9e67954",
+        "size": "800x600"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 12,
+          "Y": 8
+        },
+        "terms": "Refusal means war.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignwithdraw1200-9/receipt.json",
+    "sha256": "244dfb1784d4f3701659bb276dd656e674d4cb5400b2053ecf2b6447c723d07f",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "151e5bf359096102ad88c7cddd232b20a58fc7cbc5567bd3539a63ecc10517ed",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "02aeecb5c945c0c52c5eb270b6f3a437c1856aa6ef7af2e62fff6ea87fc04b10",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "0e5fa1362b7777c9c2aacd5d4602c07b0fe03fc0c669d91899737ace9d44a9e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "58a789fe903e42ca11aa43c79fdddaa59e6cb6a05ebedb625fdb3371a8a23e2b",
+        "size": "1200x850"
+      },
+      {
+        "name": "notice",
+        "sha256": "583e068bebc9a60c4863011a85092549327d452d2b1c68536f97ca3904d79b71",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "d4053b5152234a69ae4777c21bdbe2d979d70346180617b46ac249bf45aa1d1e",
+        "size": "1200x850"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 12,
+          "Y": 8
+        },
+        "terms": "Refusal means war.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 1 | treaty=foreign-report.treaty-peace caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignviolate800-9/receipt.json",
+    "sha256": "cc44f36a6923913540476d8df3a0af905b27051ed2dea91e34470b59d5b9b705",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "ada13a8eca071cc32640b8e5475fbd99bd874fb889318aa6d4771e65ed9dc698",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "1a2cc73f46442b97ee14f8ab68ab2529625024ea2403f601a559d55dd2c5721f",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "a7073de8bd067f5577e16c5fac8595656f8e10a1e4085428fe7ff1e02765b187",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "11cd8101f45fea42cd7a39d66f47f9f2d8c24fa74f19e2a48e80dc7d1d77e352",
+        "size": "800x600"
+      },
+      {
+        "name": "notice",
+        "sha256": "d87576f72e8d9e65db0d7367d6676d7d099a58ce09e4f6d1f2eb8472b3c6c176",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "7f75bff4bfac450f9dd9def1f4fb29d4f38b24d33c22c02e034d61ff7ae4e5bf",
+        "size": "800x600"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Refusal means war.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignviolate1200-9/receipt.json",
+    "sha256": "3cf26fb2e9acad99b797735130067d3c75e481387691b26fe87cd031a67adc80",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "8bb82eb3e0c4329e0d96d7f19c9d78d05c7a119bcf0dffb713c42000b128773a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "02aeecb5c945c0c52c5eb270b6f3a437c1856aa6ef7af2e62fff6ea87fc04b10",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "0e5fa1362b7777c9c2aacd5d4602c07b0fe03fc0c669d91899737ace9d44a9e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "218466d34a881cf3056adcb7954d724214b391c2d5629afb077dc7ab572c5068",
+        "size": "1200x850"
+      },
+      {
+        "name": "notice",
+        "sha256": "03845d2abfd12d7b06151e5789d7392eb8d19873b01e441402564a7ee182c697",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "f5421ed6a8624701148e75e10ee3337698bb7984fa38721424304c81b2977d20",
+        "size": "1200x850"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Refusal means war.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreigndemocracy800-9/receipt.json",
+    "sha256": "164a479d5966cb557660367d0a3a566ba9897c17a18882e42dbdf5ec5aea5370",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "6376b912b811b7b0527b84f61ac875820e54763126c36db6b1ea8d6dc43dc5f8",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "6645337170312a9775163196657843133a6bb541382190b5f7478fafd3087997",
+        "size": "800x600"
+      },
+      {
+        "name": "terms",
+        "sha256": "b8a0d885a9c08919ab081b7ff24464f037719e6041b6bcb1f269f33e8872a15d",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "b8da1cee53687c42e3d29c8fdd95bbb292b97d1f3a47ea15555eb08daca571bf",
+        "size": "800x600"
+      },
+      {
+        "name": "notice",
+        "sha256": "2995a56c15d6b9f485925372191324c5ba310b8fef73668321c71a01400a37cd",
+        "size": "800x600"
+      },
+      {
+        "name": "standing",
+        "sha256": "7f75bff4bfac450f9dd9def1f4fb29d4f38b24d33c22c02e034d61ff7ae4e5bf",
+        "size": "800x600"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Refusal means war. Your government will fall.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreigndemocracy1200-9/receipt.json",
+    "sha256": "9aaab69204c6bdaafdb139059600422a867b831552a94768eef3fb4bf4dbe75e",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "d8b6d888a3df5eeab0b858ca28318a8898449dc8baa4e99dd1c683ec117cd3b9",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "6bb0066bc69ee3f4d99edcefac86e5b929f707d17a8d429a52e1eefe7eb6a2f3",
+        "size": "1200x850"
+      },
+      {
+        "name": "terms",
+        "sha256": "de87d72c4b7be2fb7e5a06ac171b78582544e58018adb14f13560d504d453dd0",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "6c78a319d98fd2f254adfaaf8b0c75fa2d5ae0ecdf0855afc50c0e7db04ef01f",
+        "size": "1200x850"
+      },
+      {
+        "name": "notice",
+        "sha256": "775f9c3264761e0fb027f5165df749c9a121b1d34f4406fa824efbb47c642291",
+        "size": "1200x850"
+      },
+      {
+        "name": "standing",
+        "sha256": "aac477020c367dad0906097cf75d6f624c2b12273bcce88d6461bedca9197d7a",
+        "size": "1200x850"
+      },
+      {
+        "name": "border-result",
+        "position": {
+          "X": 51,
+          "Y": 23
+        },
+        "terms": "Refusal means war. Your government will fall.\nYour forces \u00b7 Unit 2 (51, 23)",
+        "standing": "foreign-report.contact-row caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | attitude=diplomaticAttitudes 5 | treaty=foreign-report.treaty-war caf\u00e9 %STRING0 ^ foreign-report.treasury caf\u00e9 %STRING0 ^ | number=294"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreigndemand800-9/receipt.json",
+    "sha256": "c8821a9c43cefe3fe62acd45adcfed1650cd7977375a23b958a60b6a759b3c14",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "18dec00d3b35cc176b5cec86a8bf9b7e24468fe32b4be77ae89914f3a5bd825a",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "1a2cc73f46442b97ee14f8ab68ab2529625024ea2403f601a559d55dd2c5721f",
+        "size": "800x600"
+      },
+      {
+        "name": "request",
+        "sha256": "851c5fbc15c587a554b6b930bce7adb875d734d9d673b9d445e5da78f65ceb39",
+        "size": "800x600"
+      },
+      {
+        "name": "apology",
+        "sha256": "1172f32369c6d19d3f86874a303b85a867417d9bc5e6a0e36eac7c06ec38a14a",
+        "size": "800x600"
+      },
+      {
+        "name": "cleared",
+        "sha256": "de27b48d4c97c0a978cdcb96b4e236bb0a77bb7bba62b3bd04d42901b2d1ec13",
+        "size": "800x600"
+      },
+      {
+        "name": "withdrawal-request",
+        "log": "audience.notice-patience-ally caf\u00e9 %STRING0 ^ | name=Cedar Union\ndiplomacy.demand-notice-no-violators caf\u00e9 %STRING0 ^ | other=Cedar Union\ndiplomacy.demand-notice-apologize caf\u00e9 %STRING0 ^ | other=Cedar Union\naudience.notice-welcome-peace caf\u00e9 %STRING0 ^ | name=Cedar Unionaudience.attitude caf\u00e9 %STRING0 ^ | attitude=diplomaticAttitudes 1\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreigndemand1200-9/receipt.json",
+    "sha256": "9dd8d306538aecb3ad248f48c06fb1550291fa16debabc958144f82fbf846fbd",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "50e2ca188305e8be514225ea7d1181ebcdd9ff886d21bb207f427a51bfb01754",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "02aeecb5c945c0c52c5eb270b6f3a437c1856aa6ef7af2e62fff6ea87fc04b10",
+        "size": "1200x850"
+      },
+      {
+        "name": "request",
+        "sha256": "6d7c25c0842dc0912bab99ab27381c492c3dd701bfa1bb3c8fe56f6aef8ac4dc",
+        "size": "1200x850"
+      },
+      {
+        "name": "apology",
+        "sha256": "3488271403daa4b2aaee83dae1fa1bc9adb564270a978ab6bad480defa53910f",
+        "size": "1200x850"
+      },
+      {
+        "name": "cleared",
+        "sha256": "4cf7f1a860bd952c090966b8620233a3e925d9b9818b207efcb3383beebe76f9",
+        "size": "1200x850"
+      },
+      {
+        "name": "withdrawal-request",
+        "log": "audience.notice-patience-ally caf\u00e9 %STRING0 ^ | name=Cedar Union\ndiplomacy.demand-notice-no-violators caf\u00e9 %STRING0 ^ | other=Cedar Union\ndiplomacy.demand-notice-apologize caf\u00e9 %STRING0 ^ | other=Cedar Union\naudience.notice-welcome-peace caf\u00e9 %STRING0 ^ | name=Cedar Unionaudience.attitude caf\u00e9 %STRING0 ^ | attitude=diplomaticAttitudes 1\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignnews800-9/receipt.json",
+    "sha256": "5082fd64f2263b37a04b40b6a8fbb3297a46ed55721bc3515ef504e414c7fcb3",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "7dd580e8806bedf4a34d7a703b0a485c73fff313bfac5d04a02efcbdda368c17",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "e750f4a7a4c2f525b8a232b7449935a41d7e02358b3c1bf665ba0fe3402eb7f2",
+        "size": "800x600"
+      },
+      {
+        "name": "receive",
+        "sha256": "cd9d4d785511f2f6a374f84bd58308342128686d194a61546066f84611e71091",
+        "size": "800x600"
+      },
+      {
+        "name": "greeting",
+        "sha256": "8eadbd47f036219147c922d4be272676495050317f61028e553674df37aebbdd",
+        "size": "800x600"
+      },
+      {
+        "name": "embassy",
+        "sha256": "42fd42b442d0ad55d5aceb81a8d040b78a1ea5ebd414aa77b337329ed6ab4bcf",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "be79aa86a21a14af155e48231e9325a2f4bb633ed743dc10453194021350a49d",
+        "size": "800x600"
+      },
+      {
+        "name": "news",
+        "sha256": "4e7baca040562bfe6464a796319129862aa8638abe7bf045aaa9214f992c7dec",
+        "size": "800x600"
+      },
+      {
+        "name": "diplomatic-news",
+        "log": "audience.notice-ambassadors caf\u00e9 %STRING0 ^ | name=Cedar Union | unit=Unit 46\naudience.notice-cease-expire caf\u00e9 %STRING0 ^ | name=Cedar Union\ndiplomacy.opening-notice-no-peace caf\u00e9 %STRING0 ^ | name=Cedar Union\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "audience.notice-ambassadors caf\u00e9 %STRING0 ^ | name=Cedar Union | unit=Unit 46"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  },
+  {
+    "path": "build/m5a/foreignnews1200-9/receipt.json",
+    "sha256": "7b7a53a958514322d1b402db831043362bd88b17544054532be6732ec0371c70",
+    "driver": "e86f492f39eff049c2fd119204fbb4077de188e9cf1c9a6ace6569d06f9d8ed0",
+    "fixture": "bc1cbd2a346407163ba1a56dbf539f7c1f3c796fe2ea9164a2dedf5b3a28d96e",
+    "checks": [
+      {
+        "name": "before",
+        "sha256": "cacca532148528e8cbee2f5a612ca26bffd4f5b996b42396123c6d6a8517e912",
+        "size": "1200x850"
+      },
+      {
+        "name": "receive",
+        "sha256": "f08dd3f87d7ae0d1c939051834929e3fc1c94a325f5a4f7d0bdc441077596c89",
+        "size": "1200x850"
+      },
+      {
+        "name": "greeting",
+        "sha256": "21e1a85d89cdf2997d2567d40efdfab24386a7118cdb56aea862c298934a7976",
+        "size": "1200x850"
+      },
+      {
+        "name": "embassy",
+        "sha256": "50dbbf202606f0ad27a7027950e29b3512f1342ae35d71e52a6e75e5450df1b1",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "d66c912a1f8d85b0e96a08cb3fb76fa667f2ce104275445d88290904c3ca7664",
+        "size": "1200x850"
+      },
+      {
+        "name": "news",
+        "sha256": "bf6035ff854427e246763d22854027bf215e08f885a91ed69cbe95dd9216bf72",
+        "size": "1200x850"
+      },
+      {
+        "name": "diplomatic-news",
+        "log": "audience.notice-ambassadors caf\u00e9 %STRING0 ^ | name=Cedar Union | unit=Unit 46\naudience.notice-cease-expire caf\u00e9 %STRING0 ^ | name=Cedar Union\ndiplomacy.opening-notice-no-peace caf\u00e9 %STRING0 ^ | name=Cedar Union\naudience.greeting caf\u00e9 %STRING0 ^ | leader=audience.leader caf\u00e9 %STRING0 ^ | title=Leader | leader=Morgan | name=Cedar Union | name= | attitude=diplomaticAttitudes 1"
+      },
+      {
+        "name": "selection",
+        "active": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "strip": "audience.notice-ambassadors caf\u00e9 %STRING0 ^ | name=Cedar Union | unit=Unit 46"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0e715531c643933459215382160cdd33688db9b46d79b7abcfc18e7b8ae1b5c0"
+  }
+]

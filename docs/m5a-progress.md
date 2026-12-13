@@ -983,6 +983,36 @@ cases (local incoming-native.json SHA-256
 `cb4e274ba01e020b752851383b3c2cf21a89c38d0d692830321f7c30ee9de8fb`). These captures use native test text
 and synthetic positions, without independent original observations.
 
+## Borders and diplomatic news
+
+[Twelve X11 runs](validation/m5a-border.json) at both sizes used native
+scenario positions. The review panel lists only the recipient's units
+already marked by A08, with coordinates and consequences. Inspected both
+levels of warning, including the Democracy warning. A first warning left
+the unit at (51, 23). Withdrawal returned it to Woodbridge (12, 8).
+Refusal kept its position and caused war. Only the Democracy refusal
+showed the Senate scandal. Checked F3 standings and return to turn 13.
+In reverse, asking the neighbor to leave resulted in an apology. A second
+demand found no violators. The V05 withdrawal regression separately checks
+relocation. No hidden rival position is exposed to the desktop driver.
+
+After an expired ceasefire, exchanging ambassadors opened the intelligence
+report. Closing it returned to the same selection. Inspected the newest-first
+log with the ambassador, expiry and rejected peace messages. See also
+[peace, alliance](#treaty-terms-and-threats) and [war](#incoming-contacts).
+V04.contact-peace-notices-forcing, V04.contact-alliance-observer-joins,
+V04.contact-war-flags-failure and V05.audience-text-native-privacy cover
+observer distinctions and suppression at the rules or session layer.
+Native suite passed 3,324 cases (local border-native.json
+SHA-256 `356ff2fb5f19dcbc563a8f1e765efccda1a5d1c0bf2a3c95aa93b62cac255615`).
+
+[Desktop regressions](validation/m5a-border-regression.json) include
+1,577 advisor checks. Both herald profiles injected a decoder exception
+on Replay. The same private question and response controls remained
+available without another submission. A subsequent Replay began at frame
+zero, and answering closed the audience. Synthetic decoder and cleanroom
+game evidence only.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1083,7 +1113,7 @@ and synthetic positions, without independent original observations.
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
-| DP01 | Emissary and audience · V05 §§2,6 | open | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). [First contact and compulsory reception](#incoming-contacts). Media failure remains. |
+| DP01 | Emissary and audience · V05 §§2,6 | desktop checked | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). [First contact and compulsory reception](#incoming-contacts). [Media recovery](#borders-and-diplomatic-news). |
 | DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP03 | Technology exchange or sale · V05 §3 | desktop checked | [Trade and help](#technology-and-military-gifts). |
 | DP04 | Tribute, threats and restitution · V05 §6 | desktop checked | [Demands and escalation](#treaty-terms-and-threats). |
@@ -1091,8 +1121,8 @@ and synthetic positions, without independent original observations.
 | DP06 | Gifts and requests for aid · V05 §§4–5 | desktop checked | [Gold, aid and map exchange](#audiences-and-favors). [Unit, technology and invalid amount](#technology-and-military-gifts). |
 | DP07 | Favor and third-party war · V05 §4 | desktop checked | [Audiences and favors](#audiences-and-favors). |
 | DP08 | Alliance called or violated · V04/V05 | desktop checked | [Allied appeals and follow-up](#incoming-contacts). |
-| DP09 | Withdraw troops or resolve intrusion · V04/V05 | open | — |
-| DP10 | Diplomatic news · V04/U06 | open | — |
+| DP09 | Withdraw troops or resolve intrusion · V04/V05 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
+| DP10 | Diplomatic news · V04/U06 | desktop checked | [Borders and diplomatic news](#borders-and-diplomatic-news). |
 | ES01 | City mission · V06 §§3–4 | open | — |
 | ES02 | Technology theft · V06 §5 | open | — |
 | ES03 | Sabotage or poison · V06 §6 | open | — |

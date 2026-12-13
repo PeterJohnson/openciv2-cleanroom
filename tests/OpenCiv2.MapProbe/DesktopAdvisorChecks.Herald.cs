@@ -93,6 +93,16 @@ internal static partial class DesktopAdvisorChecks
                 }
                 using (var bitmap = new RenderTargetBitmap(new(1100, 950), new(96, 96)))
                 { bitmap.Render(view); bitmap.Save(Path.Combine(output, "herald-audience-" + ordinary + ".png"), PngBitmapEncoderOptions.Default); }
+                Click(video.Skip);
+                player.FailNext = true;
+                Click(video.Replay);
+                WaitVideo(() => !video.Playing && video.Status.Contains("Test decoder rejected herald", StringComparison.Ordinal));
+                Require(dialog.Model?.Identity == identity && dialog.Prompt == prompt && dialog.Choices[0].IsEffectivelyEnabled
+                    && game.Player.SubmissionCursor == cursor && video.Replay.IsEnabled,
+                    "A decoder failure retains the exact private decision and its usable replies");
+                Click(video.Replay);
+                WaitVideo(() => video.HasImage);
+                Require(player.Calls == 4 && player.Request?.StartFrame == 0, "Replay recovers the original herald after failure");
                 Click(dialog.Choices[0]); view.Tick(false);
                 Require(!video.IsVisible && !video.HasImage && !runtime.World.Diplomacy.AiMeetingActive,
                     "normal audience completion revokes playback and follows actual V05 cleanup");
