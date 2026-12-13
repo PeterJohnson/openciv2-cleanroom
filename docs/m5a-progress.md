@@ -1105,6 +1105,18 @@ combined job. It exercises the classic menu, redraw, unchanged simulation and ra
 stream, held Ctrl+G and private seat transitions. Separate extended
 play and reference comparisons remain outstanding.
 
+## Minimap navigation
+
+[Four seed-99 X11 runs](validation/m5a-overview.json) at both sizes using
+local classic resources. Clicked the westernmost column and used Left
+and Right with Enter. Inspected the split viewport crossing the cylindrical
+seam and the clipped viewport at the flat boundary. Verified projected
+camera centers, unchanged observations and roster, then returned to the
+active unit with c. After founding, the original driver timed out waiting
+for control during the automatic research prompt. The retest answered it
+and reached two completed rounds. Ten checks per run passed. Both sizes
+produced identical SAV bytes for each topology. This is cleanroom behavior.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1138,7 +1150,7 @@ play and reference comparisons remain outstanding.
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
-| MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). Minimap and flat bounds remain. |
+| MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). Check automation, loss and blocked orders. |
 | MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |

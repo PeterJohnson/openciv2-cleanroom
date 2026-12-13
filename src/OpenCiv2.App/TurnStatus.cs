@@ -24,6 +24,7 @@ internal sealed class TurnStatus : Grid
     private readonly ProgressBar progress = new() { Height = 9, Foreground = DesktopTheme.Highlight, Background = Brush.Parse("#CCBF9D") };
     private readonly RuleIconControl art = new() { Width = 56, Height = 42 };
     private readonly MapOverview overview;
+    internal Control Overview => overview;
 
     private static TextBlock Heading() => new()
     {

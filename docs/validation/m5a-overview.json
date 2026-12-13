@@ -1,0 +1,386 @@
+[
+  {
+    "receipt": "build/m5a/overviewcylindrical1200-2.json",
+    "sha256": "1b79bc8dadca61a545e67d78371b1937e5dceb82fe8f218c0e275ed19b49fe87",
+    "sdk": "11.0.101",
+    "build": "aeed43e79451c5a773e694f2a67db02fd701a2c68ab8ca9757b801f073ab0d18",
+    "driver": "af1a265b21b8213f0055765df7870db6397d59dabd14eb82f3aa3cb81daaf9b2",
+    "checks": [
+      "generated-human-entry",
+      "overview-west",
+      "overview-left",
+      "overview-right",
+      "retained-city-information",
+      "selected-rule-identity",
+      "explicit-city-preparation",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "frames": [
+      {
+        "name": "overview-west",
+        "sha256": "96e3150e09cc45c3ad729d70aa33c323f559316be2784ec77562ae1fb1bcc06e",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 416,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      },
+      {
+        "name": "overview-left",
+        "sha256": "bc958d5f055d67a11448a23d7527a447f7cc2a51abd13815d00a3c58d3b02c39",
+        "column": 78,
+        "row": 25,
+        "camera": {
+          "X": -2704,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      },
+      {
+        "name": "overview-right",
+        "sha256": "96e3150e09cc45c3ad729d70aa33c323f559316be2784ec77562ae1fb1bcc06e",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 416,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      }
+    ],
+    "rounds": 2,
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "446b34ad7dc18b1309a8bda2cdef622975d4f3ba5cb085242eb407f2274a4931",
+      "bytes": 43427
+    }
+  },
+  {
+    "receipt": "build/m5a/overviewcylindrical800-2.json",
+    "sha256": "5f960ce7926f10c3fa9c92bbd53865ccb467c580b670ffe274cc2bac0888b311",
+    "sdk": "11.0.101",
+    "build": "aeed43e79451c5a773e694f2a67db02fd701a2c68ab8ca9757b801f073ab0d18",
+    "driver": "af1a265b21b8213f0055765df7870db6397d59dabd14eb82f3aa3cb81daaf9b2",
+    "checks": [
+      "generated-human-entry",
+      "overview-west",
+      "overview-left",
+      "overview-right",
+      "retained-city-information",
+      "selected-rule-identity",
+      "explicit-city-preparation",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "frames": [
+      {
+        "name": "overview-west",
+        "sha256": "bbe5683bb745bbf7e95e3e89d0703a60fcfa482064a54f40bad9a2e561e3741c",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 252.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      },
+      {
+        "name": "overview-left",
+        "sha256": "661d07f4062d73ff5aacdaa650296c7fba40ceb4581af2ccc4227f403954a577",
+        "column": 78,
+        "row": 25,
+        "camera": {
+          "X": -2867.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      },
+      {
+        "name": "overview-right",
+        "sha256": "bbe5683bb745bbf7e95e3e89d0703a60fcfa482064a54f40bad9a2e561e3741c",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 252.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": false
+        }
+      }
+    ],
+    "rounds": 2,
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "446b34ad7dc18b1309a8bda2cdef622975d4f3ba5cb085242eb407f2274a4931",
+      "bytes": 43427
+    }
+  },
+  {
+    "receipt": "build/m5a/overviewflat1200-2.json",
+    "sha256": "2c81175c2685d20f601f3b27f703b1fe7e2b24ddd534aa0de83a3da770fe9606",
+    "sdk": "11.0.101",
+    "build": "aeed43e79451c5a773e694f2a67db02fd701a2c68ab8ca9757b801f073ab0d18",
+    "driver": "af1a265b21b8213f0055765df7870db6397d59dabd14eb82f3aa3cb81daaf9b2",
+    "checks": [
+      "generated-human-entry",
+      "overview-west",
+      "overview-left",
+      "overview-right",
+      "retained-city-information",
+      "selected-rule-identity",
+      "explicit-city-preparation",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "frames": [
+      {
+        "name": "overview-west",
+        "sha256": "4378138842d7765c7db0450d48e30aaca2f22c79055683da42e532b8b5747346",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 416,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      },
+      {
+        "name": "overview-left",
+        "sha256": "4378138842d7765c7db0450d48e30aaca2f22c79055683da42e532b8b5747346",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 416,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      },
+      {
+        "name": "overview-right",
+        "sha256": "da9d857490392dc104f3f6aad9fc71afbe5c53f11d60404b670028ddd209eff7",
+        "column": 2,
+        "row": 25,
+        "camera": {
+          "X": 336,
+          "Y": -108,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 912,
+            "y": 52,
+            "width": 288,
+            "height": 245,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      }
+    ],
+    "rounds": 2,
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc64ae5f4f1d77937cab8b84652d31e0822694c7f4e41e2a9381c7ee53768448",
+      "bytes": 43427
+    }
+  },
+  {
+    "receipt": "build/m5a/overviewflat800-2.json",
+    "sha256": "be93e5ab0169e61d270c1337015a4a31502d86ac1bddda77c95bdc1cb39e47e0",
+    "sdk": "11.0.101",
+    "build": "aeed43e79451c5a773e694f2a67db02fd701a2c68ab8ca9757b801f073ab0d18",
+    "driver": "af1a265b21b8213f0055765df7870db6397d59dabd14eb82f3aa3cb81daaf9b2",
+    "checks": [
+      "generated-human-entry",
+      "overview-west",
+      "overview-left",
+      "overview-right",
+      "retained-city-information",
+      "selected-rule-identity",
+      "explicit-city-preparation",
+      "human-ai-round-1",
+      "settled-classic-save",
+      "native-close"
+    ],
+    "frames": [
+      {
+        "name": "overview-west",
+        "sha256": "082167871bad5032ec87fa058736d3f6c80f23cc6861ba7ee79d953590a367a8",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 252.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      },
+      {
+        "name": "overview-left",
+        "sha256": "082167871bad5032ec87fa058736d3f6c80f23cc6861ba7ee79d953590a367a8",
+        "column": 0,
+        "row": 25,
+        "camera": {
+          "X": 252.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      },
+      {
+        "name": "overview-right",
+        "sha256": "07d0e1a10e75a519ffc869e72221f1c55f166c08b58113caef2ddfad04d4500b",
+        "column": 2,
+        "row": 25,
+        "camera": {
+          "X": 172.5,
+          "Y": -233,
+          "Zoom": 1.25
+        },
+        "inset": {
+          "bounds": {
+            "x": 585,
+            "y": 32,
+            "width": 215,
+            "height": 177,
+            "enabled": true
+          },
+          "Width": 80,
+          "Height": 50,
+          "Flat": true
+        }
+      }
+    ],
+    "rounds": 2,
+    "save": {
+      "name": "settled-classic-save",
+      "sha256": "cc64ae5f4f1d77937cab8b84652d31e0822694c7f4e41e2a9381c7ee53768448",
+      "bytes": 43427
+    }
+  }
+]

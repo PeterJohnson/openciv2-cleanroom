@@ -19,6 +19,52 @@ import write_identity as identity
 from rule_inputs import snapshot_bundle, continuation_identity
 
 
+def check_overview(driver, window, wait, read, args, checks):
+    """Click the outermost minimap tile and cross the edge with real arrow input."""
+    width=args.overview_width
+    height=600 if width==800 else 850
+    driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
+    driver.x.XResizeWindow(driver.display,window,width,height)
+    driver.x.XFlush(driver.display)
+    time.sleep(.6)
+    start=wait(lambda s:s.get('overview') and s['worldMap']['enabled'])
+    inset=start['overview']
+    flat=args.topology=='flat'
+    assert inset['Flat']==flat
+    box=inset['bounds']
+    scale=min((box['width']-8)/(2*inset['Width']),(box['height']-8)/inset['Height'])
+    left=box['x']+box['width']/2-inset['Width']*scale
+    top=box['y']+(box['height']-inset['Height']*scale)/2
+    row=inset['Height']//2
+    x=round(left+2*scale)
+    y=round(top+(row+.5)*scale)
+    row=int((y-top)/scale)
+    def capture(name,column):
+        time.sleep(.45)
+        s=read()
+        assert s['command']==start['command'] and s['play']['Units']==start['play']['Units']
+        assert s['play']['Observation']==start['play']['Observation']
+        camera=s['camera']
+        assert abs(camera['X']+(column+(row&1))*32*camera['Zoom']-s['worldMap']['width']/2)<1,(camera,column,inset)
+        assert abs(camera['Y']+row*16*camera['Zoom']-s['worldMap']['height']/2)<1,(camera,row,inset)
+        path=Path(str(args.output)+'.'+name+'.png')
+        subprocess.run(['import','-window',str(window),str(path)],check=True,timeout=10)
+        checks.append(dict(name=name,sha256=identity.sha(path),column=column,row=row,camera=camera,inset=inset))
+    driver.move(window,x,y)
+    driver.button(1,1)
+    driver.button(1,0)
+    capture('overview-west',0)
+    driver.key('Left')
+    driver.key('Return')
+    capture('overview-left',0 if flat else inset['Width']-2)
+    driver.key('Right')
+    driver.key('Return')
+    capture('overview-right',2 if flat else 0)
+    driver.key('c')
+    restored=wait(lambda s:s['camera']!=checks[-1]['camera'])
+    assert restored['play']['Units']==start['play']['Units']
+
+
 def check_targeting(driver, window, wait, read, width, output, checks):
     """Use the seed-99 settler on the cylindrical map. No direct event dispatch."""
     height = 600 if width == 800 else 850
@@ -173,6 +219,7 @@ def check_targeting(driver, window, wait, read, width, output, checks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--overview-width', type=int, choices=[800, 1200])
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -189,6 +236,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.overview_width and (args.gesture_width or args.resume or args.gameplay or args.terrain_work):
+        parser.error('Overview checks use the stock seed-99 opening')
     if args.gesture_width and (args.resume or args.terrain_work or args.gameplay or args.topology != 'cylindrical'):
         parser.error('Targeting checks require the stock seed-99 cylindrical opening')
     if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
@@ -332,6 +381,8 @@ def main():
                 if not state['play']['Civilization'] or not state['play']['RulerTitle']:
                     raise RuntimeError('Installed civilization names were not resolved')
                 checks.append({'name': 'generated-human-entry', 'state': state})
+                if args.overview_width:
+                    check_overview(driver, window, wait, read, args, checks)
                 click('console')
                 state = wait(lambda s: s.get('controls', {}).get('input') is not None)
                 settler = next(unit['Unit'] for unit in state['play']['Units'] if unit['Unit']['Type']['Value'] == 0)
@@ -366,7 +417,12 @@ def main():
                     checks.append({'name': 'retained-city-information', 'state': state})
                     subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
                     reply(state, 0)
-                    state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+                    # F04 may exhaust the last settler and open the next research decision.
+                    state = wait(lambda s: (s.get('play') or {}).get('CanAct') or spec(s))
+                    if spec(state):
+                        assert state['play']['CompletedRounds']==1 and state['prompt'].startswith('Choose the next advance')
+                        reply(state)
+                        state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
             custom = state['rules']['custom'] or bool(args.resume and args.resume.suffix.lower() == '.oc2save')
             extension = '.oc2save' if custom else '.SAV'
             save_path = root / 'storage' / (('Single-' if custom else '') + ('Loaded' if args.resume else 'Generated') + extension)

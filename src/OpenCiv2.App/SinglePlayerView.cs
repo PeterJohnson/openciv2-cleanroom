@@ -1839,6 +1839,8 @@ internal sealed partial class SinglePlayerView : UserControl
         terrainOnly = boundPlayer is not null && map.Display.Bare,
         gridShown = boundPlayer is not null && map.Display.Grid,
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
+        overview = boundPlayer is not null && map.Scene is { } currentMap
+            ? new { bounds = Box(turnStatus.Overview), currentMap.Map.Width, currentMap.Map.Height, currentMap.Map.Flat } : null,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         councilPage = boundPlayer is not null && dialog.Council is { } council ? new { council.Chapter, council.Caption } : null,
