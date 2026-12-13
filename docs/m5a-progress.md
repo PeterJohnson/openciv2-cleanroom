@@ -437,6 +437,27 @@ The complete containers differ, including their temporary resource roots.
 Passed 140 launch and 1,505 advisor checks with synthetic video, two concealed
 handoffs, private timer expiry and 3,324 native cases.
 
+### Travel checks
+
+[Eight X11 runs](validation/m5a-travel.json) repeat the four profiles at
+both sizes with the bundled World menu. The solo and fleet saves exercise
+606, Alt+W then S and F12. Cancel preserves the owner list. The earlier
+movie fixture had zero travel cost. At stock paradigm 75 the ready ship
+shows 15.6 years and 100% success. The driver checks V07 §§2–3 separately
+for every missing part, the AI module cap, a Fusion rival, raw population,
+support, energy, weighted mass, fuel, thrust, flight penalty and success.
+Excess counts carry the structural asterisk and red warning together.
+The in-flight state reopens, and separate-process verification checks the
+arrival year. Engine payloads match between sizes for each launch profile.
+
+[Control checks](validation/m5a-travel-controls.json) passed 147 launch
+checks including a real vector initialization failure at each size.
+The fault is injected in the desktop control probe. It exercises both
+confirmation replies and equality at the arrival year. The production
+desktop run checks suppression of a second window. Both format checks,
+Release build, 110 focused V07/P07/V08 checks, private binding and owner
+checks passed. These calculations are specification comparisons.
+
 ### City production and assembly
 
 [Fourteen desktop runs](validation/m5a-parts.json) start from authored city
@@ -1600,11 +1621,11 @@ passed. This covers the local Linux chooser, without additional platform claims.
 | WR06 | Power history · P07 §14 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR07 | Fame and rating · P07 §16/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | WR08 | Hall of Fame · P07 §17/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
-| SP01 | World → Spaceships or F12 · P05/V07 §7 | open | [Spaceships](#spaceships). Classic menu route remains. |
+| SP01 | World → Spaceships or F12 · P05/V07 §7 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | SP02 | Build or add a part · C06/V07 §§4–5 | desktop checked | [Assembly](#city-production-and-assembly). Independent visual comparison pending. |
-| SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
+| SP03 | Inspect current or rival ship · P07 §19 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
-| SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
+| SP05 | Graphical initialization fails · V07 §7 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | DP01 | Emissary and audience · V05 §§2,6 | desktop checked | Reception panel connected. [Nuclear greeting](#treaty-terms-and-threats). [First contact and compulsory reception](#incoming-contacts). [Media recovery](#borders-and-diplomatic-news). |
 | DP02 | Diplomatic conversation · V05 §§5–6 | desktop checked | [Audiences and favors](#audiences-and-favors). |
@@ -1748,7 +1769,7 @@ the specification does not remove the menu test.
 | 602 | WR02 | F8 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
 | 603 | WR03 | F9 | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 605 | WR04 | F11 | open | [World reports](#world-reports). [Bundled routes](#bundled-menus). |
-| 606 | SP01 | F12 | open | [Spaceships](#spaceships). Classic World menu remains. |
+| 606 | SP01 | F12 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | 701 | ED01 | Ctrl+K | open | — |
 | 711 | ED02 | Shift+F1 | open | — |
 | 712 | ED03 | Shift+F2 | open | — |

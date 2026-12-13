@@ -378,12 +378,45 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
     assert owners == (list(range(1,8)) if variant == 'fleet' else [actor]) + [-1]
     driver.key('Escape')
     settled()
+    def verify_performance(ship):
+        # V07 §§2–3. These stock fixtures have nonnegative raw counts,
+        # no extra human players, P=75 and one rival with Fusion.
+        parts = ship['Parts']
+        structure = parts[0]
+        module = 4 if ship['Civilization'] == actor else 1
+        limits = [39, min(8, (structure+1)//4), min(8, max(0, (structure-1)//4)),
+                  *(min(module, max(0, (structure+offset)//8)) for offset in (1, -3, -7))]
+        _, engines, tanks, beds, life, solar = [min(n, cap) for n, cap in zip(parts, limits)]
+        support = 100 * life // max(1, beds)
+        energy = 200 * solar // max(1, beds + life)
+        mass = sum(max(1,n)*weight for n,weight in zip(parts,(1,4,4,16,16,16)))
+        thrust = [0,1,2,3,4,6,8,11,14][min(engines,tanks)]
+        flight = mass * (56 if ship['Fusion'] else 75) // (10*thrust + 1)
+        success = min(100,support)*min(100,energy)//100 - max(0,flight-150)//10
+        for field, expected in dict(Limits=limits, Population=parts[3], Support=support, Energy=energy,
+                                    Mass=mass, Fuel=100*tanks//max(1,engines), FlightTime=flight,
+                                    Success=max(0,success)).items():
+            assert ship[field] == expected, (field, expected, ship)
+
+    for route in ('menu', 'mnemonic'):
+        if route == 'menu':
+            driver.play_command(window, wait, 'single-player.menu/classic.WORLD/606')
+        else:
+            driver.chord('Alt_L', 'w'); time.sleep(.3); driver.key('s')
+        state = wait(lambda s: s.get('choices'))
+        assert list(map(int, state['choices'])) == owners
+        capture('world-' + route)
+        driver.key('Escape')
+        settled()
+        checks.append(dict(name='spaceship-' + route + '-cancel', owners=owners))
     if variant == 'fleet':
         for part, rival in enumerate(i for i in owners if i not in (actor,-1)):
             chooser()
             ship = inspect(rival)
             assert ship['Parts'][part] == 0 and not ship['CanLaunch']
             assert ship['OverCapacity'] == any(p>l for p,l in zip(ship['Parts'],ship['Limits']))
+            assert ship['Fusion'] == (part == 4)
+            verify_performance(ship)
             capture(f'without-{part}')
             checks.append(dict(name='rival',ship=ship))
             choose(0)
@@ -392,6 +425,7 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
     wait(lambda s: str(actor) in s.get('choices',{}))
     ready = inspect(actor)
     assert ready['CanLaunch'] and ready['Success'] > 0
+    verify_performance(ready)
     capture('ready')
     prior = read()['command']['Interaction']['Id']
     driver.key('F12')

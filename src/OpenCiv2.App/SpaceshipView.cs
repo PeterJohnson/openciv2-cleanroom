@@ -57,14 +57,15 @@ internal sealed class SpaceshipView : Grid
         for (int i = 0; i < 6; i++)
         {
             bool overflow = ship.Parts[i] > ship.Limits[i];
-            Add(names[i], $"{ship.Parts[i]} / {ship.Limits[i]}", overflow ? Brushes.IndianRed : Brush.Parse(colors[i]), overflow);
+            string count = $"{ship.Parts[i]} / {ship.Limits[i]}";
+            Add(names[i], i == 0 && ship.OverCapacity ? count + "*" : count, overflow ? Brushes.IndianRed : Brush.Parse(colors[i]), overflow);
         }
         Add("Population", $"{(long)ship.Population * 10000:N0}");
         Add("Life support", $"{ship.Support}%");
         Add("Energy", $"{ship.Energy}%");
         Add("Mass", $"{(long)ship.Mass * 100:N0} t");
         Add("Structure", $"{ship.Parts[0] * 100 / Math.Max(1, ship.Limits[0])}%");
-        Add(ship.Fusion ? "Fuel · Fusion" : "Fuel", $"{ship.Fuel}%");
+        Add(ship.Fusion ? "Fuel (Fusion)" : "Fuel", $"{ship.Fuel}%");
         Add("Flight", $"{ship.FlightTime / 10m:0.0} years");
         stats.Children.Add(new TextBlock { Text = $"Success   {ship.Success}%", FontSize = 20, FontWeight = FontWeight.Bold, FontFamily = DesktopTheme.Display, TextAlignment = TextAlignment.Center, Foreground = DesktopTheme.Gold, Background = DesktopTheme.Ink, Padding = new(3) });
         string state = ship.Launched ? ship.Arrived ? "Arrived  ·  " + display.Arrival : "In flight  ·  Arrival " + display.Arrival :
@@ -88,7 +89,7 @@ internal sealed class SpaceshipView : Grid
         }
         if (ship.OverCapacity)
         {
-            Caption("Red parts exceed capacity and are unsupported", Dock.Bottom, Brushes.LightSalmon);
+            Caption("* Red parts exceed capacity and are unsupported", Dock.Bottom, Brushes.LightSalmon);
         }
 
         space.Children.Add(new Viewbox { Child = scene, Stretch = Stretch.Uniform, MaxHeight = 305 });

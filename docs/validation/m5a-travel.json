@@ -1,0 +1,1078 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-solo16/receipt.json",
+      "sha256": "952bea7d1193ed82f494d88a81b6b3d53b90283f5355d1f239192c17ef037873",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "dbc4cb5d1463dfb53003329071b50edac55bfa107c2d02710a46cf9200a3a5b1",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "6d6eaaf6f790ed7fd1b26cb7d87c4d162f4354d1b5bb5368a41ea91bc8637a94",
+          "size": "800x600"
+        },
+        {
+          "name": "world-menu",
+          "sha256": "6d6eaaf6f790ed7fd1b26cb7d87c4d162f4354d1b5bb5368a41ea91bc8637a94",
+          "size": "800x600"
+        },
+        {
+          "name": "spaceship-menu-cancel",
+          "owners": [
+            4,
+            -1
+          ]
+        },
+        {
+          "name": "world-mnemonic",
+          "sha256": "6d6eaaf6f790ed7fd1b26cb7d87c4d162f4354d1b5bb5368a41ea91bc8637a94",
+          "size": "800x600"
+        },
+        {
+          "name": "spaceship-mnemonic-cancel",
+          "owners": [
+            4,
+            -1
+          ]
+        },
+        {
+          "name": "ready",
+          "sha256": "e45089f81eda27373fb09fc92864862598ff29c32647e2865d30420f726da92c",
+          "size": "800x600"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "2abea600b2cb168859041d5d68d72880acbc5710c8255fd8e5b956f5df438646",
+          "size": "800x600"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "e899b4c523d444de8368cc2596df47e9ee68114094b8ffb95ec3d233a0d8f634",
+          "size": "800x600"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "67b99601b76231f997e81e651f6f675b3b5cf0560f24b5ddf925993ad5fe9bfc"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship800-fleet16/receipt.json",
+      "sha256": "118d795361d8bc580720a42ab41a291950c2174b1b0f1184e6889f1fc65d835c",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "685f62b43275f0c708f57a6e18f9fb0eceb6ef97c133c1048db45b1cada0342f",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "80b64aa77938d1efdc6af2e9e15a6cd72f0bcb334686f035cdf7f478f7eebbe1",
+          "size": "800x600"
+        },
+        {
+          "name": "world-menu",
+          "sha256": "ff3932737429af884fd6e03e9d6a92836755883d94549ca70b1af2f4b4df6440",
+          "size": "800x600"
+        },
+        {
+          "name": "spaceship-menu-cancel",
+          "owners": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            -1
+          ]
+        },
+        {
+          "name": "world-mnemonic",
+          "sha256": "ff3932737429af884fd6e03e9d6a92836755883d94549ca70b1af2f4b4df6440",
+          "size": "800x600"
+        },
+        {
+          "name": "spaceship-mnemonic-cancel",
+          "owners": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            -1
+          ]
+        },
+        {
+          "name": "without-0",
+          "sha256": "74bf2010846d2dc2189d25437e6da96ba835d91c4599180a2ce7ed9c90447d16",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              0,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 257,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 19275,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -2030,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-1",
+          "sha256": "e8ec074aa07c801c9c49d20ea011f75b77d054a8e119188f855d402e2f5c3141",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 2,
+            "Parts": [
+              39,
+              0,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 267,
+            "Fuel": 800,
+            "Fusion": false,
+            "FlightTime": 20025,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -1978,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-2",
+          "sha256": "67b42633628f812167de35d85e2e0c88ee6c3888cfe8f7550efe7340135cd02a",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 3,
+            "Parts": [
+              39,
+              8,
+              0,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 267,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 20025,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -1978,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-3",
+          "sha256": "2303b77b027330b34bb1fd2ebe6d3de2777819fe17e1304710d8df75eeaa07c3",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 5,
+            "Parts": [
+              39,
+              8,
+              8,
+              0,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 0,
+            "Support": 100,
+            "Energy": 200,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 131,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3938,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-4",
+          "sha256": "327202791135b66790c613dae588be5025b01aed8d9e35261c79891291bbf7db",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 6,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              0,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 0,
+            "Energy": 200,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": true,
+            "FlightTime": 98,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -3941,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-5",
+          "sha256": "00e3f548ad6bde175cfc03a9e2330f52fd26c76bcc48d735ef1255ef023b7ccc",
+          "size": "800x600"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 7,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              0
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 0,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 131,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -3938,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "ready",
+          "sha256": "e45089f81eda27373fb09fc92864862598ff29c32647e2865d30420f726da92c",
+          "size": "800x600"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "2abea600b2cb168859041d5d68d72880acbc5710c8255fd8e5b956f5df438646",
+          "size": "800x600"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "e899b4c523d444de8368cc2596df47e9ee68114094b8ffb95ec3d233a0d8f634",
+          "size": "800x600"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "1b399ad82efb8b505f06a1889c63b6a339d37f93c2b581b11dd01c3d0446d2b5"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship800-disabled16/receipt.json",
+      "sha256": "97a312b46cef4ca60f26d6797919203d40fed6fa06fef2e997ed10713cceefbc",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "376bd2c26dc7906224ce2bedfc2aa7572b14f93db209fd123a738d91a34168f2",
+      "checks": [
+        {
+          "name": "bloodlust-suppressed"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship800-empty16/receipt.json",
+      "sha256": "a18ab55585f53fc64abb38e8ef993dc6a19688f03b078f592a68532f347f223c",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "4789cfabf1b364266eabc9b7f835f975a2985a7abc312d709a3f29cb2638c172",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "c662a72d09974c8cde33b3fdcdae57cd0d115a00b17505e455451b0e7528c143",
+          "size": "800x600"
+        },
+        {
+          "name": "empty-dismissed"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship1200-solo16/receipt.json",
+      "sha256": "da3402085b1c053d39053ac7d6f3322f7b2228044bf720b17d1bdbedb8454f45",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "65ad95997f0f1e69330807947d5f87c35c21a0817c1224db399e9008113947be",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "e55125a11ebb6c33646720060cbf43eec2dbd37aeba087e3382a2c539729ce63",
+          "size": "1200x850"
+        },
+        {
+          "name": "world-menu",
+          "sha256": "7224bb8196c144dc809f5d3ee0c5d07feb3a581c5bac4518aa3251b53e950a24",
+          "size": "1200x850"
+        },
+        {
+          "name": "spaceship-menu-cancel",
+          "owners": [
+            4,
+            -1
+          ]
+        },
+        {
+          "name": "world-mnemonic",
+          "sha256": "7224bb8196c144dc809f5d3ee0c5d07feb3a581c5bac4518aa3251b53e950a24",
+          "size": "1200x850"
+        },
+        {
+          "name": "spaceship-mnemonic-cancel",
+          "owners": [
+            4,
+            -1
+          ]
+        },
+        {
+          "name": "ready",
+          "sha256": "e844f85c33af73d4298f11a864fa1281c1efe23029e6068b40414596a1fffb1a",
+          "size": "1200x850"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "6ba889c96cf5f6a8092de2cb384c97f2a924ce94d2f02b35d216bdd581ae0d14",
+          "size": "1200x850"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "0d6adfd5ee86860a6cac5638ba079dbc0a9bab4e6fb7c18666b2d21954b5153e",
+          "size": "1200x850"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "74db9274c09c3e74424b80cd967547cda64703fd32ab5622e4edecdc2f0bdf9c"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship1200-fleet16/receipt.json",
+      "sha256": "909b9fe8fcf99a2781378b83920c6c44197348f6c5395df8a56bfed9b986fa9c",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "e5cc494aff6c744b5ef028a81e657a7dc69071aa97ba97ec16a0360e3a603028",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "f7917a364ca1b018eca48d494bd14914541d5a23dba89eaec5f27704225ff285",
+          "size": "1200x850"
+        },
+        {
+          "name": "world-menu",
+          "sha256": "569dc1eed6e8d1044deb58109a4d9b2ad7ef24f3556db241bdee6b15f35e4205",
+          "size": "1200x850"
+        },
+        {
+          "name": "spaceship-menu-cancel",
+          "owners": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            -1
+          ]
+        },
+        {
+          "name": "world-mnemonic",
+          "sha256": "569dc1eed6e8d1044deb58109a4d9b2ad7ef24f3556db241bdee6b15f35e4205",
+          "size": "1200x850"
+        },
+        {
+          "name": "spaceship-mnemonic-cancel",
+          "owners": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            -1
+          ]
+        },
+        {
+          "name": "without-0",
+          "sha256": "9bf0b485a2b9caa762b911ea6586f81d7cd719e5505c885c20d8c55d71cf04dc",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              0,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 257,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 19275,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -2030,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-1",
+          "sha256": "cfd0edce190da30f68ba823ba1ffa37bba09cbee124b7cee4565813571462b13",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 2,
+            "Parts": [
+              39,
+              0,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 267,
+            "Fuel": 800,
+            "Fusion": false,
+            "FlightTime": 20025,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -1978,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-2",
+          "sha256": "4c22581a7522ee3e91ace58483229f942ab91e0e81b578c0a798f2b3500226d5",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 3,
+            "Parts": [
+              39,
+              8,
+              0,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 267,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 20025,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -1978,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-3",
+          "sha256": "f492f655e7ff1258e6e40be3d8bfbdc7dcbd9c219307de98847112104839ab61",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 5,
+            "Parts": [
+              39,
+              8,
+              8,
+              0,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 0,
+            "Support": 100,
+            "Energy": 200,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 131,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3938,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-4",
+          "sha256": "fa601def903d13800fa881ea79dcd9eb83dcaf329694f4fb7286b3043176d03b",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 6,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              0,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 0,
+            "Energy": 200,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": true,
+            "FlightTime": 98,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -3941,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "without-5",
+          "sha256": "b5cca23ee17b179b661c2e44377f78921ce81092ea8c5153ffcad7acc742f274",
+          "size": "1200x850"
+        },
+        {
+          "name": "rival",
+          "ship": {
+            "Civilization": 7,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              0
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              1,
+              1,
+              1
+            ],
+            "OverCapacity": true,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 0,
+            "Mass": 247,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 131,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -3938,
+            "Arrived": false,
+            "CanLaunch": false
+          }
+        },
+        {
+          "name": "ready",
+          "sha256": "e844f85c33af73d4298f11a864fa1281c1efe23029e6068b40414596a1fffb1a",
+          "size": "1200x850"
+        },
+        {
+          "name": "second-window-suppressed"
+        },
+        {
+          "name": "launch",
+          "sha256": "6ba889c96cf5f6a8092de2cb384c97f2a924ce94d2f02b35d216bdd581ae0d14",
+          "size": "1200x850"
+        },
+        {
+          "name": "in-flight",
+          "sha256": "0d6adfd5ee86860a6cac5638ba079dbc0a9bab4e6fb7c18666b2d21954b5153e",
+          "size": "1200x850"
+        },
+        {
+          "name": "launch-and-reopen",
+          "ready": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": false,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": true
+          },
+          "flight": {
+            "Civilization": 4,
+            "Parts": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "Limits": [
+              39,
+              8,
+              8,
+              4,
+              4,
+              4
+            ],
+            "OverCapacity": false,
+            "Population": 4,
+            "Support": 100,
+            "Energy": 100,
+            "Mass": 295,
+            "Fuel": 100,
+            "Fusion": false,
+            "FlightTime": 156,
+            "Success": 100,
+            "Launched": true,
+            "ArrivalYear": -3935,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "sha256": "0e7486d3f3426f8d0f3776ae355f637b35238814d728f17094b3b5c256cc934b"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship1200-disabled16/receipt.json",
+      "sha256": "32dee0d9249604b2f1fcfb060fe0c62dfa1b7d5f80551647bf85c18b93a976aa",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "38400e1435478839782ae314be9fd1f3e6443c42997cd82ff16b8024026fa1f3",
+      "checks": [
+        {
+          "name": "bloodlust-suppressed"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    },
+    {
+      "path": "build/m5a/ship1200-empty16/receipt.json",
+      "sha256": "a317c043d8eeab7ba134dcce9ef5b588f853db1e1727a3a5f69b8bd4b1f11446",
+      "driver": "5f7b893cd43556893e9e5f9e62753fabdece7b0a6c9ac97e4e926fd08883721f",
+      "fixture": "51b927418b3e6454a81101f046dd9ebdfbe339c117c386c6718504f7622a5ec3",
+      "checks": [
+        {
+          "name": "chooser",
+          "sha256": "8e42b6fe7d0b03c53603259da4e515a5f2f44ebf80ae89494dd71d8822ef2c0a",
+          "size": "1200x850"
+        },
+        {
+          "name": "empty-dismissed"
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "154d19494087ea1f08db04c95acbc45e5e84c3f68e6f8ec644cb052e4c1be80a"
+    }
+  ],
+  "engineSha256": {
+    "solo": "032893bd45c8dba235066759dbec6bed0cecbdd9310b37af104915c28e242504",
+    "fleet": "4ba4de8c1353e7f90aa5a1a603161be7061ff1348eb854acf5d46314948cf601"
+  },
+  "fallback": {
+    "ship-fallback": "9e6b0360ab35519d9fc26ba32724b163e01d9cfba32759a7b39bea8542a52051",
+    "ship-fallback-large": "7a29afe2058755e165cc6d452c9dd02565b2291f26540835e35aa6d74986bbc7"
+  }
+}

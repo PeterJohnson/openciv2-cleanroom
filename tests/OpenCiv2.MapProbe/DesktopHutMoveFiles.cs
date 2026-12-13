@@ -641,6 +641,13 @@ internal static class DesktopHutMoveFiles
                     var world = runtime.World;
                     world.Globals.GameOptions.Wait = true;
                     world.Globals.Rules.Bloodlust = ship == "disabled";
+                    if (ship is "solo" or "fleet")
+                    {
+                        // Exercise travel and the success penalty at the stock V07
+                        // paradigm. The minimal movie fixture uses zero.
+                        var rules = runtime.Process.Rules.Definitions;
+                        rules.Cosmic = rules.Cosmic with { SpaceshipMassThrustParadigm = 75 };
+                    }
                     int actor = world.Multiplayer.LocalHuman;
                     int subtype = Array.IndexOf(new[] { "first", "engine", "fuel", "habitat", "life", "solar", "maxed" }, ship);
                     if (subtype >= 0)
@@ -775,6 +782,7 @@ internal static class DesktopHutMoveFiles
                             ref var civ = ref world.Civilizations[rivals[i]];
                             civ.SpaceshipFlags = default;
                             civ.SpaceshipFlags.Exists = true;
+                            civ.SpaceshipFlags.FusionAtLaunch = i == 4;
                             for (int part = 0; part < 6; part++) civ.SpaceshipParts[part] = part == i ? (short)0 : world.Civilizations[actor].SpaceshipParts[part];
                         }
                     }
