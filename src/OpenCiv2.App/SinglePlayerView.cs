@@ -117,7 +117,7 @@ internal sealed partial class SinglePlayerView : UserControl
             endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null,
             launchContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadLaunch(identity.Command.Command, identity.Interaction) : null);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
-            CloseCity, map, CycleCity);
+            CloseCity, map, CycleCity, CityUnitAction);
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
         throne = new(CloseThrone);
         credits = new(CloseCredits);
@@ -322,6 +322,9 @@ internal sealed partial class SinglePlayerView : UserControl
                 Key.B => "buy",
                 Key.R => "name",
                 Key.V => "view",
+                Key.H => "happiness",
+                Key.I => "units",
+                Key.M => "support-map",
                 _ => null
             };
             if (action is null)
@@ -333,6 +336,11 @@ internal sealed partial class SinglePlayerView : UserControl
             if (!cityManagement.Controls.TryGetValue(action, out var control) || !control.IsEffectivelyEnabled)
             {
                 return;
+            }
+
+            if (control is TabItem tab)
+            {
+                tab.IsSelected = true;
             }
 
             if (control is TextBox field)
@@ -565,6 +573,33 @@ internal sealed partial class SinglePlayerView : UserControl
             Refresh();
         }
     }
+    private void CityUnitAction(CityTarget current, UnitTarget target, string action)
+    {
+        if (!cityOpen || cityDirty || presentation.SelectedCity != current || panel.View.SinglePlayer?.CanAct != true ||
+            panel.View.Units?.Records.FirstOrDefault(u => u.Slot == target.Slot && u.Token == target.Token) is not { } live ||
+            owner.Player?.ObserveCity(current)?.City is not { } city ||
+            !(city.SupportedUnits.Any(u => u.Target == target && u.Owned is not null)
+              || city.PresentUnits.Any(u => u.Target == target && u.Owned is not null)))
+        {
+            return;
+        }
+
+        if (action is "locate" or SinglePlayerSession.Select)
+        {
+            unit = target;
+            presentation.Cursor = live.Position;
+            map.Select(new(live.Position, MapPickKind.Unit));
+            map.Recenter(live.Position);
+            CloseCity();
+            map.Focus();
+            if (action == "locate")
+            {
+                return;
+            }
+        }
+        Submit(action, new NamedValue("unit", new CommandValue.Unit(target)));
+    }
+
     private void CycleCity(CityTarget current, bool next)
     {
         if (!cityOpen || cityDirty || presentation.SelectedCity != current || panel.View.SinglePlayer?.CanAct != true ||
@@ -1102,14 +1137,16 @@ internal sealed partial class SinglePlayerView : UserControl
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
-        var report = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own))?.City : null;
+        var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
+        var report = prepared?.City;
         cityReport.Show(cityDirty ? null : report, icons);
         productionChoices = presentation.SelectedCity is { } productionTarget
             ? Observe(() => owner.Player?.ObserveProductionChoices(productionTarget)) : null;
         if (observationError is not null)
         { message.Text = observationError; }
         bool wasOpen = cityManagement.IsVisible;
-        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons);
+        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons, report is null ? null : owner.Player?.ObserveCityDetails(report.City),
+            view.Command?.Interaction is not null ? presentation.SelectedCity : null);
         bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         main.IsEnabled = worldAvailable;
         var options = worldAvailable && !owner.Stopped ? Settings?.ReadOptions(boundPlayer) : null;
@@ -1208,6 +1245,7 @@ internal sealed partial class SinglePlayerView : UserControl
         command = panel.View.Command,
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
+        cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
@@ -1222,6 +1260,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorOpen = editor?.IsVisible == true,
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
+        cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
         cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),

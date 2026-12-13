@@ -22,6 +22,17 @@ internal sealed class InteractionDialogView : UserControl
     private readonly SessionPanel session;
     private readonly RuleIconSource? icons;
     private readonly InteractionDialogModel model = new();
+    private readonly TextBlock title = new()
+    {
+        FontFamily = DesktopTheme.Display,
+        FontSize = 20,
+        FontWeight = FontWeight.Bold,
+        Foreground = DesktopTheme.Gold,
+        Background = DesktopTheme.Ink,
+        Padding = new(10, 5),
+        TextTrimming = TextTrimming.CharacterEllipsis
+    };
+    private readonly ScrollViewer scroll = new();
     private readonly StackPanel choices = new() { Spacing = 8 };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
     private readonly TextBlock target = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
@@ -74,7 +85,7 @@ internal sealed class InteractionDialogView : UserControl
         AutomationProperties.SetAutomationId(this, "interaction-dialog");
         AutomationProperties.SetName(this, "Command decision");
         AutomationProperties.SetAutomationId(Cancel, "dialog.cancel");
-        var title = new TextBlock { Text = "Your decision", FontSize = 24, FontWeight = FontWeight.Bold };
+
         if (pinnedFonts)
         {
             title.FontFamily = GraphicsFonts.Serif;
@@ -87,7 +98,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 14, Children = { title, prompt, history, city, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -114,9 +125,11 @@ internal sealed class InteractionDialogView : UserControl
             body.Children.Add(entry);
         }
         KeyboardNavigation.SetTabNavigation(body, KeyboardNavigationMode.Cycle);
+        scroll.Content = body;
+        DockPanel.SetDock(title, Dock.Top);
         var card = new Border
         {
-            Padding = new Thickness(22),
+            Padding = new Thickness(12),
             Margin = new Thickness(16),
             MaxWidth = 470,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -125,7 +138,7 @@ internal sealed class InteractionDialogView : UserControl
             BorderBrush = Brush.Parse("#a58557"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
-            Child = new ScrollViewer { Content = body }
+            Child = new DockPanel { Children = { title, scroll } }
         };
         Content = new Border { Background = Brush.Parse("#b0172b33"), Child = card };
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
@@ -174,7 +187,7 @@ internal sealed class InteractionDialogView : UserControl
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
             displayed = null;
-            prompt.Text = target.Text = "";
+            title.Text = prompt.Text = target.Text = "";
             history.Show(null);
             city.Show(null);
             textInput.Text = "";
@@ -210,9 +223,13 @@ internal sealed class InteractionDialogView : UserControl
                 Reference = new Button { Content = "Open in Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(Reference, "dialog.encyclopedia");
                 Reference.Click += (_, _) => ReferenceRequested?.Invoke(identity, subject);
-                body.Children.Insert(2, Reference);
+                body.Children.Insert(1, Reference);
             }
             displayed = view.Identity;
+            scroll.Offset = default;
+            var ownedCity = view.Spec.Target is CommandValue.City cityTarget
+                ? session.View.Cities?.Records.FirstOrDefault(c => c.Slot == cityTarget.Value.Slot && c.Token == cityTarget.Value.Token) : null;
+            title.Text = ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
             textInput.Text = view.Spec.TextInput?.InitialText ?? "";
@@ -276,6 +293,7 @@ internal sealed class InteractionDialogView : UserControl
         city.Show(view.Spec.CityReport);
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
             && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : DescribeTarget(view.Spec.Target);
+        target.IsVisible = !string.IsNullOrWhiteSpace(target.Text);
         textInput.IsEnabled = !view.Submitted;
         if (Reference is not null)
         { Reference.IsEnabled = !view.Submitted; }

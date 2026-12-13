@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
-| M5a-03 | Complete city management | open | [City input](#city-input). Support, happiness and cycling remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
 | M5a-04 | Map, status and orders | open | Turn layout |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
@@ -137,6 +137,40 @@ These are production desktop inputs and cleanroom state observations.
   alternate owners, delayed decisions, report return and live play review.
   The production chooser needs a review with the city retained behind it.
 
+## City details
+
+At the next increment the [three X11 exercises](validation/m5a-city-detail.json)
+repeat City input on the same fixtures and window matrix. They add clicks
+on Happiness, Map and Units & trade with unchanged city identity and revision,
+and verify an illustration on each offered production option. There were
+30 checks at each standard size and 32 at fractional scale.
+
+- The size-five city has two admitted mood rows and no units. The first
+  support view cropped the lower map at 800×600. After resizing the drawing
+  to the available space, the whole world frame fits. The gold city ring
+  is visible. The empty fixture cannot qualify supported unit markers.
+- Change now retains the inert city behind the choice and pins the city
+  name, size and stock while the illustrated list scrolls. Inspecting the
+  full-size capture also exposed a console reply field in ordinary play.
+  Move this to an explicit tools action during M5a-04.
+- [Bundled and advisor checks](validation/m5a-panels-keys.json) passed
+  165 bundled, two binding and 1,450 advisor checks. The bundled cases use
+  routed control events for H/M/I and V, Right, Space under both local
+  owners. Disabled city keys leave V inactive. The seat checks cover stale
+  controls and private data. They do not replace physical keyboard review.
+- The first full native run failed N04.native-codec-reports and
+  P07.native-owner-codec-reports when display data changed record equality.
+  The P06 query now follows the exact live report and reuses C04 and C05
+  values captured during explicit preparation. The frozen save format stays
+  intact. The P07 test restores the saved report, verifies no transient
+  display state and opens it again to compare fresh details. No additional
+  calculation runs while displaying the map. The focused rerun passed 138
+  cases including both codecs. Linux SDK 11.0.101 Release FoundationProbe
+  passed all 3,323 cases. Local `build/m5a/display-native.json` SHA-256
+  `e9f8ddaf161a5a6e3e0ea29595ee892f69f3cc0d66c77a3638522429a18eacc3`.
+  Unit actions, long production lists, changing owners and mature-city
+  comparisons remain open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -191,7 +225,7 @@ These are production desktop inputs and cleanroom state observations.
 | CI01 | Open city or change detail · P06 §§2–7 | open | [Baseline](#baseline) failed. [City input](#city-input) |
 | CI02 | City View · P06 §9 | open | [City input](#city-input) |
 | CI03 | Rename · C01/P06 | open | [City input](#city-input) |
-| CI04 | Present and supported units · P06 §6 | open | — |
+| CI04 | Present and supported units · P06 §6 | open | [City details](#city-details) covers empty state |
 | CI05 | Change Production · P06/C06 | open | [City input](#city-input) |
 | CI06 | Switch production · C06 | open | — |
 | CI07 | Advisor and automatic production · P06/A02 | open | [City input](#city-input) |

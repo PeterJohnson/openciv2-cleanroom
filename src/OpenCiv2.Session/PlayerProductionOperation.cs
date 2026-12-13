@@ -87,8 +87,32 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                 decision = new(ProductionText.Read(Current, ProductionTextKind.Choose, "Choose production for " + World.Entities.Cities.At(city.Slot).Name, new(City: World.Entities.Cities.At(city.Slot).Name)),
                     recipient(World.Entities.Cities.At(city.Slot).Owner.Value), new CommandValue.City(city), new(options.Select(o => o.Item)))
                 {
-                    Options = new(options.Select(o => new InteractionOption(o.Item, o.Name,
-                        ProductionText.Read(Current, o.ExpiredWonder ? ProductionTextKind.OptionExpired : ProductionTextKind.Option, $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""), new(Turns: ProductionText.Number(o.Turns), Stock: ProductionText.Number(o.Stock))))))
+                    Options = new(options.Select(o =>
+                    {
+                        var rules = Current.Process.Rules.Definitions;
+                        int rows = o.Item >= 0 ? unchecked((sbyte)rules.Units[o.Item].CostRows) : rules.Improvements[-o.Item].CostRows;
+                        int cost = unchecked(rows * World.Calculation.ShieldRows);
+                        string category = o.Item >= 0 ? "Unit" : o.Item < -BuildingIds.Capitalization ? "Wonder" : "Improvement";
+                        string text = ProductionText.Read(Current, o.ExpiredWonder ? ProductionTextKind.OptionExpired : ProductionTextKind.Option,
+                            $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""),
+                            new(Turns: ProductionText.Number(o.Turns), Stock: ProductionText.Number(o.Stock)));
+                        int loss = World.Production.SavedStock - o.Stock;
+                        string detail = $"{text} · {category}";
+                        if (o.Item != -BuildingIds.Capitalization)
+                        {
+                            detail += $" · Cost {cost}";
+                        }
+
+                        if (loss > 0)
+                        {
+                            detail += $" · Lose {loss} shields";
+                        }
+
+                        return new InteractionOption(o.Item, o.Name, detail)
+                        {
+                            Illustration = o.Item >= 0 ? new(RuleIllustrationKind.Unit, o.Item) : new(RuleIllustrationKind.Building, -o.Item)
+                        };
+                    }))
                 };
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: decision);

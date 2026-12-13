@@ -42,6 +42,13 @@ public static partial class FoundationSuite
             cityState.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch));
         using var cityOwner = cityRestoration.Game;
         Equal(cityReport, cityOwner.Player.ObserveCity(target)); SameNativeOwners(f.Candidate!, cityFixture.Candidate!);
+        // OC2OWN reports have no window history. Opening a restored city explicitly
+        // prepares that projection without extending or rewriting the legacy record.
+        Equal(null, cityOwner.Player.ObserveCityDetails(target));
+        Equal(CommandStatus.Completed, DriveOwnedGame(cityOwner, cityOwner.Player, new(SinglePlayerSession.PrepareCity,
+            new([new("city", new CommandValue.City(target))]))).Status);
+        Equal(game.Player.ObserveCityDetails(target), cityOwner.Player.ObserveCityDetails(target));
+        Equal(5, cityOwner.Player.ObserveCityDetails(target)!.Mood.Count);
     }
     private static byte[] NativeOwnerBlock(byte[] bytes, int index)
     {

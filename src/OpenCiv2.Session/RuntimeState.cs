@@ -132,6 +132,8 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public SortedDictionary<ulong, CommandRecord> Commands { get; } = new();
     public Queue<Work> Ready { get; } = new();
     public Dictionary<CivilizationSlot, PlayerNoticeHistory> Notices { get; } = new();
+    // Follow report identity and lifetime, including withdrawal and owner replacement.
+    public System.Runtime.CompilerServices.ConditionalWeakTable<PreparedCityReport, CityDisplayDetails> CityDetails { get; } = new();
     public Dictionary<CityTarget, PreparedCityReport> CityReports { get; } = new();
     public Dictionary<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport> AdvisorReports { get; } = new();
     public List<RoutedRequest> Requests { get; } = [];

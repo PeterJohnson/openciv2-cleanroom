@@ -138,9 +138,9 @@ internal static class DesktopBundledContentChecks
             Require(owner.Player is not null, "bundled owner has an authenticated player");
             CheckOtherMode();
             Require(owner.SavePath == (resume ? Path.Combine(storage, prefix + "Loaded.oc2save") : generated), "mode-specific production save destination");
-            void EnterCity(Control target, KeyModifiers modifiers = KeyModifiers.None)
+            void EnterCity(Control target, KeyModifiers modifiers = KeyModifiers.None, Key key = Key.Enter)
             {
-                target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = modifiers });
+                target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
                 Tick();
             }
             if (autosave)
@@ -240,6 +240,19 @@ internal static class DesktopBundledContentChecks
                     && ((Button)cityPanel.Controls[worked.Key]).Content is string restored && restored.StartsWith('✓'),
                     "reassigning the tile restores the worker and its yields");
                 var staleRefresh = cityPanel.Controls["refresh"];
+                ulong beforeDetails = owner.Player.SubmissionCursor;
+                foreach (var (key, tab) in new[] { (Key.H, "happiness"), (Key.M, "support-map"), (Key.I, "units") })
+                {
+                    EnterCity(cityPanel, key: key);
+                    Require(((TabItem)cityPanel.Controls[tab]).IsSelected && cityPanel.Controls["tile.20"].IsEffectivelyVisible,
+                        $"city shortcut {key} switches detail without replacing the work map");
+                }
+                EnterCity(cityPanel, key: Key.V);
+                Require(cityPanel.Viewing, "city shortcut V opens the panorama");
+                EnterCity(cityPanel, key: Key.Right);
+                EnterCity(cityPanel, key: Key.Space);
+                Require(!cityPanel.Viewing && cityPanel.IsVisible && owner.Player.SubmissionCursor == beforeDetails,
+                    "detail and panorama keys return without submitting a command");
                 ((TabItem)Find(view, "city-management.production-tab")).IsSelected = true; Tick();
                 Snapshot("production");
                 EnterCity(cityPanel, KeyModifiers.Shift);
@@ -256,6 +269,8 @@ internal static class DesktopBundledContentChecks
                 Click(Find(view, "single-player.city.manage")); Tick();
                 EnterCity(cityPanel);
                 Require(cityPanel.IsVisible, "disabled Enter leaves city open");
+                EnterCity(cityPanel, key: Key.V);
+                Require(!cityPanel.Viewing, "disabled city key preference leaves the work map in front");
                 Click(Find(view, "city-management.close")); Tick();
                 Require(!Find(view, "city-management.close").IsEffectivelyVisible, "closing city returns to map");
                 ulong afterClose = owner.Player.SubmissionCursor;

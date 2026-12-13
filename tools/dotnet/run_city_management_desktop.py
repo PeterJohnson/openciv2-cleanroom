@@ -143,6 +143,12 @@ def main():
             target = report(state)['City']; initial_name = report(state)['Name']
             # The illustration is read-only and closes back to the same prepared report.
             before = state['play']['Observation']['Revision']
+            assert len(state['cityDetails']['Mood']) == 5 and state['cityDetails']['Mood'][0]['Display']
+            for panel in ['happiness', 'support-map', 'units']:
+                click(panel, 'cityControls')
+                state = wait(lambda s: ready(s) and s.get('cityDetail') == panel)
+                assert report(state)['City'] == target and state['play']['Observation']['Revision'] == before
+                capture(panel)
             click('view', 'cityControls')
             wait(lambda s: s.get('cityOpen') and not s.get('cityControls', {}).get('close'))
             driver.key('Right')
@@ -186,7 +192,8 @@ def main():
                         (report(s)['Production'][key] if key else not report(s)['Production']['UnitsOnly'] and not report(s)['Production']['ImprovementsOnly']))
             city_click('production')
             wait(lambda s: spec(s) and 'Choose production' in spec(s)['Prompt'])
-            if args.scale != 1: capture('production-options')
+            assert all(o.get('Illustration') for o in spec(read())['Options'])
+            capture('production-options')
             reply(0)
             # The real production operation may ask for a category-change confirmation.
             state = wait(lambda s: ready(s) or spec(s) and spec(s)['Prompt'].startswith('Change '))

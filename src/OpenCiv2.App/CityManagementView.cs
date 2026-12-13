@@ -15,6 +15,7 @@ namespace OpenCiv2.App;
 internal sealed class CityManagementView : Border
 {
     private readonly MapControl? map;
+    private readonly Action<CityTarget, UnitTarget, string>? unitAction;
     private readonly Action<CityTarget, bool>? cycle;
     private readonly Grid shell = new();
     private CityPanorama? panorama;
@@ -33,7 +34,7 @@ internal sealed class CityManagementView : Border
         Focus();
     }
     private readonly StackPanel actions = new() { Orientation = Orientation.Horizontal };
-    private readonly TextBlock title = new() { FontFamily = DesktopTheme.Display, Foreground = DesktopTheme.Gold, FontSize = 21, FontWeight = FontWeight.Bold };
+    private readonly TextBlock title = new() { FontFamily = DesktopTheme.Display, Foreground = DesktopTheme.Gold, FontSize = 18, FontWeight = FontWeight.Bold };
     private readonly TextBox name = new() { MinWidth = 240, IsUndoEnabled = false };
     private readonly WrapPanel rename = new();
     private readonly Grid body = new() { RowDefinitions = new("Auto,3*,2*"), RowSpacing = 5 };
@@ -48,11 +49,12 @@ internal sealed class CityManagementView : Border
     private string? restoreFocus;
     public Dictionary<string, Control> Controls { get; } = [];
 
-    public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close, MapControl? map = null, Action<CityTarget, bool>? cycle = null)
+    public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close, MapControl? map = null, Action<CityTarget, bool>? cycle = null, Action<CityTarget, UnitTarget, string>? unitAction = null)
     {
         this.submit = submit;
         this.map = map;
         this.cycle = cycle;
+        this.unitAction = unitAction;
         IsVisible = false;
         Background = DesktopTheme.Gradient("#233B4C", "#111F32");
         BorderBrush = DesktopTheme.Gold;
@@ -79,8 +81,16 @@ internal sealed class CityManagementView : Border
         Child = shell;
     }
 
-    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null)
+    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null,
+        CityDisplayDetails? prepared = null, CityTarget? pending = null)
     {
+        // Keep the last prepared city behind its owned prompt while the command is suspended.
+        // The parent is inert, and Conceal clears the report on any seat change.
+        if (open && report is null && pending is { } targetCity && shown?.City == targetCity)
+        {
+            body.IsEnabled = actions.IsEnabled = false;
+            return;
+        }
         IsVisible = open && report is not null;
         body.IsEnabled = actions.IsEnabled = enabled;
         message.Text = feedback;
@@ -99,8 +109,9 @@ internal sealed class CityManagementView : Border
         shownIcons = icons;
         iconVersion = icons?.Version ?? -1;
         shownChoices = productionChoices;
-        title.Text = $"{report.Name}   ·   Size {report.Size}   ·   Civilization {report.Owner.Value}" +
+        title.Text = $"{report.Name}   ·   Size {report.Size}  ·  Civ {report.Owner.Value}" +
             (report.Disorder ? "   ·   Disorder" : report.Celebrating ? "   ·   Celebrating" : "");
+        ToolTip.SetTip(title, title.Text);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
         { Controls.Remove(key); }
@@ -184,7 +195,11 @@ internal sealed class CityManagementView : Border
         {
             int citizen = report.Size - report.Citizens.Specialists.Count + i;
             string role = report.Citizens.Specialists[i] switch { 1 => "Entertainer", 2 => "Tax collector", 3 => "Scientist", _ => "Specialist" };
-            specialists.Children.Add(Make("citizen." + citizen, role, () => Command(SinglePlayerSession.Citizen, "citizen", new CommandValue.Integer(citizen))));
+            var specialist = Make("citizen." + citizen, role, () => Command(SinglePlayerSession.Citizen, "citizen", new CommandValue.Integer(citizen)));
+            string hint = report.Size < 5 ? "Tax collectors and scientists require a city of size 5." : "Select to change this specialist’s role.";
+            ToolTip.SetTip(specialist, hint);
+            AutomationProperties.SetHelpText(specialist, hint);
+            specialists.Children.Add(specialist);
         }
         people.Children.Add(specialists);
         var strip = new DockPanel { Background = DesktopTheme.Cream };
@@ -254,16 +269,76 @@ internal sealed class CityManagementView : Border
         var units = new Grid { ColumnDefinitions = new("*,*"), RowDefinitions = new("Auto,Auto"), ColumnSpacing = 6, RowSpacing = 5 };
         var present = new StackPanel();
         var support = new StackPanel();
+        var orders = new StackPanel { Spacing = 3, IsVisible = false };
+        void UnitRow(StackPanel container, string caption, UnitType type, OwnUnit? own, string prefix)
+        {
+            var art = RuleIconControl.Row(caption, icons?.Unit(type.Value), prefix + ".icon");
+            if (own is null)
+            {
+                container.Children.Add(art);
+                return;
+            }
+            var target = new UnitTarget(own.Slot, own.Token);
+            var button = Make(prefix, caption, () =>
+            {
+                orders.Children.Clear();
+                orders.IsVisible = true;
+                orders.Children.Add(Text($"{caption} · {own.Orders} · Damage {own.Damage} · Tile {own.Position.X}, {own.Position.Y}"));
+                var commands = new WrapPanel();
+                ulong version = generation;
+                void Choice(string title, string? command)
+                {
+                    var choice = new Button { Content = title, Margin = new(2) };
+                    choice.Click += (_, _) =>
+                    {
+                        if (version != generation || !orders.IsVisible || !IsEffectivelyVisible || !body.IsEffectivelyEnabled ||
+                            Viewing || shown?.City != report.City)
+                        {
+                            return;
+                        }
+
+                        orders.IsVisible = false;
+                        if (command is not null)
+                        {
+                            unitAction?.Invoke(report.City, target, command);
+                        }
+                    };
+                    commands.Children.Add(choice);
+                }
+                Choice("Locate", "locate");
+                Choice("Activate", SinglePlayerSession.Select);
+                if (own.Position == report.Position && own.Home != report.City.Slot)
+                {
+                    Choice("Set home here", SinglePlayerSession.Home);
+                }
+
+                Choice("Disband…", SinglePlayerSession.Disband);
+                Choice("Cancel", null);
+                orders.Children.Add(commands);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (orders.IsEffectivelyVisible)
+                    {
+                        commands.Children[0].Focus();
+                    }
+                });
+            });
+            button.Content = art;
+            button.HorizontalAlignment = HorizontalAlignment.Stretch;
+            AutomationProperties.SetName(button, caption);
+            container.Children.Add(button);
+        }
         foreach (var unit in report.PresentUnits)
         {
-            present.Children.Add(RuleIconControl.Row(unit.Name, icons?.Unit(unit.Type.Value), "city-management.local." + present.Children.Count));
+            UnitRow(present, unit.Name, unit.Type, unit.Owned, "local." + present.Children.Count);
         }
 
         foreach (var unit in report.SupportedUnits)
         {
-            support.Children.Add(RuleIconControl.Row($"{unit.Name} · {unit.Position.X}, {unit.Position.Y}", icons?.Unit(unit.Type.Value), "city-management.support." + unit.Target.Slot.Value));
+            var cost = prepared?.Support.FirstOrDefault(entry => entry.Unit == unit.Target);
+            string extra = cost is null ? "" : $" · {cost.Shields} shields · {cost.Food} food · {cost.Unhappy} unhappy";
+            UnitRow(support, $"{unit.Name} · {unit.Position.X}, {unit.Position.Y}{extra}", unit.Type, unit.Owned, "support." + unit.Target.Slot.Value);
         }
-
         if (present.Children.Count == 0)
         {
             present.Children.Add(Text("No units present"));
@@ -299,9 +374,17 @@ internal sealed class CityManagementView : Border
         }
 
         Place(units, Panel($"Trade · Pollution {report.Resources.Pollution}", trade), 0, 1, 2);
-        Tab("units", "Units & trade", units);
+        var unitPanel = new StackPanel { Children = { orders, units } };
+        Tab("units", "Units & trade", unitPanel);
+        Tab("happiness", "Happiness", CityDetails.Happiness(report, prepared));
+
+        if (map is not null)
+        {
+            Tab("support-map", "Map", CityDetails.SupportMap(map, report));
+        }
+
         Tab("production-tab", "Automation", production);
-        Tab("information", "Information", information);
+        Tab("information", "Info", information);
         tabs.SelectedIndex = Math.Max(0, selected);
         // Give the tab content the available height so large custom-content lists scroll.
         var lower = new Grid { ColumnDefinitions = new("1.6*,2.12*"), ColumnSpacing = 5 };
@@ -330,7 +413,7 @@ internal sealed class CityManagementView : Border
 
         void Tab(string id, string label, Control content)
         {
-            var tab = new TabItem { Header = new TextBlock { Text = label, FontWeight = FontWeight.Bold, FontSize = 14 }, Padding = new(6, 2), Content = new ScrollViewer { Content = content } };
+            var tab = new TabItem { Header = new TextBlock { Text = label, FontWeight = FontWeight.Bold, FontSize = 14 }, Padding = new(6, 2), Content = id == "support-map" ? content : new ScrollViewer { Content = content } };
             Controls.Add(id, tab);
             tabs.Items.Add(tab);
             AutomationProperties.SetAutomationId(tab, "city-management." + id);

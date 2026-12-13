@@ -118,7 +118,7 @@ internal sealed class MapOverview : Control
         e.Handled = true;
     }
 
-    private sealed class OverviewDraw(MapPainter painter, long epoch, Rect bounds,
+    internal sealed class OverviewDraw(MapPainter painter, long epoch, Rect bounds,
         MapCamera camera, Size viewport, MapPoint? selected) : ICustomDrawOperation
     {
         public Rect Bounds => bounds;

@@ -143,6 +143,10 @@ to work. Click the center to let the game assign workers. Select a specialist
 to change roles. On a focused work tile, use the arrow keys or Home, End,
 Page Up and Page Down to move and Space to assign. **City View** opens a
 separate illustration. Use Left and Right to pan and Escape to return.
+The lower detail tabs switch between units and trade, Happiness, the
+support map, automation and city information. With **Enter closes city**
+enabled, H shows Happiness, M shows the support map, I restores units
+and trade, and V opens City View. Escape closes the city independently.
 
 Select **Hotseat** for a new world shared by multiple local players. The wizard
 selects multiplayer options, a turn timer, the human roster and each civilization.

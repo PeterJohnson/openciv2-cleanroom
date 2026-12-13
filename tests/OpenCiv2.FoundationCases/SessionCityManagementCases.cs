@@ -32,6 +32,7 @@ public static partial class FoundationSuite
         var worked = initial.Tiles.First(t => t.Index != 20 && t.Worked);
         Equal(CommandStatus.Completed, f.Run(WorkerRequest(f, worked.Index)).Status);
         Equal(null, f.Player.ObserveCity(ManagedCity(f)));
+        Equal(null, f.Player.ObserveCityDetails(ManagedCity(f)));
         var removed = PrepareManagedCity(f).City;
         Equal(false, removed.Tiles[worked.Index].Worked);
         Sequence(new[] { (int)SpecialistKind.Entertainer }, removed.Citizens.Specialists);
@@ -128,6 +129,20 @@ public static partial class FoundationSuite
         f.World.Map.TileAt(unseen).RevealedTo = default;
         Equal(null, f.Player.ObserveCity(ManagedCity(f)));
         var report = PrepareManagedCity(f); var info = report.City;
+        var details = f.Player.ObserveCityDetails(info.City)!;
+        Equal(null, f.Other.ObserveCityDetails(info.City));
+        Equal(5, details.Mood.Count);
+        Equal(true, details.Mood[0].Display);
+        Equal(true, details.Mood[2].Display);
+        for (int stage = 0; stage < 5; stage++)
+        {
+            Equal((int)f.World.Calculation.HistoryHappy[stage], details.Mood[stage].Happy);
+            Equal((int)f.World.Calculation.HistoryUnhappy[stage], details.Mood[stage].Unhappy);
+            Equal((int)f.World.Calculation.HistoryExcess[stage], details.Mood[stage].Excess);
+        }
+        Equal(1, details.Support.Count);
+        Equal(new UnitSlot(0), details.Support[0].Unit.Slot);
+        Equal(info.Resources.ShieldSupport, details.Support.Sum(unit => unit.Shields));
         Equal(21, info.Tiles.Count); Equal(new MapPoint(8, 8), info.Tiles[20].Position);
         Equal((int?)null, info.Tiles[1].Food); Equal(false, info.Tiles[1].Available);
         Equal(40, info.Production.Cost); Equal(10, info.Production.Stock);

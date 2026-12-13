@@ -52,6 +52,10 @@ public interface IPlayerClient
     /// game change until city.prepare prepares the current revision again.</summary>
     PreparedCityReport? ObserveCity(CityTarget city) => null;
 
+    /// <summary>Optional P06 detail for a current, locally prepared city. Reopening the
+    /// window after restoration explicitly prepares this information again.</summary>
+    CityDisplayDetails? ObserveCityDetails(CityTarget city) => null;
+
     /// <summary>Reads an explicitly prepared, private advisor report at the current published
     /// revision. Returns null until advisor.prepare runs, or after a published gameplay change.</summary>
     PreparedAdvisorReport? ObserveAdvisor(AdvisorKind kind) => null;

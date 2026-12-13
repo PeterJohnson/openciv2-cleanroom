@@ -2012,7 +2012,8 @@ display large enough for the scaled client and window chrome. These options
 precede `--adapter`. Inspect the overview, specialist and illustrated city
 captures alongside the report. Check that the center and each worked yield
 target align and the food, shields, production and citizen changes agree.
-The fractional run also captures title, map and production choices.
+Inspect Happiness, support map, units and production choices on each run.
+The fractional run also captures title and world map.
 These are implementation integration
 checks, not original-game observations or complete-game acceptance.
 
