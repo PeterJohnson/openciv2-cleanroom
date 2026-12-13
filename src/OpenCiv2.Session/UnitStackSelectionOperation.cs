@@ -50,13 +50,17 @@ public sealed class UnitStackSelectionOperation(UnitStackSelection.Operation ope
                         var row = menu.Rows[i];
                         string label = $"{row.Adjective} {(row.Veteran ? "Veteran " : "")}{row.Name} ({row.Home ?? "No home"})"
                             + (row.Cargo is null ? "" : " — " + row.Cargo);
-                        options.Add(new(i, "Activate " + label));
-                        options.Add(new(9 + i, "Wake " + label));
+                        var unit = context.World.Entities.Units.At(row.Unit.Slot);
+                        int moves = Math.Max(0, UnitMovement.Allowance(context.World, context.Process.Rules.Definitions, unit) - unit.MovesUsed);
+                        var art = new RuleIllustration(RuleIllustrationKind.Unit, unit.Type.Value);
+                        string detail = $"Unit {row.Unit.Slot.Value}   ·   {unit.Orders}   ·   Moves {moves}";
+                        options.Add(new(i, "Activate " + label, detail) { Illustration = art });
+                        options.Add(new(9 + i, "Wake " + label, detail) { Illustration = art });
                     }
                     options.Add(new(-1, "Cancel"));
-                    window = new("Select a unit. Waking a unit takes effect even if you cancel.", recipient(menu.Observer), null,
+                    window = new("Select a unit to activate. Waking a unit takes effect even if you cancel.", recipient(menu.Observer), null,
                         new(options.Select(o => o.Value)))
-                    { Options = new(options) };
+                    { Options = new(options), UnitLayout = UnitChoiceLayout.Stack };
                 }
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: window);

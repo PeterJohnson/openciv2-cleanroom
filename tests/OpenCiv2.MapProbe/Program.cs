@@ -10,6 +10,16 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--verify-stack-order", string orderFile])
+{
+    DesktopHutMoveFiles.CheckStackOrder(orderFile);
+    return;
+}
+if (args is ["--desktop-stack-fixture", string stackFixture])
+{
+    DesktopHutMoveFiles.Create(stackFixture, stack: true);
+    return;
+}
 if (args is ["--hut-move-fixture", string hutFixture])
 {
     DesktopHutMoveFiles.Create(hutFixture);

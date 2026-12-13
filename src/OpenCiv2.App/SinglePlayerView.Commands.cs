@@ -45,10 +45,11 @@ internal sealed partial class SinglePlayerView
         foreach (var (name, title) in new[] { (SinglePlayerSession.Found, "Build city"), (SinglePlayerSession.Wait, "Wait"),
             (SinglePlayerSession.Fortify, "Fortify"), (SinglePlayerSession.Sleep, "Sleep"), (SinglePlayerSession.Home, "Home"),
             (SinglePlayerSession.Automate, "Automate"), (SinglePlayerSession.Pillage, "Pillage"), (SinglePlayerSession.Disband, "Disband"),
-            (SinglePlayerSession.Select, "Activate"), (PlayerMovementCommands.Skip, "Skip turn"),
+            (PlayerMovementCommands.Skip, "Skip turn"),
             (SinglePlayerSession.Unload, "Unload"), (SinglePlayerSession.Airlift, "Airlift") })
         { Register(CommandGroup.Orders, name, title, () => UnitCommand(name)); }
-        Register(CommandGroup.Orders, "goto", "Go to selected tile", () => Destination(SinglePlayerSession.Goto));
+        Register(CommandGroup.Orders, SinglePlayerSession.Select, "Activate…", () => ActivateStack(false));
+        Register(CommandGroup.Orders, "goto", "Go to city…", () => UnitCommand(LocalGameplaySession.GotoCity));
         Register(CommandGroup.Orders, "paradrop", "Paradrop to selected tile", () => Destination(SinglePlayerSession.Paradrop));
         foreach (var (name, title) in new[] { (SinglePlayerSession.EditRates, "Tax rates"), (SinglePlayerSession.Revolution, "Revolution"),
             (SinglePlayerSession.ResearchGoal, "Research goal"), (SinglePlayerSession.ViewScore, "Score"),
@@ -189,6 +190,7 @@ internal sealed partial class SinglePlayerView
                 },
                 CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
+                CommandGroup.Orders when id == SinglePlayerSession.Select => acting && StackActor(false) is not null,
                 CommandGroup.Movement or CommandGroup.Orders => acting && unit is { } target &&
                     (id != PlayerMovementCommands.Skip || play!.Units.Any(u => u.Unit.Slot == target.Slot && u.Unit.Token == target.Token && u.MovesLeft > 0)),
                 CommandGroup.Terrain => acting && terrainWork?.Ready == true && command.Allowed,

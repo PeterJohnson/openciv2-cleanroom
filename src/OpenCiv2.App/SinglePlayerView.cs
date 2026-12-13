@@ -830,6 +830,34 @@ internal sealed partial class SinglePlayerView : UserControl
         map.Reveal(point);
     }
 
+    private UnitTarget? StackActor(bool inspect)
+    {
+        if (boundPlayer is null || panel.View.SinglePlayer is not { CanAct: true } play || map.Scene is not { } scene)
+        {
+            return null;
+        }
+
+        if (!inspect && Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits)
+        {
+            return play.ActiveUnit;
+        }
+
+        return scene.Contains(presentation.Cursor) && scene.InRegion(presentation.Cursor)
+            ? scene.Objects(presentation.Cursor).Unit?.Target : null;
+    }
+
+    private void ActivateStack(bool inspect)
+    {
+        if (StackActor(inspect) is not { } target || map.Scene?.Locate(target) is not { } at)
+        {
+            return;
+        }
+
+        Submit(LocalGameplaySession.ActivateStack, new("unit", new CommandValue.Unit(target)),
+            new("x", new CommandValue.Integer(at.X)), new("y", new CommandValue.Integer(at.Y)),
+            new("inspect", new CommandValue.Integer(inspect ? 1 : 0)));
+    }
+
     private void Pick(MapPick? pick)
     {
         if (pick is not { } selected)
@@ -837,8 +865,11 @@ internal sealed partial class SinglePlayerView : UserControl
         presentation.Cursor = selected.Position;
         if (selected.Kind == MapPickKind.City && panel.View.Cities?.Records.FirstOrDefault(city => city.Position == selected.Position) is { } city)
         { presentation.SelectedCity = new(city.Slot, city.Token); OpenCity(); }
-        else if (selected.Kind == MapPickKind.Unit && map.Scene?.Objects(selected.Position).Unit?.Target is { } target)
-        { unit = target; UnitCommand(SinglePlayerSession.Select); }
+        else if (selected.Kind == MapPickKind.Unit)
+        {
+            map.Recenter(selected.Position);
+            ActivateStack(true);
+        }
         Refresh();
     }
     private void ChooseCommand()

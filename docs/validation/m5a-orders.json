@@ -1,0 +1,446 @@
+[
+  {
+    "path": "build/m5a/stack800-6/receipt.json",
+    "sha256": "5d256d5d6d1750ab84e1f047bdca638fd220134d7dbd53885e1c35509067d83e",
+    "driver": "4f2e6763743200fb8dc7c94d87949c023c2030baff0bdb8db8cea740ad407bce",
+    "fixture": "daf97a9004f094d2232dcbcbe49f393eac4cb1b43a66d37e1ff375c217d33684",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "4df65c53402cc9f3b170587976e9cf112bf8a68214eba75d4d7cd313ed522135",
+        "size": "800x600"
+      },
+      {
+        "name": "stack",
+        "sha256": "221349738714f066fc6dcac031ed883360db1f80705d068a718a2b9527c50015",
+        "size": "800x600"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "13fcfd8050405422a15b87accaab72f2ee07b66156ab560e9a6a11989f4f00f7",
+        "size": "800x600"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "f835331f84e835d309c5e86616433ffd782d1a22811ee1b8e5dab67293599849",
+        "size": "800x600"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "34d003682f730ea8d5fc1b7ac17630687d2f60ba2dceb4aeb355fc04279f6466",
+        "size": "800x600"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "0efe7992a7fcf634d296c7c58011c9fe92472ceaff8587c05c6f0716f697c60a"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0ca63e738dceba434b3883a8a621d5249bbf845558a9e1b72f30511ff3e356d9"
+  },
+  {
+    "path": "build/m5a/stack1200-6/receipt.json",
+    "sha256": "39073a40e397957408e445a43999857f021f1b6c3bb6ad3f4762a3e0b422345b",
+    "driver": "4f2e6763743200fb8dc7c94d87949c023c2030baff0bdb8db8cea740ad407bce",
+    "fixture": "4d0e4828b1757f9880ee8abcb868f84aaf1d52d727d6e8628fe73004a6cd2354",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "8fed2ccfbc54153654088b36dc729d802627b31a4cb72f03013d67c0ea3eaecc",
+        "size": "1200x850"
+      },
+      {
+        "name": "stack",
+        "sha256": "5eb931aaf413c84c6b7e4bb5e68ef371a6775122c7151d9008b28979be3d6da8",
+        "size": "1200x850"
+      },
+      {
+        "name": "wake-then-cancel",
+        "initial": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   Fortified   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "updated": [
+          {
+            "Value": 0,
+            "Label": "Activate Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 9,
+            "Label": "Wake Example Veteran Unit 0 (No home)",
+            "Detail": "Unit 3   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 1,
+            "Label": "Activate Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": 10,
+            "Label": "Wake Example Unit 0 (No home)",
+            "Detail": "Unit 1   \u00b7   None   \u00b7   Moves 3",
+            "Illustration": {
+              "Kind": 1,
+              "Index": 0,
+              "IsValid": true
+            }
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "activated",
+        "sha256": "48316d943f3cffdd348323750db87975937c1f0a59ae4907771bd35af56fcff5",
+        "size": "1200x850"
+      },
+      {
+        "name": "activate-veteran-and-cancel-menu",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "destinations",
+        "sha256": "77465012f1eaad2c5813cf913d878e25d452356831be37e0d806f1497b9e14ec",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-toggle-cancel",
+        "initial": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show all known cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ],
+        "expanded": [
+          {
+            "Value": 1,
+            "Label": "Juniper (1 pollution)",
+            "Detail": "(26, 20)",
+            "Illustration": null
+          },
+          {
+            "Value": -2,
+            "Label": "Show own cities",
+            "Detail": "",
+            "Illustration": null
+          },
+          {
+            "Value": -1,
+            "Label": "Cancel",
+            "Detail": "",
+            "Illustration": null
+          }
+        ]
+      },
+      {
+        "name": "city-order-without-coordinate-step",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": null
+        },
+        "destination": {
+          "Value": 1,
+          "Label": "Juniper (1 pollution)",
+          "Detail": "(26, 20)",
+          "Illustration": null
+        }
+      },
+      {
+        "name": "ordered",
+        "sha256": "88f71ce06a4e6ba7c1f522209daef8fad7e98ccbc31ce13524db1fb70052acca",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored-veteran-destination",
+        "sha256": "ccfc456cf71c6096690e73b10762af6ccd91c45e4dc818eb37900c4eca058f5c"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "0ca63e738dceba434b3883a8a621d5249bbf845558a9e1b72f30511ff3e356d9"
+  }
+]

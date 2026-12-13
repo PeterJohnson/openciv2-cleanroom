@@ -10,7 +10,7 @@ public abstract partial class LocalGameplaySession
 {
     public const string FocusPieces = "unit.focus", ViewPieces = "unit.view";
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
-        Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", Found = "city.found",
+        Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", GotoCity = "unit.goto-city", Found = "city.found",
         Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
         Airlift = "unit.airlift", Paradrop = "unit.paradrop";
 
@@ -59,6 +59,8 @@ public abstract partial class LocalGameplaySession
                 ? UnitResult(context, Target(request), "unit.work_started")
                 : new(CommandStatus.Failed, RuleRejectionPresentation.Values(rejection!, context.Process.Rules.Definitions, context.UnitActionText), "work_not_available")),
             request => Number(request, "job") is < (int)UnitOrder.Fortress or > (int)UnitOrder.Airbase ? "work_not_available" : null);
+        Register(GotoCity, "Choose an eligible destination city for this unit.", [], [],
+            (context, request) => new UnitGotoCityOperation(context, Target(request), recipient));
         Register(Goto, "Move toward an accepted map coordinate, beginning with one actual Goto step.",
             [new("x"), new("y")], [new("result")], (context, request) =>
             {

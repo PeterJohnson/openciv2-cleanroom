@@ -37,6 +37,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
     private readonly TextBlock target = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private readonly Dictionary<int, DialogChoiceButton> buttons = [];
+    private readonly Border card;
     private readonly StackPanel body;
     private readonly PowerHistoryView history = new();
     private readonly CityReportView city = new();
@@ -127,7 +128,7 @@ internal sealed class InteractionDialogView : UserControl
         KeyboardNavigation.SetTabNavigation(body, KeyboardNavigationMode.Cycle);
         scroll.Content = body;
         DockPanel.SetDock(title, Dock.Top);
-        var card = new Border
+        card = new Border
         {
             Padding = new Thickness(12),
             Margin = new Thickness(16),
@@ -229,7 +230,9 @@ internal sealed class InteractionDialogView : UserControl
             scroll.Offset = default;
             var ownedCity = view.Spec.Target is CommandValue.City cityTarget
                 ? session.View.Cities?.Records.FirstOrDefault(c => c.Slot == cityTarget.Value.Slot && c.Token == cityTarget.Value.Token) : null;
-            title.Text = ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
+            card.MinWidth = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? 410 : 0;
+            card.MaxWidth = view.Spec.UnitLayout == UnitChoiceLayout.Stack ? 610 : 470;
+            title.Text = view.Spec.UnitLayout == UnitChoiceLayout.Destination ? "Go to city" : view.Spec.UnitLayout == UnitChoiceLayout.Stack ? "Select from stack" : ownedCity is null ? "Your decision" : $"{ownedCity.Name}  ·  Size {ownedCity.Size}  ·  {ownedCity.ShieldBox} shields";
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
             textInput.Text = view.Spec.TextInput?.InitialText ?? "";
@@ -266,11 +269,28 @@ internal sealed class InteractionDialogView : UserControl
                     detail = "Keep playing the current turn";
                 }
 
-                var button = new DialogChoiceButton(label, detail, icons, illustration);
+                bool wake = view.Spec.UnitLayout == UnitChoiceLayout.Stack && value >= 9;
+                var button = wake ? new DialogChoiceButton("Wake", "") : new DialogChoiceButton(label, detail, icons, illustration);
+                if (wake)
+                {
+                    AutomationProperties.SetName(button, label);
+                }
+
                 AutomationProperties.SetAutomationId(button, $"dialog.choice.{value}");
                 button.Click += (_, _) => Respond(identity, value);
                 buttons.Add(value, button);
-                choices.Children.Add(button);
+                if (view.Spec.UnitLayout != UnitChoiceLayout.Stack || value < 0)
+                {
+                    choices.Children.Add(button);
+                }
+                else if (wake)
+                {
+                    var row = new Grid { ColumnDefinitions = new("*,94"), ColumnSpacing = 6 };
+                    row.Children.Add(buttons[value - 9]);
+                    Grid.SetColumn(button, 1);
+                    row.Children.Add(button);
+                    choices.Children.Add(row);
+                }
             }
             Cancel.IsEnabled = false;
             body.Children.Remove(Cancel);
@@ -306,7 +326,7 @@ internal sealed class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = view.Spec.Cancellable;
+        Cancel.IsVisible = view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

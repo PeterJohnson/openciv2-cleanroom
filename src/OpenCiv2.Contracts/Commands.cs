@@ -128,10 +128,13 @@ public sealed record InteractionOption(int Value, string Label, string Detail = 
 }
 /// <summary>One text field submitted with the indicated choice. Length is measured in Unicode scalars.</summary>
 public sealed record InteractionTextInput(string Label, string InitialText, int MaximumLength, int SubmitChoice);
+public enum UnitChoiceLayout { Ordinary, Stack, Destination }
 public sealed record InteractionSpec(string Prompt, ParticipantId? Recipient, CommandValue? Target,
     OwnedList<int> Choices, ulong? Deadline = null, int? DefaultChoice = null, bool Cancellable = true)
 {
     public OwnedList<InteractionOption> Options { get; init; } = OwnedList<InteractionOption>.Empty;
+    /// <summary>U04 activation and wake choices use paired rows and independent reply values.</summary>
+    public UnitChoiceLayout UnitLayout { get; init; }
     public PowerHistoryReport? PowerHistory { get; init; }
     public CityManagementReport? CityReport { get; init; }
     public InteractionTextInput? TextInput { get; init; }

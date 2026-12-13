@@ -27,7 +27,7 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
 /// Derived owners select their round scheduler, initialization and persistence profile.</summary>
 public abstract partial class LocalGameplaySession : IDisposable
 {
-    public const string Advance = "turn.advance", EndTurn = "turn.end", Select = "unit.select";
+    public const string Advance = "turn.advance", EndTurn = "turn.end", Select = "unit.select", ActivateStack = "unit.activate-stack";
     private const ulong StackStepsPerSlice = 5_000_000;
     private readonly StackBudget stackBudget = new(StackStepsPerSlice, 64);
     protected readonly SessionRuntime runtime;
@@ -141,6 +141,35 @@ public abstract partial class LocalGameplaySession : IDisposable
                         world.Entities.Units.At(unit.Slot).Position, world.Multiplayer.LocalHuman,
                         FormattableString.Invariant($"select/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}")),
                         recipient, presentation.Intelligence);
+                }, true)));
+        // P01 clicks enter View before U04 discovery. Orders/Activate in
+        // Move instead operates on the current actor and ignores the cursor.
+        string? StackAdmission(CommandActor actor, CommandRequest request)
+        {
+            if (SelectionAdmission(actor, request) is { } error)
+            {
+                return error;
+            }
+
+            var target = Target(request);
+            return world.Entities.Units.At(target.Slot).Position != new MapPoint(Number(request, "x"), Number(request, "y"))
+                || Number(request, "inspect") is not (0 or 1)
+                || Number(request, "inspect") == 0 && world.MovementMode == MovementMode.MoveUnits && world.Globals.ActiveUnit != target.Slot
+                ? "unit_not_available" : null;
+        }
+        runtime.RegisterCommand(new(new(1, ActivateStack, "Select from the owned stack at the cursor or active unit.",
+            AccessClass.Player, new([new("unit", ValueKind.Unit), new("x"), new("y"), new("inspect")]), new([])),
+            (actor, request, _) => new(StackAdmission(actor, request)), request => new Scoped(this,
+                context => StackAdmission(context.Actor, request), context =>
+                {
+                    if (Number(request, "inspect") != 0)
+                    {
+                        world.MovementMode = MovementMode.View;
+                    }
+
+                    var selection = new UnitStackSelection(world, context.Process.Rules, Gameplay.Stacks, Gameplay.Focus, Gameplay.Lifecycle.Revelation);
+                    return new UnitStackSelectionOperation(selection.Begin(new(Number(request, "x"), Number(request, "y")),
+                        world.Multiplayer.LocalHuman, Call(context, "stack")), recipient, presentation.Intelligence);
                 }, true)));
         RegisterUnitCommands(inputs, recipient, hall);
         RegisterCityCommands(recipient, hall);

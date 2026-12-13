@@ -16,9 +16,9 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). File previews, full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | open | [City input](#city-input). Edge, wrapped and blocked variants remain. |
 | M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. Unit orders and cycling need live review. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). Paradrop, effects and progression remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). Paradrop, effects and progression remain. |
 | M5a-05 | Complete dialog and report coverage | open | Specialized views and nested choices |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) landed. Full route sweep open. |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
 ## Baseline
@@ -248,6 +248,36 @@ target marker. The preview cannot query the simulation or establish legality.
 The actual step goes through the existing U04 command. Goto City (440)
 remains a separate acceptance item.
 
+## Stack and city orders
+
+Compare MP03 and MP04 with U04. The [desktop driver](../tools/dotnet/run_unit_orders_desktop.py)
+uses a native fixture with two similar Settlers at one location. Click the stack,
+wake the fortified veteran and cancel. Reopen with **a**, select the veteran,
+then reopen via the menu and cancel. Check the slot and token after each choice.
+The illustrated rows pair each unit with its own Wake control.
+
+Press **g**, check Juniper's pollution indicator, toggle Show all, cancel and
+compare the unit list. Choose Juniper via the menu and save. A separate
+MapProbe process restores the native save and checks the veteran's order,
+destination, unchanged position and unspent movement. This differs from a
+coordinate order, which takes its first step immediately.
+
+The fixture has one owned destination in both lists. Domain, range, knowledge
+and Airport filtering have separate U04 coverage. The fixture uses supplemental
+menus with a missing classic menu resource. Authored mnemonics, longer lists
+and hotseat presentation need separate review.
+
+Both [X11 runs](validation/m5a-orders.json) passed ten checks each at
+800×600 and 1200×850. Both screenshots show distinct veteran and regular
+rows, aligned Wake actions and readable destination coordinates. The
+[regression run](validation/m5a-orders-regression.json) passed 1,449
+advisor/menu checks, two private handoffs, bundled startup/resume/autosave
+(165/106/44), hotseat authentication and timer expiry. The first classic
+menu run caught Activate incorrectly disabled on a lone active unit. The
+rerun checks dispatch once and leaves the early return to U04. All 87
+focused U04 cases passed including `U04.goto-city-destinations`. Both
+solutions passed formatting checks. These are cleanroom exercises.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -283,8 +313,8 @@ remains a separate acceptance item.
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
 | MP01 | View menu, map and minimap · P01/P02 | open | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. Minimap and layers open. |
 | MP02 | Orders and end turn · F04/U04/W04 | open | [Coordinate orders](#coordinate-orders). Activation and turn progression open. |
-| MP03 | Select from stack · U04 | open | — |
-| MP04 | Goto City · U04 | open | — |
+| MP03 | Select from stack · U04 | open | [Stack and city orders](#stack-and-city-orders). |
+| MP04 | Goto City · U04 | open | [Stack and city orders](#stack-and-city-orders). |
 | MP05 | Home City · U04/C05 | open | — |
 | MP06 | Disband · U01/U04 | open | — |
 | MP07 | Build or join city · C01 | open | — |
@@ -466,14 +496,14 @@ the specification does not remove the menu test.
 | 420 | MP08 | p or P for Settle | open | — |
 | 421 | MP09 | P | open | — |
 | 430 | MP10 | u | open | — |
-| 440 | MP04 | g | open | Check city chooser and destination eligibility. |
+| 440 | MP04 | g | open | [Stack and city orders](#stack-and-city-orders). |
 | 441 | MP11 | p | open | — |
 | 442 | MP12 | l | open | — |
 | 445 | MP05 | h | open | — |
 | 450 | MP02 | f for other roles | open | — |
 | 451 | MP02 | s | open | — |
 | 460 | MP06 | D | open | — |
-| 468 | MP03 | a | open | — |
+| 468 | MP03 | a | open | [Stack and city orders](#stack-and-city-orders). |
 | 470 | MP02 | w | open | — |
 | 480 | MP02 | Space in Move | open | — |
 | 490 | MP02 | Ctrl+N | open | — |

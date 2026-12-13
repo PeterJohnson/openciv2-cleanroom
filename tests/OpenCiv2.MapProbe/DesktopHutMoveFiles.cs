@@ -1,5 +1,9 @@
 using OpenCiv2.App;
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.Units;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
@@ -36,7 +40,14 @@ internal static class DesktopHutMoveFiles
         Console.WriteLine("Scenario world, gameplay/presentation RNG, private notices and command state agree.");
     }
 
-    internal static void Create(string path, bool capture = false)
+    private sealed class StackEffects : IUnitCreationEffects
+    {
+        public void RevealSurroundings(int slot, bool allowContact) { }
+        public void Notice(UnitCreationNotice notice) { }
+        public void SynchronizeCreation() { }
+    }
+
+    internal static void Create(string path, bool capture = false, bool stack = false)
     {
         string root = Path.Combine(Path.GetTempPath(), "oc2-hut-content-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -51,11 +62,53 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
-            if (capture) FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, _) => Write(game, runtime, unit));
+            if (stack)
+            {
+                FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+                {
+                    var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+                    var world = runtime.World;
+                    var create = new UnitCreation(world, runtime.Process, new(world, new(100000, 128)), new StackEffects());
+                    var second = create.Create(settler.Type, game.Player.Identity.Observer, settler.Position)
+                        ?? throw new InvalidOperationException("A second settler is required");
+                    ref var added = ref world.Entities.Units.At(second);
+                    added.Flags.Veteran = true;
+                    added.Orders = UnitOrder.Fortified;
+                    var towns = new CityCreation(world, runtime.Process, new([], StringComparer.OrdinalIgnoreCase.Equals), create,
+                        () => throw new InvalidOperationException("City fixture full"));
+                    var observer = game.Player.Identity.Observer;
+                    var from = settler.Position;
+                    int x = from.X > world.Map.Geometry.Width / 2 ? -4 : 4;
+                    var destination = new MapPoint(from.X + x, from.Y);
+                    ref var site = ref world.Map.TileAt(destination);
+                    site.Terrain = Terrain.Grassland;
+                    site.Region = world.Map.TileAt(from).Region;
+                    var city = towns.Create(observer, destination) ?? throw new InvalidOperationException("No test city");
+                    world.Entities.Cities.At(city).Name = "Juniper";
+                    world.Map.TileAt(new(from.X + x / 2, from.Y)).Features |= MapFeatures.Pollution;
+                    world.Globals.ActiveUnit = settler.Slot;
+                    world.MovementMode = MovementMode.MoveUnits;
+                    Write(game, runtime, new(settler.Slot, settler.Token));
+                });
+            }
+            else if (capture) FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, _) => Write(game, runtime, unit));
             else FoundationSuite.WithDesktopHutMove(Write);
         }
         finally { Directory.Delete(root, true); }
     }
+    internal static void CheckStackOrder(string path)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+        {
+            var veteran = owner.Game.Player.ObserveSinglePlayer()!.Units.Single(u => u.Veteran && u.Unit.Type.Value == 0);
+            var city = owner.Game.Player.OwnCities().Records.Single(c => c.Name == "Juniper");
+            ref var unit = ref runtime.World.Entities.Units.At(veteran.Unit.Slot);
+            if (unit.Orders != UnitOrder.GoTo || unit.Destination != city.Position || unit.Position == city.Position || unit.MovesUsed != 0)
+                throw new InvalidDataException("Saved Goto City did not preserve the chosen unit, destination and movement.");
+        });
+    }
+
     internal static void Compare(string first, string second)
     {
         var a = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(first));

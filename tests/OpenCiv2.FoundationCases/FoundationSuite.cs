@@ -407,6 +407,7 @@ public static partial class FoundationSuite
         ("U04.active-cycle-failures-disposal", ActiveCycleFailuresAndDisposal),
         ("U04.active-cycle-session-input-boundary", ActiveCycleSessionInputBoundary),
         ("U04.active-cycle-private-session-pin", ActiveCyclePrivateSessionAndPin),
+        ("U04.goto-city-destinations", GotoCityDestinations),
         ("U04.stack-selection-entry-gates", StackSelectionEntryGates),
         ("U04.stack-selection-rows-wake", StackSelectionRowsAndWake),
         ("U04.stack-selection-accepted-contact", StackSelectionAcceptedContact),
