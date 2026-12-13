@@ -480,6 +480,34 @@ interrupt playback with Skip, reject a late frame, replay and continue
 during playback without a second launch. Synthetic media qualifies control
 flow only. Independent comparison remains open.
 
+## Arrival, loss and endings
+
+[Twelve desktop runs](validation/m5a-endings.json) used ordinary authored
+native fixtures in fresh processes at 800×600 and 1200×850. Run the order
+driver with `--ship arrival` or `rival` to cross the arrival year. The rival
+path includes the dated landing notice. Both select the expected ending,
+with launch and arrival dates, 30,000 people and ruler. Defeat and conquest
+use scheduled outcomes (`defeat`, `conquest`). Missing movies leave original
+illustrations, with portraits keyed by the recorded indices for the three
+conquered peoples. An early version repeated the names below the portraits.
+The retest shows each name and date once. Continue reached the scheduled
+power history in all four cases. The fixtures are already scored and have
+no completed history samples. They do not qualify the graph or scoring.
+
+For `recall` and `destroy`, open F12 before capturing the capital. The
+first attempt tried to move from View with no active unit. Acknowledge
+the wait, select the unit, refuse the emissary on activation, then capture
+and dismiss the city report. The first native regression caught a date prefix added outside the stock
+formatter. Custom scenario messages now pass through unchanged. The dated
+stock log distinguishes a returning ship
+from destruction. The selector then reports no ships in either case.
+
+[Control regressions](validation/m5a-endings-regression.json) cover 154 ending
+checks including classic and native narrative substitutions, missing media,
+decoder failure, Skip, late frames, replay and continuation. They also cover
+launch controls, advisors, handoffs and timer expiry. Illustrations and
+medallions are original work. No original-game observation is claimed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -579,7 +607,7 @@ flow only. Independent comparison remains open.
 | SP03 | Inspect current or rival ship · P07 §19 | open | [Spaceships](#spaceships). Six omissions, excess parts, ready and launched. |
 | SP04 | Launch and return · V07 §§6–7/P10 | desktop checked | [Spaceships](#spaceships) and [automatic launch](#automatic-launch). Independent comparison pending. |
 | SP05 | Graphical initialization fails · V07 §7 | open | [Spaceships](#spaceships). Failed art and both replies. |
-| SP06 | Arrival, recall or loss · V07 §8/F04 | open | — |
+| SP06 | Arrival, recall or loss · V07 §8/F04 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | DP01 | Emissary and audience · V05 §§2,6 | open | — |
 | DP02 | Diplomatic conversation · V05 §§5–6 | open | — |
 | DP03 | Technology exchange or sale · V05 §3 | open | — |
@@ -610,8 +638,8 @@ flow only. Independent comparison remains open.
 | HL10 | About and credits · P05/P10 §16 | open | — |
 | EN01 | Retire or reach the end year · V08 §§5–7 | open | — |
 | EN02 | Quit or close · V08/N04 | open | — |
-| EN03 | Space victory or rival arrival · V08/P10 | open | — |
-| EN04 | Defeat or conquest · V08/P10 | open | — |
+| EN03 | Space victory or rival arrival · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
+| EN04 | Defeat or conquest · V08/P10 | desktop checked | [Arrival, loss and endings](#arrival-loss-and-endings). Independent comparison pending. |
 | EN05 | Scenario conclusion and continued play · S01/V08 | open | — |
 | ED01 | Toggle Cheat · S03 §2 | open | — |
 | ED02 | Create Unit · S03 §4 | open | — |

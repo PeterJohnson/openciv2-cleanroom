@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO.Native;
@@ -63,6 +64,26 @@ internal static class DesktopHutMoveFiles
                 File.WriteAllText(path + ".identity.json", ApplicationIdentity.Read(typeof(DesktopHutMoveFiles).Assembly,
                     typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
             }
+            if (ship is "recall" or "destroy")
+            {
+                FoundationSuite.WithDesktopCaptureMove((game, runtime, unit, target) =>
+                {
+                    var world = runtime.World;
+                    int rival = world.Entities.Cities.At(target.Slot).Owner.Value;
+                    world.Globals.GameOptions.Wait = true;
+                    world.Globals.Rules.Bloodlust = false;
+                    for (int i = 1; i < 8; ++i) world.Civilizations[i].SpaceshipFlags = default;
+                    BuildingQueries.SetBuilding(world, target.Slot, 1, true);
+                    ref var owner = ref world.Civilizations[rival];
+                    owner.Gold = 0;
+                    owner.SpaceshipFlags.Exists = true;
+                    owner.SpaceshipFlags.Launched = ship == "recall";
+                    owner.SpaceshipArrivalYear = 2050;
+                    owner.SpaceshipParts[0] = 10;
+                    Write(game, runtime, unit);
+                });
+                return;
+            }
             if (ship is not null)
             {
                 FoundationSuite.WithLaunchMovieOwner(false, null, (game, runtime) =>
@@ -85,6 +106,33 @@ internal static class DesktopHutMoveFiles
                             for (int i = 0; i < 6; i++) owner.SpaceshipParts[i] = 0;
                         }
                         else if (subtype < 6) owner.SpaceshipParts[subtype]--;
+                    }
+                    if (ship is "arrival" or "rival" or "defeat" or "conquest")
+                    {
+                        world.Globals.Status.Scored = true;
+                        world.Globals.Status.Won = false;
+                        if (ship is "conquest" or "defeat")
+                        {
+                            world.PendingEndReason = ship == "defeat" ? EndReason.Defeat : EndReason.Conquest;
+                            world.Eliminations.Count = 3;
+                            world.Eliminations.Names = new(Enumerable.Range(0, EliminationHistory.Capacity)
+                                .Select(i => i switch { 0 => "North Coast", 1 => "Island League", 2 => "Hill Kingdom", _ => "" }));
+                            for (int i = 0; i < 3; i++)
+                            {
+                                world.Eliminations.Killers[i] = (byte)actor;
+                                world.Eliminations.Turns[i] = (short)i;
+                                world.Eliminations.Portraits[i] = (byte)(i + 1);
+                            }
+                        }
+                        else
+                        {
+                            int winner = ship == "arrival" ? actor : Enumerable.Range(1, 7).First(i => i != actor && world.Globals.CivsAlive.Contains(i));
+                            ref var owner = ref world.Civilizations[winner];
+                            owner.SpaceshipFlags.Exists = owner.SpaceshipFlags.Launched = true;
+                            owner.SpaceshipLaunchYear = -3950;
+                            owner.SpaceshipArrivalYear = -3900;
+                            owner.SpaceshipPopulation = 3;
+                        }
                     }
                     if (ship == "pending")
                     {

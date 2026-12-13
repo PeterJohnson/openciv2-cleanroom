@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -81,7 +82,7 @@ public sealed class SpaceshipArrivalOperation : IContinuation
             context.Effect("spaceship.arrived", new([new("civilization", new CommandValue.Integer(arrival.Civilization))]));
             if (arrival.ShowLanding)
             {
-                notice = OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, arrival.Civilization)} spaceship has arrived.");
+                notice = OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, arrival.Civilization)} spaceship has arrived.\n{OutcomeText.Date(context.World, context.World.Globals.Year)}");
                 return new(CommandStatus.AwaitingInteraction, Interaction: notice);
             }
         }
@@ -91,6 +92,16 @@ public sealed class SpaceshipArrivalOperation : IContinuation
         { SpaceshipArrival.Complete(context.World); context.Publish(); }
         return new();
     }
+}
+
+/// <summary>Conqueror-filtered records belonging to a single P10 outcome.</summary>
+public sealed record ConquestPortrait(byte Portrait, string People, string Year);
+
+public sealed record EndingDisplay(OwnedList<ConquestPortrait> Conquests, string Caption)
+{
+    private static readonly ConditionalWeakTable<InteractionSpec, EndingDisplay> history = new();
+    internal static void Attach(InteractionSpec spec, EndingDisplay entries) => history.Add(spec, entries);
+    public static EndingDisplay? Read(InteractionSpec spec) => history.TryGetValue(spec, out var entries) ? entries : null;
 }
 
 /// <summary>P10 semantic ending information and selected authored captions; V08 retains all game effects.</summary>
@@ -118,6 +129,7 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                     ?? CalendarText.Format(value, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, context.Process.Rules.Labels)
                     ?? OutcomeText.Date(world, value);
                 string text;
+                var portraits = new List<ConquestPortrait>();
                 if (reason is EndReason.LocalSpace or EndReason.OtherSpace)
                 {
                     ref var ship = ref world.Civilizations[owner];
@@ -135,7 +147,9 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                         if (history.Killers[i] == owner)
                         {
                             int year = Calendar.Year(history.Turns[i], world.Globals, world.Scenario, calendar ?? GameplayContent.Builtin.Values.Calendar);
-                            lines.Add($"{history.Names[i]} · {Date(year)}");
+                            string date = Date(year);
+                            portraits.Add(new(history.Portraits[i], history.Names[i], date));
+                            lines.Add($"{history.Names[i]} · {date}");
                         }
                     }
                     text = "Conquered civilizations\n" + (lines.Count == 0 ? "No recorded conquests." : string.Join("\n", lines));
@@ -147,13 +161,16 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                         + (advance < 0 ? "" : $"\nKnown advance: {context.Process.Rules.Definitions.Advances[advance].Identity.Name}");
                 }
                 string? narrative = PrepareNarrative(context);
-                string prompt = text + (narrative is null ? "\nEnding artwork and narrative text are unavailable." : "\n\n" + narrative);
+                string prompt = text + (narrative is null ? "\nNo additional narrative is available." : "\n\n" + narrative);
                 if (prompt.Length > ClassicEndingText.MaximumCharacters)
                 {
                     throw new InvalidDataException("Ending text exceeds the supported message bound");
                 }
 
                 notice = OutcomeText.Notice(prompt) with { Ending = Kind };
+                string summary = portraits.Count == 0 ? text[(text.IndexOf('\n') + 1)..] : "";
+                EndingDisplay.Attach(notice, new(new(portraits), string.IsNullOrEmpty(narrative) ? summary :
+                    summary.Length == 0 ? narrative : summary + "\n\n" + narrative));
             }
             catch (Exception error) when (error is InvalidDataException or IOException or TextException or ContentException)
             { return completed = new(CommandStatus.Failed, Code: "ending_text_unavailable"); }

@@ -35,6 +35,8 @@ internal sealed class InteractionDialogView : UserControl
     private readonly ScrollViewer scroll = new();
     private bool throneAward;
     private readonly StackPanel choices = new() { Spacing = 8 };
+    private readonly Border conquest = new() { IsVisible = false };
+    private readonly Viewbox finale = new() { IsVisible = false, MaxHeight = 172 };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
     private readonly TextBlock target = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private readonly Dictionary<int, DialogChoiceButton> buttons = [];
@@ -63,7 +65,7 @@ internal sealed class InteractionDialogView : UserControl
     private DialogIdentity? displayed;
     public DialogView? Model => model.View;
     internal CouncilBench? Council => bench.Child as CouncilBench;
-    public string Prompt => prompt.Text ?? "";
+    public string Prompt => Model?.Spec.Prompt ?? prompt.Text ?? "";
     public string Target => target.Text ?? "";
     internal bool PlayingMedia => video.Playing || herald.Playing || ending.Playing || launch.Playing;
     public IReadOnlyDictionary<int, DialogChoiceButton> Choices => buttons;
@@ -111,7 +113,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 8, Children = { prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 8, Children = { finale, conquest, prompt, history, city, vessel, bench, video, herald, ending, launch, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
@@ -199,6 +201,10 @@ internal sealed class InteractionDialogView : UserControl
             launch.Show(null, null);
             if (Reference is not null)
             { body.Children.Remove(Reference); Reference = null; }
+            conquest.Child = null;
+            conquest.IsVisible = false;
+            finale.Child = null;
+            finale.IsVisible = false;
             vessel.Child = null;
             vessel.IsVisible = false;
             bench.Child = null;
@@ -288,6 +294,29 @@ internal sealed class InteractionDialogView : UserControl
                 card.MinWidth = 720;
                 card.MaxWidth = 920;
                 title.Text = view.Spec.Prompt.Split('\n')[0];
+            }
+            conquest.Child = null;
+            conquest.IsVisible = false;
+            finale.Child = null;
+            finale.IsVisible = false;
+            if (view.Spec.Ending is { } outcome)
+            {
+                title.Text = outcome switch
+                {
+                    EndingKind.Defeat => "The fall of an empire",
+                    EndingKind.Conquest => "World conquest",
+                    EndingKind.CompetingArrival => "A rival reaches Alpha Centauri",
+                    _ => "Arrival at Alpha Centauri"
+                };
+                card.MinWidth = 678;
+                card.MaxWidth = 760;
+                finale.Child = new EndingScene(outcome) { Width = 640, Height = 172 };
+                if (EndingDisplay.Read(view.Spec)?.Conquests is { Count: > 0 } entries)
+                {
+                    conquest.Child = new ConquestRoll(entries);
+                    conquest.IsVisible = true;
+                }
+                scroll.Offset = default;
             }
             var assembly = SpaceshipPartMeter.Read(view.Spec);
             if (assembly is not null)
@@ -404,10 +433,16 @@ internal sealed class InteractionDialogView : UserControl
             body.Children.Add(Cancel);
         }
 
-        prompt.Text = view.Spec.Prompt;
+        prompt.Text = EndingDisplay.Read(view.Spec)?.Caption ?? view.Spec.Prompt;
+        if (view.Spec.Ending is not null)
+        {
+            prompt.IsVisible = !string.IsNullOrEmpty(prompt.Text);
+        }
+
         bench.IsEnabled = !view.Submitted;
         video.Show(view.Submitted ? null : view.Identity, view.Submitted ? null : Council?.PreviewContent ?? advice);
         var movie = !view.Submitted && advice is null ? endingContent?.Invoke(view.Identity) : null;
+        finale.IsVisible = finale.Child is not null && movie?.Video is null;
         ending.Show(movie is null ? null : view.Identity, movie);
         var launchMovie = !view.Submitted && advice is null && movie is null ? launchContent?.Invoke(view.Identity) : null;
         launch.Show(launchMovie is null ? null : view.Identity, launchMovie);

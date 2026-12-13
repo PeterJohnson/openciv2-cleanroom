@@ -104,7 +104,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
                         history.Report.Ranks.Select(r => $"{r.Rank}. {OutcomeText.Plural(context, r.Civilization)}")),
                         recipient(context.World.Multiplayer.LocalHuman), null, new([0]), Cancellable: false)
                     { Options = new([new(0, "Continue")]) },
-                    GlobalTurnDecision.Landing landing => window ??= OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, landing.Arrival.Civilization)} spaceship has arrived."),
+                    GlobalTurnDecision.Landing landing => window ??= OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, landing.Arrival.Civilization)} spaceship has arrived.\n{OutcomeText.Date(context.World, context.World.Globals.Year)}"),
                     _ => throw new InvalidOperationException("Unknown global turn decision")
                 };
                 context.Publish();

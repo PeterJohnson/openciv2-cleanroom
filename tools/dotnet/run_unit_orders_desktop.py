@@ -34,6 +34,85 @@ def check_ship(driver, window, wait, read, capture, checks, variant, root, probe
         assert ship['CanLaunch'] == ('1' in question['choices'])
         return ship
 
+    if variant in ('recall','destroy'):
+        offered = chooser()
+        rival, cancel = map(int,offered['choices'])
+        assert cancel == -1 and rival != actor
+        before = inspect(rival)
+        assert before['Launched'] == (variant == 'recall')
+        capture('prior')
+        choose(0)
+        settled()
+        if read()['turnOptions']['EndOfTurn']:
+            driver.key('Return')
+            wait(lambda s: not s['turnOptions']['EndOfTurn'])
+        if not read()['commandState']['move.1']['enabled']:
+            driver.click(window, read()['worldMap'])
+            active = wait(lambda s: s['commandState']['move.1']['enabled'] or (s.get('prompt') or '').startswith('Receive an emissary'))
+            if active.get('prompt'):
+                choose(1)
+                wait(lambda s: s['commandState']['move.1']['enabled'])
+        driver.play_surface(window, read, wait, 'move.1')
+        previous = None
+        captured = False
+        for _ in range(8):
+            step = wait(lambda s: s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,previous)
+                        or captured and not s.get('prompt') and (s.get('play') or {}).get('CanAct'))
+            if not step.get('prompt'):
+                break
+            previous = step['command']['Interaction']['Id']
+            if step['prompt'].startswith('City: '):
+                captured = True
+                choose(0)
+            elif step['prompt'].startswith(('Attack the ', 'Receive an emissary')):
+                choose(1)
+            else:
+                raise AssertionError(step['prompt'])
+        assert captured
+        capture('capture-report-closed')
+        settled()
+        driver.click(window, read()['controls']['tools'])
+        log = wait(lambda s: s.get('log'))['log']
+        assert ('returning home' if variant == 'recall' else 'destroyed') in log, log
+        capture('loss')
+        driver.key('Escape')
+        wait(lambda s: s.get('log') is None)
+        assert 'No spaceships' in chooser()['prompt']
+        capture('empty')
+        choose(0)
+        settled()
+        checks.append(dict(name='capital-loss',ship=before,notice=log))
+        return
+    if variant in ('arrival','rival','defeat','conquest'):
+        driver.click(window, initial['controls']['end'])
+        previous = None
+        seen = False
+        for _ in range(18):
+            step = wait(lambda s: s.get('choices') and ((s.get('command') or {}).get('Interaction') or {}).get('Id') not in (None,previous))
+            inter = step['command']['Interaction']
+            previous = inter['Id']
+            if seen:
+                assert step['prompt'].startswith('Power history')
+                capture('next-report')
+                checks.append(dict(name='return',prompt=step['prompt'][:180]))
+                return
+            if inter['Spec'].get('Ending') is not None:
+                assert inter['Spec']['Ending'] == ['defeat','arrival','rival','conquest'].index(variant)
+                if variant in ('arrival','rival'):
+                    assert all(value in step['prompt'] for value in ('3950 BC','30,000','3900 BC','Leader'))
+                if variant == 'conquest':
+                    assert all(value in step['prompt'] for value in ('North Coast','Island League','Hill Kingdom'))
+                if variant == 'defeat':
+                    assert 'Leader' in step['prompt']
+                capture('ending')
+                checks.append(dict(name='ending-content',kind=inter['Spec']['Ending'],prompt=step['prompt']))
+                seen = True
+            if 'landing' in step['prompt'].lower():
+                capture('landing')
+            key = next(iter(step['choices']))
+            wait(lambda s: (s.get('choices',{}).get(key) or {}).get('height',0)>0)
+            choose(key)
+        raise AssertionError('Ending did not reach next report')
     if variant in ('automatic','pending'):
         if variant == 'automatic':
             driver.click(window, initial['controls']['end'])
@@ -339,7 +418,7 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--width', required=True, type=int, choices=(800, 1200))
     variants = parser.add_mutually_exclusive_group()
-    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending'))
+    variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--drop', choices=('base', 'field', 'moved'))

@@ -1,0 +1,516 @@
+{
+  "profiles": [
+    {
+      "path": "build/m5a/ship800-arrival11/receipt.json",
+      "sha256": "682c411054187815366967d7f267f4c1e3691915b5c3369949953709767acf39",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "8730fe7ff22d8494ea0bdd90fb09416d02f64f5e0552f1478cbd8524e93e0493",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "ab6406498c389433c9bbf8834d739d7801ba5d01c82a43f46de151fa7c92b8d0",
+          "size": "800x600"
+        },
+        {
+          "name": "ending-content",
+          "kind": 1,
+          "prompt": "Arrival at Alpha Centauri\nLaunch spaceship\nLaunched 3950 BC\nPopulation 30,000\nArrival 3900 BC\nLeader\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "b21eba2d4b56803c0999e612697dd515ced84474780a9a07f5cec4f4520e1d53",
+          "size": "800x600"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship800-rival11/receipt.json",
+      "sha256": "52a12fde3df8da91dc4da7958adece25d31b7c4830ee159e86bb261a3d4e79f3",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "ab90f21ae86413d9686d4c60c739ae6896d6d86b35081778300d08ab0712464c",
+      "checks": [
+        {
+          "name": "landing",
+          "sha256": "69719b64df5da30c267c24e21736ba1178320645960c8d074dd35efe8cce999a",
+          "size": "800x600"
+        },
+        {
+          "name": "ending",
+          "sha256": "3857c1777d597b2b0f05ec839f78b36f6d955242cb8ec802f37776ae21faa855",
+          "size": "800x600"
+        },
+        {
+          "name": "ending-content",
+          "kind": 2,
+          "prompt": "Another civilization reaches Alpha Centauri\nExample spaceship\nLaunched 3950 BC\nPopulation 30,000\nArrival 3900 BC\nLeader\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "ef21d9e211eda7c1bb09f0c0bea1a5cfd3408f0c575cce34f78c5a28d102611b",
+          "size": "800x600"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship800-defeat11/receipt.json",
+      "sha256": "e18051b1beb75469eafc8a2fdd2eaeceff4bd5aeaf96d2221e54c5876f154a3b",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "ab1df54f9464975b1bf30fde1197a601ca2dbbe76ba6075666850634d9304712",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "3e9ff17f2844030adcacd25b1659550f0529f2145e2e011b1c7fd15211000dee",
+          "size": "800x600"
+        },
+        {
+          "name": "ending-content",
+          "kind": 0,
+          "prompt": "Defeat\nLeader \u00b7 Launch people\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "c50521718063c677ab20ee4fe23d27631e522e75f5a0b1d56b1fbfdc2e183156",
+          "size": "800x600"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship800-conquest11/receipt.json",
+      "sha256": "0a3acc55c9aaa95622827c405bf7409d6071253899a5afe9eb2d9f412abbbabb",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "63abead89ede06d1aad746f4ee093c1f94798bf5e449c826fc68246f8c7b83cc",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "36599f840a78f1bb51fe11784a03fca6f169b74be6b9f6476e6e3242fdc9dfe6",
+          "size": "800x600"
+        },
+        {
+          "name": "ending-content",
+          "kind": 3,
+          "prompt": "Conquered civilizations\nNorth Coast \u00b7 4000 BC\nIsland League \u00b7 4000 BC\nHill Kingdom \u00b7 3950 BC\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "c50521718063c677ab20ee4fe23d27631e522e75f5a0b1d56b1fbfdc2e183156",
+          "size": "800x600"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship800-recall11/receipt.json",
+      "sha256": "d5117fc08fb7c0457ed4f71b3132ad314eb7e4fd3c29e6bbe6a34a5689eb8658",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "49e05b02eae8a482c660d23e328d790857a4efc21cd601e8425f0347a3c6875e",
+      "checks": [
+        {
+          "name": "prior",
+          "sha256": "64ebeac1c76aa7bcec3a838518ee04828494c5c14215ee649b3a15ddcd1e99e5",
+          "size": "800x600"
+        },
+        {
+          "name": "capture-report-closed",
+          "sha256": "bb31b6751169bbae7910e211bc4105ea696cf1e42fe919f261fb8bdcd167acc2",
+          "size": "800x600"
+        },
+        {
+          "name": "loss",
+          "sha256": "959de586eff1f3f183566076a3475a5ebcec32d4d926e79ec7f81bf3d8afd07a",
+          "size": "800x600"
+        },
+        {
+          "name": "empty",
+          "sha256": "42b9bb9d6c32ef7d4bbe6621b5444714dd9a38a85caf5a824a286b6c1e156cfb",
+          "size": "800x600"
+        },
+        {
+          "name": "capital-loss",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              10,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Limits": [
+              39,
+              2,
+              2,
+              1,
+              0,
+              0
+            ],
+            "OverCapacity": false,
+            "Population": 0,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 66,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 0,
+            "Launched": true,
+            "ArrivalYear": 2050,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "notice": "The tribes 3 have captured Last Citadel from the Example civilization. Plunder: 0 gold.\n25 BC \u00b7 The Example spaceship is returning home."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship800-destroy11/receipt.json",
+      "sha256": "a51c732969b3c505d10d1e80795a47bdc49609d780199112a2a87762794cd09a",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "88491c875dddcdfadfcc824dca95368b39e8521a84d86a47c7610941c19802e8",
+      "checks": [
+        {
+          "name": "prior",
+          "sha256": "969c13a3c7a4cbc4176ee2f5e68da7a83742227ff16429b6b7964ceeaad90d57",
+          "size": "800x600"
+        },
+        {
+          "name": "capture-report-closed",
+          "sha256": "bb31b6751169bbae7910e211bc4105ea696cf1e42fe919f261fb8bdcd167acc2",
+          "size": "800x600"
+        },
+        {
+          "name": "loss",
+          "sha256": "535940ebe30a9a72110ef38fa687cddf843b6bcf04e7ab7b1fa429bfae15136e",
+          "size": "800x600"
+        },
+        {
+          "name": "empty",
+          "sha256": "42b9bb9d6c32ef7d4bbe6621b5444714dd9a38a85caf5a824a286b6c1e156cfb",
+          "size": "800x600"
+        },
+        {
+          "name": "capital-loss",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              10,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Limits": [
+              39,
+              2,
+              2,
+              1,
+              0,
+              0
+            ],
+            "OverCapacity": false,
+            "Population": 0,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 66,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -25,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "notice": "The tribes 3 have captured Last Citadel from the Example civilization. Plunder: 0 gold.\n25 BC \u00b7 The Example spaceship has been destroyed."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-arrival11/receipt.json",
+      "sha256": "eaf0fa59364569462c424b73cf26411c30319b1ea2c13a690c1612868c83c38f",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "cd263e377017378a7ed6d9e4185eea899d63fd67ee8b1012d1eb9213faae069c",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "6bb043f40dcc8eb044da484d0aad0cb59174c0245c1df844d9a59d1d00632fdf",
+          "size": "1200x850"
+        },
+        {
+          "name": "ending-content",
+          "kind": 1,
+          "prompt": "Arrival at Alpha Centauri\nLaunch spaceship\nLaunched 3950 BC\nPopulation 30,000\nArrival 3900 BC\nLeader\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "5a0aa08681365025c7af57d4cbc3d520350460bcda58e92a0ff7a375f1c85dbd",
+          "size": "1200x850"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-rival11/receipt.json",
+      "sha256": "c898d0e8c903624dc8bae121cd3370526ca29860f2ea5ec75141cfbce46a8a34",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "e2804c876cffd887d3324303ccf1a3f0c01482e2e35182c8432de8a59d7f4a90",
+      "checks": [
+        {
+          "name": "landing",
+          "sha256": "b4f00b1718226b75ea07df9f32eb8b433281804dc2613842e3ec0d7a2b0f122c",
+          "size": "1200x850"
+        },
+        {
+          "name": "ending",
+          "sha256": "473efc7177deb2287ae624fbc29861b3d023900dfa5a5e6c05c117d6bd9de58b",
+          "size": "1200x850"
+        },
+        {
+          "name": "ending-content",
+          "kind": 2,
+          "prompt": "Another civilization reaches Alpha Centauri\nExample spaceship\nLaunched 3950 BC\nPopulation 30,000\nArrival 3900 BC\nLeader\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "3121b6ad7a06984727fe6795a082a3288f64299377b9b95b5ee1cb88db58faf8",
+          "size": "1200x850"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-defeat11/receipt.json",
+      "sha256": "f4ce88fb796ab9425f192e1e1c3cccd911a1aee5f93b55e3ec126b7a1465ad1f",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "75175bc958f4bdf4500dd78c947c8f4aca2c7ce9111f3bc1840602382c6c3d7a",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "e5e1e233a8031f7724928177edc4c9fb94f5532b90ea84217d27070018fc3730",
+          "size": "1200x850"
+        },
+        {
+          "name": "ending-content",
+          "kind": 0,
+          "prompt": "Defeat\nLeader \u00b7 Launch people\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "84cd7ec38086d047e18f7f6529ca498660ff58e64b7d1b20204a50f92bf19f6d",
+          "size": "1200x850"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-conquest11/receipt.json",
+      "sha256": "746c21ace622fb94509a20f23737f9fbe23baeb972fd1f3eb5540576febee68f",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "4d567a2657392e37c56ec7b6443d7ca622c376956745c080f98f8b6e2d96d648",
+      "checks": [
+        {
+          "name": "ending",
+          "sha256": "616a04a39866f41ac3cacb4df0556e545ff23335b3b5b3ab49577a8c4db96edc",
+          "size": "1200x850"
+        },
+        {
+          "name": "ending-content",
+          "kind": 3,
+          "prompt": "Conquered civilizations\nNorth Coast \u00b7 4000 BC\nIsland League \u00b7 4000 BC\nHill Kingdom \u00b7 3950 BC\nNo additional narrative is available."
+        },
+        {
+          "name": "next-report",
+          "sha256": "84cd7ec38086d047e18f7f6529ca498660ff58e64b7d1b20204a50f92bf19f6d",
+          "size": "1200x850"
+        },
+        {
+          "name": "return",
+          "prompt": "Power history\nNo completed history samples."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-recall11/receipt.json",
+      "sha256": "19bacf14f250d013e9cba6c24d1ce99d0f35945e673c03730bad3bfeb82cd44d",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "576e8d82a3009689c679d7b404a4b23e8b032c78eb5df8aa11b113d817b57358",
+      "checks": [
+        {
+          "name": "prior",
+          "sha256": "865bca7c9852338be209816549e52a8379f60481d59d6eb85b7b2723244a72fb",
+          "size": "1200x850"
+        },
+        {
+          "name": "capture-report-closed",
+          "sha256": "825b6db09d763f74145ec1e4737db570ca2aee34b5d74026c2b997a243e6a9b0",
+          "size": "1200x850"
+        },
+        {
+          "name": "loss",
+          "sha256": "914791e05fb02d573f31b7ef721ff0eec2640775ef72cd48b0acc4f97541feb6",
+          "size": "1200x850"
+        },
+        {
+          "name": "empty",
+          "sha256": "822ac466bed61caaa65840fd3c9a506a72a25d9a6c8f96c8316aa0fab6773dcb",
+          "size": "1200x850"
+        },
+        {
+          "name": "capital-loss",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              10,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Limits": [
+              39,
+              2,
+              2,
+              1,
+              0,
+              0
+            ],
+            "OverCapacity": false,
+            "Population": 0,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 66,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 0,
+            "Launched": true,
+            "ArrivalYear": 2050,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "notice": "The tribes 3 have captured Last Citadel from the Example civilization. Plunder: 0 gold.\n25 BC \u00b7 The Example spaceship is returning home."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    },
+    {
+      "path": "build/m5a/ship1200-destroy11/receipt.json",
+      "sha256": "02a452eacd5df9ecef5ae8c779fcc04d26d7efac39b083e537ceacf635702c51",
+      "driver": "00b5b8b136caebf0807009746937935053dcb0b25f114caddaf76fa1dc381f57",
+      "fixture": "c4ce023eb9f1515586ab5528aef66e5afec23f085e6f93767ce5a9fadb931870",
+      "checks": [
+        {
+          "name": "prior",
+          "sha256": "b6ab6358cf81ee6b40d4a9a4c32808ab4859825f44cbb356ec293baaa6ee5d36",
+          "size": "1200x850"
+        },
+        {
+          "name": "capture-report-closed",
+          "sha256": "2b6db3eff9e4352c232807bd13c7c0e31e060335bff7a5a26aeb3cf7912d7c89",
+          "size": "1200x850"
+        },
+        {
+          "name": "loss",
+          "sha256": "8d0b3d22e6cf84047b2c4110ded3e9887ad0e250e4a7d3d3319f663937547c0f",
+          "size": "1200x850"
+        },
+        {
+          "name": "empty",
+          "sha256": "822ac466bed61caaa65840fd3c9a506a72a25d9a6c8f96c8316aa0fab6773dcb",
+          "size": "1200x850"
+        },
+        {
+          "name": "capital-loss",
+          "ship": {
+            "Civilization": 1,
+            "Parts": [
+              10,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Limits": [
+              39,
+              2,
+              2,
+              1,
+              0,
+              0
+            ],
+            "OverCapacity": false,
+            "Population": 0,
+            "Support": 0,
+            "Energy": 0,
+            "Mass": 66,
+            "Fuel": 0,
+            "Fusion": false,
+            "FlightTime": 0,
+            "Success": 0,
+            "Launched": false,
+            "ArrivalYear": -25,
+            "Arrived": false,
+            "CanLaunch": false
+          },
+          "notice": "The tribes 3 have captured Last Citadel from the Example civilization. Plunder: 0 gold.\n25 BC \u00b7 The Example spaceship has been destroyed."
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1183f6088e14adfa53749c3dd67963551aed15b72bed7e43ef975dfea7e5b2cc"
+    }
+  ],
+  "native": {
+    "cases": 3324,
+    "path": "build/m5a/ending-native2.json",
+    "sha256": "2bfc38b441331fc97ca04537b923bae38faed72998a5614b7a6a749608de5648",
+    "assembly": "213907792da5104129a8d8a2ca8bca5b334da45547dee18952628fb8d55742db"
+  }
+}
