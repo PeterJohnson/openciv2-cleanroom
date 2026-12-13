@@ -159,6 +159,12 @@ enabled, W focuses the center tile and S focuses the first specialist.
 H shows Happiness, M shows the support map, I restores units
 and trade, and V opens City View. Escape closes the city independently.
 
+In **Units & trade**, select a unit under **Present** to change its orders
+or home city. **Open home** takes you to its current supporting city.
+Select an away unit under **Support** and choose **Go home** to set its
+route. **Locate** centers the map. **Activate** keeps the city open and
+**Activate + close** returns to the map. Escape cancels the action menu.
+
 Use **Game → Save game** (Ctrl+S or uppercase S on the map) to choose a
 destination and an available format. A name without a folder goes in the
 current storage directory. Browse folder changes the destination. Check the

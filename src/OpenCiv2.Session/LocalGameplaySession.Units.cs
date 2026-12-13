@@ -14,6 +14,9 @@ public abstract partial class LocalGameplaySession
         Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
         Airlift = "unit.airlift", Paradrop = "unit.paradrop", BeginParadrop = "unit.begin-paradrop";
 
+    public const string CitySleep = "city.unit.sleep", CityFortify = "city.unit.fortify",
+        CityClear = "city.unit.clear", CityHome = "city.unit.home", CityRecall = "city.unit.recall";
+
     public const string AcceptWait = "turn.accept-wait";
 
     private void RegisterUnitCommands(MovementDispatchInputs inputs, Func<int, ParticipantId> recipient, HallOfFame hall)
@@ -47,6 +50,62 @@ public abstract partial class LocalGameplaySession
         var life = Gameplay.Lifecycle;
         var disband = new UnitDisband(world, rules, Gameplay.Stacks, Gameplay.Production, life.Loss, life.Cities,
             life.Elimination, life.Incidents, presentation.Units);
+        // A city order is neither a map activation nor an immediate movement command.
+        // Revalidate both handles and membership when admitted and when resumed.
+        RegisterCityOrder(CityClear, "Clear a present unit's orders.");
+        RegisterCityOrder(CitySleep, "Put a present unit to sleep.");
+        RegisterCityOrder(CityFortify, "Fortify a present unit.");
+        RegisterCityOrder(CityHome, "Make the current city the present unit's home.");
+        RegisterCityOrder(CityRecall, "Order a supported unit home without moving it now.");
+
+        void RegisterCityOrder(string name, string help)
+        {
+            string? Check(CommandActor actor, CommandRequest request)
+            {
+                if ((CityAdmission(actor, request) ?? SelectionAdmission(actor, request)) is { } reason)
+                { return reason; }
+
+                var city = CityArgument(request).Slot;
+                ref var member = ref world.Entities.Units.At(Target(request).Slot);
+                bool present = member.Position == world.Entities.Cities.At(city).Position;
+                bool allowed = name switch
+                {
+                    CityRecall => member.Home == city && !present,
+                    CityClear => present && member.Orders != UnitOrder.None,
+                    CitySleep => present && member.Orders != UnitOrder.Sleeping,
+                    CityFortify => present && member.Orders is not (UnitOrder.Fortified or UnitOrder.Fortifying),
+                    CityHome => present && member.Home != city,
+                    _ => false
+                };
+                return allowed ? null : "order_not_available";
+            }
+            runtime.RegisterCommand(new(new(1, name, help, AccessClass.Player,
+                new([new("city", ValueKind.City), new("unit", ValueKind.Unit)]), new([new("unit", ValueKind.Unit)])),
+                (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
+                context => Check(context.Actor, request), context => new PlayerActionTail(Immediate(() =>
+                {
+                    var target = Target(request);
+                    var slot = target.Slot;
+                    ref var member = ref world.Entities.Units.At(slot);
+                    switch (name)
+                    {
+                        case CityRecall:
+                            member.Orders = UnitOrder.GoTo;
+                            member.Destination = world.Entities.Cities.At(CityArgument(request).Slot).Position;
+                            break;
+                        case CityClear:
+                            member.Orders = UnitOrder.None;
+                            break;
+                        case CitySleep:
+                            return OrderResult(context, target, orders.Sleep(slot), "unit.sleeping");
+                        case CityFortify:
+                            return OrderResult(context, target, orders.Fortify(slot), "unit.fortifying");
+                        case CityHome:
+                            return OrderResult(context, target, orders.Home(slot), "unit.home_changed");
+                    }
+                    return UnitResult(context, target, name);
+                }), hall, Reports), true)));
+        }
         Register(Fortify, "Fortify the unit and spend its movement.", [], [new("unit", ValueKind.Unit)],
             (context, request) => Immediate(() => OrderResult(context, Target(request), orders.Fortify(Target(request).Slot), "unit.fortifying")));
         Register(Sleep, "Put the unit to sleep without spending movement.", [], [new("unit", ValueKind.Unit)],

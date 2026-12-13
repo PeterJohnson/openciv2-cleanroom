@@ -15,7 +15,7 @@ and return point. Local denial remains required on peer-only rows.
 | --- | --- | --- | --- |
 | M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
-| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. Unit orders and turn notices remain. |
+| M5a-03 | Complete city management | open | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. Production and turn notices remain. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
@@ -1861,6 +1861,32 @@ fixed detail below the map and accessible help now carry that information.
 advisors, hotseat and bundled saves. P06, C02–04 and C06 passed 115 cases.
 All 3,324 native cases passed.
 
+## City unit orders
+
+[Ten desktop exercises](validation/m5a-garrison.json) load a native
+city with a damaged guard from Pine and a unit supported by Hazel at
+Pine. Run the order driver with `--garrison` at both window sizes.
+Inspect both markers on the support map and return to Units & trade.
+Open either roster. Escape and switching tabs leave the report intact.
+
+- **station** Open the guard's home. Return to Hazel, sleep the guard,
+  clear orders, set home to Hazel and fortify. Check both support entries,
+  spent movement and removal of the ineligible actions.
+- **recall** Order the unit at Pine home. Quick save and decode in another
+  process. Verify the unit still at 22, 20 and its Go To destination at
+  the supporting city 18, 20.
+- **recallvisit, activeclose** Locate without changing the unit. Activate
+  while remaining in the city, then activate another unit and close.
+- **removeguard** Keep the unit once, then confirm disband. Check its
+  removal from the roster and the 25-shield credit in Hazel (2 to 27).
+
+City-specific orders validate both live targets and their relationship
+on admission and execution. Map activation and disband use their existing
+command paths. The [control probes](validation/m5a-garrison-controls.json)
+cover binding, hotseat, advisors and bundled saves. P06, U01, U04–05,
+C02–03 and C06 passed 304 focused cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1915,7 +1941,7 @@ All 3,324 native cases passed.
 | CI01 | Open city or change detail · P06 §§2–7 | open | [Worker exercise](#worker-exercise). Mandatory turn return still open. |
 | CI02 | City View · P06 §9 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
 | CI03 | Rename · C01/P06 | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). |
-| CI04 | Present and supported units · P06 §6 | open | [City details](#city-details) covers empty state |
+| CI04 | Present and supported units · P06 §6 | desktop checked | [City unit orders](#city-unit-orders) and [empty state](#city-details). |
 | CI05 | Change Production · P06/C06 | open | [City input](#city-input) |
 | CI06 | Switch production · C06 | open | — |
 | CI07 | Advisor and automatic production · P06/A02 | open | [City input](#city-input) |

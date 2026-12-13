@@ -1,0 +1,648 @@
+[
+  {
+    "path": "build/m5a/garrisonstation800-5/receipt.json",
+    "sha256": "30647acc362556f11c07ed96d4befdf90906909c954cc837e19f5d2d2fb878ef",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "a337d33ca804f1bafba65bdc163af705f356fd8d10bca7ad6356a9711bc1f3c9",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "6a8e19f2de3787c4c57fc78915f5102cf3e5c086105333f57480b3b081e56d74",
+        "size": "800x600"
+      },
+      {
+        "name": "support",
+        "sha256": "1e540efbbdb18aa73bc756eec6063d5a9e799a90dae3b0e8fab1745bb250cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "actions",
+        "sha256": "aeb025924cecad7e5f3788e85becac28a2a6750f05fcc88cf9be157139f4ecd4",
+        "size": "800x600"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "home",
+        "sha256": "044b04c0c6cc4e99b22662236670388318876d969197efb1adbfcab343ab728e",
+        "size": "800x600"
+      },
+      {
+        "name": "sleep",
+        "sha256": "b5d62abb36c65bb334cfbf9cbd13b0e5661cda10048b31a5ce3067b3bcfd4002",
+        "size": "800x600"
+      },
+      {
+        "name": "reassigned",
+        "sha256": "b9d6df23a1c3bde3d98c2c3e9720c64fadd49370b1f07166e62969d30cc943bc",
+        "size": "800x600"
+      },
+      {
+        "name": "fortified",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 18,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 2
+          },
+          "MovesUsed": 3,
+          "Damage": 1,
+          "Orders": 1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      },
+      {
+        "name": "spent",
+        "sha256": "3ddbf40321b589e99a2020af88049396e4d0ab0a6cad0ea93337b9c5803d001d",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonstation1200-5/receipt.json",
+    "sha256": "d0243755456829cefb056ec997479c79083bda8cbd0e313e29b458d4a0c7585e",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "80259290e11769c17a72af16575ed35f6ee8331ba790fa0c54fffb702e1b8253",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "78678dcfa0ccd851e008268e15ffbd39b2a75bdbe7d3a4d1e3bff32fd8e6f986",
+        "size": "1200x850"
+      },
+      {
+        "name": "support",
+        "sha256": "e0db6cb3bae2fc167c41f354374d788b4fe1489393ecedca4d38c9a15f618283",
+        "size": "1200x850"
+      },
+      {
+        "name": "actions",
+        "sha256": "aefe18c6b8f893c67437893dd159d59a931baaf28a4834da23addf8a5558eeb7",
+        "size": "1200x850"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "home",
+        "sha256": "da335c781645bf8f1a0218335edae83aac13ceb6bc860a5ae0887d3520fc8d74",
+        "size": "1200x850"
+      },
+      {
+        "name": "sleep",
+        "sha256": "cfbed288bd92e30ab72158a1e9f83df3a6216358259eb840f45e2e418541a6c4",
+        "size": "1200x850"
+      },
+      {
+        "name": "reassigned",
+        "sha256": "3acd4acdd05b5b90ad7871161fe85d3cdd749de62b891af74dcebebd28591f31",
+        "size": "1200x850"
+      },
+      {
+        "name": "fortified",
+        "unit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 18,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 2
+          },
+          "MovesUsed": 3,
+          "Damage": 1,
+          "Orders": 1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      },
+      {
+        "name": "spent",
+        "sha256": "12e7a4347bfe4b09d56980af784b5d211b3ac1ec469d8f1f96c141ce7f08972d",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonrecall800-5/receipt.json",
+    "sha256": "174475b09a829e00699c2f0c2b8f9d670cef122e98f36df1ebcc953f2ae27a3f",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "57ddfe1038c1b4b02f6c639ab8d5466afe342c3741c49e265025853730417a89",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "8c0f2aa594a5ee8061a9164dc42208833b7029f404ff88ab22e803f2b505e23d",
+        "size": "800x600"
+      },
+      {
+        "name": "support",
+        "sha256": "1e540efbbdb18aa73bc756eec6063d5a9e799a90dae3b0e8fab1745bb250cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "actions",
+        "sha256": "a596183a73654b9d4f4c967c4d6e4c2a9ce9f1d2ec550eb1d577a881107c3e7f",
+        "size": "800x600"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.recall",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "ordered",
+        "sha256": "cdadddfba3a13c20827ea9c32d0a9e051c1fbcaa1060cb3af2b9568fbb79d831",
+        "size": "800x600"
+      },
+      {
+        "name": "ordered",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        }
+      },
+      {
+        "name": "restored-recall",
+        "sha256": "ff203cce5b4a02542046a2a11d889403d4755b6dca3c67a584f1917091ede033"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonrecall1200-5/receipt.json",
+    "sha256": "12d0ec62616a84e5f5d68333a50fc1d017d75a64ae295c6650878ce7a70bb09a",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "82eece9097616b04214f66bde83fcdcc546f7698eaab6f792bdfa919c7459824",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "1fdb65a21e577852f546743a8ed45e2a8deebd24665d79a1b3587786bf47fb5c",
+        "size": "1200x850"
+      },
+      {
+        "name": "support",
+        "sha256": "e0db6cb3bae2fc167c41f354374d788b4fe1489393ecedca4d38c9a15f618283",
+        "size": "1200x850"
+      },
+      {
+        "name": "actions",
+        "sha256": "f1694f06c803417ac3a646be1c71b5dc4825b6c87af4a98ca2fb5648d4ae252a",
+        "size": "1200x850"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.recall",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "ordered",
+        "sha256": "9777d0aac6f9d5b671f83f3512eed727e7afa841b32f8eeb1409429666f042f4",
+        "size": "1200x850"
+      },
+      {
+        "name": "ordered",
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": 11,
+          "Home": {
+            "Value": 1
+          }
+        }
+      },
+      {
+        "name": "restored-recall",
+        "sha256": "dbe3b7559e8a194c512b9667616ff365e82c05b91c2a1760c6c5928d20042c1a"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonremoveguard800-5/receipt.json",
+    "sha256": "388073be4f6e9d5dbb7fc44e1f5299f112a5e3e3353566642fac84df44a29132",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "44d2123d5d07b11f3db8983459c5366014b5d61f8dd2f1846b92d0cb47bda291",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "8c0f2aa594a5ee8061a9164dc42208833b7029f404ff88ab22e803f2b505e23d",
+        "size": "800x600"
+      },
+      {
+        "name": "support",
+        "sha256": "1e540efbbdb18aa73bc756eec6063d5a9e799a90dae3b0e8fab1745bb250cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "actions",
+        "sha256": "aeb025924cecad7e5f3788e85becac28a2a6750f05fcc88cf9be157139f4ecd4",
+        "size": "800x600"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "keep",
+        "sha256": "24e39e22226e52061983e055d4d95794b154d1929417fb1911f42939609ee03d",
+        "size": "800x600"
+      },
+      {
+        "name": "remove",
+        "sha256": "24e39e22226e52061983e055d4d95794b154d1929417fb1911f42939609ee03d",
+        "size": "800x600"
+      },
+      {
+        "name": "removed",
+        "sha256": "41c48627d395bbf40da942f00ca4ef2bcaf9631b4f85f317c8d29980755ff067",
+        "size": "800x600"
+      },
+      {
+        "name": "credit",
+        "stock": 27
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonremoveguard1200-5/receipt.json",
+    "sha256": "836bcdfd07a17bc2ef98515458abeaa4c56b70a706673b078e0026fbfc01b933",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "f2ccfcd80f827cb7344d079b6bf55ad4c4ad4ccf85f48e499e7d0f9ea5ebbaa2",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "7e507fcb0224a95bf6ff8b5b30165dcc64b5e2299f0f92a5a9dff0586279600e",
+        "size": "1200x850"
+      },
+      {
+        "name": "support",
+        "sha256": "e0db6cb3bae2fc167c41f354374d788b4fe1489393ecedca4d38c9a15f618283",
+        "size": "1200x850"
+      },
+      {
+        "name": "actions",
+        "sha256": "aefe18c6b8f893c67437893dd159d59a931baaf28a4834da23addf8a5558eeb7",
+        "size": "1200x850"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "keep",
+        "sha256": "d0b15ba0b7cff4100aee2e232b813e2130a18d716489e17220af942780429c7a",
+        "size": "1200x850"
+      },
+      {
+        "name": "remove",
+        "sha256": "d0b15ba0b7cff4100aee2e232b813e2130a18d716489e17220af942780429c7a",
+        "size": "1200x850"
+      },
+      {
+        "name": "removed",
+        "sha256": "6364c69294b47b787c835f22c64402e402a488ae266ef009d7be5b9e431c4d6f",
+        "size": "1200x850"
+      },
+      {
+        "name": "credit",
+        "stock": 27
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonrecallvisit800-5/receipt.json",
+    "sha256": "fe89292dc3914147ed105f57aff008afeef41d22fe56f60e89b8b2d4577ecd1c",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "f05a737418e2d0b4056e3a68382302bf04748842b991d95504a97f366198325f",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "6d1f622118339d1432486f05840f43c461e24e08acbfd40314f33a8b60074020",
+        "size": "800x600"
+      },
+      {
+        "name": "support",
+        "sha256": "1e540efbbdb18aa73bc756eec6063d5a9e799a90dae3b0e8fab1745bb250cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "actions",
+        "sha256": "a596183a73654b9d4f4c967c4d6e4c2a9ce9f1d2ec550eb1d577a881107c3e7f",
+        "size": "800x600"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.recall",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "located",
+        "sha256": "e1e8ea9be7082c2c9a9c4b52adc799fe5fba59615c4140c80b69209a65062250",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonrecallvisit1200-5/receipt.json",
+    "sha256": "0df0027f4a4f2c26b8578b622b4c528eaef832c96cbb5c9f51011e29db086066",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "26baccf69d731751a06fa030c69070dabac1e9bb6de5aa3836e05da42a9739d4",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "78678dcfa0ccd851e008268e15ffbd39b2a75bdbe7d3a4d1e3bff32fd8e6f986",
+        "size": "1200x850"
+      },
+      {
+        "name": "support",
+        "sha256": "e0db6cb3bae2fc167c41f354374d788b4fe1489393ecedca4d38c9a15f618283",
+        "size": "1200x850"
+      },
+      {
+        "name": "actions",
+        "sha256": "f1694f06c803417ac3a646be1c71b5dc4825b6c87af4a98ca2fb5648d4ae252a",
+        "size": "1200x850"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.recall",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "located",
+        "sha256": "eb75af548f19632a874935bdc4b461e0733db9f5dbb2d2bce7862eeb7f2b3cf8",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonactiveclose800-5/receipt.json",
+    "sha256": "57a69710ff0cd9dc8579aacc9451d9c6522cd2505e3c0df4dc3396daaa9b2526",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "69738974b95d9cae36e3f2a4586f7061bcfaf7ad880202c0dec56028bdcc6b96",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "6d1f622118339d1432486f05840f43c461e24e08acbfd40314f33a8b60074020",
+        "size": "800x600"
+      },
+      {
+        "name": "support",
+        "sha256": "1e540efbbdb18aa73bc756eec6063d5a9e799a90dae3b0e8fab1745bb250cca6",
+        "size": "800x600"
+      },
+      {
+        "name": "actions",
+        "sha256": "aeb025924cecad7e5f3788e85becac28a2a6750f05fcc88cf9be157139f4ecd4",
+        "size": "800x600"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "active",
+        "sha256": "b6f6f3408cce4ef6a0affdf491b20af5445f60407dab8cf9e393ec5d0c87b462",
+        "size": "800x600"
+      },
+      {
+        "name": "active-closed",
+        "sha256": "81819f0e45214e9decca1c1381ca9468dcb14fa4ff58756ccaa8e81fcbe9ff4a",
+        "size": "800x600"
+      },
+      {
+        "name": "activated",
+        "first": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "last": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  },
+  {
+    "path": "build/m5a/garrisonactiveclose1200-5/receipt.json",
+    "sha256": "185415ac2e7e204003614dfaed22d8e9c2fca118f28674a5e022110eda9dfecd",
+    "driver": "0564f18f90adfda07ecba7fce115f4d415f7ce463dc774fecf0ac995c2a25552",
+    "fixture": "c1eb342f8e56ae61bad801490d4ab3e452c9d605f547289d257bdc1139d706ac",
+    "checks": [
+      {
+        "name": "city",
+        "sha256": "7e507fcb0224a95bf6ff8b5b30165dcc64b5e2299f0f92a5a9dff0586279600e",
+        "size": "1200x850"
+      },
+      {
+        "name": "support",
+        "sha256": "e0db6cb3bae2fc167c41f354374d788b4fe1489393ecedca4d38c9a15f618283",
+        "size": "1200x850"
+      },
+      {
+        "name": "actions",
+        "sha256": "aefe18c6b8f893c67437893dd159d59a931baaf28a4834da23addf8a5558eeb7",
+        "size": "1200x850"
+      },
+      {
+        "name": "options",
+        "options": [
+          "order.locate",
+          "order.unit.select",
+          "order.activate-close",
+          "order.city.unit.sleep",
+          "order.city.unit.fortify",
+          "order.city.unit.home",
+          "order.open-home",
+          "order.unit.disband",
+          "order.cancel"
+        ]
+      },
+      {
+        "name": "active",
+        "sha256": "ed0252f6fcae11477cdd84202599c1d43cd1f82715c3b3e2345fea00928358e1",
+        "size": "1200x850"
+      },
+      {
+        "name": "active-closed",
+        "sha256": "cc2a13e2e014a288960b6120bf087a23184cbd672d295389aa538bd035d26991",
+        "size": "1200x850"
+      },
+      {
+        "name": "activated",
+        "first": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "last": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "5cc74ed67592b94957bfb52e2bb9dba983bad736d5e4fb4f9735ba4438146fb3"
+  }
+]

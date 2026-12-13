@@ -520,6 +520,15 @@ internal sealed partial class SinglePlayerView : UserControl
                 key.Handled = cityManagement.ViewKey(key.Key);
                 return;
             }
+            if (cityManagement.OrdersOpen)
+            {
+                if (key.Key == Key.Escape)
+                {
+                    key.Handled = true;
+                    cityManagement.CancelOrders();
+                }
+                return;
+            }
             if (key.Key == Key.Escape)
             {
                 key.Handled = true;
@@ -892,7 +901,25 @@ internal sealed partial class SinglePlayerView : UserControl
             return;
         }
 
-        if (action is "locate" or SinglePlayerSession.Select)
+        if (action == "open-home")
+        {
+            if (live.Position == city.Position && panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == live.Home) is { } home)
+            {
+                presentation.SelectedCity = new(home.Slot, home.Token);
+                presentation.Cursor = home.Position;
+                map.Select(new(home.Position, MapPickKind.City));
+                map.Recenter(home.Position);
+                OpenCity();
+            }
+            return;
+        }
+        if (action is SinglePlayerSession.CitySleep or SinglePlayerSession.CityClear or SinglePlayerSession.CityFortify or
+            SinglePlayerSession.CityHome or SinglePlayerSession.CityRecall)
+        {
+            Submit(action, new("city", new CommandValue.City(current)), new("unit", new CommandValue.Unit(target)));
+            return;
+        }
+        if (action is "locate" or "activate-close")
         {
             unit = target;
             presentation.Cursor = live.Position;
@@ -907,7 +934,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 return;
             }
         }
-        Submit(action, new NamedValue("unit", new CommandValue.Unit(target)));
+        Submit(action == "activate-close" ? SinglePlayerSession.Select : action, new NamedValue("unit", new CommandValue.Unit(target)));
     }
 
     private void CycleCity(CityTarget current, bool next)
@@ -1722,7 +1749,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { message.Text = observationError; }
         bool wasOpen = cityManagement.IsVisible;
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons, report is null ? null : owner.Player?.ObserveCityDetails(report.City),
-            view.Command?.Interaction is not null ? presentation.SelectedCity : null);
+            view.Command?.Interaction is not null ? presentation.SelectedCity : null, play, view.Cities);
         bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         if (!worldAvailable || owner.Stopped || hotseatGate?.IsVisible == true)
         {

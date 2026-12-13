@@ -218,6 +218,153 @@ def check_landing(driver, window, wait, read, capture, checks, variant, route):
     checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
 
 
+def check_garrison(driver, window, wait, read, capture, checks, variant, root, probe):
+    def box(s, key):
+        return (s.get("cityControls", {}).get(key) or {}) if s.get("cityOpen") else {}
+
+    def ready(s):
+        return box(s, "close").get("enabled") and s.get("city") and not s.get("prompt")
+
+    def click(key):
+        b = wait(lambda s: box(s, key).get("enabled") and box(s, key).get("height", 0) > 0)
+        driver.click(window, box(b, key))
+
+    def report(s):
+        return s["city"]["City"]
+
+    state = wait(lambda s: (s.get("play") or {}).get("CanAct") and s.get("mode") == "MoveUnits")
+    driver.key("v")
+    state = wait(lambda s: s.get("mode") == "View" and s["play"]["CanAct"])
+    area = state["worldMap"]
+    driver.move(
+        window, area["x"] + area["width"] / 2 - 128 * state["camera"]["Zoom"], area["y"] + area["height"] / 2
+    )
+    driver.button(1, 1)
+    driver.button(1, 0)
+    state = wait(ready)
+    capture("city")
+    r = report(state)
+    guard = r["PresentUnits"][0]["Owned"]
+    away = r["SupportedUnits"][0]["Owned"]
+    assert guard["Home"] != r["City"]["Slot"] and away["Position"] != r["Position"]
+    remote = "support." + str(away["Slot"]["Value"])
+    here = "local.0"
+    click("support-map")
+    wait(lambda s: s.get("cityDetail") == "support-map")
+    capture("support")
+    click("units")
+    click(here if variant in ("station", "removeguard", "activeclose") else remote)
+    s = wait(lambda s: box(s, "order.cancel").get("enabled"))
+    capture("actions")
+    checks.append(
+        dict(
+            name="options", options=[k for k, v in s["cityControls"].items() if v and k.startswith("order.")]
+        )
+    )
+    driver.key("Escape")
+    wait(lambda s: ready(s) and not box(s, "order.cancel"))
+    assert report(read()) == r
+    click(here)
+    wait(lambda s: box(s, "order.cancel").get("enabled"))
+    click("happiness")
+    wait(lambda s: s.get("cityDetail") == "happiness")
+    click("units")
+    wait(lambda s: s.get("cityDetail") == "units" and not box(s, "order.cancel"))
+    assert report(read()) == r
+
+    def actor(state, reference):
+        return next(
+            (
+                entry["Unit"]
+                for entry in state["play"]["Units"]
+                if all(entry["Unit"][k] == reference[k] for k in ("Slot", "Token"))
+            ),
+            None,
+        )
+
+    def action(item, key):
+        click(item)
+        click("order." + key)
+
+    def changed(who, test):
+        return wait(lambda s: ready(s) and not box(s, "order.cancel") and test(actor(s, who)))
+
+    if variant == "station":
+        action(here, "open-home")
+        wait(lambda s: ready(s) and report(s)["Name"] == "Pine")
+        capture("home")
+        click("previous")
+        wait(lambda s: ready(s) and report(s)["Name"] == "Hazel")
+        action(here, "city.unit.sleep")
+        changed(guard, lambda u: u["Orders"] == 3)
+        capture("sleep")
+        action(here, "city.unit.clear")
+        changed(guard, lambda u: u["Orders"] == -1)
+        action(here, "city.unit.home")
+        now = changed(guard, lambda u: u["Home"] == r["City"]["Slot"])
+        assert len(report(now)["SupportedUnits"]) == 2
+        capture("reassigned")
+        action(here, "city.unit.fortify")
+        now = changed(guard, lambda u: u["Orders"] == 1 and u["MovesUsed"] > 0)
+        checks.append(dict(name="fortified", unit=actor(now, guard)))
+        click(here)
+        final = wait(lambda s: box(s, "order.cancel").get("enabled"))
+        assert not box(final, "order.unit.select") and not box(final, "order.city.unit.fortify")
+        capture("spent")
+        click("order.cancel")
+    elif variant == "recall":
+        action(remote, "city.unit.recall")
+        now = changed(away, lambda u: u["Orders"] == 11)
+        assert actor(now, away)["Position"] == away["Position"]
+        capture("ordered")
+        checks.append(dict(name="ordered", unit=actor(now, away)))
+    elif variant == "removeguard":
+        for keep in [True, False]:
+            action(here, "unit.disband")
+            ask = wait(
+                lambda s: "Disband" in (s.get("prompt") or "")
+                and (s.get("choices", {}).get("1") or {}).get("height", 0) > 0
+            )
+            capture("keep" if keep else "remove")
+            driver.click(window, read()["choices"]["0" if keep else "1"])
+            if keep:
+                now = wait(ready)
+                assert actor(now, guard) == guard
+            else:
+                now = changed(guard, lambda u: u is None)
+                assert not report(now)["PresentUnits"] and report(now)["Production"]["Stock"] == 27
+                capture("removed")
+                checks.append(dict(name="credit", stock=report(now)["Production"]["Stock"]))
+    elif variant == "recallvisit":
+        action(remote, "locate")
+        found = wait(lambda s: not s.get("cityOpen") and s.get("cursor") == away["Position"])
+        assert actor(found, away) == away
+        capture("located")
+        return
+    else:
+        action(here, "unit.select")
+        selected = wait(lambda s: ready(s) and s["play"]["ActiveUnit"]["Slot"] == guard["Slot"])
+        capture("active")
+        action(remote, "activate-close")
+        closed = wait(lambda s: not s.get("cityOpen") and s["play"]["ActiveUnit"]["Slot"] == away["Slot"])
+        capture("active-closed")
+        checks.append(
+            dict(name="activated", first=selected["play"]["ActiveUnit"], last=closed["play"]["ActiveUnit"])
+        )
+        return
+    click("close")
+    wait(lambda s: not s.get("cityOpen"))
+    if variant == "recall":
+        saved = root / "Single-Loaded.oc2save"
+        driver.play_command(window, wait, "save")
+        wait(lambda s: s.get("message", "").startswith("Saved to ") and saved.exists())
+        subprocess.run(
+            ["dotnet", str(probe), "--verify-job", str(saved), str(away["Slot"]["Value"]), "recall"],
+            check=True,
+        )
+        checks.append(dict(name="restored-recall", sha256=identity.sha(saved)))
+
+
 def check_radius(driver, window, wait, read, capture, checks, args):
     scale = args.scale
 
@@ -1563,6 +1710,7 @@ def main():
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
     variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
     variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
+    variants.add_argument('--garrison',choices=['station','recall','removeguard','recallvisit','activeclose'])
     variants.add_argument('--radius',choices=['workers', 'flatborder', 'wrapborder', 'tiny', 'crowded'])
     parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
     variants.add_argument('--village',choices=['tribe', 'mercenaries', 'metals', 'deserted', 'hostile', 'scrolls', 'nomads'])
@@ -1577,12 +1725,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.radius and args.route not in ('key','pointer'):
         parser.error('--radius uses --route key or pointer')
     if not args.radius and args.route=='pointer':
@@ -1673,7 +1821,9 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.radius:
+            if args.garrison:
+                check_garrison(driver,window,wait,read,capture,checks,args.garrison,root,args.probe)
+            elif args.radius:
                 check_radius(driver,window,wait,read,capture,checks,args)
             elif args.village:
                 check_village(driver,window,wait,read,capture,checks,args.village)

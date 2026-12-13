@@ -863,7 +863,7 @@ internal static class DesktopHutMoveFiles
                 });
                 return;
             }
-            if (order is "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
+            if (order is "garrison" or "workers" or "flatborder" or "wrapborder" or "tiny" or "crowded")
             {
                 FoundationSuite.WithOrdinaryOwner((game, runtime) =>
                 {
@@ -919,6 +919,19 @@ internal static class DesktopHutMoveFiles
                     }
                     neighbor.WorkedTiles = new CityWorkSet().With(20, true).With(5, true);
                     city.WorkedTiles = new CityWorkSet().With(20, true);
+                    if (order == "garrison")
+                    {
+                        world.Map.TileAt(center).Owner = world.Map.TileAt(other).Owner = observer.Value;
+                        world.Entities.Units.At(actor.Slot).Home = slot;
+                        var post = create.Create(new(2), observer, center) ?? throw new InvalidOperationException("No garrison");
+                        ref var guard = ref world.Entities.Units.At(post);
+                        guard.Home = next;
+                        guard.MovesUsed = 0;
+                        guard.Orders = UnitOrder.None;
+                        guard.Damage = 1;
+                        MapKnowledge.Remember(world, observer.Value, center);
+                        MapKnowledge.Remember(world, observer.Value, other);
+                    }
                     Write(game, runtime, new(actor.Slot, actor.Token));
                 });
                 return;
@@ -1464,6 +1477,14 @@ internal static class DesktopHutMoveFiles
             var world = runtime.World;
             var original = owner.Game.Player.OwnUnits().Records.Single(u => u.Slot.Value == actor);
             ref var unit = ref world.Entities.Units.At(original.Slot);
+            if (task == "recall")
+            {
+                if (unit.Orders != UnitOrder.GoTo || unit.Home is not { } home ||
+                    unit.Destination != world.Entities.Cities.At(home).Position ||
+                    unit.Destination != new MapPoint(18, 20) || unit.Position != new MapPoint(22, 20))
+                    throw new InvalidDataException("City recall did not preserve the route to the supporting city.");
+                return;
+            }
             if (task == "automate")
             {
                 if (!unit.Flags.Automated)

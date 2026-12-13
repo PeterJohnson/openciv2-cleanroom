@@ -51,6 +51,9 @@ internal sealed class CityManagementView : Border
     private CityWorkMap? labor;
     internal string? Feedback => IsVisible ? message.Text : null;
     internal int? WorkTile => IsVisible ? labor?.Current : null;
+    private Action? dismissOrders;
+    internal bool OrdersOpen => dismissOrders is not null;
+    internal void CancelOrders() => dismissOrders?.Invoke();
     public Dictionary<string, Control> Controls { get; } = [];
 
     public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close, MapControl? map = null, Action<CityTarget, bool>? cycle = null, Action<CityTarget, UnitTarget, string>? unitAction = null)
@@ -59,6 +62,13 @@ internal sealed class CityManagementView : Border
         this.map = map;
         this.cycle = cycle;
         this.unitAction = unitAction;
+        tabs.SelectionChanged += (_, _) =>
+        {
+            if (tabs.SelectedIndex != 0)
+            {
+                CancelOrders();
+            }
+        };
         IsVisible = false;
         Background = DesktopTheme.Gradient("#233B4C", "#111F32");
         BorderBrush = DesktopTheme.Gold;
@@ -86,7 +96,7 @@ internal sealed class CityManagementView : Border
     }
 
     public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null,
-        CityDisplayDetails? prepared = null, CityTarget? pending = null)
+        CityDisplayDetails? prepared = null, CityTarget? pending = null, SinglePlayerObservation? play = null, LiveRecords<OwnCity>? roster = null)
     {
         // Keep the last prepared city behind its owned prompt while the command is suspended.
         // The parent is inert, and Conceal clears the report on any seat change.
@@ -100,6 +110,7 @@ internal sealed class CityManagementView : Border
         message.Text = feedback;
         if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
+        dismissOrders = null;
         bool changedCity = shown?.City != report!.City;
         ++generation;
         if (changedCity)
@@ -302,8 +313,12 @@ internal sealed class CityManagementView : Border
         var present = new StackPanel();
         var support = new StackPanel();
         var orders = new StackPanel { Spacing = 3, IsVisible = false };
-        void UnitRow(StackPanel container, string caption, UnitType type, OwnUnit? own, string prefix)
+        void UnitRow(StackPanel container, string caption, UnitType type, OwnUnit? own, string prefix, bool presentHere)
         {
+            if (own is { Orders: not UnitOrder.None })
+            {
+                caption += own.Orders == UnitOrder.GoTo ? " · Go to" : " · " + own.Orders;
+            }
             var art = RuleIconControl.Row(caption, icons?.Unit(type.Value), prefix + ".icon");
             if (own is null)
             {
@@ -314,35 +329,82 @@ internal sealed class CityManagementView : Border
             var button = Make(prefix, caption, () =>
             {
                 orders.Children.Clear();
+                units.IsVisible = false;
                 orders.IsVisible = true;
-                orders.Children.Add(Text($"{caption} · {own.Orders} · Damage {own.Damage} · Tile {own.Position.X}, {own.Position.Y}"));
+                var status = play?.Units.FirstOrDefault(u => u.Unit.Slot == target.Slot && u.Unit.Token == target.Token);
+                var home = roster?.Records.FirstOrDefault(c => c.Slot == own.Home);
+                string station = roster?.Records.FirstOrDefault(c => c.Position == own.Position)?.Name ?? "Field";
+                string condition = status is null ? $"Damage {own.Damage}" : $"HP {status.HitPoints}/{status.MaximumHitPoints} · Moves {status.MovesLeft}";
+                string order = own.Orders switch { UnitOrder.None => "Ready", UnitOrder.GoTo => "Go to", _ => own.Orders.ToString() };
+                string description = $"{status?.Name ?? caption} · {order} · {condition}\nHome {home?.Name ?? "None"} · {station} ({own.Position.X}, {own.Position.Y})";
+                orders.Children.Add(RuleIconControl.Row(description, icons?.Unit(type.Value), prefix + ".preview"));
                 var commands = new WrapPanel();
                 ulong version = generation;
+                void DismissOrders()
+                {
+                    dismissOrders = null;
+                    foreach (var key in Controls.Keys.Where(k => k.StartsWith("order.", StringComparison.Ordinal)).ToArray())
+                    { Controls.Remove(key); }
+                    orders.IsVisible = false;
+                    units.IsVisible = true;
+                    if (tabs.SelectedIndex == 0)
+                    {
+                        Controls[prefix].Focus();
+                    }
+                }
+                dismissOrders = DismissOrders;
                 void Choice(string title, string? command)
                 {
-                    var choice = new Button { Content = title, Margin = new(2) };
+                    var choice = new Button { Content = title, Margin = new(1), Padding = new(5, 2), MinHeight = 26 };
+                    string id = "order." + (command ?? "cancel");
+                    Controls[id] = choice;
+                    AutomationProperties.SetAutomationId(choice, "city-management." + id);
                     choice.Click += (_, _) =>
                     {
-                        if (version != generation || !orders.IsVisible || !IsEffectivelyVisible || !body.IsEffectivelyEnabled ||
-                            Viewing || shown?.City != report.City)
-                        {
-                            return;
-                        }
+                        if (version != generation || !orders.IsEffectivelyVisible || !body.IsEffectivelyEnabled ||
+                            Viewing || shown?.City != report.City || !ReferenceEquals(Controls.GetValueOrDefault(id), choice))
+                        { return; }
 
-                        orders.IsVisible = false;
+                        DismissOrders();
                         if (command is not null)
-                        {
-                            unitAction?.Invoke(report.City, target, command);
-                        }
+                        { unitAction?.Invoke(report.City, target, command); }
                     };
                     commands.Children.Add(choice);
                 }
                 Choice("Locate", "locate");
-                Choice("Activate", SinglePlayerSession.Select);
-                if (own.Position == report.Position && own.Home != report.City.Slot)
+                if (status is { MovesLeft: > 0 })
                 {
-                    Choice("Set home here", SinglePlayerSession.Home);
+                    Choice("Activate", SinglePlayerSession.Select);
+                    Choice("Activate + close", "activate-close");
                 }
+                if (presentHere)
+                {
+                    if (own.Orders != UnitOrder.None)
+                    {
+                        Choice("Clear orders", SinglePlayerSession.CityClear);
+                    }
+
+                    if (own.Orders != UnitOrder.Sleeping)
+                    {
+                        Choice("Sleep", SinglePlayerSession.CitySleep);
+                    }
+
+                    if (own.Orders is not (UnitOrder.Fortified or UnitOrder.Fortifying))
+                    {
+                        Choice("Fortify", SinglePlayerSession.CityFortify);
+                    }
+
+                    if (own.Home != report.City.Slot)
+                    {
+                        Choice("Set home", SinglePlayerSession.CityHome);
+                        if (home is not null)
+                        {
+                            Choice("Open home", "open-home");
+                        }
+                    }
+                }
+                else if (own.Position != report.Position)
+                { Choice("Go home", SinglePlayerSession.CityRecall); }
 
                 Choice("Disband…", SinglePlayerSession.Disband);
                 Choice("Cancel", null);
@@ -362,14 +424,14 @@ internal sealed class CityManagementView : Border
         }
         foreach (var unit in report.PresentUnits)
         {
-            UnitRow(present, unit.Name, unit.Type, unit.Owned, "local." + present.Children.Count);
+            UnitRow(present, unit.Name, unit.Type, unit.Owned, "local." + present.Children.Count, true);
         }
 
         foreach (var unit in report.SupportedUnits)
         {
             var cost = prepared?.Support.FirstOrDefault(entry => entry.Unit == unit.Target);
             string extra = cost is null ? "" : $" · {cost.Shields} shields · {cost.Food} food · {cost.Unhappy} unhappy";
-            UnitRow(support, $"{unit.Name} · {unit.Position.X}, {unit.Position.Y}{extra}", unit.Type, unit.Owned, "support." + unit.Target.Slot.Value);
+            UnitRow(support, $"{unit.Name} · {unit.Position.X}, {unit.Position.Y}{extra}", unit.Type, unit.Owned, "support." + unit.Target.Slot.Value, false);
         }
         if (present.Children.Count == 0)
         {
@@ -454,7 +516,7 @@ internal sealed class CityManagementView : Border
             submit(command, report.City, key is null ? [] : [new(key, value!)]);
     }
 
-    public void Close() { IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
+    public void Close() { dismissOrders = null; IsVisible = false; Dismiss(); shown = null; restoreFocus = null; }
     public void Conceal()
     {
         ++generation;
@@ -465,6 +527,7 @@ internal sealed class CityManagementView : Border
         actions.Children.Clear();
         title.Text = message.Text = name.Text = "";
         tabs.Items.Clear();
+        labor = null;
         rename.Children.Clear();
         body.Children.Clear();
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
