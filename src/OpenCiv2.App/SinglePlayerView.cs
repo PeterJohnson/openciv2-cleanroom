@@ -1798,6 +1798,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 (id.StartsWith("encyclopedia.link.", StringComparison.Ordinal) || id.StartsWith("encyclopedia.branch.", StringComparison.Ordinal)))
             .Select(b => new { id = AutomationProperties.GetAutomationId(b), bounds = Box(b) }).ToArray() : null,
         advisorsOpen = advisors.IsVisible,
+        treasury = boundPlayer is not null && advisors.IsVisible && advisors.Report is TradeAdvisorReport trade
+            ? new { trade.Tax, trade.Science, trade.Upkeep } : null,
         advisorRows = boundPlayer is not null && advisors.IsVisible && advisors.Report is not null
             ? advisors.VisibleRows.Select(row => new { row.Key, row.Name, row.Detail, row.Era, row.Rank }).ToArray() : null,
         defenseActions = advisors.IsVisible && boundPlayer is not null && advisors.Report is MilitaryReport or MilitaryLossReport or CasualtyReport ? advisors.GetLogicalDescendants().OfType<Button>()
@@ -1847,6 +1849,7 @@ internal sealed partial class SinglePlayerView : UserControl
         councilControls = boundPlayer is not null && dialog.Council is { } bench ? bench.GetLogicalDescendants().OfType<Button>()
             .Where(b => AutomationProperties.GetAutomationId(b)?.StartsWith("council.", StringComparison.Ordinal) == true)
             .ToDictionary(b => AutomationProperties.GetAutomationId(b)!, b => Box(b)) : null,
+        rateDraft = boundPlayer is not null && dialog.IsVisible ? RateDisplay.Read(dialog.Model?.Spec) : null,
         mission = boundPlayer is not null && dialog.IsVisible ? MissionDisplay.Read(dialog.Model?.Spec) : null,
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         textInput = Box(dialog.TextEditor)

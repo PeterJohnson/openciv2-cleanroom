@@ -1,0 +1,2544 @@
+[
+  {
+    "path": "build/m5a/savecity800-tax9.json",
+    "sha256": "26c75b46f44a4f62b0bfe365a047930281dc412ed78578d4aff1d1787ea4b005",
+    "sdk": "11.0.101",
+    "platform": "ubuntu.26.04-x64",
+    "build": "39a44cd35e126a26f4b02dd0812196f47dbc02ca3d0dcda556e373a6293fc2ea",
+    "compiled": "5b123ebc89d00a2373e866f1ecbae37386a498c50dc30b12081ea2cfdbb6c4c8",
+    "inputs": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "m4-load-generated.json.SAV": "e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58",
+      "package.json": "ad7f870f3cb5ce0b36e152a834e3bda4bfac507f522f1ab2202405142a0e1b76",
+      "atlas-hd.pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "LICENSE": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+    "driver": "dac589b6bd0fb06f17ac6dc5fa1824418dbcbaa276911e3d4fca280d606bd4bb",
+    "checks": [
+      {
+        "name": "map",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "da2d25abaaa7ab09a63b930d80003eda201d1da9cf68d534520444e9e48a1a22"
+      },
+      {
+        "name": "map-dominates-turn-screen",
+        "map": {
+          "x": 0,
+          "y": 32,
+          "width": 585,
+          "height": 534,
+          "enabled": true
+        }
+      },
+      {
+        "name": "rates",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "6ad4a73d2bf16c0a046e5a9f1745f3de7fb6a37744ad6f77acc721853621e68c"
+      },
+      {
+        "name": "rates",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Tax",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "1771d6626768baf14a2bc7fd86f62ec0ffd9d478c670889bff0de8cc6230b92f"
+      },
+      {
+        "name": "hold-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Tax",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "7c3398f3f6ad8dccfebe5ed3cbc40f4fe05087f6ba76d78ebacc2fec156221c5"
+      },
+      {
+        "name": "locked-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Tax",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "4a0f94e13d3ccd41f3a9107c17fb74c6ae38e1978007df6f6034c3042059c558"
+      },
+      {
+        "name": "options-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 3,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Tax",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "d46656c8c0b2b70a1adebffa68413cc1cb6135c0cc8e8dcf6235897cd7ffef33"
+      },
+      {
+        "name": "balanced-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Science",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "a4729c632d8dda449820e2813c5f9c3f0dcce2688ba2ddf2d8cb918161e0affa"
+      },
+      {
+        "name": "hold-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Science",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "31789fd913fc4b7112f19a6084843a9ded5ee36db3ec04d222f6d53a0732a8ec"
+      },
+      {
+        "name": "locked-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Science",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "9caabf1297de74f31be9a949dca13dc64a193a6e4f0f16a18c07118ec5dcaed4"
+      },
+      {
+        "name": "options-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 4,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Science",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "bdf93d60edeb46c30e50bcd9bf403c2d9780e817bb949ee91a8e48ecbf202294"
+      },
+      {
+        "name": "balanced-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Luxury",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "712408c7fff4a339a3b134fa7e791da87dd7e68899f3ac2db7edf81212f4565f"
+      },
+      {
+        "name": "hold-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Luxury",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "ca8121aea267cd06a66cb31c6b80befd0fc491e4c8b7f731c36c1b5c4b5c1dcc"
+      },
+      {
+        "name": "locked-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Luxury",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "a0daa1b9ff88794ff21967ca907fc4c930b3475bc22647c1255695fa1b9a6992"
+      },
+      {
+        "name": "options-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 2,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Luxury",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "096cc7cdf2ac63a4b5627efa211dd732d7140a551370ac635ad465d37fc4065a"
+      },
+      {
+        "name": "balanced-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 0,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 1,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "reopened",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "23d33636261dea75f11d4863d38e83281af8dba7c91a2fc3623a31bec3f4807b"
+      },
+      {
+        "name": "reopened",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "tax-percent",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "0ab77d4bca12a0133cb17dbcb41fab8cca9ac2ddeae744421247d1f49c625acd"
+      },
+      {
+        "name": "tax-percent",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 2,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "preview",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "99a196bda4bdec0148caf4d35bdaa97d127ae3b9eda32813c9cda886d00eb1b1"
+      },
+      {
+        "name": "preview",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 1,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "fiscal-report",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "dc592ece989c22302adc6bf9a3817663a736d648ed411b304c7da41c63d5d7a7"
+      },
+      {
+        "name": "applied",
+        "values": {
+          "Tax": 6,
+          "Science": 4,
+          "Luxury": 0,
+          "Maximum": 6
+        },
+        "report": {
+          "Tax": 2,
+          "Science": 3,
+          "Upkeep": 2
+        }
+      },
+      {
+        "name": "recalculated",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "5d276abeac77e9c5e60afddaedb3364a59fb6c8033431ca14ed68c37aff370c9"
+      },
+      {
+        "name": "recalculated",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 2,
+              "Upkeep": 2,
+              "Science": 3
+            },
+            "DiscoveryTurns": 4
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "report-options",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "a64f54959db334ce971325b48288d8615445054cf8de08c785338fda497d5d77"
+      },
+      {
+        "name": "city-report-key-and-game-menu-return"
+      },
+      {
+        "name": "view-directions-without-move",
+        "revision": 24,
+        "cursor": {
+          "X": 69,
+          "Y": 15
+        }
+      },
+      {
+        "name": "view-enter-clears-wait"
+      },
+      {
+        "name": "owned-city-open",
+        "revision": 25,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "overview",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "20d021a8e86e5e136027918e77c034216e4909b6df4e2cab0c3241e79b12f592"
+      },
+      {
+        "name": "outside-radius-ignored",
+        "tiles": 21
+      },
+      {
+        "name": "happiness",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "8a389a9b8427d60ea1d0ea97e0074bc4414299e0e879df02ec7f1870f12f6b61"
+      },
+      {
+        "name": "support-map",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "e2eaef87d16f9d953a7e67bb6854e4cfb96a9d49741a6c23a652a37a9e9aaa3f"
+      },
+      {
+        "name": "units",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "41b1b6d2adf78c0816714a55e137554fd503a8d92fd211118355200178c6e8c6"
+      },
+      {
+        "name": "illustration",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "2807b5b03c3f5d12a9698f4b71e5fbd80754150b9a17fd5651e3f0c019ef0ee4"
+      },
+      {
+        "name": "illustration-close-preserves-city",
+        "revision": 25
+      },
+      {
+        "name": "close-discards-draft",
+        "revision": 29,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "rename-publishes-fresh-report",
+        "revision": 32,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "worker-becomes-specialist",
+        "revision": 38,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "6b5f5c8b8b8faeea4995514bc046480a9283c4ca32b504eb8614e42b112a82e1"
+      },
+      {
+        "name": "keyboard-return-to-labor",
+        "revision": 41,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "keyboard-remove-worker",
+        "revision": 44,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "entertainer-to-tax-collector",
+        "revision": 47,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "tax-collector-to-scientist",
+        "revision": 50,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          3
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "scientist-to-entertainer",
+        "revision": 53,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist-returns-to-tile",
+        "revision": 56,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-1",
+        "revision": 63,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-2",
+        "revision": 70,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Barracks",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-0",
+        "revision": 77,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-options",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "ba5069a963e95e5bda3a37e31efbc36dfc3e216e051936cd493b180d084a8542"
+      },
+      {
+        "name": "manual-production-choice",
+        "revision": 85,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-decline-preserves-improvement",
+        "revision": 89,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-confirm-and-per-turn-limit",
+        "revision": 95,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-decline-preserves-funds-and-stock",
+        "revision": 99,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-confirm-uses-real-treasury-and-stock",
+        "revision": 105,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "idle-report-is-pure",
+        "revision": 105
+      },
+      {
+        "name": "find-empty",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "12324191014ea3f31f0e89a211f7123e62aa7384570745001e976348cb36e95b"
+      },
+      {
+        "name": "find-city",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "4d006e9ed136687e7a8d4cdacd0b1fe73f47a453e1633526f33ed9907cea4b52"
+      },
+      {
+        "name": "find-and-open-renamed-city",
+        "revision": 106,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "save-formats",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "06ade63e0c7cbc68aa2d0d78f8d84c88f51449729e0d567b02cba526db669cf9"
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "f5d88635f0b8d534c6cfb89a3eb18104e4dec18512c901f78604f5dc6f7cef6a"
+      },
+      {
+        "name": "save-native",
+        "size": "800x600",
+        "scale": 1,
+        "sha256": "5cee36c298a4605962c145d703f826176ad93611abb228c249008b8ddacb6bc6"
+      },
+      {
+        "name": "native-after-classic",
+        "sha256": "27ef7897b201a7e3842715bdd29c26dde346b05e0decef2d97e952397af1a622"
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  },
+  {
+    "path": "build/m5a/savecity1200-tax9.json",
+    "sha256": "a4299b034032342b84d346ea330a164f86563b708aaca9869bb85b326705c142",
+    "sdk": "11.0.101",
+    "platform": "ubuntu.26.04-x64",
+    "build": "39a44cd35e126a26f4b02dd0812196f47dbc02ca3d0dcda556e373a6293fc2ea",
+    "compiled": "5b123ebc89d00a2373e866f1ecbae37386a498c50dc30b12081ea2cfdbb6c4c8",
+    "inputs": {
+      "RULES.TXT": "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "CITY.TXT": "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "Labels.txt": "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd",
+      "Game.txt": "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "m4-load-generated.json.SAV": "e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58",
+      "package.json": "ad7f870f3cb5ce0b36e152a834e3bda4bfac507f522f1ab2202405142a0e1b76",
+      "atlas-hd.pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "LICENSE": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+    "driver": "dac589b6bd0fb06f17ac6dc5fa1824418dbcbaa276911e3d4fca280d606bd4bb",
+    "checks": [
+      {
+        "name": "map",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "7ee546c0018e635a69adcba0459d2232c63dc0ee4c78429542feb42cf20192e6"
+      },
+      {
+        "name": "map-dominates-turn-screen",
+        "map": {
+          "x": 0,
+          "y": 32,
+          "width": 912,
+          "height": 784,
+          "enabled": true
+        }
+      },
+      {
+        "name": "rates",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "917150bf31c2cb83ed068062cab58b26372940cc49003a33f71f1e403ff62e90"
+      },
+      {
+        "name": "rates",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Tax",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "c93334eae23ea5c58397c059c5682c58840aac1fcbc823187cb350c097541501"
+      },
+      {
+        "name": "hold-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Tax",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "3875aef118accddb90e291d6eb23dca958173553ad1fb2b6a979cc9295a9e9fb"
+      },
+      {
+        "name": "locked-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Tax",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "26eae1729bf277850717cba7e2153b11c717cf1f3d41e1ba9939fbbf4f45182c"
+      },
+      {
+        "name": "options-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 3,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Tax",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "e1f342f4d49901d5963a5c2c3273277f258a4738b3bf9bb540a275b2a3a1f8ec"
+      },
+      {
+        "name": "balanced-Tax",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Science",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "232ad2482f8cee8f8f7e69ad56ae042730e071d4294af680a649cef6e41c6bfb"
+      },
+      {
+        "name": "hold-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 1,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Science",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "d6d53aeafabdc89e077644600acc027f3b1ca8748136c3809da4036e2b4873d0"
+      },
+      {
+        "name": "locked-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Science",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "721607f182f3b541f5317d68843bbcc6a42c227072f4a5056f4dba258f4d44fb"
+      },
+      {
+        "name": "options-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 4,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Science",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "550b5ea430081d8e3312ee28850bc1eafc7cbc5a54e6e87f48eef53d9e3f0fd5"
+      },
+      {
+        "name": "balanced-Science",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "hold-Luxury",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "ba7524802af8cd27b133ad242180432d177b4787085bd7da64d6bed6264386c2"
+      },
+      {
+        "name": "hold-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 1,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 5,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "locked-Luxury",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "bf7d0518136bd109de61a5e59261b99f4b47b93815bc8b2cd35ea1e3c3b49de5"
+      },
+      {
+        "name": "locked-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "options-Luxury",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "a3507b1c7658100630a8c5f9d8e769d2ae77891708b6bf273f5e191230901099"
+      },
+      {
+        "name": "options-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 0,
+              "Science": 6,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 2,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "balanced-Luxury",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "296f8899784aac0ee2deb426f19a681a825f82ad9ce79b6b5cd92f4775308c9c"
+      },
+      {
+        "name": "balanced-Luxury",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 0,
+              "Luxury": 4
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 1,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "reopened",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "a22dc06ac1db57b6b685516954b8c94d668844049029e03cafeca72a65e0bba9"
+      },
+      {
+        "name": "reopened",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 1
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "tax-percent",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "9ea20e0b121789765efcc753a47872d4fc3be87418e52add31b8af576a38842e"
+      },
+      {
+        "name": "tax-percent",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 0,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 2,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "preview",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "08aaf4d97712c7b6143c2f8d7eb802e35bf7743185b15894c10d194afffb2aa6"
+      },
+      {
+        "name": "preview",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 4,
+              "Science": 6,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 1,
+              "Upkeep": 2,
+              "Science": 1
+            },
+            "DiscoveryTurns": 10
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "fiscal-report",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "e2b6a29754cdb4eed7e615f698a4540e589f6b8a6649e04c877305a710c1b7c8"
+      },
+      {
+        "name": "applied",
+        "values": {
+          "Tax": 6,
+          "Science": 4,
+          "Luxury": 0,
+          "Maximum": 6
+        },
+        "report": {
+          "Tax": 2,
+          "Science": 3,
+          "Upkeep": 2
+        }
+      },
+      {
+        "name": "recalculated",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "c63bb0fafc3ef21672f0fbf45798add5f4b871044fe4788b6e46147361e51ed4"
+      },
+      {
+        "name": "recalculated",
+        "draft": {
+          "Draft": {
+            "Cap": 6,
+            "Preferred": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Selected": {
+              "Tax": 6,
+              "Science": 4,
+              "Luxury": 0
+            },
+            "Holds": {
+              "Tax": 0,
+              "Science": 0,
+              "Luxury": 0
+            },
+            "LimitWarning": false
+          },
+          "Report": {
+            "Preview": {
+              "Tax": 2,
+              "Upkeep": 2,
+              "Science": 3
+            },
+            "DiscoveryTurns": 4
+          },
+          "Menu": 0,
+          "Government": "Despotism"
+        }
+      },
+      {
+        "name": "report-options",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "608e694c00a6f526bba00d4c1640c9700fec8150751f7410bf2b2048ebf81806"
+      },
+      {
+        "name": "city-report-key-and-game-menu-return"
+      },
+      {
+        "name": "view-directions-without-move",
+        "revision": 24,
+        "cursor": {
+          "X": 69,
+          "Y": 15
+        }
+      },
+      {
+        "name": "view-enter-clears-wait"
+      },
+      {
+        "name": "owned-city-open",
+        "revision": 25,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "overview",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "366449d29c342d6527f0aae614059a5584e73579d03dc9913bd626f1fd888d8d"
+      },
+      {
+        "name": "outside-radius-ignored",
+        "tiles": 21
+      },
+      {
+        "name": "happiness",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "85a20f624b0c4518b4652623b621ba27c2be5bce8aa0909dfa0b68907ea97f0f"
+      },
+      {
+        "name": "support-map",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "b5f4645ec498452428bc6b59ed56e1fe523af2d7fc80181241f3e8d0d64701f6"
+      },
+      {
+        "name": "units",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "d7d1b9e33627838bf84369d8cad8eddee0d32fc9bd8a0dafa5640a7286e2508d"
+      },
+      {
+        "name": "illustration",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "abaa31fafaf1ef2cc1e8653dbd41dfd769edb92e38664991048cf9b3d4cd771d"
+      },
+      {
+        "name": "illustration-close-preserves-city",
+        "revision": 25
+      },
+      {
+        "name": "close-discards-draft",
+        "revision": 29,
+        "city": "Native City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "rename-publishes-fresh-report",
+        "revision": 32,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "worker-becomes-specialist",
+        "revision": 38,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "2346f5c031570f918f40e2dc8fb475c4f12933525fbd7a22f49d19c460e80a9a"
+      },
+      {
+        "name": "keyboard-return-to-labor",
+        "revision": 41,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "keyboard-remove-worker",
+        "revision": 44,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "entertainer-to-tax-collector",
+        "revision": 47,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          2
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "tax-collector-to-scientist",
+        "revision": 50,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          3
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "scientist-to-entertainer",
+        "revision": 53,
+        "city": "Managed City",
+        "worked": [
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [
+          1
+        ],
+        "food": 9,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          5
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "specialist-returns-to-tile",
+        "revision": 56,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-1",
+        "revision": 63,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-2",
+        "revision": 70,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Barracks",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-automation-0",
+        "revision": 77,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Phalanx",
+          1,
+          20,
+          4
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "production-options",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "37d2273b2f0c79f906fd3cddb6b350975dd2a3414108a524bd8b3e985752e0a3"
+      },
+      {
+        "name": "manual-production-choice",
+        "revision": 85,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-decline-preserves-improvement",
+        "revision": 89,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2000
+      },
+      {
+        "name": "sale-confirm-and-per-turn-limit",
+        "revision": 95,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-decline-preserves-funds-and-stock",
+        "revision": 99,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          1,
+          40,
+          8
+        ],
+        "gold": 2040
+      },
+      {
+        "name": "purchase-confirm-uses-real-treasury-and-stock",
+        "revision": 105,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "idle-report-is-pure",
+        "revision": 105
+      },
+      {
+        "name": "find-empty",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "d09d2b37723ef480732fa7da98766cccd30b8cd8e5b7b2863ab85b863ba25499"
+      },
+      {
+        "name": "find-city",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "fe61b9e27b1a4a332844cebf88df1b5669159081fe72927dbc63c8e658246864"
+      },
+      {
+        "name": "find-and-open-renamed-city",
+        "revision": 106,
+        "city": "Managed City",
+        "worked": [
+          0,
+          2,
+          5,
+          11,
+          12,
+          20
+        ],
+        "specialists": [],
+        "food": 11,
+        "production": [
+          "Settlers",
+          40,
+          40,
+          1
+        ],
+        "gold": 1886
+      },
+      {
+        "name": "save-formats",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "744662650f5340d1b029a64d5a577163f107bedf17d958c2f173a37eb68e0f2e"
+      },
+      {
+        "name": "settled-classic-save",
+        "sha256": "f5d88635f0b8d534c6cfb89a3eb18104e4dec18512c901f78604f5dc6f7cef6a"
+      },
+      {
+        "name": "save-native",
+        "size": "1200x850",
+        "scale": 1,
+        "sha256": "e0c4ed7c52f585ec49d7820bd5298457aca4bd548f22093c5b34ed3f00a69e48"
+      },
+      {
+        "name": "native-after-classic",
+        "sha256": "8bad8afe32b53e40f17f89d207a6409a56e5b6bfc2023d6c8d8b92ff7ebdf1a4"
+      },
+      {
+        "name": "native-close",
+        "exitCode": 0
+      }
+    ]
+  }
+]

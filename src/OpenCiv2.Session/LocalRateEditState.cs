@@ -55,6 +55,7 @@ public sealed partial class SessionRuntime
         { throw new InvalidDataException("Rate edit descriptor changed"); }
         var record = new CommandRecord(saved.Actor, saved.Request, definition, saved.Update)
         { Continuation = saved.Rates is { } rates ? state.LocalGameplay!.RestoreRateEdit(rates) : null };
+        RateDisplay.Restore(saved.Update.Interaction?.Spec, saved.Rates, state.Process.Rules.Definitions);
         record.Effects.AddRange(saved.Update.Committed);
         return record;
     }

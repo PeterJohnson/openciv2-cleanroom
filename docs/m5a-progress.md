@@ -1117,6 +1117,24 @@ for control during the automatic research prompt. The retest answered it
 and reached two completed rounds. Ten checks per run passed. Both sizes
 produced identical SAV bytes for each topology. This is cleanroom behavior.
 
+## Tax rates and treasury
+
+GV01 and Kingdom 201 pass the [two-size retest](validation/m5a-rates.json)
+after the 800×600 baseline clipped adjustment choices. Inspected the linked
+meters, hold and cap markings, percentage buttons and forecast. Each X11 run
+recorded 78 checks including the subsequent city exercise. Shift+T, mouse and
+Alt+K then T reached the same controls. Held each rate while changing another,
+cancelled without changing gold or rates, applied 60% tax once and reopened
+after F5. The final classic saves matched byte for byte.
+
+The loaded fixture initially previews 1 tax, 1 science and 2 upkeep from stored
+trade. Accepting the change recalculates the city under C03. F5 and the next
+preview agree on 2 tax, 3 science and 2 upkeep. The 41 V02 cases and
+[desktop probes](validation/m5a-rates-regression.json) cover a loaded rate
+above the cap, one warning, legal choices, restored pending forecasts and
+repaints without additional preview effects. These are local integration
+results, with no new original-game observation.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1197,7 +1215,7 @@ produced identical SAV bytes for each topology. This is cleanroom behavior.
 | AD08 | Casualties · P07 §13 | desktop checked | [Defense and casualties](#defense-and-casualties). |
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
 | AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
-| GV01 | Tax Rate · P07 §18/V02 | failed | [Baseline](#baseline) rates |
+| GV01 | Tax Rate · P07 §18/V02 | desktop checked | [Baseline](#baseline) rates and [retest](#tax-rates-and-treasury). |
 | GV02 | Revolution · V02 §5/V03 §11 | open | — |
 | GV03 | Government selection · V02 | open | — |
 | RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
@@ -1308,7 +1326,7 @@ the specification does not remove the menu test.
 | 1f0 | EN01 | Ctrl+R | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 1f1 | EN02 | Ctrl+Q | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |
-| 201 | GV01 | T | open | — |
+| 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
 | 205 | AD10 | H | open | [Throne room](#throne-room) via supplemental menu. [Shift+H](#high-council) exercised. Check hotseat denial. |
 | 210 | OP08 | C | open | [Find city](#find-city) menu and shortcut. Mnemonic sweep pending. |
 | 220 | GV02 | R | open | — |

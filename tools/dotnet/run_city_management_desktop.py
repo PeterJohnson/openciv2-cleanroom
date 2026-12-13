@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--fonts', type=Path)
     parser.add_argument('--previews', action='store_true')
     parser.add_argument('--domestic',action='store_true')
+    parser.add_argument('--rates', action='store_true')
     parser.add_argument('--reports', action='store_true')
     parser.add_argument('--council', action='store_true')
     parser.add_argument('--scale', type=float, choices=[1, 1.5], default=1)
@@ -134,6 +135,72 @@ def main():
             assert not {'move.0', 'city.manage', 'city.found', 'save', 'work-menu'} & state['controls'].keys()
             capture('map')
             checks.append({'name': 'map-dominates-turn-screen', 'map': surface})
+            if args.rates:
+                def rate(menu, name):
+                    item=wait(lambda s:(s.get('rateDraft') or {}).get('Menu')==menu)
+                    capture(name)
+                    item=read()
+                    for box in item['choices'].values():
+                        assert box['height'] and box['y']>=0 and box['y']+box['height']<=height,(name,box)
+                    draft=item['rateDraft']['Draft']
+                    assert sum(draft['Selected'].values())==10
+                    assert max(draft['Selected'].values())<=draft['Cap']
+                    checks.append(dict(name=name,draft=item['rateDraft']))
+                    return draft
+
+                original=state['play']['Rates']
+                driver.chord('Shift_L','t')
+                initial=rate(0,'rates')
+                assert dict(initial['Selected'],Maximum=initial['Cap'])==original
+                for i,held in enumerate(('Tax','Science','Luxury')):
+                    reply(5)
+                    rate(5,'hold-'+held)
+                    reply(i+1)
+                    fixed=rate(0,'locked-'+held)
+                    assert fixed['Holds'][held]==1
+                    adjust=2+(i+1)%3
+                    reply(adjust)
+                    rate(adjust,'options-'+held)
+                    assert list(map(int,read()['choices']))==list(range(fixed['Cap']+1))
+                    reply(fixed['Cap'])
+                    changed=rate(0,'balanced-'+held)
+                    assert changed['Selected'][held]==fixed['Selected'][held]
+                driver.key('Escape')
+                cancelled=wait(lambda s:not s.get('prompt') and s['play']['CanAct'])
+                assert cancelled['play']['Rates']==original and cancelled['play']['Gold']==state['play']['Gold']
+                path=next(p for p in cancelled['menu'] if p.endswith('/201'))
+                driver.play_command(window,wait,path,args.scale)
+                rate(0,'reopened')
+                reply(5)
+                wait(lambda s:(s.get('rateDraft') or {}).get('Menu')==5)
+                reply(0)
+                wait(lambda s:(s.get('rateDraft') or {}).get('Menu')==0)
+                reply(2)
+                rate(2,'tax-percent')
+                reply(initial['Cap'] if original['Tax']!=initial['Cap'] else 0)
+                final=rate(0,'preview')
+                forecast=read()['rateDraft']['Report']['Preview']
+                reply(1)
+                applied=wait(lambda s:not s.get('prompt') and s['play']['CanAct'])
+                assert applied['play']['Rates']==dict(final['Selected'],Maximum=final['Cap'])!=original
+                assert sum(e['Name']=='civilization.rates' for e in applied['command']['Committed'])==1
+                driver.key('F5')
+                trade=wait(lambda s:s.get('treasury'))['treasury']
+                capture('fiscal-report')
+                # V02 previews the stored trade in the loaded fixture. Accepting a change
+                # recalculates the city under C03 before F5 reads the updated fields.
+                assert forecast==dict(Tax=1,Science=1,Upkeep=2),forecast
+                assert trade==dict(Tax=2,Science=3,Upkeep=2),trade
+                checks.append(dict(name='applied',values=applied['play']['Rates'],report=trade))
+                driver.key('Escape')
+                wait(lambda s:not s.get('advisorsOpen'))
+                driver.chord('Alt_L','k')
+                wait(lambda s:s['menu'][path][0]['open'])
+                driver.key('t')
+                assert rate(0,'recalculated')['Selected']==final['Selected']
+                assert read()['rateDraft']['Report']['Preview']==trade
+                driver.key('Escape')
+                wait(lambda s:not s.get('prompt'))
             if args.previews:
                 def menu(command,shift=True):
                     path = next(name for name in read()['menu'] if name.endswith('/'+command))

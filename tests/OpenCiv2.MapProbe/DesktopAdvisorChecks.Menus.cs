@@ -185,6 +185,10 @@ internal static partial class DesktopAdvisorChecks
         void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
+            ref var player = ref runtime.World.Civilizations[game.Player.Identity.Observer.Value];
+            player.Government = Government.Despotism;
+            player.TaxRate = 9;
+            player.ScienceRate = 1;
             string path = Path.Combine(output, "menu-pending-rates.oc2owner"); int saves = 0;
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No classic save"), "unused", presentation);
@@ -200,8 +204,13 @@ internal static partial class DesktopAdvisorChecks
                 ClickMenuItem(OpenMenuAction(view, SinglePlayerSession.EditRates)); view.Tick(false);
                 var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                 Require(dialog.IsVisible && game.Player.SubmissionCursor == cursor + 1, "ordinary menu starts exactly one rate command");
+                Require(RateDisplay.Read(dialog.Model?.Spec) is { Draft: { LimitWarning: true, Cap: 6, Selected.Tax: 6 } },
+                    "initial rate warning shows the normalized government cap");
                 int adjust = dialog.Model!.Spec.Options!.Single(o => o.Label == "Adjust tax").Value;
                 Click(dialog.Choices[adjust]); view.Tick(false);
+                var display = RateDisplay.Read(dialog.Model?.Spec);
+                Require(display is { Menu: 2, Draft.LimitWarning: false } && dialog.Choices.Count == 7,
+                    "tax adjustment consumes the warning and admits only rates up to the cap");
                 var identity = dialog.Model!.Identity; string prompt = dialog.Prompt;
                 var save = OpenMenuAction(view, "save"); Require(save.IsEnabled, "menu Save remains available during an admitted nested rate choice");
                 ClickMenuItem(save); Require(saves == 1 && dialog.IsVisible, "menu Save writes the pending command without answering it");
@@ -221,6 +230,7 @@ internal static partial class DesktopAdvisorChecks
                         Require(nextDialog.IsVisible && nextDialog.Prompt == prompt && nextDialog.Model!.Identity == identity, "menu save restores the exact private nested choice");
                         using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
                         { bitmap.Render(nextView); bitmap.Save(Path.Combine(output, "menu-pending-restored.png"), PngBitmapEncoderOptions.Default); }
+                        Require(RateDisplay.Read(nextDialog.Model?.Spec) == display, "menu restoration preserves the exact treasury forecast");
                         Click(dialog.Choices[3]); view.Tick(false); Click(nextDialog.Choices[3]); nextView.Tick(false);
                         int apply = dialog.Model!.Spec.Options!.Single(o => o.Label == "Apply rates").Value;
                         Click(dialog.Choices[apply]); view.Tick(false); Click(nextDialog.Choices[apply]); nextView.Tick(false);

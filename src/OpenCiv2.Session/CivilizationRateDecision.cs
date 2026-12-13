@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 
@@ -151,6 +152,8 @@ public sealed partial class CivilizationRateDecision(IPreferenceWriter preferenc
 
         var options = Enumerable.Range(0, count).Select(i => new InteractionOption(menu == 0 ? i + 1 : i, text.Labels[i])).ToArray();
         prepared = new(text.Prompt, recipient, null, new(options.Select(option => option.Value))) { Options = new(options) };
+        RateDisplay.Bind(prepared, new(draft.PrepareDisplay(), report, menu,
+            RuleText.Display(context.Process.Rules.Definitions.Governments[government].Identity.Name)));
         return new(CommandStatus.AwaitingInteraction, Interaction: prepared);
     }
 

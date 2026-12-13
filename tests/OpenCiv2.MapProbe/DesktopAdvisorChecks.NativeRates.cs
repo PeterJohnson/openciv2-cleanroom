@@ -81,6 +81,9 @@ internal static partial class DesktopAdvisorChecks
                             for (int i = 0; i < 3; ++i) resumedView.Tick(false);
                             Require(before.SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)) && random == target.GameplayRandom.Capture()
                                 && cosmetic == target.PresentationRandom.Capture(), "repaint does not repeat rate preview effects or randomness");
+                            var rates = RateDisplay.Read(dialog.Model?.Spec);
+                            Require(rates is { Menu: 2 } && RateDisplay.Read(resumedDialog.Model?.Spec) == rates,
+                                "restored rate graphics retain draft, holds, government and preview");
                             resumedDialog.BringIntoView(); Dispatcher.UIThread.RunJobs();
                             using (var bitmap = new RenderTargetBitmap(new(1000, 800), new(96, 96)))
                             { bitmap.Render(resumedView); bitmap.Save(Path.Combine(output, "native-rates-" + cancel + ".png"), PngBitmapEncoderOptions.Default); }

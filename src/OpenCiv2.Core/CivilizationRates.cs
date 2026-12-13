@@ -22,6 +22,14 @@ public sealed partial class RateDraft
     public RateHolds Holds { get; private set; }
     public bool LimitWarning { get; private set; }
 
+    /// <summary>V02 consumes the cap warning with the first prepared display, independently of repaint.</summary>
+    public RateDraftState PrepareDisplay()
+    {
+        var snapshot = Capture();
+        LimitWarning = false;
+        return snapshot;
+    }
+
     internal RateDraft(int cap, RateValues values, RateHolds holds, bool warning)
     {
         Cap = cap;
