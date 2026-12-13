@@ -573,6 +573,7 @@ def main():
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
+    parser.add_argument('--switch-wait',action='store_true')
     variants.add_argument('--turn', choices=('wait','auto','city','pair'))
     variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--reload', action='store_true')
@@ -587,6 +588,9 @@ def main():
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.turn or args.drop or args.throne or args.ship
+    if args.switch_wait:
+        if args.turn not in ('wait','auto'): parser.error('--switch-wait requires --turn auto or wait')
+        variant = 'wait' if args.turn == 'auto' else 'auto'
     subprocess.run(['dotnet', str(args.probe), f'--desktop-{kind}-fixture', str(source),
                     *([variant] if variant else [])], check=True)
     cmd = [*args.adapter, '--assets', str(args.assets.resolve()), '--fonts', str(args.fonts.resolve()),
@@ -704,6 +708,24 @@ def main():
                 assert restored == after
                 checks.append(dict(name='earned-upgrade', before=before, after=after, restored=identity.sha(saved)))
             elif args.turn:
+                if args.switch_wait:
+                    expected = args.turn == 'wait'
+                    assert read()['turnOptions']['Wait'] != expected
+                    def field(name):
+                        key = 'options.' + name
+                        return wait(lambda s: ((s.get('optionFields') or {}).get(key) or {}).get('box',{}).get('height',0)>0)['optionFields'][key]
+                    for confirm in (False,True):
+                        if confirm: driver.play_command(window,wait,'options.game')
+                        else: driver.chord('Control_L','o')
+                        current=field('field.2')
+                        assert current['value'] != expected
+                        driver.click(window,current['box'])
+                        wait(lambda s:s['optionFields']['options.field.2']['value']==expected)
+                        if confirm: capture('game-options')
+                        driver.click(window,field('apply' if confirm else 'cancel')['box'])
+                        result=wait(lambda s:not s.get('optionsOpen') and s.get('turnOptions'))
+                        assert result['turnOptions']['Wait']==(expected if confirm else not expected)
+                        checks.append(dict(name='apply' if confirm else 'cancel',wait=result['turnOptions']['Wait']))
                 check_turn(driver, window, wait, read, capture, checks, args.turn)
             elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)

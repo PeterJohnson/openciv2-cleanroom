@@ -200,12 +200,39 @@ public sealed class HotseatDesktopGame : IDesktopGame
         var saved = world.Multiplayer.Saved;
         int alive = Enumerable.Range(1, EntityLimits.PlayerCivilizations).Count(c => world.Globals.CivsAlive.Contains(c));
         string limit = saved.TurnTimeLimit == 0 ? "Unlimited" : $"{saved.TurnTimeLimit / 1000} seconds";
-        return $"{runtime.Process.MultiplayerPreferences.GameName} · {play.Ruler} of the {play.Civilization}\n" +
-            $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · Map {map.Width / 2} × {map.Height}\n" +
-            $"{alive} civilizations · {world.Multiplayer.HotseatParticipants.Count} humans\n" +
-            $"{(saved.OpenGame ? "Joining allowed" : "Closed game")} · {limit}\n" +
-            $"Production ×{(saved.DoubleProduction ? 2 : 1)} · Movement ×{(saved.DoubleMovement ? 2 : 1)}";
+        var date = ((ILocalOptions)Game).ReadSaveDetails(Player)?.Date;
+        var rules = world.Globals.Rules;
+        var scenario = world.Globals.Status.HasScenario ? world.Scenario.Name : "Standard game";
+        string gameName = runtime.Process.MultiplayerPreferences.GameName;
+        string prefix = string.IsNullOrWhiteSpace(gameName) ? "" : gameName + " · ";
+        return $"{prefix}{play.Ruler} of the {play.Civilization}\n" +
+            $"Turn {play.Turn} · {date} · {world.Globals.Difficulty} · {scenario}\n" +
+            $"Map {map.Width / 2} × {map.Height} · {(rules.FlatWorld ? "Flat" : "Round")} · Barbarian activity {world.Globals.BarbarianActivity}\n" +
+            $"{alive} civilizations · {world.Multiplayer.HotseatParticipants.Count} humans · {(saved.OpenGame ? "Joining allowed" : "Closed game")}\n" +
+            $"Timer {limit} · Production ×{(saved.DoubleProduction ? 2 : 1)} · Movement ×{(saved.DoubleMovement ? 2 : 1)}\n" +
+            $"{(rules.Bloodlust ? "Conquest only" : "Conquest or spaceflight")} · {(rules.NoRestart ? "No restarts" : "Restarts allowed")}";
     }
+    internal IEnumerable<(string Name, string Control, bool Current)> ProfileRoster()
+    {
+        if (concealed || stopped || !Game.CanSave || Player is not { } player)
+        {
+            yield break;
+        }
+
+        var world = runtime.World;
+        int current = player.Identity.Observer.Value;
+        for (int i = 1; i <= EntityLimits.PlayerCivilizations; ++i)
+        {
+            if (!world.Globals.CivsAlive.Contains(i))
+            {
+                continue;
+            }
+
+            bool human = world.Multiplayer.HotseatParticipants.Contains(i);
+            yield return (PlayerName(i), human ? "Human" : "Computer", current == i);
+        }
+    }
+    internal int TurnLimitSeconds => runtime.World.Multiplayer.Saved.TurnTimeLimit / 1000;
     internal string TimerText => Player is not null && timer.Shown ? $"Time remaining: {timer.Seconds} seconds" : "";
     internal string PlayerName(int civilization) => CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization)
         + " of the " + CivilizationText.Plural(runtime.World, runtime.Process.Rules, civilization);

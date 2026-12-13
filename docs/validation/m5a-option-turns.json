@@ -1,0 +1,232 @@
+[
+  {
+    "path": "build/m5a/optsauto800-5/receipt.json",
+    "sha256": "402c12aaa7039b56896b5b5dc1ab4c46518a2d35acbba301e0fe28a0c2ad4c51",
+    "driver": "2d5346ee8aac7e79c3e1bca6e7c03c1349ebe12a7ddad7307c4976d86ea0216b",
+    "fixture": "0eed51b449537414a3b317b0609a4e5a10b9043fac595c8e13580ea6efe1bb50",
+    "checks": [
+      {
+        "name": "cancel",
+        "wait": true
+      },
+      {
+        "name": "game-options",
+        "sha256": "86b8ed1143d43dd15a8598f11a036d91601a9d0e9e136e24bafb81d7b33fb346",
+        "size": "800x600"
+      },
+      {
+        "name": "apply",
+        "wait": false
+      },
+      {
+        "name": "start",
+        "sha256": "a878da2685a92a033cdc896615d3460861e29bdc58682f6f243b2a3989e2be45",
+        "size": "800x600"
+      },
+      {
+        "name": "automatic",
+        "turn": 2,
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "advanced",
+        "sha256": "49ad9cd7fc735e139d6380691801283e955846810930a9d026a2e602ca1fd465",
+        "size": "800x600"
+      },
+      {
+        "name": "idle-without-active-input",
+        "turn": 3,
+        "options": {
+          "Wait": false,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        }
+      },
+      {
+        "name": "no-prior-wait",
+        "sha256": "07b8a41badf38ae23b59ccc5cf26b0de7a901b77ee9b9f31c12ac94f6ee17cd6",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "ed365a7734f129b1e9745d759d21b41613717b90f4a8ac5f6914c3fc3821daec"
+  },
+  {
+    "path": "build/m5a/optsauto1200-5/receipt.json",
+    "sha256": "2667e53b87a4418220ccaad2b938398728eb48aa54d8170d4a696d7d1e65ccbc",
+    "driver": "2d5346ee8aac7e79c3e1bca6e7c03c1349ebe12a7ddad7307c4976d86ea0216b",
+    "fixture": "5415d40fbc58112d6608112cbcae8aab8205c3f627b1c31ec6358279c86741f8",
+    "checks": [
+      {
+        "name": "cancel",
+        "wait": true
+      },
+      {
+        "name": "game-options",
+        "sha256": "0726a561dd8b550a90e738a56356692b502eb3c01534e937449a319d61c856e5",
+        "size": "1200x850"
+      },
+      {
+        "name": "apply",
+        "wait": false
+      },
+      {
+        "name": "start",
+        "sha256": "6d27822fb04d8684c6dd5e6d9f1d59a01a83d81cddb692c09885000d88e1e6ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "automatic",
+        "turn": 2,
+        "unit": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "advanced",
+        "sha256": "af3bfc525759a6b08136057b0bc17e0c09a1da07f5c11ae3a6777ec0550d71b5",
+        "size": "1200x850"
+      },
+      {
+        "name": "idle-without-active-input",
+        "turn": 3,
+        "options": {
+          "Wait": false,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        }
+      },
+      {
+        "name": "no-prior-wait",
+        "sha256": "0030e04e9bef3dd2b22681f38c65fc82ff4c3759d8184ba1b788b3f610cdaec8",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "ed365a7734f129b1e9745d759d21b41613717b90f4a8ac5f6914c3fc3821daec"
+  },
+  {
+    "path": "build/m5a/optswait800-5/receipt.json",
+    "sha256": "5563f3f208a9947d2293f4fcc8a0a75519a72b10c4c1a3b2009045ab922523db",
+    "driver": "2d5346ee8aac7e79c3e1bca6e7c03c1349ebe12a7ddad7307c4976d86ea0216b",
+    "fixture": "6eef43eea800033aa06605342fb2cdfd40dc46223ee82f5ef519c341248fbfc2",
+    "checks": [
+      {
+        "name": "cancel",
+        "wait": false
+      },
+      {
+        "name": "game-options",
+        "sha256": "b105bf8ef2d095cf8200142edfd5089ccc629ae09119f81b1cbce0c95e133827",
+        "size": "800x600"
+      },
+      {
+        "name": "apply",
+        "wait": true
+      },
+      {
+        "name": "start",
+        "sha256": "c408f396488c74395009c3c18065ee0635607535d309d6928ce1bb3479dd5f8c",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-wait",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "99f10a5b1341be13510cf6ff691d474db4b63577ddabdd34f413773d1c7649a9",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "53ab0e7e448b479b6a331ef7dd4f299410c91ffbb1f1c9465039f07bdb49536d",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "ed365a7734f129b1e9745d759d21b41613717b90f4a8ac5f6914c3fc3821daec"
+  },
+  {
+    "path": "build/m5a/optswait1200-5/receipt.json",
+    "sha256": "df27bd752e3b65b53e9d2f4f84d867cde578dc21ea45a5dd0b3c65ee5a7de80c",
+    "driver": "2d5346ee8aac7e79c3e1bca6e7c03c1349ebe12a7ddad7307c4976d86ea0216b",
+    "fixture": "5baf39c745e745ea777147935156a060302561a2f6970dd8535cae6220064e37",
+    "checks": [
+      {
+        "name": "cancel",
+        "wait": false
+      },
+      {
+        "name": "game-options",
+        "sha256": "f933f4a3945935e9d6120e54f5082c024d6687d6d76d57e512d37d7b0778515c",
+        "size": "1200x850"
+      },
+      {
+        "name": "apply",
+        "wait": true
+      },
+      {
+        "name": "start",
+        "sha256": "6d27822fb04d8684c6dd5e6d9f1d59a01a83d81cddb692c09885000d88e1e6ba",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-wait",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "3bdd61e32045162bd2cd005351a5b3f335648723b68f2e1822a1ac91c5f92f67",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "0be704a0b31075cf4b5c6ae9e31e0e74596888a1cd128e322a77d418613934a8",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "ed365a7734f129b1e9745d759d21b41613717b90f4a8ac5f6914c3fc3821daec"
+  }
+]

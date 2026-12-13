@@ -44,16 +44,17 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         Controls.Clear();
         shown = current;
         shownStopped = owner.Stopped;
-        Background = Brushes.White;
-        Padding = new(30);
+        Background = DesktopTheme.Ink;
         var body = new StackPanel
         {
-            Spacing = 16,
-            MaxWidth = 650,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            Spacing = 12
         };
-        Child = body;
+        var card = DesktopTheme.Frame(new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+        card.MaxWidth = 550;
+        card.Margin = new(26, 54);
+        card.VerticalAlignment = VerticalAlignment.Center;
+        Child = new Grid { ClipToBounds = true, Children = { new TitleLandscape { IsHitTestVisible = false }, new Border { Background = Brush.Parse("#58112235") }, card } };
+        body.Children.Add(new TextBlock { Text = "OpenCiv2   ·   Hotseat", FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold, Foreground = DesktopTheme.Cream, Background = DesktopTheme.Highlight, Padding = new(10, 6) });
         title = owner.Stopped ? "Hotseat game ended" : !owner.Ready ? "Loading hotseat game…" : "Preparing the next turn…";
         string detail = owner.Stopped ? owner.Failure : "Private views are concealed.";
         Action<bool, string?>? respond = null;
@@ -66,7 +67,9 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         {
             title = "Turn timer";
             cancel = true;
-            detail = timer.Error ?? (timer.Custom is null ? "Choose a time limit." : "Enter a duration in seconds (10–3600).");
+            int seconds = owner.TurnLimitSeconds;
+            string limit = seconds == 0 ? "Unlimited" : $"{seconds} seconds";
+            detail = $"Current limit: {limit}\n" + (timer.Error ?? (timer.Custom is null ? "Choose a time limit." : "Enter a duration in seconds (10–3600)."));
             if (timer.Custom is null)
             {
                 selection = new ComboBox
@@ -157,14 +160,16 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
                 : secret ? "Enter this player's password." : turn.Human ? "Continue when this player is ready." : "Continue to resolve this civilization's turn.";
             respond = (accepted, text) => owner.Answer(turn, accepted, text);
         }
-        body.Children.Add(new TextBlock { Text = title, FontSize = 26, TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(new TextBlock { Text = title, FontSize = 24, FontFamily = DesktopTheme.Display, FontWeight = FontWeight.Bold, Foreground = DesktopTheme.Ink, TextWrapping = TextWrapping.Wrap });
         Detail = detail;
-        var message = new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap };
+        var message = new TextBlock { Text = detail, Foreground = DesktopTheme.Ink, FontSize = 16, TextWrapping = TextWrapping.Wrap };
         body.Children.Add(message);
         if (((Control?)selection ?? leader) is Control editor)
         {
             string key = current is HotseatTimerChoice ? "timer" : "join";
             AutomationProperties.SetAutomationId(editor, "hotseat." + key);
+            AutomationProperties.SetName(editor, title);
+            editor.HorizontalAlignment = HorizontalAlignment.Stretch;
             Controls.Add(key, editor);
             body.Children.Add(editor);
         }
@@ -172,6 +177,7 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         {
             password = new() { PasswordChar = '●', MaxLength = 31, IsUndoEnabled = false, PlaceholderText = "Password" };
             AutomationProperties.SetAutomationId(password, "hotseat.password");
+            AutomationProperties.SetName(password, "Password");
             Controls.Add("password", password);
             body.Children.Add(password);
         }
@@ -190,7 +196,11 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             var accept = new Button { Content = form?.Accept ?? "Continue", IsDefault = form?.Default == "accept", IsEnabled = !invalidForm };
             AutomationProperties.SetAutomationId(accept, "hotseat.continue");
             Controls.Add("continue", accept);
-            body.Children.Add(accept);
+            accept.Background = DesktopTheme.Highlight;
+            accept.Foreground = DesktopTheme.Cream;
+            accept.Margin = new(0, 0, 8, 4);
+            var actions = new WrapPanel { Children = { accept } };
+            body.Children.Add(actions);
             accept.Click += (_, _) => Reply(true);
             if (password is not null)
             { password.KeyUp += (_, args) => { if (args.Key == Key.Enter) { Reply(true); args.Handled = true; } }; }
@@ -199,9 +209,19 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
                 var decline = new Button { IsDefault = form?.Default == "cancel", Content = form?.Cancel ?? (current is HotseatJoin or HotseatTimerChoice ? "Cancel" : current is HotseatPasswordChange ? "Cancel password change" : "Cancel password check") };
                 AutomationProperties.SetAutomationId(decline, "hotseat.cancel");
                 Controls.Add("cancel", decline);
-                body.Children.Add(decline);
+                actions.Children.Add(decline);
                 decline.Click += (_, _) => Reply(false);
             }
+            body.KeyDown += (_, e) =>
+            {
+                if (e.Handled || e.KeyModifiers != KeyModifiers.None || selection?.IsDropDownOpen == true || !ReferenceEquals(shown, current))
+                {
+                    return;
+                }
+
+                if (e.Key == Key.Escape && cancel)
+                { e.Handled = true; Reply(false); }
+            };
             Control focus = (Control?)password ?? (Control?)selection ?? (Control?)leader ?? accept;
             Dispatcher.UIThread.Post(() => { if (ReferenceEquals(shown, current) && IsVisible) { focus.Focus(); } });
         }

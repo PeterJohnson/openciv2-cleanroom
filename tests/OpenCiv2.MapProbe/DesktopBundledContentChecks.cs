@@ -170,6 +170,8 @@ internal static class DesktopBundledContentChecks
                 var summary = ((TextBlock)Find(view, "hotseat.profile")).Text!;
                 Require(summary.Contains("3 humans", StringComparison.Ordinal) && summary.Contains("Movement ×2", StringComparison.Ordinal),
                     "profile shows the retained roster and options before the next handoff");
+                Require(Find(view, "hotseat.roster").GetLogicalDescendants().OfType<TextBlock>().Any(r => r.Text?.Contains("New Leader") == true), "profile includes the accepted leader after cold restore");
+                Click(Find(view, "hotseat.profile.close")); Tick();
                 Click(Find(view, "single-player.join")); Tick();
                 var options = ((HotseatDesktopGame)owner).Game.PendingJoin!.Options!;
                 Require(options.Count(c => !c.Enabled) == 3 && options.Any(c => !c.Enabled && c.Leader == "New Leader"),
@@ -330,6 +332,8 @@ internal static class DesktopBundledContentChecks
                 Snapshot("council"); Click(dialog.Choices[5]); Tick();
                 if (hotseat)
                 {
+                    Require(!((HotseatDesktopGame)owner).Game.CanChangeTimer && !Find(view, "single-player.timer").IsEnabled,
+                        "non-host generated game does not offer the timer chooser");
                     MenuAction("password"); Tick();
                     ((TextBox)Find(view, "hotseat.password")).Text = "BundledFixture";
                     Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
@@ -412,7 +416,27 @@ internal static class DesktopBundledContentChecks
             Require(resume ? string.IsNullOrEmpty(draft.Text) : draft.Text!.StartsWith(SinglePlayerSession.PrepareCity, StringComparison.Ordinal),
                 "console history stays local to the running binding");
             draft.Text = "private draft";
-            if (hotseat) Click(Find(view, "single-player.find"));
+            void CheckProfile(IPlayerClient active, string name)
+            {
+                var cursor = active.SubmissionCursor;
+                var play = active.ObserveSinglePlayer()!;
+                MenuAction("profile"); Tick();
+                var rows = (StackPanel)Find(view, "hotseat.roster");
+                var text = ((TextBlock)Find(view, "hotseat.profile")).Text!;
+                var names = rows.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text!).ToArray();
+                Require(rows.Children.Count >= 2 && names.Count(n => n == "Your turn") == 1 && names.Any(n => n.Contains(play.Ruler)) &&
+                    text.Contains(play.Civilization) && text.Contains("Timer") && text.Contains("Production") && text.Contains("Barbarian activity"),
+                    name + " profile includes public roster, current civilization, rules and settings");
+                Require(!names.Append(text).Any(n => n.Contains("Fixture") || n.Contains("private draft")), "profile excludes passwords and private drafts");
+                Snapshot((resume ? "resumed-" : "") + name);
+                Click(Find(view, "hotseat.profile.close")); Tick();
+                Require(TryFind(view, "hotseat.roster") is null && ReferenceEquals(owner.Player, active) && cursor == active.SubmissionCursor, "closing profile preserves player and command cursor");
+            }
+            if (hotseat)
+            {
+                CheckProfile(original, "profile-first");
+                Click(Find(view, "single-player.find"));
+            }
             MenuAction("end");
             for (int i = 0; i < 2000; ++i)
             {
@@ -448,6 +472,7 @@ internal static class DesktopBundledContentChecks
                 ((TextBox)Find(view, "hotseat.password")).Text = "SecondFixture";
                 Click(Find(view, "hotseat.continue")); Tick(); Click(Find(view, "hotseat.continue")); Tick();
                 Require(owner.CanSave && ReferenceEquals(owner.Player, incoming), "second player sets a password at human input");
+                CheckProfile(incoming, "profile-second");
                 var secondTask = seats!.Game.Bind(ControllerKind.Automation);
                 Require(secondTask.Identity.Participant == incoming.Identity.Participant
                     && secondTask.TakeCityProductionEvents() == CityProductionEvents.Empty
@@ -471,6 +496,11 @@ internal static class DesktopBundledContentChecks
                         "selected native graphics form binds actions and fields without submitting");
                     Click(Find(view, "options.cancel")); Tick();
                     Click(Find(view, "single-player.options.multiplayer")); Tick();
+                    var originalMovement = ((CheckBox)Find(view, "options.field.3")).IsChecked;
+                    ((CheckBox)Find(view, "options.field.3")).IsChecked = !originalMovement;
+                    Click(Find(view, "options.cancel")); Tick();
+                    Click(Find(view, "single-player.options.multiplayer")); Tick();
+                    Require(((CheckBox)Find(view, "options.field.3")).IsChecked == originalMovement, "cancellation discards the pending movement change");
                     ((CheckBox)Find(view, "options.field.2")).IsChecked = true;
                     ((CheckBox)Find(view, "options.field.3")).IsChecked = true;
                     Click(Find(view, "options.apply")); Tick();

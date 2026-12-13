@@ -739,6 +739,30 @@ preference gating, foreground interruption, hotseat authentication and
 unchanged gameplay and cosmetic random streams. Bundled tracks 2 and 12
 decoded to a silent sink. Speaker review remains part of play review.
 
+## Options and privacy
+
+[Four X11 runs](validation/m5a-option-turns.json) at 800×600 and 1200×850
+started with the opposite Always Wait setting. Ctrl+O, toggle and Cancel
+kept the old value. The menu, toggle and Apply changed it. Skipping the
+last unit then advanced automatically or held at end of turn as selected.
+[City input](validation/m5a-option-city.json) checked the grouped message
+options and Escape at 800×600. A stale-source rejection during receipt
+collection was excluded and the complete run repeated.
+
+[Hotseat probes](validation/m5a-options-regression.json) checked the current
+leader, live roster and settings on both sides of a handoff. The third human
+and accepted name survived cold resume. A cancelled draft left movement
+unchanged. Accepted production and movement multipliers persisted. Entry,
+resume and autosave passed 190, 134 and 52 checks. The generated non-host
+fixture rejected the timer action. The separate restored fixture explicitly
+sets host authority and one local connection. The chooser rejected 9 and
+3,601 seconds, accepted 113, suspended and resumed on cancel and cleared
+the deadline for unlimited play. Separate dispatcher and restored-owner
+runs exercised expiry, concealment and the next seat. Peer voting remains
+in M6. Hotseat framing was reviewed on the private prompt and handoff,
+including the high-contrast Cancel loading button. Extended live hotseat
+review and the menu route sweep remain open.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -759,16 +783,16 @@ decoded to a silent sink. Speaker review remains part of play review.
 | ST14 | Graphics, audio or resource failure · P03/P10 | open | [Title and setup](#title-and-setup), partial |
 | ST15 | Scenario side selection · S01 §§4–7 | open | — |
 | HS01 | Start hotseat · N04 §§2–3 | open | — |
-| HS02 | Set, change or verify password · N04 | open | — |
-| HS03 | Pass control · N04 §§4–5 | open | — |
+| HS02 | Set, change or verify password · N04 | open | [Options and privacy](#options-and-privacy) |
+| HS03 | Pass control · N04 §§4–5 | open | [Options and privacy](#options-and-privacy) |
 | HS04 | Join during play · N04 §6 | open | — |
 | HS05 | Leave hotseat · N04 §7 | open | — |
-| OP01 | Game Options · P05/F06 | open | — |
+| OP01 | Game Options · P05/F06 | checked | [Options and privacy](#options-and-privacy) |
 | OP02 | Graphic Options · P05/F06 | open | — |
-| OP03 | City Report Options · P05/F06 | open | — |
-| OP04 | Multiplayer Options · N01/N04 | open | — |
-| OP05 | Game Profile · P05/N04 | open | — |
-| OP06 | Turn timer · N01/N03/N04 | open | — |
+| OP03 | City Report Options · P05/F06 | open | [Options and privacy](#options-and-privacy) |
+| OP04 | Multiplayer Options · N01/N04 | checked | [Options and privacy](#options-and-privacy) |
+| OP05 | Game Profile · P05/N04 | checked | [Options and privacy](#options-and-privacy) |
+| OP06 | Turn timer · N01/N03/N04 | checked | [Options and privacy](#options-and-privacy) |
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | open | — |
@@ -916,17 +940,17 @@ the specification does not remove the menu test.
 
 | ID | Dialog | Expected shortcut | Status | Evidence or scope |
 | --- | --- | --- | --- | --- |
-| 101 | OP01 | Ctrl+O | open | — |
+| 101 | OP01 | Ctrl+O | open | [Options and privacy](#options-and-privacy) |
 | 102 | OP02 | Ctrl+P | open | — |
 | 103 | OP03 | Ctrl+E | open | [Turn layout](#turn-layout) Ctrl+E. Check menu and mnemonic. |
-| 104 | OP04 | Ctrl+Y | open | — |
-| 105 | OP05 | — | open | — |
+| 104 | OP04 | Ctrl+Y | open | [Options and privacy](#options-and-privacy) |
+| 105 | OP05 | — | open | [Options and privacy](#options-and-privacy) |
 | 106 | OP07 | — | open | [Music](#music) menu. Mnemonic sweep pending. |
 | 110 | ST13 | Ctrl+S, S | open | [Save destinations](#save-destinations). |
 | 120 | ST12 | Ctrl+L | open | [Current-game Load](#current-game-load). |
 | 130 | HS04 | Ctrl+J | open | — |
 | 131 | HS02 | Ctrl+W | open | — |
-| 132 | OP06 | Ctrl+T | open | — |
+| 132 | OP06 | Ctrl+T | open | [Options and privacy](#options-and-privacy) |
 | 1f0 | EN01 | Ctrl+R | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 1f1 | EN02 | Ctrl+Q | open | [Scores and retirement](#scores-and-retirement). Full menu sweep open. |
 | 1f2 | HS05 | Ctrl+H | open | Inserted hotseat exit. Check cancellation separately. |

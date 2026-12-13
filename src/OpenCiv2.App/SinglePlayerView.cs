@@ -374,11 +374,19 @@ internal sealed partial class SinglePlayerView : UserControl
         tools.Children.Add(scenarioAutomationBar);
         var toolbar = new StackPanel();
         AttachGameMenu(toolbar);
+        if (hotseatGate is { } gate)
+        {
+            toolbar.IsVisible = !gate.IsVisible;
+            gate.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) { toolbar.IsVisible = !gate.IsVisible; } };
+        }
         playLayer = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
         Content = new Grid { Children = { playLayer, saveLayer } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
+            cancel.Background = DesktopTheme.Cream;
+            cancel.Foreground = DesktopTheme.Ink;
+            cancel.Margin = new(12);
             cancel.HorizontalAlignment = HorizontalAlignment.Left;
             cancel.VerticalAlignment = VerticalAlignment.Top;
             body.Children.Add(cancel);
@@ -1652,6 +1660,9 @@ internal sealed partial class SinglePlayerView : UserControl
         findResults = finder.IsEffectivelyVisible ? knownCities.Items.Cast<string>().ToArray() : null,
         playlist = refreshPlaylist is not null && optionPanel.IsEffectivelyVisible && boundPlayer is not null && owner.Music is { } playerMusic ?
             new { focus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement()?.GetType().Name, selected = playerMusic.SelectedTrack, enabled = playerMusic.Enabled, status = playerMusic.Status, tracks = playerMusic.Tracks.Select(t => t.Number).ToArray() } : null,
+        optionFields = boundPlayer is not null && optionPanel.IsEffectivelyVisible ?
+            optionPanel.GetLogicalDescendants().OfType<Control>().Where(c => AutomationProperties.GetAutomationId(c)?.StartsWith("options.", StringComparison.Ordinal) == true)
+                .ToDictionary(c => AutomationProperties.GetAutomationId(c)!, c => new { box = Box(c), value = (c as CheckBox)?.IsChecked }) : null,
         optionsOpen = optionPanel.IsEffectivelyVisible,
         wonderContinue = boundPlayer is not null && wonderMovie.IsVisible ? Box(wonderMovie.Continue) : null,
         wonderPlaying = boundPlayer is not null && wonderMovie.IsVisible ? wonderMovie.Notice?.Wonder : null,

@@ -60,6 +60,39 @@ internal static class DesktopHotseatOwnerChecks
             "disabled timer preserves complete world/process state");
         File.WriteAllText(Path.Combine(output, "disabled-timer.json"), JsonSerializer.Serialize(new
         { passed = true, callbackConsumed = true, revisionPreserved = true, reportPreserved = true, worldPreserved = true }));
+        var timedOwner = owner;
+        var host = fixture.TargetRuntime.World;
+        host.Multiplayer.NetworkHost = true;
+        host.Multiplayer.PlayerCount = 1;
+        fixture.TargetRuntime.Publish();
+        void Tick() { view.Tick(false); Dispatcher.UIThread.RunJobs(); }
+        view.Activate(); Tick();
+        void MenuAction(string name) => DesktopMenuInput.Invoke(DesktopMenuInput.Require(view, "single-player." + name));
+        var timerGate = view.GetLogicalDescendants().OfType<HotseatGate>().Single();
+        MenuAction("timer"); Tick();
+        Require(timerGate.Detail.Contains("Unlimited") && !owner.CanSave, "timer displays the live limit behind a privacy gate");
+        ((ComboBox)timerGate.Controls["timer"]).SelectedIndex = 6;
+        Click((Button)timerGate.Controls["continue"]); Tick();
+        foreach (string rejected in new[] { "9", "3601" })
+        {
+            ((TextBox)timerGate.Controls["timer"]).Text = rejected;
+            Click((Button)timerGate.Controls["continue"]); Tick();
+            Require(timerGate.Detail.Contains("3600") && timedOwner.TurnLimitSeconds == 0, "custom timer outside bounds leaves the live timer unchanged");
+        }
+        ((TextBox)timerGate.Controls["timer"]).Text = "113";
+        Click((Button)timerGate.Controls["continue"]); Tick();
+        Require(timedOwner.ReplayTimerState is { Seconds: 113, Registered: true, Shown: true }, "custom timer starts");
+        MenuAction("timer"); Tick();
+        Require(timerGate.Detail.Contains("113 seconds") && !timedOwner.ReplayTimerState.Registered, "chooser displays the custom limit and suspends its deadline");
+        using (var image = new RenderTargetBitmap(new(1200, 850), new(96, 96)))
+        { image.Render(view); image.Save(Path.Combine(output, "timer.png"), PngBitmapEncoderOptions.Default); }
+        Click((Button)timerGate.Controls["cancel"]); Tick();
+        Require(timedOwner.ReplayTimerState is { Seconds: 113, Registered: true }, "timer cancellation resumes the accepted value");
+        MenuAction("timer"); Tick();
+        ((ComboBox)timerGate.Controls["timer"]).SelectedIndex = 0;
+        Click((Button)timerGate.Controls["continue"]); Tick();
+        Require(timedOwner.ReplayTimerState is { Shown: false, Registered: false } && timedOwner.TurnLimitSeconds == 0, "unlimited play removes the clock");
+        File.WriteAllText(Path.Combine(output, "chooser.json"), JsonSerializer.Serialize(new { passed = true, hostFixture = true, invalid = new[] { 9, 3601 }, accepted = 113, cancelled = true, unlimited = true }));
         window.Close();
     }
 

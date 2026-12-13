@@ -157,8 +157,54 @@ internal sealed partial class SinglePlayerView
         for (int i = 0; i < checks.Length; ++i)
         {
             AutomationProperties.SetAutomationId(checks[i], "options.field." + i);
-            optionPanel.Children.Add(checks[i]);
         }
+
+        void Group(StackPanel container, string heading, params int[] indices)
+        {
+            var panel = new StackPanel { Margin = new(7, 2) };
+            foreach (int index in indices)
+            {
+                panel.Children.Add(checks[index]);
+            }
+
+            container.Children.Add(CityOverview.Panel(heading, panel));
+        }
+        if (group is OptionGroup.Game or OptionGroup.Messages)
+        {
+            var left = new StackPanel { Spacing = 6 };
+            var right = new StackPanel { Spacing = 6 };
+            if (group == OptionGroup.Game)
+            {
+                Group(left, "Turns and orders", 2, 3, 9, 10);
+                Group(left, "Audio", 0, 1);
+                Group(right, "Movement", 4, 5, 6);
+                Group(right, "Guidance", 7, 8);
+            }
+            else
+            {
+                Group(left, "Growth and welfare", 0, 7, 8);
+                Group(left, "Public order", 4, 5, 6);
+                Group(right, "Production", 1, 2, 3, 9);
+                Group(right, "City view", 10);
+            }
+            var columns = new Grid { ColumnDefinitions = new("*,*"), ColumnSpacing = 6 };
+            CityOverview.Place(columns, left, 0, 0);
+            CityOverview.Place(columns, right, 1, 0);
+            optionPanel.Children.Add(columns);
+        }
+        else if (group == OptionGroup.Multiplayer)
+        {
+            Group(optionPanel, "Chat history", 0, 1);
+            Group(optionPanel, "Shared hotseat rules", 2, 3);
+        }
+        else
+        {
+            foreach (var field in checks)
+            {
+                optionPanel.Children.Add(field);
+            }
+        }
+
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
         var cancel = new Button { Content = form?.Cancel ?? "Cancel", IsDefault = form?.Default == "cancel" };
         AutomationProperties.SetAutomationId(apply, "options.apply");
@@ -178,6 +224,13 @@ internal sealed partial class SinglePlayerView
         optionPanel.IsVisible = true;
         UpdateDesk();
         optionPanel.BringIntoView();
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (optionPanel.IsEffectivelyVisible && Current())
+            {
+                checks[group == OptionGroup.Game ? 2 : 0].Focus();
+            }
+        }, Avalonia.Threading.DispatcherPriority.Input);
         bool Current() => ReferenceEquals(boundPlayer, player) && optionPanel.Children.Contains(actions);
         cancel.Click += (_, _) => { if (Current()) { CloseOptions(); } };
         apply.Click += (_, _) =>

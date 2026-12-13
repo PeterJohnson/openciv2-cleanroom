@@ -104,13 +104,27 @@ internal sealed partial class SinglePlayerView
                 if (passwords.Profile() is not { } text)
                 { return; }
                 CloseOptions();
+                deskHeading.Text = "Game profile";
                 var profile = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
                 AutomationProperties.SetAutomationId(profile, "hotseat.profile");
                 optionPanel.Children.Add(profile);
+                var roster = new StackPanel();
+                AutomationProperties.SetAutomationId(roster, "hotseat.roster");
+                foreach (var seat in passwords.ProfileRoster())
+                {
+                    var row = new Grid { ColumnDefinitions = new("*,90"), Background = seat.Current ? DesktopTheme.Highlight : DesktopTheme.Cream };
+                    var ink = seat.Current ? DesktopTheme.Cream : DesktopTheme.Ink;
+                    CityOverview.Place(row, new TextBlock { Text = seat.Name, TextWrapping = TextWrapping.Wrap, Foreground = ink, Margin = new(6, 3) }, 0, 0);
+                    CityOverview.Place(row, new TextBlock { Text = seat.Current ? "Your turn" : seat.Control, Foreground = ink, Margin = new(6, 3) }, 1, 0);
+                    roster.Children.Add(row);
+                }
+                optionPanel.Children.Add(CityOverview.Panel("Civilizations", roster));
                 var close = new Button { Content = "Close profile" };
+                AutomationProperties.SetAutomationId(close, "hotseat.profile.close");
                 close.Click += (_, _) => { if (optionPanel.Children.Contains(close)) { CloseOptions(); } };
                 optionPanel.Children.Add(close);
                 optionPanel.IsVisible = true;
+                UpdateDesk();
                 optionPanel.BringIntoView();
             });
             Register(CommandGroup.Session, "timer", "Change timer…", () =>
