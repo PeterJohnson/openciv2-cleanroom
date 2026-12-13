@@ -40,6 +40,7 @@ public sealed partial class TransportMovement(GameState world, RuleTables rules,
         private readonly MovementContinuation movement;
         private UnitSlot? passenger;
         private LandfallChoice? pending;
+        public UnitSlot? SelectedPassenger => passenger;
         private bool started, disposed, faulted, advancing;
         public bool Completed { get; private set; }
         public bool Restart { get; private set; }

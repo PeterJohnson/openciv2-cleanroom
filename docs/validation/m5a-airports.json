@@ -1,0 +1,498 @@
+[
+  {
+    "path": "build/m5a/liftlift800-5/receipt.json",
+    "sha256": "e490ae40e04d0a335856b80ebd8f95bdf630cf2b2fc2a190813c1cda06e7be91",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "d1b5595eb9214ba8639aa4c93171aae33fc82b7920fd1df9e1c4bc3357fd7a79",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "airport-mnemonic",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "airport-menu",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "ed988bfd21ee043135f1a7fb044c1301f9305df992fe9e542698a1e0c6553494",
+        "size": "800x600"
+      },
+      {
+        "name": "spent",
+        "sha256": "6d9347f07e5577c383cede80722f4d44d151d3c185495d771c2e3858e64f532c",
+        "size": "800x600"
+      },
+      {
+        "name": "lift",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 26,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "save": "a60ee596541d8924987cd5bd73e84db5aa6fd8d369516aeea23f542c74e25aa5"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftlift1200-5/receipt.json",
+    "sha256": "a76bf816f14c8b179462aca7febd591dc21b5c5e96848a95e9ae9a1948759f21",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "5b54cfe0728100f2a517871744059b5daf8fa1bd338c0ba3157d984d0dd73c5b",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "5d19402fe1ad93cb10bcb0c622fcb53aeebcefdf0fc04c57c6c835b73d519a9d",
+        "size": "1200x850"
+      },
+      {
+        "name": "airport-mnemonic",
+        "sha256": "6edd0f9fe14ec6991625310506f3869c7b0a42f0bba83269e478726264e49edf",
+        "size": "1200x850"
+      },
+      {
+        "name": "airport-menu",
+        "sha256": "6edd0f9fe14ec6991625310506f3869c7b0a42f0bba83269e478726264e49edf",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "a827637e5686ea0ebd1d41eab20696333605d4339ed944a06466b64f60d629c3",
+        "size": "1200x850"
+      },
+      {
+        "name": "spent",
+        "sha256": "61519d0b34fdc4607fe3dff606421080683333b92ef3b8e293619a6118e25624",
+        "size": "1200x850"
+      },
+      {
+        "name": "lift",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 26,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "save": "387815fae0288df2f71cdcc2efecfbc73821791030a367a102adb4981b24f321"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftintercept800-5/receipt.json",
+    "sha256": "28f8e1dd1f63bb28fccf0b3dad9856db2315ceaee59a48b3d3450befd327ff64",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "d014c3534a4972dd2160590658db55a8ba5c0cf17bcd815742272b926d2455fa",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "airport-mnemonic",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "warning-mnemonic",
+        "sha256": "dc8173df5679c72efe2871ba6a4bf250b5ec6b5179e7e4a4a5de36e11c6fd9ad",
+        "size": "800x600"
+      },
+      {
+        "name": "airport-menu",
+        "sha256": "487abacb3ea5cdd26b25885962f6266f4bff0820b9ba7cc5b0329983eec643ed",
+        "size": "800x600"
+      },
+      {
+        "name": "warning-menu",
+        "sha256": "dc8173df5679c72efe2871ba6a4bf250b5ec6b5179e7e4a4a5de36e11c6fd9ad",
+        "size": "800x600"
+      },
+      {
+        "name": "result",
+        "sha256": "ba8f648493d08a1d3e5ea79fd67f5f4240d2783794c0f1f758eb0d1833a9f2fb",
+        "size": "800x600"
+      },
+      {
+        "name": "spent",
+        "sha256": "ff252275c8dc53dc3815d495e0814c51be93b52acdab836299aee15958bf6d16",
+        "size": "800x600"
+      },
+      {
+        "name": "intercept",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "save": "edff18ce85976ce5d1e30c5477155b94dd746f0807b568dc5927fa583cff6249"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftintercept1200-5/receipt.json",
+    "sha256": "ff2f035efeabeac24add27da587aeb859c40feb22e36aab70d91ee551e298a8f",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "e4b5a3a1320b81969d607b4f6aa1522212c3722f655bad9013aebb3a813d9117",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "6edd0f9fe14ec6991625310506f3869c7b0a42f0bba83269e478726264e49edf",
+        "size": "1200x850"
+      },
+      {
+        "name": "airport-mnemonic",
+        "sha256": "5d19402fe1ad93cb10bcb0c622fcb53aeebcefdf0fc04c57c6c835b73d519a9d",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning-mnemonic",
+        "sha256": "3b78d7d765798c0dc8340e8a6ad5aee76d31745082a38a15524fb2e3ea530da0",
+        "size": "1200x850"
+      },
+      {
+        "name": "airport-menu",
+        "sha256": "5d19402fe1ad93cb10bcb0c622fcb53aeebcefdf0fc04c57c6c835b73d519a9d",
+        "size": "1200x850"
+      },
+      {
+        "name": "warning-menu",
+        "sha256": "3b78d7d765798c0dc8340e8a6ad5aee76d31745082a38a15524fb2e3ea530da0",
+        "size": "1200x850"
+      },
+      {
+        "name": "result",
+        "sha256": "c4a0db833f7f57e99caa89d8fe0b863dbade2c07b3239be0222d24dd420c189f",
+        "size": "1200x850"
+      },
+      {
+        "name": "spent",
+        "sha256": "eb339f5907da744784fc26373f8f1a46941ff5843510ecafe6b943b2d9c3942c",
+        "size": "1200x850"
+      },
+      {
+        "name": "intercept",
+        "actor": null,
+        "nextUnit": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "save": "64997280ae903963e8b29e34e7480e5b03f7c9677303f1c9f1fe93e5bb774702"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftalone800-5/receipt.json",
+    "sha256": "fceee2652886f6255c77ba50eed1d1c49d841c5b5b3ad42d8068cec1b90df433",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "4c1f65c15e2149a7caf67380cadeab559d2c0d03fb52c63e25f8bc211928bcfd",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "5c64c651b72c525ff6bc7151e65fd570cd711824543ef88e0e2657e5a6c07b65",
+        "size": "800x600"
+      },
+      {
+        "name": "alone",
+        "reason": "No other owned city has an airport."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftalone1200-5/receipt.json",
+    "sha256": "8834a2689ccdbe662ded4206e8737193bf25d8b3dd00410b8fa172e5c08d44a9",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "6bef1215ee334305bf0f49b9a0d760f1eeb361379d7c9e5a68692760de21b9aa",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "4c8cb208be0f7c9548a8bc9b3dea87a1f6b4def7ad39d0b75c64eba4b0b2f25f",
+        "size": "1200x850"
+      },
+      {
+        "name": "alone",
+        "reason": "No other owned city has an airport."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftused800-5/receipt.json",
+    "sha256": "d7c98fa57fbda2bee002bd0b0722b4cf7d9314abd2d9367b7c3122643b564980",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "b7ed06b2946c544bccf4e362b0af57ae4091ad7b8309cf3a37c64cda64bc29b3",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "97a935dedc6933a0f673e2e6239140c91ffe945fee3af7bc354d93901991493a",
+        "size": "800x600"
+      },
+      {
+        "name": "used",
+        "reason": "The airport at Harbor has already been used this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftused1200-5/receipt.json",
+    "sha256": "750df4739ff233e4943e473c2e15eef6b2fc7ce26cb2adcc880c0ea70dd61e59",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "87356ebc666684692e995989b4e54c86796aaa6e03b7e41bed9bb79825ce707f",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "f73fc95d7bdf689871a26848a89c867010608d38fa122e0597b171e592d5a3da",
+        "size": "1200x850"
+      },
+      {
+        "name": "used",
+        "reason": "The airport at Harbor has already been used this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftbusy800-5/receipt.json",
+    "sha256": "744ac6c11b675e84d553ad85b941268626ee2af526c9edb254dacc70f59c2f11",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "2597c5f993b366f6d40851be37172e1fa8e915fb52f70ce16940e37e03d9ebc0",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "0c0f4e171fe0c36edfdd0d1cc4c0b5077aa931f3be6140e6eb26e8e5f98015a2",
+        "size": "800x600"
+      },
+      {
+        "name": "refusal",
+        "sha256": "f76cd802457b91c50cf6493580f0440ac1eb9c775f731ece107a97f4d0f08528",
+        "size": "800x600"
+      },
+      {
+        "name": "busy",
+        "reason": "The airport at Juniper has already been used this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftbusy1200-5/receipt.json",
+    "sha256": "fb1da0e154b2b310195147b0f530ce8382a9424e38a580b8f48d4726856604b9",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "bd6d17deafd99876eb80b545f0076c2c280bd51074b0bc7293b09a7cfa269004",
+    "checks": [
+      {
+        "name": "airport-key",
+        "sha256": "5259f7b3e92fda6236096a39f089f2db7ff9d36cf2b10b23b1e5ac1958a4d94f",
+        "size": "1200x850"
+      },
+      {
+        "name": "refusal",
+        "sha256": "63bc5b6d80cc76bb4031a6ed7e497418d4b2683b7ee0019343882c9f4276ad1c",
+        "size": "1200x850"
+      },
+      {
+        "name": "busy",
+        "reason": "The airport at Juniper has already been used this turn."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftnofield800-5/receipt.json",
+    "sha256": "c620b69313da008db4ac511e7cec64874076d7619f7f380ad4004a9f206a3b62",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "4c64b7bcda03bad087632f71acc2902408cb0030fad4368adc9052c9121f8631",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "24cea7ee723b8dcbf046d4e510822a606340e0cb8c213faedfc8c52a0cf4ce9d",
+        "size": "800x600"
+      },
+      {
+        "name": "nofield",
+        "reason": "This unit must be in a city with an airport to airlift."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftnofield1200-5/receipt.json",
+    "sha256": "5f380b7aef6a75008372dbcc122eda41308fdf814cbb79d0f7a63397de4a3d0d",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "2d27d6d9a5c5c167a4c1bd53c5b0cecb2cf55abe92b40c506b26b8650b7637bc",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "53982e060d71ad83c3acf8bfbd114047a749c5718f0dafaff471b6cc555ba018",
+        "size": "1200x850"
+      },
+      {
+        "name": "nofield",
+        "reason": "This unit must be in a city with an airport to airlift."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftaircraft800-5/receipt.json",
+    "sha256": "e78d948d8b8bbe73c38074e9fd7c46d8ccb52e33eb2432d5bed79a631f4cd91a",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "5c485100ef4adb22d82991ec00e015b923d578c825bca9555bf422a60caf8087",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "4057a405f764de9cf477f7c0aefbe00e0ded4d39a94c76378d9274b0e2c602e1",
+        "size": "800x600"
+      },
+      {
+        "name": "aircraft",
+        "reason": "Aircraft cannot be airlifted."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftaircraft1200-5/receipt.json",
+    "sha256": "d7b66243eb9bebce13d53bdc481067f3d6a25e0cba87af6aa015acca94d3f195",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "ade49ff47ab043fbadcfb53c5a53d741c6ce0c0167e3192d406d9069b8885c49",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "5359c307f262dc8b2e125a273067f5b66301b2ae2fbd47f64bef188453a74004",
+        "size": "1200x850"
+      },
+      {
+        "name": "aircraft",
+        "reason": "Aircraft cannot be airlifted."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftship800-5/receipt.json",
+    "sha256": "5680139cbf5702019772542c0878e2c621e20bb50b6c3b404997beb267d61207",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "344c55584183ea1420b6e2a1484aa305deab0e2c4ab7487df08d3bf79010ae0a",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "7bdcd58c30c3743b34bfa0d5a46e53fddaa868478da450f9ff54bd749c565cec",
+        "size": "800x600"
+      },
+      {
+        "name": "ship",
+        "reason": "Ships cannot be airlifted."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  },
+  {
+    "path": "build/m5a/liftship1200-5/receipt.json",
+    "sha256": "2bcef2cd3d63344953494fa4552d910b3f9c2c078bc93d185e60e29ec705e3ec",
+    "driver": "781a18df45fc6b12f16f699ae932e1c52d595459b7f234f1e9df9193dc894344",
+    "fixture": "25a00722f5a9613e6549d41290052acf217042f73f0fce9c94cb97bcab2cd089",
+    "checks": [
+      {
+        "name": "refusal",
+        "sha256": "4561eebe1c09660561a74fdff2ba6f3817a37c18a270f17adbbf4ee158429654",
+        "size": "1200x850"
+      },
+      {
+        "name": "ship",
+        "reason": "Ships cannot be airlifted."
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "95f530294ef2e0a47d693bf781c129b9ff594e49540c0041b306f829731fe9f3"
+  }
+]

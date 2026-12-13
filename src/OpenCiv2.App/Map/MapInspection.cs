@@ -109,7 +109,50 @@ internal static class MapInspection
         }
         if (improvements != default)
         {
-            features.Add($"Remembered features {improvements}");
+            var known = new List<string>();
+            if (improvements.HasFlag(MapFeatures.CitySite))
+            {
+                known.Add("city site");
+            }
+
+            if (improvements.HasFlag(MapFeatures.Unit))
+            {
+                known.Add("unit marker");
+            }
+
+            if (improvements.HasFlag(MapFeatures.Irrigation | MapFeatures.Mine))
+            {
+                known.Add("farmland");
+            }
+            else if (improvements.HasFlag(MapFeatures.Irrigation))
+            {
+                known.Add("irrigation");
+            }
+            else if (improvements.HasFlag(MapFeatures.Mine))
+            {
+                known.Add("mine");
+            }
+
+            if (improvements.HasFlag(MapFeatures.Railroad))
+            {
+                known.Add("railroad");
+            }
+            else if (improvements.HasFlag(MapFeatures.Road))
+            {
+                known.Add("road");
+            }
+
+            if (improvements.HasFlag(MapFeatures.Fortification))
+            {
+                known.Add("fortress");
+            }
+
+            if (improvements.HasFlag(MapFeatures.Pollution))
+            {
+                known.Add("pollution");
+            }
+
+            features.Add("Remembered " + string.Join(", ", known));
         }
 
         if (tile.Hut.Value == MapPresence.Present)

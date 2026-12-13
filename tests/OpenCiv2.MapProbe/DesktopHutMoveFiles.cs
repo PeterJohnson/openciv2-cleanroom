@@ -882,6 +882,67 @@ internal static class DesktopHutMoveFiles
                         var definitions = runtime.Process.Rules.Definitions;
                         definitions.Cosmic = definitions.Cosmic with { ShieldBoxRows = 10 };
                         definitions.Units[0] = definitions.Units[0] with { CostRows = 4, Role = RuleRole.Settle };
+                        if (order is "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship")
+                        {
+                            world.Civilizations[observer.Value].Advances = default(AdvanceSet).With(AdvanceIds.Radio);
+                            world.Civilizations[observer.Value].NumAdvances = 1;
+                            site.Owner = observer.Value;
+                            var port = towns.Create(observer, from) ?? throw new InvalidOperationException("No departure city");
+                            world.Entities.Cities.At(port).Name = "Harbor";
+                            if (order != "nofield") BuildingQueries.SetBuilding(world, port, BuildingIds.Airport, true);
+                            if (order != "alone") BuildingQueries.SetBuilding(world, city, BuildingIds.Airport, true);
+                            world.Entities.Cities.At(city).Flags.Airlifted = order == "busy";
+                            world.Entities.Cities.At(port).Flags.Airlifted = order == "used";
+                            if (order is "ship" or "aircraft")
+                                definitions.Units[0] = definitions.Units[0] with { Domain = order == "ship" ? RuleDomain.Sea : RuleDomain.Air };
+                            if (order == "intercept")
+                            {
+                                int rival = Enumerable.Range(1, 7).First(i => i != observer.Value && world.Globals.CivsAlive.Contains(i));
+                                world.Civilizations[observer.Value].Treaties[rival].War = true;
+                                definitions.Units[UnitTypeIds.Fighter] = definitions.Units[0] with
+                                { Domain = RuleDomain.Air, Movement = 15, Role = RuleRole.AirSuperiority };
+                                var station = new MapPoint(from.X - x, from.Y);
+                                world.Map.TileAt(station).Terrain = Terrain.Plains;
+                                for (int i = 0; i < 16; i++)
+                                {
+                                    var fighter = create.Create(new(UnitTypeIds.Fighter), new((byte)rival), station)
+                                        ?? throw new InvalidOperationException("No fighter");
+                                    world.Entities.Units.At(fighter).Flags.Veteran = true;
+                                }
+                            }
+                        }
+                        if (order is "coast" or "port" or "unload" or "stranded")
+                        {
+                            var carrier = settler.Slot;
+                            var soldier = game.Player.OwnUnits().Records.Single(u => u.Slot != carrier && u.Position == from);
+                            var landing = new MapPoint(from.X + 2, from.Y);
+                            world.Map.TileAt(from).Terrain = Terrain.Ocean;
+                            world.Map.TileAt(landing).Terrain = Terrain.Grassland;
+                            definitions.Units[UnitTypeIds.Transport] = definitions.Units[0] with
+                            {
+                                Identity = definitions.Units[UnitTypeIds.Transport].Identity,
+                                Capacity = 3,
+                                Role = RuleRole.SeaTransport,
+                                Domain = RuleDomain.Sea,
+                                Movement = 6
+                            };
+                            world.Civilizations[observer.Value].UnitsActive[0]--;
+                            world.Civilizations[observer.Value].UnitsActive[UnitTypeIds.Transport]++;
+                            world.Entities.Units.At(carrier).Type = new(UnitTypeIds.Transport);
+                            ref var passenger = ref world.Entities.Units.At(soldier.Slot);
+                            passenger.Orders = UnitOrder.Sleeping;
+                            passenger.Carrier = carrier;
+                            if (order == "stranded") UnitMovement.Exhaust(world, definitions, ref passenger);
+                            if (order == "port")
+                            {
+                                var destinationPort = towns.Create(observer, landing) ?? throw new InvalidOperationException("No port");
+                                world.Entities.Cities.At(destinationPort).Name = "Bay";
+                                world.Map.TileAt(landing).Owner = observer.Value;
+                            }
+                            MapKnowledge.Explore(world, observer.Value, landing);
+                            MapKnowledge.Remember(world, observer.Value, landing);
+                            MapKnowledge.Remember(world, observer.Value, from);
+                        }
                         if (order is "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity")
                         {
                             // CityCreation sets the site flag. Populate the W01 owner that
@@ -1026,6 +1087,20 @@ internal static class DesktopHutMoveFiles
         }
         if (!Escorts(before, false).SequenceEqual(Escorts(after, true))) throw new InvalidDataException("Escort order changed");
     }
+    internal static void CheckAirports(string path)
+    {
+        var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));
+        FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+        {
+            foreach (string name in new[] { "Harbor", "Juniper" })
+            {
+                var city = owner.Game.Player.OwnCities().Records.Single(c => c.Name == name);
+                if (!runtime.World.Entities.Cities.At(city.Slot).Flags.Airlifted)
+                    throw new InvalidDataException($"Airlift did not use {name}.");
+            }
+        });
+    }
+
     internal static void CheckJob(string path, int actor, string task)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

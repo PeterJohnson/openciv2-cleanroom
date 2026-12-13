@@ -95,6 +95,128 @@ def check_work(driver, window, wait, read, capture, checks, job, route, root, pr
     checks.append(dict(name=job,route=route,unit=unit,nextUnit=after['play']['ActiveUnit']))
 
 
+def check_lift(driver, window, wait, read, capture, checks, variant, root, probe):
+    before = wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits' and s.get('terrainWork'))
+    active = before['play']['ActiveUnit']
+    def actor(s):
+        return next((u['Unit'] for u in s['play']['Units'] if all(u['Unit'][k]==active[k] for k in ('Slot','Token'))),None)
+    def in_play(s):
+        return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    def open_list(route):
+        if route == 'key':
+            driver.key('l')
+        elif route == 'menu':
+            driver.play_command(window,wait,'single-player.menu/classic.ORDERS/442')
+        else:
+            driver.chord('Alt_L','o')
+            time.sleep(.3)
+            driver.key('f')
+        prompt = wait(lambda s: s.get('focusedReply')==-1 and 'airlift' in (s.get('prompt') or '').lower())
+        assert 'Harbor' in prompt['visiblePrompt']
+        city = next(c for c in prompt['cities']['Records'] if c['Name']=='Juniper')
+        capture('airport-'+route)
+        return str(city['Slot']['Value'])
+    if variant in ('ship','aircraft','used','alone','nofield','busy'):
+        if variant == 'busy':
+            slot = open_list('key')
+            driver.click(window,read()['choices'][slot])
+        else:
+            driver.key('l')
+        reason = {'ship':'ships cannot','aircraft':'aircraft cannot','used':'harbor has already',
+                  'alone':'no other owned','nofield':'with an airport','busy':'juniper has already'}[variant]
+        refused = wait(lambda s:in_play(s) and reason in s['strip'].lower())
+        assert actor(refused)==actor(before) and refused['play']['ActiveUnit']==active
+        capture('refusal')
+        checks.append(dict(name=variant,reason=refused['strip']))
+        return
+    for route in ('key','mnemonic','menu'):
+        slot = open_list(route)
+        if route == 'key' or variant != 'intercept' and route == 'mnemonic':
+            driver.key('Escape')
+        else:
+            driver.click(window,read()['choices'][slot])
+            if variant == 'intercept':
+                warning = wait(lambda s:s.get('focusedReply')==0 and 'fighters' in (s.get('prompt') or '').lower())
+                assert 'Juniper' in warning['visiblePrompt']
+                capture('warning-'+route)
+                if route == 'menu':
+                    driver.click(window,read()['choices']['1'])
+                else:
+                    driver.key('Escape')
+        if route != 'menu':
+            cancelled = wait(in_play)
+            assert actor(cancelled)==actor(before) and cancelled['play']['ActiveUnit']==active
+    result = wait(lambda s:in_play(s) and s['play']['ActiveUnit'] and s['play']['ActiveUnit']!=active)
+    if variant=='lift':
+        assert actor(result)['Position']==next(c['Position'] for c in result['cities']['Records'] if c['Name']=='Juniper')
+        assert actor(result)['MovesUsed']>0
+    else:
+        assert actor(result) is None
+    capture('result')
+    driver.key('l')
+    wait(lambda s:in_play(s) and 'harbor has already' in s['strip'].lower())
+    capture('spent')
+    saved=root/'Single-Loaded.oc2save'
+    saved.unlink(missing_ok=True)
+    driver.play_command(window,wait,'save')
+    wait(lambda s:s.get('message','').startswith('Saved to ') and saved.exists())
+    subprocess.run(['dotnet',str(probe),'--verify-airports',str(saved)],check=True)
+    checks.append(dict(name=variant,actor=actor(result),nextUnit=result['play']['ActiveUnit'],save=identity.sha(saved)))
+
+
+def check_landing(driver, window, wait, read, capture, checks, variant, route):
+    before=wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits' and s.get('terrainWork'))
+    def in_play(s):
+        return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    def ship(s):
+        return next(r['Unit'] for r in s['play']['Units'] if r['Unit']['Type']['Value']==43)
+    def soldier(s):
+        return next(r['Unit'] for r in s['play']['Units'] if r['Unit']['Type']['Value']==0)
+    def active(s):
+        return s['play']['ActiveUnit']['Slot']
+    start=ship(before)['Position']
+    target={'X':start['X']+2,'Y':start['Y']}
+    assert soldier(before)['Orders']==3 and soldier(before)['Position']==start and active(before)==ship(before)['Slot']
+    capture('aboard')
+    if variant=='unload':
+        if route=='menu':
+            driver.play_command(window,wait,'single-player.menu/classic.ORDERS/430')
+        elif route=='mnemonic':
+            driver.chord('Alt_L','o')
+            time.sleep(.3)
+            driver.key('u')
+        else:
+            driver.key('u')
+        result=wait(lambda s:in_play(s) and active(s)==soldier(before)['Slot'])
+        assert soldier(result)['Orders']==-1 and soldier(result)['Position']==start and ship(result)['Position']==start
+    elif variant=='stranded':
+        driver.key('Right')
+        result=wait(lambda s:in_play(s) and 'insufficient movement' in s['strip'].lower())
+        assert result['play']['Units']==before['play']['Units']
+    elif variant=='port':
+        driver.key('Right')
+        result=wait(lambda s:in_play(s) and ship(s)['Position']==target and s['cursor']==target)
+        assert soldier(result)['Position']==target and soldier(result)['Orders']==-1
+    else:
+        for way in ('stay','cancel','go'):
+            driver.key('Right')
+            decision=wait(lambda s:'disembark' in (s.get('prompt') or '').lower() and s.get('focusedReply')==0)
+            assert 'Unit '+str(soldier(before)['Slot']['Value']) in decision['visiblePrompt']
+            capture('landfall-'+way)
+            if way=='cancel':
+                driver.key('Escape')
+            else:
+                driver.click(window,read()['choices']['1' if way=='go' else '0'])
+            result=wait(in_play)
+            if way!='go':
+                assert result['play']['Units']==before['play']['Units']
+        assert soldier(result)['Position']==target and soldier(result)['Orders']==-1 and ship(result)['Position']==start
+    selected = next(u['Unit'] for u in result['play']['Units'] if u['Unit']['Slot']==active(result))
+    assert result['cursor']==selected['Position'] and result['selectedUnit']==result['play']['ActiveUnit']
+    capture('result')
+    checks.append(dict(name=variant,route=route,ship=ship(result),passenger=soldier(result),active=active(result)))
+
+
 def check_site(driver, window, wait, read, capture, checks, variant):
     before = wait(lambda s:(s.get('play') or {}).get('CanAct') and s.get('mode')=='MoveUnits' and s.get('terrainWork'))
     active = before['play']['ActiveUnit']
@@ -874,6 +996,8 @@ def main():
     variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--work',choices=JOBS)
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift'],default='key')
+    variants.add_argument('--lift',choices=['lift','intercept','alone','used','busy','nofield','aircraft','ship'])
+    variants.add_argument('--landing',choices=['coast','port','unload','stranded'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
@@ -882,12 +1006,12 @@ def main():
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.site else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.order or args.work or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
-    variant = args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    variant = args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if args.work:
         if args.route == 'shift' and args.work != 'clean': parser.error('shift route is for clean only')
         variant = {'transform':'engineer','pillage':'pillage','fortify':'pillage','sleep':'pillage','blocked':'blocked'}.get(args.work,'worker')
@@ -970,7 +1094,11 @@ def main():
                 driver.click(window,detail['help'])
                 wait(lambda s:s.get('discoveries') and not any(d['reference'] for d in s['discoveries']))
                 assert read()['command']['Interaction']['Id']==original
-            if args.site:
+            if args.landing:
+                check_landing(driver, window, wait, read, capture, checks, args.landing, args.route)
+            elif args.lift:
+                check_lift(driver, window, wait, read, capture, checks, args.lift, root, args.probe)
+            elif args.site:
                 check_site(driver, window, wait, read, capture, checks, args.site)
             elif args.work:
                 check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)

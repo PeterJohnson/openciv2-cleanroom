@@ -516,6 +516,27 @@ internal sealed partial class InteractionDialogView : UserControl
                 {
                     detail = "This request can end the audience.";
                 }
+                if (AirliftDisplay.Read(view.Spec) is { } flight)
+                {
+                    if (flight.Destination is not null)
+                    {
+                        detail = value == 0 ? "Keep the unit here." : "Risk losing the unit in flight.";
+                        if (value == 1)
+                        {
+                            illustration = new(RuleIllustrationKind.Unit, flight.UnitType);
+                        }
+                    }
+                    else if (flight.Airports.FirstOrDefault(a => a.Id == value) is { } airport)
+                    {
+                        detail = $"Tile {airport.Position.X}, {airport.Position.Y}  ·  " + (airport.Used ? "Already used this turn" : "Available");
+                        illustration = AirliftDisplay.AirportIcon;
+                    }
+                }
+                if (LandingDisplay.Read(view.Spec) is { } landing && value == 1)
+                {
+                    illustration = new(RuleIllustrationKind.Unit, landing.UnitType);
+                    detail = landing.Passenger;
+                }
                 if (PillageDisplay.Read(view.Spec) is { } pillage)
                 {
                     detail = value < 0 ? "Keep all improvements." : pillage.Details[value];
@@ -691,6 +712,20 @@ internal sealed partial class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.PowerHistory is not null && view.Spec.Prompt.StartsWith("Power history\n", StringComparison.Ordinal)
             ? view.Spec.Prompt["Power history\n".Length..] : EndingDisplay.Read(view.Spec)?.Caption ?? TradeDisplay.Read(view.Spec)?.Intro ?? view.Spec.Prompt;
+        if (AirliftDisplay.Read(view.Spec) is { } airRoute)
+        {
+            bool warning = airRoute.Destination is not null;
+            title.Text = warning ? "Airlift at risk" : "Airlift";
+            prompt.Text = airRoute.Origin + (warning ? $" to {airRoute.Destination}" : "") + "\n" + prompt.Text +
+                (warning ? "" : "\nBoth airports will be used for this turn.");
+            initialReply = buttons.GetValueOrDefault(warning ? 0 : -1);
+        }
+        if (LandingDisplay.Read(view.Spec) is { } shore)
+        {
+            title.Text = "Landfall";
+            prompt.Text += "\n" + shore.Passenger + (shore.Destination is null ? "" : $" → {shore.Destination}");
+            initialReply = buttons.GetValueOrDefault(0);
+        }
         if (PillageDisplay.Read(view.Spec) is { } site)
         {
             title.Text = "Pillage";
@@ -750,7 +785,9 @@ internal sealed partial class InteractionDialogView : UserControl
             replyInput.IsEnabled = !view.Submitted;
         }
 
-        Cancel.IsVisible = MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        bool hasDecline = AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
+            PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
+        Cancel.IsVisible = !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

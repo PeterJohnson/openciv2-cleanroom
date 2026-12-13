@@ -84,6 +84,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly Control main;
     private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
     private UnitTarget? lastActive;
+    private MapPoint? lastActivePosition;
     private ulong? revision;
     private bool updating;
     private bool exportingWorld;
@@ -105,7 +106,9 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly StackPanel tools = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock turnMessage = new()
     {
-        MaxLines = 1,
+        MaxLines = 2,
+        LineHeight = 16,
+        TextWrapping = TextWrapping.Wrap,
         TextTrimming = TextTrimming.CharacterEllipsis,
         Foreground = DesktopTheme.Cream,
         VerticalAlignment = VerticalAlignment.Center,
@@ -654,6 +657,7 @@ internal sealed partial class SinglePlayerView : UserControl
             feedback = "";
             displayedHookFailure = null;
             lastActive = null;
+            lastActivePosition = null;
             revision = null;
             positioned = false;
             cityReport.Show(null);
@@ -1552,9 +1556,14 @@ internal sealed partial class SinglePlayerView : UserControl
                 }
             }
         }
-        if (play is { CanAct: true, ActiveUnit: { } nextActive } && nextActive != lastActive && (positioned || !presentation.Restored || followSeatActivation) &&
+        // A ship entering port can keep the same activation. Follow a moved
+        // actor only if the cursor was still inspecting it when it moved.
+        var activePosition = play?.ActiveUnit is { } actorTarget ? map.Scene?.Locate(actorTarget) : null;
+        if (play is { CanAct: true, ActiveUnit: { } nextActive } &&
+            (nextActive != lastActive || unit == nextActive && presentation.Cursor == lastActivePosition && activePosition != lastActivePosition) &&
+            (positioned || !presentation.Restored || followSeatActivation) &&
             (owner is HotseatDesktopGame local ? local.MovingUnits : Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits) &&
-            map.Scene?.Locate(nextActive) is { } nextPosition && !cityOpen && !desk.IsVisible)
+            activePosition is { } nextPosition && !cityOpen && !desk.IsVisible)
         {
             unit = nextActive;
             presentation.Cursor = nextPosition;
@@ -1565,6 +1574,7 @@ internal sealed partial class SinglePlayerView : UserControl
         {
             followSeatActivation = false;
             lastActive = play.ActiveUnit;
+            lastActivePosition = activePosition;
         }
 
         if (!positioned && owner.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)

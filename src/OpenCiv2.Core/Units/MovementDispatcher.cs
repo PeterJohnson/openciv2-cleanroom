@@ -15,7 +15,7 @@ public abstract record MovementDecision
 {
     public sealed record Land(LandEntryDecision Decision) : MovementDecision;
     public sealed record ForeignUnit(ForeignUnitDecision Decision) : MovementDecision;
-    public sealed record Landfall(LandfallChoice Choice) : MovementDecision;
+    public sealed record Landfall(LandfallChoice Choice, UnitSlot? Passenger, MapPoint Destination) : MovementDecision;
     public sealed record ForeignCity(ForeignCityDecision Decision) : MovementDecision;
     public sealed record Finish(MovementCompletionDecision Decision) : MovementDecision;
 }
@@ -200,7 +200,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         {
                             var reply = operation.TakeReply();
                             if (landfall.Resume(reply?.Selected) is { } pending)
-                            { yield return new MovementDecision.Landfall(pending); }
+                            { yield return new MovementDecision.Landfall(pending, landfall.SelectedPassenger, step.To); }
                         }
                         if (landfall.Restart)
                         { yield return null; continue; }

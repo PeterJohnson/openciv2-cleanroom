@@ -1646,6 +1646,35 @@ and native naming suggestions, advisor checks and hotseat binding. The
 C01, U04 and P05 focus run passed 144 cases. The full native run passed
 3,324 cases.
 
+## Transport
+
+The [landfall](validation/m5a-landfall.json) and
+[airlift](validation/m5a-airports.json) runs use authored native positions,
+bundled Orders and live desktop input at both sizes. Their 28 receipts
+record the U05 choices, resulting units and capture hashes.
+
+- **MP10** Move east from the sea. Stay aboard, Escape and accept on the
+  third try. The dialog identifies the actual selected passenger, ship
+  and landing tile. Check their positions, orders and focus. Repeat with
+  an exhausted passenger and enter a port with a sleeping passenger.
+  Unload at sea with u, Alt+O then U and the menu. Check activation of the
+  awakened unit. The first port screenshot showed the ocean after arrival.
+  The retest follows the same active ship to Bay. At 800×600 the full
+  movement refusal now fits on two lines.
+- **MP12** l and Alt+O then F select a destination and allow cancellation.
+  From the menu, fly from Harbor to Juniper. Repeat with authored fighters
+  in range. Decline the warning first and then accept. Confirm focus after
+  the loss, retry with the second unit and verify both used airport flags in
+  a separate process. Also check an already used destination, no departure
+  airport, no destination, used origin, aircraft and ship. The initial
+  test lacked Radio, so P05 correctly hid the menu entry. The recorded
+  menu checks supply it. No fighter counts or hidden positions are shown.
+
+The [control checks](validation/m5a-transport-controls.json) cover private
+handoff, binding, advisors and bundled saves. Generated-game gestures
+passed 14 checks per size. U02, U04, U05 and W03 passed 247 focused cases.
+All 3,324 native cases passed.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -1688,9 +1717,9 @@ C01, U04 and P05 focus run passed 144 cases. The full native run passed
 | MP07 | Build or join city · C01 | desktop checked | [City sites](#city-sites). |
 | MP08 | Terrain job · W04 | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | MP09 | Pillage · W04 | desktop checked | [Work orders](#work-orders). |
-| MP10 | Transport and landfall · U05 | open | — |
+| MP10 | Transport and landfall · U05 | desktop checked | [Transport](#transport). |
 | MP11 | Paradrop · U05 | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
-| MP12 | Airlift · U05 | open | — |
+| MP12 | Airlift · U05 | desktop checked | [Transport](#transport). |
 | MP13 | Movement interruption · U02/U05 | open | — |
 | MP14 | Border encounter · U02/V04 | open | — |
 | MP15 | Hostile action · U06/V04 | open | — |
@@ -1863,10 +1892,10 @@ the specification does not remove the menu test.
 | 41b | MP02 | k | desktop checked | [Work orders](#work-orders). |
 | 420 | MP08 | p or P for Settle | desktop checked | [Work orders](#work-orders). |
 | 421 | MP09 | P | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 430 | MP10 | u | open | [Order menu context](#order-menu-context). |
+| 430 | MP10 | u | desktop checked | [Order menu context](#order-menu-context). [Transport](#transport). |
 | 440 | MP04 | g | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
 | 441 | MP11 | p | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
-| 442 | MP12 | l | open | — |
+| 442 | MP12 | l | desktop checked | [Transport](#transport). |
 | 445 | MP05 | h | desktop checked | [Unit orders](#unit-orders). |
 | 450 | MP02 | f for other roles | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
 | 451 | MP02 | s | desktop checked | [Work orders](#work-orders). |

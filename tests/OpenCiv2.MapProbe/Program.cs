@@ -51,6 +51,11 @@ if (args is ["--verify-caravan-stack", string freightBefore, string freightAfter
     DesktopHutMoveFiles.CheckCaravanStack(freightBefore, freightAfter);
     return;
 }
+if (args is ["--verify-airports", string liftFile])
+{
+    DesktopHutMoveFiles.CheckAirports(liftFile);
+    return;
+}
 if (args is ["--verify-job", string jobFile, string jobActor, string jobName])
 {
     DesktopHutMoveFiles.CheckJob(jobFile, int.Parse(jobActor, System.Globalization.CultureInfo.InvariantCulture), jobName);
@@ -76,7 +81,7 @@ if (args is ["--desktop-drop-fixture", string dropFixture, string variant] && va
     DesktopHutMoveFiles.Create(dropFixture, drop: variant);
     return;
 }
-if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity"])
+if (args is ["--desktop-order-fixture", string orderPath, "tradehome" or "rehome" or "credit" or "return" or "remove" or "worker" or "engineer" or "pillage" or "blocked" or "settle" or "last" or "join" or "crowded" or "adjacent" or "sea" or "capacity" or "coast" or "port" or "unload" or "stranded" or "lift" or "intercept" or "alone" or "used" or "busy" or "nofield" or "aircraft" or "ship"])
 {
     DesktopHutMoveFiles.Create(orderPath, stack: true, order: args[2]);
     return;
