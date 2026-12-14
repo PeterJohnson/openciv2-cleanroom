@@ -13,6 +13,14 @@ internal sealed class TechnologyEditorPanel : StackPanel
     private readonly Action<CommandId> follow;
     private readonly Action changed;
     private readonly ComboBox civilization = new() { MinWidth = 320 };
+    private readonly ListBox knowledge = new() { Height = 180, IsVisible = false, Focusable = true };
+    private readonly TextBlock key = new() { Text = "* Known · − Missing prerequisites", TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock summary = new()
+    {
+        FontWeight = FontWeight.Bold,
+        TextWrapping = TextWrapping.Wrap,
+        IsVisible = false
+    };
     private readonly ComboBox advance = new() { MinWidth = 320 };
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
@@ -45,7 +53,15 @@ internal sealed class TechnologyEditorPanel : StackPanel
         Children.Add(civilization);
         Children.Add(details);
         Children.Add(new WrapPanel { Children = { research, completeResearch } });
-        Children.Add(new TextBlock { Text = "* Known · − Missing prerequisites", TextWrapping = TextWrapping.Wrap });
+        Children.Add(key);
+        Add("knowledge", knowledge);
+        Children.Add(knowledge);
+        Children.Add(summary);
+        knowledge.SelectionChanged += (_, _) =>
+        {
+            if (!updating && knowledge.IsVisible)
+            { advance.SelectedIndex = knowledge.SelectedIndex; }
+        };
         Children.Add(advance);
         Children.Add(new WrapPanel { Children = { single, all } });
         Children.Add(new WrapPanel { Children = { Button("cancel-draft", "Cancel draft", Load), Button("reload", "Reload", Load) } });
@@ -66,9 +82,23 @@ internal sealed class TechnologyEditorPanel : StackPanel
         button.Click += (_, _) => action();
         return button;
     }
+    internal void SelectForm(DesktopWorldEditorAction? form)
+    {
+        bool completion = form == DesktopWorldEditorAction.CompleteResearch;
+        bool editing = form == DesktopWorldEditorAction.Technologies;
+        Spacing = completion || editing ? 5 : 12;
+        knowledge.IsVisible = summary.IsVisible = editing;
+        key.IsVisible = advance.IsVisible = !completion && !editing;
+        single.IsVisible = all.IsVisible = !completion;
+        research.IsVisible = completeResearch.IsVisible = !editing;
+        Controls["cancel-draft"].IsVisible = Controls["reload"].IsVisible = !completion && !editing;
+        civilization.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+    }
     internal void Clear()
     {
         inspection = null;
+        knowledge.ItemsSource = null;
+        summary.Text = "";
         pending = null;
         action = EditAction.Technology;
         civilizations = [];
@@ -96,6 +126,8 @@ internal sealed class TechnologyEditorPanel : StackPanel
         civilization.SelectedIndex = Array.FindIndex(civilizations, c => c.Slot.Value == localHuman);
         if (completion)
         { completeResearch.Focus(); }
+        else if (knowledge.IsVisible)
+        { knowledge.Focus(); }
         else
         { advance.Focus(); }
     }
@@ -107,18 +139,50 @@ internal sealed class TechnologyEditorPanel : StackPanel
         advance.ItemsSource = inspection?.Advances.Select(a => (a.Known ? "* " : a.MissingPrerequisites ? "− " : "") + a.Name).ToArray() ?? [];
         int index = inspection?.Advances.ToList().FindIndex(a => a.Advance == acceptedAdvance) ?? -1;
         advance.SelectedIndex = inspection?.Advances.Count > 0 ? Math.Max(0, index) : -1;
+        if (knowledge.IsVisible)
+        {
+            knowledge.ItemsSource = inspection?.Advances.Select(Entry).ToArray();
+            knowledge.SelectedIndex = advance.SelectedIndex;
+            if (knowledge.SelectedIndex >= 0)
+            { knowledge.ScrollIntoView(knowledge.SelectedIndex); }
+        }
         updating = false;
         var selectedCivilization = inspection is null ? null : civilizations.Single(c => c.Slot == inspection.Civilization);
         details.Text = selectedCivilization is null ? "No civilization is available."
             : $"Research: {selectedCivilization.Research} · {selectedCivilization.ResearchProgress}/{selectedCivilization.ResearchCost}"
                 + $"\nFuture technologies: {inspection!.FutureTechs}";
         feedback.Text = "";
+        Controls["reload"].IsVisible = Controls["cancel-draft"].IsVisible;
         UpdateActions();
     }
     private EditorTechnology? Selected => inspection is not null && advance.SelectedIndex >= 0 && advance.SelectedIndex < inspection.Advances.Count
         ? inspection.Advances[advance.SelectedIndex] : null;
+    private static ListBoxItem Entry(EditorTechnology item)
+    {
+        string state = item.Known ? "Known" : item.MissingPrerequisites ? "Missing prerequisites" : "Unknown";
+        var status = new TextBlock
+        {
+            Text = state,
+            FontWeight = item.Known ? FontWeight.Bold : FontWeight.Normal,
+            Width = 180,
+            TextAlignment = TextAlignment.Right
+        };
+        DockPanel.SetDock(status, Dock.Right);
+        var label = new TextBlock { Text = item.Name, TextTrimming = TextTrimming.CharacterEllipsis };
+        var row = new ListBoxItem
+        {
+            Padding = new(10, 4),
+            MinHeight = 30,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            Content = new DockPanel { Children = { status, label } }
+        };
+        AutomationProperties.SetName(row, item.Name + ", " + state);
+        return row;
+    }
+    internal EditorTechnology? Selection => Selected;
     private void UpdateActions()
     {
+        summary.Text = Selected is { } technology ? technology.Name : "No technology selected";
         single.Content = Selected?.Known == true ? "Remove selected technology" : "Give selected technology";
         all.Content = inspection is { FutureTechs: not 0 } ? "Remove all technologies" : "Give all technologies";
         single.IsEnabled = all.IsEnabled = Selected is not null && pending is null;
@@ -152,6 +216,7 @@ internal sealed class TechnologyEditorPanel : StackPanel
     {
         if (update.Status == CommandStatus.Rejected)
         {
+            Controls["reload"].IsVisible = true;
             feedback.Text = update.Code == "stale_target" ? "The world changed. Reload before applying this draft." : "Edit rejected: " + update.Code;
             return;
         }

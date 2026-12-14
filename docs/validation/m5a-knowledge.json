@@ -1,0 +1,196 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode17.json",
+    "sha256": "44d5e9d04c3c8cf427e6b959504f3042d22843a681dd364a5b82c2487dcb0158",
+    "count": 10,
+    "build": "2bb960de5d3548ea9765bab0a41e00cd5163322a3003f775a4af9ca0946fcb93",
+    "sdk": "11.0.101",
+    "driver": "37fb59229939c4952035611bd3482b890282bff7fdd0d0aa6fd5845ef100e2c3",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "1d27e7f394bbd2212d0d76e5709e45e6a55c078097e2702f1e0e67d9553f7912",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "research-completion",
+        "sha256": "7e01011cf2a44ef266bb5a6e3d38ca3f4edb2b1ef19c65961b9866e1caffe0ef",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Complete research"
+      },
+      {
+        "name": "knowledge",
+        "sha256": "6c6903475190730879685ddbbaaa7de8bcde49a9ea9239210e8b5723edabd2a9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "known",
+        "sha256": "0a48eeb398ce17240aa3058421f38619dd8f3cd91f6c14c0cfe63f7fc31986c4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "removed",
+        "sha256": "46c33482bf24b66b74d7c68ee1114bea1ad11bfcd4f4e2a01c4100ad58467d34",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode17.json",
+    "sha256": "07a5513211b0e65c8e21826ecc5129b20f21d2190961183cbed3f825cb5ac557",
+    "count": 10,
+    "build": "2bb960de5d3548ea9765bab0a41e00cd5163322a3003f775a4af9ca0946fcb93",
+    "sdk": "11.0.101",
+    "driver": "37fb59229939c4952035611bd3482b890282bff7fdd0d0aa6fd5845ef100e2c3",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "research-completion",
+        "sha256": "b1c3576abd7d41756938b25ddb9577a8bebad3e64e4ef07f308dfadf4751a420",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Complete research"
+      },
+      {
+        "name": "knowledge",
+        "sha256": "73a22a1b71b0b28a58536f0c7e8621d40c0dddc74d5aadb7ebfd10bec0244fe2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "known",
+        "sha256": "431ac207b508c980a4ae88440a17fec589f9bc72376b82b6518ec876f433c337",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "removed",
+        "sha256": "dac1d1b7367771762a800936abd436f0e570ff6103dfe2984168069ce6b09d95",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      }
+    ]
+  }
+]

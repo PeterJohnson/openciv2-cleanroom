@@ -128,10 +128,15 @@ class X11:
             self.x.XFlush(self.display)
             time.sleep(.05)
 
-    def chord(self, modifier, name, repeat=False):
-        codes = [self.x.XKeysymToKeycode(self.display, self.x.XStringToKeysym(value.encode())) for value in (modifier, name)]
+    def chord(self, modifier, name, repeat=False, *, shift=False):
+        keys = (modifier, 'Shift_L', name) if shift else (modifier, name)
+        codes = [self.x.XKeysymToKeycode(self.display, self.x.XStringToKeysym(value.encode())) for value in keys]
         if not all(codes): raise RuntimeError('No X11 chord keycode')
-        for code, pressed in [(codes[0], 1), (codes[1], 1), *([(codes[1], 1)] if repeat else []), (codes[1], 0), (codes[0], 0)]:
+        events = [(code, 1) for code in codes]
+        if repeat:
+            events.append((codes[-1], 1))
+        events.extend((code, 0) for code in reversed(codes))
+        for code, pressed in events:
             self.input.XTestFakeKeyEvent(self.display, code, pressed, 0)
             self.x.XFlush(self.display)
             time.sleep(.05)

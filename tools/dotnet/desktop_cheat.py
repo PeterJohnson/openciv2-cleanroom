@@ -77,6 +77,36 @@ def check_mode(driver, window, wait, read, args, checks):
             click("civilization.apply")
             return wait(lambda s: s.get("editorStatus") == "Change applied.")
 
+        if args.editor_case == "knowledge":
+            menu("731")
+            initial = control("technology.complete-research")
+            assert not initial["editorControls"]["technology.knowledge"]
+            capture("research-completion", initial)
+            close()
+            driver.chord("Shift_L", "F6")
+            control("technology.complete-research")
+            driver.key("Escape")
+            mode(True, True)
+            menu("732")
+            start = control("technology.apply")
+            assert not start["editorControls"]["technology.complete-research"]
+            capture("knowledge", start)
+            close()
+            driver.chord("Control_L", "F6", shift=True)
+            state = control("technology.knowledge")
+            box = state["editorControls"]["technology.knowledge"]
+            driver.click(window, dict(box, height=28))
+            time.sleep(.3)
+            selected = read()["editorTechnology"]
+            for i in range(2):
+                click("technology.apply")
+                result = wait(lambda s: s.get("editorStatus") == "Technology edit applied."
+                              and s.get("editorTechnology") and s["editorTechnology"]["Known"] != selected["Known"])
+                assert result["editorTechnology"]["Advance"] == selected["Advance"]
+                assert result["editorTechnology"]["Name"] == selected["Name"]
+                selected = result["editorTechnology"]
+                capture("known" if selected["Known"] else "removed", result)
+            close()
         if args.editor_case == "civilization":
             menu("721")
             draft = control("civilization.value")

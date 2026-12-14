@@ -2326,6 +2326,25 @@ classic menu destinations, government decisions and restoration in
 `DesktopDestructionChecks`. The latter checks removal of the selected
 civilization, cities and human control and refresh of the roster.
 
+## Research and technology edits
+
+[Generated desktop runs](validation/m5a-knowledge.json) with installed
+data and `--cheat-review --editor-case knowledge` passed 10 checks each
+at 800×600 and 1200×850. Opened completion through 731 and Shift+F6
+and dismissed the draft. Opened the technology list through 732 and
+Ctrl+Shift+F6. Gave and removed Advanced Flight, checking the same ID
+and name and the reversed knowledge flag after each edit. The first
+layout clipped a seventh row. Inspected six full rows after resizing
+the list, with the selected subject, prerequisite status, grant or
+remove action and application feedback visible together.
+
+[Desktop controls](validation/m5a-mode17-controls.json) include
+`DesktopEditorChecks` for bulk knowledge and loss,
+`DesktopEditorTechnologyChecks` for pending decisions and
+`DesktopEditorCompletionChecks` for the normal completion path,
+including Help and restored decisions. Removing a technology does
+not undo the other consequences of granting it.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2463,7 +2482,7 @@ civilization, cities and human control and refresh of the roster.
 | ED02 | Create Unit · S03 §4 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | ED03 | Reveal Map and human assignment · S03 §3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | ED04 | Year, funds and civilization edits · S03 §3 | desktop checked | [Civilization edits](#civilization-edits). |
-| ED05 | Research and technology edits · S03 §3 | open | — |
+| ED05 | Research and technology edits · S03 §3 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
 | ED06 | Change Terrain or Destroy Units · S03 §§3–4 | open | — |
 | ED07 | Edit Unit · S03 §5 | open | — |
 | ED08 | Edit City · S03 §5 | open | — |
@@ -2575,8 +2594,8 @@ the specification does not remove the menu test.
 | 713 | ED03 | Shift+F3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | 721 | ED04 | Shift+F4 | desktop checked | [Civilization edits](#civilization-edits). |
 | 722 | ED04 | Shift+F5 | desktop checked | [Civilization edits](#civilization-edits). |
-| 731 | ED05 | Shift+F6 | open | — |
-| 732 | ED05 | Ctrl+Shift+F6 | open | — |
+| 731 | ED05 | Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
+| 732 | ED05 | Ctrl+Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
 | 740 | ED04 | Shift+F7 | desktop checked | [Civilization edits](#civilization-edits). |
 | 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | open | — |
 | 750 | ED06 | Ctrl+Shift+D | open | — |

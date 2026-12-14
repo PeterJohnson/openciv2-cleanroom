@@ -2058,6 +2058,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorHeading = editor?.IsVisible == true ? editor.Heading : null,
         editorConfirming = editor?.Confirming == true,
         civilizationDetails = editor?.CivilizationDetails,
+        editorTechnology = editor?.Technology,
         editorStatus = editor?.IsVisible == true ? editor.ActionStatus : null,
         creationDraft = editor?.IsVisible == true && editor.TypeCount is { } count
             ? new { types = count, feedback = editor.CreationFeedback } : null,

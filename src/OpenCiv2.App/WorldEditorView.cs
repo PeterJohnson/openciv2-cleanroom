@@ -30,8 +30,11 @@ internal sealed partial class WorldEditorView : Border
     private DesktopWorldEditorAction? activeAction;
     private bool SingleAction => modeOnly || placing || choosingObserver || activeAction is
         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
-        DesktopWorldEditorAction.DestroyCivilization or DesktopWorldEditorAction.DestroyUnits;
-    internal string? ActionStatus => civilizations.IsEffectivelyVisible
+        DesktopWorldEditorAction.DestroyCivilization or DesktopWorldEditorAction.DestroyUnits or
+        DesktopWorldEditorAction.CompleteResearch or DesktopWorldEditorAction.Technologies;
+    internal EditorTechnology? Technology => technologies.IsEffectivelyVisible ? technologies.Selection : null;
+    internal string? ActionStatus => technologies.IsEffectivelyVisible ? ((TextBlock)technologies.Controls["feedback"]).Text
+        : civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["feedback"]).Text
         : destruction.IsEffectivelyVisible ? destruction.Warning ?? ((TextBlock)destruction.Controls["feedback"]).Text : null;
     internal string? CivilizationDetails => civilizations.IsEffectivelyVisible
@@ -373,6 +376,7 @@ internal sealed partial class WorldEditorView : Border
         choosingObserver = action is DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal;
         activeAction = action;
         civilizations.SelectForm(action);
+        technologies.SelectForm(action);
         destruction.SelectForm(action);
         control.QuickChoice = choosingObserver;
         modeNotice = null;
@@ -387,6 +391,8 @@ internal sealed partial class WorldEditorView : Border
         {
             DesktopWorldEditorAction.Reveal => "Reveal map",
             DesktopWorldEditorAction.Human => "Choose human player",
+            DesktopWorldEditorAction.CompleteResearch => "Complete research",
+            DesktopWorldEditorAction.Technologies => "Edit technologies",
             DesktopWorldEditorAction.Turn => "Set game year",
             DesktopWorldEditorAction.Money => "Change money",
             DesktopWorldEditorAction.Government => "Force government",
@@ -418,6 +424,8 @@ internal sealed partial class WorldEditorView : Border
                     {
                         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money => "civilization.value",
                         DesktopWorldEditorAction.Government => "civilization.government",
+                        DesktopWorldEditorAction.CompleteResearch => "technology.complete-research",
+                        DesktopWorldEditorAction.Technologies => "technology.knowledge",
                         DesktopWorldEditorAction.DestroyCivilization => "destruction.roster",
                         DesktopWorldEditorAction.DestroyUnits => "destruction.units",
                         DesktopWorldEditorAction.Reveal or DesktopWorldEditorAction.Human => "control.roster",
