@@ -1,0 +1,634 @@
+[
+  {
+    "width": 800,
+    "more": {
+      "path": "build/m5a/motionmore800-10/receipt.json",
+      "sha256": "92829c6480f3190b50285f646e867d4119634af412c3010ef80df258488e8d39",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "1b26faadd761ae82f88b34f1b134358c62f1335d737528805fee2789ba8e5c25",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "3a5bb2308d0331f4e2a85d359469db2d0be1bb042b56b496775835eca1c0dada",
+          "size": "800x600"
+        },
+        {
+          "name": "select",
+          "sha256": "15ee79b2660a47a797d4a420bfd6a065332e49803bb557403401ad468d60d910",
+          "size": "800x600"
+        },
+        {
+          "name": "selected-menu",
+          "sha256": "37e9d148171300b1720eeadd9eb981938306157313567c8ade2bd640c7a64428"
+        },
+        {
+          "name": "nested-movement",
+          "sha256": "e0927971a37b83ad39a15ccacd7fe1c08712fb6a7fa9613a2540dbf325995791"
+        },
+        {
+          "name": "escape-one-level",
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        },
+        {
+          "name": "more-city.manage",
+          "sha256": "504dc6604d21bb1b71186b6b8a7fbe42316ec391007e96ae553ad0a72ebc5c5d",
+          "size": "800x600"
+        },
+        {
+          "name": "city.manage",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 5,
+          "outcome": "Ready for orders"
+        },
+        {
+          "name": "more-city.prepare",
+          "sha256": "1e80949eefdca1a245c3a020e9dacd2c4872d2a5cd71d31064f8186d1e59dd99",
+          "size": "800x600"
+        },
+        {
+          "name": "city.prepare",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 6,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+        },
+        {
+          "name": "more-city.production.choose",
+          "sha256": "df66ff2c37562c602682dcb2d5059c76a35e8da1fd3fde13ae0ab1c9bc3c0492",
+          "size": "800x600"
+        },
+        {
+          "name": "city.production.choose",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 7,
+          "outcome": "Choose production for Juniper"
+        },
+        {
+          "name": "more-city.buy",
+          "sha256": "78fee14a0af5bfffa25dc5b76be7dd1228aee868774c866f8057e9b3f7cbe56f",
+          "size": "800x600"
+        },
+        {
+          "name": "city.buy",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 8,
+          "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+        },
+        {
+          "name": "more-city.production.advice",
+          "sha256": "9b54835fda41d6b33a3e36a7327a6b75bd3777b234d408d3ea26984785fb19e4",
+          "size": "800x600"
+        },
+        {
+          "name": "city.production.advice",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 9,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+        },
+        {
+          "name": "more-research.goal",
+          "sha256": "abbddfda5abc0175e7ce2445342112815af8dcc56168b0f2df8660c50d8d3054",
+          "size": "800x600"
+        },
+        {
+          "name": "research.goal",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 10,
+          "outcome": "Choose a research goal to see the advances leading to it."
+        },
+        {
+          "name": "more-civilization.history",
+          "sha256": "71c5851f7dcea53da9d875e8c9e3a61651c461d288df21f829a1369d89d5750a",
+          "size": "800x600"
+        },
+        {
+          "name": "civilization.history",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 11,
+          "outcome": "Power history\nNo completed history samples."
+        },
+        {
+          "name": "more-civilization.hall",
+          "sha256": "ef6a494c4c435e1fc28604043b56f6d895fa60440aec7cf7a2b6e3b0f75d26f4",
+          "size": "800x600"
+        },
+        {
+          "name": "civilization.hall",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 12,
+          "outcome": "Hall of Fame\nNo recorded games."
+        },
+        {
+          "name": "more-trade.commodities",
+          "sha256": "4e1b289a1f8bf68ca50a4682905f96a9f7a05d36672a00eb2ade39e15ecdf04f",
+          "size": "800x600"
+        },
+        {
+          "name": "trade.commodities",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 13,
+          "outcome": "Supply search requires knowledge of Trade."
+        },
+        {
+          "name": "more-encyclopedia",
+          "sha256": "7f03f4dc885199f39004f157d7accb0c3b8e534ca5f2d5cb9e5c597f95a1fe33",
+          "size": "800x600"
+        },
+        {
+          "name": "more-editor",
+          "sha256": "8ff58683e55180b6dde91a6e68bd8218163b52d573e1e666996e7eccdc86ec1a",
+          "size": "800x600"
+        },
+        {
+          "name": "located",
+          "sha256": "77a9744037f14a664ad52df6662a4aefbc4268c95e362f495ac9a78a52be158a",
+          "size": "800x600"
+        },
+        {
+          "name": "save",
+          "sha256": "a081beb2bb2e2e2ef7054f69ddf2a4f99041f1c1a85d6aae2a50361454512dc1"
+        },
+        {
+          "name": "media-window",
+          "sha256": "cc4f011df0f01abd3de2b143e6bd54defe33786869f6d4c322f6c0ccf2cf0ba5"
+        },
+        {
+          "name": "new-game",
+          "sha256": "e621980168cb7d29a197bbeac729dd966c19ac4c71baa3344ce2675f6adade92",
+          "size": "800x600"
+        },
+        {
+          "name": "returned",
+          "sha256": "9527cc6ce3f0480d5f37f4943303486272e0f7dcf218b48fe09152f8e9039af7",
+          "size": "800x600"
+        },
+        {
+          "name": "return-game",
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "18ffac387ce9a688a6688d773b3c01f446a84ee9093e29af7046edd8a1159cfc"
+    },
+    "title": {
+      "path": "build/m5a/guide800-nest10",
+      "driver": "e1594381ff772fd392dd7877dfd9a598fab09acda724fde2a8c32453964f9fbe",
+      "build": "18ffac387ce9a688a6688d773b3c01f446a84ee9093e29af7046edd8a1159cfc",
+      "captures": {
+        "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+        "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+        "small-invalid-size.png": "3edbc1404634ff3de688bcebe02f36cee792dbd72e8669b7ac622469c4361d47",
+        "small-size.png": "c5f3b93b64c8f05a67c62e073680627a49540733c1422e556f7e5c193e09a016",
+        "small-parameter.Climate.png": "538397080fdecea613f91fde9ea23f9711f4077fc01b1165352f78af267ff8ab",
+        "small-parameter.Age.png": "235040eddb394668f166a070ed1ec7afa8c43d83e6b8f1b67e4636d6debb465c",
+        "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+        "small-style.png": "a248300a56408c63f5d8afb850d5363905203c317cc896adf8ff5ca921732044",
+        "small-introduction.png": "4f041dbfc06f48b0eb62e70fc1027456f6d88d766a3972dc5b8d3b0d86a9e792",
+        "small-first-turn.png": "5ed1ff70c768deb0fac771903154e019f3426691c8071df832ef6f7030798de9",
+        "small-opening-1.png": "5ed1ff70c768deb0fac771903154e019f3426691c8071df832ef6f7030798de9",
+        "small-first-move-help.png": "50a8c612940030db6527f1eff3e25105c743f229dcf2c682199d8c757ac93fd4",
+        "small-first-move-return.png": "0071888bd4f3b3b1c140b971781bc3d0a446640c1c8b1e5f4e8c2ac87cc74239",
+        "small-chat-menu.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+        "small-chat-access-denied.png": "d86eacf2c128d622a157625d3420cc28f34c748b49dbb7fa2557b917ce822895",
+        "small-chat-denied.png": "451d7eab6133d635867c7708b46d2d58fd94d8ae0f6426b47054ee6c6e7ffac7",
+        "small-graphics.png": "06a1fd401f67af35b6022196e32ded6143dd153feef022c77b3ec8399f97b2c6",
+        "small-changed.png": "91ccdcd03c071a67b2e43da8f26f40ec0cc729b61f17537331e741868bdeaece",
+        "small-menu-game.png": "88143397cb347af9ff5945d9b731a76a1b4c6a8c8843ee3a1054ce9fbe41f433",
+        "small-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+        "small-menu-view.png": "dd8c2adb54f469052718e82c4384b9d10b948f962f48202adc8b3b0ca4bc9db2",
+        "small-menu-orders.png": "88af2878e5bd3da4faf01067932408fdc82ac947f49c496f14553911c3bd1f3a",
+        "small-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+        "small-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+        "small-menu-cheat.png": "a5726352d8dcf769d91ef6fab29a742e62652144cc1815d14ff26d6cd353df5c",
+        "small-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+        "small-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+        "small-music-mnemonic.png": "f46ed588bfe333663852121e0a067fe79a72f43fb59cf8b097203782ea0d3ed7",
+        "small-music-initial.png": "f46ed588bfe333663852121e0a067fe79a72f43fb59cf8b097203782ea0d3ed7",
+        "small-music-last.png": "214d78c3dc294f51826fbef04494a305b205e0c1c553e93a0da36651a406416d",
+        "small-music.png": "214d78c3dc294f51826fbef04494a305b205e0c1c553e93a0da36651a406416d",
+        "small-music-stop.png": "0b6e9730d1140ab5360bce639477646bf3524ba289f9113ea5b808f7afc3559e",
+        "small-report-501.png": "69fd092a6acb1b26788daedb6146141d7ac02b3de0dc71474a072c8809870c91",
+        "small-report-502.png": "20d0a3c8ad40de5f70b17cef8f4b2282ca58f465e639213e06bd583a9eac6f1a",
+        "small-report-504.png": "5dce88286f4763b38aa8a0a6990bb2134e89873009719ce1506889450d35710d",
+        "small-report-505.png": "14f0263c12f8d2c373a72723d8b59a039ed626e332f7237e5842e6d754acce36",
+        "small-report-506.png": "03c7fc9279f6968901c1330b8991a1c88c5d4e09cf916c3936247588d251aa72",
+        "small-report-508.png": "3e25d9d587a78f5f569f256251b51f316a92c1e78573c300c5a9f67ea1e69004",
+        "small-report-601.png": "7569925c7ca7af2b704e9d9fa9350e368477c0d1e8503a479e7cf661760a9fc3",
+        "small-report-602.png": "5138ffd7cc459849d5a40024a31bb0974d00f9b3fbff71b21086c23c8067e196",
+        "small-report-605.png": "b709382e9fd9bc860970b68766ea2e6ab085c22aba7cbe17b3fadc044e6d635b"
+      }
+    }
+  },
+  {
+    "width": 1200,
+    "more": {
+      "path": "build/m5a/motionmore1200-10/receipt.json",
+      "sha256": "c99218625e2d34c8ca0c2aa0bf21aea2febc56a37ce0867efd10abf6eb350ba6",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "4310298acba13bb8e00f43d8f3bcc3794500c54604588d4342a813c48aa3e2c3",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "131a0dbaf28a1f42541f13c87ce50228d62d3775474ddf554084a91515fc6297",
+          "size": "1200x850"
+        },
+        {
+          "name": "select",
+          "sha256": "798ce2272e23be03602525a6c7fb5a63e931984c67fe25403a3bd2b8f6e0375b",
+          "size": "1200x850"
+        },
+        {
+          "name": "selected-menu",
+          "sha256": "088c77e497e7532a9bbdbd2928ce3b335a6684695fe5539c8117c8e2f99ae240"
+        },
+        {
+          "name": "nested-movement",
+          "sha256": "e0927971a37b83ad39a15ccacd7fe1c08712fb6a7fa9613a2540dbf325995791"
+        },
+        {
+          "name": "escape-one-level",
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        },
+        {
+          "name": "more-city.manage",
+          "sha256": "0e5776faccdb0e53b6241755a37133b61a360c02ce27885c637cb0f6f3f86a67",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.manage",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 5,
+          "outcome": "Ready for orders"
+        },
+        {
+          "name": "more-city.prepare",
+          "sha256": "3be336d60991368d1eb449ab40704be2f4d20c88fb9b354dd3f6a5270a5b55ca",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.prepare",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 6,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+        },
+        {
+          "name": "more-city.production.choose",
+          "sha256": "cf47e043b1fb75002596225aa8ec3ae8e9c38e7c8d9afa46b75ef1ba56232a45",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.production.choose",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 7,
+          "outcome": "Choose production for Juniper"
+        },
+        {
+          "name": "more-city.buy",
+          "sha256": "27da319ae746eac40dfdbe1bf37c03a8a2e219d8478fc9947706c17669d3ab48",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.buy",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 8,
+          "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+        },
+        {
+          "name": "more-city.production.advice",
+          "sha256": "b2b4cded1842041340720e1df84c75b3144b756b496f095c2ff7d70a9cc4d673",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.production.advice",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 9,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+        },
+        {
+          "name": "more-research.goal",
+          "sha256": "7fa7e4ed5479bbdd630301559fa019de5ac3f820d92e638d1c148456c2fd92d7",
+          "size": "1200x850"
+        },
+        {
+          "name": "research.goal",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 10,
+          "outcome": "Choose a research goal to see the advances leading to it."
+        },
+        {
+          "name": "more-civilization.history",
+          "sha256": "f4c489e5d89ac067de72abbbe54c115b1bced7c84eeb133f72c9bf766e02dcd8",
+          "size": "1200x850"
+        },
+        {
+          "name": "civilization.history",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 11,
+          "outcome": "Power history\nNo completed history samples."
+        },
+        {
+          "name": "more-civilization.hall",
+          "sha256": "69e32e54641352ddda54ae5647d78db7a28717e83f73f42166d4abb81ebc8055",
+          "size": "1200x850"
+        },
+        {
+          "name": "civilization.hall",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 12,
+          "outcome": "Hall of Fame\nNo recorded games."
+        },
+        {
+          "name": "more-trade.commodities",
+          "sha256": "c5d6876e6072cd8f828689238793513008e2e54e55b5a0c84e974d93c0fa3466",
+          "size": "1200x850"
+        },
+        {
+          "name": "trade.commodities",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 13,
+          "outcome": "Supply search requires knowledge of Trade."
+        },
+        {
+          "name": "more-encyclopedia",
+          "sha256": "23bf1cb7f7f1a0c54f91bb8eec5d955f4891485b5cce3cd34246c799567ad2ae",
+          "size": "1200x850"
+        },
+        {
+          "name": "more-editor",
+          "sha256": "174df7c34394f7e6309200f464249da5901b74c7f9394e90fe0ae2cb94bdf820",
+          "size": "1200x850"
+        },
+        {
+          "name": "located",
+          "sha256": "ea018441f2689da1b864100c1cfc0cdd202040dec5f4b4678c873db2d293e09e",
+          "size": "1200x850"
+        },
+        {
+          "name": "save",
+          "sha256": "953b5a24f457d1b24807a972daba3679ef4d27b6ca7d6f5e44540dfb9f4c9cd6"
+        },
+        {
+          "name": "media-window",
+          "sha256": "cc4f011df0f01abd3de2b143e6bd54defe33786869f6d4c322f6c0ccf2cf0ba5"
+        },
+        {
+          "name": "new-game",
+          "sha256": "2a2b538afbbdb5c2f41574c8ec72215d304995a6913541133147c893c17c38eb",
+          "size": "1200x850"
+        },
+        {
+          "name": "returned",
+          "sha256": "0699cc53ff59c12e27713f4e7f4be04a059b2cd14b860153dbdcab84e905e85b",
+          "size": "1200x850"
+        },
+        {
+          "name": "return-game",
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "18ffac387ce9a688a6688d773b3c01f446a84ee9093e29af7046edd8a1159cfc"
+    },
+    "title": {
+      "path": "build/m5a/guide1200-nest10",
+      "driver": "e1594381ff772fd392dd7877dfd9a598fab09acda724fde2a8c32453964f9fbe",
+      "build": "18ffac387ce9a688a6688d773b3c01f446a84ee9093e29af7046edd8a1159cfc",
+      "captures": {
+        "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+        "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+        "normal-invalid-size.png": "a93bace40369492109b2c8cd0bafb3dd4dacac033c3f6f3ce655bd7b7e5350e0",
+        "normal-size.png": "df994f0311b3b8fa4f0db44ad4cc173b7368c459658feacb05e4d73cc65d19a7",
+        "normal-parameter.Climate.png": "0f236684bfb7c74e1b09b75cccf30ee56a6c52853d23b03bc829bfa41b925f3a",
+        "normal-parameter.Age.png": "e7d868edeb80a910d3994f485759deb133fba73a66d7cdc66d53561f89f53521",
+        "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+        "normal-style.png": "997c09e8e31e2adba3cfc27aae3d16b2a923d3b527e23117550f47caa52a8c69",
+        "normal-introduction.png": "510a662bcf4c91fa8dba4e5ffb85dd26d33b478b549dc52b34a87af8d4f75120",
+        "normal-first-turn.png": "059342b929749a376218cd218fa430d0511f68902931bdf37f302d60f9441db2",
+        "normal-opening-1.png": "059342b929749a376218cd218fa430d0511f68902931bdf37f302d60f9441db2",
+        "normal-first-move-help.png": "a27cb510620ccea5fb43dab02abba3bd27bb706b1341eba0873c76b630f675ea",
+        "normal-first-move-return.png": "b9bd60949f4aa445c06c5ed34b82566de6263c7375115004143a768916ce167a",
+        "normal-chat-menu.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+        "normal-chat-access-denied.png": "d86eacf2c128d622a157625d3420cc28f34c748b49dbb7fa2557b917ce822895",
+        "normal-chat-denied.png": "732b9a0eb9a01acfaaeaea47dfc7349aa1ae0380e3733264253b069770670542",
+        "normal-graphics.png": "0aa7fef8e7e1a0a1f0294b3d57bdc051d48c9d45ecfe564a225c1a257e36b218",
+        "normal-changed.png": "49c4ed0cc9a861fe4b1cc15ff4441434f39ae49156957d7d0abfb304b7325d5c",
+        "normal-menu-game.png": "88143397cb347af9ff5945d9b731a76a1b4c6a8c8843ee3a1054ce9fbe41f433",
+        "normal-menu-kingdom.png": "a8462b46b9b03968ef2bd4e8531c8a4e267190e69b2bf2a0f8a1776e63858137",
+        "normal-menu-view.png": "dd8c2adb54f469052718e82c4384b9d10b948f962f48202adc8b3b0ca4bc9db2",
+        "normal-menu-orders.png": "88af2878e5bd3da4faf01067932408fdc82ac947f49c496f14553911c3bd1f3a",
+        "normal-menu-advisors.png": "05d80b3d630a82d31da3f4371147a407d7c29f231e56521d1657ef9e7e08b7a8",
+        "normal-menu-world.png": "4b6aabcaf67ce63148472344d055810b8e28b8782b83d42f22467f48f5e10670",
+        "normal-menu-cheat.png": "a5726352d8dcf769d91ef6fab29a742e62652144cc1815d14ff26d6cd353df5c",
+        "normal-menu-editor.png": "230d5b28f007197412b8ab34be923918953f4371127c7d20f3933ec3dfcade9a",
+        "normal-menu-pedia.png": "3a333421ee81049341e82b15d248bf41a20a55643c1703ea3a5afc4a1ecaedc1",
+        "normal-music-mnemonic.png": "c0323ebd9bab1ef0935f295590b71bc25253b90e8e6ff3f9f71048aedb6472da",
+        "normal-music-initial.png": "c0323ebd9bab1ef0935f295590b71bc25253b90e8e6ff3f9f71048aedb6472da",
+        "normal-music-last.png": "39120ebf8f68312f8f121ab2b9d476eb56f0d342da28d730bc2224fb9b0f44e2",
+        "normal-music.png": "39120ebf8f68312f8f121ab2b9d476eb56f0d342da28d730bc2224fb9b0f44e2",
+        "normal-music-stop.png": "01210fa413d054b8883c6e7c969331136a023e41cd7590af145bd01b1be0be94",
+        "normal-report-501.png": "e3e88545c3c1f5e90d445d1381e1d39882c4d9ad04ad3a35b213208f97bdb0ad",
+        "normal-report-502.png": "4bad3d78b416ed1fe1895ba4badd4cc63d794655780dc5149929463f710b6cef",
+        "normal-report-504.png": "05ca9c550084052629c6196885ab37e587d8d46f11748543828074b44b34c1c9",
+        "normal-report-505.png": "3aa4e43754704db95a183ecd761410737f2373cfd157cbbea6a463912eb75542",
+        "normal-report-506.png": "0c3437f3170d9919b1a2a36bc56ab965e860998e41968a10a99c779f08a0cdd9",
+        "normal-report-508.png": "b540a106f4a4daaf4f51c18716cb559e444c85e9ee7d97f25d3921e9a4d8fec4",
+        "normal-report-601.png": "9da983d214f494a97bdb1051baef2deb9a0f8215594be2f4aea2983da77c22a0",
+        "normal-report-602.png": "5e08a00887af559e73f86359e730b9b95e7c23a6b0034928ff716cc6625db66d",
+        "normal-report-605.png": "53c3ab6200d2ba67be771cd8f3574be7668a6f3559cbd7865dac56b3d182d00a"
+      }
+    }
+  }
+]

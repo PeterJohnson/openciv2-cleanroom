@@ -643,6 +643,17 @@ def main():
                 wait(lambda s:s['menu'][chat][0]['open'] and not s.get('prompt'))
                 driver.key('Escape')
                 wait(lambda s:not s['menu'][chat][0]['open'])
+                driver.chord('Alt_L','a')
+                wait(lambda s:s['menu'][chat][0]['open'])
+                driver.key('c')
+                time.sleep(.35)
+                denied = wait(lambda s:s.get("menu"))
+                assert not denied.get('prompt') and denied.get('command') == state.get('command')
+                assert not denied['menu'][chat][-1]['enabled']
+                assert denied['menu'][chat][0]['open']
+                capture('chat-access-denied',popup=True)
+                driver.key('Escape')
+                wait(lambda s:not s['menu'][chat][0]['open'] and s.get('mapFocused'))
                 driver.chord('Control_L','c')
                 capture('chat-denied')
                 checked=wait(lambda s:(s.get('play') or {}).get('CanAct'))

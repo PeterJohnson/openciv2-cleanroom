@@ -2883,6 +2883,26 @@ text, labels after load without the original files and the editor shortcuts.
 Passed 1,594 advisor and 5,049 editor checks plus bindings, handoff and
 bundled entry, resume and autosave.
 
+## Menu dismissal
+
+[Keyboard retests](validation/m5a-depth.json) use the bundled
+`run_title_desktop.py --reports` path and the `--order more` fixture
+at both sizes. The original disabled Chat check tried the mouse and
+Ctrl+C. Adding Alt+A then C exposed a conflict with the Cheat heading.
+The first fix held the letter in Advisors but left the heading focused
+after Escape. The final runs confirm all of the following.
+
+- Chat stays disabled and Advisors stays open after C. Escape returns
+  map focus. Ctrl+C leaves play unchanged. Ctrl+P opens graphics.
+- With Juniper #2 selected, Alt+M, Home, Down twice and Right opens
+  Movement. The parent highlight is visible in the popup capture.
+  The open branch is checked separately by its command path. Escape
+  returns to More with the same city. The second Escape returns map
+  focus before city actions, file operations and Return to Game.
+- [Advisor, binding, handoff and save controls](validation/m5a-denial10-controls.json)
+  exercise the related private and modal cases. Positive network Chat
+  remains an M6 case.
+
 ## Shared access letters
 
 [French menu rerun](validation/m5a-shared-letters.json) on the prepared
@@ -3151,7 +3171,7 @@ locally and positive peer chat remains in M6.
 | 470 | MP02 | w | Alt+O, W | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
 | 480 | MP02 | Space in Move | Alt+O, V | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
 | 490 | MP02 | Ctrl+N | Alt+O, N | desktop checked | [Turn flow](#turn-flow) strip. [Turn routes](#turn-routes). |
-| 507 | NW05 | Ctrl+C | Alt+A, C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| 507 | NW05 | Ctrl+C | Alt+A, C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). [Chat denial](#menu-dismissal). |
 | 500 | AD09 | Ctrl+Shift+T | Alt+A, H | desktop checked | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). [Report routes](#report-routes). |
 | 501 | AD01 | F1 | Alt+A, S | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
 | 502 | AD02 | F2 | Alt+A, D | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |

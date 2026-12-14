@@ -1714,8 +1714,20 @@ def check_more(driver, window, wait, read, capture, checks, root, pid):
     driver.chord("Alt_L", "m")
     wait(lambda s: s["menu"][base + "city.manage"][0]["open"])
     popup("selected-menu")
+    branch = base + "move.0"
+    driver.key("Home")
+    driver.key("Down")
+    driver.key("Down")
+    driver.key("Right")
+    nested = wait(lambda s: s["menu"][branch][1]["open"])
+    assert nested["menu"][branch][0]["open"]
+    popup("nested-movement")
     driver.key("Escape")
-    wait(lambda s: not s["menu"][base + "city.manage"][0]["open"])
+    parent = wait(lambda s: not s["menu"][branch][1]["open"])
+    assert parent["menu"][branch][0]["open"] and parent["selectedCity"] == target
+    checks.append(dict(name="escape-one-level", city=target))
+    driver.key("Escape")
+    wait(lambda s: not s["menu"][base + "city.manage"][0]["open"] and s["mapFocused"])
 
     def number(s):
         return s["command"]["Correlation"]["Command"]["Value"]

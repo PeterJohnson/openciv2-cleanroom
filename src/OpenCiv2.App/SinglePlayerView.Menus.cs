@@ -82,20 +82,49 @@ internal sealed partial class SinglePlayerView
 
     private void OnMenuKey(object? sender, KeyEventArgs e)
     {
-        if (!gameMenu.IsOpen || menuContext is null || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Alt)
-            || string.IsNullOrEmpty(e.KeySymbol))
+        if (!gameMenu.IsOpen || menuContext is null || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Alt))
         { return; }
 
         var group = gameMenu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsSubMenuOpen);
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            // Leave nested popups to the toolkit. On the last level return
+            // focus to play so the next letter cannot activate a heading.
+            if (group?.Items.OfType<MenuItem>().Any(item => item.IsSubMenuOpen) == true)
+            { return; }
+            e.Handled = true;
+            gameMenu.Close();
+            if (boundPlayer is not null && hotseatGate?.IsVisible != true)
+            {
+                if (dialog.IsVisible)
+                { dialog.RestoreFocus(); }
+                else if (!desk.IsVisible && !finder.IsVisible && !optionPanel.IsVisible &&
+                    map.IsEffectivelyVisible && map.IsEffectivelyEnabled)
+                { map.Focus(); }
+            }
+            return;
+        }
+        if (string.IsNullOrEmpty(e.KeySymbol))
+        { return; }
+
         while (group?.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsSubMenuOpen) is { } child)
         {
             group = child;
         }
 
-        var matches = group?.Items.OfType<MenuItem>().Where(item => item.IsVisible && item.IsEffectivelyEnabled
+        var candidates = group?.Items.OfType<MenuItem>().Where(item => item.IsVisible
             && item.Header is AccessText caption && string.Equals(caption.AccessKey, e.KeySymbol, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (matches is not { Length: > 0 })
+        if (candidates is not { Length: > 0 })
         {
+            return;
+        }
+
+        // A disabled mnemonic still belongs to this popup. Letting the plain
+        // letter bubble can open an unrelated heading (Chat → Cheat).
+        var matches = candidates.Where(item => item.IsEffectivelyEnabled).ToArray();
+        if (matches.Length == 0)
+        {
+            e.Handled = e.KeyModifiers == KeyModifiers.None;
             return;
         }
 
