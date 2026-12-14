@@ -19,7 +19,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-04 | Map, status and orders | desktop checked | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). [Opponent pacing](#opponent-pacing). Independent play review remains in M5a-07. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). Full route sweep open. |
-| M5a-07 | Desktop play review | open | [Automated opening](#automated-opening). All six unassisted runs and independent comparisons |
+| M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). All six unassisted runs and independent comparisons |
 
 ## Baseline
 
@@ -2674,6 +2674,29 @@ focuses the map before submission can disable its button. In both
 `--turn wait` runs click End turn, verify map focus and move the View
 cursor one tile west without changing any unit. [Control checks](validation/m5a-keyfocus-controls.json)
 include binding, hotseat, 1,591 advisor and 396 bundled checks.
+
+## Established empire
+
+[Two automated X11 passes](validation/m5a-empire.json) through a prepared
+ordinary save with 18 cities and 36 units. Use
+`run_unit_orders_desktop.py --order empire` at 800×600 and 1200×850.
+The test uses synthetic rules with bundled menus. The first draft left
+unvisited cities with empty totals. The retained fixture calculates their
+economies before saving so the initial F1 report has the actual yields.
+
+- In F4 scroll down to Unrest. Open Juniper #19, inspect disorder and
+  both garrison orders, then Escape. Reopen via Return without a click.
+  Scroll to the top and visit the smaller Juniper #2. Both names remained
+  distinguishable by number. Each returned to its previous row position.
+- In F1 click the first city, Escape, then Tab and Enter through the next
+  17. Check slot and token for each visit, including rows below the fold.
+  The last row stayed visible in both layouts. Return to the map and press
+  Left. Only the initial settler moved, from (22,20) to (20,20). All 17
+  fortified units and 17 sleeping workers kept their positions and orders.
+
+[Controls](validation/m5a-empire-controls.json) cover reports and bundled
+play. This exercises the long lists and keyboard focus. Judging the pace
+and finding trouble without prompts still requires the unassisted run.
 
 ## Automated opening
 

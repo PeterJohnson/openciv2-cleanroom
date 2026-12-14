@@ -1434,6 +1434,55 @@ internal static class DesktopHutMoveFiles
                     site.Region = world.Map.TileAt(from).Region;
                     var city = towns.Create(observer, destination) ?? throw new InvalidOperationException("No test city");
                     world.Entities.Cities.At(city).Name = "Juniper";
+                    if (order == "empire")
+                    {
+                        var west = new MapPoint(from.X - 2, from.Y);
+                        world.Map.TileAt(west).Terrain = Terrain.Grassland;
+                        world.Map.TileAt(west).Region = site.Region;
+                        world.Map.TileAt(west).Features = default;
+                        MapKnowledge.Explore(world, observer.Value, west);
+                        var empireStacks = new StackOperations(world, new(100000, 128));
+                        var working = new CityWorking(world, runtime.Process.Rules.Definitions, empireStacks);
+                        var economy = new CityEconomy(world, runtime.Process.Rules, empireStacks);
+                        int count = 1;
+                        for (int y = 4; y < world.Map.Geometry.Height - 3 && count < 18; y += 6)
+                        {
+                            for (int xCity = 4; xCity < world.Map.Geometry.Width - 3 && count < 18; xCity += 8)
+                            {
+                                var p = new MapPoint(xCity, y);
+                                if (Math.Abs(p.X - from.X) < 10 && Math.Abs(p.Y - from.Y) < 6 ||
+                                    world.Map.CityOwner(p) != null || world.Entities.Units.Scanned.ToArray().Any(u => u.Token.Occupied && u.Position == p))
+                                { continue; }
+                                ref var tile = ref world.Map.TileAt(p);
+                                tile.Terrain = Terrain.Grassland;
+                                tile.Region = site.Region;
+                                tile.Owner = observer.Value;
+                                MapKnowledge.Explore(world, observer.Value, p);
+                                var town = towns.Create(observer, p) ?? throw new InvalidOperationException("No empire city");
+                                ref var entry = ref world.Entities.Cities.At(town);
+                                entry.Name = ++count == 18 ? "Juniper" : $"Hill {count:D2}";
+                                entry.Size = (sbyte)(count == 18 ? 6 : 2);
+                                entry.FoodBox = 7;
+                                entry.Flags.Disorder = count == 18;
+                                entry.WorkedTiles = new CityWorkSet().With(20, true);
+                                for (int index = 0; index < entry.Size; ++index)
+                                {
+                                    var worked = working.TilePosition(town, index);
+                                    world.Map.TileAt(worked).Terrain = Terrain.Grassland;
+                                    MapKnowledge.Explore(world, observer.Value, worked);
+                                    entry.WorkedTiles = entry.WorkedTiles.With(index, true);
+                                }
+                                var guard = create.Create(new(2), observer, p) ?? throw new InvalidOperationException("No guard");
+                                world.Entities.Units.At(guard).Orders = UnitOrder.Fortified;
+                                world.Entities.Units.At(guard).Home = town;
+                                var worker = create.Create(settler.Type, observer, p) ?? throw new InvalidOperationException("No worker");
+                                world.Entities.Units.At(worker).Orders = UnitOrder.Sleeping;
+                                world.Entities.Units.At(worker).Home = town;
+                                economy.Calculate(town);
+                            }
+                        }
+                        if (count != 18) { throw new InvalidOperationException("Insufficient sites for empire review."); }
+                    }
                     if (order is not null)
                     {
                         var definitions = runtime.Process.Rules.Definitions;

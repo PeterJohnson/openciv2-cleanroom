@@ -1,0 +1,1470 @@
+[
+  {
+    "path": "build/m5a/motionempire800-4/receipt.json",
+    "sha256": "ad9713b0ba698fed5ec847df4ce9cccfd01e7b7d738ef90919e9d4df12d558ed",
+    "driver": "2efed7bfe26933e82500d277a295cd7c4953b475b186885495c408b446394244",
+    "fixture": "9c4fb0e4965919fbb7f063a5327029381e76fa91538ceb0e745499a2d7b50c9c",
+    "checks": [
+      {
+        "name": "empire",
+        "sha256": "15c388447900d6b48a2aa0bd916e7e710d8d03072e035283065a2e63cd129ed3",
+        "size": "800x600"
+      },
+      {
+        "name": "attitudes",
+        "sha256": "3236b55bf84d5827543e53c077c3b83e16432e9324646dcd830f8389e8c2bcc0",
+        "size": "800x600"
+      },
+      {
+        "name": "tail",
+        "sha256": "9816cf00549e2f5a709b28ded293db2bee4a5209f60fb17a9a2f75909c342036",
+        "size": "800x600"
+      },
+      {
+        "name": "problem",
+        "sha256": "864272be8812afe8e39cda4a979b9ecfd30b1656bded9aabc645239a68c18378",
+        "size": "800x600"
+      },
+      {
+        "name": "problem-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Unhappy \u00b7 Size 6 \u00b7 0 happy, 2 ordinary, 4 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 560,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "cf2e82d9779efaf2b6350efac98f792da3b6ddca9137f538ba3faa8ed0e0d18a",
+        "size": "800x600"
+      },
+      {
+        "name": "refocus",
+        "sha256": "864272be8812afe8e39cda4a979b9ecfd30b1656bded9aabc645239a68c18378",
+        "size": "800x600"
+      },
+      {
+        "name": "refocus-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Unhappy \u00b7 Size 6 \u00b7 0 happy, 2 ordinary, 4 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 560,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "namesake",
+        "sha256": "504dc6604d21bb1b71186b6b8a7fbe42316ec391007e96ae553ad0a72ebc5c5d",
+        "size": "800x600"
+      },
+      {
+        "name": "namesake-return",
+        "subject": {
+          "Key": "city.1.2",
+          "Name": "Juniper",
+          "Detail": "Ordinary \u00b7 Size 1 \u00b7 0 happy, 1 ordinary, 0 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "y": 205,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status",
+        "sha256": "3fec67b227bb6eb669699ff0e605947e0d51eb0747746f375fc3e7fae4ab56e3",
+        "size": "800x600"
+      },
+      {
+        "name": "status-1",
+        "sha256": "504dc6604d21bb1b71186b6b8a7fbe42316ec391007e96ae553ad0a72ebc5c5d",
+        "size": "800x600"
+      },
+      {
+        "name": "status-1-return",
+        "subject": {
+          "Key": "city.1.2",
+          "Name": "Juniper",
+          "Detail": "Food 4 \u00b7 Shields 3 \u00b7 Trade 4\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "y": 207,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-2-return",
+        "subject": {
+          "Key": "city.2.3",
+          "Name": "Hill 02",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 2
+          },
+          "Token": {
+            "Value": 3,
+            "Occupied": true
+          }
+        },
+        "y": 252,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-3-return",
+        "subject": {
+          "Key": "city.3.4",
+          "Name": "Hill 03",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 4,
+            "Occupied": true
+          }
+        },
+        "y": 297,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-4-return",
+        "subject": {
+          "Key": "city.4.5",
+          "Name": "Hill 04",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 4
+          },
+          "Token": {
+            "Value": 5,
+            "Occupied": true
+          }
+        },
+        "y": 342,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-5-return",
+        "subject": {
+          "Key": "city.5.6",
+          "Name": "Hill 05",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 5
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "y": 387,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-6-return",
+        "subject": {
+          "Key": "city.6.7",
+          "Name": "Hill 06",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 6
+          },
+          "Token": {
+            "Value": 7,
+            "Occupied": true
+          }
+        },
+        "y": 432,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-7-return",
+        "subject": {
+          "Key": "city.7.8",
+          "Name": "Hill 07",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 7
+          },
+          "Token": {
+            "Value": 8,
+            "Occupied": true
+          }
+        },
+        "y": 477,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-8-return",
+        "subject": {
+          "Key": "city.8.9",
+          "Name": "Hill 08",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 8
+          },
+          "Token": {
+            "Value": 9,
+            "Occupied": true
+          }
+        },
+        "y": 522,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-9-return",
+        "subject": {
+          "Key": "city.9.10",
+          "Name": "Hill 09",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 9
+          },
+          "Token": {
+            "Value": 10,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-10-return",
+        "subject": {
+          "Key": "city.10.11",
+          "Name": "Hill 10",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 10
+          },
+          "Token": {
+            "Value": 11,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-11-return",
+        "subject": {
+          "Key": "city.11.12",
+          "Name": "Hill 11",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 11
+          },
+          "Token": {
+            "Value": 12,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-12-return",
+        "subject": {
+          "Key": "city.12.13",
+          "Name": "Hill 12",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 12
+          },
+          "Token": {
+            "Value": 13,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-13-return",
+        "subject": {
+          "Key": "city.13.14",
+          "Name": "Hill 13",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 13
+          },
+          "Token": {
+            "Value": 14,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-14-return",
+        "subject": {
+          "Key": "city.14.15",
+          "Name": "Hill 14",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 14
+          },
+          "Token": {
+            "Value": 15,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-15-return",
+        "subject": {
+          "Key": "city.15.16",
+          "Name": "Hill 15",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 15
+          },
+          "Token": {
+            "Value": 16,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-16-return",
+        "subject": {
+          "Key": "city.16.17",
+          "Name": "Hill 16",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 16
+          },
+          "Token": {
+            "Value": 17,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-17-return",
+        "subject": {
+          "Key": "city.17.18",
+          "Name": "Hill 17",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 17
+          },
+          "Token": {
+            "Value": 18,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-18",
+        "sha256": "273c71db5129382ddf8c175c2d61e26b7cdae4a7d44296966d3a967d7e53f637",
+        "size": "800x600"
+      },
+      {
+        "name": "status-18-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Food 14 \u00b7 Shields 4 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 564,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "last-row",
+        "sha256": "cfa012a6b55edf20f165f17d8ddaf3292313dde785a8d013069b5c047e3413ad",
+        "size": "800x600"
+      },
+      {
+        "name": "ready",
+        "sha256": "3a5bb2308d0331f4e2a85d359469db2d0be1bb042b56b496775835eca1c0dada",
+        "size": "800x600"
+      },
+      {
+        "name": "resumed",
+        "sha256": "1f800cc293678adf51d8e40841c26d81e3a6eaef22004e4fd79dec7a25396ce8",
+        "size": "800x600"
+      },
+      {
+        "name": "empire",
+        "cities": 18,
+        "units": 36,
+        "standing": 34,
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 20,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "597e3231977164683a6681041b2bea18eea14123d132c3f3d37e3160f16979ae"
+  },
+  {
+    "path": "build/m5a/motionempire1200-4/receipt.json",
+    "sha256": "00fdabc9b4579a2d45770fc1ed21941fce15418b93e36e0165ac682e7e23cf32",
+    "driver": "2efed7bfe26933e82500d277a295cd7c4953b475b186885495c408b446394244",
+    "fixture": "9b0a3f711fe13d9f709a45d96e7098377d6e8b06d83532f79e0ddd855cb82380",
+    "checks": [
+      {
+        "name": "empire",
+        "sha256": "02d3bbde9eabb9e0fc4cb9f5a9a005ad03cbe73d291a94ac40c59c7c70cedd64",
+        "size": "1200x850"
+      },
+      {
+        "name": "attitudes",
+        "sha256": "5d18fcc5d31f7d85377cdcaacee66900e62871db5dc3f1d925c94e52293e0873",
+        "size": "1200x850"
+      },
+      {
+        "name": "tail",
+        "sha256": "dcb420f42262c0c20991af84151a6e77498bbc68a1261386f2fd2e27ebe66f7d",
+        "size": "1200x850"
+      },
+      {
+        "name": "problem",
+        "sha256": "6d7cb26eace1f6f1141e8f3383cd09b95cc1e1fdcea35f2aa1c32aea72e553db",
+        "size": "1200x850"
+      },
+      {
+        "name": "problem-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Unhappy \u00b7 Size 6 \u00b7 0 happy, 2 ordinary, 4 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 810,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "return",
+        "sha256": "2339775c8b89e073b221d852fdecee28e930cf332583cbbc41cd9b5a1cf7262a",
+        "size": "1200x850"
+      },
+      {
+        "name": "refocus",
+        "sha256": "6d7cb26eace1f6f1141e8f3383cd09b95cc1e1fdcea35f2aa1c32aea72e553db",
+        "size": "1200x850"
+      },
+      {
+        "name": "refocus-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Unhappy \u00b7 Size 6 \u00b7 0 happy, 2 ordinary, 4 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 810,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "namesake",
+        "sha256": "cbcaaf88c24391dbb9a891e88bb0fc98c279ca56f9fb5b80d50a05b1f709d841",
+        "size": "1200x850"
+      },
+      {
+        "name": "namesake-return",
+        "subject": {
+          "Key": "city.1.2",
+          "Name": "Juniper",
+          "Detail": "Ordinary \u00b7 Size 1 \u00b7 0 happy, 1 ordinary, 0 unhappy. Specialists: None",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "y": 205,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status",
+        "sha256": "7ad23b4841d12a25092bd777f93e2a75afe929f11694671d4279d42f5a755f79",
+        "size": "1200x850"
+      },
+      {
+        "name": "status-1",
+        "sha256": "cbcaaf88c24391dbb9a891e88bb0fc98c279ca56f9fb5b80d50a05b1f709d841",
+        "size": "1200x850"
+      },
+      {
+        "name": "status-1-return",
+        "subject": {
+          "Key": "city.1.2",
+          "Name": "Juniper",
+          "Detail": "Food 4 \u00b7 Shields 3 \u00b7 Trade 4\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "y": 207,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-2-return",
+        "subject": {
+          "Key": "city.2.3",
+          "Name": "Hill 02",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 2
+          },
+          "Token": {
+            "Value": 3,
+            "Occupied": true
+          }
+        },
+        "y": 252,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-3-return",
+        "subject": {
+          "Key": "city.3.4",
+          "Name": "Hill 03",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 3
+          },
+          "Token": {
+            "Value": 4,
+            "Occupied": true
+          }
+        },
+        "y": 297,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-4-return",
+        "subject": {
+          "Key": "city.4.5",
+          "Name": "Hill 04",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 4
+          },
+          "Token": {
+            "Value": 5,
+            "Occupied": true
+          }
+        },
+        "y": 342,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-5-return",
+        "subject": {
+          "Key": "city.5.6",
+          "Name": "Hill 05",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 5
+          },
+          "Token": {
+            "Value": 6,
+            "Occupied": true
+          }
+        },
+        "y": 387,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-6-return",
+        "subject": {
+          "Key": "city.6.7",
+          "Name": "Hill 06",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 6
+          },
+          "Token": {
+            "Value": 7,
+            "Occupied": true
+          }
+        },
+        "y": 432,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-7-return",
+        "subject": {
+          "Key": "city.7.8",
+          "Name": "Hill 07",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 7
+          },
+          "Token": {
+            "Value": 8,
+            "Occupied": true
+          }
+        },
+        "y": 477,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-8-return",
+        "subject": {
+          "Key": "city.8.9",
+          "Name": "Hill 08",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 8
+          },
+          "Token": {
+            "Value": 9,
+            "Occupied": true
+          }
+        },
+        "y": 522,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-9-return",
+        "subject": {
+          "Key": "city.9.10",
+          "Name": "Hill 09",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 9
+          },
+          "Token": {
+            "Value": 10,
+            "Occupied": true
+          }
+        },
+        "y": 567,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-10-return",
+        "subject": {
+          "Key": "city.10.11",
+          "Name": "Hill 10",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 10
+          },
+          "Token": {
+            "Value": 11,
+            "Occupied": true
+          }
+        },
+        "y": 612,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-11-return",
+        "subject": {
+          "Key": "city.11.12",
+          "Name": "Hill 11",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 1\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 11
+          },
+          "Token": {
+            "Value": 12,
+            "Occupied": true
+          }
+        },
+        "y": 657,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-12-return",
+        "subject": {
+          "Key": "city.12.13",
+          "Name": "Hill 12",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 12
+          },
+          "Token": {
+            "Value": 13,
+            "Occupied": true
+          }
+        },
+        "y": 702,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-13-return",
+        "subject": {
+          "Key": "city.13.14",
+          "Name": "Hill 13",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 13
+          },
+          "Token": {
+            "Value": 14,
+            "Occupied": true
+          }
+        },
+        "y": 747,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-14-return",
+        "subject": {
+          "Key": "city.14.15",
+          "Name": "Hill 14",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 14
+          },
+          "Token": {
+            "Value": 15,
+            "Occupied": true
+          }
+        },
+        "y": 792,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-15-return",
+        "subject": {
+          "Key": "city.15.16",
+          "Name": "Hill 15",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 15
+          },
+          "Token": {
+            "Value": 16,
+            "Occupied": true
+          }
+        },
+        "y": 814,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-16-return",
+        "subject": {
+          "Key": "city.16.17",
+          "Name": "Hill 16",
+          "Detail": "Food 6 \u00b7 Shields 3 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 16
+          },
+          "Token": {
+            "Value": 17,
+            "Occupied": true
+          }
+        },
+        "y": 814,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-17-return",
+        "subject": {
+          "Key": "city.17.18",
+          "Name": "Hill 17",
+          "Detail": "Food 6 \u00b7 Shields 2 \u00b7 Trade 2\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 17
+          },
+          "Token": {
+            "Value": 18,
+            "Occupied": true
+          }
+        },
+        "y": 814,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "status-18",
+        "sha256": "6d7cb26eace1f6f1141e8f3383cd09b95cc1e1fdcea35f2aa1c32aea72e553db",
+        "size": "1200x850"
+      },
+      {
+        "name": "status-18-return",
+        "subject": {
+          "Key": "city.18.19",
+          "Name": "Juniper",
+          "Detail": "Food 14 \u00b7 Shields 4 \u00b7 Trade 3\nProduction: Unit 2 \u00b7 0/10 shields",
+          "Era": null,
+          "Rank": 0
+        },
+        "target": {
+          "Slot": {
+            "Value": 18
+          },
+          "Token": {
+            "Value": 19,
+            "Occupied": true
+          }
+        },
+        "y": 814,
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      },
+      {
+        "name": "last-row",
+        "sha256": "1ed7e2f565117cee0a946a828637dc572965be385c0cf6305e7e1be3ad86f57c",
+        "size": "1200x850"
+      },
+      {
+        "name": "ready",
+        "sha256": "9f2086c83b56ca856b74e80f52c2852d690894ca692b9eef70d131e471518484",
+        "size": "1200x850"
+      },
+      {
+        "name": "resumed",
+        "sha256": "2e306912ae549301627f65be30a43e6e9420eb26ae0c59980fc1ae1c049d58bf",
+        "size": "1200x850"
+      },
+      {
+        "name": "empire",
+        "cities": 18,
+        "units": 36,
+        "standing": 34,
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 20,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "597e3231977164683a6681041b2bea18eea14123d132c3f3d37e3160f16979ae"
+  }
+]

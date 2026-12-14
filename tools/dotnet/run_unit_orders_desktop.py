@@ -1659,6 +1659,86 @@ def check_site(driver, window, wait, read, capture, checks, variant):
         checks.append(dict(name=variant,reason=failed['strip'],cities=len(initial)))
 
 
+def check_empire(driver, window, wait, read, capture, checks):
+    initial = wait(lambda s: (s.get("play") or {}).get("CanAct") and s["mapFocused"])
+    active = initial["play"]["ActiveUnit"]
+    def units(s):
+        return {u["Unit"]["Slot"]["Value"]: u["Unit"] for u in s["play"]["Units"]}
+    before = units(initial)
+    assert len(before) == 36 and len(initial["cities"]["Records"]) == 18
+    assert all(sum(u["Orders"] == order for u in before.values()) == 17 for order in (2, 3))
+    capture("empire")
+    driver.key("F4")
+    report = wait(lambda s: s.get("advisorPrepared") and s["advisorKind"] == 1)
+    capture("attitudes")
+    twins = [row for row in report["advisorRows"] if row["Name"] == "Juniper"]
+    assert len(twins) == 2 and "Unhappy" in twins[-1]["Detail"] and "Unhappy" not in twins[0]["Detail"], twins
+
+    def scroll(button):
+        driver.move(window, 350, 328)
+        for _ in range(15):
+            driver.button(button, 1)
+            driver.button(button, 0)
+        time.sleep(.5)
+
+    def visit(row, name, keyboard=False):
+        key = "advisors.city." + row["Key"]
+        box = read()["advisorCities"][key]
+        if keyboard:
+            driver.key("Return")
+        else:
+            driver.click(window, box)
+        opened = wait(lambda s: s.get("cityOpen") and s.get("city"))
+        city = opened["city"]["City"]
+        target = city["City"]
+        assert row["Key"] == "city.{}.{}".format(target["Slot"]["Value"], target["Token"]["Value"])
+        assert city["Name"] == row["Name"]
+        if name == "problem":
+            assert city["Disorder"] and len(city["PresentUnits"]) == 2
+        if not name.startswith("status-") or name in ("status-1", "status-18"):
+            capture(name)
+        driver.key("Escape")
+        wait(lambda s: not s.get("cityOpen") and s.get("advisorPrepared"))
+        restored = wait(lambda s: ((s.get("advisorCities") or {}).get(key) or {}).get("y") == box["y"])
+        assert restored["play"]["ActiveUnit"] == active and units(restored) == before
+        checks.append(dict(name=name + "-return", subject=row, target=target, y=box["y"], actor=active))
+
+    scroll(5)
+    capture("tail")
+    visit(twins[-1], "problem")
+    capture("return")
+    visit(twins[-1], "refocus", keyboard=True)
+    scroll(4)
+    visit(twins[0], "namesake")
+    driver.key("Escape")
+    wait(lambda s: not s.get("advisorsOpen") and s.get("mapFocused"))
+    driver.key("F1")
+    status = wait(lambda s: s.get("advisorPrepared") and s["advisorKind"] == 0)
+    assert len(status["advisorRows"]) == 18 and len({r["Key"] for r in status["advisorRows"]}) == 18
+    capture("status")
+    for index, row in enumerate(status["advisorRows"]):
+        if index:
+            driver.key("Tab")
+            time.sleep(.25)
+        visit(row, "status-" + str(index + 1), keyboard=index > 0)
+    capture("last-row")
+    driver.key("Escape")
+    back = wait(lambda s: not s.get("advisorsOpen") and s.get("mapFocused"))
+    assert back["play"]["ActiveUnit"] == active and units(back) == before
+    capture("ready")
+    driver.key("Left")
+    slot = active["Slot"]["Value"]
+    moved = wait(lambda s: (s.get("play") or {}).get("CanAct") and units(s)[slot]["Position"] != before[slot]["Position"])
+    after = units(moved)
+    expected = dict(before[slot]["Position"])
+    expected["X"] -= 2
+    assert after[slot]["Position"] == expected and after[slot]["Token"] == active["Token"]
+    assert all(u == after[k] for k, u in before.items() if k != slot)
+    capture("resumed")
+    checks.append(dict(name="empire", cities=len(initial["cities"]["Records"]), units=len(before),
+                       standing=34, before=before[slot], after=after[slot]))
+
+
 def check_aliases(driver, window, wait, read, capture, checks):
     initial = wait(lambda s: s["mode"] == "MoveUnits" and s["play"]["CanAct"])
     driver.chord("Control_L", "o")
@@ -2557,7 +2637,7 @@ def main():
     variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
-    variants.add_argument('--order', choices=['translated','aliases','links','gap','rehome','tradehome','credit','return','remove'])
+    variants.add_argument('--order', choices=['empire','translated','aliases','links','gap','rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
@@ -2687,6 +2767,8 @@ def main():
                 check_site(driver, window, wait, read, capture, checks, args.site)
             elif args.work:
                 check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)
+            elif args.order == "empire":
+                check_empire(driver, window, wait, read, capture, checks)
             elif args.order == "aliases":
                 check_aliases(driver, window, wait, read, capture, checks)
             elif args.order:
