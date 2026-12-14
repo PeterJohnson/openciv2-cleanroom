@@ -401,6 +401,9 @@ def main():
                 checks.append({'name': 'view-enter-clears-wait'})
             driver.key('Return')
             state = checked('owned-city-open', lambda s: report(s).get('Size') == 5)
+            tribe = state['play']['Civilization']
+            assert tribe and state['cityHeading'].split('·')[2].strip() == tribe
+            checks.append({'name': 'city-heading-uses-owner-name', 'owner': tribe})
             capture('overview')
             tiles = [box for name, box in state['cityControls'].items() if name.startswith('tile.') and box]
             assert len(tiles) == 21 and all(box['width'] > 0 and box['height'] > 0 for box in tiles)

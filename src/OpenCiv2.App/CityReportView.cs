@@ -20,7 +20,11 @@ internal sealed class CityReportView : StackPanel
         AutomationProperties.SetAutomationId(this, "city-report");
         AutomationProperties.SetName(this, "City information");
     }
-    public void Show(CityManagementReport? report, RuleIconSource? icons = null, bool overview = false)
+    internal static string OwnerName(CityManagementReport report, SinglePlayerObservation? play) =>
+        play?.Observation.Observer == report.Owner && !string.IsNullOrWhiteSpace(play.Civilization)
+            ? play.Civilization : $"Civilization {report.Owner.Value}";
+
+    public void Show(CityManagementReport? report, RuleIconSource? icons = null, bool overview = false, SinglePlayerObservation? play = null)
     {
         if (ReferenceEquals(report, shown) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
@@ -41,7 +45,7 @@ internal sealed class CityReportView : StackPanel
         var r = report.Resources;
         var p = report.Production;
         var c = report.Citizens;
-        Add($"Civilization {report.Owner.Value} · Tile {report.Position.X}, {report.Position.Y} · Size {report.Size}" +
+        Add($"{OwnerName(report, play)} · Tile {report.Position.X}, {report.Position.Y} · Size {report.Size}" +
             (report.Disorder ? " · Civil disorder" : "") + (report.Celebrating ? " · Celebrating" : ""));
         Add($"Citizens: {c.Happy} happy, {report.Size - c.Happy - c.Unhappy - c.Specialists.Count} ordinary, " +
             $"{c.Unhappy - c.ExcessUnhappy} unhappy, {c.ExcessUnhappy} very unhappy.");

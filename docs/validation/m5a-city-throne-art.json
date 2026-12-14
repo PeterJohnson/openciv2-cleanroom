@@ -1,0 +1,164 @@
+{
+  "city": [
+    {
+      "path": "build/m5a/artcheck/full800.json",
+      "sha256": "60f516c32cbf202a29c8fa3fae0c7f9a917d25482b4ba0944ee266c9214eda4b",
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86",
+      "driver": "725784376c8851ef8bc10c9e92b266fed215f9a3f1e2fcf377038d03552989c6",
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+      "checks": 46,
+      "owner": "Romans",
+      "art": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "screens": {
+        "overview": "0edbc807302562c96de1df9f414a773054b3828d03c69132138c7750e6998a1f",
+        "happiness": "3fa4a8e3216c421bf901cfb9994c59f4fcc84e1156803dfe184b49a0259be410",
+        "illustration": "941b30faa3cad56241d387291d5843206c31a7a9ffbdbd1dd4a9bf2fbc67ca7b",
+        "specialist": "4f400c3f3e3808e239ac367509c9243f480d1f76e0475ecd5f954b3552d8e7ea"
+      },
+      "size": "800x600",
+      "scale": 1
+    },
+    {
+      "path": "build/m5a/artcheck/full1200.json",
+      "sha256": "9a7c9681c4a2dfb043c25ea603bfb3a9236858b3dbfae91ad155c56e32d7f238",
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86",
+      "driver": "725784376c8851ef8bc10c9e92b266fed215f9a3f1e2fcf377038d03552989c6",
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+      "checks": 46,
+      "owner": "Romans",
+      "art": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "screens": {
+        "overview": "b64d2a545aadbd91a318321227afb30ccd3b8eef230608430c3cc49a2ea2deab",
+        "happiness": "5a2dfe7b0760556c37ffd08e15e779098a51021bd7376f7094a4db8c35e8dee8",
+        "illustration": "f908025eebc8965e956f65ec79b10816b8b9b080eeefaa8adba4ecdda0955a34",
+        "specialist": "5a439c60e137bc136481331c34a969f3353c86403b99a3f2d9402511d20a812a"
+      },
+      "size": "1200x850",
+      "scale": 1
+    },
+    {
+      "path": "build/m5a/artcheck/basic.json",
+      "sha256": "6342ba4f766589ec76435cc6f3e3d9606d682666af0d6be69e3e2a476477f481",
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86",
+      "driver": "725784376c8851ef8bc10c9e92b266fed215f9a3f1e2fcf377038d03552989c6",
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+      "checks": 46,
+      "owner": "Romans",
+      "art": null,
+      "screens": {
+        "overview": "c1848bc0563457c02915cf42205212587cc1386debc00f8a48f29aa7ed59b0b7",
+        "happiness": "838dedf4df9ff20d68e0d26e48647a53fc505e9f0bc9991967e6bbf42810abdc",
+        "illustration": "89c68b9a13e551d6f8db8d6ca06ab99d21eb62004349f685ef3e6e8d41e53df3",
+        "specialist": "0d9a51949aa95adc59d43ff38ff442a74fdbc9bfbcf3d901230ef7226ebc5cd7"
+      },
+      "size": "1200x850",
+      "scale": 1
+    },
+    {
+      "path": "build/m5a/artcheck/scale2.json",
+      "sha256": "d32ab7d4a369e5e9144992cc4862f3ca390fad01de6a3871a4fe0a2557676143",
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86",
+      "driver": "725784376c8851ef8bc10c9e92b266fed215f9a3f1e2fcf377038d03552989c6",
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e",
+      "checks": 47,
+      "owner": "Romans",
+      "art": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+      "screens": {
+        "overview": "2cb611f4386a1fbd7dc9d249d3053473bac210eeda8756b2e74ff0312d31329d",
+        "happiness": "f3d9a0421b27ff8b1a8edc735b30b256c43d155314cef5fdb08da628977925d5",
+        "illustration": "87698e0f84c363172e22fcacad7eb52caed35ed7d57d15b79ee8ca03679c46ea",
+        "specialist": "369cae9c0a30a0b3439498c0df1e26c392580ebdec65846ea18e64303df7122f"
+      },
+      "size": "1200x900",
+      "scale": 1.5
+    }
+  ],
+  "upgrades": [
+    {
+      "path": "build/m5a/artcheck/pieces800-scene1/receipt.json",
+      "sha256": "187f69b82aa9c3c7b7485266bafe6d5af404435a821904c2e824df6e93336783",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "8c9eff9bdf12ccc434df78678db05e047ed04d9f493e445fe66ad294517d5f96",
+      "screens": {
+        "inspect-0": "aeb8e1395497b11b913fb23c1d3afa8ebd0a77b492720e255f31a8b7cf7884fd",
+        "award": "4cab7ddd1591015a86ae9c546a66315679f448c4a085a1a6c07f82e63a3c223f",
+        "inspect-1": "6a3f55c85ccc04f28107190ef1cad6fc305ef55aaf1639781a19d190b3900770"
+      },
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86"
+    },
+    {
+      "path": "build/m5a/artcheck/pieces1200-scene2/receipt.json",
+      "sha256": "26b8dca7a9b96bceb4ec34077a180ec56b37ff3890994633c29c7850b5f54868",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "7bc868aa868329f897dba20ba5818607e80d9ac55bbc3b413fb859f8afca1f87",
+      "screens": {
+        "inspect-0": "a77aab9bea187e106d45930143db3517e924a74548905b69c1d51f56e16509cf",
+        "award": "3bbb0a289fe900a72194caee498a049d89fb6ec2c45aa6bc4c0ec7b058f37210",
+        "keyboard-selection": "c66253f0aea1db422f39d2b49afb1330a3b9e2c1ad258218a524ffae50294b3c",
+        "inspect-1": "3199945d4f9e811f5896cb7513f36b54046e650ad939f23c53b07748420b74a4"
+      },
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86"
+    },
+    {
+      "path": "build/m5a/artcheck/decorations800-scene3/receipt.json",
+      "sha256": "c358ad7ca7a662f16b78b10c5c5a7b5fc220e4d1fa48a537e7e96bad30d34fbc",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "1cf9290da76e7505cf21a39608352ae5794d86d27e9ef82474eb1c873f93f64a",
+      "screens": {
+        "inspect-0": "8fe6d89b697957987c30627937cbd40398558bb34b0eceb1816eb580a75c9a0d",
+        "award": "bb6f233db689d03771d5a1c7e84a5ebc405849d6cf505b47d4905f8191580768",
+        "inspect-1": "e962e5361b2ab0ccc63ccc681296c94efb5181f8fdbebe50bcc382c1773d70ff"
+      },
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86"
+    },
+    {
+      "path": "build/m5a/artcheck/decorations1200-scene1/receipt.json",
+      "sha256": "599e4ede39e43b8ca2a005be7ea9cc6e9d0b9169760658fc020143ca65dec649",
+      "driver": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0",
+      "fixture": "ca2825b2c33d57e23f7524efb9ca7785a02c99190943ddbcfe994d0e07c18c5b",
+      "screens": {
+        "inspect-0": "ab52eb8df890d13b76597ab8804775be6fe5478585e225a8f18c0cf5237e93a9",
+        "award": "155c2ba5656c605ab9822f69766ebb9252a2e4ad3b6ef6e93c3731667d1e4808",
+        "keyboard-selection": "8fbdcadbf0b01ca68ffeb3093f82f1c3e49c56bd1e6345b532ef339d358b1f85",
+        "inspect-1": "a34460db8fdc349a05bd6f9501dc1a1ccbc48c0bb139fe96ee7eefc7fd0a7437"
+      },
+      "sdk": "11.0.101",
+      "build": "42ca90d14465ef9e147cae2470e5b351378f0bb9165f13921af2304a0db44a86"
+    }
+  ],
+  "controls": [
+    {
+      "path": "build/m5a/ship-regscene2/desktop-encyclopedia-ui.json",
+      "sha256": "422df03ede74bfc3a353e0553e25fa1d7a8ab90d1f8b122a20115efa0de9af5d",
+      "identity": "44cc0b23306a54d51daed29d2494b78d96c84defe2ff92068bcf81361939112d",
+      "checks": 282,
+      "screens": {
+        "native-throne": "df2e86d280768b5b110485aa9e1e80f6a776815fa1bcacaf05f7a41633f45537",
+        "classic-finished-throne": "4466be35434a6405781aa2b85c08bb3e62178e5c6ec48cced473e67dffe3c501"
+      }
+    },
+    {
+      "path": "build/m5a/ship-regscene2ed/desktop-editor.json",
+      "sha256": "d336ab2c061b542df7c3982160932827b8b934e96147ecadd80089de0dc10145",
+      "identity": "ad206e55567364a526a835d5d0ecef31fa4e2d02df294d9e5aa1bc789740a87c",
+      "checks": 5169,
+      "screens": {
+        "rule-icons/city-panorama": "6b35dba4da48994bdb99fccef60e2e4f49a8acabc8592cc5264563b74a577e14"
+      }
+    }
+  ],
+  "native": {
+    "path": "build/m5a/artcheck/native.json",
+    "sha256": "05d993bd9b1d8260f8a5196c610394809a1bf94579b49f7a3d7e878626aa1ebb",
+    "passed": 3326,
+    "sdk": "11.0.101",
+    "build": "1175f4a01c65afa2cadafddb48c4347c697ca3b740784aa5ba6acfeb0ddaae66"
+  }
+}

@@ -16,8 +16,10 @@ internal sealed class ThroneView : UserControl
     private readonly StackPanel rows = new() { Spacing = 8, Margin = new(16) };
     private readonly Border picture = new() { Margin = new(12) };
     internal ThronePresentation? Presentation { get; private set; }
-    internal ThroneView(Action close)
+    private readonly RuleIconSource? icons;
+    internal ThroneView(Action close, RuleIconSource? icons = null)
     {
+        this.icons = icons;
         IsVisible = false;
         Background = DesktopTheme.Ink;
         Foreground = DesktopTheme.Cream;
@@ -45,13 +47,13 @@ internal sealed class ThroneView : UserControl
         Conceal();
         Presentation = presentation;
         picture.VerticalAlignment = VerticalAlignment.Center;
-        picture.Child = Illustration(new(presentation));
+        picture.Child = Illustration(presentation, icons, out _);
         var room = presentation.Room;
         Add($"Civilization {room.Civilization} · Progress {room.Progress}");
         for (int i = 0; i < room.Pieces.Count; i++)
-        { Add($"Feature {i + 1} · {ThroneScene.NameOf(i)} · level {room.Pieces[i]}"); }
+        { Add($"Feature {i + 1} · {NameOf(icons, i)} · level {room.Pieces[i]}"); }
         for (int i = 0; i < room.Overlays.Count; i++)
-        { Add($"Decoration {i + 1} · {ThroneScene.NameOf(i + 100)} · {(room.Overlays[i] ? "present" : "not added")}"); }
+        { Add($"Decoration {i + 1} · {NameOf(icons, i + 100)} · {(room.Overlays[i] ? "present" : "not added")}"); }
         IsVisible = true;
         done.Focus();
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
@@ -68,7 +70,7 @@ internal sealed class ThroneView : UserControl
         Presentation = presentation;
         foreach (int id in choices)
         {
-            var button = new DialogChoiceButton(ThroneScene.NameOf(id), "");
+            var button = new DialogChoiceButton(NameOf(icons, id), "");
             AutomationProperties.SetAutomationId(button, "throne.upgrade." + id);
             button.Click += (_, _) =>
             {
@@ -85,7 +87,7 @@ internal sealed class ThroneView : UserControl
             Foreground = DesktopTheme.Gold,
             Margin = new(6, 0, 0, 12)
         };
-        var award = Award(presentation, Offers);
+        var award = Award(presentation, Offers, icons);
         award.Height = double.NaN;
         draft.Child = new Grid
         {
@@ -103,16 +105,30 @@ internal sealed class ThroneView : UserControl
             { first.Focus(); }
         }, Avalonia.Threading.DispatcherPriority.Input);
     }
-    private static Control Illustration(ThroneScene scene)
+    private static string NameOf(RuleIconSource? icons, int id) =>
+        icons?.HasAtlas == true ? ThroneArtwork.NameOf(id) : ThroneScene.NameOf(id);
+
+    private static Control Illustration(ThronePresentation presentation, RuleIconSource? icons, out Action<int> highlight)
     {
-        scene.Width = 640;
-        scene.Height = 440;
+        Control scene;
+        if (icons?.HasAtlas == true)
+        {
+            var artwork = new ThroneArtwork(presentation, icons);
+            scene = artwork.Scene;
+            highlight = artwork.Highlight;
+        }
+        else
+        {
+            var drawing = new ThroneScene(presentation) { Width = 640, Height = 440 };
+            scene = drawing;
+            highlight = drawing.Highlight;
+        }
         return DesktopTheme.Frame(new Viewbox { Child = scene, Stretch = Stretch.Uniform }, dark: true);
     }
 
-    internal static Control Award(ThronePresentation presentation, IReadOnlyDictionary<int, DialogChoiceButton> choices)
+    internal static Control Award(ThronePresentation presentation, IReadOnlyDictionary<int, DialogChoiceButton> choices, RuleIconSource? icons)
     {
-        var scene = new ThroneScene(presentation);
+        var picture = Illustration(presentation, icons, out var highlight);
         var list = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         foreach (var (id, button) in choices)
         {
@@ -121,7 +137,7 @@ internal sealed class ThroneView : UserControl
                 continue;
             }
 
-            var name = ThroneScene.NameOf(id);
+            var name = NameOf(icons, id);
             var text = id >= 100 ? "Add " + name : $"{name}   {presentation.Room.Pieces[id]} → {presentation.Room.Pieces[id] + 1}";
             AutomationProperties.SetName(button, name + " · " + AutomationProperties.GetName(button));
             button.Template = new Avalonia.Controls.Templates.FuncControlTemplate<DialogChoiceButton>((owner, _) => new Border
@@ -132,7 +148,7 @@ internal sealed class ThroneView : UserControl
             });
             void Mark()
             {
-                scene.Highlight(id);
+                highlight(id);
                 foreach (var row in list.Children)
                 {
                     row.Opacity = row == button ? 1 : .82;
@@ -142,9 +158,8 @@ internal sealed class ThroneView : UserControl
             button.GotFocus += (_, _) => Mark();
             list.Children.Add(button);
         }
-        var picture = Illustration(scene);
         Grid.SetColumn(list, 1);
-        scene.Highlight(choices.Keys.First(k => k >= 0));
+        highlight(choices.Keys.First(k => k >= 0));
         return new Grid { ColumnDefinitions = new("*,182"), ColumnSpacing = 12, Height = 308, Margin = new(0, 0, 10, 0), Children = { picture, list } };
     }
     private void Add(string text) => rows.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });

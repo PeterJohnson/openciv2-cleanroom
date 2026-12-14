@@ -229,7 +229,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             CloseCity, map, CycleCity, CityUnitAction);
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
-        throne = new(CloseThrone);
+        throne = new(CloseThrone, icons);
         credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction, LocateAdvisorCasualty);
         DetachedFromVisualTree += (_, _) => { StopSound(); ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
@@ -1893,7 +1893,7 @@ internal sealed partial class SinglePlayerView : UserControl
         RefreshNotices(view.Notices);
         var prepared = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own)) : null;
         var report = prepared?.City;
-        cityReport.Show(cityDirty ? null : report, icons);
+        cityReport.Show(cityDirty ? null : report, icons, play: play);
         productionChoices = presentation.SelectedCity is { } productionTarget
             ? Observe(() => owner.Player?.ObserveProductionChoices(productionTarget)) : null;
         if (observationError is not null)
@@ -2204,6 +2204,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,
+        cityHeading = cityManagement.Heading,
         cityFeedback = cityManagement.Feedback,
         cityExitAction = cityManagement.IsVisible ? cityManagement.ExitAction : null,
         productionAdvice = boundPlayer is not null && cityManagement.IsVisible ? cityManagement.Advice : null,

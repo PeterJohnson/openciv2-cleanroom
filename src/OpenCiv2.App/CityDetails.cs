@@ -12,7 +12,7 @@ namespace OpenCiv2.App;
 
 internal static class CityDetails
 {
-    internal static Control Happiness(CityManagementReport city, CityDisplayDetails? prepared)
+    internal static Control Happiness(CityManagementReport city, CityDisplayDetails? prepared, RuleIconSource? icons)
     {
         if (prepared is null)
         {
@@ -30,7 +30,15 @@ internal static class CityDetails
             for (int i = 0; i < workers; i++)
             {
                 int mood = i < stage.Happy ? 1 : i < workers - stage.Unhappy ? 0 : i < workers - stage.Excess ? -1 : -2;
-                faces.Children.Add(new CityOverview.Face(mood) { Width = 26, Height = 28 });
+                faces.Children.Add(CityOverview.Portrait(icons, mood, i, prepared.CitizenStyle, small: true));
+            }
+            foreach (int role in city.Citizens.Specialists)
+            {
+                if (icons?.Citizen(7 + role, prepared.CitizenStyle, small: true) is not { } portrait)
+                { continue; }
+                var image = new RuleIconControl { Width = 15, Height = 26 };
+                image.Show(portrait, role switch { 1 => "Entertainer", 2 => "Tax collector", _ => "Scientist" });
+                faces.Children.Add(image);
             }
             CityOverview.Place(row, faces, 1, 0);
             CityOverview.Place(row, new TextBlock

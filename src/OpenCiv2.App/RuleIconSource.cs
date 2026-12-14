@@ -17,6 +17,12 @@ internal sealed class RuleIconSource(AssetAtlas? stock = null)
         selection = value;
         ++Version;
     }
+    internal bool HasAtlas => stock is not null;
+    internal RgbaImage? Artwork(string key) => stock is null ? null : Image(key);
+    internal RgbaImage? Citizen(int kind, int style, bool small = false) =>
+        kind is >= 0 and < 11 && style is >= 0 and < 4
+            ? Artwork(small ? $"crop/file/people/{2 + 16 * kind},137,15,26" : $"crop/file/people/{2 + 28 * kind},{6 + 31 * style},27,30")
+            : null;
     internal RgbaImage? Technology(int category, int epoch) => Image(RuleIconBindings.Technology(category, epoch));
     internal RgbaImage? Building(int item) => Image(RuleIconBindings.Building(item));
     internal RgbaImage? Government(int item) => Image(RuleIconBindings.Government(item));

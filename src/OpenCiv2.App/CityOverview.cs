@@ -120,6 +120,16 @@ internal static class CityOverview
         return grid;
     }
 
+    internal static Control Portrait(RuleIconSource? icons, int mood, int index, int style, bool small = false)
+    {
+        int kind = 2 * (1 - mood) + (index & 1);
+        if (icons?.Citizen(kind, style, small) is not { } art)
+        { return new Face(mood) { Width = 26, Height = 28 }; }
+        var image = new RuleIconControl { Width = small ? 15 : 26, Height = small ? 26 : 28 };
+        image.Show(art, mood switch { 1 => "Happy", 0 => "Content", -1 => "Unhappy", _ => "Very unhappy" });
+        return image;
+    }
+
     internal sealed class Face(int mood) : Control
     {
         public override void Render(DrawingContext dc)

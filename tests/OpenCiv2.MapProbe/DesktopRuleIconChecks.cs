@@ -29,6 +29,20 @@ internal static partial class DesktopEditorChecks
         for (int i = 1; i <= 66; i++) { Require(stock.Building(i) is { Width: > 0, Height: > 0 }, "stock building/wonder icon binding exists"); }
         Require(stock.Building(0) is null && stock.Building(67) is null && stock.Technology(5, 0) is null, "invalid rule icon identifiers are not clamped");
         Require(ReferenceEquals(stock.Building(1), stock.Building(1)), "immutable stock icon decode is cached");
+        for (int kind = 0; kind < 11; ++kind)
+        {
+            for (int style = 0; style < 4; ++style)
+            { Require(stock.Citizen(kind, style) is { Width: > 0 }, "full citizen art by era, mood, parity and role"); }
+            Require(stock.Citizen(kind, 0, small: true) is { Height: > 0 }, "compact Happiness citizen art");
+        }
+        Require(CityOverview.Portrait(null, 0, 0, 0) is CityOverview.Face
+            && CityOverview.Portrait(stock, -2, 1, 3) is RuleIconControl portrait
+            && ReferenceEquals(portrait.Pixels, stock.Citizen(7, 3)), "very unhappy citizen uses the second portrait and fallback works without graphics");
+        for (int item = 1; item <= 66; ++item)
+        {
+            if (item == 8 || item is >= 35 and <= 38) { continue; }
+            Require(CityArtwork.FacilityKey(item) is { } key && stock.Artwork(key) is not null, "panorama building and wonder binding");
+        }
         uint[] palette = Enumerable.Range(0, 256).Select(i => 0x201000u + (uint)i).ToArray();
         var family = ClassicAssetFamily.Load(ClassicAssetKind.Technology, AssetSheet(7));
         for (int i = 0; i < 20; i++) { family.Replace(ClassicAssetKind.Technology, i, Solid((byte)(20 + i))); }
@@ -130,6 +144,17 @@ internal static partial class DesktopEditorChecks
         source.Select(null); city.Show(report, true, true, "", null, source);
         Require(ReferenceEquals(Find(city, "city-management.facility.38").Pixels, source.Building(38)), "removing custom icons restores pinned stock art");
         CaptureCity("city-stock");
+        ((Button)city.Controls["view"]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        CaptureCity("city-panorama");
+        var panorama = city.Panorama ?? throw new InvalidOperationException("City view did not open");
+        var art = panorama.GetLogicalDescendants().OfType<RuleIconControl>().Select(icon => icon.Pixels).ToArray();
+        Require(art.Contains(source.Artwork("resource/cv.dll/gifs/350")) && art.Contains(source.Artwork("city/buildings.palace"))
+            && art.Contains(source.Artwork("city/wonders.pyramids")) && art.Contains(source.Artwork("city/wonders.cure-for-cancer")),
+            "City View paints its site, palace, first and final wonders");
+        panorama.ReturnButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(!city.Viewing && submitted == 1, "return from panorama issues no command");
+        var fallback = new CityPanorama(report, null, null, () => { });
+        Require(!fallback.GetLogicalDescendants().OfType<IllustratedScene>().Any(), "City View remains available without a graphics package");
         readOnly.Show(null, source); city.Conceal(); Require(readOnly.Children.Count == 0 && !city.IsVisible, "concealing city information clears its icon rows");
         cityWindow.Close(); Dispatcher.UIThread.RunJobs();
 

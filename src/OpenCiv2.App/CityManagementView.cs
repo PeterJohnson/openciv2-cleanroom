@@ -68,6 +68,7 @@ internal sealed partial class CityManagementView : Border
     private ulong generation;
     private string? restoreFocus;
     private CityWorkMap? labor;
+    internal string? Heading => IsVisible ? title.Text : null;
     internal string? Feedback => IsVisible ? message.Text : null;
     internal int? WorkTile => IsVisible ? labor?.Current : null;
     private Action? dismissOrders;
@@ -143,7 +144,8 @@ internal sealed partial class CityManagementView : Border
         shownIcons = icons;
         iconVersion = icons?.Version ?? -1;
         shownChoices = productionChoices;
-        title.Text = $"{report.Name}   ·   Size {report.Size}  ·  Civ {report.Owner.Value}" +
+        string tribe = CityReportView.OwnerName(report, play);
+        title.Text = $"{report.Name}   ·   Size {report.Size}  ·  {tribe}" +
             (report.Disorder ? "   ·   Disorder" : report.Celebrating ? "   ·   Celebrating" : "");
         ToolTip.SetTip(title, title.Text);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -163,7 +165,7 @@ internal sealed partial class CityManagementView : Border
 
             var scene = map?.Scene;
             var appearance = scene?.Contains(report.Position) == true ? scene.Objects(report.Position).City?.Details?.Appearance.Value : null;
-            panorama = new CityPanorama(report, icons, appearance, Dismiss);
+            panorama = new CityPanorama(report, icons, appearance, Dismiss, prepared);
             shell.Children[0].IsVisible = false;
             shell.Children.Add(panorama);
         }));
@@ -229,7 +231,7 @@ internal sealed partial class CityManagementView : Border
                 ++index;
                 ++count;
             }
-            var face = new Face(mood) { Width = 26, Height = 28 };
+            var face = Portrait(icons, mood, index - count, prepared?.CitizenStyle ?? 0);
             string feeling = mood switch { 1 => "Happy", 0 => "Content", -1 => "Unhappy", _ => "Very unhappy" };
             string label = compact ? $"{count} {feeling}" : feeling;
             AutomationProperties.SetName(face, label);
@@ -254,6 +256,18 @@ internal sealed partial class CityManagementView : Border
                 specialist.Padding = new(3, 1);
                 specialist.Margin = new(1);
                 specialist.HorizontalContentAlignment = HorizontalAlignment.Center;
+            }
+            if (icons?.Citizen(7 + c.Specialists[i], prepared?.CitizenStyle ?? 0) is { } portrait)
+            {
+                var image = new RuleIconControl { Width = 23, Height = 25 };
+                image.Show(portrait, role);
+                specialist.Content = compact ? image : new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 3,
+                    Children = { image, new TextBlock { Text = role, VerticalAlignment = VerticalAlignment.Center } }
+                };
+                specialist.Padding = new(3, 1);
             }
             AutomationProperties.SetName(specialist, $"Citizen {citizen + 1} · {role}");
             ToolTip.SetTip(specialist, $"{role} · {hint}");
@@ -350,7 +364,7 @@ internal sealed partial class CityManagementView : Border
             facilities.Children.Add(row);
         }
         var information = new CityReportView();
-        information.Show(report, icons);
+        information.Show(report, icons, play: play);
         int selected = changedCity ? 0 : tabs.SelectedIndex;
         tabs.Items.Clear();
         tabs.Background = DesktopTheme.Cream;
@@ -515,7 +529,7 @@ internal sealed partial class CityManagementView : Border
         Place(units, Panel($"Trade · Pollution {report.Resources.Pollution}", trade), 0, 1, 2);
         var unitPanel = new StackPanel { Children = { orders, units } };
         Tab("units", "Units & trade", unitPanel);
-        Tab("happiness", "Happiness", CityDetails.Happiness(report, prepared));
+        Tab("happiness", "Happiness", CityDetails.Happiness(report, prepared, icons));
 
         if (map is not null)
         {

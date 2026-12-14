@@ -82,6 +82,26 @@ internal static class DesktopEncyclopediaViewChecks
                 && throne.GetLogicalDescendants().OfType<TextBlock>().Count(t => t.Text?.StartsWith("Decoration ", StringComparison.Ordinal) == true) == 7,
                 "all eight piece and seven overlay identities are visible");
             Capture((native ? "native" : "classic") + "-throne.png", 800, 600);
+            var live = throne.Presentation!;
+            var painted = throne.GetLogicalDescendants().OfType<IllustratedScene>().Single();
+            Require(painted.Children.OfType<RuleIconControl>().Count() >= 5, "starting room shows its background and four supplied pieces");
+            var finished = live with
+            {
+                Room = live.Room with
+                {
+                    Pieces = new(Enumerable.Repeat((byte)4, 8)),
+                    Overlays = new(Enumerable.Repeat(true, 7))
+                }
+            };
+            throne.Open(finished);
+            Capture((native ? "native" : "classic") + "-finished-throne.png", 1200, 850);
+            Require(throne.GetLogicalDescendants().OfType<IllustratedScene>().Single().Children.OfType<RuleIconControl>().Count() == 18,
+                "all upgrades, paired columns and braziers, and seven ornaments appear");
+            var fallback = new ThroneView(() => { });
+            fallback.Open(live);
+            Require(fallback.GetLogicalDescendants().OfType<ThroneScene>().Any(), "room retains the drawn fallback without the atlas");
+            fallback.Conceal();
+            throne.Open(live);
             Layout(); Layout();
             Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && rng == runtime.GameplayRandom.Capture()
                 && presentationRng == runtime.PresentationRandom.Capture(), "throne viewing and painting preserve world and both RNGs");

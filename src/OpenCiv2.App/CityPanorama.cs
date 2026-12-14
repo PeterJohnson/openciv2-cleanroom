@@ -17,7 +17,7 @@ internal sealed class CityPanorama : Grid
     internal double Offset => viewport.Offset.X;
     internal Button ReturnButton => done;
 
-    internal CityPanorama(CityManagementReport report, RuleIconSource? icons, MapCityAppearance? appearance, Action dismiss)
+    internal CityPanorama(CityManagementReport report, RuleIconSource? icons, MapCityAppearance? appearance, Action dismiss, CityDisplayDetails? details = null)
     {
         this.dismiss = dismiss;
         Background = DesktopTheme.Ink;
@@ -32,6 +32,31 @@ internal sealed class CityPanorama : Grid
             HorizontalAlignment = HorizontalAlignment.Center
         };
         Children.Add(title);
+        var canvas = icons?.HasAtlas == true ? CityArtwork.Compose(report, icons, details) : DrawFallback(report, icons, appearance);
+        double width = canvas.Width;
+        var scene = new LayoutTransformControl { Child = canvas, VerticalAlignment = VerticalAlignment.Center };
+        viewport = new ScrollViewer
+        {
+            Content = scene,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
+        };
+        CityOverview.Place(this, viewport, 0, 1);
+        CityOverview.Place(this, done, 0, 2);
+        AutomationProperties.SetAutomationId(done, "city-management.dismiss-view");
+        done.Click += (_, _) => dismiss();
+        viewport.SizeChanged += (_, _) =>
+        {
+            // Leave room for the horizontal scrollbar. Keep the skyline and captions together.
+            var scale = Math.Clamp((viewport.Bounds.Height - 20) / canvas.Height, 0.5, 1);
+            scene.LayoutTransform = new ScaleTransform(scale, scale);
+            viewport.Offset = new(Math.Max(0, (width * scale - viewport.Bounds.Width) / 2), 0);
+        };
+        Loaded += (_, _) => done.Focus();
+    }
+
+    private static Canvas DrawFallback(CityManagementReport report, RuleIconSource? icons, MapCityAppearance? appearance)
+    {
         double width = Math.Max(1280, 155 * report.Facilities.Count + 80);
         var canvas = new Canvas { Width = width, Height = 455 };
         canvas.Children.Add(new Landscape(report.Size) { Width = width, Height = 455 });
@@ -63,25 +88,7 @@ internal sealed class CityPanorama : Grid
             Canvas.SetTop(block, 309);
             canvas.Children.Add(block);
         }
-        var scene = new LayoutTransformControl { Child = canvas, VerticalAlignment = VerticalAlignment.Center };
-        viewport = new ScrollViewer
-        {
-            Content = scene,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
-        };
-        CityOverview.Place(this, viewport, 0, 1);
-        CityOverview.Place(this, done, 0, 2);
-        AutomationProperties.SetAutomationId(done, "city-management.dismiss-view");
-        done.Click += (_, _) => dismiss();
-        viewport.SizeChanged += (_, _) =>
-        {
-            // Leave room for the horizontal scrollbar. Keep the skyline and captions together.
-            var scale = Math.Clamp((viewport.Bounds.Height - 20) / canvas.Height, 0.5, 1);
-            scene.LayoutTransform = new ScaleTransform(scale, scale);
-            viewport.Offset = new(Math.Max(0, (width * scale - viewport.Bounds.Width) / 2), 0);
-        };
-        Loaded += (_, _) => done.Focus();
+        return canvas;
     }
 
     internal bool Handle(Key key)

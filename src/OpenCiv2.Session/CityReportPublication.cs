@@ -75,7 +75,19 @@ public sealed partial class SessionRuntime
                 rules.Units[unit.Type.Value].Role == RuleRole.Settle ? work.SettlerFood : 0, unhappy));
         }
         var prepared = new PreparedCityReport(new(state.Identity, state.Session, state.Revision, report.Owner), report);
-        state.CityDetails.Add(prepared, new(new(stages), new(support)) { UnrestrictedSales = PlayerProduction.UnrestrictedSales(world) });
+        // P06 uses different era tests for portraits and the illustrated city.
+        bool Knows(int id) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, id);
+        bool modern = Knows(AdvanceIds.Electronics) && Knows(AdvanceIds.Automobile);
+        bool middle = Knows(AdvanceIds.Invention) && Knows(AdvanceIds.Philosophy);
+        bool river = report.Tiles.Any(t => (t.Index < 8 || t.Index == 20)
+            && t.Food is not null && world.Map.Geometry.InBounds(t.Position) && world.Map.TileAt(t.Position).River);
+        state.CityDetails.Add(prepared, new(new(stages), new(support))
+        {
+            UnrestrictedSales = PlayerProduction.UnrestrictedSales(world),
+            CitizenStyle = modern ? 3 : Knows(AdvanceIds.Industrialization) ? 2 : middle ? 1 : 0,
+            PanoramaVariant = Facility(BuildingIds.Superhighways) ? 3 : modern ? 2 : middle ? 1 : 0,
+            Site = world.Entities.Cities.At(report.City.Slot).Flags.Coastal ? CitySite.Coast : river ? CitySite.River : CitySite.Inland
+        });
         state.CityReports[report.City] = prepared;
     }
 

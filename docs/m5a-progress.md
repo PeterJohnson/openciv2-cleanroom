@@ -23,6 +23,38 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## City and throne artwork follow-up
+
+[Graphics and input retests](validation/m5a-city-throne-art.json) cover
+the supplied full atlas on Linux. The earlier screenshots and names below
+describe the builds captured at the time.
+
+- **P06.** The city heading and Info panel use the observing owner's tribe
+  name. The desktop fixture showed Romans. With the atlas selected, the
+  citizen row uses era, mood, alternating portraits and specialist roles.
+  Happiness uses the compact set. City View layers houses, improvements,
+  wonders and walls over the site and era background. Placement is local
+  to the view and uses neither simulation nor presentation randomness.
+  The cleanroom coastal fixture showed the palace, temple and library.
+  The editor probe also checked the two ends of the wonder range.
+- **P09.** The full room uses the atlas pieces for throne, dais, columns,
+  arch, rug, braziers, tapestry and medallion. A finished room can show
+  all seven ornaments. The drawn room and city fallback remain available
+  without the package. Checked the mouse and keyboard upgrade routes at
+  800×600 and 1200×850, including the saved result after each choice.
+- **Runs.** City management passed 46 checks at each standard size, 47
+  at 800×600 logical and 150% scale, and 46 without the graphics package
+  at 1200×850. The first scaled display constrained the initial window.
+  A larger virtual display allowed the intended resize. One decoration
+  run tried to click the following research question before layout finished.
+  Its repeat passed. The first panorama assertion compared images from
+  different caches. Comparing against the view's source passed in the
+  5,169-check editor run. The Civilopedia and throne run passed 282 checks.
+  The combined build and test job stopped before producing a native report.
+  The standalone native rerun passed 3,326 cases.
+  These are cleanroom regressions. The [human review](testing/m5a-review-record.md)
+  remains open.
+
 ## Layout review
 
 The [baseline](#baseline) records the problems at entry. The comparisons

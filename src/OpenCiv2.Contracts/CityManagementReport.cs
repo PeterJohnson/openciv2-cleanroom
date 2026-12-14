@@ -28,6 +28,8 @@ public sealed record CityManagementReport(CityTarget City, CivilizationSlot Owne
     public OwnedList<string> CommodityNames { get; init; } = OwnedList<string>.Empty;
 }
 
+public enum CitySite { Coast, River, Inland }
+
 public sealed record CityMoodStage(int Stage, int Happy, int Unhappy, int Excess, bool Display);
 public sealed record CityUnitSupport(UnitTarget Unit, int Shields, int Food, int Unhappy);
 
@@ -37,5 +39,8 @@ public sealed record PreparedCityReport(LiveObservation Observation, CityManagem
 /// persisted city record is independent of window-specific presentation data.</summary>
 public sealed record CityDisplayDetails(OwnedList<CityMoodStage> Mood, OwnedList<CityUnitSupport> Support)
 {
+    public int CitizenStyle { get; init; }
+    public int PanoramaVariant { get; init; }
+    public CitySite Site { get; init; } = CitySite.Inland;
     public bool UnrestrictedSales { get; init; }
 }

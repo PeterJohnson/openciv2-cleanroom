@@ -646,7 +646,7 @@ internal sealed partial class InteractionDialogView : UserControl
                 {
                     if (value == -1)
                     {
-                        choices.Children.Add(ThroneView.Award(award, buttons));
+                        choices.Children.Add(ThroneView.Award(award, buttons, icons));
                         choices.Children.Add(button);
                     }
                 }
