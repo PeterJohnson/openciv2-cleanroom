@@ -18,11 +18,14 @@ internal static class GpuMapMatrix
         using var gl = new MapProbeGlContext();
         MapPresentationChecks.Run(atlas, fonts, output, gl.Context);
         var (native, classic) = NativeMapMatrix.OverrideChecks(contentCases);
+        var standalone = OpenCiv2.Platform.Native.ClassicArtwork.Capture(
+            Path.Combine(contentCases, "scenario"), Path.Combine(contentCases, "installation")).Selection;
         var results = new List<object>();
-        foreach (var (theme, art) in new (string, MapArtSelection?)[] { ("stock", null), ("native", native), ("classic", classic) })
+        foreach (var (theme, art) in new (string, MapArtSelection?)[] { ("stock", null), ("native", native), ("classic", classic), ("classic-only", standalone) })
             foreach (int density in new[] { 1, 2 })
             {
-                using var retained = new MapPainter(atlas, fonts, art);
+                var source = theme == "classic-only" ? null : atlas;
+                using var retained = new MapPainter(source, fonts, art);
                 foreach (string id in MapGallery.Cases)
                 {
                     var board = MapGallery.Open(id);
@@ -37,6 +40,15 @@ internal static class GpuMapMatrix
                         Check(id + "-changed", board, changed, camera, null, null);
                         Check(id + "-pan", board, changed, camera with { X = camera.X + 13, Y = camera.Y - 7 }, null, null);
                         Check(id + "-zoom", board, changed, camera with { Zoom = camera.Zoom * 1.25 }, null, null);
+                        if (theme == "classic-only" && id == "Mixed")
+                        {
+                            var moving = camera with { Zoom = 1.25 };
+                            for (int n = 0; n < 10; n++)
+                            {
+                                moving = moving.Pan(n % 3 == 0 ? 2900 : -1750, n % 2 == 0 ? -1000 : 940, board.Map, 1920, 1080);
+                                Check(id + "-distant-" + n, board, changed, moving, null, null);
+                            }
+                        }
                         retained.RecoverResources();
                         Check(id + "-recovery", board, changed, camera, null, null);
                         var observer = new MapScene(board.Map with { Identity = board.Map.Identity with { Observer = new(2) }, Units = new([]), Cities = new([]) });
@@ -62,9 +74,9 @@ internal static class GpuMapMatrix
                     using var fresh = SKSurface.Create(gl.Context, true, info);
                     using var currentGpu = experiment ? SKSurface.Create(gl.Context, true, info) : null;
                     using var expected = SKSurface.Create(info);
-                    using var serial = new MapPainter(atlas, fonts, art, parallelForeground: false, packGroundTextures: false);
-                    using var freshPainter = new MapPainter(atlas, fonts, art);
-                    using var currentPainter = experiment ? new MapPainter(atlas, fonts, art) : null;
+                    using var serial = new MapPainter(source, fonts, art, parallelForeground: false, packGroundTextures: false);
+                    using var freshPainter = new MapPainter(source, fonts, art);
+                    using var currentPainter = experiment ? new MapPainter(source, fonts, art) : null;
                     actual.Canvas.Scale(density);
                     fresh.Canvas.Scale(density);
                     expected.Canvas.Scale(density);

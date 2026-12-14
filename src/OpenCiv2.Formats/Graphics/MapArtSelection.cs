@@ -30,6 +30,19 @@ public sealed partial class MapArtSelection
         Diagnostics = new(diagnostics);
     }
 
+    public MapArtSelection Over(MapArtSelection? fallback)
+    {
+        if (fallback is null)
+        { return this; }
+        var combined = fallback.images.ToDictionary();
+        foreach (var pair in images)
+        { combined[pair.Key] = pair.Value; }
+        var roles = fallback.colors.ToDictionary();
+        foreach (var pair in colors)
+        { roles[pair.Key] = pair.Value; }
+        return new(combined, roles, [.. fallback.Sources, .. Sources], [.. fallback.Diagnostics, .. Diagnostics]);
+    }
+
     public MapImageOverride? Image(string key) => images.GetValueOrDefault(key);
 
     public uint Color(int role, uint defaultColor) =>
@@ -41,7 +54,7 @@ public sealed partial class MapArtSelection
             : (defaultColor, defaultColor);
 
     public static MapArtSelection Load(Func<string, Stream>? native = null, Func<string, Stream?>? scenario = null,
-        Func<string, Stream?>? installation = null)
+        Func<string, Stream?>? installation = null, Action<string, byte[]?>? capture = null)
     {
         var images = new Dictionary<string, MapImageOverride>(StringComparer.Ordinal);
         var colors = new Dictionary<int, FactionColors>();
@@ -158,6 +171,13 @@ public sealed partial class MapArtSelection
                 var r = ClassicAssetLayout.Cell(binding.Kind, binding.Cell);
                 images[binding.Key] = new(icons.Crop(r.X, r.Y, r.Width, r.Height));
             }
+            string[] yields = ["food", "production", "trade"];
+            string[] rates = ["luxury", "gold", "science"];
+            for (int i = 0; i < 3; i++)
+            {
+                images["economy/" + yields[i]] = new(icons.Crop(1 + i * 15, 305, 14, 14));
+                images["economy/" + rates[i]] = new(icons.Crop(49 + i * 11, 345, 10, 10));
+            }
             // P03 §5: map-facing interface sprites.
             Add(icons, catalog.Overlays["selection"], 199, 256);
             Add(icons, catalog.Overlays["grid"], 199, 289);
@@ -165,6 +185,36 @@ public sealed partial class MapArtSelection
             Add(icons, catalog.Disorder, 166, 223);
             for (int i = 0; i < catalog.Explosion.Count; i++)
             { Add(icons, catalog.Explosion[i], 1 + 33 * i, 356); }
+        }
+        if (Resolve("PEOPLE") is { } people)
+        {
+            for (int kind = 0; kind < 11; ++kind)
+            {
+                for (int era = 0; era < 4; ++era)
+                { Citizen(2 + 28 * kind, 6 + 31 * era, 27, 30); }
+                Citizen(2 + 16 * kind, 137, 15, 26);
+            }
+            void Citizen(int x, int y, int width, int height) =>
+                images[$"crop/file/people/{x},{y},{width},{height}"] = new(people.Crop(x, y, width, height));
+        }
+        if (Resolve("EDITORPT", installationOnly: true) is { } tools)
+        {
+            for (int i = 0; i < 15; i++)
+            {
+                int x = 1 + 33 * i;
+                images[$"crop/file/editorpt/{x},447,32,32"] = new(tools.Crop(x, 447, 32, 32));
+            }
+        }
+        if (Resolve("TILES86", installationOnly: true) is { } tiles)
+        {
+            int[] columns = [2, 200, 68, 134, 332, 266];
+            foreach (int x in columns)
+            { images[$"crop/resource/tiles.dll/gifs/86/{x},68,34,34"] = new(tiles.Crop(x, 68, 34, 34)); }
+            for (int i = 0; i < 4; i++)
+            {
+                int x = 2 + 66 * i;
+                images[$"crop/resource/tiles.dll/gifs/86/{x},200,64,64"] = new(tiles.Crop(x, 200, 64, 64));
+            }
         }
         return new(images, colors, sources, diagnostics);
 
@@ -174,7 +224,7 @@ public sealed partial class MapArtSelection
             images[key] = new(sheet.Crop(x, y, logical.X, logical.Y), marker, flag);
         }
 
-        IndexedMapSheet? Resolve(string sheet)
+        IndexedMapSheet? Resolve(string sheet, bool installationOnly = false)
         {
             foreach (var (open, name, prefix) in new (Func<string, Stream?>?, string, string)[]
             {
@@ -182,13 +232,7 @@ public sealed partial class MapArtSelection
                 (installation, sheet + ".GIF", "installation")
             })
             {
-                if (open is null)
-                {
-                    continue;
-                }
-
-                using var stream = open(name);
-                if (stream is null)
+                if (open is null || installationOnly && prefix == "scenario")
                 {
                     continue;
                 }
@@ -196,6 +240,9 @@ public sealed partial class MapArtSelection
                 string source = $"{prefix}/{name}";
                 try
                 {
+                    using var stream = open(name);
+                    if (stream is null)
+                    { continue; }
                     var bytes = Read(stream, IndexedMapSheet.MaxBytes);
                     // File selection preserves the admitted format, regardless of bytes under a different suffix.
                     if (name.EndsWith(".BMP", StringComparison.Ordinal) != bytes.AsSpan().StartsWith("BM"u8))
@@ -205,11 +252,13 @@ public sealed partial class MapArtSelection
 
                     var decoded = IndexedMapSheet.Decode(bytes);
                     sources.Add(new(source, Hash(bytes)));
+                    capture?.Invoke(source, bytes);
                     return decoded;
                 }
-                catch (InvalidDataException error)
+                catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
                 {
-                    diagnostics.Add($"{source}: {error.Message}");
+                    capture?.Invoke(source, null);
+                    diagnostics.Add($"{source}: " + (error is InvalidDataException ? error.Message : "Cannot open a unique, readable sheet"));
                 }
             }
             return null;

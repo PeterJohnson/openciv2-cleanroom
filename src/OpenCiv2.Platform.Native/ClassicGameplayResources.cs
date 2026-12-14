@@ -28,6 +28,7 @@ public sealed class ClassicGameplayResources
     public string MediaHome { get; }
     public ClassicTextSnapshot Text { get; }
     public OwnedList<ClassicGameplayWave> Waves { get; }
+    public ClassicArtwork? Artwork { get; }
     public ClassicAssetArchive Graphics { get; }
     public ClassicEncyclopediaResources Encyclopedia { get; }
     public ClassicCouncilResources Council { get; }
@@ -42,8 +43,9 @@ public sealed class ClassicGameplayResources
 
     public ClassicGameplayResources(string working, ClassicGameplayTextContext context,
         string scenarioDirectory, string mediaHome, ClassicTextSnapshot text, OwnedList<ClassicGameplayWave> waves,
-        ClassicAssetArchive? graphics = null, ClassicCouncilVideos? councilVideos = null, ClassicWonderVideos? wonderVideos = null, ClassicHeraldVideos? heraldVideos = null, ClassicEndingVideos? endingVideos = null, ClassicLaunchVideos? launchVideos = null)
+        ClassicAssetArchive? graphics = null, ClassicCouncilVideos? councilVideos = null, ClassicWonderVideos? wonderVideos = null, ClassicHeraldVideos? heraldVideos = null, ClassicEndingVideos? endingVideos = null, ClassicLaunchVideos? launchVideos = null, ClassicArtwork? artwork = null)
     {
+        Artwork = artwork;
         Working = working;
         Context = context;
         ScenarioDirectory = scenarioDirectory;
@@ -69,10 +71,13 @@ public sealed class ClassicGameplayResources
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
+    public ClassicGameplayResources WithArtwork(ClassicArtwork artwork) =>
+        new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, artwork);
+
     public ClassicGameplayResources WithGraphics(ClassicAssetArchive graphics)
     {
         ArgumentNullException.ThrowIfNull(graphics);
-        return new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos);
+        return new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork);
     }
     public bool WaveExists(string path) => ReadWave(path) is not null;
     public OwnedList<byte>? ReadWave(string path) => waves.TryGetValue(path, out var bytes) ? bytes
@@ -153,7 +158,7 @@ public sealed class ClassicGameplayResources
         var captured = CaptureWaves(storage, Working, paths, Waves);
         var movies = scenario == ScenarioDirectory ? WonderVideos : ClassicWonderVideos.Capture(storage, scenario, MediaHome);
         var heralds = scenario == ScenarioDirectory ? HeraldVideos : ClassicHeraldVideos.Capture(storage, scenario, MediaHome);
-        return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics, CouncilVideos, movies, heralds, EndingVideos, LaunchVideos);
+        return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics, CouncilVideos, movies, heralds, EndingVideos, LaunchVideos, Artwork);
     }
 
     private ClassicTextSnapshot CaptureEncyclopediaText(string scenario)
@@ -213,7 +218,7 @@ public sealed class ClassicGameplayResources
         var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes } : w).ToList();
         if (!waves.ContainsKey(destination))
         { replacement.Add(new(destination, bytes)); }
-        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos), new(paths.Order(StringComparer.Ordinal)));
+        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork), new(paths.Order(StringComparer.Ordinal)));
     }
 
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,

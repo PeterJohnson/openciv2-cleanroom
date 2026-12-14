@@ -237,3 +237,26 @@ components may be uncaptured. The enclosing bound adds
 canonical encoding and no implicit launch lookup. Graphics/wave replacement and
 scenario-folder refresh preserve this selected home input. The archive contains
 media, not a pending-launch checkpoint.
+
+### OC2GRC08 desktop artwork
+
+Version 08 extends the 07 body immediately before its SHA-256, under the
+same aggregate limit. Launch media can be uncaptured in this version.
+An i32 count (0–8) precedes selected P03 sheets in resolver order.
+Each has a resource identity string (scenario/NAME.BMP, scenario/NAME.GIF
+or installation/NAME.GIF), i32 byte length (1–4194304) and the exact indexed
+file. An i32 count (0–20) precedes rejected candidates, each represented
+by its logical identity string. Resolver traversal must consume both lists
+exactly, with valid format and dimensions for each selected sheet. All other
+inputs are absent. Opening failures and invalid files both replay as a
+rejection, without retaining paths or invalid bytes. No machine setting
+is restored. The accepted graphics archive still applies last. Versions
+01–07 retain their existing meaning.
+
+The rejection list is followed by i32 illustration count (0–384), then
+strictly ordinal-sorted identifier strings, i32 PNG lengths and PNG bytes.
+A length of −1 marks a rejected illustration, including a single
+`desktop-art.json` rejection for an invalid index. Otherwise require 1–4194304
+bytes, 32 MiB aggregate, a known identifier, the AtlasPng profile and
+24 million decoded pixels aggregate. Never follow names during recovery.
+Older readers reject the new magic. Classic SAV/HOT layouts are unchanged.

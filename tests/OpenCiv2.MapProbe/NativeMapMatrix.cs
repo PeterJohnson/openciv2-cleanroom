@@ -147,6 +147,29 @@ internal static partial class NativeMapMatrix
         HighTierGroundBatchChecks(atlas, fonts);
         OverviewPixelsChecks(painter, output);
         var (native, replacement) = OverrideChecks(contentCases);
+        var loose = OpenCiv2.Platform.Native.ClassicArtwork.Capture(
+            Path.Combine(contentCases, "scenario"), Path.Combine(contentCases, "installation")).Selection;
+        var world = MapGallery.Open("Mixed").Map;
+        var live = new MapScene(world);
+        using (var retained = new MapPainter(null, fonts, loose))
+        {
+            long revision = retained.SetScene(live);
+            var position = BoardCamera(world);
+            for (int i = 0; i < 16; i++)
+            {
+                int w = i % 4 < 2 ? 800 : 1200, h = w == 800 ? 600 : 850;
+                double scale = i % 3 == 1 ? 1.5 : 1;
+                position = (position with { Zoom = i % 4 == 1 ? .75 : 1.25 }).Pan(i % 3 == 0 ? 2100 : -1550, i % 2 == 0 ? -600 : 650, world, w, h);
+                using var fresh = new MapPainter(null, fonts, loose);
+                using var actual = SKSurface.Create(new SKImageInfo((int)(w * scale), (int)(h * scale)));
+                using var expected = SKSurface.Create(new SKImageInfo((int)(w * scale), (int)(h * scale)));
+                actual.Canvas.Scale((float)scale);
+                expected.Canvas.Scale((float)scale);
+                var current = retained.Draw(actual.Canvas, revision, position, w, h, scale, null);
+                var reference = fresh.Draw(expected.Canvas, fresh.SetScene(live), position, w, h, scale, null);
+                Require(current.Error is null && reference.Error is null && Pixels(actual) == Pixels(expected), "no-atlas distant camera retained/fresh equality " + i);
+            }
+        }
         StartupGroundPreparationChecks(atlas, fonts, native);
         LiveArtReplacementChecks(atlas, fonts, native, replacement, output);
         OwnerColorPixelChecks(atlas, fonts, null, output);

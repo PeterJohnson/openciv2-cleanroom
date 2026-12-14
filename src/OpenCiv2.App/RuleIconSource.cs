@@ -19,7 +19,7 @@ internal sealed partial class RuleIconSource(AssetAtlas? stock = null)
     }
     internal bool HasAtlas => stock is not null;
     private HashSet<string>? artwork;
-    internal RgbaImage? Artwork(string key) => stock is not null &&
+    internal RgbaImage? Artwork(string key) => selection?.Image(key) is not null || stock is not null &&
         (artwork ??= new(stock.Sprites.Select(s => s.Key), StringComparer.Ordinal)).Contains(key) ? Image(key) : null;
     internal RgbaImage? Leader(int? portrait) => !CustomRules && portrait is >= 0 and < 42 ? Artwork($"resource/mk.dll/gifs/{220 + portrait}") : null;
     internal RgbaImage? Agreement(string treaty)

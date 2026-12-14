@@ -46,6 +46,7 @@ public static class DesktopHost
                 native = null,
                 scenario = null,
                 installation = null,
+                artOnly = null,
                 showcase = null,
                 coldView = null;
             string? mediaRoot = null;
@@ -78,7 +79,10 @@ public static class DesktopHost
                     case "--scenario-art" when scenario is null:
                         scenario = args[i + 1];
                         break;
-                    case "--installation-art" when installation is null:
+                    case "--classic-art" when artOnly is null && installation is null:
+                        artOnly = args[i + 1];
+                        break;
+                    case "--installation-art" when installation is null && artOnly is null:
                         installation = args[i + 1];
                         break;
                     case "--game" when gameMode is null && args[i + 1] is "new" or "riverbend" or "alder-valley" or "generated" or "loaded":
@@ -179,8 +183,8 @@ public static class DesktopHost
                 video: new WebpVideoPlayer(new NativeAudio(), OperatingSystem.IsLinux() ? new NativeVideoPlayer(mediaDecoder, new NativeAudio()) : null))
                 .GetAwaiter().GetResult();
             SeamApp.ConfigureMapRenderer(RendererPreferences.Load(rendererSettings, renderer, gpuCache));
-            bool overrides = native is not null || scenario is not null || installation is not null;
-            if ((assets is null) != (fonts is null) || overrides && assets is null)
+            bool overrides = native is not null || scenario is not null || installation is not null || artOnly is not null;
+            if (assets is not null && fonts is null)
             {
                 throw Usage();
             }
@@ -200,26 +204,32 @@ public static class DesktopHost
                 throw Usage();
             }
 
+            DesktopStockMedia.ScenarioArt = scenario;
+            DesktopStockMedia.InstallationArt = artOnly ?? installation;
+            (AssetAtlas Atlas, PinnedFonts Fonts)? savedGraphics = null;
             long admissionStart = 0, admissionEnd = 0;
             if (!localGame && showcase is null && gameMode != "riverbend")
             {
                 var graphics = new GraphicsPreferences(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                graphics.LoadArtwork();
                 SeamApp.GraphicsPreferences = graphics;
-                if (assets is null && graphics.Load() is { } remembered)
+                if (graphics.Load() is { } remembered && assets is null && fonts is null && showcase is null)
                 {
-                    SeamApp.ConfigureGraphics(remembered.Atlas, remembered.Fonts);
+                    savedGraphics = remembered;
+                    if (native is null)
+                    { SeamApp.ConfigureGraphics(remembered.Atlas, remembered.Fonts); }
                 }
             }
-            if (assets is not null && fonts is not null)
+            if (fonts is not null || native is not null || overrides && (showcase is not null || gameMode == "riverbend"))
             {
                 admissionStart = Stopwatch.GetTimestamp();
-                var atlas = PinnedGraphics.LoadAtlas(new ContentDirectory(assets).OpenRead);
-                var fontBytes = PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
-                var selected = overrides ? MapArtSelection.Load(
+                var atlas = assets is null ? savedGraphics?.Atlas : PinnedGraphics.LoadAtlas(new ContentDirectory(assets).OpenRead);
+                var fontBytes = fonts is null ? savedGraphics?.Fonts : PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
+                var selected = overrides && (showcase is not null || gameMode == "riverbend") ? MapArtSelection.Load(
                     native is not null ? new ContentDirectory(native).OpenRead : null,
                     scenario is not null ? new ContentDirectory(scenario).OpenClassicLeaf : null,
-                    installation is not null ? new ContentDirectory(installation).OpenClassicLeaf : null) : null;
+                    (artOnly ?? installation) is { } artRoot ? new ContentDirectory(artRoot).OpenClassicLeaf : null) : null;
                 if (selected is not null)
                 {
                     foreach (string warning in selected.Diagnostics)
@@ -228,7 +238,8 @@ public static class DesktopHost
                     }
                 }
 
-                SeamApp.ConfigureGraphics(atlas, fontBytes, selected);
+                SeamApp.ConfigureGraphics(atlas, fontBytes, showcase is not null || gameMode == "riverbend" ? selected :
+                    native is not null ? MapArtSelection.Load(new ContentDirectory(native).OpenRead) : null);
                 admissionEnd = Stopwatch.GetTimestamp();
             }
 
@@ -443,5 +454,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--media ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--gameplay PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--media ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT|--classic-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--gameplay PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

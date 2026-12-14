@@ -73,6 +73,19 @@ unit-import frames and rejects untracked changes, even if subsequently restored.
 `DesktopGraphicsReplay` applies and verifies the same owned resource chain without
 source access. Rendering refresh remains separate from persistence.
 
+The [desktop art selection](content/desktop-art.md) belongs to each game.
+`GraphicsPreferences.Artwork` holds the local installation and next-game
+choice. `DesktopStockMedia.SelectArtwork` resolves acquisition policy.
+Generated games and the F06 content callback capture an immutable
+`Platform.Native/ClassicArtwork`. Setup receives its read-only selection.
+`MapArtSelection` maps indexed files and optional data-only PNG bindings
+to renderer and desktop keys. PEOPLE supplies full and compact portraits.
+The desktop owner exposes `BaselineArt` alongside the mutable editor archive.
+OC2GRC08 and OC2ENV09 carry admitted bytes and rejected logical identities
+separately from that archive. The restored resolver never opens live files.
+The graphics profile itself stays local. Native package export retains
+its existing explicit resource roles.
+
 `MapArtSelection.ApplyAccepted` layers UNITS, CITIES and accepted terrain over
 the owner's fixed baseline selection. CITIES maps all 48 style/size/wall
 variants, all 16 flags, fortification/fortress/airbase sprites and owner-tinted

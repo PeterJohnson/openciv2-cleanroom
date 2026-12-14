@@ -74,6 +74,14 @@ internal sealed partial class SinglePlayerView
             actions.Children.Add(button);
         }
 
+        var dependency = new TextBlock
+        {
+            Text = "Classic files depend on nearby scenario artwork. Choose a native save to keep the artwork with the game.",
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = DesktopTheme.Ink,
+            IsVisible = false
+        };
+        box.Children.Add(dependency);
         box.Children.Add(notice);
         box.Children.Add(actions);
         void Identify(string id, Control control)
@@ -133,6 +141,7 @@ internal sealed partial class SinglePlayerView
                 return;
             }
 
+            dependency.IsVisible = !formats[format.SelectedIndex].Native && HasScenarioArt;
             var path = formats[format.SelectedIndex].Path;
             string stem = new((details?.FileStem ?? "game").Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray());
             name.Text = Path.Combine(Path.GetDirectoryName(path)!, (Extension(path) == ".oc2save" ? owner is HotseatDesktopGame ? "Hotseat-" : "Single-" : "") + stem + Extension(path));

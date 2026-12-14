@@ -573,7 +573,7 @@ public sealed partial class MapPainter
             pieces.Clear();
             foreach (var sprite in selected)
             {
-                if (!textures.HasStock && sprite.Layer != TileArtLayer.Ground)
+                if (!textures.HasImage(sprite.Key) && sprite.Layer != TileArtLayer.Ground)
                 {
                     continue;
                 }

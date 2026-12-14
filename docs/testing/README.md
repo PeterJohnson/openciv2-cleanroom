@@ -6,6 +6,9 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+For desktop artwork changes run the [M5b scenario and rendering checks](m5b-artwork.md).
+Keep generated scenario folders, settings and captures in separate destinations.
+
 For desktop UI changes, follow the [M5a acceptance checks](../m5a-desktop.md#acceptance-checks)
 alongside the M5 regressions below. Record visual review and hands-on play
 separately from automated action and replay results. For M5a-05, use the

@@ -22,11 +22,13 @@ internal sealed partial class WorldEditorView
         _ => ("crop/file/editorpt/133,447,32,32", 509)
     };
 
+    internal static Control ToolLabel(RuleIconSource icons, string? name) =>
+        RuleIconControl.WithSymbol(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center },
+            icons.Artwork(Tool(name).Icon), name ?? "Editor", 18);
+
     private void DecorateTools(RuleIconSource icons)
     {
-        scope.ItemTemplate = new FuncDataTemplate<string>((name, _) =>
-            RuleIconControl.WithSymbol(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center },
-                icons.Artwork(Tool(name).Icon), name ?? "Editor", 18));
+        scope.ItemTemplate = new FuncDataTemplate<string>((name, _) => ToolLabel(icons, name));
 
         // Only the editor action owns this cursor. Map targeting and text entry
         // continue to use their own pointers. The arrow tip is at the top left.

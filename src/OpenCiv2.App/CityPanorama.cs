@@ -32,7 +32,7 @@ internal sealed class CityPanorama : Grid
             HorizontalAlignment = HorizontalAlignment.Center
         };
         Children.Add(title);
-        var canvas = icons?.HasAtlas == true ? CityArtwork.Compose(report, icons, details) : DrawFallback(report, icons, appearance);
+        var canvas = icons is not null && CityArtwork.Available(icons, details) ? CityArtwork.Compose(report, icons, details) : DrawFallback(report, icons, appearance);
         double width = canvas.Width;
         var scene = new LayoutTransformControl { Child = canvas, VerticalAlignment = VerticalAlignment.Center };
         viewport = new ScrollViewer

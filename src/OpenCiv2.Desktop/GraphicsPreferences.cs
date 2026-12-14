@@ -4,7 +4,7 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 
 /// <summary>Desktop-local package roots. Keep installation paths out of saves and content profiles.</summary>
-internal sealed class GraphicsPreferences(string directory) : IGraphicsPreferences
+internal sealed partial class GraphicsPreferences(string directory) : IGraphicsPreferences
 {
     private readonly NativeByteStore store = new(Path.Combine(directory, "settings"));
     private const string Key = "graphics";

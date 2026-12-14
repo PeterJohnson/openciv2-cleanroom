@@ -41,6 +41,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     }
     public OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => disposed ? null : Game.ReadMenuContent();
     private Func<ClassicAssetArchive>? graphics;
+    public MapArtSelection? BaselineArt { get; private set; }
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public ThronePresentation? ReadThrone() => disposed ? null : Game.ReadThrone();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
@@ -122,12 +123,13 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
         { throw new InvalidOperationException("Desktop encyclopedia already attached"); }
         encyclopedia = prepare;
     }
-    public void ConfigureGraphics(Func<ClassicAssetArchive> read)
+    public void ConfigureGraphics(Func<ClassicAssetArchive> read, MapArtSelection? baseline = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         ArgumentNullException.ThrowIfNull(read);
         if (graphics is not null)
         { throw new InvalidOperationException("Desktop graphics already attached"); }
+        BaselineArt = baseline;
         graphics = read;
     }
     internal bool IsDisposed => disposed;

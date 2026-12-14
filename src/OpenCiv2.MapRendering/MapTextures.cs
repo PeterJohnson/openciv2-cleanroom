@@ -122,7 +122,7 @@ internal sealed class MapTextures : IDisposable
         }
     }
 
-    public bool HasStock => atlas is not null;
+    public bool HasImage(string key) => atlas is not null || selected?.Image(key) is not null;
 
     public bool SelectArt(MapArtSelection? selection)
     {
@@ -196,7 +196,7 @@ internal sealed class MapTextures : IDisposable
             }
             if (atlas is null)
             {
-                return Add(request.Key, CreatePreview(key, request.Logical));
+                return Add(request.Key, request.Replacement is { } selectedPixels ? ReadPixels(key, selectedPixels) : CreatePreview(key, request.Logical));
             }
 
             if (GpuPreparation && EncodedSources && request.Key.Tier == 0)

@@ -1,6 +1,9 @@
 # Desktop content options
 
-**Proposed for Linux single-player and hotseat.** Keep the
+**Linux single-player and hotseat.** The [art guide](desktop-art.md)
+describes the M5b implementation. Sound and Civilopedia selection and the
+combined exercise remain follow-up plans. The requirements below retain
+their original scope. Keep the
 [M5a playtest build](../testing/m5a-review-record.md) fixed. M5b covers
 classic art. Sound and Civilopedia have separate acceptance checks so a
 player can use any combination. Existing [desktop options](../BUILDING.md#avalonia-desktop)
@@ -69,9 +72,9 @@ launch choices override remembered settings for that run. Preserve
 and the optional opening movie. Document the new per-family switches when
 implemented. The new art preference grants no movie or script access.
 
-## Where the existing paths diverge
+## Starting point before M5b
 
-| Area | What works today | Change needed |
+| Area | Starting behavior | Change needed |
 | --- | --- | --- |
 | Art | [Program](../../src/OpenCiv2.Desktop/Program.cs) loads art overrides with explicit atlas and font paths. [MapArtSelection](../../src/OpenCiv2.Formats/Graphics/MapArtSelection.cs) reads five sheet families. | Resolve the actual candidate's files on every start, retry and replacement. Remove the atlas dependency for supported classic images. |
 | Sound | [DesktopStockMedia](../../src/OpenCiv2.Desktop/DesktopStockMedia.cs) captures classic event waves and selected unit effects. [The game view](../../src/OpenCiv2.App/SinglePlayerView.Sound.cs) can play a stock effect. | Make the base selectable and report acquisition failures consistently across event and ordinary playback. |

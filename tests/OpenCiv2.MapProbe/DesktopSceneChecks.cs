@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using OpenCiv2.App;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
@@ -97,6 +99,88 @@ internal static partial class DesktopEditorChecks
         Require(Layers(flight).Count(l => l.Pixels == icons.Artwork("ship/engine-active")) == 8
             && SpaceshipView.Assembly(display, null) is null, "P07 engines use launch state and missing atlas retains diagram fallback");
         Capture(flight, "ship-flight");
+
+        // Data-only desktop illustrations. Use independent PNGs at their authored sizes,
+        // including asymmetric part shapes and a background with no atlas behind it.
+        var directory = Path.Combine(root, "pictures");
+        Directory.CreateDirectory(directory);
+        var index = new Dictionary<string, string>();
+        void Picture(string id, int width, int height, uint color)
+        {
+            string leaf = id + ".png";
+            index.Add(id, leaf);
+            using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(width, height));
+            surface.Canvas.Clear(SkiaSharp.SKColors.Transparent);
+            using var paint = new SkiaSharp.SKPaint { Color = new(color) };
+            surface.Canvas.DrawRect(0, 0, width, height, paint);
+            paint.Color = new(0xFFFFD779);
+            paint.IsStroke = true;
+            paint.StrokeWidth = 2;
+            surface.Canvas.DrawRect(2, 2, width - 4, height - 4, paint);
+            surface.Canvas.DrawCircle(width / 2f, height / 2f, Math.Min(width, height) / 4f, paint);
+            using var image = surface.Snapshot();
+            using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(Path.Combine(directory, leaf), png.ToArray());
+        }
+        foreach (string name in new[] { "hall", "orbit" }) { Picture(name, 640, 480, 0xff152745); }
+        foreach (string name in new[] { "arch", "rug", "dais", "columns", "tapestry", "brazier", "throne", "ceiling-medallion" })
+        {
+            for (int level = 1; level <= 4; level++) { Picture($"{name}-{level}", 48, 68, 0xff84384a); }
+        }
+        for (int i = 0; i < 7; i++) { Picture($"bonus-{i}", 54, 52, 0xff84384a); }
+        foreach (string name in new[] { "structural-dock", "structural-cross", "structural-elbow", "structural-spine", "propulsion", "fuel", "solar", "habitation", "life-support" })
+        { Picture("ship-" + name, 62, 32, 0xff267486); }
+        Picture("panorama-10", 1280, 480, 0xff366d66);
+        for (int i = 0; i < 4; i++) { Picture("house-" + i, 40, 54, 0xff823a22); }
+        Picture("facility-1", 80, 110, 0xff984881);
+        Picture("advance-0", 160, 100, 0xff845871);
+        Picture("editor-2", 32, 32, 0xff467149);
+        Picture("pointer-508", 32, 32, 0xff754945);
+        Picture("leader-0", 137, 168, 0xff704474);
+        Picture("wonder-0", 320, 180, 0xff863344);
+        Picture("government-4", 34, 34, 0xff23478e);
+        Picture("treaty-1", 64, 64, 0xff326a42);
+        Picture("tool-4", 32, 32, 0xff5f703a);
+        File.WriteAllText(Path.Combine(directory, "desktop-art.json"), System.Text.Json.JsonSerializer.Serialize(index));
+        var loose = OpenCiv2.Platform.Native.ClassicArtwork.Capture(null, directory);
+        Require(loose.Selection.Diagnostics.Count == 0 && loose.Selection.Sources.Count == index.Count,
+            "all illustrated bindings accepted from a data-only folder");
+        var supplied = new RuleIconSource();
+        supplied.Select(loose.Selection);
+        Require(ThroneArtwork.Available(supplied), "complete room and upgrade pictures available");
+        var room = new ThroneArtwork(new(observer, startingRoom), supplied);
+        Require(Layers(room.Scene).Count() == 6, "standalone throne layers");
+        Capture(room.Scene, "supplied-room");
+        var fullCraft = (IllustratedScene)SpaceshipView.Assembly(display, supplied)!;
+        Require(Layers(fullCraft).Count() == 68, "standalone flight deck layers");
+        Capture(fullCraft, "supplied-ship");
+        Require(CityArtwork.Available(supplied, null), "inland panorama selected");
+        var skyline = CityArtwork.Compose(report, supplied, null);
+        Require(Layers(skyline).Any(layer => layer.Pixels == supplied.Artwork("city/buildings.palace")), "supplied facility slot");
+        Capture(skyline, "supplied-city");
+        var subjects = new StackPanel { Spacing = 12, Background = Brushes.Wheat };
+        subjects.Children.Add(InteractionDialogView.AudienceHeader(supplied,
+            new("Audience", "Envoy", "Islanders", "Iris", 0, "Friendly", "Peace", 1, 3, "", true, new([]))));
+        var cards = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12 };
+        cards.Children.Add(new EncyclopediaIllustrationView(supplied, new("wonder", EncyclopediaKind.Wonder, 39, "Pyramids"), null));
+        cards.Children.Add(new EncyclopediaIllustrationView(supplied, new("advance", EncyclopediaKind.Advance, 0, "Advanced Flight"), (4, 3)));
+        cards.Children.Add(new EncyclopediaIllustrationView(supplied, new("government", EncyclopediaKind.Government, 4, "Republic"), null));
+        cards.Children.Add(WorldEditorView.ToolLabel(supplied, "Terrain rules"));
+        cards.Children.Add(WorldEditorView.ToolLabel(supplied, "Unit rules"));
+        subjects.Children.Add(cards);
+        var host = new Window { Width = 660, Height = 188, Content = subjects };
+        host.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var rendered = subjects.GetLogicalDescendants().OfType<RuleIconControl>().Select(control => control.Pixels).ToArray();
+        Require(rendered.Length == 7 && rendered.All(image => image is not null) && cards.Children.All(c => c.Bounds.Width > 0 && c.Bounds.Height > 0) &&
+            rendered.Contains(supplied.Leader(0)) && rendered.Contains(supplied.Agreement("Peace")) &&
+            rendered.Contains(supplied.Government(4)) && rendered.Contains(supplied.WonderArt(0, "Pyramids")) &&
+            rendered.Contains(supplied.AdvanceArt(0, "Advanced Flight", 4, 3)) && supplied.Artwork("resource/civ2.exe/12/508")?.Width == 32,
+            "supplied audience, Civilopedia and editor controls");
+        using var cardImage = new RenderTargetBitmap(new(660, 188));
+        cardImage.Render(subjects);
+        host.Close();
+        cardImage.Save(Path.Combine(root, "supplied-subjects.png"), PngBitmapEncoderOptions.Default);
 
         // Count surviving opaque pixels after painting the front wall, gate and nearer lots.
         // Rectangle counts alone would pass even if a tower completely hid another building.

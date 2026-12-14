@@ -1,11 +1,18 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using OpenCiv2.Formats.Graphics;
 
 namespace OpenCiv2.App;
 
 public interface IGraphicsPreferences
 {
+    ArtworkPreferences Artwork { get; }
+    string LaunchArtwork { get; }
+    Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario);
+    string ArtworkDiagnostic { get; }
+    Task<string> SelectArtwork(ArtworkPreferences value, bool remember);
+    void Installed();
     string Assets { get; }
     string Fonts { get; }
     string Diagnostic { get; }
@@ -14,6 +21,59 @@ public interface IGraphicsPreferences
 
 internal sealed partial class NewGameView
 {
+    private void ArtworkPage(IGraphicsPreferences preferences)
+    {
+        Reset("Game content", "Scenario artwork takes priority. The installation here supplies images only. Rules, sounds and Civilopedia stay with the game.");
+        var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional folder containing classic sheets" };
+        Add("installation", "Classic installation", folder);
+        Button("browse-installation", "Browse…", async () =>
+        {
+            var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (storage?.CanPickFolder != true)
+            { return; }
+            try
+            {
+                var folders = await storage.OpenFolderPickerAsync(new() { Title = "Classic installation", AllowMultiple = false });
+                using var selected = folders.FirstOrDefault();
+                if (selected?.TryGetLocalPath() is { } path)
+                { folder.Text = path; }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            { message.Text = error.Message; }
+        });
+        var mode = new ComboBox { ItemsSource = new[] { "Game default", "HD", "Classic" }, SelectedIndex = (int)preferences.Artwork.Mode };
+        Button("verify-installation", "Verify", async () =>
+        {
+            string path = folder.Text?.Trim() ?? "";
+            if (path.Length == 0)
+            { message.Text = "Choose an installation folder."; return; }
+            var selected = await preferences.InspectArtwork(path, null, null, false);
+            if (controls.GetValueOrDefault("installation") == folder && folder.Text?.Trim() == path)
+            { message.Text = DesktopArtwork.Summary(selected, fullGraphics, details: true); }
+        });
+        Button("forget-installation", "Forget", async () =>
+        {
+            message.Text = await preferences.SelectArtwork(new(), true);
+            folder.Text = preferences.Artwork.Installation;
+            mode.SelectedIndex = (int)preferences.Artwork.Mode;
+        });
+        Join("browse-installation", "verify-installation", "forget-installation");
+        Add("art-mode", "Base artwork", mode);
+        message.Text = preferences.ArtworkDiagnostic + preferences.LaunchArtwork;
+        body.Children.Add(message);
+        async Task Apply(bool remember)
+        {
+            if (mode.SelectedIndex < 0)
+            { return; }
+            message.Text = await preferences.SelectArtwork(new((ArtworkMode)mode.SelectedIndex, folder.Text ?? ""), remember);
+        }
+        Button("apply-art", "Use for this game", async () => await Apply(false));
+        Button("save-art", "Save defaults", async () => await Apply(true));
+        Join("apply-art", "save-art");
+        Button("home", "Back", SettingsPage);
+        FocusLater(folder);
+    }
+
     private void GraphicsPage(IGraphicsPreferences preferences)
     {
         Reset("Graphics packages", "Choose the installed graphics and font folders, separate from the optional classic game data folder. Explicit launch paths take priority.");

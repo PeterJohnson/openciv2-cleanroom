@@ -93,7 +93,9 @@ internal static class LoadedHotseatGame
             gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
                 data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
                 : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
+                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null));
+            if (scenario is not null)
+            { scenario.Artwork = gameplay.Resources.Artwork?.Selection; }
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });
             var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, !nativeEvents, nativeEvents);

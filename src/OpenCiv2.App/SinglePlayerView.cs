@@ -204,9 +204,9 @@ internal sealed partial class SinglePlayerView : UserControl
         Func<Task<string?>>? choosePackagePath = null, IScenarioPackageWorkspace? packageWorkspace = null, Action? loadGame = null, Func<string, bool>? saveExists = null)
     {
         this.owner = owner;
-        this.baselineArt = baselineArt;
+        this.baselineArt = owner.BaselineArt?.Over(baselineArt) ?? baselineArt;
         icons = new(iconAtlas) { CustomRules = owner.RuleIdentity.CustomMode };
-        icons.Select(baselineArt);
+        icons.Select(this.baselineArt);
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;
         this.choosePackagePath = choosePackagePath;
@@ -1358,10 +1358,14 @@ internal sealed partial class SinglePlayerView : UserControl
         catch (ArgumentException error) { feedback = error.Message; }
         Refresh();
     }
+    private bool HasScenarioArt => selectedArt?.Sources.Any(s => s.Source.StartsWith("scenario/", StringComparison.Ordinal)) == true;
     private void Save()
     {
         try
-        { feedback = owner.Save() == CoreSaveStatus.Success ? "Saved to " + owner.SavePath : "Could not save the game."; }
+        {
+            feedback = owner.Save() == CoreSaveStatus.Success ? "Saved to " + owner.SavePath +
+            (HasScenarioArt && owner.SavePath != owner.NativeSavePath ? " · Use native save to retain scenario artwork." : "") : "Could not save the game.";
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { feedback = error.Message; }
         Refresh();
     }
@@ -2156,6 +2160,7 @@ internal sealed partial class SinglePlayerView : UserControl
             new { liveOptions.Game.Wait, liveOptions.EndOfTurn, liveOptions.ResumeMovement } : null,
         cityDetails = cityManagement.IsVisible && presentation.SelectedCity is { } selected ? owner.Player?.ObserveCityDetails(selected) : null,
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
+        artwork = boundPlayer is null || selectedArt is null ? null : new { selectedArt.Sources, selectedArt.Diagnostics },
         mapDrawn = map.LastDraw is not null,
         mapFocused = map.IsKeyboardFocusWithin,
         cityOpen = cityManagement.IsVisible,

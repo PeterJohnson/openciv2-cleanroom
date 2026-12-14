@@ -14,6 +14,7 @@ namespace OpenCiv2.App;
 public sealed class HotseatDesktopGame : IDesktopGame
 {
     private Func<ClassicAssetArchive>? graphics;
+    public MapArtSelection? BaselineArt { get; private set; }
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public ThronePresentation? ReadThrone() => disposed || stopped || concealed || restoring || suspendedTimer ? null : Game.ReadThrone();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed || stopped || concealed || restoring || suspendedTimer
@@ -111,12 +112,13 @@ public sealed class HotseatDesktopGame : IDesktopGame
         { throw new InvalidOperationException("Desktop encyclopedia already attached"); }
         encyclopedia = prepare;
     }
-    public void ConfigureGraphics(Func<ClassicAssetArchive> read)
+    public void ConfigureGraphics(Func<ClassicAssetArchive> read, MapArtSelection? baseline = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         ArgumentNullException.ThrowIfNull(read);
         if (graphics is not null)
         { throw new InvalidOperationException("Desktop graphics already attached"); }
+        BaselineArt = baseline;
         graphics = read;
     }
     private readonly SessionRuntime runtime;

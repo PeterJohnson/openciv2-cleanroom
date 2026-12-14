@@ -117,7 +117,7 @@ public sealed partial class SeamApp
             { return; }
             singlePlayer?.Suspend();
             setupView = new(newGameFactory, Install, gameView is null ? null : () =>
-            { setupView?.Close(); setupView = null; window.Content = gameView; gameView!.Activate(); singlePlayer!.Resume(); window.Title = "OpenCiv2 · " + singlePlayer.ModeName; }, packageWorkspace, pinnedFonts, iconAtlas, baselineArt);
+            { setupView?.Close(); setupView = null; window.Content = gameView; gameView!.Activate(); singlePlayer!.Resume(); window.Title = "OpenCiv2 · " + singlePlayer.ModeName; }, packageWorkspace, iconAtlas is not null, iconAtlas, baselineArt);
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
             if (initialRequest is { } request)

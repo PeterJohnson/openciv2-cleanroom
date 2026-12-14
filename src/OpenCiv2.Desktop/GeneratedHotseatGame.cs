@@ -51,7 +51,8 @@ internal static class GeneratedHotseatGame
             }
         }
 
-        var choices = new GeneratedGameSetup(ask, cancellation);
+        var artwork = DesktopStockMedia.SelectArtwork();
+        var choices = new GeneratedGameSetup(ask, cancellation) { Artwork = artwork?.Selection };
         var map = request.MapPath is null ? null : new ClassicPremadeWorldSource(data);
         var premade = map is null ? null : new PremadeWorldServices(map,
             () => throw new InvalidDataException("The selected classic map could not be read."), choices.MapChoices);
@@ -62,8 +63,8 @@ internal static class GeneratedHotseatGame
         DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
-            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working)), native?.Pack)
-                : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working)), native?.Pack, artwork)
+                : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working, generated: artwork));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false, nativeEvents: native is not null);
         },
             new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,

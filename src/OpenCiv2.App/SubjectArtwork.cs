@@ -81,13 +81,20 @@ internal sealed partial class RuleIconSource
         "United Nations", "Apollo Program", "SETI Program", "Cure for Cancer",
     ];
 
+    private RgbaImage? Illustration(string? icon, string picture)
+    {
+        if (icon is null || selection?.Image(icon) is not null &&
+            (selection.Image(picture) is null || selection.Sources.Any(s =>
+                s.Source is "accepted/ICONS" or "scenario/ICONS.BMP" or "scenario/ICONS.GIF")))
+        { return null; }
+        return Artwork(picture);
+    }
+
     internal RgbaImage? AdvanceArt(int? slot, string name, int category, int epoch) =>
-        !CustomRules && slot is int i && Subject(i) == (name, category, epoch) &&
-        RuleIconBindings.Technology(category, epoch) is { } key && selection?.Image(key) is null
-            ? Artwork($"advance/{i}") : null;
+        !CustomRules && slot is int i && Subject(i) == (name, category, epoch)
+            ? Illustration(RuleIconBindings.Technology(category, epoch), $"advance/{i}") : null;
 
     internal RgbaImage? WonderArt(int index, string name) =>
-        !CustomRules && (uint)index < wonders.Length && name == wonders[index] &&
-        RuleIconBindings.Building(39 + index) is { } key && selection?.Image(key) is null
-            ? Artwork($"resource/wonder.dll/gifs/{20000 + index}") : null;
+        !CustomRules && (uint)index < wonders.Length && name == wonders[index]
+            ? Illustration(RuleIconBindings.Building(39 + index), $"resource/wonder.dll/gifs/{20000 + index}") : null;
 }

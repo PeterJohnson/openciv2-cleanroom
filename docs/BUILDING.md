@@ -45,6 +45,16 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+Choose **Settings → Game content → Artwork** to verify a local folder and
+pick Game default, HD or Classic. Choose **Use for this game** or **Save
+defaults**. Art has its own folder setting. Keep the classic data folder
+empty for bundled rules. **Play a Scenario** and hotseat automatically
+look beside the chosen classic scenario. Use **Check artwork** before
+opening a file and **Graphic Options** (Ctrl+P) during play. A native save keeps
+admitted classic pictures even if those folders move. Classic SAV/HOT
+files still need the external files. See the [art guide](content/desktop-art.md)
+for supported images, priority, fallbacks and launch switches.
+
 The bundled game opens directly on the illustrated title. With explicit
 graphics and font paths and `--installation-art ROOT`, the Linux launcher
 also looks for an optional `VIDEO/OPENING.AVI` in that folder. Click or press
@@ -606,11 +616,11 @@ showcase selector also offers the other MV boards and the large `Mixed` world.
 `--map-art ROOT` selects a native theme directory with `map-art.json`. Its
 `openciv2-map-art/1` manifest lists exact catalog keys in an `images` object.
 Each entry has a relative PNG `path`, `sha256`, and optional two-integer `marker`
-and `flag` anchors. For classic map sheets use `--scenario-art ROOT`. Each
-sheet tries the scenario BMP, scenario GIF, and then the installation GIF from
-`--installation-art ROOT` if supplied. A successfully selected sheet provides
-its declared bindings over native and pinned stock art. A malformed candidate
-produces a diagnostic before fallback.
+and `flag` anchors. Use `--classic-art ROOT` for an installation supplying
+pictures alone, or `--installation-art ROOT` for the existing opening movie
+lookup as well. `--scenario-art ROOT` overrides automatic scenario art lookup
+for this launch. Supply `--fonts ROOT` alone for pinned fonts without an
+atlas. `--assets ROOT` still requires `--fonts ROOT`.
 
 With art overrides loaded, **Use supplied art** in Map options or the showcase
 switches between the admitted art and stock within the open window. **Reload

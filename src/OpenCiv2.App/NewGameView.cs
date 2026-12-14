@@ -27,7 +27,11 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
     PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true,
     int? BriefingUnit = null, string? Dates = null, int? CityStyle = null,
     string? DisplayTitle = null, string? DisplayDescription = null,
-    string? ScenarioSummary = null, SetupOption[]? Claimed = null, int? Portrait = null);
+    string? ScenarioSummary = null, SetupOption[]? Claimed = null, int? Portrait = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public MapArtSelection? Artwork { get; init; }
+}
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -77,6 +81,7 @@ internal sealed partial class NewGameView : UserControl
         this.back = back;
         this.fullGraphics = fullGraphics;
         icons = new(atlas);
+        setupArt = art;
         icons.Select(art);
         loadPath.TextChanging += (_, _) =>
         {
@@ -98,7 +103,7 @@ internal sealed partial class NewGameView : UserControl
         questionFrame.VerticalAlignment = VerticalAlignment.Center;
         questionFrame.HorizontalAlignment = HorizontalAlignment.Center;
         questionFrame.Width = 670;
-        Content = new Grid { Children = { new TitleLandscape { IsHitTestVisible = false }, stage } };
+        Content = new Grid { Children = { new TitleLandscape { IsHitTestVisible = false }, backdrop, stage } };
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key != Key.Escape || e.Handled || packageEditor is not null || closed)
@@ -128,8 +133,11 @@ internal sealed partial class NewGameView : UserControl
         Home();
     }
 
+    private readonly MapArtSelection? setupArt;
+
     private void ResetPage()
     {
+        icons.Select(prompt?.Artwork?.Over(setupArt) ?? setupArt);
         onTitle = false;
         ClearSecrets();
         foreach (var grid in body.Children.OfType<Grid>())
@@ -145,6 +153,8 @@ internal sealed partial class NewGameView : UserControl
         body.Children.Clear();
         body.Spacing = 8;
         footer.Children.Clear();
+        backdrop.IsVisible = false;
+        backdrop.Child = null;
         stage.Children.Clear();
         questionScroll.Offset = default;
     }
@@ -225,6 +235,10 @@ internal sealed partial class NewGameView : UserControl
                 Child = banner
             });
         }
+        if (prompt is { Id: "scenario-briefing", Artwork: { } artwork })
+        {
+            body.Children.Add(new TextBlock { Text = DesktopArtwork.Summary(artwork, fullGraphics), TextWrapping = TextWrapping.Wrap });
+        }
         if (description.Length != 0)
         { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
     }
@@ -300,21 +314,21 @@ internal sealed partial class NewGameView : UserControl
         Join("load", "premade", "scenario", "native-scenario");
         FocusLater(directory);
 
-        void Join(params string[] keys)
-        {
-            int row = body.Children.IndexOf(controls[keys[0]]);
-            var grid = new Grid { ColumnSpacing = 6 };
-            foreach (var key in keys)
-            {
-                var control = controls[key];
-                body.Children.Remove(control);
-                Grid.SetColumn(control, grid.Children.Count);
-                grid.ColumnDefinitions.Add(new ColumnDefinition(control is TextBox ? GridLength.Star : GridLength.Auto));
-                grid.Children.Add(control);
-            }
-            body.Children.Insert(row, grid);
-        }
         Button("home", "Back to title", Home);
+    }
+    private void Join(params string[] keys)
+    {
+        int row = body.Children.IndexOf(controls[keys[0]]);
+        var grid = new Grid { ColumnSpacing = 6 };
+        foreach (var key in keys)
+        {
+            var control = controls[key];
+            body.Children.Remove(control);
+            Grid.SetColumn(control, grid.Children.Count);
+            grid.ColumnDefinitions.Add(new ColumnDefinition(control is TextBox ? GridLength.Star : GridLength.Auto));
+            grid.Children.Add(control);
+        }
+        body.Children.Insert(row, grid);
     }
     private void OpenPackageEditor()
     {
@@ -457,7 +471,7 @@ internal sealed partial class NewGameView : UserControl
             Working();
             candidate = await factory(request, presentation, question => Ask(question, attempt), attempt.Token);
             if (!closed && !attempt.IsCancellationRequested && candidate is not null)
-            { install(candidate, presentation); candidate = null; installed = true; return; }
+            { install(candidate, presentation); SeamApp.GraphicsPreferences?.Installed(); candidate = null; installed = true; return; }
             feedback = "Setup cancelled.";
         }
         catch (OperationCanceledException) when (attempt.IsCancellationRequested) { feedback = "Setup cancelled."; }

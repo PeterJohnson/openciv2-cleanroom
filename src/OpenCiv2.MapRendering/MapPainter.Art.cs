@@ -367,7 +367,7 @@ public sealed partial class MapPainter
         SKPaint? paint = null,
         SKColor? tint = null)
     {
-        if (!textures.HasStock && !key.StartsWith("unit/", StringComparison.Ordinal)
+        if (!textures.HasImage(key) && !key.StartsWith("unit/", StringComparison.Ordinal)
             && !key.StartsWith("city/", StringComparison.Ordinal))
         {
             return;
@@ -545,7 +545,7 @@ public sealed partial class MapPainter
         }
         Sprite(canvas, Catalog.Shield, shieldX, shieldY, zoom, tier, tint: Rgb(shieldColors.Primary));
         canvas.Flush(spriteAtlas);
-        if (!textures.HasStock)
+        if (!textures.HasImage(Catalog.Shield))
         {
             paint.Color = Rgb(shieldColors.Primary);
             canvas.DrawCircle(shieldX, shieldY + 10 * zoom, 2, paint);

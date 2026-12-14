@@ -102,6 +102,8 @@ internal static class DesktopBundledContentChecks
             }
             Require(installed is not null, "bundled desktop candidate installed");
             using var owner = installed!; setup.Close();
+            if (DesktopStockMedia.InstallationArt is not null)
+            { Require(owner.BaselineArt?.Sources.Count > 0, "explicit artwork reaches the generated owner"); }
             Require(resume || questions.Contains("size") && !questions.Contains("native-scenario"), "default bundled startup runs the actual world wizard");
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, display!, painter, false, saveExists: File.Exists); window.Content = view;
@@ -236,13 +238,13 @@ internal static class DesktopBundledContentChecks
                 var worked = cityPanel.Controls.Single(pair => pair.Key.StartsWith("tile.", StringComparison.Ordinal)
                     && pair.Value is Button button && button.Content is string label && label.StartsWith('✓'));
                 Click(worked.Value); Tick(true);
-                Require(cityPanel.Controls.Values.OfType<Button>().Any(b => b.Content as string == "Entertainer"),
+                Require(cityPanel.Controls.Values.OfType<Button>().Any(b => AutomationProperties.GetName(b)?.EndsWith(" · Entertainer", StringComparison.Ordinal) == true),
                     "removing the worker refreshes the city with an entertainer");
                 ulong afterWorker = owner.Player.SubmissionCursor;
                 Click(worked.Value); Tick(true);
                 Require(owner.Player.SubmissionCursor == afterWorker, "detached worker callback cannot repeat a mutation");
                 Click(cityPanel.Controls[worked.Key]); Tick(true);
-                Require(!cityPanel.Controls.Values.OfType<Button>().Any(b => b.Content as string == "Entertainer")
+                Require(!cityPanel.Controls.Values.OfType<Button>().Any(b => AutomationProperties.GetName(b)?.EndsWith(" · Entertainer", StringComparison.Ordinal) == true)
                     && ((Button)cityPanel.Controls[worked.Key]).Content is string restored && restored.StartsWith('✓'),
                     "reassigning the tile restores the worker and its yields");
                 var staleRefresh = cityPanel.Controls["refresh"];

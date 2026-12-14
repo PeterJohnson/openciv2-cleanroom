@@ -176,6 +176,11 @@ bool desktopEditor = args.Length == 4 && args[3] == "--editor-checks";
 bool worldPackage = args.Length == 4 && args[3] is "--world-package-export-checks" or "--world-package-open-checks" or "--world-package-restore-checks" or "--world-package-revised-checks" or "--world-package-autosave-checks" or "--world-package-autosave-revised-checks";
 bool ruleInterchange = args.Length == 5 && args[3] == "--rule-interchange-checks";
 bool desktopEncyclopedia = args.Length == 4 && args[3] == "--encyclopedia-ui-checks";
+if (args is [_, _, _, "--bundled-startup-checks", string artDirectory])
+{
+    DesktopStockMedia.InstallationArt = Path.GetFullPath(artDirectory);
+    args = args[..4];
+}
 bool bundledStartup = args.Length == 4 && args[3] is "--bundled-startup-checks" or "--bundled-resume-checks" or "--bundled-autosave-checks";
 bool packageEditor = args.Length == 4 && args[3] is "--package-editor-checks" or "--package-editor-open-checks" or "--package-editor-step-checks" or "--package-editor-hotseat-checks" or "--package-editor-hotseat-open-checks" or "--package-editor-live-open-checks";
 bool packageStartup = args.Length == 4 && args[3] is "--package-startup-checks" or "--package-resume-checks" or "--generated-package-startup-checks" or "--generated-package-resume-checks";

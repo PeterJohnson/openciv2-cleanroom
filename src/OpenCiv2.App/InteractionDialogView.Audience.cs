@@ -16,21 +16,7 @@ internal sealed partial class InteractionDialogView
         title.Text = audience.Heading + "   ·   " + audience.Actor + "   /   " + audience.Nation;
         card.MinWidth = card.MaxWidth = 686;
         prompt.IsVisible = false;
-        var panel = new Grid { ColumnDefinitions = new("78,*,145"), ColumnSpacing = 8, Background = DesktopTheme.Ink };
-        Control seal = icons?.Leader(audience.Portrait) is { } portrait
-            ? RuleIconControl.Picture(portrait, audience.Ruler, 64, 78)
-            : new ConquestRoll.Cameo(audience.Portrait) { Width = 72, Height = 78 };
-        AutomationProperties.SetName(seal, audience.Ruler);
-        CityOverview.Place(panel, seal, 0, 0);
-        var leader = Words(audience.Ruler + "   ·   " + audience.Nation, 17, DesktopTheme.Gold);
-        leader.FontWeight = FontWeight.Bold;
-        var detail = Words(audience.Attitude + "   ·   " + audience.Agreement, 15, DesktopTheme.Cream);
-        CityOverview.Place(panel, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 6, Children = { leader, RuleIconControl.WithSymbol(detail, icons?.Agreement(audience.Agreement), audience.Agreement, 20) } }, 1, 0);
-        var patience = Words($"Patience   {Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience)} / {audience.Patience}", 14, DesktopTheme.Gold);
-        var meter = new ProgressBar { MinWidth = 0, Width = 116, Height = 12, HorizontalAlignment = HorizontalAlignment.Left, Maximum = audience.Patience, Value = Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience), Foreground = DesktopTheme.Gold, Background = DesktopTheme.Cream };
-        AutomationProperties.SetName(meter, "Patience remaining");
-        CityOverview.Place(panel, new StackPanel { Spacing = 4, Margin = new(4, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Children = { patience, meter } }, 2, 0);
-        choices.Children.Add(panel);
+        choices.Children.Add(AudienceHeader(icons, audience));
         var words = new StackPanel { Spacing = 5 };
         if (audience.Statement.Length != 0)
         {
@@ -74,6 +60,26 @@ internal sealed partial class InteractionDialogView
         // Focus the noncommittal reply, even when the visual order puts End last.
         // Opening treaties can encode acceptance as zero. The explicit choice order puts refusal first.
         initialReply = buttons.Values.First();
-        static TextBlock Words(string text, int size, IBrush ink) => new() { Text = text, FontSize = size, Foreground = ink, TextWrapping = TextWrapping.Wrap };
     }
+
+    internal static Grid AudienceHeader(RuleIconSource? icons, AudienceDisplay audience)
+    {
+        var panel = new Grid { ColumnDefinitions = new("78,*,145"), ColumnSpacing = 8, Background = DesktopTheme.Ink };
+        Control seal = icons?.Leader(audience.Portrait) is { } portrait
+            ? RuleIconControl.Picture(portrait, audience.Ruler, 64, 78)
+            : new ConquestRoll.Cameo(audience.Portrait) { Width = 72, Height = 78 };
+        AutomationProperties.SetName(seal, audience.Ruler);
+        CityOverview.Place(panel, seal, 0, 0);
+        var leader = Words(audience.Ruler + "   ·   " + audience.Nation, 17, DesktopTheme.Gold);
+        leader.FontWeight = FontWeight.Bold;
+        var detail = Words(audience.Attitude + "   ·   " + audience.Agreement, 15, DesktopTheme.Cream);
+        CityOverview.Place(panel, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 6, Children = { leader, RuleIconControl.WithSymbol(detail, icons?.Agreement(audience.Agreement), audience.Agreement, 20) } }, 1, 0);
+        var patience = Words($"Patience   {Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience)} / {audience.Patience}", 14, DesktopTheme.Gold);
+        var meter = new ProgressBar { MinWidth = 0, Width = 116, Height = 12, HorizontalAlignment = HorizontalAlignment.Left, Maximum = audience.Patience, Value = Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience), Foreground = DesktopTheme.Gold, Background = DesktopTheme.Cream };
+        AutomationProperties.SetName(meter, "Patience remaining");
+        CityOverview.Place(panel, new StackPanel { Spacing = 4, Margin = new(4, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Children = { patience, meter } }, 2, 0);
+        return panel;
+    }
+
+    private static TextBlock Words(string text, int size, IBrush ink) => new() { Text = text, FontSize = size, Foreground = ink, TextWrapping = TextWrapping.Wrap };
 }

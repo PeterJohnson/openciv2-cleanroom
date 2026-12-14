@@ -11,6 +11,11 @@ internal sealed class ThroneArtwork
     private static readonly string[] pieces = ["arch", "rug", "dais", "columns", "tapestry", "brazier", "throne", "ceiling-medallion"];
     private static readonly string[] names = ["Arch", "Rug", "Dais", "Columns", "Tapestry", "Braziers", "Throne", "Medallion"];
     private static readonly string[] ornaments = ["Globe", "Horse", "Plant", "Mirror", "Bust", "Clock", "Fountain"];
+    internal static bool Available(RuleIconSource? icons) =>
+        icons?.Artwork("resource/pv.dll/gifs/100") is not null &&
+        pieces.All(piece => Enumerable.Range(1, 4).All(level => icons.Artwork($"palace/{piece}-{level}") is not null)) &&
+        Enumerable.Range(0, 7).All(i => icons.Artwork($"palace/bonus-{i}") is not null);
+
     internal static string NameOf(int id) => id >= 100 ? ornaments[id - 100] : names[id];
 
     // Fit to the hall's centerline and floor. Width and height are limits for all four levels.

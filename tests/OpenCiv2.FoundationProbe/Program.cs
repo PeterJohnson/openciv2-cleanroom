@@ -2,6 +2,20 @@ using System.Text.Json;
 using OpenCiv2.Formats;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-artwork", string destination])
+{
+    var fixture = FoundationSuite.DesktopArtworkFixture();
+    Directory.CreateDirectory(destination);
+    using var output = new FileStream(Path.Combine(destination, "art.scn"), FileMode.CreateNew);
+    output.Write(fixture.Scenario);
+    using var rules = new StreamWriter(new FileStream(Path.Combine(destination, "RULES.TXT"), FileMode.CreateNew));
+    rules.Write(fixture.Rules);
+    using var labels = new StreamWriter(new FileStream(Path.Combine(destination, "LABELS.TXT"), FileMode.CreateNew));
+    labels.Write(fixture.Labels);
+    Console.WriteLine(fixture.Observer);
+    return 0;
+}
+
 if (args is ["--desktop-creation-event", string eventInput, string eventOutput, string eventRules, string eventCatalog, .. var eventOptions]
     && (eventOptions.Length == 0 || eventOptions is ["intelligence"]))
 {

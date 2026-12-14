@@ -906,7 +906,7 @@ public sealed partial class MapPainter : IDisposable
         foreach (var center in SelectionCenters(scene.Map, frame, target.Position))
         {
             float x = center.X, y = center.Y;
-            if (textures.HasStock && target.Kind == MapPickKind.Tile)
+            if (textures.HasImage(Catalog.Overlays["selection"]) && target.Kind == MapPickKind.Tile)
             {
                 Sprite(
                     canvas,

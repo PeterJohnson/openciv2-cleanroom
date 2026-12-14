@@ -5,8 +5,8 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01/02/03/04/05/06/07 local classic gameplay resource closure. Version2 retains graphics;
-/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02/03/04/05/06/07/08 local classic gameplay resource closure. Version2 retains graphics;
+/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media; version8 retains P03 artwork. Decode is inert and bounded.</summary>
 public static class ClassicGameplayResourcesCodec
 {
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;
@@ -42,12 +42,12 @@ public static class ClassicGameplayResourcesCodec
         Validate(saved);
         var output = new ByteWriter();
         bool graphics = saved.Graphics.Families.Count != 0;
-        bool launches = saved.LaunchVideos.IsCaptured;
+        bool launches = saved.Artwork is not null || saved.LaunchVideos.IsCaptured;
         bool endings = saved.EndingVideos.IsCaptured || launches;
         bool heralds = saved.HeraldVideos.IsCaptured || endings;
         bool wonders = saved.WonderVideos.IsCaptured || heralds;
         bool videos = saved.CouncilVideos.IsCaptured || wonders;
-        output.Append(launches ? "OC2GRC07"u8 : endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
+        output.Append(saved.Artwork is not null ? "OC2GRC08"u8 : launches ? "OC2GRC07"u8 : endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
         foreach (string value in new[] { saved.Working, saved.Context.Working, saved.Context.Search, saved.Context.Home,
             saved.Context.Extension, saved.Context.MissionFilename, saved.ScenarioDirectory, saved.MediaHome })
         { Text(output, value); }
@@ -82,6 +82,10 @@ public static class ClassicGameplayResourcesCodec
         { byte[] image = saved.EndingVideos.Encode(); output.I32(image.Length); output.Append(image); }
         if (launches)
         { byte[] image = saved.LaunchVideos.Encode(); output.I32(image.Length); output.Append(image); }
+        if (saved.Artwork is { } artwork)
+        {
+            WriteArtwork(output, artwork);
+        }
         output.Append(SHA256.HashData(output.ToArray()));
         byte[] bytes = output.ToArray();
         if (bytes.Length > MaximumBytes)
@@ -90,7 +94,8 @@ public static class ClassicGameplayResourcesCodec
     }
     public static ClassicGameplayResources Decode(ReadOnlySpan<byte> bytes)
     {
-        bool launches = bytes.StartsWith("OC2GRC07"u8);
+        bool artwork = bytes.StartsWith("OC2GRC08"u8);
+        bool launches = artwork || bytes.StartsWith("OC2GRC07"u8);
         bool endings = launches || bytes.StartsWith("OC2GRC06"u8);
         bool heralds = endings || bytes.StartsWith("OC2GRC05"u8);
         bool wonders = heralds || bytes.StartsWith("OC2GRC04"u8);
@@ -196,15 +201,79 @@ public static class ClassicGameplayResourcesCodec
                 if (length < 0 || length > ClassicLaunchVideos.MaximumBytes)
                 { throw new InvalidDataException("Invalid launch movie length"); }
                 launchMovies = ClassicLaunchVideos.Decode(input.Take(length));
-                if (!launchMovies.IsCaptured)
+                if (!launchMovies.IsCaptured && !artwork)
                 { throw new InvalidDataException("Uncaptured launch movies must use an older envelope"); }
+            }
+            ClassicArtwork? selection = null;
+            if (artwork)
+            {
+                selection = ReadArtwork(ref input);
             }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing classic gameplay resource bytes"); }
-            return new(working, context, scenario, home, text, new(waves), art, movies, wonderMovies, heraldMovies, endingMovies, launchMovies);
+            return new(working, context, scenario, home, text, new(waves), art, movies, wonderMovies, heraldMovies, endingMovies, launchMovies, selection);
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated classic gameplay resources", error); }
     }
+    public static void WriteArtwork(ByteWriter output, ClassicArtwork artwork)
+    {
+        output.I32(artwork.Sheets.Count);
+        foreach (var sheet in artwork.Sheets)
+        {
+            Text(output, sheet.Source);
+            output.I32(sheet.Bytes.Count);
+            output.Append(sheet.Bytes.ToArray());
+        }
+        output.I32(artwork.Rejected.Count);
+        foreach (string name in artwork.Rejected)
+        { Text(output, name); }
+        output.I32(artwork.Pictures.Count);
+        foreach (var (id, png) in artwork.Pictures)
+        {
+            Text(output, id);
+            output.I32(png?.Count ?? -1);
+            if (png is not null)
+            { output.Append(png.ToArray()); }
+        }
+    }
+
+    public static ClassicArtwork ReadArtwork(ref ByteReader input)
+    {
+        int size = input.I32();
+        if (size is < 0 or > 8)
+        { throw new InvalidDataException("Invalid artwork count"); }
+        var sheets = new ClassicArtwork.Sheet[size];
+        for (int i = 0; i < size; i++)
+        {
+            string name = Text(ref input);
+            int bytesRead = input.I32();
+            if (bytesRead is < 1 or > 4194304)
+            { throw new InvalidDataException("Invalid sheet size"); }
+            sheets[i] = new(name, new(input.Take(bytesRead).ToArray()));
+        }
+        size = input.I32();
+        if (size is < 0 or > 20)
+        { throw new InvalidDataException("Invalid artwork failure count"); }
+        var rejected = new string[size];
+        for (int i = 0; i < size; i++)
+        { rejected[i] = Text(ref input); }
+        size = input.I32();
+        if (size is < 0 or > MapArtSelection.MaxPictures)
+        { throw new InvalidDataException("Invalid illustration count"); }
+        var pictures = new DesktopPicture[size];
+        int remaining = MapArtSelection.MaxPictureBytes;
+        for (int i = 0; i < size; i++)
+        {
+            string id = Text(ref input);
+            int length = input.I32();
+            if (length is < -1 or 0 or > 4194304 || length > remaining)
+            { throw new InvalidDataException("Invalid illustration size"); }
+            remaining -= Math.Max(0, length);
+            pictures[i] = new(id, length < 0 ? null : new(input.Take(length).ToArray()));
+        }
+        return ClassicArtwork.Restore(sheets, rejected, new(pictures));
+    }
+
     private static void Text(ByteWriter output, string value)
     { output.I32(value.Length); foreach (char c in value) { output.U16(c); } }
     private static string Text(ref ByteReader input)

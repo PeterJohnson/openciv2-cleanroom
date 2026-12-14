@@ -11,6 +11,14 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static (byte[] Scenario, string Rules, string Labels, int Observer) DesktopArtworkFixture()
+    {
+        using var owner = new LoadedOwnerFixture();
+        var saved = ClassicFiles.DecodeStoredSave(DesktopScenarioEntry(DesktopConquestGame(owner.Bytes, true)));
+        int observer = saved.Globals.SavedCurrentCiv;
+        return (ClassicFiles.EncodeStoredSave(saved), string.Concat(ClassicRuleSections()), LabelTable(888), observer);
+    }
+
     /// <summary>Independently authored S01 desktop input on an implementation-generated world.</summary>
     public static byte[] DesktopScenarioEntry(byte[] input)
     {

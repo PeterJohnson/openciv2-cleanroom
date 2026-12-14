@@ -257,6 +257,13 @@ internal sealed partial class SinglePlayerView
             AutomationProperties.SetAutomationId(foreign, "options.follow-foreign");
             optionPanel.Children.Add(new WrapPanel { Children = { ownFollow, foreign } });
             optionPanel.Children.Add(motion);
+            var details = new TextBlock
+            {
+                Text = DesktopArtwork.Summary(selectedArt, icons.HasAtlas, details: true),
+                TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            };
+            AutomationProperties.SetAutomationId(details, "options.artwork");
+            optionPanel.Children.Add(details);
         }
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
         var cancel = new Button { Content = form?.Cancel ?? "Cancel", IsDefault = form?.Default == "cancel" };

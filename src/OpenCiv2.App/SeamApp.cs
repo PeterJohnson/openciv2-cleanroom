@@ -102,7 +102,7 @@ public sealed partial class SeamApp : Application
     private MapPainter? painter;
     private DispatcherTimer? timer;
     private GraphicsFonts? fonts;
-    private static (AssetAtlas Atlas, PinnedFonts Fonts, MapArtSelection? Selected)? content;
+    private static (AssetAtlas? Atlas, PinnedFonts? Fonts, MapArtSelection? Selected)? content;
     private static Task<PreparedPainter>? desktopPreparation;
     internal static MapRendererPreferences RendererPreferences { get; private set; } = new(new(), new());
 
@@ -131,7 +131,7 @@ public sealed partial class SeamApp : Application
     public static SeamView? CurrentView { get; private set; }
     internal static MapGalleryView? CurrentGallery { get; private set; }
 
-    public static void ConfigureGraphics(AssetAtlas atlas, PinnedFonts fonts, MapArtSelection? selected = null) =>
+    public static void ConfigureGraphics(AssetAtlas? atlas, PinnedFonts? fonts, MapArtSelection? selected = null) =>
         content = (atlas, fonts, selected);
 
     public static void BeginDesktopMapPreparation()
@@ -190,9 +190,9 @@ public sealed partial class SeamApp : Application
         long frameworkReady = coldView is not null ? Stopwatch.GetTimestamp() : 0;
         var selected = content;
         content = null;
-        if (selected is { } assets)
+        if (selected?.Fonts is { } faces)
         {
-            fonts = new GraphicsFonts(assets.Fonts);
+            fonts = new GraphicsFonts(faces);
             FontManager.Current.AddFontCollection(fonts);
             GraphicsFonts.VerifyRoles();
         }
@@ -241,7 +241,7 @@ public sealed partial class SeamApp : Application
         {
             var startGame = startSinglePlayer;
             startSinglePlayer = null;
-            StartSinglePlayerDesktop(gameDesktop, painter, selected is not null, startGame, selected?.Selected, selected?.Atlas);
+            StartSinglePlayerDesktop(gameDesktop, painter, selected?.Fonts is not null, startGame, selected?.Selected, selected?.Atlas);
             base.OnFrameworkInitializationCompleted();
             return;
         }
@@ -266,7 +266,7 @@ public sealed partial class SeamApp : Application
             panel = owner.Panel;
         }
 
-        var view = new SeamView(panel, painter, selected is not null, selected?.Selected, play, automation);
+        var view = new SeamView(panel, painter, selected?.Fonts is not null, selected?.Selected, play, automation);
         CurrentView = view;
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -325,7 +325,7 @@ public sealed partial class SeamApp : Application
         IClassicDesktopStyleApplicationLifetime desktop,
         MapPainter primaryPainter,
         string caseId,
-        (AssetAtlas Atlas, PinnedFonts Fonts, MapArtSelection? Selected)? assets,
+        (AssetAtlas? Atlas, PinnedFonts? Fonts, MapArtSelection? Selected)? assets,
         long frameworkReady,
         MapStartupPreparation preparation)
     {

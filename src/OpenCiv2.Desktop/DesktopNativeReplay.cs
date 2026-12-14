@@ -22,6 +22,7 @@ internal sealed record DesktopNativeEnvironment(string Home, string Working, str
     public ClassicWonderVideos WonderVideos { get; init; } = ClassicWonderVideos.Empty;
     public ClassicHeraldVideos HeraldVideos { get; init; } = ClassicHeraldVideos.Empty;
     public ClassicEndingVideos EndingVideos { get; init; } = ClassicEndingVideos.Empty;
+    public ClassicArtwork? Artwork { get; init; }
     public ClassicLaunchVideos LaunchVideos { get; init; } = ClassicLaunchVideos.Empty;
 }
 
@@ -142,7 +143,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(textInputs ?? resources?.Text ?? text!.Capture()), initialStorage!,
                     Waves!.Capture(), initialView!)
-                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos, LaunchVideos = launchVideos };
+                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos, LaunchVideos = launchVideos, Artwork = resources?.Artwork };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 graphics!.Complete(document.Replay.Tape);

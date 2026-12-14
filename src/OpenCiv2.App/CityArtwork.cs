@@ -7,76 +7,14 @@ namespace OpenCiv2.App;
 
 internal static class CityArtwork
 {
-    // P06 item numbers, keys and relative widths in houses. See docs/content/asset-format.md.
-    private static readonly Dictionary<int, (string Key, double Width)> buildings = new()
-    {
-        [1] = ("city/buildings.palace", 2.6),
-        [2] = ("city/buildings.barracks", 2.6),
-        [3] = ("city/buildings.granary", 1.8),
-        [4] = ("city/buildings.temple", 2.4),
-        [5] = ("city/buildings.marketplace", 2.5),
-        [6] = ("city/buildings.library", 2.5),
-        [7] = ("city/buildings.courthouse", 2.4),
-        [9] = ("city/buildings.aqueduct", 5.0),
-        [10] = ("city/buildings.bank", 2.5),
-        [11] = ("city/buildings.cathedral", 3.8),
-        [12] = ("city/buildings.university", 3.4),
-        [13] = ("city/buildings.mass-transit", 3.8),
-        [14] = ("city/buildings.colosseum", 4.7),
-        [15] = ("city/buildings.factory", 3.8),
-        [16] = ("city/buildings.manufacturing-plant", 4.1),
-        [17] = ("city/buildings.sdi-defense", 2.2),
-        [18] = ("city/buildings.recycling-center", 3.2),
-        [19] = ("city/buildings.power-plant", 3.8),
-        [20] = ("city/buildings.hydro-plant", 4.3),
-        [21] = ("city/buildings.nuclear-plant", 4.0),
-        [22] = ("city/buildings.stock-exchange", 3.0),
-        [23] = ("city/buildings.sewer-system", 3.2),
-        [24] = ("city/buildings.supermarket", 2.8),
-        [25] = ("city/buildings.superhighways", 5.5),
-        [26] = ("city/buildings.research-lab", 3.0),
-        [27] = ("city/buildings.sam-battery", 2.5),
-        [28] = ("city/buildings.coastal-fortress", 3.0),
-        [29] = ("city/buildings.solar-plant", 4.4),
-        [30] = ("city/buildings.harbor", 4.0),
-        [31] = ("city/buildings.offshore-platform", 3.0),
-        [32] = ("city/buildings.airport", 6.0),
-        [33] = ("city/buildings.police-station", 2.3),
-        [34] = ("city/buildings.port-facility", 4.2),
-        [39] = ("city/wonders.pyramids", 6.2),
-        [40] = ("city/wonders.hanging-gardens", 4.8),
-        [41] = ("city/wonders.colossus", 2.5),
-        [42] = ("city/wonders.lighthouse", 2.0),
-        [43] = ("city/wonders.great-library", 4.0),
-        [44] = ("city/wonders.oracle", 4.3),
-        [45] = ("city/wonders.great-wall", 6.5),
-        [46] = ("city/wonders.war-academy", 4.0),
-        [47] = ("city/wonders.crusade", 3.6),
-        [48] = ("city/wonders.embassy", 3.5),
-        [49] = ("city/wonders.chapel", 4.4),
-        [50] = ("city/wonders.copernicus-observatory", 3.0),
-        [51] = ("city/wonders.expedition", 4.0),
-        [52] = ("city/wonders.theatre", 4.4),
-        [53] = ("city/wonders.leonardo-workshop", 3.5),
-        [54] = ("city/wonders.bach-cathedral", 4.3),
-        [55] = ("city/wonders.newton-college", 3.8),
-        [56] = ("city/wonders.trading-company", 4.2),
-        [57] = ("city/wonders.darwin-voyage", 3.6),
-        [58] = ("city/wonders.liberty", 2.3),
-        [59] = ("city/wonders.eiffel-tower", 2.6),
-        [60] = ("city/wonders.womens-suffrage", 3.6),
-        [61] = ("city/wonders.hoover-dam", 6.0),
-        [62] = ("city/wonders.manhattan-project", 4.7),
-        [63] = ("city/wonders.united-nations", 4.0),
-        [64] = ("city/wonders.apollo-program", 4.0),
-        [65] = ("city/wonders.seti-program", 4.2),
-        [66] = ("city/wonders.cure-for-cancer", 3.7),
-    };
-
+    private static IReadOnlyDictionary<int, (string Key, double Width)> buildings => MapArtSelection.CityFacilities;
     internal static string? FacilityKey(int item) => buildings.GetValueOrDefault(item).Key;
 
     private readonly record struct Building(RgbaImage Image, string Name, double Units, int Priority, bool Waterfront);
     private readonly record struct Lot(Building Building, Rect Bounds);
+
+    internal static bool Available(RuleIconSource icons, CityDisplayDetails? details) =>
+        Enumerable.Range(0, 4).All(i => icons.Artwork($"city/house-{i}") is not null) && icons.Artwork($"resource/cv.dll/gifs/{340 + 5 * (int)(details?.Site ?? CitySite.Inland) + (details?.PanoramaVariant ?? 0)}") is not null;
 
     internal static IllustratedScene Compose(CityManagementReport report, RuleIconSource icons, CityDisplayDetails? details)
     {
@@ -94,8 +32,8 @@ internal static class CityArtwork
         var walls = report.Facilities.FirstOrDefault(f => f.Item == 8);
         void Wall(string side)
         {
-            if (walls is not null)
-            { scene.Place(icons.Artwork($"city/wall-{wall}-{side}")!, walls.Name, new(0, 0, 1280, 480)); }
+            if (walls is not null && icons.Artwork($"city/wall-{wall}-{side}") is { } layer)
+            { scene.Place(layer, walls.Name, new(0, 0, 1280, 480)); }
         }
         Wall("rear");
 
@@ -105,12 +43,18 @@ internal static class CityArtwork
             if (!buildings.TryGetValue(facility.Item, out var entry))
             { continue; }
             bool coast = site == CitySite.Coast && facility.Item is 28 or 30 or 31 or 34 or 42;
-            town.Add(new(icons.Artwork(entry.Key)!, facility.Name, entry.Width, facility.Item >= 39 ? 3 : 2, coast));
+            if (icons.Artwork(entry.Key) is { } building)
+            {
+                town.Add(new(building, facility.Name, entry.Width, facility.Item >= 39 ? 3 : 2, coast));
+            }
         }
         for (int i = 0; i < Math.Clamp(report.Size * 2, 3, 32); ++i)
         {
             int house = (i + report.City.Slot.Value) % 4;
-            town.Add(new(icons.Artwork($"city/house-{house}")!, "Housing", i % 3 == 0 ? 1.25 : 1, 1, false));
+            if (icons.Artwork($"city/house-{house}") is { } housing)
+            {
+                town.Add(new(housing, "Housing", i % 3 == 0 ? 1.25 : 1, 1, false));
+            }
         }
         foreach (var lot in Plan(town, land).OrderBy(lot => lot.Bounds.Bottom))
         {

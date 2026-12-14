@@ -103,7 +103,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
     {
         if (initial is not null)
         { throw new InvalidOperationException("Ordinary replay media already composed"); }
-        initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home);
+        initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home, selectedFile: scenario != home, generated: scenario == home ? DesktopStockMedia.SelectArtwork() : null);
         if (replay is not null)
         {
             if (initial.ScenarioDirectory != scenario || initial.MediaHome != home)
@@ -147,7 +147,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
         if (!outputs.SequenceEqual(sounds.Select(p => p.Destination)))
         { throw new InvalidDataException("Incomplete sound publication capture"); }
         var resources = new ClassicGameplayResources(initial.Working, initial.Context, initial.ScenarioDirectory, initial.MediaHome,
-            textInputs!, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))), initial.Graphics, initial.CouncilVideos, initial.WonderVideos, initial.HeraldVideos, initial.EndingVideos, initial.LaunchVideos);
+            textInputs!, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))), initial.Graphics, initial.CouncilVideos, initial.WonderVideos, initial.HeraldVideos, initial.EndingVideos, initial.LaunchVideos, initial.Artwork);
         return DesktopOrdinaryMediaCodec.Encode(new(resources, sounds.ToArray()));
     }
     internal void PublishSound(UnitSoundPublication publication) => replaySounds!.Apply(replayMedia!, publication);

@@ -106,14 +106,14 @@ internal sealed class ThroneView : UserControl
         }, Avalonia.Threading.DispatcherPriority.Input);
     }
     private static string NameOf(RuleIconSource? icons, int id) =>
-        icons?.HasAtlas == true ? ThroneArtwork.NameOf(id) : ThroneScene.NameOf(id);
+        ThroneArtwork.Available(icons) ? ThroneArtwork.NameOf(id) : ThroneScene.NameOf(id);
 
     private static Control Illustration(ThronePresentation presentation, RuleIconSource? icons, out Action<int> highlight)
     {
         Control scene;
-        if (icons?.HasAtlas == true)
+        if (ThroneArtwork.Available(icons))
         {
-            var artwork = new ThroneArtwork(presentation, icons);
+            var artwork = new ThroneArtwork(presentation, icons!);
             scene = artwork.Scene;
             highlight = artwork.Highlight;
         }

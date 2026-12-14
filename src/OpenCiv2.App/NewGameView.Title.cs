@@ -10,6 +10,7 @@ namespace OpenCiv2.App;
 
 internal sealed partial class NewGameView
 {
+    private readonly Border backdrop = new() { IsVisible = false, IsHitTestVisible = false, Background = DesktopTheme.Ink };
     private readonly Grid stage = new() { Margin = new(22) };
     private readonly StackPanel footer = new() { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly bool fullGraphics;
@@ -144,8 +145,31 @@ internal sealed partial class NewGameView
 
             Button("home", "Return to title", Home);
             FocusLater(controls["home"]);
+            return;
         }
         feedback = "";
+        if (SeamApp.GraphicsPreferences is { } settings)
+        { _ = ShowArtwork(settings, caption, stage.Children[0]); }
+    }
+
+    private async Task ShowArtwork(IGraphicsPreferences settings, TextBlock caption, Control page)
+    {
+        var selection = await settings.InspectArtwork(null, null, null, false);
+        if (!onTitle || !stage.Children.Contains(page) || closed)
+        { return; }
+        if (selection is not null || settings.Artwork.Mode == ArtworkMode.Classic)
+        {
+            caption.Text = DesktopArtwork.Summary(selection, fullGraphics).Split('\n')[0].Split(" — ")[0]
+                + " · Settings for sources";
+        }
+        if (settings.LaunchArtwork.Length != 0)
+        { caption.Text += " · " + settings.LaunchArtwork; }
+        if (selection?.Image("desktop/title")?.Pixels is { } image)
+        {
+            var art = RuleIconControl.Picture(image, "Title", image.Width, image.Height);
+            backdrop.Child = new Viewbox { Child = art, Stretch = Stretch.Uniform };
+            backdrop.IsVisible = true;
+        }
     }
 
     private void FocusLater(Control target) => Dispatcher.UIThread.Post(() =>
@@ -227,6 +251,24 @@ internal sealed partial class NewGameView
         DescribeFile();
         body.Children.Add(sourceHint);
         Button("browse-save", "Browse files…", async () => await BrowseSave());
+        if (mode != "map" && SeamApp.GraphicsPreferences is { } settings)
+        {
+            Button("inspect-art", "Check artwork", async () =>
+            {
+                string path = loadPath.Text?.Trim() ?? "";
+                if (Path.GetExtension(path).ToUpperInvariant() is not (".SAV" or ".HOT" or ".SCN"))
+                { message.Text = "Choose a classic file to check its folder. Native games use their recorded artwork."; return; }
+                try
+                {
+                    var selection = await settings.InspectArtwork(null, path, directory.Text, mode == "scenario");
+                    if (controls.ContainsKey("inspect-art") && path == loadPath.Text?.Trim())
+                    { message.Text = settings.LaunchArtwork + " " + DesktopArtwork.Summary(selection, fullGraphics, details: true); }
+                }
+                catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
+                { message.Text = "Check the selected file path."; }
+            });
+            Join("browse-save", "inspect-art");
+        }
         directory.PlaceholderText = "Required for classic files";
         Add("directory", "Classic data folder (classic files only)", directory);
         Button("browse", "Browse folder…", async () => await Browse());
@@ -277,6 +319,7 @@ internal sealed partial class NewGameView
         Reset("Settings", "Leave the content folder and rules empty for bundled English play.");
         if (SeamApp.GraphicsPreferences is { } graphics)
         {
+            Button("game-content", "Game content · Artwork…", () => ArtworkPage(graphics));
             Button("graphics", fullGraphics ? "Full graphics · Change folders…" : "Preview graphics · Set up full graphics…", () => GraphicsPage(graphics));
         }
 

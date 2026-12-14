@@ -20,6 +20,7 @@ public interface IDesktopGame : IDisposable
     OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => null;
     OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => null;
     IWorldEditor? Editor => null;
+    MapArtSelection? BaselineArt => null;
     ClassicAssetArchive? Graphics => null;
     HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => null;
     LaunchMovieMedia? ReadLaunch(CommandId command, InteractionId interaction) => null;

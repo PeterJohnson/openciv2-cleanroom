@@ -59,6 +59,9 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         string? mapPath = null, PremadeWorldChoices? mapChoices = null, DesktopGameStorage? suppliedStorage = null, DesktopReplayStartup? replayStartup = null)
     {
         Validate();
+        var artwork = replayStartup is null ? DesktopStockMedia.SelectArtwork() : null;
+        if (size is GeneratedGameSetup setupChoices)
+        { setupChoices.Artwork = artwork?.Selection; }
         bool standalone = NativePackage is not null && string.IsNullOrWhiteSpace(contentDirectory);
         if (standalone)
         { Directory.CreateDirectory(saveDirectory); contentDirectory = Path.GetFullPath(saveDirectory); }
@@ -121,8 +124,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 {
                     captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
                         () => mediaOwner?.ClassicScenarioDirectory ?? home)
-                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home)), NativePackage?.Pack)
-                            : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home));
+                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home)), NativePackage?.Pack, artwork)
+                            : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home, generated: artwork));
                     NativeRecording?.Bind(runtime, home);
                     NativeRecording?.UseResources(captured.Resources);
                     if (NativeRecording is not null)
@@ -153,7 +156,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             { Music = captured?.Music ?? media.Music, CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, captured), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, captured), RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
             if (captured is not null && NativePackage is not null)
             {
-                owner.ConfigureGraphics(() => captured.Resources.Graphics);
+                owner.ConfigureGraphics(() => captured.Resources.Graphics, captured.Resources.Artwork?.Selection);
                 DesktopEncyclopedia.Attach(owner, () => captured.Resources);
                 DesktopNativeContentPersistence.Attach(owner, presentation, captured, path, storage.Files);
                 if (standalone)
@@ -169,7 +172,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             }
             else if (captured is not null)
             {
-                owner.ConfigureGraphics(() => captured.Resources.Graphics);
+                owner.ConfigureGraphics(() => captured.Resources.Graphics, captured.Resources.Artwork?.Selection);
                 DesktopEncyclopedia.Attach(owner, () => captured.Resources);
             }
             return owner;

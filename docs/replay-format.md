@@ -1644,3 +1644,9 @@ target. Advance chain links use the same tag. Reject unknown tags,
 nested extensions and version 41 tapes without any open window. Older
 formats still reject tag two and restore the window closed. Save files
 are unchanged.
+
+OC2ENV09 appends the [OC2GRC08 artwork fields](content/classic-gameplay-resource-format.md#oc2grc08-desktop-artwork)
+(beginning at the sheet count) after OC2ENV08 launch media. The same bounds
+and validation apply, with the existing total environment limit. An uncaptured
+launch archive is allowed in this version. Only captured artwork triggers this
+version. The engine tape, replay limitations and earlier versions are unchanged.

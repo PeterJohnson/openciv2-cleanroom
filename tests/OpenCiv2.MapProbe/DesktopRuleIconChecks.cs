@@ -158,7 +158,19 @@ internal static partial class DesktopEditorChecks
         var oldSell = (Button)city.Controls["sell.38"]; ((TextBox)city.Controls["name"]).Text = "Keep draft";
         CaptureCity("city-accepted");
         palette[14] = 0x3377aa; byte[] baselineBytes = new ClassicAssetSheet(Enumerable.Repeat((byte)14, 640 * 480).ToArray(), palette).EncodeBmp();
-        var baseline = MapArtSelection.Load(scenario: name => name == "ICONS.BMP" ? new MemoryStream(baselineBytes) : null);
+        string baselinePath = Path.Combine(root, "ICONS.BMP");
+        File.WriteAllBytes(baselinePath, baselineBytes);
+        var original = ClassicArtwork.Capture(root, Path.Combine(root, "pictures"));
+        var environment = new DesktopNativeEnvironment(home, home, saves, ClassicTextSnapshotCodec.Encode(resources.Text),
+            new(), [], new(new(0, 0), null))
+        { Artwork = original, Graphics = initial };
+        var encoded = DesktopNativeReplayCodec.EncodeEnvironment(environment);
+        File.Delete(baselinePath);
+        var decoded = DesktopNativeReplayCodec.DecodeEnvironment(encoded);
+        var baseline = decoded.Artwork!.Selection;
+        Require(encoded.AsSpan().StartsWith("OC2ENV09"u8) && baseline.Sources.SequenceEqual(original.Selection.Sources)
+            && baseline.Image("advance/0") is not null && decoded.Graphics.Family("ICONS") is not null,
+            "native replay keeps sheet, illustrations and accepted editor archive separate");
         source.Select(baseline);
         Require(source.AdvanceArt(0, "Advanced Flight", 4, 3) is null && source.WonderArt(0, "Pyramids") is null,
             "scenario graphics take priority over named illustrations");

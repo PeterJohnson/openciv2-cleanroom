@@ -163,7 +163,9 @@ internal static class LoadedGame
                         ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
                             data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
                             : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
+                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null));
+                    if (scenario is not null)
+                    { scenario.Artwork = captured.Resources.Artwork?.Selection; }
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }
                     recording?.UseResources(captured.Resources);
@@ -264,7 +266,7 @@ internal static class LoadedGame
                 recording?.Attach(owner, presentation);
                 if (captured is not null && (!captureOrdinary || replayStartup is not null))
                 {
-                    owner.ConfigureGraphics(() => captured.Resources.Graphics);
+                    owner.ConfigureGraphics(() => captured.Resources.Graphics, captured.Resources.Artwork?.Selection);
                     DesktopEncyclopedia.Attach(owner, () => captured.Resources);
                 }
                 return owner;

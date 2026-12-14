@@ -8,6 +8,7 @@ using OpenCiv2.Session;
 internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, Func<uint>? patternSeed = null)
     : IWorldSizeInteraction, IPlayerSetupInteraction, IHotseatOptionsInteraction, IHotseatRosterInteraction
 {
+    public OpenCiv2.Formats.Graphics.MapArtSelection? Artwork { get; set; }
     private readonly List<string> roster = [];
     private bool retrySize;
     private string worldSize = "";
@@ -20,7 +21,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     private SetupReply Ask(SetupPrompt question)
     {
         cancellation.ThrowIfCancellationRequested();
-        return ask(question).WaitAsync(cancellation).GetAwaiter().GetResult();
+        return ask(question with { Artwork = Artwork }).WaitAsync(cancellation).GetAwaiter().GetResult();
     }
     private int Choose(string id, string title, string[] choices, int selected = 0, string cancel = "Back", string description = "") =>
         Ask(new(id, title, "", choices.Select((label, i) => new SetupOption(i, label)).ToArray(), selected, CancelLabel: cancel, DisplayDescription: description)).Choice;
