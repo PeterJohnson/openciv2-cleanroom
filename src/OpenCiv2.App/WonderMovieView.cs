@@ -89,7 +89,9 @@ internal sealed class WonderMovieView : Border
     {
         Conceal();
         Notice = notice;
-        monument.Show(icons?.Building(39 + notice.Wonder), notice.Name);
+        var still = icons?.WonderArt(notice.Wonder, notice.Name);
+        monument.Width = still is null ? 180 : 150;
+        monument.Show(still ?? icons?.Building(39 + notice.Wonder), notice.Name);
         landscape.IsVisible = true;
         IsVisible = true;
         title.Text = preview ? notice.Name : notice.Name + " completed";

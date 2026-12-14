@@ -424,7 +424,7 @@ internal sealed partial class InteractionDialogView : UserControl
             bench.Child = null;
             bench.IsVisible = meeting;
             var display = ShipArt is null ? null : SpaceshipDisplay.Read(view.Spec);
-            vessel.Child = display is null ? null : new SpaceshipView(display, ShipArt!);
+            vessel.Child = display is null ? null : new SpaceshipView(display, ShipArt!, icons);
             vessel.IsVisible = display is not null;
             prompt.IsVisible = !meeting && display is null;
             if (display is not null)
@@ -461,10 +461,12 @@ internal sealed partial class InteractionDialogView : UserControl
                 };
                 card.MinWidth = 678;
                 card.MaxWidth = 760;
-                finale.Child = new EndingScene(outcome) { Width = 640, Height = 172 };
+                finale.Child = outcome is EndingKind.Arrival or EndingKind.CompetingArrival
+                    && icons?.Artwork("resource/ss.dll/gifs/498") is { } still
+                    ? RuleIconControl.Picture(still, title.Text!, 640, 240) : new EndingScene(outcome) { Width = 640, Height = 172 };
                 if (EndingDisplay.Read(view.Spec)?.Conquests is { Count: > 0 } entries)
                 {
-                    conquest.Child = new ConquestRoll(entries);
+                    conquest.Child = new ConquestRoll(entries, icons);
                     conquest.IsVisible = true;
                 }
                 scroll.Offset = default;

@@ -110,7 +110,14 @@ internal sealed partial class InteractionDialogView
                 name.Foreground = DesktopTheme.Gold;
                 var leader = Words(party.Ruler + "\n" + party.Attitude + "   ·   " + party.Treaty);
                 leader.Foreground = DesktopTheme.Cream;
-                CityOverview.Place(row, new Border { Background = DesktopTheme.Ink, Padding = new(8, 4), Child = new StackPanel { Children = { name, leader } } }, 0, 0);
+                var identityPanel = new StackPanel { Children = { RuleIconControl.WithSymbol(name, icons?.Agreement(party.Treaty), party.Treaty, 19), leader } };
+                if (party.MilitaryCount is int count && icons?.Artwork("military/0") is { } military)
+                {
+                    var strength = Words($"{count} military units");
+                    strength.Foreground = DesktopTheme.Cream;
+                    identityPanel.Children.Add(RuleIconControl.WithSymbol(strength, military, "Military", 18));
+                }
+                CityOverview.Place(row, new Border { Background = DesktopTheme.Ink, Padding = new(8, 4), Child = identityPanel }, 0, 0);
                 int column = 1;
                 foreach (int choice in new[] { party.Slot, party.Slot + 16, party.Slot + 8 })
                 {

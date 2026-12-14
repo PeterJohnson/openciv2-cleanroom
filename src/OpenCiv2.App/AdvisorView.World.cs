@@ -74,7 +74,7 @@ internal sealed partial class AdvisorView
 
         return portrait;
     }
-    private static WrapPanel CitizenSymbols(CityAttitudeRow city)
+    private WrapPanel CitizenSymbols(CityAttitudeRow city)
     {
         var symbols = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         foreach (var (count, mood, name) in new[] { (city.Happy, 1, "happy"), (city.Ordinary, 0, "ordinary"), (city.Unhappy, -1, "unhappy") })
@@ -85,7 +85,7 @@ internal sealed partial class AdvisorView
             }
 
             var group = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 0, 8, 0) };
-            var face = new CityOverview.Face(mood) { Width = 27, Height = 27 };
+            var face = CityOverview.Portrait(icons, mood, 0, 0, small: true);
             AutomationProperties.SetName(face, name);
             group.Children.Add(face);
             group.Children.Add(new TextBlock { Text = $"{count} {name}", VerticalAlignment = VerticalAlignment.Center });
@@ -99,7 +99,7 @@ internal sealed partial class AdvisorView
                 role = role[..^1];
             }
 
-            symbols.Children.Add(Text($"{group.Count()} {role}  "));
+            symbols.Children.Add(RuleIconControl.WithSymbol(Text($"{group.Count()} {role}  "), icons.Citizen(7 + group.Key, 0, small: true), role, 20));
         }
         return symbols;
     }

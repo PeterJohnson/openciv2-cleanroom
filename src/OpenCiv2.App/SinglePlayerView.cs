@@ -205,7 +205,7 @@ internal sealed partial class SinglePlayerView : UserControl
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
-        icons = new(iconAtlas);
+        icons = new(iconAtlas) { CustomRules = owner.RuleIdentity.CustomMode };
         icons.Select(baselineArt);
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;

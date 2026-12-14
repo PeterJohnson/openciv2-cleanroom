@@ -195,7 +195,7 @@ internal sealed partial class CityManagementView : Border
         labor = null;
         if (map?.Scene is { } scene)
         {
-            labor = new CityWorkMap(map, scene, report, detail, tile =>
+            labor = new CityWorkMap(map, scene, report, detail, icons, tile =>
             {
                 var button = Make("tile." + tile.Index, tile.Worked && tile.Index != 20 ? "✓ Worked" : "Tile " + tile.Index,
                     () =>
@@ -215,7 +215,7 @@ internal sealed partial class CityManagementView : Border
             field.Children.Add(labor);
         }
         Place(overview, Panel("Labor (W) · Auto at center", field), 0, 0);
-        Place(overview, Balance(report), 1, 0);
+        Place(overview, Balance(report, icons), 1, 0);
         var people = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var c = report.Citizens;
         int workers = report.Size - c.Specialists.Count;

@@ -167,7 +167,7 @@ public sealed record AudienceDisplay(string Heading, string Actor, string Nation
         string nation = CivilizationText.Plural(world, rules, other);
         displays.GetValue(prompt, _ => new(heading, string.IsNullOrWhiteSpace(name) ? "You" : name, string.IsNullOrWhiteSpace(nation) ? $"Civilization {other}" : nation,
             CivilizationText.Title(world, rules, other) + " " + CivilizationText.Leader(world, rules, other),
-            unchecked((byte)world.Civilizations[other].Tribe), RuleText.Display(rules.Definitions.DiplomaticAttitudes[category].Name), agreement,
+            world.Civilizations[other].LeaderPortrait, RuleText.Display(rules.Definitions.DiplomaticAttitudes[category].Name), agreement,
             world.Civilizations[other].DiploRequestCount, DiplomaticStance.Patience(world, rules, actor, other), string.Join("\n", lines), menu, new(advances.OfType<ResearchOption>().Where(a => a.Identity is >= 0 and < RuleLimits.Advances).Select(a => new AudienceAdvance(a.Identity, a.Name, ResearchReference.Text(rules, ResearchTopic.Advance, a.Identity))))));
     }
 }

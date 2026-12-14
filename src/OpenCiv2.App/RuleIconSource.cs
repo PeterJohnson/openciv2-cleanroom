@@ -5,7 +5,7 @@ using OpenCiv2.Formats.Graphics;
 namespace OpenCiv2.App;
 
 /// <summary>Read-only presentation art. No rule, file or command authority.</summary>
-internal sealed class RuleIconSource(AssetAtlas? stock = null)
+internal sealed partial class RuleIconSource(AssetAtlas? stock = null)
 {
     private readonly Dictionary<string, RgbaImage> cached = new(StringComparer.Ordinal);
     private MapArtSelection? selection;
@@ -18,7 +18,15 @@ internal sealed class RuleIconSource(AssetAtlas? stock = null)
         ++Version;
     }
     internal bool HasAtlas => stock is not null;
-    internal RgbaImage? Artwork(string key) => stock is null ? null : Image(key);
+    private HashSet<string>? artwork;
+    internal RgbaImage? Artwork(string key) => stock is not null &&
+        (artwork ??= new(stock.Sprites.Select(s => s.Key), StringComparer.Ordinal)).Contains(key) ? Image(key) : null;
+    internal RgbaImage? Leader(int? portrait) => !CustomRules && portrait is >= 0 and < 42 ? Artwork($"resource/mk.dll/gifs/{220 + portrait}") : null;
+    internal RgbaImage? Agreement(string treaty)
+    {
+        int x = treaty switch { "Ceasefire" => 2, "Peace" => 68, "War" or "At war" => 134, "Alliance" => 200, _ => -1 };
+        return x < 0 ? null : Artwork($"crop/resource/tiles.dll/gifs/86/{x},200,64,64");
+    }
     internal RgbaImage? Citizen(int kind, int style, bool small = false) =>
         kind is >= 0 and < 11 && style is >= 0 and < 4
             ? Artwork(small ? $"crop/file/people/{2 + 16 * kind},137,15,26" : $"crop/file/people/{2 + 28 * kind},{6 + 31 * style},27,30")

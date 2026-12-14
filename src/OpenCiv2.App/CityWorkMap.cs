@@ -3,6 +3,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
 using OpenCiv2.MapRendering;
@@ -18,6 +20,15 @@ internal sealed class CityWorkMap : Panel
         public override void Render(DrawingContext context) => owner.Paint(context);
     }
     private readonly Terrain terrain;
+    private readonly RuleIconSource? icons;
+    private readonly Dictionary<string, WriteableBitmap> symbols = [];
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        foreach (var bitmap in symbols.Values)
+        { bitmap.Dispose(); }
+        symbols.Clear();
+        base.OnDetachedFromVisualTree(e);
+    }
     private readonly MapControl map;
     private readonly MapScene scene;
     private readonly CityManagementReport report;
@@ -28,9 +39,10 @@ internal sealed class CityWorkMap : Panel
     private double half;
     internal int Current { get; private set; } = 20;
 
-    internal CityWorkMap(MapControl map, MapScene scene, CityManagementReport report, TextBlock detail,
+    internal CityWorkMap(MapControl map, MapScene scene, CityManagementReport report, TextBlock detail, RuleIconSource? icons,
         Func<CityTileInfo, Button> create)
     {
+        this.icons = icons;
         terrain = new(this) { IsHitTestVisible = false };
         Children.Add(terrain);
         this.map = map;
@@ -196,15 +208,31 @@ internal sealed class CityWorkMap : Panel
         }
     }
 
-    private static void DrawYields(DrawingContext context, CityTileInfo tile, Point center, double half)
+    private void DrawYields(DrawingContext context, CityTileInfo tile, Point center, double half)
     {
         using var offset = context.PushTransform(Matrix.CreateScale(Math.Min(1, half / 37), Math.Min(1, half / 37))
             * Matrix.CreateTranslation(center.X, center.Y + (tile.Index == 20 ? half * .16 : 0)));
         context.DrawRectangle(Brush.Parse("#E111202E"), null, new Rect(-29, -8, 58, 16), 4, 4);
-        context.DrawEllipse(Brushes.LightGreen, null, new(-23, 1), 4, 4);
-        context.DrawLine(new Pen(Brushes.YellowGreen, 2), new(-23, -2), new(-21, -5));
-        context.DrawGeometry(Brushes.LightSkyBlue, null, Shield);
-        context.DrawEllipse(DesktopTheme.Gold, new Pen(Brushes.Khaki, 1), new(15, 0), 4, 4);
+        bool Symbol(string role, int x)
+        {
+            if (!symbols.TryGetValue(role, out var image))
+            {
+                if (icons?.Artwork("economy/" + role) is not { } pixels)
+                { return false; }
+                symbols.Add(role, image = RuleIconControl.BitmapFor(pixels));
+            }
+            context.DrawImage(image, new Rect(x - 5, -5, 10, 10));
+            return true;
+        }
+        if (!Symbol("food", -23))
+        {
+            context.DrawEllipse(Brushes.LightGreen, null, new(-23, 1), 4, 4);
+            context.DrawLine(new Pen(Brushes.YellowGreen, 2), new(-23, -2), new(-21, -5));
+        }
+        if (!Symbol("production", -4))
+        { context.DrawGeometry(Brushes.LightSkyBlue, null, Shield); }
+        if (!Symbol("trade", 15))
+        { context.DrawEllipse(DesktopTheme.Gold, new Pen(Brushes.Khaki, 1), new(15, 0), 4, 4); }
         Number(tile.Food, -18);
         Number(tile.Shields, 1);
         Number(tile.Trade, 20);

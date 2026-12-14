@@ -39,7 +39,13 @@ internal sealed class EncyclopediaIllustrationView : ContentControl
         try
         {
             int slot = topic.RuleSlot ?? -1;
-            RgbaImage? single = topic.Kind switch
+            RgbaImage? illustration = compact ? null : topic.Kind switch
+            {
+                EncyclopediaKind.Advance when classification is { } tech => source.AdvanceArt(slot, topic.Name, tech.Category, tech.Epoch),
+                EncyclopediaKind.Wonder => source.WonderArt(slot - 39, topic.Name),
+                _ => null
+            };
+            RgbaImage? single = illustration ?? topic.Kind switch
             {
                 EncyclopediaKind.Advance when classification is { } value => source.Technology(value.Category, value.Epoch),
                 EncyclopediaKind.Improvement or EncyclopediaKind.Wonder => source.Building(slot),
@@ -58,6 +64,11 @@ internal sealed class EncyclopediaIllustrationView : ContentControl
                 _ => new ArtPoint(36, 20)
             };
             double scale = compact ? Math.Min(36.0 / logical.X, 24.0 / logical.Y) : 2;
+            if (illustration is not null)
+            {
+                logical = new(illustration.Width, illustration.Height);
+                scale = Math.Min(108.0 / logical.X, 76.0 / logical.Y);
+            }
             var grid = new Grid { Width = logical.X * scale, Height = logical.Y * scale };
             foreach (var image in layers)
             {

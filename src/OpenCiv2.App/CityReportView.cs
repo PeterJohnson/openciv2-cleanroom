@@ -38,7 +38,7 @@ internal sealed class CityReportView : StackPanel
         if (overview)
         {
             var dashboard = new Grid { ColumnDefinitions = new("2*,3*"), ColumnSpacing = 6 };
-            CityOverview.Place(dashboard, CityOverview.Balance(report), 0, 0);
+            CityOverview.Place(dashboard, CityOverview.Balance(report, icons), 0, 0);
             CityOverview.Place(dashboard, CityOverview.Stocks(report, icons, new Border()), 1, 0);
             Children.Add(dashboard);
         }

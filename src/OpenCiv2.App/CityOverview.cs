@@ -40,14 +40,18 @@ internal static class CityOverview
         grid.Children.Add(control);
     }
 
-    public static Control Balance(CityManagementReport report)
+    public static Control Balance(CityManagementReport report, RuleIconSource? icons = null)
     {
         var values = report.Resources;
         var grid = new Grid { RowDefinitions = new("*,*,*,*,*,*,*,*,*,*"), ColumnDefinitions = new("*,Auto"), Margin = new(7, 3) };
         void Row(int row, string label, string value, bool bold = false)
         {
             var style = bold ? FontWeight.Bold : FontWeight.Normal;
-            Place(grid, new TextBlock { Text = label, FontWeight = style, FontSize = 13, VerticalAlignment = VerticalAlignment.Center }, 0, row);
+            Control caption = new TextBlock { Text = label, FontWeight = style, FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+            var role = row switch { 0 => "food", 3 => "production", 6 => "trade", 8 => "gold", 9 => "science", _ => null };
+            if (row == 8)
+            { caption = RuleIconControl.WithSymbol(caption, icons?.Artwork("economy/luxury"), "Luxury", 14); }
+            Place(grid, role is null ? caption : RuleIconControl.WithSymbol(caption, icons?.Artwork("economy/" + role), role, 14), 0, row);
             Place(grid, new TextBlock
             {
                 Text = value,
@@ -89,7 +93,8 @@ internal static class CityOverview
                 Foreground = Brush.Parse(color),
                 Background = Brush.Parse("#D4CAAC")
             });
-            panel.Children.Add(new TextBlock { Text = $"{value}/{capacity}   {text}", FontSize = 13, FontWeight = FontWeight.Bold });
+            string resource = panel == food ? "food" : "production";
+            panel.Children.Add(RuleIconControl.WithSymbol(new TextBlock { Text = $"{value}/{capacity}   {text}", FontSize = 13, FontWeight = FontWeight.Bold }, icons?.Artwork("economy/" + resource), resource, 15));
         }
         Stock(food, report.FoodStock, r.FoodCapacity, "#53843F", surplus switch
         {

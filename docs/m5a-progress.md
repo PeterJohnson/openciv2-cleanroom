@@ -23,6 +23,41 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## Desktop artwork follow-up
+
+[Linux run identities and results](validation/m5a-desktop-artwork.json)
+cover the supplied atlas and the cleanroom desktop. Earlier captures below
+retain their original scope.
+
+- Setup uses 13 stage illustrations alongside the choice previews. The
+  tribe and chosen leader variant supply the seal and introduction. Audiences
+  use the recorded portrait. The foreign report decorates known treaties
+  and only shows military counts disclosed by the report.
+- The city dashboard, worked tiles, storage, rates and research status use
+  resource symbols beside the figures. Attitudes and Top Five Cities use
+  compact portraits. Coastal lots separate waterfront facilities from ordinary
+  buildings. The gate accompanies the walls. The editor probe checked the
+  gate and harbor placement with a constructed coastal report.
+- Large advance and wonder views can use 58 named advances and 28 stills.
+  Custom rules, renamed subjects and explicit icon overrides retain rule
+  icons. The tree stays compact. Movies retain priority over stills.
+- The ship diagram shows installed sections, available slots, new parts
+  and capacity warnings. The flight view lights the engines. Arrival has
+  a separate still. The editor adds icons beside scope labels and limits
+  its tool cursor to Apply. Map targeting retains the existing cursors.
+- Scripted desktop input covered setup and city play at 800×600 and
+  1200×850, city fallback at 800×600, first assembly, rival reports,
+  launch, arrival, audience, embassy, tax rates and research. Inspected captures
+  included the small setup, both city sizes, fallback, both citizen
+  reports, rates, assembly, capacity warnings, flight and arrival. The synthetic
+  audience used a custom identity and showed the fallback cameo.
+- The combined control run stopped after the editor report. Encyclopedia
+  and advisor checks ran separately. The first advisor run expected the
+  previous drawn face. The revised probe checks labeled compact portraits
+  in both reports and independently checks wonder art. No gameplay code
+  changed for this retest. Cursor hot spots across display scales and
+  independent human play remain unqualified.
+
 ## City and throne artwork follow-up
 
 [Graphics and input retests](validation/m5a-city-throne-art.json) cover

@@ -29,6 +29,17 @@ internal static partial class DesktopEditorChecks
         for (int i = 1; i <= 66; i++) { Require(stock.Building(i) is { Width: > 0, Height: > 0 }, "stock building/wonder icon binding exists"); }
         Require(stock.Building(0) is null && stock.Building(67) is null && stock.Technology(5, 0) is null, "invalid rule icon identifiers are not clamped");
         Require(ReferenceEquals(stock.Building(1), stock.Building(1)), "immutable stock icon decode is cached");
+        Require(Enumerable.Range(0, 42).All(id => stock.Leader(id) is not null) && stock.Leader(42) is null
+            && Enumerable.Range(901, 13).All(id => stock.Artwork($"resource/intro.dll/gifs/{id}") is not null),
+            "setup and ruler illustrations respect the portrait range");
+        Require(new[] { "food", "production", "trade", "gold", "luxury", "science" }.All(k => stock.Artwork("economy/" + k) is not null)
+            && new[] { "Alliance", "Peace", "Ceasefire", "War" }.All(k => stock.Agreement(k) is not null) && stock.Agreement("Unknown") is null,
+            "economy and disclosed agreements have icons without guessing unknown states");
+        Require(stock.AdvanceArt(0, "Advanced Flight", 4, 3) is not null && stock.WonderArt(0, "Pyramids") is not null
+            && stock.AdvanceArt(0, "Advanced Flight", 3, 3) is null && stock.AdvanceArt(24, "Currency", 1, 0) is null
+            && stock.AdvanceArt(0, "Renamed", 4, 3) is null && stock.WonderArt(0, "Renamed") is null
+            && new RuleIconSource(atlas) { CustomRules = true }.WonderArt(0, "Pyramids") is null,
+            "named illustrations only represent matching stock subjects");
         for (int kind = 0; kind < 11; ++kind)
         {
             for (int style = 0; style < 4; ++style)
@@ -132,7 +143,10 @@ internal static partial class DesktopEditorChecks
         CaptureCity("city-accepted");
         palette[14] = 0x3377aa; byte[] baselineBytes = new ClassicAssetSheet(Enumerable.Repeat((byte)14, 640 * 480).ToArray(), palette).EncodeBmp();
         var baseline = MapArtSelection.Load(scenario: name => name == "ICONS.BMP" ? new MemoryStream(baselineBytes) : null);
-        source.Select(baseline); readOnly.Show(report, source); city.Show(report, true, true, "", null, source);
+        source.Select(baseline);
+        Require(source.AdvanceArt(0, "Advanced Flight", 4, 3) is null && source.WonderArt(0, "Pyramids") is null,
+            "scenario graphics take priority over named illustrations");
+        readOnly.Show(report, source); city.Show(report, true, true, "", null, source);
         Require(Rgb(Find(readOnly, "city-report.facility.38")) == 0x3377aa && Rgb(Find(city, "city-management.facility.38")) == 0x3377aa,
             "same immutable city report refreshes when icon selection changes");
         Require(((TextBox)city.Controls["name"]).Text == "Keep draft", "icon refresh preserves an edited city name");
@@ -151,6 +165,13 @@ internal static partial class DesktopEditorChecks
         Require(art.Contains(source.Artwork("resource/cv.dll/gifs/350")) && art.Contains(source.Artwork("city/buildings.palace"))
             && art.Contains(source.Artwork("city/wonders.pyramids")) && art.Contains(source.Artwork("city/wonders.cure-for-cancer")),
             "City View paints its site, palace, first and final wonders");
+        var coast = CityArtwork.Compose(report with { Facilities = new([new(8, "Walls", 0, false), new(30, "Harbor", 0, false), new(1, "Palace", 0, false)]) },
+            source, new(new([]), new([])) { Site = CitySite.Coast });
+        var layers = coast.Children.OfType<RuleIconControl>().ToArray();
+        Require(layers.Last().Pixels == source.Artwork("city/city-panorama.gate")
+            && Canvas.GetLeft(layers.Single(l => l.Pixels == source.Artwork("city/buildings.harbor"))) > 950
+            && Canvas.GetLeft(layers.Single(l => l.Pixels == source.Artwork("city/buildings.palace"))) < 900,
+            "coast keeps harbor on water, palace on land and gate in front of walls");
         panorama.ReturnButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Require(!city.Viewing && submitted == 1, "return from panorama issues no command");
         var fallback = new CityPanorama(report, null, null, () => { });

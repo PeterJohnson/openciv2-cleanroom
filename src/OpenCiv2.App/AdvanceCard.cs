@@ -31,7 +31,7 @@ internal sealed class AdvanceCard : Border
         top.Children.Add(help);
         if (icons is not null && info.Art is { } art)
         {
-            var illustration = new RuleIllustrationView(icons, art, info.Name) { Margin = new(0, 0, 8, 0) };
+            var illustration = new RuleIllustrationView(icons, art, info.Name, info.Advance) { Margin = new(0, 0, 8, 0) };
             DockPanel.SetDock(illustration, Dock.Left);
             top.Children.Add(illustration);
         }

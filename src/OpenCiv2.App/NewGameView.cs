@@ -18,7 +18,7 @@ public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize
 {
     public bool SeedValid { get; init; } = true;
 }
-public sealed record SetupOption(int Id, string Label, string? Leader = null, string? DisplayLabel = null);
+public sealed record SetupOption(int Id, string Label, string? Leader = null, string? DisplayLabel = null, int? Portrait = null);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null, bool Secret = false);
 public sealed record SetupCheck(string Id, string Label, bool Value, bool Enabled = true);
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
@@ -27,7 +27,7 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
     PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true,
     int? BriefingUnit = null, string? Dates = null, int? CityStyle = null,
     string? DisplayTitle = null, string? DisplayDescription = null,
-    string? ScenarioSummary = null, SetupOption[]? Claimed = null);
+    string? ScenarioSummary = null, SetupOption[]? Claimed = null, int? Portrait = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -90,7 +90,8 @@ internal sealed partial class NewGameView : UserControl
         var page = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 12 };
         Grid.SetRow(questionScroll, 1);
         Grid.SetRow(footer, 2);
-        page.Children.Add(heading);
+        Grid.SetColumn(heading, 1);
+        page.Children.Add(new Grid { ColumnDefinitions = new("Auto,*"), Children = { questionArt, heading } });
         page.Children.Add(questionScroll);
         page.Children.Add(footer);
         questionFrame = DesktopTheme.Frame(page);
@@ -152,10 +153,21 @@ internal sealed partial class NewGameView : UserControl
     {
         ResetPage();
         heading.Text = title;
+        var illustration = SetupImage(prompt?.Id);
+        questionArt.Show(illustration, title);
+        if (illustration is not null)
+        { questionArt.Width = Math.Min(120, 46.0 * illustration.Width / illustration.Height); }
         stage.Children.Add(questionFrame);
         if (prompt?.Id == "introduction")
         {
             var panorama = new Grid { Height = 180, ClipToBounds = true, Children = { new TitleLandscape() } };
+            if (icons.Leader(prompt.Portrait) is { } portrait)
+            {
+                var bust = RuleIconControl.Picture(portrait, title, 137, 168);
+                bust.VerticalAlignment = VerticalAlignment.Bottom;
+                bust.Margin = new(20, 0, 0, 0);
+                panorama.Children.Add(bust);
+            }
             if (prompt.CityStyle is int style && icons.City(style) is { } city)
             {
                 var icon = new RuleIconControl { Width = 126, Height = 95 };

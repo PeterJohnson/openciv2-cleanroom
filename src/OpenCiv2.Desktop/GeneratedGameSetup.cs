@@ -107,13 +107,20 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     }
     public int ChooseAcceleration(AccelerationYears years, short remembered) => Choose("acceleration", "Starting year",
         [$"{years.First} BC", $"{years.Second} BC", $"{years.Third} BC"], remembered);
-    public int ChooseGender(Gender remembered) => Choose("gender", "Leader", ["Male", "Female"], (int)remembered);
+    private int gender = -1;
+    private int? portrait;
+    private int? Portrait(int tribe) => gender is 0 or 1 && tribe is >= 0 and < 21 ? 21 * gender + tribe : null;
+    public int ChooseGender(Gender remembered)
+    {
+        portrait = null;
+        return gender = Choose("gender", "Leader", ["Male", "Female"], (int)remembered);
+    }
     public SetupTribeChoice ChooseTribe(OwnedList<SetupTribeOption> options, short remembered)
     {
-        var reply = Ask(new("tribe", "Civilization", "", options.Select(option => new SetupOption(option.Tribe, option.Plural, option.Leader)).ToArray(), remembered,
+        var reply = Ask(new("tribe", "Civilization", "", options.Select(option => new SetupOption(option.Tribe, option.Plural, option.Leader, Portrait: Portrait(option.Tribe))).ToArray(), remembered,
             Checks: [new("custom", "Customize civilization names and titles", false)]));
         if (reply.Choice >= 0)
-        { plural = options.Single(option => option.Tribe == reply.Choice).Plural; }
+        { plural = options.Single(option => option.Tribe == reply.Choice).Plural; portrait = Portrait(reply.Choice); }
         return new(reply.Choice, reply.Checks["custom"]);
     }
     public SetupNameResponse ChooseNames(bool custom, SetupNames current)
@@ -162,7 +169,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     }
     public void Introduce(CivilizationSlot civilization, string advances) => Ask(new("introduction", $"{leader} of the {plural}",
         advances.Length == 0 ? "Your civilization is ready." : "Starting knowledge: " + advances.TrimEnd(',', ' '), [], CancelLabel: "",
-        CityStyle: style >= 0 ? style : null));
+        CityStyle: style >= 0 ? style : null, Portrait: portrait));
 
     public SetupMultiplayerResponse ChooseMultiplayer(SetupMultiplayerChoices defaults, bool simultaneousAvailable)
     {
@@ -205,12 +212,12 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
         string seats = string.Join("   ·   ", roster.Select((name, index) => $"{index + 1}. {name}"));
         var reply = Ask(new("hotseat-tribe", "Civilization for player " + (player + 1),
             "Claimed colors are unavailable.",
-            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural, o.Leader)).ToArray(), selected,
+            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural, o.Leader, Portrait: Portrait(o.Tribe))).ToArray(), selected,
             DisplayDescription: seats.Length == 0 ? null : "Players so far   " + seats,
             Checks: [new("custom", "Customize civilization names and titles", false)]));
         CustomNamesRequested = reply.Checks["custom"];
         if (reply.Choice >= 0)
-        { plural = options.Single(o => o.Tribe == reply.Choice).Plural; roster.Add(plural); }
+        { plural = options.Single(o => o.Tribe == reply.Choice).Plural; portrait = Portrait(reply.Choice); roster.Add(plural); }
         return reply.Choice;
     }
     public SetupPasswordResponse CheckPassword(CivilizationSlot civilization, string player, bool incorrect)

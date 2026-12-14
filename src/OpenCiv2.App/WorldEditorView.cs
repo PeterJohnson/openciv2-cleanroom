@@ -296,6 +296,8 @@ internal sealed partial class WorldEditorView : Border
         fields.Children.Add(source);
         fields.Children.Add(cargo);
         apply = Make("apply", "Apply", Apply);
+        if (icons?.HasAtlas == true)
+        { DecorateTools(icons); }
         reload = Make("reload", "Reload tile", Load);
         fields.Children.Add(new WrapPanel { Children = { apply, Make("cancel-draft", "Cancel draft", Load), reload } });
         content = new ScrollViewer

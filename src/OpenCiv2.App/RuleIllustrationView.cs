@@ -11,12 +11,14 @@ internal sealed class RuleIllustrationView : ContentControl
     private readonly RuleIconSource source;
     private readonly RuleIllustration illustration;
     private readonly string label;
+    private readonly int? advance;
     private long version = -1;
-    internal RuleIllustrationView(RuleIconSource source, RuleIllustration illustration, string label)
+    internal RuleIllustrationView(RuleIconSource source, RuleIllustration illustration, string label, int? advance = null)
     {
         this.source = source;
         this.illustration = illustration;
         this.label = label;
+        this.advance = advance;
         HorizontalAlignment = HorizontalAlignment.Left;
         VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetName(this, label + " illustration");
@@ -33,7 +35,9 @@ internal sealed class RuleIllustrationView : ContentControl
         { return; }
         try
         {
-            var pixels = illustration.Kind switch
+            var named = illustration.Kind == RuleIllustrationKind.Technology
+                ? source.AdvanceArt(advance, label, illustration.Index / 4, illustration.Index % 4) : null;
+            var pixels = named ?? illustration.Kind switch
             {
                 RuleIllustrationKind.Technology => source.Technology(illustration.Index / 4, illustration.Index % 4),
                 RuleIllustrationKind.Unit => source.Unit(illustration.Index),
@@ -47,6 +51,12 @@ internal sealed class RuleIllustrationView : ContentControl
                 Width = illustration.Kind == RuleIllustrationKind.Unit ? 64 : 72,
                 Height = illustration.Kind == RuleIllustrationKind.Unit ? 48 : 40
             };
+            if (named is not null)
+            {
+                double scale = Math.Min(72.0 / named.Width, 40.0 / named.Height);
+                icon.Width = named.Width * scale;
+                icon.Height = named.Height * scale;
+            }
             icon.Show(pixels, label);
             Content = icon;
             IsVisible = true;

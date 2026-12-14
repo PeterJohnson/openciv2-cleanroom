@@ -59,7 +59,7 @@ internal sealed class TurnStatus : Grid
         AutomationProperties.SetName(overview, "World overview");
         AutomationProperties.SetAutomationId(overview, "single-player.overview");
         Children.Add(overview);
-        var empire = new StackPanel { Background = DesktopTheme.Cream, Children = { ruler, economy, research, progress } };
+        var empire = new StackPanel { Background = DesktopTheme.Cream, Children = { ruler, economy, RuleIconControl.WithSymbol(research, icons.Artwork("economy/science"), "Science"), progress } };
         CityOverview.Place(this, empire, 0, 1);
         var objectRow = new DockPanel { Children = { art, subject } };
         DockPanel.SetDock(art, Dock.Left);

@@ -30,6 +30,10 @@ and retests for M5a-01 through M5a-06. All 100 command routes have desktop
 checks. Of 164 dialog cases, 152 have desktop checks, seven concern M6
 peers and five fall outside the local profile. Local denials still apply.
 
+- [Desktop artwork](m5a-desktop-artwork.json) records the supplied atlas,
+  setup, city, ship, diplomacy, research and related control runs.
+  The [ledger](../m5a-progress.md#desktop-artwork-follow-up) explains
+  the advisor retest and the limits of visual review.
 - [City and native checks](m5a-last-city.json) cover both sizes, 150%
   scaling, the native suite and separate Linux media runs.
   [Related controls](m5a-count1-controls.json) identify the matching

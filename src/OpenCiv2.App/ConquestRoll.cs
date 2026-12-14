@@ -10,11 +10,12 @@ namespace OpenCiv2.App;
 /// <summary>One illustrated entry per public elimination record supplied by the outcome.</summary>
 internal sealed class ConquestRoll : WrapPanel
 {
-    internal ConquestRoll(IEnumerable<ConquestPortrait> entries)
+    internal ConquestRoll(IEnumerable<ConquestPortrait> entries, RuleIconSource? icons = null)
     {
         foreach (var entry in entries)
         {
-            var medal = new Cameo(entry.Portrait) { Width = 72, Height = 78 };
+            Control medal = icons?.Leader(entry.Portrait) is { } leader
+                ? RuleIconControl.Picture(leader, entry.People, 64, 78) : new Cameo(entry.Portrait) { Width = 72, Height = 78 };
             AutomationProperties.SetName(medal, $"{entry.People}, portrait {entry.Portrait}");
             Children.Add(new Border
             {

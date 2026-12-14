@@ -33,7 +33,7 @@ internal sealed class SpaceshipView : Grid
     private static readonly string[] names = ["Structure", "Propulsion", "Fuel tanks", "Habitation", "Life support", "Solar energy"];
     private static readonly string[] colors = ["#a6bbce", "#e59455", "#c89b66", "#e3e8e9", "#53b59d", "#4c93db"];
     internal SpaceshipDisplay Display { get; }
-    internal SpaceshipView(SpaceshipDisplay display, ShipArtwork art)
+    internal SpaceshipView(SpaceshipDisplay display, ShipArtwork art, RuleIconSource? icons = null)
     {
         Display = display;
         AutomationProperties.SetAutomationId(this, "spaceship.report");
@@ -70,7 +70,7 @@ internal sealed class SpaceshipView : Grid
         stats.Children.Add(new TextBlock { Text = $"Success   {ship.Success}%", FontSize = 20, FontWeight = FontWeight.Bold, FontFamily = DesktopTheme.Display, TextAlignment = TextAlignment.Center, Foreground = DesktopTheme.Gold, Background = DesktopTheme.Ink, Padding = new(3) });
         string state = ship.Launched ? ship.Arrived ? "Arrived  ·  " + display.Arrival : "In flight  ·  Arrival " + display.Arrival :
             ship.CanLaunch ? "Ready for launch" : ship.Success != 0 && ship.Parts[3] != 0 ? "Ready  ·  Inspection only" : "Under construction";
-        var scene = new ShipDiagram(display, art) { Width = 480, Height = 310 };
+        Control scene = Assembly(display, icons) ?? new ShipDiagram(display, art) { Width = 480, Height = 310 };
         var space = new DockPanel { Background = Brush.Parse("#071022") };
         Grid.SetColumn(space, 1);
         Children.Add(space);
@@ -93,6 +93,67 @@ internal sealed class SpaceshipView : Grid
         }
 
         space.Children.Add(new Viewbox { Child = scene, Stretch = Stretch.Uniform, MaxHeight = 305 });
+    }
+
+    internal static Control? Assembly(SpaceshipDisplay display, RuleIconSource? icons)
+    {
+        if (icons?.Artwork("resource/ss.dll/gifs/20000") is not { } sky)
+        { return null; }
+        var ship = display.Ship;
+        if (ship.Arrived && icons.Artwork("resource/ss.dll/gifs/498") is { } arrival)
+        { return RuleIconControl.Picture(arrival, "Arrival", 640, 240); }
+
+        var scene = new IllustratedScene { Width = 640, Height = 480 };
+        scene.Place(sky, "Orbit", new(0, 0, 640, 480));
+        // Three trusses join four decks. Preserve the report's installed order
+        // and capacity markers even when the ship is only partly assembled.
+        bool Install(int kind, int index, string key, Rect box)
+        {
+            if (index >= ship.Parts[kind])
+            {
+                if (index < ship.Limits[kind] && icons.Artwork("ship/empty") is { } empty)
+                {
+                    scene.Place(empty, "Available " + names[kind], box).Opacity = .46;
+                }
+                return true;
+            }
+            if (icons.Artwork("ship/" + key) is not { } part)
+            { return false; }
+            var layer = scene.Place(part, names[kind], box);
+            ToolTip.SetTip(layer, names[kind] + " " + (index + 1));
+            var ink = index >= ship.Limits[kind] ? Brushes.IndianRed : index >= display.Previous[kind] ? DesktopTheme.Gold : null;
+            if (ink is not null)
+            {
+                var outline = new Border { Width = box.Width, Height = box.Height, BorderBrush = ink, BorderThickness = new(3), CornerRadius = new(6), IsHitTestVisible = false };
+                Canvas.SetLeft(outline, box.X);
+                Canvas.SetTop(outline, box.Y);
+                scene.Children.Add(outline);
+            }
+            return true;
+        }
+        for (int i = 0; i < 39; ++i)
+        {
+            int station = i / 3;
+            string part = station switch { 0 => "dock", 12 => "elbow", 4 or 8 => "cross", _ => "spine" };
+            if (!Install(0, i, "structural-" + part, new(72 + station * 37, 118 + i % 3 * 82, 46, 38)))
+            { return null; }
+        }
+        for (int deck = 0; deck < 4; ++deck)
+        {
+            int y = 73 + deck * 82;
+            for (int j = 0; j < 2; ++j)
+            {
+                int index = deck * 2 + j;
+                if (!Install(1, index, ship.Launched ? "engine-active" : "propulsion", new(38 + j * 64, y, 72, 60))
+                    || !Install(2, index, "fuel", new(175 + j * 64, y, 72, 60)))
+                { return null; }
+            }
+            if (!Install(3, deck, "habitation", new(311, y, 78, 65))
+                || !Install(4, deck, "life-support", new(392, y, 78, 65))
+                || !Install(5, deck, "solar", new(474, y - 5, 96, 80)))
+            { return null; }
+        }
+        return scene;
     }
 
     internal static Control PartRow(SpaceshipPartMeter meter, Button button)

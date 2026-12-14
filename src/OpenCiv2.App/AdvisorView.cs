@@ -364,7 +364,7 @@ internal sealed partial class AdvisorView : UserControl
 
             if (row.Art is { } art)
             {
-                card.Children.Insert(0, new RuleIllustrationView(icons, art, row.Name));
+                card.Children.Insert(0, new RuleIllustrationView(icons, art, row.Name, row.Reference is { Kind: EncyclopediaSubjectKind.Advance } tech ? tech.Slot : null));
             }
 
             AutomationProperties.SetName(card, row.Name + " " + row.Detail);

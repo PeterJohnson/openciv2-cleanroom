@@ -1,0 +1,224 @@
+{
+  "scope": "Linux XWayland cleanroom desktop, supplied graphics. Scripted input and control checks only.",
+  "sdk": "11.0.101",
+  "pack": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+  "drivers": {
+    "run_title_desktop.py": "e1594381ff772fd392dd7877dfd9a598fab09acda724fde2a8c32453964f9fbe",
+    "run_city_management_desktop.py": "725784376c8851ef8bc10c9e92b266fed215f9a3f1e2fcf377038d03552989c6",
+    "run_unit_orders_desktop.py": "f2d9833beb56d62f79af693e627902bca3fd6c5543b695060a06df2b4e523ae0"
+  },
+  "setup": {
+    "path": "build/m5a/library/titleb/captures.json",
+    "sha256": "b197f3b5de4247e3474da383a1f0e4d8fb6f01610568ef8fe63f04457c235b79",
+    "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+    "captures": 29
+  },
+  "city": [
+    {
+      "path": "build/m5a/artcheck/libB800.json",
+      "sha256": "c6fa1dfe1d7fefe155ba10efea67a64a44d3a073804ccb4b6a989a63d8b6914e",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "checks": 46,
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e"
+    },
+    {
+      "path": "build/m5a/artcheck/libB1200.json",
+      "sha256": "75f7d66fc89d013539b21026f8b7cedbe242f2f518018b586a9472bf7e6c1937",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "checks": 46,
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e"
+    },
+    {
+      "path": "build/m5a/artcheck/libBasic.json",
+      "sha256": "d813750afda240b506d58ce1a8e8021117faa12a5f0b6474729578c555a47b20",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "checks": 46,
+      "fixture": "b1d800caddba0a5ab1b5a89c9d54d60f2a6368e0a91783a641447d08b6440e1e"
+    }
+  ],
+  "play": [
+    {
+      "path": "build/m5a/library/arrival800-b/receipt.json",
+      "sha256": "1ba24c7182e9de2149101627e990a517dd3935284f1df9c5e2803dd5745e9ffb",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "a40b7e63a55474ab42dafbee95bed04392ae38d7a66dfe7e6f1124a9c5903fac",
+      "checks": [
+        "ending",
+        "ending-content",
+        "next-report",
+        "return"
+      ]
+    },
+    {
+      "path": "build/m5a/library/audience800-b/receipt.json",
+      "sha256": "25f9fa3dedee84d60ee94cd5d5150bd55b759cf8cc6972f46c4459580b052a55",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "8bf287fe3354b9dbb9bd95107d5918ddfde6312516b9896622808ea1d2155d64",
+      "checks": [
+        "foreign",
+        "audience",
+        "gift",
+        "amount",
+        "thanks",
+        "gold-transfer",
+        "foreign-return"
+      ]
+    },
+    {
+      "path": "build/m5a/library/embassy1200-b/receipt.json",
+      "sha256": "233ba463259a1a8e5f500b87ad554b7cfa087e6aa192aa12b4de990c03af7377",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "27599be1347ff75a05c622030ca3382feaedf6aebf8a699fee8f1813325b4a0d",
+      "checks": [
+        "foreign",
+        "help",
+        "intelligence",
+        "city",
+        "advances",
+        "return",
+        "attitude",
+        "second",
+        "foreign-return"
+      ]
+    },
+    {
+      "path": "build/m5a/library/first800-b/receipt.json",
+      "sha256": "bcc5d39c6ddf515dec349641a57e9847870bd8ea9f2ac6a4d58a3c0ab1a0398d",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "660676f2a5e836421b407bfcc33de2bfeae780e0311872fc37eb90c0cd13849c",
+      "checks": [
+        "installed",
+        "production"
+      ]
+    },
+    {
+      "path": "build/m5a/library/fleet1200-b/receipt.json",
+      "sha256": "7b90f7d397e4cc60a66a7a9b2a3ba5727ace3baaf0402c37cfd6b0e11d7da631",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "7fb60d59326b2f85eb85da775d9ae9bf7625127abc90423271a8fd1c0043617b",
+      "checks": [
+        "chooser",
+        "world-menu",
+        "spaceship-menu-cancel",
+        "world-mnemonic",
+        "spaceship-mnemonic-cancel",
+        "without-0",
+        "rival",
+        "without-1",
+        "rival",
+        "without-2",
+        "rival",
+        "without-3",
+        "rival",
+        "without-4",
+        "rival",
+        "without-5",
+        "rival",
+        "ready",
+        "second-window-suppressed",
+        "launch",
+        "in-flight",
+        "launch-and-reopen"
+      ]
+    },
+    {
+      "path": "build/m5a/library/normal800-b/receipt.json",
+      "sha256": "5b4f6c65c98554c70745089e6e70543f1b23e688374f9c48f9abcc9aa605bf53",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "e1376b27c8c4904ead4ecfb885bf5858541b583897bc87a681ef21cea652b4ee",
+      "checks": [
+        "known",
+        "goals",
+        "unit",
+        "prerequisite",
+        "help",
+        "improvement",
+        "path",
+        "return",
+        "choice",
+        "advance-help",
+        "active",
+        "goal-and-research"
+      ]
+    },
+    {
+      "path": "build/m5a/library/republic800-c/receipt.json",
+      "sha256": "9d180503995ac276a66dde4881700c6cc539f0d4fa781730c087080b9da8b7d6",
+      "build": "9dd6ed1ab19bf285cda5e8d1cc5065e36dc989e7413ce0f402689826a53d8925",
+      "fixture": "253c3cbdf423b5ea6a9408bad0e3804b69dfcc8f83e3174bb78bcf0f72525897",
+      "checks": [
+        "before",
+        "select",
+        "help",
+        "return",
+        "rates",
+        "republic",
+        "government-guide",
+        "outcome",
+        "government"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "path": "build/m5a/ship-reglibB1/desktop-editor.json",
+      "sha256": "8c7676288582d229a12a899c163c88e2cb7ad575a3645758bc705396fef1eee5",
+      "build": "51aabb5c499008021c7c0246dd28aad68b9e83862222311c16a0aa065a9a842c",
+      "checks": 5174
+    },
+    {
+      "path": "build/m5a/ship-reglibB2/desktop-bindings.json",
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11",
+      "build": "ac84a27f34d321d7849d4c2f8da289915675b9f05242657a5f2e79ef03b58912",
+      "checks": {
+        "passed": true,
+        "handoffs": [
+          {
+            "outgoing": 1,
+            "incoming": 2,
+            "concealed": true,
+            "staleInteraction": 1
+          },
+          {
+            "outgoing": 2,
+            "incoming": 1,
+            "concealed": true,
+            "staleInteraction": 2
+          }
+        ]
+      }
+    },
+    {
+      "path": "build/m5a/ship-reglibB2/desktop-hotseat-owner.json",
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754",
+      "build": "a14f98cf6c54096401d7e42548832f5ca4b78ce5ede1864201eb079b1e72835a",
+      "checks": {
+        "passed": true,
+        "authentication": true,
+        "timerExpiry": true,
+        "throneTimer": false,
+        "nextSeat": 2,
+        "cancelledCandidate": true
+      }
+    },
+    {
+      "path": "build/m5a/ship-reglibBretry0/desktop-encyclopedia-ui.json",
+      "sha256": "422df03ede74bfc3a353e0553e25fa1d7a8ab90d1f8b122a20115efa0de9af5d",
+      "build": "a14f98cf6c54096401d7e42548832f5ca4b78ce5ede1864201eb079b1e72835a",
+      "checks": 282
+    },
+    {
+      "path": "build/m5a/ship-reglibBfinal/desktop-advisors.json",
+      "sha256": "ae6fd73c281fe1e3d4e39e890860d79ee5146112748764b2c8f54d8f7102abeb",
+      "build": "c472cac579d49cfa379822929aa49bc32549a7cc89bda5669a6c1beb3ffadcfe",
+      "checks": 1598
+    }
+  ],
+  "foundation": {
+    "path": "build/m5a/library/native.json",
+    "sha256": "8957092dee84b4e75d6d90f889a83db07ca23823b2f49fff71640186feb6a889",
+    "build": "b58487b49abd96f2f4350abeccd0ca7a7c95e9e64488bb777039f79ac9d9f896",
+    "cases": 3326
+  },
+  "note": "Only the advisor probe changed after the initial build. Earlier groups retain their own identities. Build hashes cover the sorted compact JSON assembly list."
+}

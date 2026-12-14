@@ -247,8 +247,15 @@ internal static partial class DesktopAdvisorChecks
                 if (kind == AdvisorKind.TopCities)
                     Require(report.VisibleRows.Any(r => r.Name == "Harbor" && r.Detail.Contains("Mariners") && r.Detail.Contains("Harbor monument")),
                         "top cities display prepared civilization and custom wonder names");
+                if (kind is AdvisorKind.TopCities or AdvisorKind.Attitudes)
+                {
+                    Require(report.GetLogicalDescendants().OfType<RuleIconControl>().Any(icon =>
+                        icon.Pixels is not null && icon.Width == 15 && icon.Height == 26 &&
+                        AutomationProperties.GetName(icon) is "happy" or "ordinary" or "unhappy"),
+                        kind + " shows labeled compact mood portraits");
+                }
                 if (kind == AdvisorKind.TopCities)
-                    Require(report.GetLogicalDescendants().OfType<CityOverview.Face>().Any() && report.GetLogicalDescendants().OfType<RuleIllustrationView>().Any(), "top cities show moods and wonder art");
+                    Require(report.GetLogicalDescendants().OfType<RuleIllustrationView>().Any(), "top cities show wonder art");
                 byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 var rng = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
                 cursor = game.Player.SubmissionCursor; var prepared = report.Report;

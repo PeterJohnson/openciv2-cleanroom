@@ -54,7 +54,8 @@ internal sealed partial class InteractionDialogView
         void Meter(int row, string name, int amount, int held, string color)
         {
             var tint = Brush.Parse(color);
-            CityOverview.Place(table, Label(name, tint, 16), 0, row);
+            string resource = row switch { 0 => "gold", 1 => "science", _ => "luxury" };
+            CityOverview.Place(table, RuleIconControl.WithSymbol(Label(name, tint, 16), icons?.Artwork("economy/" + resource), name, 18), 0, row);
             var blocks = new Grid { ColumnSpacing = 2, Height = 22, VerticalAlignment = VerticalAlignment.Center };
             for (int i = 0; i < 10; ++i)
             {

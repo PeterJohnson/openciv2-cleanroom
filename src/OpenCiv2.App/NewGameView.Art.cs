@@ -12,6 +12,30 @@ internal sealed partial class NewGameView
 {
     private readonly RuleIconSource icons;
 
+    private readonly RuleIconControl questionArt = new() { Height = 46, Margin = new(0, 0, 6, 0), IsVisible = false };
+    private OpenCiv2.Formats.Graphics.RgbaImage? SetupImage(string? id)
+    {
+        int resource = id switch
+        {
+            "size" or "custom-size" => 901,
+            "parameter.LandForm" => 902,
+            "difficulty" => 903,
+            "opponents" => 904,
+            string stage when stage.StartsWith("opponent.", StringComparison.Ordinal) || stage.StartsWith("hotseat-opponent.", StringComparison.Ordinal) => 904,
+            "barbarians" => 905,
+            "acceleration" => 906,
+            "tribe" or "hotseat-tribe" or "gender" or "style" => 907,
+            "rules" or "advanced" => 908,
+            "parameter.LandMass" => 909,
+            "parameter.Climate" => 912,
+            "parameter.Age" => 910,
+            "parameter.Temperature" => 911,
+            "hotseat-world" or "hotseat-count" => 913,
+            _ => 0
+        };
+        return resource == 0 ? null : icons.Artwork($"resource/intro.dll/gifs/{resource}");
+    }
+
     private void Illustrate(ListBox list, SetupPrompt question)
     {
         if (question.Id == "size")
@@ -97,6 +121,8 @@ internal sealed partial class NewGameView
 
                 var option = question.Options[list.SelectedIndex];
                 monogram.Text = System.Globalization.StringInfo.GetNextTextElement(option.Label);
+                seal.Child = icons.Leader(option.Portrait) is { } portrait
+                    ? RuleIconControl.Picture(portrait, option.Leader ?? option.Label, 36, 44) : monogram;
                 label.Text = string.IsNullOrEmpty(option.Leader) ? option.Label : $"{option.Leader}  ·  {option.Label}";
             }
             list.SelectionChanged += (_, _) => Update();

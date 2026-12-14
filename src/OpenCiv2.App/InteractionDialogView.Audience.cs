@@ -17,13 +17,15 @@ internal sealed partial class InteractionDialogView
         card.MinWidth = card.MaxWidth = 686;
         prompt.IsVisible = false;
         var panel = new Grid { ColumnDefinitions = new("78,*,145"), ColumnSpacing = 8, Background = DesktopTheme.Ink };
-        var seal = new ConquestRoll.Cameo(audience.Portrait) { Width = 72, Height = 78 };
+        Control seal = icons?.Leader(audience.Portrait) is { } portrait
+            ? RuleIconControl.Picture(portrait, audience.Ruler, 64, 78)
+            : new ConquestRoll.Cameo(audience.Portrait) { Width = 72, Height = 78 };
         AutomationProperties.SetName(seal, audience.Ruler);
         CityOverview.Place(panel, seal, 0, 0);
         var leader = Words(audience.Ruler + "   ·   " + audience.Nation, 17, DesktopTheme.Gold);
         leader.FontWeight = FontWeight.Bold;
         var detail = Words(audience.Attitude + "   ·   " + audience.Agreement, 15, DesktopTheme.Cream);
-        CityOverview.Place(panel, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 6, Children = { leader, detail } }, 1, 0);
+        CityOverview.Place(panel, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 6, Children = { leader, RuleIconControl.WithSymbol(detail, icons?.Agreement(audience.Agreement), audience.Agreement, 20) } }, 1, 0);
         var patience = Words($"Patience   {Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience)} / {audience.Patience}", 14, DesktopTheme.Gold);
         var meter = new ProgressBar { MinWidth = 0, Width = 116, Height = 12, HorizontalAlignment = HorizontalAlignment.Left, Maximum = audience.Patience, Value = Math.Clamp(audience.Patience - audience.Requests, 0, audience.Patience), Foreground = DesktopTheme.Gold, Background = DesktopTheme.Cream };
         AutomationProperties.SetName(meter, "Patience remaining");
