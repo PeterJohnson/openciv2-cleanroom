@@ -18,11 +18,23 @@ internal static class DesktopTimerChecks
         var closes = new List<string>();
         int cleared = 0, refreshed = 0, progress = 0;
         using var expiry = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        using var timer = new TurnTimer(world, new(DesktopTurnTimer.ReadClock, DesktopTurnTimer.Schedule,
+        var clock = new DesktopTurnClock();
+        using var timer = new TurnTimer(world, new(clock.Read, clock.Schedule,
             () => closes.Add("city"), () => closes.Add("intelligence"), () => closes.Add("throne"), () => closes.Add("pedia"),
             () => { }, () => ++refreshed, () => { ++cleared; if (!world.PlayerPhaseActive) { expiry.Cancel(); } }, _ => ++progress,
             _ => throw new InvalidOperationException("Local countdown must not broadcast")));
         timer.Start();
+        Thread.Sleep(125); // Sample partway to the first tick before entering the dispatcher loop.
+        clock.Pause();
+        var held = timer.Capture(clock.Remaining);
+        Require(held is { Registered: true, CallbackPending: true, RemainingMilliseconds: > 0 and < 500, ElapsedTicks: > 0 },
+            "chooser retains the elapsed fraction and remaining callback delay " + held);
+        RunFor(750);
+        Require(timer.Capture(clock.Remaining) == held && world.PlayerPhaseActive && closes.Count == 4 && cleared == 0,
+            "chooser does not deliver a tick or close caller windows");
+        clock.Resume();
+        Require(timer.Registered && clock.Remaining <= held.RemainingMilliseconds && clock.Remaining > 0 && closes.Count == 4,
+            "return to the caller continues the original deadline");
         Dispatcher.UIThread.MainLoop(expiry.Token);
         Require(!world.PlayerPhaseActive && timer.Seconds == 0, "native countdown expires");
         Require(timer.Registered && cleared == 1 && refreshed >= 1, "expiry retains registration without rescheduling");

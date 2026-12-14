@@ -32,7 +32,7 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
     {
         if (runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
         {
-            timers = new(() => new(owner.ReplayTimerState, owner.ReplayTimerSuspended), owner.DispatchReplayTimer);
+            timers = new(() => new(owner.ReplayTimerState, owner.ReplayTimerSuspended), owner.DispatchReplayTimer, owner.TurnClock);
             owner.ConfigureReplayTimer(timers.Clock, timers.Schedule);
         }
         void Begin()

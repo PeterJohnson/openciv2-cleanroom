@@ -16,6 +16,7 @@ internal sealed record DesktopTimerFrame(OwnedList<DesktopTimerCall> Calls, Desk
 internal sealed class DesktopReplayTimer : IDisposable
 {
     internal const int MaximumFrames = 65536, MaximumRegistrations = 65536, MaximumCalls = 1048576;
+    private readonly DesktopTurnClock? liveClock;
     private readonly Func<DesktopTimerBoundary> inspect;
     private readonly Action<ulong, Action>? dispatch;
     private readonly Dictionary<ulong, Registration> registrations = [];
@@ -27,8 +28,8 @@ internal sealed class DesktopReplayTimer : IDisposable
     private bool started, active, finished;
     private string? failure;
     internal DesktopTimerInitial? Initial { get; private set; }
-    internal DesktopReplayTimer(Func<DesktopTimerBoundary> inspect, Action<ulong, Action> dispatch)
-    { this.inspect = inspect; this.dispatch = dispatch; }
+    internal DesktopReplayTimer(Func<DesktopTimerBoundary> inspect, Action<ulong, Action> dispatch, DesktopTurnClock liveClock)
+    { this.inspect = inspect; this.dispatch = dispatch; this.liveClock = liveClock; }
     internal DesktopReplayTimer(DesktopTimerInitial initial, OwnedList<DesktopTimerFrame> expected,
         Func<DesktopTimerBoundary> inspect, Action initialCallback)
     {
@@ -123,7 +124,7 @@ internal sealed class DesktopReplayTimer : IDisposable
     {
         if (expected is not null)
         { return Take(0).Value; }
-        uint value = DesktopTurnTimer.ReadClock();
+        uint value = liveClock!.Read();
         if (active)
         { Retain(new(0, 0, value, false)); }
         return value;
@@ -137,14 +138,14 @@ internal sealed class DesktopReplayTimer : IDisposable
             if (expected is not null)
             { throw new InvalidDataException("Timer registration limit exceeded"); }
             Fail("Timer registration limit exceeded");
-            return DesktopTurnTimer.Schedule(delay, callback);
+            return liveClock!.Schedule(delay, callback);
         }
         ulong id = ++nextId;
         IDisposable? native = null;
         bool success;
         if (expected is null)
         {
-            native = DesktopTurnTimer.Schedule(delay, () => dispatch!(id, () => Deliver(id)));
+            native = liveClock!.Schedule(delay, () => dispatch!(id, () => Deliver(id)));
             success = native is not null;
             Retain(new(1, id, (uint)delay, success));
         }

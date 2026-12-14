@@ -2125,6 +2125,7 @@ internal sealed partial class SinglePlayerView : UserControl
         dialogCaption = dialog.IsVisible ? dialog.Caption : null,
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
+        turnTimer = boundPlayer is null ? null : (owner as HotseatDesktopGame)?.TimerText,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
         environment = boundPlayer is not null && tools.IsVisible && map.Scene is { } observed && observed.Map.Identity == boundPlayer.Identity

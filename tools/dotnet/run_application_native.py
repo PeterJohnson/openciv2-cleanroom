@@ -141,6 +141,66 @@ class X11:
             self.x.XFlush(self.display)
             time.sleep(.05)
 
+    def save_decision(self, window, wait, storage, *, timed=False):
+        """Use Ctrl+S and real picker controls without answering the caller."""
+        before = wait(lambda s: (s.get('command') or {}).get('Interaction') and
+                      s['commandState']['save-as']['enabled'])
+        path = storage / 'choice.oc2save'
+        assert not path.exists()
+        def unchanged(state):
+            assert state['command']['Interaction'] == before['command']['Interaction']
+            assert state['play']['Observation'] == before['play']['Observation']
+            assert state['play']['Ruler'] == before['play']['Ruler']
+            assert state['play']['Gold'] == before['play']['Gold']
+            assert not state.get('handoff')
+        def open_picker():
+            self.chord('Control_L', 's')
+            state = wait(lambda s: (s.get('savePicker') or {}).get('pathFocused'))
+            unchanged(state)
+            return state
+        def select(name):
+            # Focus can arrive before layout, and an error can move the row.
+            previous = None
+            since = time.monotonic()
+            def settled(s):
+                nonlocal previous, since
+                box = (s.get('savePicker') or {}).get('controls', {}).get(name)
+                if box != previous:
+                    previous, since = box, time.monotonic()
+                return (box and box['enabled'] and box['height'] > 0 and box['width'] > 0
+                        and time.monotonic() - since >= .25)
+            state = wait(settled)
+            self.click(window, state['savePicker']['controls'][name])
+        def write(leaf):
+            select('path')
+            self.chord('Control_L', 'a')
+            for char in leaf:
+                self.key('period' if char == '.' else char)
+            select('save')
+        first = open_picker()
+        if timed:
+            assert first['turnTimer']
+            time.sleep(2.1)
+            held = wait(lambda s: s.get('savePicker'))
+            assert held['turnTimer'] == first['turnTimer']
+        select('cancel')
+        unchanged(wait(lambda s: s.get('ready') and not s.get('savePicker')))
+        if timed:
+            wait(lambda s: s['turnTimer'] != first['turnTimer'])
+        opened = open_picker()
+        # An existing directory cannot be replaced by a file.
+        blocked = storage / 'blocked.oc2save'
+        blocked.mkdir()
+        write(blocked.name)
+        failed = wait(lambda s: 'Could not save' in (s.get('savePicker') or {}).get('message', ''))
+        unchanged(failed)
+        assert blocked.is_dir() and not path.exists()
+        assert opened['turnTimer'] == failed['turnTimer']
+        write(path.name)
+        saved = wait(lambda s: path.is_file() and not s.get('savePicker'))
+        unchanged(saved)
+        return path, opened['turnTimer']
+
     def pixel(self, window, x, y):
         image = self.x.XGetImage(self.display, window, int(x), int(y), 1, 1, C.c_ulong(-1).value, 2)
         if not image: raise RuntimeError('Could not read the owned window')

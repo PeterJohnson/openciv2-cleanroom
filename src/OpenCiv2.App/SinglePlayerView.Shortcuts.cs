@@ -61,6 +61,21 @@ internal sealed partial class SinglePlayerView
         {
             return;
         }
+        // A pending decision owns input even while the normal turn surface
+        // is disabled. Only its authorized Save Game command may pass through.
+        if (!e.Handled && e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control &&
+            dialog.IsEffectivelyVisible && playLayer.IsEffectivelyEnabled && !gameMenu.IsOpen &&
+            hotseatGate?.IsVisible != true && !pauseForControl && owner.Ready && !owner.Stopped &&
+            boundPlayer is not null && ReferenceEquals(boundPlayer, owner.Player) &&
+            panel.View.Command?.Interaction is not null && e.Source is not (TextBox or ComboBox) &&
+            (e.Source == sender || e.Source == this || e.Source is Control sourceControl && this.IsVisualAncestorOf(sourceControl)) &&
+            gameCommands.GetValueOrDefault("save-as") is { Visible: true, Enabled: true })
+        {
+            e.Handled = true;
+            if (heldShortcuts.Add(e.Key))
+            { DispatchCommand("save-as", menuGeneration, null, null, CurrentMenuContext()); }
+            return;
+        }
         if (credits.IsEffectivelyVisible)
         {
             if (!e.Handled && credits.IsEffectivelyEnabled && !gameMenu.IsOpen && !dialog.IsVisible &&

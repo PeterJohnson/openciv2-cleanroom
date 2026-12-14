@@ -20,6 +20,7 @@ import write_identity as identity
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--width', type=int, choices=(800, 1200), default=1200)
     parser.add_argument('--assets', type=Path, required=True)
     parser.add_argument('--fonts', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
@@ -28,8 +29,7 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     root = args.output.resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    (root / 'receipt.json').unlink(missing_ok=True)
+    root.mkdir(parents=True)
     source = root / 'initial.oc2save'
     subprocess.run(['dotnet', str(args.probe), f'--{args.flow}-move-fixture', str(source)], check=True)
     scenario = args.flow in ('scenario-capture', 'native-capture-text')
@@ -98,6 +98,10 @@ def main():
                 if window is None:
                     raise RuntimeError('Missing owned application window')
                 driver.wait_placement(window)
+                height = 600 if args.width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, args.width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.35)
                 def click(control):
                     if driver.play_surface(window, read, wait, control): return
                     state = wait(lambda s: (s.get('controls', {}).get(control) or {}).get('enabled'))
@@ -126,9 +130,17 @@ def main():
                 pending = wait(lambda s: (s.get('prompt') or '').startswith(heading)
                                and (s.get('choices', {}).get(answer) or {}).get('height', 0) > 0)
                 assert pending['commandState']['save']['enabled']
-                save_as(folder / 'pending.oc2save')
+                if name == 'uninterrupted':
+                    save_as(folder / 'pending.oc2save')
+                else:
+                    chosen, _ = driver.save_decision(window, wait, folder)
+                    (folder / 'blocked.oc2save').rmdir()
+                    shutil.copyfile(chosen, folder / 'pending.oc2save')
                 subprocess.run(['import', '-window', str(window), str(folder / 'pending.png')], check=True, timeout=10)
-                checks.append({'name': name, 'pid': process.pid, 'pending': pending})
+                size = subprocess.check_output(['identify', '-format', '%wx%h', str(folder / 'pending.png')]).decode()
+                assert size == f'{args.width}x{height}'
+                checks.append({'name': name, 'pid': process.pid, 'pending': pending, 'size': size,
+                               'saveRoute': 'quick' if name == 'uninterrupted' else 'Ctrl+S cancel, failure and retry'})
                 if finish:
                     driver.click(window, pending['choices'][answer])
                     final = wait(lambda s: not s.get('prompt') and (s.get('play') or {}).get('CanAct'))

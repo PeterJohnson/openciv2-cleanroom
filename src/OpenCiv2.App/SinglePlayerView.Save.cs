@@ -118,7 +118,7 @@ internal sealed partial class SinglePlayerView
             saveControls.Clear();
             saveMessage = "";
             playLayer.IsEnabled = true;
-            owner.Resume();
+            (owner as HotseatDesktopGame)?.TurnClock.Resume();
             Refresh();
             if (oldFocus?.Focus() != true)
             {
@@ -256,7 +256,7 @@ internal sealed partial class SinglePlayerView
         frame.Width = 640;
         frame.VerticalAlignment = VerticalAlignment.Center;
         frame.HorizontalAlignment = HorizontalAlignment.Center;
-        owner.Suspend();
+        (owner as HotseatDesktopGame)?.TurnClock.Pause();
         playLayer.IsEnabled = false;
         saveLayer.Child = frame;
         saveLayer.IsVisible = true;

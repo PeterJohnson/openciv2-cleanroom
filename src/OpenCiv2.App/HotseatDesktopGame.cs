@@ -126,8 +126,9 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly Action release;
     private readonly Func<InteractionSpec?> intelligence;
     private readonly TurnTimer timer;
-    private Func<uint> readTimerClock = DesktopTurnTimer.ReadClock;
-    private Func<int, Action, IDisposable?> scheduleTimer = DesktopTurnTimer.Schedule;
+    public DesktopTurnClock TurnClock { get; } = new();
+    private Func<uint> readTimerClock;
+    private Func<int, Action, IDisposable?> scheduleTimer;
     private bool timerReplayConfigured;
     public TurnTimerReplayState ReplayTimerState => timer.InspectReplay();
     public bool ReplayTimerSuspended => suspendedTimer;
@@ -160,7 +161,6 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private MapPoint concealedCursor;
     private SinglePlayerDesktopState? restoredView;
     private TurnTimerState? restoredTimer;
-    private ulong timerDeadline;
     private bool restoring;
     private bool concealed = true, stopped, disposed, suspendedTimer, installed;
     internal HotseatGame Game { get; }
@@ -252,10 +252,11 @@ public sealed class HotseatDesktopGame : IDesktopGame
         this.release = release;
         this.intelligence = intelligence;
         concealedCursor = presentation.Cursor;
+        readTimerClock = TurnClock.Read;
+        scheduleTimer = TurnClock.Schedule;
         timer = new(runtime.World, new(() => readTimerClock(),
             (delay, callback) =>
             {
-                timerDeadline = SeamApp.Clock.Milliseconds + (uint)delay;
                 return scheduleTimer(delay, () =>
                 {
                     try
@@ -376,9 +377,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         { throw new InvalidOperationException("Native hotseat task capture requires authenticated input"); }
         var engine = scenario ? Game.CaptureNativeScenarioOwner(players) : Game.CaptureNativeOwner(players);
         var captured = presentation.Capture();
-        ulong now = SeamApp.Clock.Milliseconds;
-        int remaining = timerDeadline > now ? (int)Math.Min(500UL, timerDeadline - now) : 0;
-        return new(engine, captured, timer.Capture(remaining));
+        return new(engine, captured, timer.Capture(TurnClock.Remaining));
     }
 
     public void ConfigureNativeSave(string path, Func<HotseatDesktopState, CoreSaveStatus> write, bool primary = false)

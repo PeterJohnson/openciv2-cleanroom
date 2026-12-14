@@ -910,7 +910,7 @@ money(7)""")
                     click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(False)
                     recovery=playable(); assert recovery['automation'] is None and recovery['commandState']['save']['enabled']
                     assert recovery['scenarioScripts']=={'declared':2,'enabled':False}
-                    assert save('Single-Scenario.oc2save').startswith(b'OC2SCN01')
+                    assert save('Single-Scenario.oc2save').startswith(b'OC2DNC01')
                     checks.append({'name':'explicit-script-recovery','state':recovery})
 
                     autos_before={p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}
@@ -980,7 +980,9 @@ money(7)""")
                     pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
                                  and bool(s.get('choices')) and s['commandState']['save']['enabled'])
                     click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
-                    checkpoint=save('Single-Scenario.oc2save'); assert scenario_checkpoint(checkpoint).startswith(b'OC2DSK01')
+                    chosen, _ = driver.save_decision(window, wait, root / 'storage')
+                    checkpoint = chosen.read_bytes(); assert scenario_checkpoint(checkpoint).startswith(b'OC2DSK01')
+                    checks.append({'name':'ctrl-s-cancel-write-failure-retry','sha256':identity.sha(chosen)})
                     saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
                     gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
                     if args.scenario_values:
@@ -1078,7 +1080,14 @@ money(7)""")
                     checks.append({'name':'desktop-turn-event-save-pending','state':event})
                     event_ready=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id
                                      and (s.get('choices',{}).get('0') or {}).get('enabled'))
-                    driver.click(window,event_ready['choices']['0']); event_done=playable()
+                    def resume_event(state):
+                        driver.click(window, state['choices']['0'])
+                        # Do not let playable() select the old choice again
+                        # while the desktop is still applying the first click.
+                        wait(lambda s: s.get('play') and
+                             ((s.get('command') or {}).get('Interaction') or {}).get('Id') != event_id)
+                        return playable()
+                    event_done=resume_event(event_ready)
                     click('new-game'); load(event_path); question('resume-scenario-scripts'); click('accept')
                     restored_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
                                         and (s.get('choices',{}).get('0') or {}).get('enabled'))
@@ -1088,7 +1097,7 @@ money(7)""")
                     wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id)
                     time.sleep(.3)  # Let the native window present the observed restored scene.
                     subprocess.run(['import','-window',str(window),str(args.output)+'.restored-event.png'],check=True,timeout=10)
-                    driver.click(window,restored_event['choices']['0']); restored_done=playable()
+                    restored_done=resume_event(restored_event)
                     assert restored_done['play']['Gold']==event_done['play']['Gold'] and restored_done['play']['Turn']==event_done['play']['Turn']
                     assert restored_done['commandState']['save']['enabled']
                     checks.append({'name':'desktop-turn-event-resume-once','state':restored_done})
@@ -1112,7 +1121,7 @@ money(7)""")
                         cold_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
                                        and (s.get('choices',{}).get('0') or {}).get('enabled'))
                         assert cold_event['play']['Gold']==event_gold and cold_event['play']['Government']['Id']==0
-                        driver.click(window,cold_event['choices']['0']); cold_done=playable()
+                        cold_done=resume_event(cold_event)
                         assert semantic(cold_done)==semantic(restored_done)
                         assert owner_version(save('Single-Loaded.oc2save'))=='OC2OWN01'
                         checks.append({'name':'desktop-nested-grant-fresh-process-resume-once','state':cold_done,'command':startup})

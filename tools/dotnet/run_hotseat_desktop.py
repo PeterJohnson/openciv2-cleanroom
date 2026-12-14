@@ -134,7 +134,12 @@ def main():
                 checks.append({'name': name, 'capture': identity.sha(path)})
 
             def click(name, group='controls'):
-                if group == 'controls' and driver.play_surface(window, read, wait, name): return
+                if group == 'controls':
+                    # The observed incoming seat precedes the first presented
+                    # frame after a private dialog. Do not click through it.
+                    if name in (read().get('menu') or {}):
+                        time.sleep(.5)
+                    if driver.play_surface(window, read, wait, name): return
                 last = None; since = time.monotonic()
                 def stable(s):
                     nonlocal last, since
@@ -199,7 +204,10 @@ def main():
             assert not state['controls']['chat']['enabled'] and not state['controls']['simultaneous']['enabled']
             if args.roster and not next(c['Value'] for c in state['prompt']['Checks'] if c['Id'] == 'open'):
                 click('open')
-            click('accept'); choose('hotseat-timer', 0 if args.roster or args.city_review else 1)
+            # The timed replay route exercises multiple password round trips
+            # before its first handoff. Keep the short timer for normal runs.
+            setup_limit = 60 if args.timed_replay else 30
+            click('accept'); choose('hotseat-timer', 0 if args.roster or args.city_review else setup_limit // 30)
             state = question('hotseat-count')
             counts = sorted(int(row['Label']) for row in state['prompt']['Options'])
             assert counts == list(range(2, 8 if capacity else 4))
@@ -436,7 +444,8 @@ def main():
             click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'].lower())
             password_prompt('Incorrect password'); click('continue', 'handoffControls')
             wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
-            click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'])
+            wait(lambda s: s.get('commandState', {}).get('password', {}).get('enabled'))
+            driver.chord('Control_L', 'w'); password_prompt('current password'); secret_reply(secrets['Seat One'])
             password_prompt('new password'); click('cancel', 'handoffControls')
             wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
             checks.append({'name': 'incorrect-old-password-and-cancelled-change'})
@@ -639,14 +648,15 @@ def main():
             checks.append({'name': 'classic-hot-save', 'sha256': identity.sha(saved)})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.second.png'], check=True, timeout=10)
             # Actual N03 expiry on the dispatcher drives the next concealed handoff.
-            state = wait(lambda s: s.get('handoff'), seconds=45)
+            state = wait(lambda s: s.get('handoff'), seconds=setup_limit + 15)
             assert not state['mapDrawn'] and state['cities'] is None
             checks.append({'name': 'native-timer-handoff', 'state': state})
             returned = playable('Seat One')
             assert any(c['Name'] == 'Hidden One' for c in returned['cities']['Records'])
             checks.append({'name': 'restored-first-player-view', 'state': returned})
             assert password_handoff_checked
-            click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'])
+            wait(lambda s: s.get('commandState', {}).get('password', {}).get('enabled'))
+            driver.chord('Control_L', 'w'); password_prompt('current password'); secret_reply(secrets['Seat One'])
             password_prompt('new password'); secret_reply('')
             wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
             checks.append({'name': 'password-cleared'})
@@ -665,7 +675,21 @@ def main():
             authored = {'scenario': identity.sha(scenario), 'events': events.read_text(), 'command': fixture_command}
 
             def load(path, with_content=False):
-                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
+                # Allow a just-completed save to restore the caller's menu.
+                def available(s):
+                    return (s.get('commandState') or {}).get('new-game', {}).get('enabled')
+                caller = wait(available)['play']
+                click('new-game')
+                # A menu can dismiss during the refresh. Only reopen this
+                # non-mutating chooser on the same idle seat and turn.
+                until = time.monotonic() + 3
+                while time.monotonic() < until and read().get('kind') != 'new-game-setup':
+                    time.sleep(.05)
+                state = read()
+                if state.get('kind') == 'hotseat' and available(state) and not state.get('handoff'):
+                    assert state['play']['Ruler'] == caller['Ruler'] and state['play']['Turn'] == caller['Turn']
+                    click('new-game')
+                wait(lambda s: s.get('kind') == 'new-game-setup')
                 enter('directory', str(data) if with_content or path.suffix != '.oc2save' else ''); enter('seed', '99')
                 enter('load-path', str(path)); click('hotseat'); click('load')
 
@@ -711,8 +735,10 @@ def main():
             assert resumed['ready'] and resumed['play']['Turn'] == loaded['play']['Turn']
             checks.append({'name': 'consumed-hot-load-event-not-repeated', 'state': resumed})
             if args.review_width:
-                assert resumed['commandState']['timer']['enabled']
+                # CanAct can precede the menu refresh after authentication.
                 for route in ('shortcut', 'menu', 'mnemonic'):
+                    menu_ready = wait(lambda s: s.get('commandState', {}).get('timer', {}).get('enabled'))
+                    assert menu_ready['play']['Ruler'] == 'Seat Two' and menu_ready['play']['Turn'] == resumed['play']['Turn']
                     if route == 'menu':
                         driver.play_command(window, wait, 'single-player.menu/classic.GAME/132')
                     elif route == 'shortcut':
@@ -720,7 +746,7 @@ def main():
                     else:
                         driver.chord('Alt_L', 'g'); time.sleep(.3); driver.key('t')
                     state = wait(lambda s: s.get('handoff') == 'Turn timer' and s.get('handoffFocused'))
-                    assert '30 seconds' in state['handoffText'], state['handoffText']
+                    assert f'Current limit: {setup_limit} seconds' in state['handoffText'], state['handoffText']
                     capture('timer-' + route)
                     click('cancel', 'handoffControls')
                     wait(lambda s: not s.get('handoff'))
@@ -765,6 +791,7 @@ def main():
                 review_layout()
                 enter('directory', str(data)); enter('seed', '99'); enter('load-path', str(resumed_file)); click('hotseat'); click('load')
                 playable('Seat Two')
+                wait(lambda s: (s.get('commandState') or {}).get('new-game', {}).get('enabled') and not s.get('handoff'))
 
             def start_scenario(path):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
@@ -1062,38 +1089,22 @@ def main():
                     return image
 
                 def actor_rules(enabled, allowance=None):
-                    def selected_ready(s, expected):
-                        play = s.get('play') or {}
-                        return s.get('selectedUnit') == expected and play.get('ActiveUnit') == expected and play.get('CanAct') \
-                            and not play.get('CommandPending', True) and (not s.get('command') or s['command']['Status'] == 3) \
-                            and (s.get('controls', {}).get('password') or {}).get('enabled', False)
                     state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s['play']['Ruler'] == 'Scenario Two')
-                    worker = next(i for i, u in enumerate(state['play']['Units']) if u['Unit']['Type']['Value'] == 0)
-                    target = {k: state['play']['Units'][worker]['Unit'][k] for k in ('Slot', 'Token')}
-                    # UI selection can already be restored while the engine's active
-                    # unit/center still belongs to the interrupted private operation.
-                    # Exercise identical Select commands on both comparison paths.
-                    # A completed Select can still request a hotseat owner round.
-                    # The password control requires Game.CanSave, including no such
-                    # pending round, whereas CanAct only observes the command lane.
-                    assert worker == len(state['play']['Units']) - 1 and worker > 0
-                    click('locate'); driver.chord('Shift_L', 'Tab')
-                    selected = next((i for i, u in enumerate(state['play']['Units'])
-                                     if {k: u['Unit'][k] for k in ('Slot', 'Token')} == state['selectedUnit']), -1)
-                    first = {k: state['play']['Units'][0]['Unit'][k] for k in ('Slot', 'Token')}
-                    if selected < 0:
-                        driver.key('Down')
-                        wait(lambda s: selected_ready(s, first))
-                    else:
-                        for index in range(selected - 1, -1, -1):
-                            expected = {k: state['play']['Units'][index]['Unit'][k] for k in ('Slot', 'Token')}
-                            driver.key('Up')
-                            wait(lambda s: selected_ready(s, expected))
-                    for index in range(1, worker + 1):
-                        expected = {k: state['play']['Units'][index]['Unit'][k] for k in ('Slot', 'Token')}
-                        driver.key('Down')
-                        wait(lambda s: selected_ready(s, expected))
-                    state = wait(lambda s: s.get('selectedUnit') == target and (s.get('terrainWork') or {}).get('Ready'))
+                    worker, = [u['Unit'] for u in state['play']['Units'] if u['Unit']['Type']['Value'] == 0]
+                    target = {k: worker[k] for k in ('Slot', 'Token')}
+                    # The private operation can return in View with no selection.
+                    # Use the visible worker instead of tabbing into the old unit list.
+                    if state['play']['ActiveUnit'] != target or state['selectedUnit'] != target:
+                        camera, box = state['camera'], state['worldMap']
+                        x = camera['X'] + worker['Position']['X'] * 32 * camera['Zoom']
+                        y = camera['Y'] + worker['Position']['Y'] * 16 * camera['Zoom']
+                        assert 0 < x < box['width'] and 0 < y < box['height']
+                        driver.move(window, box['x'] + x, box['y'] + y)
+                        driver.button(1, 1)
+                        driver.button(1, 0)
+                    state = wait(lambda s: s.get('selectedUnit') == target and (s.get('play') or {}).get('ActiveUnit') == target
+                                 and s['play']['CanAct'] and s['commandState']['password']['enabled']
+                                 and (s.get('terrainWork') or {}).get('Ready'))
                     ships = [u for u in state['play']['Units'] if u['Unit']['Type']['Value'] == 33]
                     assert len(ships) == 1
                     work = next(o for o in state['terrainWork']['Options'] if o['Id'] == 4)
@@ -1123,8 +1134,9 @@ def main():
                     assert state['automation']['Status'] == 'Ready' and not state['automation']['CanStart']
                     checks.append({'name': 'joint-player-suspended-for-private-scenario-choice', 'state': state})
                 click(pause_scenario); wait(lambda s: (s.get(scenario_key) or {}).get('Status') == 'Paused')
-                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                task_save = root / 'paused.oc2save'; task_save.write_bytes((storage / 'Hotseat-Scenario.oc2save').read_bytes())
+                chosen, saved_timer = driver.save_decision(window, wait, storage, timed=args.timed_replay)
+                checks.append({'name': 'private-ctrl-s-cancel-write-failure-retry', 'timer': saved_timer})
+                task_save = root / 'paused.oc2save'; task_save.write_bytes(chosen.read_bytes())
                 assert task_save.read_bytes().startswith(b'OC2DHT03') and task_save.read_bytes()[12:20] == b'OC2HOT05'
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-task.png'], check=True, timeout=10)
                 checks.append({'name': 'scenario-private-paused-save', 'state': read(), 'sha256': identity.sha(task_save)})
@@ -1186,6 +1198,12 @@ def main():
                 secret_reply(secrets['Scenario One'])
                 restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get(scenario_key) or {}).get('Status') == 'Paused')
                 assert restored['dialogCaption'] == 'Scenario  ·  Choose a response' and restored['visiblePrompt'] == restored['prompt']
+                if args.timed_replay:
+                    assert restored['turnTimer'] == saved_timer
+                    continued = wait(lambda s: s.get('turnTimer') != saved_timer)
+                    assert continued['prompt'] == restored['prompt']
+                    assert int(continued['turnTimer'].split()[2]) < int(saved_timer.split()[2])
+                    checks.append({'name': 'private-countdown-continued', 'timer': continued['turnTimer']})
                 capture('script-resume')
                 assert restored['commandState']['save']['enabled']
                 if args.scenario_rules:
@@ -1241,7 +1259,9 @@ def main():
                 assert next_seat[scenario_key]['Status'] == 'Completed'
                 if args.scenario_rules:
                     assert not any(u['Unit']['Type']['Value'] == 33 for u in next_seat['play']['Units'])
-                    click('cities'); driver.key('Down'); driver.key('Return')
+                    driver.chord('Shift_L', 'c')
+                    wait(lambda s: s.get('findResults'))
+                    click('find.open')
                     playable('Scenario One')
                     city_state = wait(lambda s: s.get('cityOpen') and (s.get('productionChoices') or {}).get('Ready'))
                     assert any(o['Id'] == -10 for o in city_state['productionChoices']['Options']) == (args.scenario_rules == 'keep')
