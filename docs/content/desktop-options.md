@@ -1,0 +1,254 @@
+# Desktop content options
+
+**Proposed for Linux single-player and hotseat.** Keep the
+[M5a playtest build](../testing/m5a-review-record.md) fixed. M5b covers
+classic art. Sound and Civilopedia have separate acceptance checks so a
+player can use any combination. Existing [desktop options](../BUILDING.md#avalonia-desktop)
+remain available until their replacements are verified.
+
+## What a player should be able to do
+
+- Choose **Classic art**, keep the free sound effects and read the bundled
+  Civilopedia in a new game. Keep the same rules, world seed and language.
+- Keep HD art, choose installed sound effects and use classic Civilopedia
+  articles. Leave music and movies alone.
+- Open a classic scenario once through **Play a Scenario**. See its custom
+  units, hear its event sound and read its descriptions without entering
+  the same folder in several places or restarting the desktop.
+- Return to an ordinary game without carrying over the scenario's art,
+  sounds, text or preferences.
+
+### Settings and launch
+
+Add **Settings → Game content**. Offer one optional **Classic installation**
+folder with **Verify**, **Change** and **Forget**. Show the usable families
+before saving. A folder containing only art is useful. Reuse the existing
+classic data folder when the player chooses it for both purposes. Keep the
+choice to load classic rules and gameplay text separate. Pointing at artwork
+must never silently switch a bundled game to installed rules.
+
+Offer independent choices for the base content. **Game default** follows
+the selected game. **OpenCiv2** and **Classic** apply only where the game
+permits a choice.
+
+| Setting | OpenCiv2 | Classic |
+| --- | --- | --- |
+| Art | Verified HD package and any selected native theme | Supported sheets and artwork from the selected installation |
+| Sound effects | Free effects for known sound identities | Installed `SOUND` WAVs for those identities |
+| Civilopedia | Bundled articles for compatible topics | Installed `DESCRIBE` and `PEDIA` in the selected language |
+
+Use these defaults on a fresh profile.
+
+- Bundled games keep their current OpenCiv2 content. Selecting a folder
+  for one family grants no access to the other families.
+- Classic scenarios use their own files first. For missing art, prefer
+  the selected classic installation, then available replacement art.
+  Retain the classic sound and text lookup rules. Ordinary games can
+  still use HD art with a classic data folder.
+- Native packages retain their declared content. Native saves and replays
+  restore their captured choices, even on a different profile.
+
+Keep the Sound and Music switches, font settings and CPU/GPU choice independent.
+Allow **Use for this game** before launch without changing saved defaults.
+Store remembered folders and choices in local settings alongside
+`GraphicsPreferences`. Validate on use. A moved folder leaves the title
+usable with a way to repair the selection or continue with available content.
+
+On **Play a Scenario** and **Load game**, show the actual sources and any
+warnings. For example, “Units from scenario · Terrain from installation ·
+Cities from HD · 1 sound unavailable”. Let the player inspect the affected
+family, candidate, reason and fallback. Distinguish missing, invalid,
+unsupported, intentionally empty and suppressed by scenario policy.
+Keep unrevealed event details and private seat information out of this view.
+Offer the same summary from the active game.
+
+Use the same selection logic for desktop and command-line launches. Explicit
+launch choices override remembered settings for that run. Preserve
+`--assets`, `--fonts`, `--media`, `--map-art`, `--installation-art`,
+`--scenario-art` and `--classic-content`, including existing showcase cases
+and the optional opening movie. Document the new per-family switches when
+implemented. The new art preference grants no movie or script access.
+
+## Where the existing paths diverge
+
+| Area | What works today | Change needed |
+| --- | --- | --- |
+| Art | [Program](../../src/OpenCiv2.Desktop/Program.cs) loads art overrides with explicit atlas and font paths. [MapArtSelection](../../src/OpenCiv2.Formats/Graphics/MapArtSelection.cs) reads five sheet families. | Resolve the actual candidate's files on every start, retry and replacement. Remove the atlas dependency for supported classic images. |
+| Sound | [DesktopStockMedia](../../src/OpenCiv2.Desktop/DesktopStockMedia.cs) captures classic event waves and selected unit effects. [The game view](../../src/OpenCiv2.App/SinglePlayerView.Sound.cs) can play a stock effect. | Make the base selectable and report acquisition failures consistently across event and ordinary playback. |
+| Civilopedia | [DesktopEncyclopedia](../../src/OpenCiv2.Desktop/DesktopEncyclopedia.cs) chooses classic or native pages from the active game. [ClassicEncyclopediaResources](../../src/OpenCiv2.Platform.Native/ClassicEncyclopediaResources.cs) already knows the scenario presence rules. | Select compatible article sources independently of the rules while retaining scenario restrictions, facts and links. |
+
+## M5b — Classic art on desktop
+
+### M5b-01 — Open a scenario with its own art
+
+Start with one end-to-end desktop case. Use an authored `.SCN` with a renamed
+unit, a distinctive `UNITS.GIF` and a partial terrain override. Open it from
+the title with HD defaults and no art flags. Check the briefing where permitted,
+map, orders panel, production list and Civilopedia. Save natively, quit, remove
+the source folders and verify the same unit after reopening. Switch back to a
+bundled game in the same process. Complete this case before widening coverage.
+
+- Use the [F06 selected directory](../algorithms/F06-save-load-and-file-formats.md#entry-and-rule-context)
+  from the actual requested file, including S01 retries, classic saves and
+  hotseat. An art-only scenario can lack `RULES.TXT`. Avoid using the rule
+  loader's temporary search directory or the previous game's directory.
+- Apply [P03](../algorithms/P03-graphics-and-asset-processing.md) separately
+  to each sheet. Try scenario BMP, then scenario GIF, then the installation
+  GIF when enabled. Report a rejected candidate before taking the next
+  permitted one. Fill remaining bindings from the selected native theme,
+  then HD when available. When `--scenario-art` selects a different folder,
+  show that explicit choice for this launch and use it as the scenario art
+  source only. Never let a base preference displace a valid scenario override.
+- For native packages, keep explicitly declared resources authoritative.
+  Never discover neighboring assets or scripts through a package path.
+  Apply accepted editor changes last, retaining the original selection for
+  undo, cancellation and unedited families.
+
+### M5b-02 — Make classic art a complete map option
+
+Give **Classic** its own selectable installation source for ordinary games
+and for gaps in scenarios. Support the following loose sheets independently.
+
+| Sheet | Required visible coverage |
+| --- | --- |
+| `TERRAIN1` | Ground, resources, blends, fog, roads, rails and improvements |
+| `TERRAIN2` | Rivers, mouths, coasts and connected relief |
+| `CITIES` | Styles, sizes, walls, flags, owner colors, markers and fortifications |
+| `UNITS` | Unit types, shield placement, stack and status overlays |
+| `ICONS` | Technology, buildings, wonders, selection, grid, radius, disorder and explosions |
+| `PEOPLE` | Add the P03 citizen sheets for four eras and small portraits across city and advisor views |
+
+Retain indexed colors, transparency keys, anchors and logical dimensions.
+Check the actual sheet dimensions against the classic profiles before
+extending `IndexedMapSheet`, which currently expects 640×480. Use one art
+selection for the map, city work tiles, setup, reports, Help and Civilopedia.
+Audit `MapTextures.HasStock`, `MapPainter` and `RuleIconSource.Artwork` so
+they test whether each requested image is available. An absent atlas must
+not hide a valid sheet. Keep fonts independently usable and verify readable
+labels without the HD package.
+
+Show **Classic**, **HD**, **Mixed** or **Preview** based on effective coverage.
+If only some sheets are usable, identify the gaps and retain usable supplied
+art. Require a recognizable playable map with the complete classic set and
+no HD pack. Test transparent edges, ownership colors and crisp scaling at
+normal zoom, fractional scaling and after zoom changes.
+
+### M5b-03 — Cover the rest of the desktop
+
+Inventory each visible family against the [asset bindings](asset-format.md)
+and the [desktop screens](../m5a-desktop.md). Include additional interface
+icons, leader and diplomacy portraits, government symbols, editor tools,
+title and setup pictures, wonder illustrations, city panoramas, the throne
+room and the spaceship. For each family record the supported user-supplied
+image source, semantic key, dimensions, placement, fallback and a real
+screen check. Verify original-size compositions separately from the HD
+layouts. Keep the current desktop controls and accessibility behavior.
+
+Support explicitly supplied data-only images through documented bindings.
+Atlas keys that resemble DLL paths are identifiers. They grant no filesystem
+access. Keep unsupported resource families visible in the coverage list
+with their replacement or unavailable state. Record missing format details
+as specification gaps. Report sheet coverage and illustrated-screen coverage
+separately before claiming complete classic art.
+
+### M5b-04 — Verify replacement and rendering
+
+Use one immutable selection per candidate in `LoadedGame`, `LoadedHotseatGame`
+and the generated game paths. Hand that selection to the setup and play
+views. On cancellation, restore the old owner's selection. On installation,
+invalidate stale map textures, city images and cached icons together.
+Exercise A → B → A with different images under identical filenames.
+Verify the [map rendering matrix](../testing/map-rendering.md), including
+CPU retained versus fresh frames, GPU comparisons, fast long pans into new
+terrain, resize and zoom. Record any GPU limitations separately.
+
+**M5b acceptance** requires the scenario round trip, complete six-sheet
+coverage with and without HD, inspected mixed-source screens and a published
+result for every illustrated family. Include single-player and hotseat at
+800×600, 1200×850 and fractional scaling. A decoded sheet alone cannot
+establish that a player saw it. Record any unsupported families explicitly.
+
+## Sound and Civilopedia
+
+### Sound effects
+
+Resolve ordinary cues and authored event requests separately. Changing the
+base effects must preserve [S02 PlayWaveFile](../algorithms/S02-event-language-and-execution.md#10-presentation-actions)
+and [P10](../algorithms/P10-audio-video-and-animation.md). For classic requests
+check scenario `SOUND` first and preserve the required home lookup. Only
+an absent eligible fallback may use the matching [free effect](free-media.md).
+A present empty, unreadable or malformed override gets a diagnostic and
+silence. Never substitute another sound. Retain native event bindings and
+accepted sound edits. Check the capture limits before adding more cues.
+
+Test a named event WAV and a regular unit cue with different scenario,
+installation and free versions. Include mute, failure, repeat, cancellation,
+cold restore and concealment. Confirm the actual sound by listening on a
+device. Keep optional installed music and movies separate. Preserve existing
+AVI lookup rules and track identities. CD emulation and new codecs need
+their own scope.
+
+### Civilopedia and related text
+
+Use [F03](../algorithms/F03-rules-and-configuration.md) section lookup and
+[P08](../algorithms/P08-civilopedia-and-technology-tree.md) presence checks.
+`DESCRIBE` supplies indices, descriptions and concepts. `PEDIA` supplies
+authored facts and templates. In a separate scenario directory, missing
+`DESCRIBE` can suppress descriptions and advance facts. A present scenario
+`PEDIA` can suppress standard advance facts even when a section comes from
+home. Preserve these distinctions, including empty files and the concept
+exception. A generic fallback article can be actively misleading here.
+
+Bind by compatible topic and rule identity. Read names, numerical effects,
+relationships and observer knowledge from the active game. Where a scenario
+or native catalog owns the topic, honor its policy. Explain unavailable or
+incompatible articles. Test renamed and duplicate topics, translations,
+missing sections, empty descriptions, Help links, history, refreshed editor
+art and private hotseat knowledge.
+
+Review Help, advice, labels, menus, council, briefings and credits against
+the [text inventory](text-resources.md) separately. Preserve each consumer's
+substitutions, option identities and required reads. Keep rules, events,
+city preferences and executable behavior outside presentation preferences.
+
+## Save, replay and distribution
+
+- Capture approved inputs once at the appropriate load boundary. Record
+  source family, logical name, selected layer, digest, absence and diagnostics.
+  Keep new local folder preferences out of saves and shared reports.
+- Extend the existing [gameplay resources](classic-gameplay-resource-format.md)
+  only where necessary. Preserve the baseline art and its metadata separately
+  from [accepted editor sprites](classic-asset-archive-format.md). Those
+  sprites alone omit city anchors, civilization colors and some terrain
+  layers. Specify versioning, byte limits, validation and old-reader behavior
+  before adding fields. Check every manual save and supported replay envelope.
+- New native saves must recover selected classic content after local files
+  disappear or preferences change. Existing saves retain recorded absences
+  and uncaptured states. Preserve replay limitations and existing autosave
+  semantics. A restored path never authorizes a fresh disk read.
+- Classic `.SAV` and `.HOT` retain their external content dependencies.
+  Warn when saving away from a scenario folder could lose its overrides.
+  Offer native save for self-contained recovery. Leave classic formats,
+  wire behavior and scenario export rules intact.
+- Follow the [cleanroom boundary](../architecture.md#1-cleanroom-and-compatibility-boundary).
+  Read only selected, bounded data. Keep original executables and code out
+  of the application and build. Use authored fixtures in CI. Keep private
+  inputs, captures and saves containing them local. Exclude installed art,
+  sound and prose from release packages and automatic scenario exports.
+
+## Combined scenario acceptance
+
+Run the first M5b scenario again with a scenario WAV, a custom Civilopedia
+topic and a second family available only in the installation. Try all eight
+Classic/OpenCiv2 combinations for the three base choices, plus game defaults.
+Check which source actually supplied each item, including a missing base,
+mixed-case filenames, malformed overrides and a second scenario selected
+after cancellation. Verify the briefing, unit, city, event and article in
+normal play. Save during a supported unanswered decision, restart with the
+source folders unavailable, resume once and complete a private handoff.
+
+Compare identical commands and seeds across presentation choices. Require
+unchanged gameplay, random streams, pending decisions and timer behavior.
+Record the build, input hashes, screens, playback results and actual
+fallbacks. Keep automated fixture results separate from local hands-on
+review and independent original-game observations.

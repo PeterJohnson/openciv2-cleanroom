@@ -5,6 +5,11 @@ and [desktop audit](../m5-acceptance.md) for current coverage. It separates appr
 user-provided classic content and an external comparison installation. None is
 required to build or run headless shell tests.
 
+The [desktop content options proposal](desktop-options.md) covers M5b classic
+art, automatic scenario overrides and independent sound and Civilopedia
+preferences. See [desktop setup](../BUILDING.md#avalonia-desktop) for options
+available today.
+
 ## Approved graphics input
 
 [assets.json](assets.json) records the inspected asset checkout

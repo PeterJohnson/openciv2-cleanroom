@@ -21,6 +21,7 @@ transport bridge are outside the delivery plan.
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). M5 covers scenario integration. Browser and cross-platform delivery remain deferred. |
 | M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
 | M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
+| M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Proposed. Start with automatic scenario sheets, then support classic art without the HD atlas. |
 | M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -1443,6 +1444,21 @@ save recovery and comparisons of common tasks with classic play. Reconcile
 every [dialog case and variant](m5a-dialogs.md#evidence-and-closure), including
 the [resource index](testing/m5a-dialog-index.md). Original screen pixels
 and native control sequences remain optional.
+
+## M5b — Classic art on desktop
+
+**Proposed.** [Desktop content options](content/desktop-options.md) defines
+the player settings, delivery steps and acceptance checks. A classic scenario
+should show its own units and terrain automatically, even when the player
+prefers HD art for ordinary games. A player with suitable local sheets should
+also be able to choose classic art for the whole game without installing the
+HD atlas. Verify the map, city screens, reports, Civilopedia, save recovery
+and hotseat together.
+
+The same plan covers independent sound and Civilopedia choices and a combined
+scenario exercise. Track those separately from art acceptance. Preserve the
+M5a-07 candidate and its evidence. This proposal leaves the M6 prerequisite
+unchanged.
 
 ## M6 — Complete desktop original-peer multiplayer
 
