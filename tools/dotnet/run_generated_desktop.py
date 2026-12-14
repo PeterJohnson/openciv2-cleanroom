@@ -275,7 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
-    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground'], help='Focus --cheat-review on one action family.')
+    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects'], help='Focus --cheat-review on one action family.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -562,7 +562,18 @@ def main():
                 if read().get('controls', {}).get('desk.close'): click('desk.close')
             for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
-                if args.cheat_review:
+                if args.editor_case == "objects":
+                    # Founding leaves the two new settlers awaiting orders.
+                    if read()["controls"].get("desk.close"):
+                        click("desk.close")
+                        wait(lambda s: not s["controls"].get("desk.close"))
+                    for _ in range(2):
+                        settled = wait(lambda s: s["play"]["CanAct"] and s["play"]["ActiveUnit"])
+                        driver.key("space")
+                        wait(lambda s: s["play"]["ActiveUnit"] != settled["play"]["ActiveUnit"])
+                    if (read()["controls"].get("end") or {}).get("enabled"):
+                        click("end")
+                elif args.cheat_review:
                     click("end")
                 elif args.gesture_width and turn == 0:
                     # F04 has already finished the first round after the accepted final move.

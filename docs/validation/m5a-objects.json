@@ -1,0 +1,226 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode28.json",
+    "sha256": "fd9229b016612865ada2d9c3cfef3751fb938dc99f99050498ce98a5a7f6f63b",
+    "count": 12,
+    "build": "dfdb652327fcf02360686d8e77ad323c9ac2bb34ca970fe88ee3ff7de461d51a",
+    "sdk": "11.0.101",
+    "driver": "1146238471ee75f27dd63cd5183ad5bc8ef068c75a7df4b42d9358746b3c70d8",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "1d27e7f394bbd2212d0d76e5709e45e6a55c078097e2702f1e0e67d9553f7912",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "stack",
+        "sha256": "da7310cb38cf48e6c6680683aeb1443a0540aafe00cba65704d08c3b74edc8ea",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "damage",
+        "sha256": "9ac538fdd622d347965fdc7364d2470e95acb4ad6427637f04e4b276dbf47aab",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "home",
+        "sha256": "33743631e4f90b085d694163e70f04c0b01e337695b30db3340cdc610e1c2bde",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "size",
+        "sha256": "0fd6d9d01db1b672fa245085600895aadde20213a35b3cbde2b5e35abc6c08ee",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      },
+      {
+        "name": "shields",
+        "sha256": "36c9d89afe09c7ad97cafa9c0b298ec7508423aee11c4b1d1ac8be84caa8445c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode28.json",
+    "sha256": "3495ea18f77eacbc54eb2bf20fca942b63041dfeba10bb21ec8a75708a6d529a",
+    "count": 12,
+    "build": "dfdb652327fcf02360686d8e77ad323c9ac2bb34ca970fe88ee3ff7de461d51a",
+    "sdk": "11.0.101",
+    "driver": "1146238471ee75f27dd63cd5183ad5bc8ef068c75a7df4b42d9358746b3c70d8",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "stack",
+        "sha256": "a7e1c34a7c0e146d512519005cf8dd82ed094ef84128cc5c2b6e1cf7cd82f60d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "damage",
+        "sha256": "b20a0881cb8f05a7f3fea3c262cf39032003515e3436aaa619a49079c73229c8",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "home",
+        "sha256": "23eb03c47ecbccf50c9542d2f040121fce9a71916a68c0487912efb23e618362",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "size",
+        "sha256": "07ad92a21359aa2a2d18d74102a2d8b3ef072df0da30d782e65346d2032ce058",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      },
+      {
+        "name": "shields",
+        "sha256": "b5954cebc9e4d70c8b11d2d7250507b9fdee487494222e0926112a9278c53244",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      }
+    ]
+  }
+]

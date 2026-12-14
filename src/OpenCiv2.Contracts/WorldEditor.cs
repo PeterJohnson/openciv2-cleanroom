@@ -25,7 +25,10 @@ public sealed record EditorUnit(UnitTarget Target, CivilizationSlot Owner, strin
     int MovesUsed, int Damage, int MaximumHitPoints, CitySlot? Home, bool CanFortify, bool Fortified, bool CanCarryTrade, int Cargo,
     string Civilization);
 public sealed record EditorCity(CityTarget Target, CivilizationSlot Owner, string Name, int Size, int Shields, bool Objective,
-    string Civilization);
+    string Civilization)
+{
+    public OwnedList<string> Improvements { get; init; } = new([]);
+}
 public sealed record WorldEditorTile(OwnedList<EditorUnit> Units, OwnedList<EditorCity> Cities,
     OwnedList<EditorCityOption> CityOptions, OwnedList<string> Commodities);
 

@@ -28,12 +28,13 @@ internal sealed partial class WorldEditorView : Border
     private readonly ScrollViewer content;
     private bool modeOnly, placing, choosingObserver;
     private DesktopWorldEditorAction? activeAction;
-    private bool SingleAction => modeOnly || placing || choosingObserver || activeAction is
+    private bool SingleAction => ObjectEdit || modeOnly || placing || choosingObserver || activeAction is
         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
         DesktopWorldEditorAction.Terrain or DesktopWorldEditorAction.DestroyCivilization or
         DesktopWorldEditorAction.CompleteResearch or DesktopWorldEditorAction.Technologies;
     internal EditorTechnology? Technology => technologies.IsEffectivelyVisible ? technologies.Selection : null;
-    internal string? ActionStatus => technologies.IsEffectivelyVisible ? ((TextBlock)technologies.Controls["feedback"]).Text
+    internal string? ActionStatus => ObjectEdit ? feedback.Text
+        : technologies.IsEffectivelyVisible ? ((TextBlock)technologies.Controls["feedback"]).Text
         : civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["feedback"]).Text
         : terrain.IsEffectivelyVisible ? ((TextBlock)terrain.Controls["feedback"]).Text
@@ -51,6 +52,11 @@ internal sealed partial class WorldEditorView : Border
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly ListBox stack = new() { MaxHeight = 108, IsVisible = false };
+    private readonly WrapPanel actions = new() { IsVisible = false };
+    private readonly TextBlock objectTitle = new();
+    private bool ObjectEdit => activeAction is DesktopWorldEditorAction.Unit or DesktopWorldEditorAction.City;
+    internal string? ObjectDetails => IsEffectivelyVisible && ObjectEdit ? details.Text : null;
     private readonly ComboBox objects = new() { MinWidth = 320 };
     private readonly ComboBox operation = new() { MinWidth = 320 };
     private readonly TextBox value = new() { PlaceholderText = "Value", IsUndoEnabled = false };
@@ -257,10 +263,19 @@ internal sealed partial class WorldEditorView : Border
         Add("source", source);
         Add("cargo", cargo);
         Add("scope", scope);
-        fields.Children.Add(new TextBlock { Text = "Object on this tile" });
+        Add("stack", stack);
+        Add("actions", actions);
+        fields.Children.Add(objectTitle);
+        fields.Children.Add(stack);
+        stack.SelectionChanged += (_, _) =>
+        {
+            if (!updating && stack.IsVisible && stack.SelectedIndex >= 0)
+            { objects.SelectedIndex = stack.SelectedIndex; }
+        };
         fields.Children.Add(objects);
         fields.Children.Add(details);
         fields.Children.Add(operation);
+        fields.Children.Add(actions);
         fields.Children.Add(value);
         fields.Children.Add(source);
         fields.Children.Add(cargo);
@@ -337,7 +352,7 @@ internal sealed partial class WorldEditorView : Border
                 ChooseOperation();
             }
         };
-        value.TextChanged += (_, _) => feedback.Text = "";
+        value.TextChanging += (_, _) => feedback.Text = "";
         source.SelectionChanged += (_, _) => feedback.Text = "";
         cargo.SelectionChanged += (_, _) => feedback.Text = "";
         scope.SelectionChanged += (_, _) => { if (!updating) { Load(); } };
@@ -379,6 +394,11 @@ internal sealed partial class WorldEditorView : Border
         placing = action == DesktopWorldEditorAction.CreateUnit;
         choosingObserver = action is DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal;
         activeAction = action;
+        actions.IsVisible = ObjectEdit;
+        objects.IsVisible = operation.IsVisible = !ObjectEdit;
+        fields.Spacing = ObjectEdit ? 7 : 12;
+        objectTitle.Text = ObjectEdit ? $"At {point.X}, {point.Y}" : "Object on this tile";
+        objectTitle.FontWeight = ObjectEdit ? FontWeight.Bold : FontWeight.Normal;
         civilizations.SelectForm(action);
         technologies.SelectForm(action);
         destruction.SelectForm(action);
@@ -390,7 +410,8 @@ internal sealed partial class WorldEditorView : Border
         if (scenarioMode is not null)
         { scenarioMode.IsVisible = !modeOnly; }
         toggle.IsVisible = !SingleAction;
-        state.IsVisible = feedback.IsVisible = modeOnly || !SingleAction;
+        state.IsVisible = modeOnly || !SingleAction;
+        feedback.IsVisible = state.IsVisible || ObjectEdit;
         title.Text = action switch
         {
             DesktopWorldEditorAction.Reveal => "Reveal map",
@@ -402,6 +423,8 @@ internal sealed partial class WorldEditorView : Border
             DesktopWorldEditorAction.Government => "Force government",
             DesktopWorldEditorAction.DestroyCivilization => "Destroy civilization",
             DesktopWorldEditorAction.Terrain => "Change terrain",
+            DesktopWorldEditorAction.Unit => "Edit unit",
+            DesktopWorldEditorAction.City => "Edit city",
             DesktopWorldEditorAction.Toggle => "Cheat mode",
             DesktopWorldEditorAction.CreateUnit => "Create unit",
             _ => $"World editor · {point.X}, {point.Y}"
@@ -430,6 +453,8 @@ internal sealed partial class WorldEditorView : Border
                         DesktopWorldEditorAction.Government => "civilization.government",
                         DesktopWorldEditorAction.CompleteResearch => "technology.complete-research",
                         DesktopWorldEditorAction.Technologies => "technology.knowledge",
+                        DesktopWorldEditorAction.Unit when stack.IsVisible => "stack",
+                        DesktopWorldEditorAction.Unit or DesktopWorldEditorAction.City => "close",
                         DesktopWorldEditorAction.DestroyCivilization => "destruction.roster",
                         DesktopWorldEditorAction.Terrain => Controls["terrain.chain"].IsEnabled ? "terrain.chain" : "terrain.terrain",
                         DesktopWorldEditorAction.Reveal or DesktopWorldEditorAction.Human => "control.roster",
@@ -441,9 +466,10 @@ internal sealed partial class WorldEditorView : Border
             }, Avalonia.Threading.DispatcherPriority.Input);
         }
     }
-    internal bool CancelObserverChoice()
+    internal bool CancelFocusedAction()
     {
-        if (!choosingObserver || !IsEffectivelyVisible || !IsEffectivelyEnabled)
+        if (!SingleAction || !IsEffectivelyVisible || !IsEffectivelyEnabled
+            || Controls.Values.OfType<ComboBox>().Any(c => c.IsDropDownOpen))
         { return false; }
         Close();
         return true;
@@ -475,6 +501,8 @@ internal sealed partial class WorldEditorView : Border
         creation.Clear();
         destruction.Clear();
         control.Clear();
+        stack.ItemsSource = null;
+        actions.Children.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -672,12 +700,29 @@ internal sealed partial class WorldEditorView : Border
         { control.Clear(); }
 
         int previous = objects.SelectedIndex;
+        var previousUnit = Unit?.Target;
+        var previousCity = City?.Target;
         tile = editor.Inspect(position);
+        if (tile is not null && ObjectEdit)
+        {
+            tile = activeAction == DesktopWorldEditorAction.Unit
+                ? tile with { Cities = new([]) } : tile with { Units = new([]) };
+            previous = previousUnit is { } unit ? tile.Units.ToList().FindIndex(u => u.Target == unit)
+                : previousCity is { } city ? tile.Cities.ToList().FindIndex(c => c.Target == city) : 0;
+        }
         updating = true;
         objects.ItemsSource = tile is null ? Array.Empty<string>() : tile.Units.Select(u => $"{u.Name} · {u.Civilization}")
             .Concat(tile.Cities.Select(c => $"{c.Name} · {c.Civilization}")).ToArray();
         int count = (tile?.Units.Count ?? 0) + (tile?.Cities.Count ?? 0);
-        objects.SelectedIndex = count == 0 ? -1 : Math.Clamp(previous, 0, count - 1);
+        objects.SelectedIndex = count == 0 || ObjectEdit && previous < 0 ? -1 : Math.Clamp(previous, 0, count - 1);
+        stack.IsVisible = ObjectEdit && count > 1;
+        stack.ItemsSource = stack.IsVisible && tile is not null ? tile.Units.Select(u => new ListBoxItem
+        {
+            MinHeight = 30,
+            Padding = new(9, 4),
+            Content = $"#{u.Target.Slot.Value}   {u.Name} · {u.Civilization}   ·   {u.MaximumHitPoints - u.Damage}/{u.MaximumHitPoints} HP"
+        }).ToArray() : null;
+        stack.SelectedIndex = objects.SelectedIndex;
         updating = false;
         ChooseObject();
         Refresh();
@@ -691,6 +736,15 @@ internal sealed partial class WorldEditorView : Border
         if (Unit is { } unit)
         {
             details.Text = $"{(unit.Veteran ? "Veteran" : "Regular")} · movement used {unit.MovesUsed} · damage {unit.Damage} / {unit.MaximumHitPoints}";
+            if (ObjectEdit)
+            {
+                string home = tile!.CityOptions.FirstOrDefault(c => c.Target.Slot == unit.Home)?.Name ?? "None";
+                details.Text = $"#{unit.Target.Slot.Value}   {unit.Name} · {unit.Civilization}   ·   Home: {home}\n" + details.Text;
+                if (unit.CanFortify)
+                { details.Text += unit.Fortified ? " · Fortified" : " · Unfortified"; }
+                if (unit.CanCarryTrade)
+                { details.Text += unit.Cargo < tile.Commodities.Count ? $" · {tile.Commodities[unit.Cargo]}" : " · Food"; }
+            }
             operations = [WorldEditKind.UnitVeteran, WorldEditKind.UnitMovement, WorldEditKind.UnitDamage,
                 .. tile!.CityOptions.Any(c => c.Owner == unit.Owner && c.Target.Slot.Value < 255) ? new[] { WorldEditKind.UnitHome } : [],
                 .. unit.CanFortify ? new[] { WorldEditKind.UnitFortification } : [],
@@ -699,6 +753,12 @@ internal sealed partial class WorldEditorView : Border
         else if (City is { } city)
         {
             details.Text = $"Size {city.Size} · shields {city.Shields} · {(city.Objective ? "Objective" : "Not an objective")}";
+            if (ObjectEdit)
+            {
+                var buildings = city.Improvements.Count == 0 ? "None" : string.Join(", ", city.Improvements);
+                details.Text = $"#{city.Target.Slot.Value}   {city.Name} · {city.Civilization}\n" + details.Text
+                    + $"\nImprovements: {buildings}";
+            }
             operations = [WorldEditKind.CitySize, WorldEditKind.CityRemoveWonders, WorldEditKind.CityClearUnrest,
                 .. tile!.CityOptions.Any(c => c.Target != city.Target) ? new[] { WorldEditKind.CityCopyImprovements } : [],
                 WorldEditKind.CityShields, WorldEditKind.CityObjective];
@@ -710,6 +770,27 @@ internal sealed partial class WorldEditorView : Border
         }
         updating = true;
         operation.ItemsSource = operations.Select(Label).ToArray();
+        actions.Children.Clear();
+        if (ObjectEdit)
+        {
+            foreach (var kind in operations)
+            {
+                var button = new RadioButton
+                {
+                    Content = Label(kind),
+                    MinWidth = 170,
+                    MinHeight = 32,
+                    IsChecked = operations[0] == kind
+                };
+                AutomationProperties.SetAutomationId(button, "world-editor.action." + kind);
+                button.IsCheckedChanged += (_, _) =>
+                {
+                    if (!updating && button.IsChecked == true)
+                    { operation.SelectedIndex = Array.IndexOf(operations, kind); }
+                };
+                actions.Children.Add(button);
+            }
+        }
         operation.SelectedIndex = operations.Length == 0 ? -1 : 0;
         updating = false;
         ChooseOperation();
@@ -758,7 +839,8 @@ internal sealed partial class WorldEditorView : Border
             sources = kind == WorldEditKind.UnitHome
                 ? [null, .. tile!.CityOptions.Where(c => c.Owner == Unit!.Owner && c.Target.Slot.Value < 255)]
                 : [.. tile!.CityOptions.Where(c => c.Target != City!.Target)];
-            source.ItemsSource = sources.Select(c => c is null ? "No home" : c.Name + " · " + c.Civilization).ToArray();
+            source.ItemsSource = sources.Select(c => c is null ? "No home" :
+                $"{c.Name} · {c.Civilization} · #{c.Target.Slot.Value}").ToArray();
             source.SelectedIndex = kind == WorldEditKind.UnitHome
                 ? Math.Max(0, Array.FindIndex(sources, c => c?.Target.Slot == Unit!.Home)) : sources.Length == 0 ? -1 : 0;
         }
@@ -814,6 +896,9 @@ internal sealed partial class WorldEditorView : Border
         if (result.Accepted)
         {
             Load();
+            int index = Array.IndexOf(operations, edit.Kind);
+            if (ObjectEdit && index >= 0)
+            { ((RadioButton)actions.Children[index]).IsChecked = true; }
             changed();
         }
         feedback.Text = result.Accepted ? "Change applied." : result.Code switch

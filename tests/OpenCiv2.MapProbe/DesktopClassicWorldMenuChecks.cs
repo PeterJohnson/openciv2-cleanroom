@@ -99,8 +99,8 @@ internal static partial class DesktopEditorChecks
                     (0x740, "Civilizations and turn", "civilization.government"),
                     (0x748, "Terrain and features", "terrain.apply"),
                     (0x752, "Civilizations and turn", "civilization.value"),
-                    (0x755, "Tile objects", "operation"),
-                    (0x760, "Tile objects", "operation"),
+                    (0x755, "Tile objects", "actions"),
+                    (0x760, "Tile objects", "actions"),
                     (0x765, "Civilizations and turn", "civilization.operation"),
                     (0x768, "Scenario parameters", "scenario.apply")
                 ];

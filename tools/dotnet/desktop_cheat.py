@@ -77,6 +77,78 @@ def check_mode(driver, window, wait, read, args, checks):
             click("civilization.apply")
             return wait(lambda s: s.get("editorStatus") == "Change applied.")
 
+        if args.editor_case == "objects":
+            def choose(label):
+                choices = wait(lambda s: (s.get("objectActions") or {}).get(label))
+                time.sleep(.25)
+                driver.click(window, choices["objectActions"][label])
+
+            def number(label, text):
+                choose(label)
+                click("value")
+                driver.chord("Control_L", "a")
+                for c in text:
+                    driver.key(c)
+
+            def commit():
+                click("apply")
+                return wait(lambda s: s.get("editorStatus") == "Change applied.")
+
+            for i in range(2):
+                menu("711")
+                click("creation.create")
+                wait(lambda s: (s.get("creationDraft") or {}).get("feedback") == "Unit created.")
+                close()
+            driver.key("b")
+            naming = wait(lambda s: s.get("textInput") and s.get("choices"))
+            driver.click(window, naming["choices"]["0"])
+            founded = wait(lambda s: not s.get("textInput") and s.get("choices"))
+            name = founded["command"]["Interaction"]["Spec"]["CityReport"]["Name"]
+            time.sleep(.25)
+            driver.click(window, read()["choices"]["0"])
+            wait(lambda s: not s.get("choices") and s["play"]["CanAct"])
+            menu("755")
+            initial = control("stack")
+            capture("stack", initial)
+            first = initial["objectDetails"]
+            driver.key("Escape")
+            mode(True, True)
+            driver.chord("Control_L", "u", shift=True)
+            click("stack")
+            driver.key("End")
+            selected = wait(lambda s: s.get("objectDetails") and s["objectDetails"] != first)
+            unit = selected["objectDetails"].split()[0]
+            number("Set damage", "5")
+            click("cancel-draft")
+            assert control("stack")["objectDetails"] == selected["objectDetails"]
+            number("Set damage", "3")
+            hurt = commit()
+            assert hurt["objectDetails"].startswith(unit + " ") and "damage 3 /" in hurt["objectDetails"]
+            capture("damage", hurt)
+            choose("Set home city")
+            click("source")
+            time.sleep(.3)
+            driver.key("End")
+            driver.key("Return")
+            housed = commit()
+            assert "Home: " + name in housed["objectDetails"] and "damage 3 /" in housed["objectDetails"]
+            capture("home", housed)
+            click("stack")
+            driver.key("Home")
+            wait(lambda s: s.get("objectDetails") == first)
+            close()
+            menu("760")
+            number("Set city size", "4")
+            size = commit()
+            assert name in size["objectDetails"] and "Size 4 " in size["objectDetails"]
+            capture("size", size)
+            close()
+            driver.chord("Control_L", "c", shift=True)
+            number("Set shield stock", "31")
+            stock = commit()
+            assert "Size 4 · shields 31" in stock["objectDetails"]
+            capture("shields", stock)
+            close()
         if args.editor_case == "ground":
             def terrain():
                 panel = control("terrain.apply")

@@ -61,7 +61,12 @@ public sealed partial class SessionRuntime
             options.Add(new(target, city.Owner, city.Name, civilization));
             if (city.Position == position)
             {
-                cities.Add(new(target, city.Owner, city.Name, city.Size, city.ShieldBox, city.Flags.Objective, civilization));
+                var improvements = city.Improvements;
+                cities.Add(new(target, city.Owner, city.Name, city.Size, city.ShieldBox, city.Flags.Objective, civilization)
+                {
+                    Improvements = new(Enumerable.Range(BuildingIds.Palace, BuildingIds.Last)
+                        .Where(improvements.Contains).Select(id => RuleText.Display(rules.Improvements[id].Identity.Name)))
+                });
             }
         }
         return new(new(units), new(cities), new(options), new(rules.Commodities.Select(c => RuleText.Display(c.Name))));

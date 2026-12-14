@@ -140,6 +140,55 @@ internal static partial class DesktopEditorChecks
             Require(runtime.World.Entities.Cities.At(city.Slot).Size != 9, "closing editor discards an unaccepted city draft");
             OpenEditor(); objects.SelectedIndex = editor.Inspection!.Units.Count;
             Choose("Set shield stock"); ((TextBox)editor.Controls["value"]).Text = "72";
+            // Disposable source slots exercise ambiguous names and invalidation through the production controls.
+            var table = runtime.World.Entities.Cities;
+            int end = table.End;
+            var original = table.At(city.Slot);
+            table.SetEnd(end + 2);
+            for (int i = 0; i < 2; ++i)
+            {
+                table.Storage[end + i] = new()
+                {
+                    Token = new((uint)(40000 + i)),
+                    Owner = original.Owner,
+                    Name = "Twin",
+                    Position = runtime.World.Map.Geometry.Coordinates(i),
+                    Size = 2,
+                    Improvements = default(ImprovementSet).With(i == 0 ? BuildingIds.Granary : BuildingIds.Temple)
+                };
+            }
+            ClickEditor("reload");
+            Choose("Copy improvements");
+            var copies = (ComboBox)editor.Controls["source"];
+            var twins = copies.Items.Cast<string>().Where(x => x.StartsWith("Twin · ", StringComparison.Ordinal)).ToArray();
+            Require(twins.Length == 2 && twins[0] != twins[1], "duplicate city names display distinct source slots");
+            copies.SelectedItem = twins[1];
+            table.Storage[end + 1].Token = default;
+            ClickEditor("apply");
+            Require(table.At(city.Slot).Improvements == original.Improvements, "a vanished source never falls back to the other city of the same name");
+            table.Storage[end + 1].Token = new(40001);
+            ClickEditor("reload");
+            Choose("Copy improvements");
+            copies.SelectedItem = twins[1];
+            ClickEditor("apply");
+            var copied = table.At(city.Slot).Improvements;
+            Require(editor.Inspection!.Cities.Single().Improvements.Contains(
+                RuleText.Display(runtime.Process.Rules.Definitions.Improvements[BuildingIds.Temple].Identity.Name)),
+                "refreshed city inspection names the copied improvement");
+            Require(copied.Contains(BuildingIds.Temple) && !copied.Contains(BuildingIds.Granary)
+                && copied.Contains(BuildingIds.Palace) == original.Improvements.Contains(BuildingIds.Palace),
+                "selected second source supplies improvements while the destination keeps its palace status");
+            Choose("Set shield stock");
+            ((TextBox)editor.Controls["value"]).Text = "72";
+            table.At(city.Slot).Token = default;
+            ClickEditor("apply");
+            Require(table.At(city.Slot).ShieldBox == 31, "disappearing destination refuses uncommitted changes");
+            table.At(city.Slot) = original;
+            table.Storage[end] = table.Storage[end + 1] = default;
+            table.SetEnd(end);
+            ClickEditor("reload");
+            Choose("Set shield stock");
+            ((TextBox)editor.Controls["value"]).Text = "72";
             var oldOwner = runtime.World.Entities.Cities.At(city.Slot).Owner;
             runtime.World.Entities.Cities.At(city.Slot).Owner = new(2);
             ClickEditor("apply");

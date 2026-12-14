@@ -70,7 +70,7 @@ internal sealed partial class SinglePlayerView
         }
         if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
             && !gameMenu.IsOpen && !dialog.IsVisible && hotseatGate?.IsVisible != true
-            && editor?.CancelObserverChoice() == true)
+            && editor?.CancelFocusedAction() == true)
         { e.Handled = true; return; }
         // A popup or the window can retain focus when the underlying map is disabled.
         if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None

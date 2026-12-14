@@ -2369,6 +2369,30 @@ restore and replay comparison with one focus effect. See
 [replay version 40](replay-format.md#menu-stack-deletion-version-40).
 All 3,324 native checks passed (result SHA-256 `00a07ae095d7a73ce3faaed67f050b3537452bc027196e22c00a07b8e5857a8f`).
 
+## Unit and city editing
+
+[Generated desktop runs](validation/m5a-objects.json) with installed
+data and `--cheat-review --editor-case objects` passed 12 checks each
+at 800×600 and 1200×850. Created two settlers, founded Rome with the
+original settler, opened menu 755, cancelled and reopened with
+Ctrl+Shift+U. Chose the second unit, discarded a damage draft of five,
+then set three damage and assigned Rome as home. Inspected the 17/20
+and 20/20 HP rows and reselected the unchanged first settler. Menu 760
+set Rome to size four. Ctrl+Shift+C reopened the city and set 31 shields.
+Checked the selected actions and applied feedback, then played through
+the next round and saved.
+
+The first driver clicked the old position of the founding report button.
+After correcting the layout read, Escape missed the stack list and the
+numeric field cleared applied feedback on refresh. Fixed both and kept
+the selected action after Apply. The turn check also needed to close
+Messages and tools after preparing the city and skip the two settlers
+through the map. [Desktop controls](validation/m5a-mode28-controls.json)
+exercise cancelling a city draft, changing its owner, a vanished source
+and destination and choosing the second of two same-name, same-owner
+sources. The refreshed city shows the copied improvement and preserves
+its own palace status.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2508,8 +2532,8 @@ All 3,324 native checks passed (result SHA-256 `00a07ae095d7a73ce3faaed67f050b35
 | ED04 | Year, funds and civilization edits · S03 §3 | desktop checked | [Civilization edits](#civilization-edits). |
 | ED05 | Research and technology edits · S03 §3 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
 | ED06 | Change Terrain or Destroy Units · S03 §§3–4 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
-| ED07 | Edit Unit · S03 §5 | open | — |
-| ED08 | Edit City · S03 §5 | open | — |
+| ED07 | Edit Unit · S03 §5 | desktop checked | [Unit and city editing](#unit-and-city-editing). |
+| ED08 | Edit City · S03 §5 | desktop checked | [Unit and city editing](#unit-and-city-editing). |
 | ED09 | Edit King · S03 §6 | open | — |
 | ED10 | Scenario parameters · S01/S03 §7 | open | — |
 | ED11 | Scenario mode and save · S03 §7 | open | — |
@@ -2624,8 +2648,8 @@ the specification does not remove the menu test.
 | 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
 | 750 | ED06 | Ctrl+Shift+D | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
 | 752 | ED04 | Shift+F9 | desktop checked | [Civilization edits](#civilization-edits). |
-| 755 | ED07 | Ctrl+Shift+U | open | — |
-| 760 | ED08 | Ctrl+Shift+C | open | — |
+| 755 | ED07 | Ctrl+Shift+U | desktop checked | [Unit and city editing](#unit-and-city-editing). |
+| 760 | ED08 | Ctrl+Shift+C | desktop checked | [Unit and city editing](#unit-and-city-editing). |
 | 765 | ED09 | Ctrl+Shift+K | open | — |
 | 768 | ED10 | Ctrl+Shift+P | open | — |
 | 770 | ED11 | Ctrl+Shift+S | open | — |
