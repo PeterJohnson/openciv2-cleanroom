@@ -275,7 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
-    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder', 'rules'], help='Focus --cheat-review on one action family.')
+    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder', 'rules', 'citycheats'], help='Focus --cheat-review on one action family.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -531,7 +531,8 @@ def main():
             if args.lua_human:
                 assert state['automation'] is None
                 checks.append({'name': 'manual-play-without-player-script'})
-            if state['cities']['Records']:
+            # City cheats already prepare and open a city through the map before disbanding it.
+            if state["cities"]["Records"] and args.editor_case != "citycheats":
                 city = state['cities']['Records'][0]
                 send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
                 state = wait(lambda s: s.get('city') and (s.get('play') or {}).get('CanAct'))
@@ -574,12 +575,15 @@ def main():
                 if read().get('controls', {}).get('desk.close'): click('desk.close')
             for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
-                if args.editor_case == "objects":
-                    # Founding leaves the two new settlers awaiting orders.
+                if args.editor_case in ("objects", "citycheats"):
+                    # Skip the surviving settlers after founding and city edits.
+                    if read()["mode"] == "View":
+                        driver.key("v")
+                        wait(lambda s: s["mode"] != "View")
                     if read()["controls"].get("desk.close"):
                         click("desk.close")
                         wait(lambda s: not s["controls"].get("desk.close"))
-                    for _ in range(2):
+                    for _ in range(2 if args.editor_case == "objects" else 1):
                         settled = wait(lambda s: s["play"]["CanAct"] and s["play"]["ActiveUnit"])
                         driver.key("space")
                         wait(lambda s: s["play"]["ActiveUnit"] != settled["play"]["ActiveUnit"])

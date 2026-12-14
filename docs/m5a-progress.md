@@ -2519,6 +2519,31 @@ across native restoration and replay. Unit sound controls exercise
 file choice, cancellation, accepted audio surviving parent cancellation
 and cold restore. No original media is included in the evidence.
 
+## City cheat actions
+
+Combine [Shift menu previews](#shift-menu-previews) and [Throne upgrade](#throne-upgrade)
+with [city actions](validation/m5a-city-cheats.json). In generated single-player
+with installed data at both sizes, accept the cheat warning, create two
+settlers, found Rome and Veii and open Rome from View. Choose a free Settlers
+unit beside the regular production choice. Acknowledge the named receipt, check
+the new unit and unchanged shields. Clear the unit with Ctrl+Shift+D. Shift+D
+on the empty city defaults to Keep. Retain both cities, then choose Disband
+from Orders, confirm removal and check one remaining city, the surviving unit
+and a subsequent round. These are automated X11 runs with screenshot review.
+
+The pilot that removed the only city ended in defeat. Two attempted coastal
+sites refused founding on ocean. The final fixture uses land at (66,14) and
+opens Rome directly before removal, avoiding a redundant console preparation
+afterwards. Exclude the pilot whose source changed during formatting.
+[Control regressions](validation/m5a-mode61-controls.json) cover editor and
+binding behavior with 5,049 editor checks and 396 bundled checks.
+Release FoundationProbe passed 3,325 cases (local grants-native.json SHA256
+`e61b273cb7042e42355a2f3d2cd46f2e0b70384692f5df18d70afbf1dacd72f0`).
+Native C06.session-free-items also checks refusal without
+cheats, a unit, improvement, wonder and a spaceship component choice without
+spending city shields or gold. These grants and city removal require
+single-player cheat mode. They confer no hotseat authority.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2674,7 +2699,7 @@ and cold restore. No original media is included in the evidence.
 | ED20 | Trigger details · S03 §§9–10 | desktop checked | [Event authoring](#event-authoring). |
 | ED21 | Action details · S03 §11 | desktop checked | [Event authoring](#event-authoring). |
 | ED22 | Shared graphics and sound tools · S04 §§9–12 | desktop checked | [Pixel and sound tools](#pixel-and-sound-tools). |
-| ED23 | Contextual cheat actions and warnings · S03/P05 | open | — |
+| ED23 | Contextual cheat actions and warnings · S03/P05 | desktop checked | [City cheat actions](#city-cheat-actions). |
 | NW01 | Network entry and discovery · N01 §§2–5 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | NW02 | Lobby, connection and joining · N01 §§6–10 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | NW03 | Waiting and turn transition · N02/N03 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |

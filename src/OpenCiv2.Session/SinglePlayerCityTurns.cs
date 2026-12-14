@@ -33,6 +33,7 @@ public sealed class SinglePlayerCityTurns
     private readonly CityAnalysis analysis;
     private readonly CityTerrainGoals terrain;
     public SpaceshipConstruction Spaceship { get; }
+    internal SpaceshipValues SpaceValues { get; }
 
     public SinglePlayerCityTurns(GameState world, ProcessContext process, GameplayRandom random,
         SinglePlayerGameplay gameplay, GameplayValues values, string foodName, SinglePlayerCityTurnEffects effects)
@@ -48,6 +49,7 @@ public sealed class SinglePlayerCityTurns
         var units = new CityUnitProduction(world, rules, lifecycle.Units, gameplay.Deletion, lifecycle.Cities,
             random, continuations, effects.Units, new(world, process.Rules, random, foodName));
         research = gameplay.Research.Flow(gameplay.Production, effects.ResearchChoices, effects.ResearchCompletion);
+        SpaceValues = values.Spaceship;
         Spaceship = new(world, process.Rules, values.Spaceship, values.Calendar, city => gameplay.Production.Set(city, 99), effects.Spaceship);
         production = new(world, process.Rules, units, gameplay.Production, research, gameplay.Wonders,
             new(world, rules, values.Spaceship, values.Calendar),

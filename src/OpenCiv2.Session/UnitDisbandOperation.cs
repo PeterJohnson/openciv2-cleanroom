@@ -13,6 +13,8 @@ public sealed record DisbandDisplay(string Consequences)
 {
     private static readonly ConditionalWeakTable<InteractionSpec, DisbandDisplay> previews = new();
     public static DisbandDisplay? Read(InteractionSpec prompt) => previews.TryGetValue(prompt, out var value) ? value : null;
+    internal static void AttachCity(InteractionSpec prompt) =>
+        previews.Add(prompt, new("Disbanding removes the city and its improvements. Choose Keep to leave it intact."));
     internal static void Attach(OperationContext context, InteractionSpec prompt, DisbandDecision.Unit choice)
     {
         var world = context.World;
@@ -72,6 +74,8 @@ public sealed class UnitDisbandOperation(UnitDisband.Operation operation, Func<i
                 };
                 if (pending is DisbandDecision.Unit subject)
                 { DisbandDisplay.Attach(context, prompt, subject); }
+                else if (pending is DisbandDecision.City)
+                { DisbandDisplay.AttachCity(prompt); }
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }

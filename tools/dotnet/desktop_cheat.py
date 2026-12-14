@@ -383,6 +383,84 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
             assert "Alphabet" in result["civilizationDetails"]
             capture("research-selected", result)
             close()
+        if args.editor_case == "citycheats":
+            def ready():
+                return wait(lambda s: (s.get("play") or {}).get("CanAct") and not s.get("choices") and not s.get("editorOpen"))
+
+            def reply(number):
+                time.sleep(.35)
+                driver.click(window, wait(lambda s: (s.get("choices") or {}).get(str(number)))["choices"][str(number)])
+
+            def view():
+                if read()["mode"] != "View":
+                    driver.key("v")
+                    wait(lambda s: s["mode"] == "View")
+
+            # The last city's removal can end play. Found two cities first.
+            start_point = active["cursor"]
+            view()
+            def across(key):
+                for direction in (key, "Home" if key == "Left" else "Next"):
+                    prior = read()["cursor"]
+                    driver.key(direction)
+                    wait(lambda s: s["cursor"] != prior)
+
+            across("Left")
+            other = read()["cursor"]
+            for _ in range(2):
+                menu("711")
+                click("creation.create")
+                wait(lambda s: (s.get("creationDraft") or {}).get("feedback") == "Unit created.")
+                close()
+            across("Right")
+            assert read()["cursor"] == start_point
+            driver.key("v")
+            wait(lambda s: s["mode"] != "View")
+            for i in range(2):
+                driver.key("b")
+                wait(lambda s: s.get("textInput") and s.get("choices"))
+                reply(0)
+                wait(lambda s: not s.get("textInput") and s.get("choices"))
+                reply(0)
+                assert len(ready()["cities"]["Records"]) == i + 1
+            view()
+            if read()["cursor"] == other:
+                across("Right")
+            assert read()["cursor"] == start_point
+            driver.key("Return")
+            city = wait(lambda s: s.get("cityOpen") and (s.get("city") or {}).get("City"))
+            stock = city["city"]["City"]["Production"]["Stock"]
+            units = len(city["play"]["Units"])
+            driver.key("c")
+            offer = wait(lambda s: any(int(k) >= 256 for k in (s.get("choices") or {})))
+            capture("free-items", offer)
+            grant = next(int(k) for k in offer["choices"] if int(k) >= 256)
+            reply(grant)
+            notice = wait(lambda s: "without spending shields" in (s.get("prompt") or ""))
+            capture("free-notice", notice)
+            reply(1)
+            changed = wait(lambda s: s.get("cityOpen") and len(s["play"]["Units"]) == units + 1)
+            assert changed["city"]["City"]["Production"]["Stock"] == stock
+            capture("free-unit", changed)
+            driver.key("Escape")
+            wait(lambda s: not s.get("cityOpen"))
+            view()
+            assert read()["cursor"] == start_point
+            driver.chord("Control_L", "d", shift=True)
+            wait(lambda s: len(s["play"]["Units"]) == units and s["play"]["CanAct"])
+            view()
+            assert read()["cursor"] == start_point
+            driver.chord("Shift_L", "d")
+            capture("keep-city", wait(lambda s: (s.get("choices") or {}).get("1")))
+            reply(0)
+            assert len(ready()["cities"]["Records"]) == 2
+            path = next(name for name in read()["menu"] if name.endswith("/460"))
+            driver.play_command(window, wait, path)
+            capture("remove-city", wait(lambda s: (s.get("choices") or {}).get("1")))
+            reply(1)
+            removed = ready()
+            assert len(removed["cities"]["Records"]) == 1 and len(removed["play"]["Units"]) == units
+            capture("removed", removed)
         if args.editor_case == "objects":
             def choose(label):
                 choices = wait(lambda s: (s.get("objectActions") or {}).get(label))

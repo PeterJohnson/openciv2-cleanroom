@@ -44,10 +44,11 @@ internal sealed partial class SinglePlayerView
         }
         foreach (var (name, title) in new[] { (SinglePlayerSession.Found, "Build city"), (SinglePlayerSession.Wait, "Wait"),
             (SinglePlayerSession.Fortify, "Fortify"), (SinglePlayerSession.Sleep, "Sleep"), (SinglePlayerSession.Home, "Home"),
-            (SinglePlayerSession.Automate, "Automate"), (SinglePlayerSession.Pillage, "Pillage"), (SinglePlayerSession.Disband, "Disband"),
+            (SinglePlayerSession.Automate, "Automate"), (SinglePlayerSession.Pillage, "Pillage"),
             (PlayerMovementCommands.Skip, "Skip turn"),
             (SinglePlayerSession.Unload, "Unload"), (SinglePlayerSession.Airlift, "Airlift") })
         { Register(CommandGroup.Orders, name, title, () => UnitCommand(name)); }
+        Register(CommandGroup.Orders, SinglePlayerSession.Disband, "Disband", DisbandSelection);
         Register(CommandGroup.Orders, SinglePlayerSession.Select, "Activate…", () => ActivateStack(false));
         Register(CommandGroup.Orders, "goto", "Go to city…", () => UnitCommand(LocalGameplaySession.GotoCity));
         Register(CommandGroup.Orders, "paradrop", "Paradrop…", () => UnitCommand(LocalGameplaySession.BeginParadrop));
@@ -171,6 +172,25 @@ internal sealed partial class SinglePlayerView
         }
     }
 
+    private bool CityDisbandMode(LocalOptions? options) => options?.MovementMode == MovementMode.View
+        && owner is SinglePlayerDesktopGame { Editor.Status.Enabled: true };
+
+    private void DisbandSelection()
+    {
+        if (boundPlayer is not null && CityDisbandMode(Settings?.ReadOptions(boundPlayer)))
+        {
+            var tile = owner.Editor!.Inspect(presentation.Cursor);
+            if (tile is { Units.Count: 0, Cities.Count: 1 })
+            {
+                Submit(LocalGameplaySession.DisbandCity, new NamedValue("city", new CommandValue.City(tile.Cities[0].Target)));
+                return;
+            }
+            if (tile is null || !tile.Units.Any(u => u.Target == unit))
+            { feedback = "Select an owned unit or an unoccupied city."; Refresh(); return; }
+        }
+        UnitCommand(SinglePlayerSession.Disband);
+    }
+
     private void RefreshCommands(LocalOptions? options, bool worldAvailable)
     {
         var play = panel.View.SinglePlayer;
@@ -222,6 +242,9 @@ internal sealed partial class SinglePlayerView
                 CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
                 CommandGroup.Orders when id == "paradrop" => acting && canDrop && play!.ActiveUnit == unit && options?.MovementMode == MovementMode.MoveUnits,
+                CommandGroup.Orders when id == SinglePlayerSession.Disband && CityDisbandMode(options) =>
+                    acting && owner.Editor!.Inspect(presentation.Cursor) is { } tile
+                    && (tile is { Units.Count: 0, Cities.Count: 1 } || tile.Units.Any(u => u.Target == unit)),
                 CommandGroup.Orders when id == SinglePlayerSession.Select => acting && StackActor(false) is not null,
                 CommandGroup.Movement or CommandGroup.Orders when play?.ActiveUnit is null =>
                     acting && id == SinglePlayerSession.Disband && unit is not null,

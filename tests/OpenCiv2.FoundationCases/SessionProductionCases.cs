@@ -30,6 +30,51 @@ public static partial class FoundationSuite
         f.World.Civilizations[1].UnitsInProduction[4] = 1;
     }
 
+    private static void SessionProductionFreeItems()
+    {
+        foreach (int item in new[] { 4, -BuildingIds.Temple, -(39 + WonderIds.Pyramids), -BuildingIds.Component })
+        {
+            using var f = new PlaySessionFixture([]);
+            BeginOrders(f);
+            ProductionRules(f, item < 0 ? -item : BuildingIds.Temple);
+            ExistingUnitProduction(f, 17);
+            var world = f.World;
+            world.Globals.Year = 2000;
+            world.Globals.WonderCity[WonderIds.Pyramids] = BuildingQueries.Unbuilt;
+            world.Globals.WonderCity[WonderIds.Apollo] = BuildingQueries.Destroyed;
+            world.Globals.Rules.Bloodlust = false;
+            int initial = world.Entities.Units.End, money = world.Civilizations[1].Gold;
+            int grant = item + ProductionDisplay.FreeOffset;
+            var choose = CityRequest(f, SinglePlayerSession.ChooseProduction);
+            var result = f.Run(choose);
+            Equal(false, result.Interaction!.Spec.Choices.Contains(grant));
+            Equal(false, f.Player.Reply(RequiredInteraction(f.Player, result.Correlation.Command), grant).Accepted);
+            Equal(true, f.Player.Cancel(result.Correlation.Command).Accepted);
+            Equal(CommandStatus.Cancelled, f.Drive(result.Correlation.Command).Status);
+            world.Globals.GameOptions.CheatMode = true;
+            result = f.Run(choose);
+            Equal(true, result.Interaction!.Spec.Choices.Contains(grant));
+            result = ReplyOrder(f, result, grant);
+            if (item == -BuildingIds.Component)
+            {
+                Equal(2, SpaceshipPartMeter.Read(result.Interaction!.Spec)!.Count);
+                result = ReplyOrder(f, result, 1);
+                Equal((short)1, world.Civilizations[1].SpaceshipParts[2]);
+            }
+            else if (item > 0)
+            { Equal(initial + 1, world.Entities.Units.End); }
+            else if (item == -BuildingIds.Temple)
+            { Equal(true, BuildingQueries.HasBuilding(world, new(0), BuildingIds.Temple)); }
+            else
+            { Equal((short)0, world.Globals.WonderCity[WonderIds.Pyramids]); }
+            Equal(true, result.Interaction!.Spec.Prompt.Contains("without spending shields", StringComparison.Ordinal));
+            Equal(CommandStatus.Completed, ReplyOrder(f, result, 1).Status);
+            Equal((short)17, world.Entities.Cities.Storage[0].ShieldBox);
+            Equal(money, world.Civilizations[1].Gold);
+            f.Done();
+        }
+    }
+
     // C06 ordinary selection owns the opening stock through its private penalty decision.
     private static void SessionProductionSelection()
     {

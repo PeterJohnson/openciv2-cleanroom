@@ -1499,6 +1499,7 @@ public static partial class FoundationSuite
         ("U05.session-paradrop-capture", SessionParadropCapture),
         ("C06.session-production-selection", SessionProductionSelection),
         ("C06.session-production-scenario", SessionProductionScenarioRestrictions),
+        ("C06.session-free-items", SessionProductionFreeItems),
         ("C06.session-purchase-turn", SessionProductionPurchaseAndTurn),
         ("C06.session-sale", SessionProductionSale),
         ("M5.native-hotseat-city-names", NativeHotseatCityNames),

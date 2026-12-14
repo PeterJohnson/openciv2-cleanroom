@@ -1,0 +1,216 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode61.json",
+    "sha256": "ecc1a74bdbc5ec3afa4fc09f2188cd8a9d1ab235e2a82d74e5321a30aeb8a320",
+    "count": 12,
+    "build": "1b2994c68b3580ce9f20de221acd6418e74b2e381993a71d39d057ce0ad006b2",
+    "sdk": "11.0.101",
+    "driver": "7c15e37a3d61e3bb6b56f362a1c4db1a1622f4b86ca881785c279a01e0ffeb9a",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "52ec1bdc439e193ca964356b54d0c01030b8bd4ca13a0aa5329af0fa5bf812f0",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "1d27e7f394bbd2212d0d76e5709e45e6a55c078097e2702f1e0e67d9553f7912",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "free-items",
+        "sha256": "ba9b1d656cd74ad406bc14573b0ff6c4cc6e700f3cd2b1f1b32744e277049534",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "free-notice",
+        "sha256": "326b781b09980deffc1ef1f89e0bfb4ce1a26952539d0e1a16c5f34e59781500",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "free-unit",
+        "sha256": "dc44c246fc21f5763df3fc77d5221b29f8f27db4e8e732e3433d44abe274b222",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "keep-city",
+        "sha256": "07b91ce1d2e4b58c316e708ca41acc4542e169587ae483308573a5cc3075a8d6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "remove-city",
+        "sha256": "86b071b018821a9382d54f7f3882ef660d18767d09bfee3b34db5ae670fdcb88",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "removed",
+        "sha256": "542c6b7b4461ee41872cfac2f2f57be04f7495d519f36ac2189d02991e857e66",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode61.json",
+    "sha256": "e67a50e87fd6cd15bfa1ae0498e18ea320ae141c602107d07d644c30db30f719",
+    "count": 12,
+    "build": "1b2994c68b3580ce9f20de221acd6418e74b2e381993a71d39d057ce0ad006b2",
+    "sdk": "11.0.101",
+    "driver": "7c15e37a3d61e3bb6b56f362a1c4db1a1622f4b86ca881785c279a01e0ffeb9a",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "925bdfed92bc1e8a7f1e845e55f499d09b8571fe1056a6c175bb592990b50a72",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "6ccf4f88f19c7ec635310add9d804652acca26a20ea0fa4a9e0f839a6bcbf266",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "free-items",
+        "sha256": "026fdb8c7c8445b28fd1289e18e4bcef561eb7d341a62106afc669610923ff04",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "free-notice",
+        "sha256": "f275466fbfa2db9e7ab4f7948b8cc733267873709d00ba54747f7d3f682c0ac3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "free-unit",
+        "sha256": "557e007c42c0f7d71f02e852fe56dd9fe454f6dc28a9c9fd482fcc71db4dfda5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "keep-city",
+        "sha256": "e8bba21f06e2ba6abe44a12412495bc7c123c956abedc0d62997e59c4ce6b3a4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "remove-city",
+        "sha256": "8c49491c9fc0242f08ce1775c6ce188f26e635647340c642257b0ecdf04680fa",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      },
+      {
+        "name": "removed",
+        "sha256": "b3c449b96beae42333c8b724bb3cd9ba40faa265a03809c8ae40a9da775894f3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  }
+]

@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
@@ -12,6 +13,9 @@ namespace OpenCiv2.Session;
 /// to the actual options and never asks the live chooser to recalculate.</summary>
 public sealed class ProductionDisplay(string title, int? current, OwnedList<string> restrictions)
 {
+    // Free item replies are paired with the ordinary signed product id.
+    public const int FreeOffset = 256;
+    public static bool FreeChoice(int value) => value >= FreeOffset - RuleLimits.Improvements;
     public string Title { get; } = title;
     public int? Current { get; } = current;
     public OwnedList<string> Restrictions { get; } = restrictions;
@@ -23,6 +27,8 @@ public sealed class ProductionDisplay(string title, int? current, OwnedList<stri
         foreach (var option in spec.Options)
         {
             int item = option.Value;
+            if (FreeChoice(item))
+            { continue; }
             string facts;
             AdvanceReference requirement;
             if (item >= 0)
@@ -78,7 +84,8 @@ public enum PlayerProductionAction { Choose, Set, Buy, Sell, Advice, Automate }
 /// The caller admits the city and input phase. Selection owns one opening stock snapshot;
 /// retained confirmation uses the actual PlayerProduction transaction and semantic target.</summary>
 public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, CityTarget city,
-    PlayerProductionAction action, int operand, Func<int, ParticipantId> recipient) : IContinuation, IPlayerProductionEffects
+    PlayerProductionAction action, int operand, Func<int, ParticipantId> recipient, SinglePlayerCityTurns? cities = null,
+    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) : IContinuation, IPlayerProductionEffects
 {
     private PlayerProduction? service;
     private PlayerProduction.Purchase? purchase;
@@ -90,6 +97,12 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
     private OperationStep? completed;
     private OperationContext? current;
     private bool started, choosing, faulted, disposed;
+    private bool freeNotice;
+    private SpaceshipConstruction.Operation? part;
+    private Core.Units.UnitCreation.Operation? creating;
+    private InteractionSpec? contact;
+    private string? granted;
+    private bool FreeEnabled => intelligence is not null && cities is not null && World.Globals.Multiplayer == GameMode.SinglePlayer && World.Globals.GameOptions.CheatMode;
     private OperationContext Current => current ?? throw new InvalidOperationException("No active player production operation");
     private GameState World => Current.World;
     private bool Live => World.Entities.Cities.Live(city.Slot) && World.Entities.Cities.At(city.Slot).Token == city.Token;
@@ -105,6 +118,10 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         current = context;
         try
         {
+            if (creating is not null && !creating.Completed)
+            { return CreateUnit(input); }
+            if (freeNotice)
+            { return Finish(true); }
             if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
             {
                 purchase?.Complete(false);
@@ -190,6 +207,16 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                         };
                     }))
                 };
+                if (FreeEnabled)
+                {
+                    var free = decision.Options.Select(o => new InteractionOption(o.Value + ProductionDisplay.FreeOffset,
+                        "Free item", o.Label)).ToArray();
+                    decision = decision with
+                    {
+                        Choices = new(decision.Choices.Concat(free.Select(o => o.Value))),
+                        Options = new(decision.Options.Concat(free))
+                    };
+                }
                 int currentItem = World.Entities.Cities.At(city.Slot).Production;
                 var definitions = context.Process.Rules.Definitions;
                 string currentName = RuleText.Display(currentItem >= 0 ? definitions.Units[currentItem].Identity.Name :
@@ -202,12 +229,15 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
             }
             if (input.Kind != OperationInputKind.Choice)
             { return new(CommandStatus.AwaitingInteraction, Interaction: decision); }
+            if (part is not null)
+            { return Assemble(input.Choice); }
             if (choosing)
             {
                 choosing = false;
                 if (!Live)
                 { return Fail("city_not_available"); }
-                return BeginChange(input.Choice ?? throw new InvalidOperationException("Missing production choice"));
+                int choice = input.Choice ?? throw new InvalidOperationException("Missing production choice");
+                return ProductionDisplay.FreeChoice(choice) ? FreeItem(choice - ProductionDisplay.FreeOffset) : BeginChange(choice);
             }
             bool accepted = input.Choice == 1;
             return Finish(change is not null ? change.Complete(accepted)
@@ -319,6 +349,76 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         Current.Publish();
         return new(CommandStatus.AwaitingInteraction, Interaction: decision);
     }
+    private OperationStep FreeItem(int item)
+    {
+        if (!FreeEnabled || options!.FirstOrDefault(o => o.Item == item) is not { } selected)
+        { return Fail("production_not_available"); }
+        ref var target = ref World.Entities.Cities.At(city.Slot);
+        granted = selected.Name;
+        if (item >= 0)
+        {
+            creating = gameplay.Lifecycle.Units.Begin(new((byte)item), target.Owner, target.Position, $"production/free/{Current.Correlation.Command.Value}");
+            return CreateUnit(new(OperationInputKind.Begin));
+        }
+        else if (-item < BuildingIds.Structural)
+        { BuildingQueries.SetBuilding(World, city.Slot, -item, true); }
+        else if (-item < BuildingIds.Capitalization)
+        {
+            part = cities!.Spaceship.BeginAddPart(target.Owner.Value, -item - BuildingIds.Structural);
+            return Assemble(null);
+        }
+        else if (-item > BuildingIds.Capitalization)
+        { World.Globals.WonderCity[-item - BuildingIds.Capitalization - 1] = (short)city.Slot.Value; }
+        else
+        { return Finish(false); }
+        return FreeResult();
+    }
+
+    private OperationStep CreateUnit(OperationInput input)
+    {
+        var previous = creating!.Pending;
+        var pending = creating.Resume(DiplomaticContactInteraction.Reply(previous, input));
+        if (!ReferenceEquals(previous, pending))
+        { contact = null; }
+        Current.Publish();
+        if (pending is not null)
+        {
+            contact ??= DiplomaticContactInteraction.Prompt(Current, pending, recipient, intelligence!, ref contact);
+            return new(CommandStatus.AwaitingInteraction, Interaction: contact);
+        }
+        if (!creating.Completed)
+        { return new(CommandStatus.Pending) { ReadyToContinue = true }; }
+        if (creating.Created is null)
+        { return Fail("unit_capacity"); }
+        if (!Live)
+        { return Fail("city_not_available"); }
+        return FreeResult();
+    }
+
+    private OperationStep Assemble(int? reply)
+    {
+        if (part!.Resume(reply) is { } question)
+        {
+            decision = SpaceshipPartInteraction.Prompt(Current, question, recipient, i => cities!.SpaceValues.Parts[i].MaximumCount);
+            Current.Publish();
+            return new(CommandStatus.AwaitingInteraction, Interaction: decision);
+        }
+        return part.Result >= 0 ? FreeResult() : Fail("production_not_available");
+    }
+
+    private OperationStep FreeResult()
+    {
+        gameplay.Economy.Calculate(city.Slot);
+        Current.Effect("city.free_item", CityValue);
+        Current.Publish();
+        freeNotice = true;
+        var target = World.Entities.Cities.At(city.Slot);
+        decision = new($"{target.Name} received {granted} without spending shields.", recipient(target.Owner.Value),
+            new CommandValue.City(city), new([1]), Cancellable: false)
+        { Options = new([new(1, "Continue", "")]) };
+        return new(CommandStatus.AwaitingInteraction, Interaction: decision);
+    }
+
     private OperationStep Finish(bool accepted)
     { Current.Publish(); return completed = new(accepted ? CommandStatus.Completed : CommandStatus.Cancelled, CityValue, accepted ? "" : "cancelled"); }
     private OperationStep Fail(string code)
@@ -333,5 +433,5 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         new([new("city", new CommandValue.City(quote.City)), new("improvement", new CommandValue.Integer(quote.Improvement)),
             new("price", new CommandValue.Integer(quote.Price))]));
     public void Changed(ProductionChangeQuote quote, bool accepted) => Current.Effect(accepted ? "city.production" : "city.production_rejected", CityValue);
-    public void Dispose() => disposed = true;
+    public void Dispose() { creating?.Dispose(); part?.Dispose(); disposed = true; }
 }

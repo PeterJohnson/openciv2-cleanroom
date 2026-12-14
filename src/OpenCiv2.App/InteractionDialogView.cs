@@ -533,6 +533,8 @@ internal sealed partial class InteractionDialogView : UserControl
             int goodCount = 0;
             foreach (int value in ordered)
             {
+                if (production?.Current is not null && ProductionDisplay.FreeChoice(value))
+                { continue; }
                 RuleIllustration? illustration = null;
                 string label = value switch { 1 => "Confirm", 0 => "Decline", _ => $"Choice {value}" };
                 string detail = value switch
@@ -648,7 +650,19 @@ internal sealed partial class InteractionDialogView : UserControl
                 }
                 else if (production?.Current is not null)
                 {
-                    var row = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 5 };
+                    int gift = value + ProductionDisplay.FreeOffset;
+                    bool grant = view.Spec.Choices.Contains(gift);
+                    var row = new Grid { ColumnDefinitions = new(grant ? "*,Auto,Auto" : "*,Auto"), ColumnSpacing = 5 };
+                    if (grant)
+                    {
+                        var free = new DialogChoiceButton("Free item", "", compact: true) { VerticalAlignment = VerticalAlignment.Center };
+                        AutomationProperties.SetName(free, "Free item · " + label);
+                        AutomationProperties.SetAutomationId(free, $"dialog.choice.{gift}");
+                        free.Click += (_, _) => Respond(identity, gift);
+                        buttons.Add(gift, free);
+                        Grid.SetColumn(free, 2);
+                        row.Children.Add(free);
+                    }
                     var help = new Button { Content = "Help", VerticalAlignment = VerticalAlignment.Center };
                     AutomationProperties.SetName(help, "Help for " + label);
                     AutomationProperties.SetAutomationId(help, "production.help." + value);

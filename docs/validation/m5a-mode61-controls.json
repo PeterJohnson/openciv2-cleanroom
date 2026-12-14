@@ -1,0 +1,122 @@
+{
+  "build/m5a/ship-regmode61/desktop-bindings": {
+    "identitySha256": "277cb97b35254c058eae510adb10b5a4a1d4475634bbcd61203bc747ed8dd140",
+    "result": {
+      "passed": true,
+      "checks": {
+        "passed": true,
+        "handoffs": [
+          {
+            "outgoing": 1,
+            "incoming": 2,
+            "concealed": true,
+            "staleInteraction": 1
+          },
+          {
+            "outgoing": 2,
+            "incoming": 1,
+            "concealed": true,
+            "staleInteraction": 2
+          }
+        ]
+      },
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437"
+    }
+  },
+  "build/m5a/ship-regmode61/desktop-hotseat-owner": {
+    "identitySha256": "b399f9bdf8954c191696e03305b3e53050af4833dc63db556227f9d5f017f92a",
+    "result": {
+      "passed": true,
+      "checks": {
+        "passed": true,
+        "authentication": true,
+        "timerExpiry": true,
+        "throneTimer": false,
+        "nextSeat": 2,
+        "cancelledCandidate": true
+      },
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437"
+    }
+  },
+  "build/m5a/ship-regmode61/desktop-editor": {
+    "identitySha256": "081503d75b1734935de50a33f3e34b04de39b4010735463478727cb9d25cb546",
+    "result": {
+      "passed": true,
+      "checks": 5049,
+      "sha256": "70aa45df60cdc4203050f14ffe26f6c8c828158a54cd36546d8c1a5724eb9e1a"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437",
+      "OpenCiv2.Desktop": "dd032f583cad6d36e69b61d4bf74dec2e644453065c976bcfe0a84b4023c6f34"
+    }
+  },
+  "build/m5a/mode61/entry": {
+    "identitySha256": "a8fa31fe556bc5c23a84d832a9b7f9af33a2f34eb2c825f7844f1884b28a842d",
+    "result": {
+      "passed": true,
+      "checks": {
+        "checks": 202,
+        "passed": true
+      },
+      "sha256": "a786b2ed40c02d0c3497b49acab576fb687a98a49bf61a6d9b77ded7b5456b90"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437",
+      "OpenCiv2.Desktop": "dd032f583cad6d36e69b61d4bf74dec2e644453065c976bcfe0a84b4023c6f34"
+    }
+  },
+  "build/m5a/mode61/resume": {
+    "identitySha256": "a8fa31fe556bc5c23a84d832a9b7f9af33a2f34eb2c825f7844f1884b28a842d",
+    "result": {
+      "passed": true,
+      "checks": {
+        "checks": 138,
+        "passed": true
+      },
+      "sha256": "e718e49816f2c2e1051665ef06e8704ad0762b3ae00856900d9f113fc9e9f598"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437",
+      "OpenCiv2.Desktop": "dd032f583cad6d36e69b61d4bf74dec2e644453065c976bcfe0a84b4023c6f34"
+    }
+  },
+  "build/m5a/mode61/autosave": {
+    "identitySha256": "a8fa31fe556bc5c23a84d832a9b7f9af33a2f34eb2c825f7844f1884b28a842d",
+    "result": {
+      "passed": true,
+      "checks": {
+        "checks": 56,
+        "passed": true
+      },
+      "sha256": "9e65d7044e2cae2da54d5c7720fde624bd0ad89d1ade52ea580edfeee10bddf8"
+    },
+    "runtimeIdentifier": "ubuntu.26.04-x64",
+    "sdk": "11.0.101",
+    "buildInputs": {
+      "OpenCiv2.App": "a84bee8f9efc4fb5cd6215892e1375a507ea7f679576e52e3f09504dc43d05c3",
+      "OpenCiv2.MapProbe": "9511151253c51b8600d53b10fd78666330692b0905afaa15f444ed6059134437",
+      "OpenCiv2.Desktop": "dd032f583cad6d36e69b61d4bf74dec2e644453065c976bcfe0a84b4023c6f34"
+    }
+  }
+}

@@ -8,6 +8,7 @@ namespace OpenCiv2.Session;
 
 public abstract partial class LocalGameplaySession
 {
+    public const string DisbandCity = "city.disband";
     public const string FocusPieces = "unit.focus", ViewPieces = "unit.view";
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
         Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", GotoCity = "unit.goto-city", Found = "city.found",
@@ -150,6 +151,30 @@ public abstract partial class LocalGameplaySession
         Register(Disband, "Confirm unit disbanding, including city credit and civilization outcomes.", [], [new("disbanded", ValueKind.Boolean)],
             (context, _) => new UnitDisbandOperation(disband.Begin(presentation.View().Cursor, Call(context, "disband")),
                 recipient, presentation.Intelligence), requiresSelectable: false);
+        if (world.Globals.Multiplayer == GameMode.SinglePlayer)
+        {
+            // U04's city branch is a cursor command. The unit registration below
+            // always selects a unit and switches to MoveUnits before executing.
+            string? CheckCity(CommandActor actor, CommandRequest request)
+            {
+                if (PlayerAdmission(actor) is { } error)
+                { return error; }
+                var cursor = presentation.View().Cursor;
+                var target = CityArgument(request);
+                if (!world.Globals.GameOptions.CheatMode || world.MovementMode != MovementMode.View ||
+                    !world.Map.Geometry.InBounds(cursor) || !world.Entities.Cities.Live(target.Slot) ||
+                    world.Entities.Cities.At(target.Slot).Token != target.Token ||
+                    Core.City.CityQueries.At(world, cursor) != target.Slot || Gameplay.Stacks.FirstAt(cursor) >= 0)
+                { return "city_not_available"; }
+                return null;
+            }
+            runtime.RegisterCommand(new(new(1, DisbandCity, "Confirm disbanding an unoccupied city at the cursor in cheat mode.",
+                AccessClass.Player, new([new("city", ValueKind.City)]), new([new("disbanded", ValueKind.Boolean)])),
+                (actor, request, _) => new(CheckCity(actor, request)), request => new Scoped(this,
+                    context => CheckCity(context.Actor, request), context => new PlayerActionTail(
+                        new UnitDisbandOperation(disband.Begin(presentation.View().Cursor, Call(context, "disband")),
+                            recipient, presentation.Intelligence), hall, Reports), true)));
+        }
         Register(Unload, "Wake land passengers and focus the last selectable unit in the stack.", [], [new("unit", ValueKind.Unit)],
             (context, request) => Immediate(() =>
             {

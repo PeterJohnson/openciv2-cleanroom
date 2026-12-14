@@ -147,7 +147,7 @@ public abstract partial class LocalGameplaySession
                     .. action is PlayerProductionAction.Set or PlayerProductionAction.Choose ? RuleRejectionPresentation.Fields : OwnedList<ValueSchema>.Empty])),
                 (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
                     context => Check(context.Actor, request), _ => new PlayerActionTail(new PlayerProductionOperation(Gameplay,
-                        CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient), hall, Reports), true)));
+                        CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient, Cities, presentation.Intelligence), hall, Reports), true)));
         }
     }
     private static OperationStep CityResult(OperationContext context, CityTarget target, string effect)
