@@ -23,6 +23,14 @@ WASM matrix hit an allocation failure; a logging-only diagnostic rerun passed.
 Both results are retained in the closeout, with the unresolved failure assigned
 to M2-F02/F04 rather than declaring the current browser matrix accepted.
 
+## Linux M5b desktop artwork
+
+The [acceptance review](m5b-artwork.md) and [hashes](m5b-artwork.json)
+cover the isolated classic artwork build. They distinguish authored scenario
+entry, cold recovery, illustrated controls, editor and renderer checks from
+[unassisted M5a qualification](../testing/m5a-review-record.md). Reproduce
+with the [Linux driver](../testing/m5b-artwork.md).
+
 ## Linux M5a desktop review
 
 The [ledger](../m5a-progress.md) links the individual builds, captures
