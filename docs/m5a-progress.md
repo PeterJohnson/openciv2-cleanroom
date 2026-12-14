@@ -2393,6 +2393,35 @@ and destination and choosing the second of two same-name, same-owner
 sources. The refreshed city shows the copied improvement and preserves
 its own palace status.
 
+## Rulers and scenario preparation
+
+Installed-data X11 runs at 800×600 and 1200×850 used `--cheat-review`
+with each of the following editor cases. Inspected the ruler roster and
+direction, scenario list with values, folder warnings and save result.
+
+- [King](validation/m5a-king.json), 11 checks per size. Edited Caesar’s
+  attitude toward Tokugawa to 217, checked the opposite direction, switched
+  back and reopened with Ctrl+Shift+K. The first pilot tried to dismiss
+  the mandatory research question. Accepted Alphabet in the retest and
+  checked the ruler, research and relation on return.
+- [Parameters](validation/m5a-parameters.json), nine checks per size.
+  Cancelled a scenario name and used Ctrl+Shift+P to stage and apply a
+  research multiplier of 16 tenths and toggle objective victory. An early
+  control test lost the applied message on a delayed text change. Switched
+  to immediate clearing on edit. The revised test compares the actual rule
+  flags after each change. The restored scenario showed the same name,
+  calendar, research cost, objectives, victory thresholds and toggles.
+- [Folder](validation/m5a-folder.json), 14 checks per size. Used a temporary
+  copy of selected data, cancelled folder preparation, then used Ctrl+F.
+  Rejected a period and an existing name, checked the sentinel contents,
+  created DESKTOP/DESKTOP.SCN and turned scenario mode off. Cancelled
+  menu 770 in the native file chooser. Ctrl+Shift+S saved campaign.scn in
+  the temporary root. Both output hashes are recorded.
+
+[Desktop controls](validation/m5a-mode35-controls.json) include scenario
+parameter changes, native restoration, mode transitions, output failures
+and classic scenario decoding. These are cleanroom runs.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2534,9 +2563,9 @@ its own palace status.
 | ED06 | Change Terrain or Destroy Units · S03 §§3–4 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
 | ED07 | Edit Unit · S03 §5 | desktop checked | [Unit and city editing](#unit-and-city-editing). |
 | ED08 | Edit City · S03 §5 | desktop checked | [Unit and city editing](#unit-and-city-editing). |
-| ED09 | Edit King · S03 §6 | open | — |
-| ED10 | Scenario parameters · S01/S03 §7 | open | — |
-| ED11 | Scenario mode and save · S03 §7 | open | — |
+| ED09 | Edit King · S03 §6 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
+| ED10 | Scenario parameters · S01/S03 §7 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
+| ED11 | Scenario mode and save · S03 §7 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | ED12 | Advances editor · S04 §3 | open | — |
 | ED13 | Cities editor · S04 | open | — |
 | ED14 | Effects editor · S04 §7 | open | — |
@@ -2650,10 +2679,10 @@ the specification does not remove the menu test.
 | 752 | ED04 | Shift+F9 | desktop checked | [Civilization edits](#civilization-edits). |
 | 755 | ED07 | Ctrl+Shift+U | desktop checked | [Unit and city editing](#unit-and-city-editing). |
 | 760 | ED08 | Ctrl+Shift+C | desktop checked | [Unit and city editing](#unit-and-city-editing). |
-| 765 | ED09 | Ctrl+Shift+K | open | — |
-| 768 | ED10 | Ctrl+Shift+P | open | — |
-| 770 | ED11 | Ctrl+Shift+S | open | — |
-| 801 | ED11 | Ctrl+F | open | — |
+| 765 | ED09 | Ctrl+Shift+K | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
+| 768 | ED10 | Ctrl+Shift+P | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
+| 770 | ED11 | Ctrl+Shift+S | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
+| 801 | ED11 | Ctrl+F | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | 802 | ED12 | Ctrl+Shift+1 | open | — |
 | 803 | ED13 | Ctrl+Shift+2 | open | — |
 | 804 | ED14 | Ctrl+Shift+3 | open | — |

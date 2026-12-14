@@ -17,6 +17,19 @@ internal sealed class ScenarioEditorPanel : StackPanel
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock hint = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly ListBox settings = new() { Height = 360, Width = 272, IsVisible = false, Margin = new(0, 0, 12, 0) };
+    private readonly TextBlock title = new() { FontWeight = FontWeight.Bold, FontSize = 17, IsVisible = false };
+    internal bool ParametersOnly
+    {
+        get => settings.IsVisible;
+        set
+        {
+            settings.IsVisible = title.IsVisible = value;
+            operation.IsVisible = !value;
+            foreach (var control in Children.Skip(1))
+            { control.IsVisible = !value; }
+        }
+    }
     private readonly Button apply;
     private WorldEditorScenario? inspection;
     private bool updating;
@@ -57,19 +70,30 @@ internal sealed class ScenarioEditorPanel : StackPanel
         Add("hint", hint);
         Add("feedback", feedback);
         apply = Button("apply", "Apply", Apply);
-        Children.Add(details);
-        Children.Add(operation);
-        Children.Add(hint);
-        Children.Add(value);
-        Children.Add(civilization);
-        Children.Add(new WrapPanel
+        Add("list", settings);
+        settings.ItemsSource = Operations.Select(o => new ListBoxItem
+        {
+            MinHeight = 30,
+            Padding = new(7, 4),
+            Content = o.Label
+        }).ToArray();
+        settings.SelectionChanged += (_, _) =>
+        {
+            if (settings.IsVisible && !updating && settings.SelectedIndex >= 0)
+            { operation.SelectedIndex = settings.SelectedIndex; }
+        };
+        DockPanel.SetDock(settings, Dock.Left);
+        var buttons = new WrapPanel
         {
             Children = { apply, Button("cancel-draft", "Cancel draft", () => Load(false)),
             Button("reload", "Reload", () => Load(true)) }
+        };
+        Children.Add(new DockPanel
+        {
+            Children = { settings, new StackPanel { Spacing = 7, Children = { details, operation, title, hint, value, civilization, buttons, feedback } } }
         });
-        Children.Add(feedback);
         operation.SelectionChanged += (_, _) => { if (!updating) { Fill(); } };
-        value.TextChanged += (_, _) => feedback.Text = "";
+        value.TextChanging += (_, _) => feedback.Text = "";
         civilization.SelectionChanged += (_, _) => feedback.Text = "";
     }
     private void Add(string id, Control control)
@@ -106,6 +130,7 @@ internal sealed class ScenarioEditorPanel : StackPanel
         updating = true;
         operation.ItemsSource = inspection is null ? [] : Operations.Select(o => o.Label).ToArray();
         operation.SelectedIndex = inspection is null ? -1 : Math.Clamp(selected, 0, Operations.Length - 1);
+        settings.SelectedIndex = operation.SelectedIndex;
         civilization.ItemsSource = inspection?.Civilizations.Select(c => c.Name).ToArray() ?? [];
         updating = false;
         Fill();
@@ -119,10 +144,14 @@ internal sealed class ScenarioEditorPanel : StackPanel
         }
 
         var kind = Operations[operation.SelectedIndex].Kind;
+        title.Text = Operations[operation.SelectedIndex].Label;
         var flags = state.Options;
         string objective = state.Civilizations.FirstOrDefault(c => c.Slot.Value == state.ObjectiveCivilization)?.Name
             ?? $"Unknown ({state.ObjectiveCivilization})";
-        details.Text = $"{state.Name} · {(state.Active ? "Scenario active" : "Scenario inactive")}\nTurn {state.Turn} · Year {state.Year}\n"
+        string name = string.IsNullOrWhiteSpace(state.Name) ? "Untitled" : state.Name;
+        details.Text = $"{name} · {(state.Active ? "Scenario active" : "Scenario inactive")}\nTurn {state.Turn} · Year {state.Year}\n"
+            + $"Start {state.StartYear} · Increment {state.YearIncrement} · Limit {state.MaximumTurns}\n"
+            + $"Research cost {state.TechnologyParadigm}/10\n"
             + $"Objectives for {objective}: {state.OwnedObjectives} / {state.TotalObjectives} total\n"
             + $"Victory thresholds: decisive {state.VictoryThresholds[0]}, marginal {state.VictoryThresholds[1]}\n"
             + $"Defeat thresholds: marginal {state.VictoryThresholds[2]}, decisive {state.VictoryThresholds[3]}\n"

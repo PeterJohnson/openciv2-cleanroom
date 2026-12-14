@@ -35,7 +35,7 @@ internal sealed partial class WorldEditorView
         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government
             or DesktopWorldEditorAction.Civilization => 1,
         DesktopWorldEditorAction.CompleteResearch or DesktopWorldEditorAction.Technologies => 2,
-        DesktopWorldEditorAction.ScenarioParameters or DesktopWorldEditorAction.SaveScenario => 3,
+        DesktopWorldEditorAction.ScenarioParameters => 3,
         DesktopWorldEditorAction.Terrain => 4,
         DesktopWorldEditorAction.CreateUnit => 5,
         DesktopWorldEditorAction.DestroyCivilization => 6,

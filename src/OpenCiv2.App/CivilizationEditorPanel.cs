@@ -17,13 +17,20 @@ internal sealed class CivilizationEditorPanel : StackPanel
     private readonly TextBlock inputLabel = new() { IsVisible = false, FontWeight = FontWeight.Bold };
     private readonly ListBox roster = new() { MaxHeight = 212, IsVisible = false };
     private DesktopWorldEditorAction? form;
-    private CommandId? pendingGovernment;
+    private CommandId? pendingChoice;
+    private bool Rulers => form == DesktopWorldEditorAction.Civilization;
+    private readonly Button research;
+    private EditorCivilization[] counterparts = [];
     internal void SelectForm(DesktopWorldEditorAction? action)
     {
         form = action;
         bool specific = form is DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government;
-        subject.IsVisible = civilization.IsVisible = operation.IsVisible = !specific;
-        roster.IsVisible = specific && form != DesktopWorldEditorAction.Turn;
+        subject.IsVisible = civilization.IsVisible = !specific && !Rulers;
+        operation.IsVisible = !specific;
+        roster.MaxHeight = Rulers ? 90 : 212;
+        research.IsVisible = Rulers;
+        Spacing = Rulers ? 6 : 12;
+        roster.IsVisible = Rulers || specific && form != DesktopWorldEditorAction.Turn;
         inputLabel.IsVisible = form is DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Turn;
         inputLabel.Text = form == DesktopWorldEditorAction.Turn ? "Turn number" : "Gold in treasury  ·  0 to 30,000";
         apply.IsVisible = form != DesktopWorldEditorAction.Government;
@@ -63,9 +70,9 @@ internal sealed class CivilizationEditorPanel : StackPanel
         Add("leader-name", leaderName);
         Add("plural-name", pluralName);
         Add("adjective-name", adjectiveName);
-        leaderName.TextChanged += (_, _) => feedback.Text = "";
-        pluralName.TextChanged += (_, _) => feedback.Text = "";
-        adjectiveName.TextChanged += (_, _) => feedback.Text = "";
+        leaderName.TextChanging += (_, _) => feedback.Text = "";
+        pluralName.TextChanging += (_, _) => feedback.Text = "";
+        adjectiveName.TextChanging += (_, _) => feedback.Text = "";
         nameFields.Children.Add(new TextBlock { Text = "Leader name (up to 23 characters)" });
         nameFields.Children.Add(leaderName);
         nameFields.Children.Add(new TextBlock { Text = "Civilization plural (up to 23 characters)" });
@@ -81,6 +88,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
         }).ToArray();
         apply = Button("apply", "Apply", Apply);
         government = Button("government", "Force government…", ChooseGovernment);
+        research = Button("research", "Choose research…", ChooseResearch);
         Children.Add(subject);
         Add("roster", roster);
         Children.Add(roster);
@@ -92,7 +100,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
         Children.Add(civilization);
         Children.Add(details);
         Children.Add(government);
-        Children.Add(operation);
+        Children.Add(new WrapPanel { Children = { operation, research } });
         Children.Add(other);
         Children.Add(inputLabel);
         Children.Add(value);
@@ -119,12 +127,13 @@ internal sealed class CivilizationEditorPanel : StackPanel
     internal void Clear()
     {
         inspection = null;
-        pendingGovernment = null;
+        pendingChoice = null;
         government.IsVisible = false;
         ClearNames();
         updating = true;
         civilization.ItemsSource = null;
         roster.ItemsSource = null;
+        counterparts = [];
         other.ItemsSource = null;
         operation.ItemsSource = null;
         updating = false;
@@ -167,13 +176,15 @@ internal sealed class CivilizationEditorPanel : StackPanel
         ChooseCivilization();
         if (action == DesktopWorldEditorAction.Government)
         { government.Focus(); }
+        else if (Rulers)
+        { roster.Focus(); }
         else
         { value.Focus(); }
     }
     private EditorCivilization? Selected => inspection is not null && civilization.SelectedIndex > 0
         && civilization.SelectedIndex <= inspection.Civilizations.Count ? inspection.Civilizations[civilization.SelectedIndex - 1] : null;
-    private EditorCivilization? Other => inspection is not null && other.SelectedIndex >= 0
-        && other.SelectedIndex < inspection.Civilizations.Count ? inspection.Civilizations[other.SelectedIndex] : null;
+    private EditorCivilization? Other => other.SelectedIndex >= 0
+        && other.SelectedIndex < counterparts.Length ? counterparts[other.SelectedIndex] : null;
     private CivilizationWorldEditKind? Kind => operation.SelectedIndex >= 0 && operation.SelectedIndex < operations.Length
         ? operations[operation.SelectedIndex] : null;
     private void ChooseCivilization()
@@ -181,11 +192,21 @@ internal sealed class CivilizationEditorPanel : StackPanel
         operations = inspection is null || civilization.SelectedIndex < 0 ? [] : Selected is null ? [CivilizationWorldEditKind.Turn]
             : Enum.GetValues<CivilizationWorldEditKind>().Where(k => k is not (CivilizationWorldEditKind.Turn or CivilizationWorldEditKind.Names)).ToArray();
         updating = true;
-        operation.ItemsSource = operations.Select(Label).ToArray();
+        if (Rulers)
+        {
+            operations = operations.Where(kind => kind is not (CivilizationWorldEditKind.Treasury or CivilizationWorldEditKind.Turn)).ToArray();
+        }
+        operation.ItemsSource = operations.Select(k => Rulers ? Group(k) + " · " + Label(k) : Label(k)).ToArray();
         operation.SelectedIndex = operations.Length == 0 ? -1 : 0;
         updating = false;
         ChooseOperation();
     }
+    private static string Group(CivilizationWorldEditKind kind) => kind switch
+    {
+        CivilizationWorldEditKind.Gender or CivilizationWorldEditKind.PrepareNames => "Identity",
+        CivilizationWorldEditKind.ResearchProgress or CivilizationWorldEditKind.ClearResearch or CivilizationWorldEditKind.CopyKnowledge => "Science",
+        _ => "Diplomacy"
+    };
     private static string Label(CivilizationWorldEditKind kind) => kind switch
     {
         CivilizationWorldEditKind.Treasury => "Set treasury",
@@ -213,8 +234,9 @@ internal sealed class CivilizationEditorPanel : StackPanel
             or CivilizationWorldEditKind.Reputation or CivilizationWorldEditKind.ResearchProgress or CivilizationWorldEditKind.Turn;
         treaties.IsVisible = kind == CivilizationWorldEditKind.Treaties;
         updating = true;
-        other.ItemsSource = inspection?.Civilizations.Select(c => c.Adjective + " · " + c.Leader).ToArray() ?? [];
-        other.SelectedIndex = inspection is { Civilizations.Count: > 0 } ? 0 : -1;
+        counterparts = inspection?.Civilizations.Where(c => !Rulers || c.Slot != Selected?.Slot).ToArray() ?? [];
+        other.ItemsSource = counterparts.Select(c => c.Adjective + " · " + c.Leader).ToArray();
+        other.SelectedIndex = counterparts.Length > 0 ? 0 : -1;
         updating = false;
         FillValues();
     }
@@ -227,10 +249,20 @@ internal sealed class CivilizationEditorPanel : StackPanel
             : $"Government: {selected.Government} · {(selected.Human ? "Human" : "AI")}\n"
                 + $"{(selected.Female ? "Female" : "Male")} leader · treasury {selected.Treasury} · reputation {selected.Reputation}\n"
                 + $"Research: {selected.Research} · {selected.ResearchProgress}/{selected.ResearchCost} · {selected.KnownAdvances} known advances";
-        government.IsVisible = selected is not null && form != DesktopWorldEditorAction.Money;
+        government.IsVisible = !Rulers && selected is not null && form != DesktopWorldEditorAction.Money;
+        research.IsEnabled = selected is not null && pendingChoice is null;
+        if (Rulers && selected is not null)
+        {
+            details.Text = $"{selected.Leader} · {selected.Adjective} · {(selected.Female ? "Female" : "Male")} · {selected.Government} · Reputation {selected.Reputation}\n"
+                + $"{selected.Research} · {selected.ResearchProgress}/{selected.ResearchCost} · {selected.KnownAdvances} advances";
+            if (other.IsVisible && relation is not null && Other is { } target)
+            {
+                details.Text += $"\n{selected.Leader} → {target.Leader} · Attitude {relation.Attitude} · Last contact {relation.LastContact} · Turn {inspection!.Turn}";
+            }
+        }
         if (form == DesktopWorldEditorAction.Government)
         { value.IsVisible = false; }
-        government.IsEnabled = selected is not null && pendingGovernment is null;
+        government.IsEnabled = selected is not null && pendingChoice is null;
         if (government.IsVisible && selected is { Human: false })
         { details.Text += "\nGovernment selection leaves AI civilizations unchanged."; }
         int number = Kind switch
@@ -260,9 +292,24 @@ internal sealed class CivilizationEditorPanel : StackPanel
         if (Kind == CivilizationWorldEditKind.PrepareNames)
         { details.Text += "\nStarting a name edit keeps inherited names locally and resets tribe titles to government defaults. Cancel keeps these changes."; }
     }
+    private void ChooseResearch()
+    {
+        if (!Rulers || inspection is null || Selected is not { } selected || pendingChoice is not null)
+        { return; }
+        var update = editor.SubmitResearchChoice(new(inspection.Revision, selected.Slot));
+        if (update.Status == CommandStatus.Rejected)
+        {
+            feedback.Text = "Research selection is unavailable. Reload and check the ruler.";
+            return;
+        }
+        pendingChoice = update.Correlation.Command;
+        research.IsEnabled = false;
+        feedback.Text = "Opening research choices…";
+        follow(pendingChoice.Value);
+    }
     private void ChooseGovernment()
     {
-        if (inspection is null || Selected is not { } selected || pendingGovernment is not null)
+        if (inspection is null || Selected is not { } selected || pendingChoice is not null)
         { return; }
         var update = editor.SubmitGovernmentSelection(new(inspection.Revision, selected.Slot));
         if (update.Status == CommandStatus.Rejected)
@@ -271,23 +318,33 @@ internal sealed class CivilizationEditorPanel : StackPanel
                 : "Government selection is unavailable. Reload and check your selection.";
             return;
         }
-        pendingGovernment = update.Correlation.Command;
+        pendingChoice = update.Correlation.Command;
         government.IsEnabled = false;
         feedback.Text = "Opening government choices…";
-        follow(pendingGovernment.Value);
+        follow(pendingChoice.Value);
     }
     internal void Refresh(CommandUpdate? update)
     {
-        if (pendingGovernment is null || update is null || update.Correlation.Command != pendingGovernment)
+        if (pendingChoice is null || update is null || update.Correlation.Command != pendingChoice)
         { return; }
         if (!update.Status.Terminal())
         {
-            feedback.Text = update.Interaction is null ? "Opening government choices…"
+            feedback.Text = update.Interaction is null ? Rulers ? "Opening research choices…" : "Opening government choices…"
                 : "Answer the game’s question to continue the edit.";
             return;
         }
-        pendingGovernment = null;
+        pendingChoice = null;
         changed();
+        if (Rulers)
+        {
+            feedback.Text = update.Status switch
+            {
+                CommandStatus.Completed => "Research choice applied.",
+                CommandStatus.Cancelled => "Research choice cancelled.",
+                _ => "Research selection stopped. Check the current research."
+            };
+            return;
+        }
         feedback.Text = update.Status == CommandStatus.Completed
             ? Selected is { Human: false } ? "AI government unchanged." : "Government selection applied."
             : update.Status == CommandStatus.Cancelled ? "Government selection cancelled."
@@ -315,11 +372,18 @@ internal sealed class CivilizationEditorPanel : StackPanel
         if (names is not null && new[] { names.Leader, names.Plural, names.Adjective }.Any(s => s.Contains('\0') || s.EnumerateRunes().Count() > 23))
         { feedback.Text = "Each name must contain at most 23 characters and no NUL character."; return; }
         bool beginNames = kind == CivilizationWorldEditKind.PrepareNames && !editingNames;
+        var counterpart = other.IsVisible ? Other?.Slot : null;
         var result = editor.ApplyCivilization(new(editingNames ? CivilizationWorldEditKind.Names : kind,
-            inspection.Revision, Selected?.Slot, number, other.IsVisible ? Other?.Slot : null, choices, names));
+            inspection.Revision, Selected?.Slot, number, counterpart, choices, names));
         if (result.Accepted)
         {
             changed();
+            if (Rulers)
+            {
+                operation.SelectedIndex = Array.IndexOf(operations, kind);
+                if (counterpart is { } target)
+                { other.SelectedIndex = Array.FindIndex(counterparts, c => c.Slot == target); }
+            }
             if (beginNames)
             {
                 operation.SelectedIndex = Array.IndexOf(operations, CivilizationWorldEditKind.PrepareNames);

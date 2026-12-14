@@ -12,6 +12,7 @@ using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
 {
@@ -70,6 +71,52 @@ internal static partial class DesktopEditorChecks
                 Choose("Reveal map permanently"); Action("apply"); Require(runtime.World.Scenario.Flags.WholeMapReveal, "reveal sets scenario option");
                 Choose("Cover map"); Action("apply"); Require(!runtime.World.Scenario.Flags.WholeMapReveal, "cover clears scenario option");
                 Require(runtime.GameplayRandom.Capture() == gameplay && runtime.PresentationRandom.Capture() == presentationRandom, "scenario edits draw no RNG");
+                foreach (var (label, number) in new[]
+                {
+                    ("Calendar increment", 2), ("Starting year", 100), ("Maximum turns", 125),
+                    ("Decisive victory threshold", 12), ("Marginal victory threshold", 8),
+                    ("Marginal defeat threshold", 4), ("Decisive defeat threshold", 2)
+                })
+                {
+                    Choose(label);
+                    value.Text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    Action("apply");
+                    Require(value.Text == number.ToString(System.Globalization.CultureInfo.InvariantCulture), "scenario field committed: " + label);
+                }
+                foreach (var label in new[] { "Toggle revolution restriction", "Toggle objective victory", "Toggle wonders as objectives",
+                    "Toggle government lock", "Toggle no conquest technology", "Toggle historical WWII AI" })
+                {
+                    var flags = game.Editor.InspectScenario()!.Options;
+                    var updated = label switch
+                    {
+                        "Toggle revolution restriction" => flags with { RevolutionRestriction = !flags.RevolutionRestriction },
+                        "Toggle objective victory" => flags with { ObjectiveVictory = !flags.ObjectiveVictory },
+                        "Toggle wonders as objectives" => flags with { WonderObjectives = !flags.WonderObjectives },
+                        "Toggle government lock" => flags with { GovernmentLock = !flags.GovernmentLock },
+                        "Toggle no conquest technology" => flags with { NoConquestTechnology = !flags.NoConquestTechnology },
+                        "Toggle historical WWII AI" => flags with { HistoricalAi = !flags.HistoricalAi },
+                        _ => throw new InvalidOperationException(label)
+                    };
+                    Choose(label); Action("apply");
+                    Require(game.Editor.InspectScenario()!.Options == updated, "scenario toggle committed: " + label);
+                }
+                if (!ordinary)
+                {
+                    var saved = NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
+                    var expected = ((TextBlock)editor.Controls["scenario.details"]).Text;
+                    FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, _) =>
+                    {
+                        var restoredPresentation = new SinglePlayerDesktopPresentation();
+                        using var restoredOwner = new SinglePlayerDesktopGame(restored.Game, () => throw new InvalidOperationException("No file write"), "", restoredPresentation);
+                        var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, painter, false);
+                        var restoredWindow = new Window { Width = 800, Height = 600, Content = restoredView };
+                        restoredWindow.Show(); Dispatcher.UIThread.RunJobs();
+                        var reopened = restoredView.GetLogicalDescendants().OfType<WorldEditorView>().Single();
+                        reopened.Open(restoredPresentation.Cursor, action: DesktopWorldEditorAction.ScenarioParameters);
+                        Require(reopened.ScenarioDetails == expected, "restored parameters show the same calendar, objectives and thresholds");
+                        restoredWindow.Close();
+                    });
+                }
                 Choose("Scenario name");
                 Layout();
                 using (var bitmap = new RenderTargetBitmap(new(1050, 900), new(96, 96)))

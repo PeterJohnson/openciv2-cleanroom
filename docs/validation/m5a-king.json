@@ -1,0 +1,216 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode35.json",
+    "sha256": "17ecf8f62d9e5c8904aa1f54e3a02514a4b1dfcf532a2de94a5af9dcb1852c37",
+    "count": 11,
+    "build": "e26578c56fa0c7f707a5be0a9da31df17f7f635ed26e063be9afb07bce79ddb4",
+    "sdk": "11.0.101",
+    "driver": "283185f2862a8b5681cb88d0603ae7805ac1be9fb1f81704653ce89740aa5d1b",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d429a15645913bacc73fd0c883a6257b88d3fade4fe810c4d1a17d4568954d55",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "treaties",
+        "sha256": "878a0c73036f195eb14b6a4ce6e537edd8a16ae4c3c589eb0e9cfe4d53ad22a4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "attitude",
+        "sha256": "5a8a9bfe89fa2867b55b5af69bc2df4992521ba9a008dd4a499ad13608d046a7",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "counterpart",
+        "sha256": "7f23faff760bba8cc760d7d72fc642e143cc4ffa83fe1fa39ab71a18ebbd25f5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "research-choice",
+        "sha256": "9e4222db47bb1c2407a066347bf2ccfd5cc194bd391b0a80d78c005494bdb4f3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Edit ruler"
+      },
+      {
+        "name": "research-selected",
+        "sha256": "a31c9189244aef0858ed49b5b50d5730ecc614127557c881470a346c9059a0ae",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode35.json",
+    "sha256": "3ff8ff2d972e536156be877947e9c827266cc0e063744c68ec7d3bbc48b70490",
+    "count": 11,
+    "build": "e26578c56fa0c7f707a5be0a9da31df17f7f635ed26e063be9afb07bce79ddb4",
+    "sdk": "11.0.101",
+    "driver": "283185f2862a8b5681cb88d0603ae7805ac1be9fb1f81704653ce89740aa5d1b",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "treaties",
+        "sha256": "19217958f23c16e7e8ededeb18ec93a6ae963eebe7f36256ffbe748e2be69c24",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "attitude",
+        "sha256": "f7b40a4a64553596141cecab269dd41ac6998e4b402485d32ba1ae633b55b49c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "counterpart",
+        "sha256": "9862fe2c4b2119cf16a26f4935217e7d13a4434e8a2391ef11832eb14627ce95",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "research-choice",
+        "sha256": "45143d3d7b8e40b7e9a56ca8363dbfe64a0903fb44d8d9a81da0e77a1a6da848",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Edit ruler"
+      },
+      {
+        "name": "research-selected",
+        "sha256": "66338b60d08d44d31d18a36d7f51393086202b94008132f62a17b725060aa494",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      }
+    ]
+  }
+]

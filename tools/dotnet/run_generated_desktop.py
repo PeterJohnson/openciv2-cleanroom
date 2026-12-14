@@ -275,7 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
-    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects'], help='Focus --cheat-review on one action family.')
+    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder'], help='Focus --cheat-review on one action family.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -341,11 +341,16 @@ def main():
         selected_save = root / ('selected' + args.resume.suffix) if args.resume else None
         if selected_save: selected_save.write_bytes(args.resume.read_bytes())
         content_directory = args.content.resolve()
-        if args.record_replay:
+        if args.record_replay or args.editor_case == 'folder':
             content_directory = root / 'content'; content_directory.mkdir()
             for source in args.content.iterdir():
                 if source.is_file() and source.name.lower() in leaves:
                     (content_directory / source.name).write_bytes(source.read_bytes())
+        if args.editor_case == 'folder':
+            parent = content_directory / 'SCENARIO'
+            parent.mkdir()
+            (parent / 'TAKEN').write_bytes(b'preserve')
+        if args.record_replay:
             (root / 'storage').mkdir()
             # Authored opaque existing saves exercise actual F04 backup rotation/case lookup.
             for name, value in [('re_auto.sav', b'previous current save'), ('Re_Auto2.SAV', b'previous backup save')]:
@@ -438,7 +443,12 @@ def main():
                 height = resize_play(driver, window, args.gesture_width)
                 if args.cheat_review:
                     from desktop_cheat import check_mode
-                    check_mode(driver, window, wait, read, args, checks)
+                    check_mode(driver, window, wait, read, args, checks, process.pid, root)
+                    if args.editor_case == 'folder':
+                        assert (parent / 'TAKEN').read_bytes() == b'preserve'
+                        scn = parent / 'DESKTOP' / 'DESKTOP.SCN'
+                        assert scn.stat().st_size > 1000
+                        checks.append(dict(name='saved-scenario', mode=read()['editMode'], scn=identity.sha(scn)))
                 if args.civilopedia:
                     check_book(driver, window, wait, read, args, checks)
                     from desktop_credits import check_credits

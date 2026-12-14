@@ -1,0 +1,166 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode36.json",
+    "sha256": "2cfe8a71fa783bb2164d0d44fcfff891df567c4938a37a7db1e0607cd86196a2",
+    "count": 9,
+    "build": "e26578c56fa0c7f707a5be0a9da31df17f7f635ed26e063be9afb07bce79ddb4",
+    "sdk": "11.0.101",
+    "driver": "283185f2862a8b5681cb88d0603ae7805ac1be9fb1f81704653ce89740aa5d1b",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "6e2f15a0246290fb6b0aae5c64c9547c9a10ec46347ea4b66fa31b50f94a3e25",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d429a15645913bacc73fd0c883a6257b88d3fade4fe810c4d1a17d4568954d55",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "parameters",
+        "sha256": "72006a20b27e78b221550a8b7bc7e0a5604c60f5c1b792405d1d7066a8ae68f4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "paradigm",
+        "sha256": "6d873eface2e2b66718706aa801f507175a893ab2187c03b724abc648f4e026a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "victory",
+        "sha256": "0e13db2c1d3c04b5bf2c9492f53e53b5bc9d0222bf9de65363e0d08d741a13a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode36.json",
+    "sha256": "12a4a4ef096c7ac89e17edc362ee5cc868273d4237fdf5a778b5ce2c8caaf443",
+    "count": 9,
+    "build": "e26578c56fa0c7f707a5be0a9da31df17f7f635ed26e063be9afb07bce79ddb4",
+    "sdk": "11.0.101",
+    "driver": "283185f2862a8b5681cb88d0603ae7805ac1be9fb1f81704653ce89740aa5d1b",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "parameters",
+        "sha256": "58ba1fd905812508576726f7f161e93a8b89b0327eb7bfb14143dde026814255",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "paradigm",
+        "sha256": "51061b8e333c2de57319e4e2be78612263bf16a04a30d5d225658c0a6a97dcfb",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "victory",
+        "sha256": "1e177c05f87cb9483b0f7fa30a4adeb95a328dd638b17660bed1ab5f74582575",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      }
+    ]
+  }
+]

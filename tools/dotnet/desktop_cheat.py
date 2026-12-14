@@ -6,7 +6,7 @@ from pathlib import Path
 import write_identity as identity
 
 
-def check_mode(driver, window, wait, read, args, checks):
+def check_mode(driver, window, wait, read, args, checks, pid, root):
     def menu(code):
         # A change of observer rebuilds menu controls. Wait for the new layout.
         path = "single-player.menu/classic.CHEAT/" + code
@@ -77,6 +77,132 @@ def check_mode(driver, window, wait, read, args, checks):
             click("civilization.apply")
             return wait(lambda s: s.get("editorStatus") == "Change applied.")
 
+        if args.editor_case == "folder":
+            def create(keys, message):
+                click("scenario-mode.name")
+                driver.chord("Control_L", "a")
+                for c in keys:
+                    driver.key(c)
+                click("scenario-mode.create")
+                return wait(lambda s: message in (s.get("editorStatus") or ""))
+
+            driver.play_command(window, wait, "single-player.menu/classic.EDITOR/801")
+            capture("folder", control("scenario-mode.name"))
+            click("scenario-mode.cancel")
+            close()
+            driver.chord("Control_L", "f")
+            capture("invalid", create(["period"], "valid folder name"))
+            capture("existing", create("taken", "already exists"))
+            capture("written", create("desktop", "initial SCN written"))
+            close()
+            driver.chord("Control_L", "f")
+            capture("disabled", wait(lambda s: s.get("editorStatus") == "Scenario mode updated."))
+            close()
+            def picker():
+                deadline = time.monotonic() + 12
+                while time.monotonic() < deadline:
+                    target = driver.window_for(pid, excluding=window, visible=True)
+                    if target:
+                        driver.wait_placement(target)
+                        driver.x.XRaiseWindow(driver.display, target)
+                        driver.x.XSetInputFocus(driver.display, target, 1, 0)
+                        time.sleep(.4)
+                        return
+                    time.sleep(.1)
+                raise RuntimeError("No native scenario save chooser")
+
+            menu("770")
+            picker()
+            driver.key("Escape")
+            capture("save-cancel", wait(lambda s: s.get("editorStatus") == "Export of scenario cancelled."))
+            close()
+            destination = root / "campaign.scn"
+            driver.chord("Control_L", "s", shift=True)
+            picker()
+            driver.chord("Control_L", "l")
+            driver.chord("Control_L", "a")
+            for c in str(destination):
+                if c == "_":
+                    driver.chord("Shift_L", "minus")
+                else:
+                    driver.key({"/": "slash", ".": "period", "-": "minus"}.get(c, c))
+            driver.key("Return")
+            saved = wait(lambda s: (s.get("editorStatus") or "").startswith("Saved scenario to "))
+            assert destination.stat().st_size > 1000
+            capture("saved", saved)
+            checks[-1]["scn"] = identity.sha(destination)
+            close()
+        if args.editor_case == "parameters":
+            menu("768")
+            initial = control("scenario.list")
+            capture("parameters", initial)
+            click("scenario.value")
+            driver.chord("Control_L", "a")
+            for letter in "campaign":
+                driver.key(letter)
+            click("scenario.cancel-draft")
+            assert control("scenario.value")["scenarioDetails"] == initial["scenarioDetails"]
+            close()
+            driver.chord("Control_L", "p", shift=True)
+            click("scenario.list")
+            driver.key("Home")
+            driver.key("Down")
+            click("scenario.value")
+            driver.chord("Control_L", "a")
+            driver.key("1")
+            driver.key("6")
+            click("scenario.apply")
+            capture("paradigm", wait(lambda s: "Research cost 16/10" in (s.get("scenarioDetails") or "")))
+            click("scenario.list")
+            driver.key("Home")
+            for i in range(6):
+                driver.key("Down")
+            click("scenario.apply")
+            capture("victory", wait(lambda s: s.get("editorStatus") == "Applied." and "Objective victory: On" in s["scenarioDetails"]))
+            close()
+        if args.editor_case == "king":
+            def subject(key):
+                click("civilization.roster")
+                driver.key("Home")
+                if key:
+                    driver.key(key)
+                time.sleep(.35)
+
+            def attitude():
+                click("civilization.operation")
+                time.sleep(.3)
+                driver.key("Home")
+                driver.key("Down")
+                driver.key("Down")
+                driver.key("Return")
+                return control("civilization.value")["civilizationDetails"]
+
+            menu("765")
+            original = control("civilization.roster")
+            assert "Caesar → Tokugawa" in original["civilizationDetails"]
+            capture("treaties", original)
+            attitude()
+            edited = field(217)
+            capture("attitude", edited)
+            assert "Caesar → Tokugawa · Attitude 217" in edited["civilizationDetails"]
+            subject("Down")
+            reverse = wait(lambda s: "Tokugawa → Caesar" in (s.get("civilizationDetails") or ""))
+            assert "Attitude 217" not in reverse["civilizationDetails"]
+            capture("counterpart", reverse)
+            subject(None)
+            assert "Caesar → Tokugawa · Attitude 217" in attitude()
+            close()
+            driver.chord("Control_L", "k", shift=True)
+            assert "Caesar → Tokugawa · Attitude 217" in control("civilization.roster")["civilizationDetails"]
+            click("civilization.research")
+            research = wait(lambda s: s.get("choices") and s.get("focusedReply") is not None)
+            capture("research-choice", research)
+            driver.key("Return")
+            result = wait(lambda s: not s.get("choices") and s.get("editorStatus") == "Research choice applied.")
+            assert "Caesar → Tokugawa · Attitude 217" in result["civilizationDetails"]
+            assert "Alphabet" in result["civilizationDetails"]
+            capture("research-selected", result)
+            close()
         if args.editor_case == "objects":
             def choose(label):
                 choices = wait(lambda s: (s.get("objectActions") or {}).get(label))

@@ -29,11 +29,17 @@ internal sealed partial class WorldEditorView : Border
     private bool modeOnly, placing, choosingObserver;
     private DesktopWorldEditorAction? activeAction;
     private bool SingleAction => ObjectEdit || modeOnly || placing || choosingObserver || activeAction is
-        DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
+        DesktopWorldEditorAction.ScenarioMode or DesktopWorldEditorAction.SaveScenario or
+        DesktopWorldEditorAction.ScenarioParameters or DesktopWorldEditorAction.Civilization or DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
         DesktopWorldEditorAction.Terrain or DesktopWorldEditorAction.DestroyCivilization or
         DesktopWorldEditorAction.CompleteResearch or DesktopWorldEditorAction.Technologies;
     internal EditorTechnology? Technology => technologies.IsEffectivelyVisible ? technologies.Selection : null;
-    internal string? ActionStatus => ObjectEdit ? feedback.Text
+    internal string? ScenarioDetails => scenario.IsEffectivelyVisible ? ((TextBlock)scenario.Controls["details"]).Text : null;
+    internal string? ActionStatus => activeAction == DesktopWorldEditorAction.SaveScenario ? feedback.Text
+        : activeAction == DesktopWorldEditorAction.ScenarioMode && scenarioMode is not null
+        ? ((TextBlock)scenarioMode.Controls["feedback"]).Text
+        : scenario.IsEffectivelyVisible ? ((TextBlock)scenario.Controls["feedback"]).Text
+        : ObjectEdit ? feedback.Text
         : technologies.IsEffectivelyVisible ? ((TextBlock)technologies.Controls["feedback"]).Text
         : civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["feedback"]).Text
@@ -399,19 +405,20 @@ internal sealed partial class WorldEditorView : Border
         fields.Spacing = ObjectEdit ? 7 : 12;
         objectTitle.Text = ObjectEdit ? $"At {point.X}, {point.Y}" : "Object on this tile";
         objectTitle.FontWeight = ObjectEdit ? FontWeight.Bold : FontWeight.Normal;
+        scenario.ParametersOnly = action == DesktopWorldEditorAction.ScenarioParameters;
         civilizations.SelectForm(action);
         technologies.SelectForm(action);
         destruction.SelectForm(action);
         control.QuickChoice = choosingObserver;
         modeNotice = null;
-        MaxWidth = modeOnly ? 482 : choosingObserver ? 530 : SingleAction && !placing ? 580 : 844;
+        MaxWidth = scenario.ParametersOnly ? 825 : modeOnly ? 482 : choosingObserver ? 530 : SingleAction && !placing ? 580 : 844;
         VerticalAlignment = SingleAction ? VerticalAlignment.Center : VerticalAlignment.Stretch;
         content.Offset = default;
         if (scenarioMode is not null)
         { scenarioMode.IsVisible = !modeOnly; }
         toggle.IsVisible = !SingleAction;
         state.IsVisible = modeOnly || !SingleAction;
-        feedback.IsVisible = state.IsVisible || ObjectEdit;
+        feedback.IsVisible = state.IsVisible || ObjectEdit || action == DesktopWorldEditorAction.SaveScenario;
         title.Text = action switch
         {
             DesktopWorldEditorAction.Reveal => "Reveal map",
@@ -421,6 +428,10 @@ internal sealed partial class WorldEditorView : Border
             DesktopWorldEditorAction.Turn => "Set game year",
             DesktopWorldEditorAction.Money => "Change money",
             DesktopWorldEditorAction.Government => "Force government",
+            DesktopWorldEditorAction.ScenarioMode => "Scenario mode",
+            DesktopWorldEditorAction.SaveScenario => "Save classic scenario",
+            DesktopWorldEditorAction.ScenarioParameters => "Scenario parameters",
+            DesktopWorldEditorAction.Civilization => "Edit ruler",
             DesktopWorldEditorAction.DestroyCivilization => "Destroy civilization",
             DesktopWorldEditorAction.Terrain => "Change terrain",
             DesktopWorldEditorAction.Unit => "Edit unit",
@@ -451,6 +462,8 @@ internal sealed partial class WorldEditorView : Border
                     {
                         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money => "civilization.value",
                         DesktopWorldEditorAction.Government => "civilization.government",
+                        DesktopWorldEditorAction.ScenarioParameters => "scenario.list",
+                        DesktopWorldEditorAction.Civilization => "civilization.roster",
                         DesktopWorldEditorAction.CompleteResearch => "technology.complete-research",
                         DesktopWorldEditorAction.Technologies => "technology.knowledge",
                         DesktopWorldEditorAction.Unit when stack.IsVisible => "stack",
@@ -575,12 +588,12 @@ internal sealed partial class WorldEditorView : Border
             { state.Text = modeNotice ?? (confirmation.IsVisible ? "This choice affects the entire game." : "Cheat mode is unavailable."); }
         }
         if (SingleAction && scenarioMode is not null)
-        { scenarioMode.IsVisible = false; }
+        { scenarioMode.IsVisible = activeAction == DesktopWorldEditorAction.ScenarioMode; }
         scope.IsVisible = !SingleAction && status.Enabled;
         scope.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         control.IsVisible = status.Enabled && scope.SelectedIndex == 7;
         control.IsEnabled = status.ControlAvailable && !confirmation.IsVisible && !modeDraft;
-        fields.IsVisible = !modeOnly && status.Enabled && scope.SelectedIndex == 0;
+        fields.IsVisible = (!SingleAction || ObjectEdit) && status.Enabled && scope.SelectedIndex == 0;
         civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
