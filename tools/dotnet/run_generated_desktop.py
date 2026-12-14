@@ -276,6 +276,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
     parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder', 'rules', 'citycheats'], help='Focus --cheat-review on one action family.')
+    parser.add_argument('--edit-mnemonics', action='store_true', help='Use bundled Cheat and Editor access keys for the menu leg of --cheat-review.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -294,6 +295,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.edit_mnemonics and not args.cheat_review:
+        parser.error('--edit-mnemonics requires --cheat-review')
     if args.editor_case and not args.cheat_review:
         parser.error('--editor-case requires --cheat-review')
     if args.cheat_review and not args.gesture_width:
@@ -319,7 +322,7 @@ def main():
     if args.until_end: saves.mkdir(exist_ok=False)
     # Only these selected data files are eligible inputs; never enumerate/capture executables.
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
-    if args.cheat_review:
+    if args.cheat_review and not args.edit_mnemonics:
         leaves.add('menu.txt')
     if args.editor_case == 'rules':
         leaves.update({'debug.txt', 'editorpt.gif', 'icons.gif', 'terrain1.gif', 'terrain2.gif', 'cities.gif', 'units.gif', 'improve.gif'})
@@ -343,7 +346,7 @@ def main():
         selected_save = root / ('selected' + args.resume.suffix) if args.resume else None
         if selected_save: selected_save.write_bytes(args.resume.read_bytes())
         content_directory = args.content.resolve()
-        if args.record_replay or args.editor_case in ('folder', 'rules'):
+        if args.record_replay or args.edit_mnemonics or args.editor_case in ('folder', 'rules'):
             content_directory = root / 'content'; content_directory.mkdir()
             for source in args.content.iterdir():
                 if source.is_file() and source.name.lower() in leaves:

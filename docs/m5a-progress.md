@@ -18,7 +18,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | desktop checked | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). [Opponent pacing](#opponent-pacing). Independent play review remains in M5a-07. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases). Full route sweep open. |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). Full route sweep open. |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening). All six unassisted runs and independent comparisons |
 
 ## Baseline
@@ -2681,6 +2681,24 @@ settler and a road job that finishes within the exercise.
   unit always retained the cursor and that choice bounds were immediately
   ready. Record each round before the next order, follow the slot and token
   and wait for laid-out choices. The linked retests use the revised driver.
+
+## Cheat and Editor access keys
+
+[16 generated Linux sessions](validation/m5a-edit-keys.json) exercise all
+17 Cheat and nine Editor letters at 800×600 and 1200×850. Use seed 99,
+`run_generated_desktop.py --cheat-review --edit-mnemonics` and, after the
+base pass, repeat with each recorded `--editor-case`. Staged game data omits
+MENU to select bundled captions. This matters because the installed headings
+share C between Cheat and Civilopedia. That first attempt stopped at heading
+focus and does not count as bundled key evidence.
+
+The access records give the heading and item strokes. Each case continues
+through the same controls and assertions as its pointer pass below, including
+declining Cheat, switching observer, changing the selected city and unit,
+terrain repetition, draft cancellation, scenario creation and saving. The
+rules case verifies each dedicated panel before starting an edit. The file
+and driver identities distinguish these reruns from the earlier installed
+menu and direct shortcut runs.
 
 ## Shared access letters
 

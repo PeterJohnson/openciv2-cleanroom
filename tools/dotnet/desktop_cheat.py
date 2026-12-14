@@ -9,11 +9,30 @@ import write_identity as identity
 def check_mode(driver, window, wait, read, args, checks, pid, root):
     def menu(code):
         # A change of observer rebuilds menu controls. Wait for the new layout.
-        path = "single-player.menu/classic.CHEAT/" + code
+        group = "CHEAT" if code.startswith("7") else "EDITOR"
+        path = "single-player.menu/classic." + group + "/" + code
         wait(lambda s: not s["editorOpen"] and (s.get("menu") or {}).get(path)
              and s["menu"][path][-1]["enabled"])
         time.sleep(.25)
-        driver.play_command(window, wait, path)
+        if not args.edit_mnemonics:
+            driver.play_command(window, wait, path)
+            return
+
+        # P05 IDs and bundled access keys independent of the emitted caption.
+        keys = {
+            "701": "c", "711": "u", "712": "r", "713": "h", "721": "y", "722": "e",
+            "731": "a", "732": "n", "740": "g", "748": "t", "750": "d", "752": "m",
+            "755": "i", "760": "b", "765": "k", "768": "p", "770": "s",
+            "801": "s", "802": "a", "803": "c", "804": "e", "805": "i",
+            "806": "t", "807": "r", "808": "u", "809": "v",
+        }
+        heading = group[0].lower()
+        driver.chord("Alt_L", heading)
+        opened = wait(lambda s: s["menu"][path][0]["open"] and s["menu"][path][-1]["bounds"])
+        assert opened["menu"][path][-1]["bounds"]["enabled"]
+        driver.key(keys[code])
+        checks.append(dict(name="access-" + code, keys="Alt+" + heading + ", " + keys[code],
+                           mode=opened["editMode"]))
 
     def capture(name, state):
         path = Path(str(args.output) + "." + name + ".png")
@@ -86,7 +105,7 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                 click("scenario-mode.create")
                 return wait(lambda s: message in (s.get("editorStatus") or ""))
 
-            driver.play_command(window, wait, "single-player.menu/classic.EDITOR/801")
+            menu("801")
             capture("folder", control("scenario-mode.name"))
             click("scenario-mode.cancel")
             close()
@@ -126,8 +145,7 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                     ("rule-unit", "Unit rules"), ("events", "Events")
                 ]
                 for i, (prefix, heading) in enumerate(sections, 1):
-                    path = "single-player.menu/classic.EDITOR/" + str(801 + i)
-                    driver.play_command(window, wait, path)
+                    menu(str(801 + i))
                     target = prefix + (".close" if prefix == "city-images" else ".begin")
                     panel = control(target)
                     assert panel["editorHeading"] == heading and not panel["editorControls"]["scope"]

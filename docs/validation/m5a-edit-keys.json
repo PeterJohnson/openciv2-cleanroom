@@ -1,0 +1,3894 @@
+[
+  {
+    "case": "base",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessbase2.json",
+    "sha256": "770d3cb7a57a27b641d715f61b4545675edfdb2bd0c7240fecf8ecc4530e1890",
+    "count": 30,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "cb3c4a0930733c4512088fa38395699bf1ab13736c3a5eddbc20abe6815b8fe8",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "upgrade-cancel",
+        "sha256": "e15c4d4fa4260189595baef9daf9e3d22b3b8e3ccbb78d26b57779ac33b3f583",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "upgraded",
+        "sha256": "9bfa700052a5c57218b9df8a29f6ae2485b9d0accdf3f8bbd95964d06a6262d0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "reveal-draft",
+        "sha256": "3aa7d1899597f6da21722aed4ea7f8167570e3c44cc5279a122f7374d6120f0e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Reveal map"
+      },
+      {
+        "name": "revealed",
+        "sha256": "b57e32465098b89395446a28b31241d88fe734435b1588a81642a80ae0bad729",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": true,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "normal",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "named-view",
+        "sha256": "b66c6e7c00db0cb314ebb446422dccbd7d69fd5ec10d7546f848daf3910ea899",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": 2,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-713",
+        "keys": "Alt+c, h",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "human-draft",
+        "sha256": "1013a108ace08563b7410e0522938c13749af180d51e8be243bfb129636944c8",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "human-selected",
+        "sha256": "cebb1f309eb223067570ec9b32659cea33e01eaf6b1dfdbc559ee611b36926ba",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "second-human",
+        "sha256": "1d37c3adcd9618e64a414d04e108d315c2ac5da6956b8a6cf68e9d2896457db1",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-713",
+        "keys": "Alt+c, h",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "first-human",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "create-open",
+        "sha256": "869bcaf5deb99a613c92de048e45f4685f3e505e6f6724d4c6655d1cb02e87c0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-filtered",
+        "sha256": "ddbbfe4af8a8dc11264b90bc8c4eb592c213f392187f1e9790038ee86132d5ff",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-result",
+        "sha256": "ecc2a97260d5181ddb1fabfa706006a57bf188ecabe489aacb4b8aa4941103b4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "cheat-remembered",
+        "sha256": "c36563006baa9f150c3bb8721d76089bba9265beef973b9fa43039e0b3eca2f4",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      }
+    ]
+  },
+  {
+    "case": "civilization",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccesscivilization2.json",
+    "sha256": "8c03db839c634fc9cd00225839a77570c80b9379b709f70a4fb409b0dfcd3751",
+    "count": 20,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "c7e65f714461a6c3eac09354b68edca779da2b4b38dd35df46339b43b312e002",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-721",
+        "keys": "Alt+c, y",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "year",
+        "sha256": "6bda616a83c4285dfd84c4f1c19cc255af883e7b65a5f32800b180293cd4ea91",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "year-recalculated",
+        "sha256": "23d89147ae19dfa17fe3e4929469df58a612b149810e3ad7e5320060322a767a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "access-752",
+        "keys": "Alt+c, m",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "treasury-limit",
+        "sha256": "174e5f630dc730f018f4836de73efb2f888716073801f85bca0f705c5584915e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "treasury-minimum",
+        "sha256": "49505a0c6fb0d3e743c706ff9e1ccaa0024165f812d2d926f7590165ced84cc9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "access-740",
+        "keys": "Alt+c, g",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "government",
+        "sha256": "aed30906468f9c29aec155b80bb536777b7f28bd650e522fba7d8efe0f4e76ec",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Force government"
+      },
+      {
+        "name": "governments",
+        "sha256": "792b0625cc3ffd96372ce1a5b744a5633b1f113fe5f0d82b884773538e67b1d9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Force government"
+      },
+      {
+        "name": "access-722",
+        "keys": "Alt+c, e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "destroy",
+        "sha256": "8c1158e1d19921fe80da29b291922afd1afb26cd68cb52f3d844424c1bbe255b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      },
+      {
+        "name": "destroy-warning",
+        "sha256": "15df19115aae817020633b1f545148816c0027e24ef4c9a33b5ba3479eb2f62a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      }
+    ]
+  },
+  {
+    "case": "knowledge",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessknowledge2.json",
+    "sha256": "10645e383f40259d61eaac2b4d08108d4856818e6f60acca125880b576180348",
+    "count": 14,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-731",
+        "keys": "Alt+c, a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "research-completion",
+        "sha256": "a4645b683a691eb85618a51bd3932a15c4d3b10b4d50112a755cc390d015d3f8",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Complete research"
+      },
+      {
+        "name": "access-732",
+        "keys": "Alt+c, n",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "knowledge",
+        "sha256": "40b005faa95eae015e04777bc2c8008956b1b6dcc88a7134eed18784f7e73bfd",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "known",
+        "sha256": "10e187033adc580715cb1b4644131d327d262bb132f25467798e8788797375a2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "removed",
+        "sha256": "37a2a0a5bfd7a8814cc2dd57a622ae714fa4bc4577c5da9665f1380b0bf99de2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      }
+    ]
+  },
+  {
+    "case": "objects",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessobjects2.json",
+    "sha256": "90c7459530340825c061202fc558306e45e07f8fadc4763efc3a3e4967d89a18",
+    "count": 18,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-755",
+        "keys": "Alt+c, i",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "stack",
+        "sha256": "83fb68b6f16b65937990744acb35170f809d612bf4cb3ba54723272c14c037f1",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "damage",
+        "sha256": "12930f160857b3d0084a5df7490d6651210c5694436d009043f79505f8425b18",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "home",
+        "sha256": "b7e681897dc21f748af10b532d7778d6b958010284c364b67d095ca86da393a0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "access-760",
+        "keys": "Alt+c, b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "size",
+        "sha256": "f723ac8e78c89acb280807ddab0c9fe371eb652e8e1cd29120fbcafb189dd1ee",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      },
+      {
+        "name": "shields",
+        "sha256": "6a1be2004947eed54be6617e5451301db42576e55aff762a5cbc3c03b7c629c2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      }
+    ]
+  },
+  {
+    "case": "parameters",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessparameters2.json",
+    "sha256": "3c77332ad5bb1da203beec587c27e6227bda9eed223681ed54b4d5cf4f422441",
+    "count": 12,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "c7e65f714461a6c3eac09354b68edca779da2b4b38dd35df46339b43b312e002",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-768",
+        "keys": "Alt+c, p",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "parameters",
+        "sha256": "1ab1434b26285380303648ec6ecc21a74cbaa5fd9faf8d681dcedb0662d24a3a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "paradigm",
+        "sha256": "9973e3b821e3c72890444916785ddfbdf5bc83980755c9505ce7978f55cb3b11",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "victory",
+        "sha256": "860076b2d1e785e215b5c740124dd0844eeb090b353c4b9706f19bbdea01970b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      }
+    ]
+  },
+  {
+    "case": "ground",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessground2.json",
+    "sha256": "52bcee30d48b4513173b26e4a72fa24c4dead978ab8cb899cefe1b27d3bbeeba",
+    "count": 24,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "c7e65f714461a6c3eac09354b68edca779da2b4b38dd35df46339b43b312e002",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-748",
+        "keys": "Alt+c, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "terrain",
+        "sha256": "40feab03c8f4ad11efdc005781090c45fff12b1752f91fc8a7a40a3e7a881e4e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "railroad",
+        "sha256": "37a12183bd58e6734c805b002d5c63a8897af7154ea8f01c6caef9d546b50852",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "repeat",
+        "sha256": "661c586047339b9b78722335c75f1ac4de0cd0c7a2702a5e23f7c66a614404c2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain-reset",
+        "sha256": "013b888fb8a383eee867c00b15f08e6c83c43cfa786439988f0c661b51a9bdae",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "access-748",
+        "keys": "Alt+c, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "key-empty",
+        "sha256": "96be29c8fa24a191b751f22b9285afb82c98d09ac4cc5a7645819f8aa1912690",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "key-stack",
+        "sha256": "afc311ed0310d66bac9c104c1afb7147cd26af7c3ffa5cffaaef313b77d8301f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-750",
+        "keys": "Alt+c, d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "menu-empty",
+        "sha256": "49ef28f8d4bba470752cc2ba6ec2fa889fdb094b4163ca86993b87534fd16d01",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-750",
+        "keys": "Alt+c, d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "menu-stack",
+        "sha256": "a2c10315b0e0748bd2b3ef8aab3e3a87084d981d10017bcad48451ec41903b84",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "case": "folder",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessfolder2.json",
+    "sha256": "951c6f944b0b5fe498c209a0d7d9ec768655bdb340d64b1996b97d2d1be79350",
+    "count": 18,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-801",
+        "keys": "Alt+e, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "folder",
+        "sha256": "958450c9fa47b77bd8ca609a9c7abea89db2c5813879ec12a80b3ae96a0b7a68",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "invalid",
+        "sha256": "1ec0504305d38d8aac59712b9fdf1df185e38cf6c758313d8298c75e731e4412",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "existing",
+        "sha256": "e05e14955729a596bb43c86ecc5d5085a4e5e0eba7c53e7b49793105db388548",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "written",
+        "sha256": "90e580795bcffca5b0e7e8fce9f4a1926a10a3c008d4b60ca3faa9f7bf0c648b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "disabled",
+        "sha256": "e4a66b3be67a20db5c6f0d2094209d847cd5719395fafe4df2d210641733e6fe",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "access-770",
+        "keys": "Alt+c, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "save-cancel",
+        "sha256": "9e057958dcd4f0b853545801dead7dff887973224eafa227bfb58b86181d11b0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Save classic scenario"
+      },
+      {
+        "name": "saved",
+        "sha256": "f346a3bf2190b1c3367afb251869daf4843b4a84547045e307c8ea4c0ad18026",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Save classic scenario",
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      },
+      {
+        "name": "saved-scenario",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      }
+    ]
+  },
+  {
+    "case": "rules",
+    "layout": 800,
+    "report": "build/m5a/gesture800-modeaccessrules2.json",
+    "sha256": "c2bb45f71501abfa91d76deb372893349267b08c28df91c24f4c25872eae6db1",
+    "count": 56,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "c39f3eb4588218d7b1ad62e7a697730ed92ef8e99cbea672b838b6e2a44db423",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "f255282d13636c7fa636c09008be5d7fce627c59d618d89c2bb27515af8a14a3",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "5e84c6abad4c3e0c9177c41df32ca597a0209338ff73fca68571f5b966ebe95a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-801",
+        "keys": "Alt+e, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "folder",
+        "sha256": "9bae6a8253b4ee608624e6d47b9282f435469136bbd717a58580accba7fdb6c3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "invalid",
+        "sha256": "f285ef26c95165c0022d0b0db95833acb13bc3f31daef4e0782b5ae5f006b862",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "existing",
+        "sha256": "942fd1bbfd342136361e2ff96bb580dee260da73311c533d25013db5cff8c835",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "written",
+        "sha256": "c035ccaf9b2b3e95eac8998a6f42c2321a35f0afefd780df8dfa4cae405b1d5f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "access-765",
+        "keys": "Alt+c, k",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "renamed-people",
+        "sha256": "24ee439d0c482871a6a97a614c4da754ffc5271527810f5ef2b1e943bdeb7a9f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "access-802",
+        "keys": "Alt+e, a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-technology-entry",
+        "sha256": "6e7661e55ca5ce79dd4cd516701553b698631a72040e580d8536fb554eddd8e7",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Technology rules"
+      },
+      {
+        "name": "rule-technology-draft",
+        "sha256": "9311dffdebfb8ff00f9c96391c0d1d95372f45c7343fca281fe54684ee35b350",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Technology rules"
+      },
+      {
+        "name": "rule-technology-help",
+        "sha256": "4dcf689f047d948c36acec06418a47226d2c9c04108086fe07f84e45fb5414d2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Technology rules"
+      },
+      {
+        "name": "access-803",
+        "keys": "Alt+e, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "city-images-entry",
+        "sha256": "f168a74134bf5b3a267b3d49a1c47d39fe271bb220f62f1145d925c7c12b1b0f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-walled",
+        "sha256": "003dfd15f4daff22881a70dc8ea4306eea99fedf9caa02943157b87658c8493a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-pixel",
+        "sha256": "1a0213ce0cfd84104f242a46e19bcac7c8a7903e7611d6fcac74c793566cbf3a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-painted",
+        "sha256": "015279581f908db5192167722b96e99ea34e52f586059ad2df1a5639f48506a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-undone",
+        "sha256": "e5b0eb185451a5f64a5e85ba78c3d0304222d2d1d693c55925e2e631bbde2edf",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "access-804",
+        "keys": "Alt+e, e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-cosmic-entry",
+        "sha256": "0bafd4a4f07dacc3d4942209821055f78fc0e41c1c309d57252a10cfb263d2f6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "rule-cosmic-draft",
+        "sha256": "b6861c02446b79e4ef792f9c70710eef8434bff10f3798e3f77e469915444fcf",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "rule-cosmic-help",
+        "sha256": "c9ce5b23d6b05c5dcd2a0dcfeba746c460da605000190d3db0dd78e03bf1db23",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "access-805",
+        "keys": "Alt+e, i",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-improvement-entry",
+        "sha256": "dab86b9c0152d9198a7aa46037869c0d62d689aa5015660858c649ec72bd9b19",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Improvement and wonder rules"
+      },
+      {
+        "name": "rule-improvement-draft",
+        "sha256": "e1d4a18ea3fb2f4a61137f5d0a9223f307e61ee524b9430c01bb01d2fcdfa227",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Improvement and wonder rules"
+      },
+      {
+        "name": "access-806",
+        "keys": "Alt+e, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-terrain-entry",
+        "sha256": "b4847331b185f2af7a13a85d487795cbe4480669bc183a2ddb1d44ccc8d66965",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Terrain rules"
+      },
+      {
+        "name": "rule-terrain-draft",
+        "sha256": "cc57eeee2ff482864a812c07e8a2f306b4d3fd8d7ced653159a529b107babcd6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-base",
+        "sha256": "b9a6003c1987f0b504292f891bf9f0741c0c6d249fb49adc5f8e8e38d2970d72",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-coast",
+        "sha256": "bf908e768990ea4c28a3e12e84803062316e69be2deb7a8790b97d56be4c4884",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-river",
+        "sha256": "bdef96f2433667402e739b7d85c2e4fb9a3c15054760c5cf65b4aae8688a7377",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "access-807",
+        "keys": "Alt+e, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-tribe-entry",
+        "sha256": "4e1b899b24fec63820d7fd1237b90fd6fbf42eb3e99d8200ce960af52ea06ee0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Tribe rules"
+      },
+      {
+        "name": "rule-tribe-draft",
+        "sha256": "72df84dbe3a5dc302eafdcada108bc79578c6c3678e4f820293551ade5871955",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "tribe-names",
+        "sha256": "a4aea574b7ba4d9e58c2d8fbf808263375ac4fbd5c15eac3650e201847fa4584",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "tribe-reopened",
+        "sha256": "dd2df3df26396b01aa171d2d54c0e35cacff2ee9352ead6903db1d8ae4891d61",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "access-808",
+        "keys": "Alt+e, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-unit-entry",
+        "sha256": "f1c21efc9ab9392cfb81d31e76c2f0269e77604d1e77fbcc38deaecc1b749e3a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Unit rules"
+      },
+      {
+        "name": "rule-unit-draft",
+        "sha256": "31a36a20cd737d4e6d35160ddb6f4bc6f60b537a064d74aca9646352d0b74c73",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Unit rules"
+      },
+      {
+        "name": "access-809",
+        "keys": "Alt+e, v",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "events-entry",
+        "sha256": "c394ceee4ed26d1a9413803c5f48fa03dd883f7b0d71ac48385ba1cbe694b260",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Events"
+      },
+      {
+        "name": "events-draft",
+        "sha256": "e4272359c680d0663fc75405ee03e77c7d4f7b0df0af20717306d3fcd1ddea09",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-turn",
+        "sha256": "6946b28401dc4fd590e358565759547f94777124d8c35ea3f3d4fd1bfec2e08c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-area",
+        "sha256": "cf7980096d06a3a6cd919553f2c1ddba58aee43f9a6d667c63852e7ff0ae3cda",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-cancel-pick",
+        "sha256": "64793a379847a0c009cbcaf5e0557e2432707c22e4b1fdf1af8dbe41a6d35ee9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-creation",
+        "sha256": "69c01b0a30c31f836f57994fd4028c5603f95371aacf54596d0f4c4a4b8f894f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-actions",
+        "sha256": "d7fb96e899404f35d89bc65c17f868329cf41e2a2989599770fd35099f5dd135",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "disabled",
+        "sha256": "9075558760a75e3bd2e806e440a6f13ee99ddc87ff8a2fc3abd4b5c06f6dc6ed",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "saved-scenario",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      }
+    ]
+  },
+  {
+    "case": "base",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessbase2.json",
+    "sha256": "05d8f4701fc8dee03e9883122220ab3dfa481755aec94a7515829cdd24efa676",
+    "count": 30,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "413f395c5878a317b773176542e74cababdd2362c21f7ea1b162a8a46d3a44e5",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8474bddfd5258040cb3c11cbfe21478daf3eb5062f7d8eeec94fea47306b7691",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "upgrade-cancel",
+        "sha256": "bf845f520090144420af639342552a73a6c8e51791a2f984d56d66e98fcf07d8",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "upgraded",
+        "sha256": "b61644f47935c2a50b6ef8b0c2b4f4b41ee6854588c286b7fb2f47f9c445c422",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "reveal-draft",
+        "sha256": "fd3796841eb824153fb9c5863ed06e87634e230687abad10caa17429dccfd218",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Reveal map"
+      },
+      {
+        "name": "revealed",
+        "sha256": "04f90fb6b633918559cf995b4dd6b6bc814940e282b30aea44e1a90ea5ef0d80",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": true,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "normal",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "named-view",
+        "sha256": "550bee2b1f603388a55196c8a0dd7ae7113fa9e74102a6e547514a63f30b5d01",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": 2,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-712",
+        "keys": "Alt+c, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-713",
+        "keys": "Alt+c, h",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "human-draft",
+        "sha256": "186e4a88a951f0c01c18ca103d35ca9d1639060dd1cd3e4e0e4a2c2e1e768ba4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "human-selected",
+        "sha256": "23185b54003cb845c0817912dbdb9e143ad2e95687da0d187b4dcdc5a6ce419b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "second-human",
+        "sha256": "e3481ba4ad300d6cfbcf19041ba678ba8743f8e7b26f034293c9a0a55d54895c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-713",
+        "keys": "Alt+c, h",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "first-human",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "create-open",
+        "sha256": "a48778c6f12389639ef95ef053091263796b68e471123c5aa9d44ceca693dda0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-filtered",
+        "sha256": "de9b2c5090696aaba50b015479c71a7cf2e836a30ce74623286d28bcdafc152c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-result",
+        "sha256": "2614eddb14da5ebf8a4d149603792c0ab6df87d63fc8a96e4fdfe3d4fe1e3a32",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "cheat-remembered",
+        "sha256": "801aa4baded6ce170e4d0f8d3e4e16669ff762d01b29c53d8cb8541ce86ba97a",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": null
+      }
+    ]
+  },
+  {
+    "case": "civilization",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccesscivilization2.json",
+    "sha256": "9232bbaabdedca7828eadaf353c2ff889ff875d9fc0c1605bb3abcaaf20e3a47",
+    "count": 20,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "79c9430112b39ceedab5ac8479d3d20be4a6ed30cd04481413c3c7b37aaa9e1f",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-721",
+        "keys": "Alt+c, y",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "year",
+        "sha256": "0b6da96d4e6e764c585f11769c31c91dd8aaf7c7a532ae2f2312b563f3a8f67b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "year-recalculated",
+        "sha256": "526ed3fc04bb73a7afc697141561075291281a17659bf040158a022ceacd3130",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "access-752",
+        "keys": "Alt+c, m",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "treasury-limit",
+        "sha256": "1f65ff26cc17e1b4f7557af5e04d89017d9764ee086c44afba76618b2c8b4522",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "treasury-minimum",
+        "sha256": "60a21f929e8286b6f097b70517fdd7458f9ab60e21caa088e36c8a77cd8df1df",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "access-740",
+        "keys": "Alt+c, g",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "government",
+        "sha256": "8d6283486b69aa4a9acabfbdc528ac35d6db8c4a4d68006450458122a23f693d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Force government"
+      },
+      {
+        "name": "governments",
+        "sha256": "89475ca85adc06b6f00a78891593d7ec33d878517f6e3c7eb430537bd2060f0f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Force government"
+      },
+      {
+        "name": "access-722",
+        "keys": "Alt+c, e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "destroy",
+        "sha256": "b0857680652b34224396aac24d99f841af6bf99170b58b0fd04facee07beb51f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      },
+      {
+        "name": "destroy-warning",
+        "sha256": "a501a41774228426ce682486c2e572d151bf704b03df52a6762914e83b4200e2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      }
+    ]
+  },
+  {
+    "case": "knowledge",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessknowledge2.json",
+    "sha256": "5b365dd579bc32c4194dafb99e55ab78fdbe1a25338163c7ccaf1ec98a54bfca",
+    "count": 14,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "79c9430112b39ceedab5ac8479d3d20be4a6ed30cd04481413c3c7b37aaa9e1f",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-731",
+        "keys": "Alt+c, a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "research-completion",
+        "sha256": "1f8caeb2e8b48010b573806c334198d830bd1f66d394067daab709ca27501dac",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Complete research"
+      },
+      {
+        "name": "access-732",
+        "keys": "Alt+c, n",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "knowledge",
+        "sha256": "37e99f83ff454be2fe0024c39ffe592cea71bbb044d67ecdc53e9134d77928e7",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "known",
+        "sha256": "4f3b2367288abdd55d1304091930aa72623ba002e5e020babdce2b25ba5b144b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      },
+      {
+        "name": "removed",
+        "sha256": "077c8e47f602ef51df7b19f5077bdc3f0967301467e40de0a91c7f0d83008a41",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit technologies"
+      }
+    ]
+  },
+  {
+    "case": "objects",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessobjects2.json",
+    "sha256": "3dca39a7ff1aab23b7cdd25777152cb60dcaacab8c98e0762112b7a1d047a96f",
+    "count": 18,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "79c9430112b39ceedab5ac8479d3d20be4a6ed30cd04481413c3c7b37aaa9e1f",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8474bddfd5258040cb3c11cbfe21478daf3eb5062f7d8eeec94fea47306b7691",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-755",
+        "keys": "Alt+c, i",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "stack",
+        "sha256": "a0410585fc498f12ff7e966d536be8c180386014102ebbd9ddd02d5279c5057d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "damage",
+        "sha256": "f9a6ba90c1121e8d9249d978126badd491597eeb2cf126b6d652195c6eddfa9e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "home",
+        "sha256": "5f6c799758d39650c43879022936d2ee895a54f6a5c2c5e8ea270736e10c03f9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit unit"
+      },
+      {
+        "name": "access-760",
+        "keys": "Alt+c, b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "size",
+        "sha256": "9ca30bfa354872e8f56be35f8440c58a0f878611ee149f6e0e4568f57df728be",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      },
+      {
+        "name": "shields",
+        "sha256": "2093fd00bdb5a6af6bd79c087654c3cdd738dc18a8110e6ed8af4a0c3c0be9d0",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit city"
+      }
+    ]
+  },
+  {
+    "case": "parameters",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessparameters2.json",
+    "sha256": "1f6f5f15ef2ec4e3b4aa7a0e7e4ad90492ad5c6a398512be8047e3df00210d95",
+    "count": 12,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "79c9430112b39ceedab5ac8479d3d20be4a6ed30cd04481413c3c7b37aaa9e1f",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8474bddfd5258040cb3c11cbfe21478daf3eb5062f7d8eeec94fea47306b7691",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-768",
+        "keys": "Alt+c, p",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "parameters",
+        "sha256": "6a971f83d561d7b1557c1127572e67ac08f906597086e614626f33a2bd3604f1",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "paradigm",
+        "sha256": "025c80298324385089e14f344a1811cf503a923d44ba704801df23ceb31acc9c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      },
+      {
+        "name": "victory",
+        "sha256": "d28d40ca2c48e5652ea5ccd86159c52c0cfc01cbadc55e1e99eeacf3c1f7506d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario parameters"
+      }
+    ]
+  },
+  {
+    "case": "ground",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessground2.json",
+    "sha256": "931317138dbc579653da0f20d622b1ed086d91356cc783ca639cf472808ecb67",
+    "count": 24,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "79c9430112b39ceedab5ac8479d3d20be4a6ed30cd04481413c3c7b37aaa9e1f",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-748",
+        "keys": "Alt+c, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "terrain",
+        "sha256": "13276adf90451a740fcb63539605bdbe20e66127a3bd3413549121edc7180ce9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "railroad",
+        "sha256": "d986156d6821c41b99fa8f967bae64c178dd04e111d371a0219556612c0cd607",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "repeat",
+        "sha256": "8e7f11a7492f20453e335683dd7bce07c07387b50f31f5086dce9f775ccd627c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain-reset",
+        "sha256": "1dd6f7bddb3021c6579fd4299ff77b8656af7ee7fa16dec66550a2e8870349a2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "access-748",
+        "keys": "Alt+c, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "key-empty",
+        "sha256": "98ce432dc5dfe4404db2ed605672cbec6edef5ced1eb9f3b678cdeb1adf559c7",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "key-stack",
+        "sha256": "1aeb1349596bac45d70796e8d6f250418e8e81f5adc8bedc26558ee67fcbdab6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-750",
+        "keys": "Alt+c, d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "menu-empty",
+        "sha256": "134e68b903a2451a237f24f2d93eb73189485ed713df749da114a11bea933bf5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-711",
+        "keys": "Alt+c, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-750",
+        "keys": "Alt+c, d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "menu-stack",
+        "sha256": "dca084acde042164b221390cf1909f269cfeaf2c3f36fb2d0dd029f63acb8cf3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "case": "folder",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessfolder2.json",
+    "sha256": "2daa2a663949af93c06f13eab710f45e1d2f79cf184df23917d91db1a8cd5515",
+    "count": 18,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "413f395c5878a317b773176542e74cababdd2362c21f7ea1b162a8a46d3a44e5",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8474bddfd5258040cb3c11cbfe21478daf3eb5062f7d8eeec94fea47306b7691",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-801",
+        "keys": "Alt+e, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "folder",
+        "sha256": "1a977aad77222ee167e8c1d6b4981352b190d7f6b771f7480573b3f75d2d00c9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "invalid",
+        "sha256": "ae4bf02824ae552ffa41cbe099c0cad58023917174d7ea930c21f6fc8a191657",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "existing",
+        "sha256": "f87bce4af3616c75d85ce0b55ff19690a28b8f904fe5db140f3ac2d0cee2aa8b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "written",
+        "sha256": "d4ebaf5719b06f30c30077ed485b2e34d3694c07c2cf22f636d50cbcc95444fb",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "disabled",
+        "sha256": "565a47da3e80a73353513bccc52841828b7d2bcb5d047e6c1431558a931a2e5c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "access-770",
+        "keys": "Alt+c, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "save-cancel",
+        "sha256": "9d5a2e3435276fceb6dc0a2cf1f38e25459167248a566b87daad3400168a420d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Save classic scenario"
+      },
+      {
+        "name": "saved",
+        "sha256": "2414729266e34619ee6bb7cfe125409133b4cf510bda5ee714c0039a8279a70e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Save classic scenario",
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      },
+      {
+        "name": "saved-scenario",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      }
+    ]
+  },
+  {
+    "case": "rules",
+    "layout": 1200,
+    "report": "build/m5a/gesture1200-modeaccessrules2.json",
+    "sha256": "169c8cb149ebb73aba394b99f1bdf674b64d572181622d643d770154be0dde47",
+    "count": 56,
+    "build": "b5167ad8722fc0f7a080d90295308f75a9056aa1f57c50df2d9ab8cb8f21d21d",
+    "sdk": "11.0.101",
+    "driver": "b313a2bfbcfdec37bcf081ad6b6fc1b5308fe5e4df14fd9db92555b055ad4ff5",
+    "content": "c39f3eb4588218d7b1ad62e7a697730ed92ef8e99cbea672b838b6e2a44db423",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        }
+      },
+      {
+        "name": "cheat-warning",
+        "sha256": "413f395c5878a317b773176542e74cababdd2362c21f7ea1b162a8a46d3a44e5",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "8f27d142c928b6ccc44fa2d5e0220ccacab7ab2fc0ebf8581190729e8f9cb0a3",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "access-701",
+        "keys": "Alt+c, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "access-801",
+        "keys": "Alt+e, s",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "folder",
+        "sha256": "aa0b3d87168dc225e93504011568a2dc49d9c50e34287f51e0525e9cf68bc244",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "invalid",
+        "sha256": "658bf51e86e9e5f7d1e766ac03007c31154cf9babcd3dd7b1069e9900377e1c2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "existing",
+        "sha256": "d04294a5724cc592a3c331ded18509b9f112ae41f6cf8d6b47eb663b81cd4c6e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "written",
+        "sha256": "d2361d6caed3b0d32b5e6eb3a4c8e599283b8916e7e4580353982cd5309ff43f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "access-765",
+        "keys": "Alt+c, k",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "renamed-people",
+        "sha256": "c6aa4aafd0650f9cab8463b9e990a48b1bdd8d309155e16c800e3a67539af642",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Edit ruler"
+      },
+      {
+        "name": "access-802",
+        "keys": "Alt+e, a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-technology-entry",
+        "sha256": "1d2a5375d2d65d060068531a0c0791f36b9708291a27fad3fea3f70364a4c7e5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Technology rules"
+      },
+      {
+        "name": "rule-technology-draft",
+        "sha256": "aded4926c75d64ac6560742d679b886cd8b0800c7d509edee4aaf89069e9e361",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Technology rules"
+      },
+      {
+        "name": "rule-technology-help",
+        "sha256": "ea4418baf3756b5ab0076a1f1872108b00feac3945d0f5039851813f47b0e64e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Technology rules"
+      },
+      {
+        "name": "access-803",
+        "keys": "Alt+e, c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "city-images-entry",
+        "sha256": "315bdd9ad5586228ce0093eac9a1447087128b9d129b29b247a3abf89d3a090e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-walled",
+        "sha256": "2adec49897cc500a2b6cc3e1ce6a2f2ab5cac2f1f0dadde17194f050c05afc82",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-pixel",
+        "sha256": "e87adfe7e1e6194e17f9c3c18000b82b8e20422196caf063f764f1c62bfef241",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-painted",
+        "sha256": "8b70bdc7fc819efc9163a96c78366e8263212e25953ff16609adddee62ad227e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "city-undone",
+        "sha256": "1812ea45226ddc57c54118aad6d96640cb4fe18d161ff2984c3722396f628e57",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "City graphics"
+      },
+      {
+        "name": "access-804",
+        "keys": "Alt+e, e",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-cosmic-entry",
+        "sha256": "89fff8672ca533b8362b3f5db0d5041c345dc7835d8de256b3d422ef79ac0d29",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "rule-cosmic-draft",
+        "sha256": "1b5c567c5c3af030c4ed97c882a2c0ae31744ab7d7c5acf5cbabc34b36e10b02",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "rule-cosmic-help",
+        "sha256": "d9d134658af5b4310d32fbb9b7967fa2a54002c5f8901c115d2919fcb8f87f7f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Cosmic rules"
+      },
+      {
+        "name": "access-805",
+        "keys": "Alt+e, i",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-improvement-entry",
+        "sha256": "0fd8aa2273b66394dd89a9e0e345d93258c75b554cf344aa622f8648247c6fd1",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Improvement and wonder rules"
+      },
+      {
+        "name": "rule-improvement-draft",
+        "sha256": "254031d40161b9637f09350554d2939d0e5d75a6b186ee85a59f57870fe6c39c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Improvement and wonder rules"
+      },
+      {
+        "name": "access-806",
+        "keys": "Alt+e, t",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-terrain-entry",
+        "sha256": "00b08a198cece6ae4d8e9c6223ce97831948d38a654904f3017a69317e908ad6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Terrain rules"
+      },
+      {
+        "name": "rule-terrain-draft",
+        "sha256": "0823d326741e3bbb652e3d47e9ad5b22928dee95ed56facdfeb30115bf2b37de",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-base",
+        "sha256": "dd77520e4707d6541e5a96dc8c6d67c032e12795f58361a25a3e96073cc3601d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-coast",
+        "sha256": "a4e4be71894579972f0859553d1b935624ea768b6c0b2524e25f27c87dc11fd4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "terrain-river",
+        "sha256": "732f1cd541fb321dafacfc1ab0bb5f5c4e59deb2d96d6551815a48573c90db64",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Terrain rules"
+      },
+      {
+        "name": "access-807",
+        "keys": "Alt+e, r",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-tribe-entry",
+        "sha256": "5c09e393ceee3edd2c3cefecdb65957eeb743f544f6cfe9ab41367ce90990044",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Tribe rules"
+      },
+      {
+        "name": "rule-tribe-draft",
+        "sha256": "2da0eef62c877a250dfa131db4686e580671c52f1620ce20f79c2f63cd2e66ba",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "tribe-names",
+        "sha256": "dd91513dec5735f8a846a727a0ca4f84c27494c05337b09d68adc5e7f841e323",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "tribe-reopened",
+        "sha256": "84c940ffe7ae10d5562766c7ff03299baac9fdccd03f1485e5bcb3f7ff3f40f2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Tribe rules"
+      },
+      {
+        "name": "access-808",
+        "keys": "Alt+e, u",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "rule-unit-entry",
+        "sha256": "77e4d418895c5ca7cee179a364594f98820c79cc4ce43d897b35f6bd58abaf28",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Unit rules"
+      },
+      {
+        "name": "rule-unit-draft",
+        "sha256": "294739b34483a1d3d5da9b4472a4c823600b53d44134ec349a3fae3d5af1ed03",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Unit rules"
+      },
+      {
+        "name": "access-809",
+        "keys": "Alt+e, v",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        }
+      },
+      {
+        "name": "events-entry",
+        "sha256": "23cc75f1a0b7f166d38289d1d4bf5b48678af76046d682b269eff750f69fbd6c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Events"
+      },
+      {
+        "name": "events-draft",
+        "sha256": "30de858fab660173e817eff56031be60b4aea27b9143e32a67f3ca962daf5413",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-turn",
+        "sha256": "d27cb50d9e27bc69af8d8bd7de56eaabe7d4a79ff5996a850d8a89cc4bd85df5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-area",
+        "sha256": "ce1dcc43b31d97b71a0b4b6b20f1e9e9f479931b15c65df0509b852511177a4b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-cancel-pick",
+        "sha256": "163a37c408a0b7c01198d5718e2e4ea37873026ee1d281a0234845361151bb0c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-creation",
+        "sha256": "1b6f0578436994db03e97c246c7c61488c6d4808cd44fe040d7e2a4eb03d4f05",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "event-actions",
+        "sha256": "fc078e4b34dc61c86ed2f481a2d6e3f024a6a286d3fa7581076e2949be4a94f8",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Events"
+      },
+      {
+        "name": "disabled",
+        "sha256": "c1db430b4ca2358c4aa939d998afd7523fb32838ebd1037ba570059954f6ddbb",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Scenario mode"
+      },
+      {
+        "name": "saved-scenario",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "scn": "e460a0821f2252025851213591c89f46c598e85cb59dbf6ca016a89bc920a7ad"
+      }
+    ]
+  }
+]
