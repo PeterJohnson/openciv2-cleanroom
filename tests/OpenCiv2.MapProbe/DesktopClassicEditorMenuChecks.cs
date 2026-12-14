@@ -75,7 +75,7 @@ internal static partial class DesktopEditorChecks
                 for (int i = 0; i < names.Length; ++i)
                 {
                     var item = Open(0x802 + i);
-                    Require(item.IsEnabled && ((TextBlock)item.Header!).Text == $"EDITOR row {i + 2}\tCtrl+Q", "captured label and admitted command " + names[i]);
+                    Require(item.IsEnabled && ((TextBlock)item.Header!).Text == $"EDITOR row {i + 2}\tCtrl+Shift+{i + 1}  (file shows Ctrl+Q)", "captured label and admitted command " + names[i]);
                     ClickMenu(item); ClickMenu(item);
                     Require(editor.IsVisible && Equals(scope.SelectedItem, names[i]) && !editor.ContentSessionOpen,
                         "exact editor destination without implicit Begin " + names[i]);

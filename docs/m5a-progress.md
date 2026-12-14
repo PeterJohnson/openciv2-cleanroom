@@ -2700,6 +2700,23 @@ rules case verifies each dedicated panel before starting an edit. The file
 and driver identities distinguish these reruns from the earlier installed
 menu and direct shortcut runs.
 
+## Working shortcut labels
+
+[Translated rerun at both sizes](validation/m5a-shortcut-labels.json)
+uses the shared letters exercise below. The popup initially displayed
+Ctrl+Q from the test file for unrelated commands. The corrected menu
+shows Ctrl+O for Game Options, Ctrl+S for Save, and Menu only for Profile.
+A separate parenthesis retains each conflicting file hint. The long
+Graphics label still wraps with its correct Ctrl+P hint, the two P entries
+still cycle, and Enter opens the selected one. Native labels stay literal.
+No file content participates in key admission.
+
+[Regression checks](validation/m5a-display-controls.json) cover missing
+and case-conflicting hints, a command without a shortcut, dynamic railroad
+text, labels after load without the original files and the editor shortcuts.
+Passed 1,594 advisor and 5,049 editor checks plus bindings, handoff and
+bundled entry, resume and autosave.
+
 ## Shared access letters
 
 [French menu rerun](validation/m5a-shared-letters.json) on the prepared

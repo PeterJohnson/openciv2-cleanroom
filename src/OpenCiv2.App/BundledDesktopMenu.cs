@@ -22,7 +22,32 @@ internal static class BundledDesktopMenu
         "EDITOR" => "&Editor",
         "PEDIA" => "Civilo&pedia",
         _ => throw new ArgumentOutOfRangeException(nameof(section))
-    }, command => command switch
+    }, Label);
+
+    // Use only the owned P05 labels for display of the working key. The
+    // supplied suffix survives a round trip but never registers a shortcut.
+    internal static string DisplayLabel(ClassicMenuItem item)
+    {
+        if (item.Command is 0 or 0x1f2)
+        { return item.Label; }
+        string standard = Label(item.Command);
+        int divider = standard.IndexOf('|');
+        string key = divider < 0 ? "" : standard[(divider + 1)..];
+        int split = item.Label.IndexOfAny(['|', '\t']);
+        if (split < 0)
+        { return key.Length == 0 ? item.Label : item.Label + "\t" + key; }
+        string supplied = item.Label[(split + 1)..].Trim();
+        // Distinguish case-sensitive characters such as p/P and t/T.
+        if (string.Equals(key, supplied, key.Length == 1 ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
+        {
+            return item.Label;
+        }
+
+        string source = supplied.Length == 0 ? "" : $"  (file shows {supplied})";
+        return item.Label[..split] + "\t" + (key.Length == 0 ? "Menu only" : key) + source;
+    }
+
+    private static string Label(int command) => command switch
     {
         0x101 => "Game &options…|Ctrl+O",
         0x102 => "&Graphics…|Ctrl+P",
@@ -124,5 +149,5 @@ internal static class BundledDesktopMenu
         0x90d => "Game &concepts",
         0x9f0 => "A&bout…",
         _ => throw new ArgumentOutOfRangeException(nameof(command))
-    });
+    };
 }

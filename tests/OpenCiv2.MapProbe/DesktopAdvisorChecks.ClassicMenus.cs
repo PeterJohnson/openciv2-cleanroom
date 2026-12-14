@@ -87,6 +87,12 @@ internal static partial class DesktopAdvisorChecks
             {
                 SessionPanel? panel = null;
                 view.AttachAutomation((_, current) => { panel = current; return null; }); view.Activate(); Dispatcher.UIThread.RunJobs();
+                Require(BundledDesktopMenu.DisplayLabel(new(0x105, "Profile|F1")) == "Profile\tMenu only  (file shows F1)",
+                    "an arbitrary suffix cannot register a missing shortcut");
+                Require(BundledDesktopMenu.DisplayLabel(new(0x421, "Pillage|p")) == "Pillage\tP  (file shows p)",
+                    "preserve the distinction between paradrop and pillage");
+                Require(BundledDesktopMenu.DisplayLabel(new(0x502, "Defense")) == "Defense\tF2",
+                    "show an omitted shortcut without changing the captured file");
                 checks += ClassicInformationMenus(view, owner, runtime, presentation, output);
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
                 Require(menu.Items.Count == 10 && ((MenuItem)menu.Items[9]!).Header is AccessText { AccessKey: "M", ShowAccessKey: true, Text: "_More" }
@@ -110,7 +116,7 @@ internal static partial class DesktopAdvisorChecks
                     Require(item.IsEnabled, "local options are available");
                     if (command == 0x101)
                     {
-                        Require(item.Header is AccessText { AccessKey: "O", ShowAccessKey: true, Text: "Game & _Options\tCtrl+Q" },
+                        Require(item.Header is AccessText { AccessKey: "O", ShowAccessKey: true, Text: "Game & _Options\tCtrl+O  (file shows Ctrl+Q)" },
                             "classic menu shows mnemonic and literal ampersand while retaining the shortcut hint");
                         ((Control)window.FocusManager!.GetFocusedElement()!).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.O, KeySymbol = "o" });
                         Dispatcher.UIThread.RunJobs();
@@ -181,7 +187,7 @@ internal static partial class DesktopAdvisorChecks
                     game.Player.SubmissionCursor == cursor + 2, "move pieces uses U04 focus once");
                 cursor = game.Player.SubmissionCursor;
                 var rates = OpenClassicMenu(view, "KINGDOM", 0x201);
-                Require(((TextBlock)rates.Header!).Text == "KINGDOM row 1\tCtrl+Q", "classic rows bind by ID, not their arbitrary labels or shortcut suffixes");
+                Require(((TextBlock)rates.Header!).Text == "KINGDOM row 1\tT  (file shows Ctrl+Q)", "classic rows bind by ID, not their arbitrary labels or shortcut suffixes");
                 ClickMenuItem(rates); ClickMenuItem(rates);
                 var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                 completion.PauseEnemyMovement(10);
@@ -202,7 +208,7 @@ internal static partial class DesktopAdvisorChecks
                 ClickMenuItem(busyZoom); menu.Close();
                 Require(Math.Abs(map.Camera.Zoom - 1) < 0.0001, "busy map command is ignored");
                 var save = OpenClassicMenu(view, "GAME", 0x110);
-                Require(save.IsEnabled && ((TextBlock)save.Header!).Text == "GAME row 7\tCtrl+Q", "separator rows do not shift Save's identity or label");
+                Require(save.IsEnabled && ((TextBlock)save.Header!).Text == "GAME row 7\tCtrl+S  (file shows Ctrl+Q)", "separator rows do not shift Save's identity or label");
                 var popup = TopLevel.GetTopLevel(save)!;
                 using (var bitmap = new RenderTargetBitmap(new((int)Math.Ceiling(popup.Bounds.Width), (int)Math.Ceiling(popup.Bounds.Height)), new(96, 96)))
                 { bitmap.Render(popup); bitmap.Save(Path.Combine(output, "classic-menu-game.png"), PngBitmapEncoderOptions.Default); }
@@ -223,7 +229,7 @@ internal static partial class DesktopAdvisorChecks
                     var nextDialog = nextView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
                     Require(nextDialog.IsVisible && nextDialog.Prompt == prompt && nextDialog.Model!.Identity == identity, "production loader restores the exact private nested choice");
                     var nextSave = OpenClassicMenu(nextView, "GAME", 0x110);
-                    Require(((TextBlock)nextSave.Header!).Text == "GAME row 7\tCtrl+Q", "production loader restores classic labels without source files");
+                    Require(((TextBlock)nextSave.Header!).Text == "GAME row 7\tCtrl+S  (file shows Ctrl+Q)", "production loader restores classic labels without source files");
                     ClickMenuItem(nextSave);
                     Require(DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(restored.SavePath)).Resources.Menus.Read() == resources.Menus.Read(), "restored classic menu can resave its captured inputs");
                     using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))

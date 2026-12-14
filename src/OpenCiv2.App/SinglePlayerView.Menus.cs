@@ -198,7 +198,7 @@ internal sealed partial class SinglePlayerView
                         { mapped.Add(control); }
                         return new MenuEntry(entry.Command == 0 ? "separator." + index : entry.Command.ToString("x"),
                             entry.Command == 0 ? MenuEntryKind.Separator : MenuEntryKind.Action,
-                            control is null ? null : DesktopMenuActions.Identity(control), entry.Label, OwnedList<MenuEntry>.Empty);
+                            control is null ? null : DesktopMenuActions.Identity(control), BundledDesktopMenu.DisplayLabel(entry), OwnedList<MenuEntry>.Empty);
                     })))).ToArray();
                 int direct = authored ? 0 : captured == 0 ? selected.Length : captured;
                 foreach (var group in selected.Take(direct))
