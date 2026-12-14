@@ -1782,9 +1782,27 @@ internal sealed partial class SinglePlayerView : UserControl
         bool reboundMap = map.Scene is { } previousScene && observedMap?.Identity != previousScene.Map.Identity;
         var before = map.Scene;
         map.Show(WithTradeLinks(observedMap));
+        if (!reboundMap && presentation.Following is { } step && step.Viewer == boundPlayer.Identity.Observer.Value &&
+            before is not null && map.Scene is { } current && !cityOpen && !desk.IsVisible)
+        {
+            var movement = step.Move;
+            // The U02 visibility decision can include one endpoint only. Follow
+            // the disclosed unit, never a hidden continuation of its journey.
+            bool Disclosed(MapScene scene, MapPoint point) => scene.Contains(point) && scene.InRegion(point) &&
+                scene.Objects(point).Unit is { } shown && shown.Owner.Value == step.Owner &&
+                (shown.Target is null || shown.Target == movement.Unit);
+            bool ownMovement = step.Owner == step.Viewer;
+            bool inspecting = lastActive == movement.Unit && lastActivePosition is { } prior && presentation.Cursor != prior;
+            if (ownMovement ? CameraFollow.Local && map.Display.FollowActive && !inspecting : CameraFollow.Foreign)
+            {
+                if (Disclosed(current, movement.Destination))
+                { map.Reveal(movement.Destination); }
+                else if (Disclosed(before, movement.Origin))
+                { map.Reveal(movement.Origin); }
+            }
+        }
         if (presentation.Slide is { } slide)
         {
-            presentation.ClearSlide();
             // Only animate across two disclosed snapshots for this same player.
             var move = slide.Move;
             if (!reboundMap && slide.Viewer == boundPlayer.Identity.Observer.Value
@@ -1798,6 +1816,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 map.Queue(new MapEffect(++slideSequence, MapEffectKind.Move, move.Origin, move.Destination, slide.Duration, destination));
             }
         }
+        presentation.ClearSlide();
         if (reboundMap)
         { map.Recenter(presentation.Cursor); }
         if (focusCommand is { } requested && view.Command is { } receipt && receipt.Correlation.Command == requested
@@ -1829,7 +1848,8 @@ internal sealed partial class SinglePlayerView : UserControl
             unit = nextActive;
             presentation.Cursor = nextPosition;
             map.Select(new(nextPosition, MapPickKind.Unit));
-            map.Reveal(nextPosition);
+            if (CameraFollow.Local)
+            { map.Reveal(nextPosition); }
         }
         if (play?.CanAct == true)
         {
@@ -2125,6 +2145,8 @@ internal sealed partial class SinglePlayerView : UserControl
             .FirstOrDefault(b => AutomationProperties.GetAutomationId(b) == "notice.battle.0") is { } locate ? Box(locate) : null,
         lastSound = boundPlayer is null ? null : lastSound,
         reducedMotion = map.Display.ReducedMotion,
+        followLocal = CameraFollow.Local,
+        followForeign = CameraFollow.Foreign,
         mapNotices = boundPlayer is not null ? map.CurrentFrame.Notices.Count : 0,
         enemyPause = boundPlayer is not null && presentation.ShowingEnemyPause(boundPlayer.Identity.Observer.Value),
         impacts = boundPlayer is not null ? map.CurrentFrame.Effects.Select(e => e.Effect.Kind.ToString()).ToArray() : null,

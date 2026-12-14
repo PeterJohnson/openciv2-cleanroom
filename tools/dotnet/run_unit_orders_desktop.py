@@ -1023,7 +1023,7 @@ def check_radius(driver, window, wait, read, capture, checks, args):
     scale = args.scale
 
     def ready(s):
-        return s.get('cityOpen') and (s.get('cityControls', {}).get('tile.20') or {}).get('enabled')
+        return s.get('cityOpen') and not s.get('panorama') and (s.get('cityControls', {}).get('tile.20') or {}).get('enabled')
 
     def report(s):
         return s['city']['City']
@@ -1203,6 +1203,10 @@ def check_radius(driver, window, wait, read, capture, checks, args):
         else:
             hit(read()['panorama']['close'])
         assert wait(ready)['city'] == old
+        # Wait for the restored report to be presented before the next
+        # pointer action, especially after a high-DPI panorama.
+        time.sleep(.5)
+        assert ready(read())
         checks.append(dict(name='pan-' + label, start=start, end=end, dismiss=dismiss or 'click'))
 
     if args.radius == 'crowded':
@@ -2644,7 +2648,7 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
     capture('landed')
 
 
-def check_turn(root, probe, driver, window, wait, read, capture, checks, variant, route):
+def check_turn(root, probe, driver, window, wait, read, capture, checks, variant, route, following):
     def issue(code):
         if route == 'menu':
             driver.play_command(window,wait,'single-player.menu/classic.ORDERS/'+code)
@@ -2660,6 +2664,47 @@ def check_turn(root, probe, driver, window, wait, read, capture, checks, variant
     start = read()
     play = start['play']
     assert start['turnOptions']['Wait'] == (variant in ('wait', 'pair'))
+    if following:
+        local = variant == 'pair'
+        if following in ('disabled','reduced'):
+            field = 'options.motion' if following == 'reduced' else 'options.follow-' + ('local' if local else 'foreign')
+            for change in (True, False):
+                driver.chord('Control_L','p')
+                fields = wait(lambda s: field in (s.get('optionFields') or {}))['optionFields']
+                expected = following == 'reduced'
+                if change:
+                    assert fields[field]['value'] != expected
+                    driver.click(window, fields[field]['box'])
+                    fields = wait(lambda s: s['optionFields'][field]['value'] == expected)['optionFields']
+                assert fields[field]['value'] == expected
+                driver.click(window, fields['options.apply' if change else 'options.cancel']['box'])
+                start = wait(lambda s: not s.get('optionsOpen') and (s.get('play') or {}).get('CanAct'))
+            assert start['followLocal'] == (not local or following != 'disabled')
+            assert start['followForeign'] == (local or following != 'disabled')
+        box = start['worldMap']
+        if following != 'steady':
+            # Voluntarily pan far enough to lose both the actor and destination.
+            y = box['y'] + box['height'] * .52
+            x = box['x'] + box['width'] * .08
+            driver.move(window, x, y)
+            driver.button(1, 1)
+            for i in range(1, 6):
+                driver.move(window, x + box['width'] * .17 * i, y)
+            driver.button(1, 0)
+            before = start
+            start = wait(lambda s:s.get('camera') != before['camera'])
+            assert start['play']['ActiveUnit'] == play['ActiveUnit'] and start['cursor'] == before['cursor']
+            assert start['camera']['X'] + 22 * 32 * start['camera']['Zoom'] > box['width'], start['camera']
+        camera = start['camera']
+        def check_camera(state):
+            moved = state['camera'] != camera
+            expected = following not in ('disabled','steady') and variant != 'unseen'
+            assert moved == expected, (variant, following, camera, state['camera'])
+            if moved:
+                c = state['camera']
+                assert 0 < c['X'] + 24 * 32 * c['Zoom'] < box['width']
+                assert 0 < c['Y'] + 20 * 16 * c['Zoom'] < box['height']
+            checks.append(dict(name='camera', mode=following, before=camera, after=state['camera']))
     capture('start')
     if variant in ("opponent", "noslide", "unseen", "nohold"):
         driver.click(window, start["controls"]["end"])
@@ -2672,6 +2717,8 @@ def check_turn(root, probe, driver, window, wait, read, capture, checks, variant
                 history.append(status)
             return s.get("prompt") or s["play"]["Turn"] > play["Turn"] and s["play"]["CanAct"]
         end = wait(observe)
+        if following:
+            check_camera(end)
         contact = (end.get("prompt") or "").startswith("Receive an emissary")
         assert contact == (variant != "unseen"), end.get("prompt")
         if contact:
@@ -2680,7 +2727,7 @@ def check_turn(root, probe, driver, window, wait, read, capture, checks, variant
             end = wait(lambda s: observe(s) and not (s.get("prompt") or "").startswith("Receive an emissary"))
         assert not end.get("prompt") and end["play"]["CanAct"]
         assert end["play"]["Turn"] == play["Turn"] + 1 and end["play"]["ActiveUnit"] == play["ActiveUnit"]
-        assert any("Move" in row[1] for row in history) == (variant in ("opponent", "nohold")), history
+        assert any("Move" in row[1] for row in history) == (variant in ("opponent", "nohold") and following != "reduced"), history
         assert any(row[0] for row in history) == (variant in ("opponent", "noslide")), history
         assert all(not row[4] and not row[1] for row in history if row[0]), history
         capture("after")
@@ -2706,6 +2753,11 @@ def check_turn(root, probe, driver, window, wait, read, capture, checks, variant
         second = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') and s['play']['ActiveUnit'] != play['ActiveUnit'])
         assert all(u['Unit']['MovesUsed'] == 0 for u in second['play']['Units'])
         assert second['cursor'] == {'X':24, 'Y':20}
+        if following:
+            check_camera(read())
+            if following == "disabled":
+                driver.play_command(window, wait, "locate")
+                wait(lambda s: s["camera"] != camera)
         capture('wait-switch')
         issue('480')
         first = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') == play['ActiveUnit'] and s['cursor'] == {'X':22, 'Y':20})
@@ -2788,6 +2840,7 @@ def main():
     variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','fullarmy','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
+    parser.add_argument('--follow', choices=('offscreen','disabled','reduced','steady'))
     parser.add_argument('--switch-wait',action='store_true')
     variants.add_argument('--turn', choices=('wait','auto','city','pair','opponent','noslide','unseen','nohold'))
     variants.add_argument('--save-as', action='store_true')
@@ -2810,6 +2863,8 @@ def main():
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.follow and args.turn not in ('opponent','unseen','noslide','nohold','pair'):
+        parser.error('--follow requires a movement or turn-pair fixture')
     root = args.output.resolve()
     # Reserve the whole run before producing a fixture or touching evidence.
     try:
@@ -4259,7 +4314,7 @@ def main():
                         result=wait(lambda s:not s.get('optionsOpen') and s.get('turnOptions'))
                         assert result['turnOptions']['Wait']==(expected if confirm else not expected)
                         checks.append(dict(name='apply' if confirm else 'cancel',wait=result['turnOptions']['Wait']))
-                check_turn(root, args.probe, driver, window, wait, read, capture, checks, args.turn, args.route)
+                check_turn(root, args.probe, driver, window, wait, read, capture, checks, args.turn, args.route, args.follow)
             elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)
             else:

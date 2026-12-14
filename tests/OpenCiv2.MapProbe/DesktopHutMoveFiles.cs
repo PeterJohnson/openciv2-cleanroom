@@ -1379,6 +1379,8 @@ internal static class DesktopHutMoveFiles
                             int viewer = game.Player.Identity.Observer.Value;
                             int other = Enumerable.Range(1, 7).First(i => i != viewer && world.Globals.CivsAlive.Contains(i));
                             world.Globals.GameOptions.EnemyMoves = turn != "noslide";
+                            world.Globals.Rules.FlatWorld = turn == "noslide";
+                            world.Map.StoredTopology = (ushort)(world.Globals.Rules.FlatWorld ? 0x8000 : 0);
                             world.Globals.GameOptions.SkipEnemyPauses = turn == "nohold";
                             world.Civilizations[viewer].Treaties[other].Contact = world.Civilizations[other].Treaties[viewer].Contact = true;
                             world.Civilizations[viewer].Treaties[other].Peace = world.Civilizations[other].Treaties[viewer].Peace = true;

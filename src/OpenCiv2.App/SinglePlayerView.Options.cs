@@ -8,6 +8,9 @@ namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
 {
+    private readonly Dictionary<int, (bool Local, bool Foreign)> followPreferences = [];
+    private (bool Local, bool Foreign) CameraFollow => boundPlayer is { } player
+        ? followPreferences.GetValueOrDefault(player.Identity.Observer.Value, (true, true)) : default;
     private readonly StackPanel optionPanel = new() { IsVisible = false };
     private ILocalOptions? Settings => owner switch
     {
@@ -238,7 +241,7 @@ internal sealed partial class SinglePlayerView
             }
         }
 
-        CheckBox? motion = null, radius = null, ownership = null;
+        CheckBox? motion = null, radius = null, ownership = null, ownFollow = null, foreign = null;
         if (group == OptionGroup.Graphics)
         {
             motion = new CheckBox { Content = "Reduce map motion for this session", IsChecked = map.Display.ReducedMotion };
@@ -248,6 +251,11 @@ internal sealed partial class SinglePlayerView
             AutomationProperties.SetAutomationId(radius, "options.radius");
             AutomationProperties.SetAutomationId(ownership, "options.ownership");
             optionPanel.Children.Add(new WrapPanel { Children = { radius, ownership } });
+            ownFollow = new CheckBox { Content = "Follow own units", Margin = new(0, 0, 16, 0), IsChecked = CameraFollow.Local };
+            foreign = new CheckBox { Content = "Follow foreign units", IsChecked = CameraFollow.Foreign };
+            AutomationProperties.SetAutomationId(ownFollow, "options.follow-local");
+            AutomationProperties.SetAutomationId(foreign, "options.follow-foreign");
+            optionPanel.Children.Add(new WrapPanel { Children = { ownFollow, foreign } });
             optionPanel.Children.Add(motion);
         }
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
@@ -295,6 +303,7 @@ internal sealed partial class SinglePlayerView
             ApplyOptions(player, group, options, changed);
             if (motion is not null && !optionPanel.IsVisible && ReferenceEquals(player, boundPlayer))
             {
+                followPreferences[player.Identity.Observer.Value] = (ownFollow!.IsChecked == true, foreign!.IsChecked == true);
                 map.Display = map.Display with { ReducedMotion = reduce, CityRadius = showRadius, Ownership = showOwnership };
             }
         };

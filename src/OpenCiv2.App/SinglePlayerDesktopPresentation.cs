@@ -29,7 +29,12 @@ public sealed class SinglePlayerDesktopPresentation
 
         battles.Enqueue(result);
     }
-    internal void ClearSlide() => Slide = null;
+    internal (int Viewer, int Owner, OpenCiv2.Core.Units.MovementSlide Move)? Following { get; private set; }
+    internal void ClearSlide()
+    {
+        Following = null;
+        Slide = null;
+    }
     // U02 can request a pause without ever producing a slide. Start timing at
     // the desktop pump boundary so work inside AdvanceOne cannot eat the delay.
     internal Func<ulong> MovementClock { get; init; } = () => SeamApp.Clock.Milliseconds;
@@ -139,6 +144,7 @@ public sealed class SinglePlayerDesktopPresentation
         Wave = leaf => gameplay().EffectWave?.Invoke(leaf);
         var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
             unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot,
+            follow: (move, owner) => Following = (Viewer(), owner, move),
             slide: move => Slide = (Viewer(), move, world.Globals.GameOptions.FastSlide ? 80 : 200),
             enemyPause: ticks => PauseEnemyMovement(Viewer(), ticks), battle: battle => RememberBattle(new(battle.Observer, battle.Target, battle)),
             specialImpact: (observer, tile) => RememberBattle(new(observer, tile, null)), sound: (observer, effect) => Sound = (observer, effect), interruption: (observer, text) => Interruption = (observer, text));

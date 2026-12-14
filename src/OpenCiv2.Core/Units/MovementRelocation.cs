@@ -17,6 +17,7 @@ public interface IMovementRelocationEffects
 {
     void MoveCursor(MapPoint point);
     void EnsureOriginVisible(MapPoint point);
+    void EnsureMovementVisible(MovementSlide movement, int owner) => EnsureOriginVisible(movement.Origin);
     void Landing(MovementLandingNotice notice);
     void Publish();
     void Redraw(MapPoint point);
@@ -81,7 +82,7 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
         }
         if (seen)
         {
-            Present(() => effects.EnsureOriginVisible(step.From));
+            Present(() => effects.EnsureMovementVisible(new(new(slot, world.Entities.Units.At(slot).Token), step.From, step.To, step.Direction), step.Owner));
             if (originOcean && step.DestinationTerrain != Terrain.Ocean && observer != step.Owner && step.Owner != 0
                 && rules.Units[unit.Type.Value].Domain == RuleDomain.Land)
             {

@@ -810,7 +810,9 @@ internal sealed partial class MapControl : Control
 
     private void TrackIfNeeded()
     {
-        if (!display.FollowActive || scene is not { } known || known.Annotations.ActiveUnit is not UnitTarget target ||
+        // Production play follows actual activation and disclosed relocation
+        // events. A revision or resize by itself must not undo inspection.
+        if (PlayInput || !display.FollowActive || scene is not { } known || known.Annotations.ActiveUnit is not UnitTarget target ||
             known.Locate(target) is not { } point || !known.InRegion(point) || Bounds.Width <= 0 || Bounds.Height <= 0)
         {
             return;

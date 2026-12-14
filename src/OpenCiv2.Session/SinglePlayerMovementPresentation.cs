@@ -34,6 +34,12 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public void FocusSelectedUnit(UnitSlot unit, MapPoint position) => Focus(position);
     public void MoveCursor(MapPoint point) => Focus(point);
     public void EnsureOriginVisible(MapPoint point) => Focus(point);
+    public Action<MovementSlide, int>? Follow { get; init; }
+    public void EnsureMovementVisible(MovementSlide movement, int owner)
+    {
+        EnsureOriginVisible(movement.Origin);
+        Follow?.Invoke(movement, owner);
+    }
     public void StopBlinking() => Publish();
     public void FlushInput() { }
     public Action<int>? EnemyPause { get; init; }
