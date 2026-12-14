@@ -282,6 +282,8 @@ internal sealed partial class InteractionDialogView : UserControl
             textLabel.Text = "";
             AutomationProperties.SetName(textInput, "Text reply");
             replyInput?.Clear();
+            if (console is not null)
+            { console.IsExpanded = false; }
             textInput.IsVisible = textLabel.IsVisible = false;
             foreach (var button in buttons.Values)
             {
@@ -787,7 +789,14 @@ internal sealed partial class InteractionDialogView : UserControl
             Cancel = new Button { Content = research is not null ? "Back" : cargo is not null ? "Return to cargo" : "Cancel command", HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetAutomationId(Cancel, "dialog.cancel");
             Cancel.Click += (_, _) => Respond(identity, null);
-            body.Children.Add(Cancel);
+            if (console is null)
+            { body.Children.Add(Cancel); }
+            else
+            {
+                // Replacing a decision must keep tools after every player action.
+                console.IsExpanded = false;
+                body.Children.Insert(body.Children.IndexOf(console), Cancel);
+            }
             if (mission is not null && mission.SeparateCancel && view.Spec.Cancellable)
             {
                 Cancel.Content = "Cancel";

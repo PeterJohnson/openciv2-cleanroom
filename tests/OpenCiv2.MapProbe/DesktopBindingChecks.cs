@@ -147,10 +147,14 @@ internal static class DesktopBindingChecks
             var staleDialog = dialog.Model!.Identity;
             var staleChoice = dialog.Choices[1];
             dialog.TextEditor.Text = secret + " text";
+            var body = (StackPanel)dialog.Cancel.Parent!;
+            var tools = body.Children.OfType<Expander>().Single(e => e.Content == dialog.ReplyInput);
+            Require(body.Children.Last() == tools && !tools.IsExpanded, "reply console follows all actions and opens collapsed");
+            tools.IsExpanded = true;
             dialog.ReplyInput!.Text = secret + " reply";
             Click(dialog.Cancel);
             view.Tick(resume: false);
-            Require(dialog.Model is null && dialog.ReplyInput.Text == "", "withdrawn reply console cleared");
+            Require(dialog.Model is null && dialog.ReplyInput.Text == "" && !tools.IsExpanded, "withdrawn reply console cleared");
             console.Text = secret + " console draft";
             Click(Find<Button>(view, "single-player.console.previous"));
             Require(console.Text == "private.prompt", "previous retrieves the submitted command");

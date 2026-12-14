@@ -2564,6 +2564,20 @@ cheats, a unit, improvement, wonder and a spaceship component choice without
 spending city shields or gold. These grants and city removal require
 single-player cheat mode. They confer no hotseat authority.
 
+## Shared prompt order
+
+[Desktop retest](validation/m5a-prompt-order.json) repeats the 12
+city-action checks per size. The production list now shows another row
+at 800×600. The reply console stays below the choices and Cancel after
+repeated prompts. Both seats expand the reply console in the
+[binding checks](validation/m5a-visor-controls.json), write private text,
+dismiss, and verify collapse and clearing. Rebinding rejects stale replies.
+The 1,591 advisor checks include French option labels after removal of
+the source directory, a literal ampersand and keyboard selection. The
+first advisor process was terminated. Its isolated rerun passed.
+See [Options and privacy](#options-and-privacy), [Event authoring](#event-authoring)
+and [File selection](#file-selection) for field, list and numeric controls.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2596,7 +2610,7 @@ single-player cheat mode. They confer no hotseat authority.
 | OP06 | Turn timer · N01/N03/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
-| OP09 | Menu or shared prompt · P04/P05 | open | — |
+| OP09 | Menu or shared prompt · P04/P05 | open | [Shared prompt order](#shared-prompt-order). Long translated layout review remains. |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
 | MP02 | Orders and end turn · F04/U04/W04 | desktop checked | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). [Turn routes](#turn-routes). |
 | MP03 | Select from stack · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
