@@ -2265,6 +2265,28 @@ selected the first command tagged editor instead of Edit world. The
 retest distinguished general and dedicated commands. Password-prompt
 and first scenario warnings have editor coverage. No network result.
 
+## Map visibility and human control
+
+[Two generated X11 runs](validation/m5a-observer.json) with installed
+data and `--cheat-review` passed 18 checks each. At both sizes inspect
+the ten map choices and the separate roster of three living civilizations
+plus No human. Check Shift+F2, Shift+F3, menu commands and cancellation.
+Apply Reveal all and Normal view. Y and repeated Shift+Y toggle the
+full map once per press. In the Japanese view, Y preserves slot 2 as
+the view and local human. On returning to Roman view, Normal view clears
+the view slot. Transfer control to the Japanese and back during turn one.
+The named view retained the cursor on unexplored ground. Its minimap
+showed known land. The human transfer followed the new active unit.
+
+The initial dropdown left selection unresolved. Escape missed a list
+after menu dismissal. Pilots also showed duplicate Roman labels and
+a stale full-map message. The final roster identifies slot zero and
+inactive slots. The status follows current visibility. The driver now
+waits for menu layout after rebinding. An older probe expected a combo
+box and an extra close. The [control rerun](validation/m5a-mode10-controls.json)
+checks the dedicated list, command return, stale rejection, No human,
+round pause and restoration alongside private and bundled play.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2400,7 +2422,7 @@ and first scenario warnings have editor coverage. No network result.
 | EN05 | Scenario conclusion and continued play · S01/V08 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | ED01 | Toggle Cheat · S03 §2 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | ED02 | Create Unit · S03 §4 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
-| ED03 | Reveal Map and human assignment · S03 §3 | open | — |
+| ED03 | Reveal Map and human assignment · S03 §3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | ED04 | Year, funds and civilization edits · S03 §3 | open | — |
 | ED05 | Research and technology edits · S03 §3 | open | — |
 | ED06 | Change Terrain or Destroy Units · S03 §§3–4 | open | — |
@@ -2510,8 +2532,8 @@ the specification does not remove the menu test.
 | 606 | SP01 | F12 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
 | 701 | ED01 | Ctrl+K | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | 711 | ED02 | Shift+F1 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
-| 712 | ED03 | Shift+F2 | open | — |
-| 713 | ED03 | Shift+F3 | open | — |
+| 712 | ED03 | Shift+F2 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
+| 713 | ED03 | Shift+F3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | 721 | ED04 | Shift+F4 | open | — |
 | 722 | ED04 | Shift+F5 | open | — |
 | 731 | ED05 | Shift+F6 | open | — |

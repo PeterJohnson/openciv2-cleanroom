@@ -90,8 +90,8 @@ internal static partial class DesktopEditorChecks
                 (int Command, string Scope, string Control)[] routes =
                 [
                     (0x711, "Create units", "creation.type"),
-                    (0x712, "Human control and map view", "control.choice"),
-                    (0x713, "Human control and map view", "control.choice"),
+                    (0x712, "Human control and map view", "control.roster"),
+                    (0x713, "Human control and map view", "control.roster"),
                     (0x721, "Civilizations and turn", "civilization.value"),
                     (0x722, "Destroy units or civilization", "destruction.civilization"),
                     (0x731, "Technologies and research", "technology.complete-research"),
@@ -130,8 +130,10 @@ internal static partial class DesktopEditorChecks
                     "menu treasury draft applies to the human civilization");
                 Click(Open(0x721)); ((TextBox)editor.Controls["civilization.value"]).Text = "37"; Press("civilization.apply"); Press("close");
                 Require(game.Editor.InspectCivilizations()!.Turn == 37, "menu Year edits the turn through the existing calendar conversion");
-                Click(Open(0x712)); var reveal = (ComboBox)editor.Controls["control.choice"];
-                reveal.SelectedIndex = reveal.Items.Cast<string>().ToList().IndexOf("Reveal all"); Press("control.apply"); Press("close");
+                Click(Open(0x712)); var reveal = (ListBox)editor.Controls["control.roster"];
+                reveal.SelectedIndex = reveal.Items.Cast<ListBoxItem>().ToList().FindIndex(item => Equals(item.Content, "Reveal all"));
+                Press("control.apply");
+                Require(!editor.IsVisible, "applying a map choice returns to play");
                 Require(game.Editor.InspectControl()!.Revealed, "menu Reveal applies through the existing control port");
                 var stale = Open(0x752);
                 Require(game.Editor.Apply(new(WorldEditKind.ToggleMode)).Accepted, "disable editing after menu capture");

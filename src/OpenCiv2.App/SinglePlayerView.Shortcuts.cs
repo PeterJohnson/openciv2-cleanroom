@@ -68,6 +68,10 @@ internal sealed partial class SinglePlayerView
             { credits.HandleKey(e); }
             return;
         }
+        if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && !gameMenu.IsOpen && !dialog.IsVisible && hotseatGate?.IsVisible != true
+            && editor?.CancelObserverChoice() == true)
+        { e.Handled = true; return; }
         // A popup or the window can retain focus when the underlying map is disabled.
         if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
             && advisors.IsEffectivelyVisible && advisors.IsEffectivelyEnabled && AdvisorAccess
@@ -108,6 +112,21 @@ internal sealed partial class SinglePlayerView
             if (heldShortcuts.Add(e.Key))
             { DismissGuide(); }
             e.Handled = true;
+            return;
+        }
+        // P05 character Y changes only the full-map bit. Shift+F2 owns the view chooser.
+        if (e.Key == Key.Y && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
+            && owner is SinglePlayerDesktopGame local && editor?.IsVisible != true
+            && !cityManagement.IsVisible && !advisors.IsVisible && !map.Targeting && !map.Dropping
+            && local.Editor.InspectControl() is { } current)
+        {
+            e.Handled = true;
+            if (heldShortcuts.Add(e.Key))
+            {
+                var result = local.Editor.ApplyControl(new(ControlWorldEditKind.ToggleReveal, current.Revision));
+                feedback = result.Accepted ? "" : "Map view unavailable";
+                Refresh();
+            }
             return;
         }
         if (e.KeyModifiers == KeyModifiers.None && HandlePlayKey(e))

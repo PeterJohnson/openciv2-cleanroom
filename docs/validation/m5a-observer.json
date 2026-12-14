@@ -1,0 +1,266 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode10.json",
+    "sha256": "285514eabdfc9e243527f6d1faa92ae7ecc705e83e9112d542d43233d93733a9",
+    "count": 18,
+    "build": "673c336552bce1dd197df0dc325d32452e8d1012c3e9650d23af5bcfda529dc3",
+    "sdk": "11.0.101",
+    "driver": "fbff2a3eaf19914f871bccbc9e85b6b7af0e23883034b67851b6d1accd93b1bf",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "reveal-draft",
+        "sha256": "5d98b8f65e431564ea3f0bf776066d713e1dea61273edc663712e9c359989749",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Reveal map"
+      },
+      {
+        "name": "revealed",
+        "sha256": "24104dd3db55ba72cdfb7b02561d75eaf4536215ce3b1b799871aecd130c24f2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": true,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "normal",
+        "sha256": "d429a15645913bacc73fd0c883a6257b88d3fade4fe810c4d1a17d4568954d55",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "named-view",
+        "sha256": "1d86083417b905fa3d8c6bd391a37069327597201bfc205f5b91a022cf9db393",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": 2,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "human-draft",
+        "sha256": "801633a98468ac6619a687ed9c34f9d631ed79b329bd57e906d081164b1d2234",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "human-selected",
+        "sha256": "268a1ae0aa4f6f18396f11a9c8ae05f5016f5808c20ab46cf813124d18b53d32",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "second-human",
+        "sha256": "be56c3b8d799372854f686d056362befbbf59234f61f52980e31022de9162735",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "first-human",
+        "sha256": "d429a15645913bacc73fd0c883a6257b88d3fade4fe810c4d1a17d4568954d55",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode10.json",
+    "sha256": "92d58f027fea4319734c737167cba5e164ad5800b197cdb51045fe704f9f111f",
+    "count": 18,
+    "build": "673c336552bce1dd197df0dc325d32452e8d1012c3e9650d23af5bcfda529dc3",
+    "sdk": "11.0.101",
+    "driver": "fbff2a3eaf19914f871bccbc9e85b6b7af0e23883034b67851b6d1accd93b1bf",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "reveal-draft",
+        "sha256": "4e9690885936ffbe8fed833df91fdccc794bd7e2c157da0c92bd45796568cb71",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Reveal map"
+      },
+      {
+        "name": "revealed",
+        "sha256": "a1ef01ecc4d09e75cb94aa2d4ed0be70ae14c1e6e6d3684f548d480e1d1c7353",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": true,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "normal",
+        "sha256": "6ccf4f88f19c7ec635310add9d804652acca26a20ea0fa4a9e0f839a6bcbf266",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "named-view",
+        "sha256": "23edbe0eb028f9e601c7d0d4f90084753ebf1d2345e150adadc1371e17e0afe4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": 2,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "human-draft",
+        "sha256": "5f05c5dddfcf069ec007514adc1bed5504fe9396b492729c3f01ff407e56c697",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "human-selected",
+        "sha256": "6ab101445b2ac82241caf26c4a58140deeea9bec97d6ee10c972684ea50888b5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Choose human player"
+      },
+      {
+        "name": "second-human",
+        "sha256": "cdcb923741e8dea14f1ca00e5478d94f8fa2a3ca65c08f35d985b5930090ee59",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 2,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "first-human",
+        "sha256": "6ccf4f88f19c7ec635310add9d804652acca26a20ea0fa4a9e0f839a6bcbf266",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  }
+]

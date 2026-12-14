@@ -26,7 +26,8 @@ internal sealed partial class WorldEditorView : Border
         TextWrapping = TextWrapping.Wrap
     };
     private readonly ScrollViewer content;
-    private bool modeOnly, placing;
+    private bool modeOnly, placing, choosingObserver;
+    private bool SingleAction => modeOnly || placing || choosingObserver;
     internal string CreationFeedback => ((TextBlock)creation.Controls["feedback"]).Text ?? "";
     internal int? TypeCount => creation.Inspection?.Types.Count;
     private string? modeNotice;
@@ -104,7 +105,7 @@ internal sealed partial class WorldEditorView : Border
         terrain = new(editor, changed);
         creation = new(editor, follow, changed, icons);
         destruction = new(editor, follow, changed);
-        control = new(editor, changed);
+        control = new(editor, changed, Close);
         foreach (var item in control.Controls)
         { Controls.Add("control." + item.Key, item.Value); }
         foreach (var control in destruction.Controls)
@@ -302,7 +303,7 @@ internal sealed partial class WorldEditorView : Border
         }
         KeyDown += (_, e) =>
         {
-            if (IsVisible && (modeOnly || placing) && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+            if (IsVisible && SingleAction && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
             { e.Handled = true; Close(); }
         };
         objects.SelectionChanged += (_, _) =>
@@ -361,15 +362,25 @@ internal sealed partial class WorldEditorView : Border
         position = point;
         modeOnly = action == DesktopWorldEditorAction.Toggle;
         placing = action == DesktopWorldEditorAction.CreateUnit;
+        choosingObserver = action is DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal;
+        control.QuickChoice = choosingObserver;
         modeNotice = null;
-        MaxWidth = modeOnly ? 482 : 844;
-        VerticalAlignment = modeOnly || placing ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+        MaxWidth = modeOnly ? 482 : choosingObserver ? 530 : 844;
+        VerticalAlignment = SingleAction ? VerticalAlignment.Center : VerticalAlignment.Stretch;
         content.Offset = default;
         if (scenarioMode is not null)
         { scenarioMode.IsVisible = !modeOnly; }
-        toggle.IsVisible = !modeOnly && !placing;
-        state.IsVisible = !placing;
-        title.Text = modeOnly ? "Cheat mode" : placing ? "Create unit" : $"World editor · {point.X}, {point.Y}";
+        toggle.IsVisible = !SingleAction;
+        state.IsVisible = !placing && !choosingObserver;
+        feedback.IsVisible = !placing && !choosingObserver;
+        title.Text = action switch
+        {
+            DesktopWorldEditorAction.Reveal => "Reveal map",
+            DesktopWorldEditorAction.Human => "Choose human player",
+            DesktopWorldEditorAction.Toggle => "Cheat mode",
+            DesktopWorldEditorAction.CreateUnit => "Create unit",
+            _ => $"World editor · {point.X}, {point.Y}"
+        };
         feedback.Text = "";
         confirmation.IsVisible = false;
         IsVisible = true;
@@ -382,14 +393,21 @@ internal sealed partial class WorldEditorView : Border
         Load();
         if (action is { } opened)
         { SelectClassicAction(opened); }
-        if ((modeOnly || placing) && IsVisible)
+        if (SingleAction && IsVisible)
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                if ((modeOnly || placing) && IsEffectivelyVisible && !IsKeyboardFocusWithin)
-                { Controls[placing ? "creation.type" : Confirming ? "decline" : "close"].Focus(); }
+                if (SingleAction && IsEffectivelyVisible && !IsKeyboardFocusWithin)
+                { Controls[choosingObserver ? "control.roster" : placing ? "creation.type" : Confirming ? "decline" : "close"].Focus(); }
             }, Avalonia.Threading.DispatcherPriority.Input);
         }
+    }
+    internal bool CancelObserverChoice()
+    {
+        if (!choosingObserver || !IsEffectivelyVisible || !IsEffectivelyEnabled)
+        { return false; }
+        Close();
+        return true;
     }
     private void Close()
     {
@@ -489,9 +507,9 @@ internal sealed partial class WorldEditorView : Border
             if (status.PasswordCount == 0)
             { state.Text = modeNotice ?? (confirmation.IsVisible ? "This choice affects the entire game." : "Cheat mode is unavailable."); }
         }
-        if (placing && scenarioMode is not null)
+        if (SingleAction && scenarioMode is not null)
         { scenarioMode.IsVisible = false; }
-        scope.IsVisible = !modeOnly && !placing && status.Enabled;
+        scope.IsVisible = !SingleAction && status.Enabled;
         scope.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         control.IsVisible = status.Enabled && scope.SelectedIndex == 7;
         control.IsEnabled = status.ControlAvailable && !confirmation.IsVisible && !modeDraft;

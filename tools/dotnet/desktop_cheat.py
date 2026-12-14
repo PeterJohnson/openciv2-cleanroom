@@ -8,7 +8,12 @@ import write_identity as identity
 
 def check_mode(driver, window, wait, read, args, checks):
     def menu(code):
-        driver.play_command(window, wait, "single-player.menu/classic.CHEAT/" + code)
+        # A change of observer rebuilds menu controls. Wait for the new layout.
+        path = "single-player.menu/classic.CHEAT/" + code
+        wait(lambda s: not s["editorOpen"] and (s.get("menu") or {}).get(path)
+             and s["menu"][path][-1]["enabled"])
+        time.sleep(.25)
+        driver.play_command(window, wait, path)
 
     def capture(name, state):
         path = Path(str(args.output) + "." + name + ".png")
@@ -17,7 +22,7 @@ def check_mode(driver, window, wait, read, args, checks):
         height = 600 if args.gesture_width == 800 else 850
         size = subprocess.check_output(["identify", "-format", "%wx%h", str(path)]).decode()
         assert size == f"{args.gesture_width}x{height}"
-        checks.append(dict(name=name, sha256=identity.sha(path), mode=state["editMode"], title=state.get("editorHeading")))
+        checks.append(dict(name=name, sha256=identity.sha(path), mode=state["editMode"], view=state.get("editorView"), title=state.get("editorHeading")))
 
     def mode(enabled, remembered):
         return wait(lambda s: not s.get("editorOpen") and s.get("editMode") == dict(Enabled=enabled, EverCheated=remembered)
@@ -58,6 +63,89 @@ def check_mode(driver, window, wait, read, args, checks):
         driver.click(window, box)
         time.sleep(.25)
 
+    def selector(name):
+        return wait(lambda s: s.get("editorHeading") == name and
+                    (s["editorControls"].get("control.roster") or {}).get("height", 0) > 0)
+
+    def revealed(value):
+        return wait(lambda s: not s["editorOpen"] and (s.get("editorView") or {}).get("Revealed") == value
+                    and s["editorView"]["LocalHuman"] == active["editorView"]["LocalHuman"])
+
+    def apply(name):
+        driver.click(window, selector(name)["editorControls"]["control.apply"])
+
+    assert not active["editorView"]["Revealed"]
+    menu("712")
+    reveal = selector("Reveal map")
+    assert not reveal["editorControls"]["scope"] and not reveal["editorControls"]["control.action"]
+    capture("reveal-draft", reveal)
+    driver.key("Escape")
+    assert revealed(False)["play"]["Observation"] == active["play"]["Observation"]
+    driver.chord("Shift_L", "F2")
+    apply("Reveal map")
+    capture("revealed", revealed(True))
+    driver.key("y")
+    hidden = revealed(False)
+    assert hidden["editorView"] == active["editorView"]
+    driver.chord("Shift_L", "y", repeat=True)
+    revealed(True)
+    menu("712")
+    apply("Reveal map")
+    capture("normal", revealed(False))
+    # View a named civilization. Y must preserve ViewCiv even when it is non-null.
+    driver.chord("Shift_L", "F2")
+    box = selector("Reveal map")["editorControls"]["control.roster"]
+    driver.click(window, dict(box, y=box["y"] + 56, height=28))
+    time.sleep(.2)
+    apply("Reveal map")
+    viewed = wait(lambda s: not s["editorOpen"] and (s.get("editorView") or {}).get("ViewCivilization") == 2)
+    assert viewed["editorView"]["LocalHuman"] == 2
+    driver.key("y")
+    wait(lambda s: s["editorView"]["Revealed"] and s["editorView"]["ViewCivilization"] == 2)
+    driver.key("y")
+    capture("named-view", wait(lambda s: s.get("editorView") == viewed["editorView"]))
+    menu("712")
+    box = selector("Reveal map")["editorControls"]["control.roster"]
+    driver.click(window, dict(box, y=box["y"] + 28, height=28))
+    time.sleep(.2)
+    apply("Reveal map")
+    assert revealed(False)["editorView"]["ViewCivilization"] == 1
+    menu("712")
+    apply("Reveal map")
+    assert revealed(False)["editorView"]["ViewCivilization"] is None
+    menu("713")
+    human = selector("Choose human player")
+    assert not human["editorControls"]["control.apply"]["enabled"]
+    capture("human-draft", human)
+    driver.click(window, human["editorControls"]["control.cancel"])
+    revealed(False)
+    driver.chord("Shift_L", "F3")
+    human = selector("Choose human player")
+    box = human["editorControls"]["control.roster"]
+    driver.click(window, dict(box, height=30))
+    wait(lambda s: s["editorControls"]["control.apply"]["enabled"])
+    capture("human-selected", selector("Choose human player"))
+    driver.key("Escape")
+    revealed(False)
+    # Transfer to another live slot and return to the same turn and owner.
+    driver.chord("Shift_L", "F3")
+    box = selector("Choose human player")["editorControls"]["control.roster"]
+    driver.click(window, dict(box, y=box["y"] + 28, height=28))
+    wait(lambda s: s["editorControls"]["control.apply"]["enabled"])
+    apply("Choose human player")
+    other = wait(lambda s: not s["editorOpen"] and s.get("editorView") and
+                 s["editorView"]["LocalHuman"] != active["editorView"]["LocalHuman"])
+    assert other["play"]["Turn"] == active["play"]["Turn"]
+    capture("second-human", other)
+    menu("713")
+    box = selector("Choose human player")["editorControls"]["control.roster"]
+    driver.click(window, dict(box, height=28))
+    wait(lambda s: s["editorControls"]["control.apply"]["enabled"])
+    apply("Choose human player")
+    returned = revealed(False)
+    assert returned["play"]["Turn"] == active["play"]["Turn"]
+    capture("first-human", returned)
+    active = returned
     menu("711")
     panel = creation()
     assert panel["editorControls"]["creation.portrait"]

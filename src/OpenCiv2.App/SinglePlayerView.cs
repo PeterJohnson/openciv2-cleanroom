@@ -1838,7 +1838,7 @@ internal sealed partial class SinglePlayerView : UserControl
             : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
         if (owner is SinglePlayerDesktopGame single && single.Editor.Status.Enabled)
-        { turnMessage.Text = "Cheat mode  ·  " + turnMessage.Text; }
+        { turnMessage.Text = (single.Editor.InspectControl()?.Revealed == true ? "Cheat mode · Full map  ·  " : "Cheat mode  ·  ") + turnMessage.Text; }
         ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (!wasOpen && cityManagement.IsVisible && cityManagement.IsEnabled)
@@ -2057,6 +2057,9 @@ internal sealed partial class SinglePlayerView : UserControl
         editorConfirming = editor?.Confirming == true,
         creationDraft = editor?.IsVisible == true && editor.TypeCount is { } count
             ? new { types = count, feedback = editor.CreationFeedback } : null,
+        editorView = owner is SinglePlayerDesktopGame local && boundPlayer is not null && owner.Ready
+            && local.Editor.InspectControl() is { } control
+            ? new { control.Revealed, control.ViewCivilization, control.LocalHuman, control.PlayerActive } : null,
         editMode = owner is SinglePlayerDesktopGame game && boundPlayer is not null && owner.Ready
             ? new { game.Editor.Status.Enabled, game.Editor.Status.EverCheated } : null,
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,

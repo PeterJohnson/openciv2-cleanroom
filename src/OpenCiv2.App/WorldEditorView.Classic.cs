@@ -81,6 +81,7 @@ internal sealed partial class WorldEditorView
         }
         feedback.Text = action switch
         {
+            DesktopWorldEditorAction.Reveal or DesktopWorldEditorAction.Human or DesktopWorldEditorAction.CreateUnit => "",
             DesktopWorldEditorAction.CompleteResearch => "Choose a civilization, then Complete current research to use the normal research award flow.",
             DesktopWorldEditorAction.Technologies => "Choose a civilization and technology, then give or remove knowledge directly.",
             DesktopWorldEditorAction.Government => "Choose a civilization, then Force government to open its government selection.",
