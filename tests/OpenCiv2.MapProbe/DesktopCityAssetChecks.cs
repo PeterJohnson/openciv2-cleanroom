@@ -57,7 +57,7 @@ internal static partial class DesktopEditorChecks
                 string accepted = content.Resources.Graphics.Identity;
                 picker.Next = Task.FromResult<ClassicAssetSelection?>(RuleChosen(ClassicAssetKind.Flag)); Click("city-images.choose");
                 Click("city-images.import-all");
-                var scroll = (ScrollViewer)view.Child!; scroll.Background = Brushes.White;
+                var scroll = view.EditorScroll; scroll.Background = Brushes.White;
                 scroll.Measure(new Size(800, 700)); scroll.Arrange(new Rect(0, 0, 800, 700)); scroll.UpdateLayout();
                 controls["city-images.confirm"].BringIntoView(); Dispatcher.UIThread.RunJobs();
                 Require(controls["city-images.confirm"].TranslatePoint(new Point(0, 0), scroll) is { Y: >= 0 and < 700 }, "city confirmation is reachable in the small editor viewport");

@@ -43,7 +43,27 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
         begin = Button("begin", "Begin editing technology rules", Begin);
         Field("technology", "Technology", rows);
         Register("icon", icon);
-        editing.Children.Add(icon);
+        var help = new Expander
+        {
+            Header = "Technology help and dependencies",
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            Content = new StackPanel
+            {
+                Spacing = 5,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "Choose None for an empty prerequisite. No makes the advance unavailable. Stage a name separately from its prerequisites, epoch and AI values. Select Apply all to check the complete tree and write the rules.",
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    new TextBlock { Text = "Current game usage before applying the draft", FontWeight = FontWeight.Bold },
+                    new ScrollViewer { Content = usage, MaxHeight = 130 }
+                }
+            }
+        };
+        Register("help", help);
+        editing.Children.Add(new DockPanel { Children = { icon, help } });
         Field("name", "Name (up to 19 characters)", name);
         rename = Button("rename", "Stage name", Rename);
         editing.Children.Add(rename);
@@ -55,8 +75,6 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
         Field("civilized", "Civilized AI modifier (−128 to 127)", civilized);
         stageFields = Button("stage", "Stage fields", StageFields);
         editing.Children.Add(new WrapPanel { Children = { stageFields, Button("discard", "Discard row changes", Load) } });
-        editing.Children.Add(new TextBlock { Text = "Current game usage (before applying this session)", FontWeight = FontWeight.Bold });
-        editing.Children.Add(new ScrollViewer { Content = usage, MaxHeight = 180 });
         openImages = Button("images", "Import images…", () => { images?.Load(); Refresh(); });
         openImages.IsVisible = assetPort is IRuleAssetPreviewSource;
         editing.Children.Add(openImages);
@@ -96,7 +114,7 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
     private void Register(string id, Control control)
     { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-technology." + id); }
     private void Field(string id, string label, Control control)
-    { Register(id, control); AutomationProperties.SetName(control, label); editing.Children.Add(new TextBlock { Text = label }); editing.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); editing.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     {
         var button = new Button { Content = label, Margin = new(0, 0, 8, 4) };

@@ -77,7 +77,7 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
             click("civilization.apply")
             return wait(lambda s: s.get("editorStatus") == "Change applied.")
 
-        if args.editor_case == "folder":
+        if args.editor_case in ("rules", "folder"):
             def create(keys, message):
                 click("scenario-mode.name")
                 driver.chord("Control_L", "a")
@@ -95,9 +95,55 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
             capture("existing", create("taken", "already exists"))
             capture("written", create("desktop", "initial SCN written"))
             close()
+            if args.editor_case == "rules":
+                sections = [
+                    ("rule-technology", "Technology rules"), ("city-images", "City graphics"),
+                    ("rule-cosmic", "Cosmic rules"), ("rule-improvement", "Improvement and wonder rules"),
+                    ("rule-terrain", "Terrain rules"), ("rule-tribe", "Tribe rules"),
+                    ("rule-unit", "Unit rules"), ("events", "Events")
+                ]
+                for i, (prefix, heading) in enumerate(sections, 1):
+                    path = "single-player.menu/classic.EDITOR/" + str(801 + i)
+                    driver.play_command(window, wait, path)
+                    target = prefix + (".close" if prefix == "city-images" else ".begin")
+                    panel = control(target)
+                    assert panel["editorHeading"] == heading and not panel["editorControls"]["scope"]
+                    capture(prefix + "-entry", panel)
+                    close()
+                    driver.chord("Control_L", str(i), shift=True)
+                    assert control(target)["editorHeading"] == heading
+                    if prefix == "city-images":
+                        click("city-images.target")
+                        time.sleep(.3)
+                        driver.key("End")
+                        driver.key("Return")
+                        time.sleep(.5)
+                        capture("city-walled", control("city-images.current-image"))
+                    else:
+                        click(target)
+                        time.sleep(.6)
+                        panel = read()
+                        capture(prefix + "-draft", panel)
+                        assert panel["editorControls"][prefix + ".cancel"], prefix
+                        if prefix in ("rule-unit", "rule-terrain", "rule-tribe", "rule-improvement", "rule-technology"):
+                            suffix = ".icon" if prefix in ("rule-improvement", "rule-technology") else ".art"
+                            assert panel["editorControls"][prefix + suffix], prefix
+                        if prefix in ("rule-technology", "rule-cosmic"):
+                            click(prefix + ".help")
+                            time.sleep(.4)
+                            capture(prefix + "-help", read())
+                            expanded = read()["editorControls"][prefix + ".help"]
+                            driver.click(window, dict(expanded, height=30))
+                            wait(lambda s: s["editorControls"][prefix + ".help"]["height"] < expanded["height"])
+                    close()
             driver.chord("Control_L", "f")
             capture("disabled", wait(lambda s: s.get("editorStatus") == "Scenario mode updated."))
             close()
+            if args.editor_case == "rules":
+                driver.chord("Control_L", "k")
+                mode(False, True)
+                return
+
             def picker():
                 deadline = time.monotonic() + 12
                 while time.monotonic() < deadline:

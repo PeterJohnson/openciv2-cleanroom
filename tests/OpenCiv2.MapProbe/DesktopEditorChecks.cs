@@ -258,7 +258,7 @@ internal static partial class DesktopEditorChecks
             Snapshot("civilization-names-draft.png");
             byte[] beforeNameLayout = NativeWorldRecordCodec.Encode(runtime.World);
             byte[] beforeNameRules = NativeProcessCodec.Encode(runtime.Process);
-            Resize(840, 640); ((ScrollViewer)editor.Child!).ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Layout();
+            Resize(840, 640); editor.EditorScroll.ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Layout();
             Snapshot("civilization-names-small.png");
             var applyNames = editor.Controls["civilization.apply"];
             var applyPosition = applyNames.TranslatePoint(new(0, 0), view)!.Value;
@@ -269,7 +269,7 @@ internal static partial class DesktopEditorChecks
             Resize(1200, 850); ClickEditor("civilization.apply");
             Require(runtime.World.Names[selectedSlot].Leader == acceptedName && runtime.World.Names[selectedSlot].Tribe == "People 世界"
                 && runtime.World.Names[selectedSlot].Adjective == "Named", "name Apply accepts all three fields and 23 Unicode characters");
-            ((ScrollViewer)editor.Child!).Offset = new(0, 0);
+            editor.EditorScroll.Offset = new(0, 0);
             ChooseCivilization("Set treasury"); ((TextBox)editor.Controls["civilization.value"]).Text = "999";
             var fresh = game.Editor.InspectCivilizations()!;
             game.Editor.ApplyCivilization(new(CivilizationWorldEditKind.Treasury, fresh.Revision, selectedCiv.Slot, 111));

@@ -12,6 +12,11 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
     private sealed record Choice(int Value, string Label, bool Imported = false)
     { public override string ToString() => Label; }
     private readonly ITerrainRuleEditor port;
+    private readonly RuleIconSource? icons;
+    private readonly Grid tileArt = new();
+    private readonly RuleIconControl relief = new() { Width = 104, Height = 55 };
+    private readonly RuleIconControl resource = new() { Width = 104, Height = 55 };
+    private readonly RuleIconControl art = new() { Width = 104, Height = 55, IsVisible = false };
     private readonly Action changed;
     private readonly RuleAssetImportPanel? images;
     private readonly Button openImages;
@@ -32,15 +37,21 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
     private int Row => rows.SelectedIndex >= 0 && rows.SelectedIndex < selectable.Length ? selectable[rows.SelectedIndex] : -1;
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal TerrainRuleEditorPanel(ITerrainRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null)
+    internal TerrainRuleEditorPanel(ITerrainRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null, RuleIconSource? icons = null)
     {
         this.port = port;
+        this.icons = icons;
+        Register("art", art);
         this.changed = changed;
         Spacing = 10;
         Register("state", state);
         Register("feedback", feedback);
         begin = Button("begin", "Begin editing terrain rules", Begin);
         Field("terrain", "Terrain or resource", rows, editing);
+        tileArt.Children.Add(art);
+        tileArt.Children.Add(relief);
+        tileArt.Children.Add(resource);
+        editing.Children.Add(tileArt);
         Field("name", "Name (up to 14 characters)", name, editing);
         rename = Button("rename", "Stage name", Rename);
         editing.Children.Add(rename);
@@ -106,7 +117,7 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
     private void Register(string id, Control control)
     { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-terrain." + id); }
     private void Field(string id, string label, Control control, StackPanel parent)
-    { Register(id, control); AutomationProperties.SetName(control, label); parent.Children.Add(new TextBlock { Text = label }); parent.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); parent.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     { var button = new Button { Content = label, Margin = new(0, 0, 8, 4) }; Register(id, button); button.Click += (_, _) => action(); return button; }
     private static int[] Scalars(TerrainRuleValues f) => [f.Movement, f.Defense, f.Food, f.Shields, f.Trade, f.IrrigationBonus, f.IrrigationTime, f.MiningBonus, f.MiningTime];
@@ -173,6 +184,11 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
     }
     internal void Refresh(bool? available = null)
     {
+        var layers = Open ? icons?.Terrain(Row) : null;
+        string tile = rows.SelectedItem?.ToString() ?? "Terrain";
+        art.Show(layers?.ElementAtOrDefault(0), tile);
+        relief.Show(layers?.ElementAtOrDefault(1), tile);
+        resource.Show(layers?.ElementAtOrDefault(2), tile);
         if (available.HasValue)
         { canBegin = available.Value; }
         if (Open && Row >= 0)

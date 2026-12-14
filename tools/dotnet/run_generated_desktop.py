@@ -275,7 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
-    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder'], help='Focus --cheat-review on one action family.')
+    parser.add_argument('--editor-case', choices=['civilization', 'knowledge', 'ground', 'objects', 'king', 'parameters', 'folder', 'rules'], help='Focus --cheat-review on one action family.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -321,6 +321,8 @@ def main():
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     if args.cheat_review:
         leaves.add('menu.txt')
+    if args.editor_case == 'rules':
+        leaves.update({'debug.txt', 'icons.gif', 'terrain1.gif', 'terrain2.gif', 'cities.gif', 'units.gif', 'improve.gif'})
     if args.civilopedia:
         leaves.update({'credits.txt', 'mpcredits.txt', 'fcredits.txt', 'scredits.txt'})
         leaves.update({'describe.txt', 'pedia.txt', 'menu.txt', 'units.gif', 'icons.gif', 'improve.gif', 'terrain1.gif', 'terrain2.gif'})
@@ -341,12 +343,12 @@ def main():
         selected_save = root / ('selected' + args.resume.suffix) if args.resume else None
         if selected_save: selected_save.write_bytes(args.resume.read_bytes())
         content_directory = args.content.resolve()
-        if args.record_replay or args.editor_case == 'folder':
+        if args.record_replay or args.editor_case in ('folder', 'rules'):
             content_directory = root / 'content'; content_directory.mkdir()
             for source in args.content.iterdir():
                 if source.is_file() and source.name.lower() in leaves:
                     (content_directory / source.name).write_bytes(source.read_bytes())
-        if args.editor_case == 'folder':
+        if args.editor_case in ('folder', 'rules'):
             parent = content_directory / 'SCENARIO'
             parent.mkdir()
             (parent / 'TAKEN').write_bytes(b'preserve')
@@ -444,7 +446,7 @@ def main():
                 if args.cheat_review:
                     from desktop_cheat import check_mode
                     check_mode(driver, window, wait, read, args, checks, process.pid, root)
-                    if args.editor_case == 'folder':
+                    if args.editor_case in ('folder', 'rules'):
                         assert (parent / 'TAKEN').read_bytes() == b'preserve'
                         scn = parent / 'DESKTOP' / 'DESKTOP.SCN'
                         assert scn.stat().st_size > 1000

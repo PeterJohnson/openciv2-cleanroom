@@ -35,6 +35,18 @@ internal sealed class CosmicRuleEditorPanel : StackPanel
         begin = Button("begin", "Load cosmic defaults", Begin);
         Field("parameter", "Parameter", rows);
         fields.Children.Add(details);
+        var help = new Expander
+        {
+            Header = "Effects help",
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            Content = new TextBlock
+            {
+                Text = "The initial draft uses the selected rules file. Stage value limits the entry to its allowed range. Discard restores the last staged number. Export writes the draft for a later game. The saved game keeps its own values.",
+                TextWrapping = TextWrapping.Wrap
+            }
+        };
+        Register("help", help);
+        fields.Children.Add(help);
         Field("value", "Draft value", value);
         stage = Button("stage", "Stage value", Stage);
         fields.Children.Add(new WrapPanel { Children = { stage, Button("discard", "Discard unstaged value", ShowRow) } });
@@ -60,7 +72,7 @@ internal sealed class CosmicRuleEditorPanel : StackPanel
     private void Register(string id, Control control)
     { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-cosmic." + id); }
     private void Field(string id, string label, Control control)
-    { Register(id, control); AutomationProperties.SetName(control, label); fields.Children.Add(new TextBlock { Text = label }); fields.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); fields.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     { var button = new Button { Content = label, Margin = new(0, 0, 8, 4) }; Register(id, button); button.Click += (_, _) => action(); return button; }
     internal void Load()

@@ -97,7 +97,7 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
     private void Register(string id, Control control)
     { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-improvement." + id); }
     private void Field(string id, string label, Control control)
-    { Register(id, control); AutomationProperties.SetName(control, label); editing.Children.Add(new TextBlock { Text = label }); editing.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); editing.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     {
         var button = new Button { Content = label, Margin = new(0, 0, 8, 4) };

@@ -70,7 +70,7 @@ internal static partial class DesktopEditorChecks
                 Require(rules.Snapshot() == before, "staged improvement and wonder fields leave all live rules unchanged");
                 window.Width = 800; window.Height = 600; Dispatcher.UIThread.RunJobs();
                 view.Measure(new(800, 600)); view.Arrange(new(0, 0, 800, 600)); Dispatcher.UIThread.RunJobs();
-                ((ScrollViewer)editor.Child!).ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Capture("small", 800, 600);
+                editor.EditorScroll.ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Capture("small", 800, 600);
                 Require(panel.Controls["finish"].TranslatePoint(new(0, 0), view) is { Y: >= 0 and < 560 }, "small window reaches improvement Apply all");
                 window.Width = 1050; window.Height = 950; Dispatcher.UIThread.RunJobs();
                 Click("cancel"); Require(rules.Snapshot() == before && File.ReadAllBytes(Path.Combine(home, "RULES.TXT")).AsSpan().SequenceEqual(prior), "cancel preserves rules and original file");

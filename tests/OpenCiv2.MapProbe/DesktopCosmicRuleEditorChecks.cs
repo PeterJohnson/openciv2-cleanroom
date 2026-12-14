@@ -53,6 +53,11 @@ internal static partial class DesktopEditorChecks
                 }
                 Select(0); Require(Value() == "3" && Text("details").Contains("Current game: 255", StringComparison.Ordinal), "defaults distinct from live imports");
                 Set("1.5"); Click("stage"); Require(Text("feedback").Contains("whole decimal", StringComparison.Ordinal) && !panel.Controls["finish"].IsEnabled, "invalid input stays pending");
+                var help = (Expander)panel.Controls["help"];
+                help.IsExpanded = true;
+                Dispatcher.UIThread.RunJobs();
+                help.IsExpanded = false;
+                Require(selector.SelectedIndex == 0 && Value() == "1.5" && !panel.Controls["finish"].IsEnabled, "help preserves selected effect and invalid pending value");
                 Set("2147483648"); Click("stage"); Require(!panel.Controls["finish"].IsEnabled, "overflow stays pending");
                 Set("2147483647"); Click("stage"); Require(Value() == "10" && Text("feedback").Contains("limited", StringComparison.Ordinal) && panel.Controls["finish"].IsEnabled, "clamped edit needs no extra acknowledgement");
                 Select(3); Require(Value() == "8" && Text("details").Contains("Current game: 11", StringComparison.Ordinal), "F03 normalizes loaded odd food rows only");

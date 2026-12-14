@@ -11,6 +11,8 @@ internal sealed class TribeRuleEditorPanel : StackPanel
     private sealed record Choice(int Value, string Label, bool Imported = false)
     { public override string ToString() => Label; }
     private readonly ITribeRuleEditor port;
+    private readonly RuleIconSource? icons;
+    private readonly RuleIconControl art = new() { Width = 104, Height = 55, IsVisible = false };
     private readonly Action changed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ComboBox section = new() { ItemsSource = new[] { "Tribes", "Governments and titles", "Commodities" }, SelectedIndex = 0 };
@@ -26,15 +28,18 @@ internal sealed class TribeRuleEditorPanel : StackPanel
     private readonly bool[] nameDirty = new bool[4];
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal TribeRuleEditorPanel(ITribeRuleEditor port, Action changed)
+    internal TribeRuleEditorPanel(ITribeRuleEditor port, Action changed, RuleIconSource? icons = null)
     {
         this.port = port;
+        this.icons = icons;
+        Register("art", art);
         this.changed = changed;
         Spacing = 10;
         Register("state", state);
         Register("feedback", feedback);
         begin = Button("begin", "Begin editing tribe rules", Begin);
         Field("section", "Rule group", section, editing);
+        editing.Children.Add(art);
         Field("tribe", "Tribe (plural · adjective)", rows[0], groups[0]);
         string[] ids = ["city-style", "attack", "expansion", "civilization"];
         string[] labels = ["City style", "Aggression", "Expansion", "Civilization"];
@@ -82,7 +87,7 @@ internal sealed class TribeRuleEditorPanel : StackPanel
     private void Register(string id, Control control)
     { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-tribe." + id); }
     private void Field(string id, string label, Control control, StackPanel parent)
-    { Register(id, control); AutomationProperties.SetName(control, label); parent.Children.Add(new TextBlock { Text = label }); parent.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); parent.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     { var button = new Button { Content = label, Margin = new(0, 0, 8, 4) }; Register(id, button); button.Click += (_, _) => action(); return button; }
     private static string Display(string value) => string.IsNullOrWhiteSpace(value) ? "(unnamed)" : value;
@@ -141,6 +146,13 @@ internal sealed class TribeRuleEditorPanel : StackPanel
     }
     internal void Refresh(bool? available = null)
     {
+        var image = !Open ? null : section.SelectedIndex switch
+        {
+            0 when choices[0].SelectedItem is Choice { Value: >= 0 and < 4 } style => icons?.City(style.Value),
+            1 when rows[1].SelectedIndex >= 0 => icons?.Government(rows[1].SelectedIndex),
+            _ => null
+        };
+        art.Show(image, section.SelectedIndex == 0 ? "City style" : "Government");
         if (available.HasValue)
         { canBegin = available.Value; }
         fieldsDirty = false;

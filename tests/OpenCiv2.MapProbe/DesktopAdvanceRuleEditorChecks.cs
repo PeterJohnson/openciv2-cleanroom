@@ -61,7 +61,7 @@ internal static partial class DesktopEditorChecks
                 Require(((TextBox)panel.Controls["name"]).Text == "Draft rename", "accepted row draft survives navigation");
                 Capture("draft"); window.Width = 800; window.Height = 600; Dispatcher.UIThread.RunJobs();
                 view.Measure(new(800, 600)); view.Arrange(new(0, 0, 800, 600)); Dispatcher.UIThread.RunJobs();
-                ((ScrollViewer)editor.Child!).ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Capture("small", 800, 600);
+                editor.EditorScroll.ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Capture("small", 800, 600);
                 Require(panel.Controls["finish"].TranslatePoint(new(0, 0), view) is { Y: >= 0 and < 560 }, "small window scrolls to Apply all");
                 window.Width = 1050; window.Height = 950; Dispatcher.UIThread.RunJobs();
                 Click("cancel"); Require(rules.Snapshot() == before && File.ReadAllBytes(Path.Combine(home, "RULES.TXT")).AsSpan().SequenceEqual(prior), "cancel session retains rules and file");
@@ -81,7 +81,14 @@ internal static partial class DesktopEditorChecks
                 string backup = File.ReadAllText(Path.Combine(home, "RULES.BAK"));
                 Require(backup.Contains("Applied rule", StringComparison.Ordinal) && backup.Contains("keep tail", StringComparison.Ordinal), "home backup contains edited section and old tail");
                 Require(Text("feedback").Contains("RULES.BAK", StringComparison.Ordinal), "home backup notice shown"); Capture("applied");
-                Click("begin"); Set("name", "世界"); Click("rename"); Click("finish");
+                Click("begin");
+                var help = (Expander)panel.Controls["help"];
+                help.IsExpanded = true;
+                Dispatcher.UIThread.RunJobs();
+                Require(panel.Controls["usage"].IsEffectivelyVisible && Text("usage").Contains(before.Units[0].Identity.Name, StringComparison.Ordinal)
+                    && ((ComboBox)panel.Controls["first"]).SelectedIndex == 0, "reopened technology shows dependencies and applied prerequisite");
+                help.IsExpanded = false;
+                Set("name", "世界"); Click("rename"); Click("finish");
                 Require(!port.Inspect()!.Open && rules.Advances[0].Identity.Name == "世界", "encoding failure retains applied native name");
                 Require(Text("feedback").Contains("could not", StringComparison.Ordinal) && Text("feedback").Contains("RULES.BAK", StringComparison.Ordinal), "failure and home warning both visible"); Capture("failure");
                 rules.Advances[0] = rules.Advances[0] with { Enabled = true };

@@ -38,11 +38,14 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
     private CancellationTokenSource? picking;
     private int generation;
     private readonly string id;
+    private readonly RuleIconSource? icons;
+    private readonly RuleIconControl currentImage = new() { Width = 144, Height = 84, IsVisible = false };
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => IsVisible;
-    internal RuleAssetImportPanel(IRuleAssetImporter port, IClassicAssetPicker picker, Func<RuleAssetRequest?> current, Action changed, Action closed, string id)
+    internal RuleAssetImportPanel(IRuleAssetImporter port, IClassicAssetPicker picker, Func<RuleAssetRequest?> current, Action changed, Action closed, string id, RuleIconSource? icons = null)
     {
         this.id = id;
+        this.icons = icons;
         this.current = current;
         this.port = port;
         this.picker = picker;
@@ -64,6 +67,11 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
         Children.Add(modes);
         Children.Add(new TextBlock { Text = "Image to edit" });
         Children.Add(targets);
+        if (icons is not null)
+        {
+            Register("current-image", currentImage);
+            Children.Add(currentImage);
+        }
         Children.Add(state);
         Children.Add(Button("choose", "Choose image…", Choose));
         draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
@@ -168,6 +176,10 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
     private void Refresh()
     {
+        if (icons is not null)
+        {
+            currentImage.Show(inspection is { } item ? icons.CityAsset(item.Target) : null, targets.SelectedItem?.ToString() ?? "City");
+        }
         pixels.Refresh(picking is null && !confirmation.IsVisible && !export.Pending);
         export.Refresh(picking is null && !confirmation.IsVisible && !pixels.Pending);
         Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;

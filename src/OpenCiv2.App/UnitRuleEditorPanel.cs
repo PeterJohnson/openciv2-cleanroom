@@ -12,6 +12,8 @@ namespace OpenCiv2.App;
 internal sealed class UnitRuleEditorPanel : StackPanel
 {
     private readonly IUnitRuleEditor port;
+    private readonly RuleIconSource? icons;
+    private readonly RuleIconControl art = new() { Width = 104, Height = 55, IsVisible = false };
     private readonly Action changed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ComboBox rows = new(), prerequisite = new(), obsolete = new(), role = new(), domain = new();
@@ -31,9 +33,11 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     internal bool Open => inspection?.Open == true;
     internal UnitRuleEditorPanel(IUnitRuleEditor port, Action changed, IUnitSoundEditor? soundPort = null,
         IFileTransfer? transfer = null, IPresentationMedia? media = null,
-        IUnitAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null)
+        IUnitAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null, RuleIconSource? icons = null)
     {
         this.port = port;
+        this.icons = icons;
+        Register("art", art);
         this.changed = changed;
         Spacing = 10;
         Register("state", state);
@@ -42,6 +46,7 @@ internal sealed class UnitRuleEditorPanel : StackPanel
         Register("ability-name", abilityName);
         begin = Button("begin", "Begin editing unit rules", Begin);
         Field("unit", "Unit type", rows);
+        rowEditing.Children.Add(art);
         Field("name", "Name (up to 14 characters)", name);
         rename = Button("rename", "Stage name", Rename);
         rowEditing.Children.Add(rename);
@@ -112,7 +117,7 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     }
     private void Register(string id, Control control) { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.rule-unit." + id); }
     private void Field(string id, string label, Control control)
-    { Register(id, control); AutomationProperties.SetName(control, label); rowEditing.Children.Add(new TextBlock { Text = label }); rowEditing.Children.Add(control); }
+    { Register(id, control); AutomationProperties.SetName(control, label); rowEditing.Children.Add(RuleEditorField.Row(label, control)); }
     private Button Button(string id, string label, Action action)
     { var button = new Button { Content = label, Margin = new(0, 0, 8, 4) }; Register(id, button); button.Click += (_, _) => action(); return button; }
     private static int[] Scalars(UnitRuleValues f) => [f.Cost, f.Holds, f.Movement, f.Range, f.Attack, f.Defense, f.HitPoints, f.Firepower];
@@ -166,6 +171,7 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     }
     internal void Refresh(bool? available = null)
     {
+        art.Show(Open ? icons?.Unit(rows.SelectedIndex) : null, rows.SelectedItem?.ToString() ?? "Unit");
         if (available.HasValue)
         { canBegin = available.Value; }
         if (Open && rows.SelectedIndex >= 0 && rows.SelectedIndex < inspection!.Rows.Count)

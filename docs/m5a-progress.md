@@ -2422,6 +2422,31 @@ direction, scenario list with values, folder warnings and save result.
 parameter changes, native restoration, mode transitions, output failures
 and classic scenario decoding. These are cleanroom runs.
 
+## Rule editor controls
+
+[Generated desktop runs](validation/m5a-rule-editors.json) passed 30
+checks per size using installed data in disposable scenario directories.
+Open each of the eight Editor commands by menu, dismiss and open by
+Ctrl+Shift+1 through 8. The selected editor has a fixed heading and
+close or cancel action above the scrolling fields. Compare first and
+last city styles including walls, inspect the unit, improvement, tribe
+and terrain artwork and expand and dismiss technology and effects help.
+The technology capture shows units and advances using the current row.
+Command results here cover entry and return. Variant coverage for
+terrain, tribes and events is tracked separately.
+
+[Desktop controls](validation/m5a-mode42-controls.json) include 4,747
+editor results, bindings, hotseat ownership and 396 bundled checks.
+Reopen a changed prerequisite and inspect its unit dependency. Verify
+help preserves an invalid effect and selection before clamping a large
+value. Check staged building and wonder edits, expiration restrictions,
+icon targets and correction before publication. Inspect imported city
+pixels, individual sprite edits and accepted graphics restoration.
+Check unit ability cancellation and publication, event name linkage
+and native resave with renamed sound bytes after removing the source.
+An early editor probe assumed the heading scrolled with the content.
+The corrected probes scroll the body to the last controls.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2566,13 +2591,13 @@ and classic scenario decoding. These are cleanroom runs.
 | ED09 | Edit King · S03 §6 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | ED10 | Scenario parameters · S01/S03 §7 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | ED11 | Scenario mode and save · S03 §7 | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| ED12 | Advances editor · S04 §3 | open | — |
-| ED13 | Cities editor · S04 | open | — |
-| ED14 | Effects editor · S04 §7 | open | — |
-| ED15 | Improvements editor · S04 §4 | open | — |
+| ED12 | Advances editor · S04 §3 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| ED13 | Cities editor · S04 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| ED14 | Effects editor · S04 §7 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| ED15 | Improvements editor · S04 §4 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED16 | Terrain editor · S04 §6 | open | — |
 | ED17 | Tribes editor · S04 §7 | open | — |
-| ED18 | Units editor · S04 §5 | open | — |
+| ED18 | Units editor · S04 §5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED19 | Events editor · S03 §§8–12 | open | — |
 | ED20 | Trigger details · S03 §§9–10 | open | — |
 | ED21 | Action details · S03 §11 | open | — |
@@ -2683,14 +2708,14 @@ the specification does not remove the menu test.
 | 768 | ED10 | Ctrl+Shift+P | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | 770 | ED11 | Ctrl+Shift+S | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
 | 801 | ED11 | Ctrl+F | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| 802 | ED12 | Ctrl+Shift+1 | open | — |
-| 803 | ED13 | Ctrl+Shift+2 | open | — |
-| 804 | ED14 | Ctrl+Shift+3 | open | — |
-| 805 | ED15 | Ctrl+Shift+4 | open | — |
-| 806 | ED16 | Ctrl+Shift+5 | open | — |
-| 807 | ED17 | Ctrl+Shift+6 | open | — |
-| 808 | ED18 | Ctrl+Shift+7 | open | — |
-| 809 | ED19 | Ctrl+Shift+8 | open | — |
+| 802 | ED12 | Ctrl+Shift+1 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 803 | ED13 | Ctrl+Shift+2 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 804 | ED14 | Ctrl+Shift+3 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 805 | ED15 | Ctrl+Shift+4 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 806 | ED16 | Ctrl+Shift+5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 807 | ED17 | Ctrl+Shift+6 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 808 | ED18 | Ctrl+Shift+7 | desktop checked | [Rule editor controls](#rule-editor-controls). |
+| 809 | ED19 | Ctrl+Shift+8 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | 901 | HL02 | — | desktop checked | [Article navigation](#article-navigation). |
 | 903 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |
 | 905 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |

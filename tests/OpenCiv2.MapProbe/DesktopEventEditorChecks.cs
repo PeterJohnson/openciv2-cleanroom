@@ -75,11 +75,11 @@ internal static partial class DesktopEditorChecks
             Capture("events-create-draft.png");
             window.Width = 800; window.Height = 600; Dispatcher.UIThread.RunJobs();
             view.Measure(new(800, 600)); view.Arrange(new(0, 0, 800, 600)); Dispatcher.UIThread.RunJobs();
-            ((ScrollViewer)editor.Child!).ScrollToEnd(); Dispatcher.UIThread.RunJobs();
+            editor.EditorScroll.ScrollToEnd(); Dispatcher.UIThread.RunJobs();
             Capture("events-create-small.png", 800, 600);
             var applyPoint = panel.Controls["apply"].TranslatePoint(new(0, 0), view);
             Require(applyPoint is { Y: >= 0 and < 560 }, "compact creation form can scroll to Apply");
-            window.Width = 1100; window.Height = 950; ((ScrollViewer)editor.Child!).Offset = default; Dispatcher.UIThread.RunJobs();
+            window.Width = 1100; window.Height = 950; editor.EditorScroll.Offset = default; Dispatcher.UIThread.RunJobs();
             Click("discard");
             Select("actions", 3); Click("edit-action"); Set("amount", "17"); Click("discard"); Require(entry.Values.MoneyAmount == 30000, "discarded action edit retains accepted clamp");
             Click("edit-action"); Set("amount", "17");

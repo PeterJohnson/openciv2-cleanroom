@@ -28,7 +28,9 @@ internal sealed partial class WorldEditorView : Border
     private readonly ScrollViewer content;
     private bool modeOnly, placing, choosingObserver;
     private DesktopWorldEditorAction? activeAction;
-    private bool SingleAction => ObjectEdit || modeOnly || placing || choosingObserver || activeAction is
+    private DesktopEditorSection? classicSection;
+    internal ScrollViewer EditorScroll => content;
+    private bool SingleAction => classicSection is not null || ObjectEdit || modeOnly || placing || choosingObserver || activeAction is
         DesktopWorldEditorAction.ScenarioMode or DesktopWorldEditorAction.SaveScenario or
         DesktopWorldEditorAction.ScenarioParameters or DesktopWorldEditorAction.Civilization or DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
         DesktopWorldEditorAction.Terrain or DesktopWorldEditorAction.DestroyCivilization or
@@ -172,7 +174,7 @@ internal sealed partial class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             unitRuleScope = choices.Length;
             scope.ItemsSource = choices.Append("Unit rules").ToArray();
-            unitRules = new(unitRuleEditor, () => { Refresh(); changed(); }, unitSoundEditor, assetPort: unitAssetImporter);
+            unitRules = new(unitRuleEditor, () => { Refresh(); changed(); }, unitSoundEditor, assetPort: unitAssetImporter, icons: icons);
             foreach (var item in unitRules.Controls)
             { controls.Add("rule-unit." + item.Key, item.Value); }
         }
@@ -181,7 +183,7 @@ internal sealed partial class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             terrainRuleScope = choices.Length;
             scope.ItemsSource = choices.Append("Terrain rules").ToArray();
-            terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); }, ruleAssetImporter);
+            terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); }, ruleAssetImporter, icons: icons);
             foreach (var item in terrainRules.Controls)
             { controls.Add("rule-terrain." + item.Key, item.Value); }
         }
@@ -190,7 +192,7 @@ internal sealed partial class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             tribeRuleScope = choices.Length;
             scope.ItemsSource = choices.Append("Tribe rules").ToArray();
-            tribeRules = new(tribeRuleEditor, () => { Refresh(); changed(); });
+            tribeRules = new(tribeRuleEditor, () => { Refresh(); changed(); }, icons);
             foreach (var item in tribeRules.Controls)
             { controls.Add("rule-tribe." + item.Key, item.Value); }
         }
@@ -210,7 +212,13 @@ internal sealed partial class WorldEditorView : Border
             scope.ItemsSource = choices.Append("City graphics").ToArray();
             cityImages = new(ruleAssetImporter, cityAssetPicker ?? new AvaloniaAssetPicker(() => TopLevel.GetTopLevel(this)),
                 () => editor.InspectScenario() is { } view ? new(RuleAssetParent.City, view.Revision, 0, 0) : null,
-                () => { Refresh(); changed(); }, () => scope.SelectedIndex = 0, "city-graphics");
+                () => { Refresh(); changed(); }, () =>
+                {
+                    if (classicSection == DesktopEditorSection.Cities)
+                    { Close(); }
+                    else
+                    { scope.SelectedIndex = 0; }
+                }, "city-graphics", icons);
             foreach (var item in cityImages.Controls)
             { controls.Add("city-images." + item.Key, item.Value); }
         }
@@ -288,35 +296,38 @@ internal sealed partial class WorldEditorView : Border
         apply = Make("apply", "Apply", Apply);
         reload = Make("reload", "Reload tile", Load);
         fields.Children.Add(new WrapPanel { Children = { apply, Make("cancel-draft", "Cancel draft", Load), reload } });
-        Child = content = new ScrollViewer
+        content = new ScrollViewer
         {
             Padding = new(0, 0, 12, 0),
             Content = new StackPanel
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, creation, destruction, control, feedback }
+            { state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, creation, destruction, control, feedback }
             }
         };
+        var body = (StackPanel)content.Content;
+        DockPanel.SetDock(header, Dock.Top);
+        Child = new DockPanel { Children = { header, content } };
         if (events is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(events); }
+        { body.Children.Add(events); }
         if (rules is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(rules); }
+        { body.Children.Add(rules); }
         if (improvements is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(improvements); }
+        { body.Children.Add(improvements); }
         if (unitRules is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(unitRules); }
+        { body.Children.Add(unitRules); }
         if (terrainRules is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(terrainRules); }
+        { body.Children.Add(terrainRules); }
         if (tribeRules is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(tribeRules); }
+        { body.Children.Add(tribeRules); }
         if (cosmicRules is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(cosmicRules); }
+        { body.Children.Add(cosmicRules); }
         if (cityImages is not null)
-        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(cityImages); }
+        { body.Children.Add(cityImages); }
         if (scenarioMode is not null)
         {
-            ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
+            body.Children.Insert(2, scenarioMode);
         }
 
         if (export is not null)
@@ -399,6 +410,7 @@ internal sealed partial class WorldEditorView : Border
         modeOnly = action == DesktopWorldEditorAction.Toggle;
         placing = action == DesktopWorldEditorAction.CreateUnit;
         choosingObserver = action is DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal;
+        classicSection = section;
         activeAction = action;
         actions.IsVisible = ObjectEdit;
         objects.IsVisible = operation.IsVisible = !ObjectEdit;
@@ -411,8 +423,8 @@ internal sealed partial class WorldEditorView : Border
         destruction.SelectForm(action);
         control.QuickChoice = choosingObserver;
         modeNotice = null;
-        MaxWidth = scenario.ParametersOnly ? 825 : modeOnly ? 482 : choosingObserver ? 530 : SingleAction && !placing ? 580 : 844;
-        VerticalAlignment = SingleAction ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+        MaxWidth = section is not null ? 940 : scenario.ParametersOnly ? 825 : modeOnly ? 482 : choosingObserver ? 530 : SingleAction && !placing ? 580 : 844;
+        VerticalAlignment = SingleAction && section is null ? VerticalAlignment.Center : VerticalAlignment.Stretch;
         content.Offset = default;
         if (scenarioMode is not null)
         { scenarioMode.IsVisible = !modeOnly; }
@@ -448,7 +460,12 @@ internal sealed partial class WorldEditorView : Border
         else if (controlOnly)
         { updating = true; scope.SelectedIndex = 7; updating = false; }
         else if (section is { } selected)
-        { updating = true; scope.SelectedIndex = SectionIndex(selected); updating = false; }
+        {
+            updating = true;
+            scope.SelectedIndex = SectionIndex(selected);
+            updating = false;
+            title.Text = scope.SelectedItem?.ToString() ?? "Scenario editor";
+        }
         Load();
         if (action is { } opened)
         { SelectClassicAction(opened); }
@@ -566,6 +583,7 @@ internal sealed partial class WorldEditorView : Border
             scenarioMode.IsEnabled = status.Available && !confirmation.IsVisible;
         }
 
+        ((Button)Controls["close"]).Content = ContentSessionOpen ? "Cancel editing" : "Close editor";
         bool modeDraft = scenarioMode?.HasDraft == true;
         state.Text = status.PasswordCount == 1 ? "The editing-mode toggle is blocked while 1 civilization password is set."
             : status.PasswordCount > 1 ? $"The editing-mode toggle is blocked while {status.PasswordCount} civilization passwords are set."
