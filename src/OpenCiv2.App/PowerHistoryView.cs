@@ -13,7 +13,7 @@ internal sealed class PowerHistoryView : StackPanel
     private static readonly string[] Colors = ["#555555", "#775b34", "#275aa0", "#26734b", "#a13337", "#724c99", "#8a650e", "#15747c"];
     private PowerHistoryReport? shown;
     public PowerHistoryView() { Spacing = 8; IsVisible = false; }
-    public void Show(PowerHistoryReport? report)
+    public void Show(PowerHistoryReport? report, Func<int, string?>? calendar = null)
     {
         if (ReferenceEquals(report, shown))
         { return; }
@@ -26,7 +26,8 @@ internal sealed class PowerHistoryView : StackPanel
         {
             return;
         }
-        Children.Add(new Plot(report) { Height = 235, MinWidth = 250 });
+        var dates = report.Dates.Select(d => calendar?.Invoke(d.Year) ?? Date(report, d.Year)).ToArray();
+        Children.Add(new Plot(report, dates) { Height = 235, MinWidth = 250 });
         var legend = new WrapPanel();
         Children.Add(legend);
         foreach (var series in report.Series)
@@ -37,14 +38,14 @@ internal sealed class PowerHistoryView : StackPanel
         for (int i = 0; i < report.Dates.Count; ++i)
         {
             var date = report.Dates[i];
-            lines.Add($"{date.Turn} · {Date(report, date.Year)} · " + string.Join(" · ", report.Series.Select(s => s.Values[i])));
+            lines.Add($"{date.Turn} · {dates[i]} · " + string.Join(" · ", report.Series.Select(s => s.Values[i])));
         }
         Children.Add(new Expander { Header = "History values", Content = new TextBlock { Text = string.Join("\n", lines), TextWrapping = TextWrapping.Wrap } });
         AutomationProperties.SetName(this, "Power history chart with exact values");
     }
     private static string Date(PowerHistoryReport report, int value) => report.Monthly
-        ? $"{Math.Abs(value % 12) + 1}/{Math.Abs(value / 12)}" : $"{Math.Abs(value)} {(value < 0 ? "BC" : "AD")}";
-    private sealed class Plot(PowerHistoryReport report) : Control
+        ? $"{(value > 0 ? value % 12 + 1 : 12 + value % 12)}/{Math.Abs(value / 12)}" : $"{Math.Abs(value)} {(value < 0 ? "BC" : "AD")}";
+    private sealed class Plot(PowerHistoryReport report, string[] dates) : Control
     {
         public override void Render(DrawingContext context)
         {
@@ -67,16 +68,16 @@ internal sealed class PowerHistoryView : StackPanel
                     int index = (report.Dates.Count - 1) * i / 4;
                     double x = plot.Left + plot.Width * index / (report.Dates.Count - 1);
                     context.DrawLine(grid, new(x, plot.Top), new(x, plot.Bottom));
-                    Label(Date(report, report.Dates[index].Year), x - 23, plot.Bottom + 5);
+                    Label(dates[index], x - 23, plot.Bottom + 5);
                 }
             }
             Label(report.Maximum.ToString(CultureInfo.InvariantCulture), 0, plot.Top);
             Label("0", 10, plot.Bottom - 12);
             if (report.Dates.Count == 0)
             { return; }
-            Label(Date(report, report.Dates[0].Year), plot.Left, plot.Bottom + 5);
+            Label(dates[0], plot.Left, plot.Bottom + 5);
             if (report.Dates.Count > 1)
-            { Label(Date(report, report.Dates[^1].Year), plot.Right - 70, plot.Bottom + 5); }
+            { Label(dates[^1], plot.Right - 70, plot.Bottom + 5); }
             foreach (var series in report.Series)
             {
                 var pen = new Pen(Brush.Parse(Colors[series.Civilization]), 2);

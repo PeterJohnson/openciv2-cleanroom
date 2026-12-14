@@ -27,6 +27,7 @@ public interface ILocalOptions
 {
     LocalOptions? ReadOptions(IPlayerClient player);
     SaveDetails? ReadSaveDetails(IPlayerClient player);
+    string? CalendarDate(IPlayerClient player, int year);
     bool ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music);
     OwnedList<CityLocation> FindCities(IPlayerClient player);
     int? TerrainHelp(IPlayerClient player, MapPoint point);
@@ -36,6 +37,8 @@ public interface ILocalOptions
 public sealed partial class SinglePlayerGame : ILocalOptions
 {
     private bool MayConfigure(IPlayerClient player) => ReferenceEquals(player, Player) && Ready && !Busy && NeedsInput && !runtime.ContentEditing;
+    string? ILocalOptions.CalendarDate(IPlayerClient player, int year) =>
+        ReferenceEquals(player, Player) ? session.CalendarDate(year) : null;
     SaveDetails? ILocalOptions.ReadSaveDetails(IPlayerClient player) =>
         ReferenceEquals(player, Player) ? session.SaveDetails(player.Identity.Observer) : null;
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
@@ -52,6 +55,8 @@ public sealed partial class SinglePlayerGame : ILocalOptions
 public sealed partial class HotseatGame : ILocalOptions
 {
     private bool MayConfigure(IPlayerClient player) => Player is not null && ReferenceEquals(player, Player) && CanSave;
+    string? ILocalOptions.CalendarDate(IPlayerClient player, int year) =>
+        ReferenceEquals(player, Player) ? session.CalendarDate(year) : null;
     SaveDetails? ILocalOptions.ReadSaveDetails(IPlayerClient player) =>
         ReferenceEquals(player, Player) ? session.SaveDetails(player.Identity.Observer) : null;
     LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? session.ReadOptions() : null;
@@ -67,20 +72,24 @@ public sealed partial class HotseatGame : ILocalOptions
 
 public abstract partial class LocalGameplaySession
 {
+    private bool Monthly => runtime.World.Globals.Status.Scenario && runtime.World.Scenario.YearIncrement < 0;
+    private string? FormatCalendar(int year) => Reports.FormatCalendar?.Invoke(year, Monthly)
+        ?? CalendarText.Format(year, Monthly, runtime.Process.Rules.Labels);
+    internal string CalendarDate(int year) => FormatCalendar(year)
+        ?? (Monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
+
     internal SaveDetails SaveDetails(CivilizationSlot observer)
     {
         var world = runtime.World;
         int year = world.Globals.Year;
-        bool monthly = world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0;
-        string? Format(int value) => Reports.FormatCalendar?.Invoke(value, monthly) ?? CalendarText.Format(value, monthly, runtime.Process.Rules.Labels);
-        var date = Format(year) ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
+        var date = CalendarDate(year);
         string stem;
-        if (monthly)
+        if (Monthly)
         {
             // The calendar presenter supplies the selected language's month
             // followed by the absolute year. F06 reverses those fields.
             string number = Math.Abs(year / 12).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            var formatted = year == 0 ? Format(12) : Format(year);
+            var formatted = year == 0 ? FormatCalendar(12) : FormatCalendar(year);
             string suffix = year == 0 ? " 1" : " " + number;
             string month = formatted is not null && formatted.EndsWith(suffix, StringComparison.Ordinal) ?
                 formatted[..^suffix.Length] : (year < 0 ? 12 - Math.Abs(year % 12) : year % 12 + 1).ToString("00", System.Globalization.CultureInfo.InvariantCulture);

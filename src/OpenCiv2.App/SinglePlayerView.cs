@@ -225,7 +225,7 @@ internal sealed partial class SinglePlayerView : UserControl
             heraldContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadHerald(identity.Command.Command, identity.Interaction) : null,
             endingContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadEnding(identity.Command.Command, identity.Interaction) : null,
             launchContent: identity => !suppressDialogMovies && owner.Player?.Identity == identity.Client ? owner.ReadLaunch(identity.Command.Command, identity.Interaction) : null)
-        { ShipArt = presentation.ShipArt };
+        { ShipArt = presentation.ShipArt, CalendarDate = year => boundPlayer is null ? null : Settings?.CalendarDate(boundPlayer, year) };
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             CloseCity, map, CycleCity, CityUnitAction);
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
@@ -1865,8 +1865,9 @@ internal sealed partial class SinglePlayerView : UserControl
             updating = false;
             revision = view.Units?.Observation.Revision;
         }
+        var date = play is null ? null : Settings?.CalendarDate(boundPlayer, play.Year) ?? play.Year.ToString();
         status.Text = play is null ? "Preparing game…" : $"{play.RulerTitle} {play.Ruler} · {play.Civilization}\n" +
-            $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · {play.Gold} gold · {play.Government.Name}\n" +
+            $"Turn {play.Turn} · {date} · {play.Gold} gold · {play.Government.Name}\n" +
             $"Research: {play.Research.Name ?? "None"} ({play.Research.Progress}/{play.Research.Cost})";
         if (owner is HotseatDesktopGame timerOwner && timerOwner.TimerText.Length != 0)
         { status.Text += "\n" + timerOwner.TimerText; }
@@ -1945,7 +1946,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 inspected = Observe(() => owner.Player?.ObserveProductionChoices(new(city.Slot, city.Token)));
             }
 
-            turnStatus.Show(play, view.Cities, presentation.Cursor, unit, options?.MovementMode ?? MovementMode.View, inspected, (owner as HotseatDesktopGame)?.TimerText ?? "");
+            turnStatus.Show(play, date!, view.Cities, presentation.Cursor, unit, options?.MovementMode ?? MovementMode.View, inspected, (owner as HotseatDesktopGame)?.TimerText ?? "");
         }
         else
         {

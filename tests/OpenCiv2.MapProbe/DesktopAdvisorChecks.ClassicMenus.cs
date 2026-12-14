@@ -54,6 +54,53 @@ internal static partial class DesktopAdvisorChecks
         File.WriteAllText(Path.Combine(source, "HERALD.FRE"), "@HERALDWARNING\r\nAvis personnalisé\r\n\r\nSans animation\r\nAvec animation\r\n\r\n", Encoding.Latin1);
         var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source, "FRE"), "GAME", new(), source, source);
         Directory.Delete(source, true);
+        foreach (var (monthly, year, expected) in new[] {
+            (false, -13, "13 Before"), (false, 0, "0 After"), (false, 12, "12 After"),
+            (true, -13, "Frost 1"), (true, 0, "Winter 0"), (true, 12, "Dawn 1") })
+        {
+            FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+            {
+                var labels = runtime.Process.Rules.Labels.Entries;
+                while (labels.Count < 432) labels.Add(null);
+                labels[0] = "Before"; labels[1] = "After";
+                labels[420] = "Dawn"; labels[430] = "Frost"; labels[431] = "Winter";
+                runtime.World.Globals.Status.Scenario = true;
+                runtime.World.Scenario.YearIncrement = (short)(monthly ? -1 : 1);
+                runtime.World.Globals.Year = (short)year;
+                runtime.Publish();
+                var presentation = new SinglePlayerDesktopPresentation();
+                using var content = new DesktopClassicGameplayContent(resources);
+                string path = Path.Combine(saves, "date.oc2save");
+                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), path, presentation);
+                DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, path, new ClassicStorage(saves), primary: true);
+                using var painter = new MapPainter(atlas, fonts);
+                var view = new SinglePlayerView(owner, presentation, painter, false, saveExists: File.Exists);
+                var window = new Window { Width = monthly ? 800 : 1200, Height = monthly ? 600 : 850, Content = view };
+                window.Show();
+                try
+                {
+                    view.Activate(); Dispatcher.UIThread.RunJobs();
+                    bool Visible(Control parent, string text) => parent.GetLogicalDescendants().OfType<TextBlock>()
+                        .Any(block => block.IsEffectivelyVisible && block.Text?.Contains(text, StringComparison.Ordinal) == true);
+                    var status = view.GetLogicalDescendants().OfType<OpenCiv2.App.TurnStatus>().Single();
+                    Require(Visible(status, " · " + expected), "Turn date " + expected);
+                    var history = new PowerHistoryView();
+                    history.Show(new(1, 1, new([new PowerHistoryDate(1, year)]), new([])) { Monthly = monthly },
+                        view.GetLogicalDescendants().OfType<InteractionDialogView>().Single().CalendarDate);
+                    Require(history.Children.OfType<Expander>().Single().Content is TextBlock values &&
+                        values.Text!.Contains("1 · " + expected + " · "), "History date " + expected);
+                    ClickMenuItem(OpenClassicMenu(view, "GAME", 0x110)); Dispatcher.UIThread.RunJobs();
+                    Require(Visible(view, expected + "  ·  "), "Save date " + expected);
+                    Click(view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "save-game.cancel"));
+                    Dispatcher.UIThread.RunJobs();
+                    var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+                    ClickMenuItem(OpenClassicMenu(view, "ADVISORS", 0x502));
+                    for (int i = 0; i < 1000 && report.Report is null; ++i) { view.Tick(false); Dispatcher.UIThread.RunJobs(); }
+                    Require(report.Report?.Heading.DateText == expected && Visible(report, " · " + expected), "Report date " + expected);
+                }
+                finally { window.Close(); }
+            });
+        }
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
             string path = Path.Combine(saves, "menu.oc2save");

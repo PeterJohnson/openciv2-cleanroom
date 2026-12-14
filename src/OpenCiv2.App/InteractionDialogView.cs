@@ -33,6 +33,7 @@ internal sealed partial class InteractionDialogView : UserControl
         TextTrimming = TextTrimming.CharacterEllipsis
     };
     private readonly Viewbox settlement = new() { IsVisible = false, MaxHeight = 145 };
+    internal Func<int, string?>? CalendarDate { get; init; }
     private void ShowSettlement(InteractionSpec spec, Control fallback)
     {
         settlement.Child = null;
@@ -54,7 +55,7 @@ internal sealed partial class InteractionDialogView : UserControl
                 art.Show(icons?.City(appearance), report.Name);
             }
 
-            title.Text = $"{report.Name} founded  ·  {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")}";
+            title.Text = $"{report.Name} founded  ·  {CalendarDate?.Invoke(play.Year) ?? play.Year.ToString()}";
         }
         else if (display.Settler is { } worker)
         {
@@ -892,7 +893,7 @@ internal sealed partial class InteractionDialogView : UserControl
         launch.Show(launchMovie is null ? null : view.Identity, launchMovie);
         bool showHerald = !view.Submitted && advice is null && movie is null && launchMovie is null;
         herald.Show(showHerald ? view.Identity : null, showHerald ? heraldContent?.Invoke(view.Identity) : null);
-        history.Show(view.Spec.PowerHistory);
+        history.Show(view.Spec.PowerHistory, CalendarDate);
         city.Show(view.Spec.CityReport, icons, overview: true);
         // A mission identifies a foreign target through the authorized prompt, outside our unit roster.
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"

@@ -84,9 +84,9 @@ internal sealed class TurnStatus : Grid
         { ToolTip.SetIsOpen(item, false); ToolTip.SetTip(item, null); }
     }
 
-    internal void Show(SinglePlayerObservation play, LiveRecords<OwnCity>? cities, MapPoint cursor, UnitTarget? target, MovementMode movement, CityProductionChoices? choices, string timer)
+    internal void Show(SinglePlayerObservation play, string date, LiveRecords<OwnCity>? cities, MapPoint cursor, UnitTarget? target, MovementMode movement, CityProductionChoices? choices, string timer)
     {
-        ruler.Text = play.Civilization + " · " + Math.Abs(play.Year) + (play.Year < 0 ? " BC" : " AD");
+        ruler.Text = play.Civilization + " · " + date;
         ToolTip.SetTip(ruler, $"{play.RulerTitle} {play.Ruler} · {play.Civilization}");
         long people = cities?.Records.Sum(c => c.Size <= 0 ? 10000L : 5000L * c.Size * (c.Size + 1)) ?? 0;
         economy.Text = $"Turn {play.Turn}   ·   {play.Government.Name}\n{people:N0} people   ·   {play.Gold} gold\nTax {play.Rates.Tax * 10}%   Lux {play.Rates.Luxury * 10}%   Sci {play.Rates.Science * 10}%"
