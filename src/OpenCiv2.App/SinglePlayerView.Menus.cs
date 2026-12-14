@@ -2,8 +2,10 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Classic;
@@ -24,7 +26,11 @@ internal sealed partial class SinglePlayerView
         public string CurrentCaption { get; set; } = caption;
         public Func<bool>? Available { get; } = available;
     }
-    private readonly Menu gameMenu = new();
+    private readonly Menu gameMenu = new()
+    {
+        Height = double.NaN,
+        ItemsPanel = new FuncTemplate<Panel?>(() => new WrapPanel { ItemHeight = 32 })
+    };
     private readonly TextBlock menuError = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly StackPanel menuBar = new();
     private readonly List<MenuLeaf> menuLeaves = [];
@@ -436,6 +442,14 @@ internal sealed partial class SinglePlayerView
 
     private static TextBlock MenuCaption(bool classic, string label)
     {
+        // Keep authored labels inside the popup template even with a long shortcut.
+        static TextBlock Caption(TextBlock text)
+        {
+            text.MaxWidth = 380;
+            text.TextWrapping = TextWrapping.Wrap;
+            return text;
+        }
+
         // Classic MENU uses & for access keys. Native labels and tab-separated
         // shortcut hints are literal, and never define command bindings.
         if (classic)
@@ -444,7 +458,7 @@ internal sealed partial class SinglePlayerView
         }
 
         if (!classic || !label.Contains('&'))
-        { return new TextBlock { Text = label }; }
+        { return Caption(new TextBlock { Text = label }); }
 
         int end = label.IndexOf('\t');
         if (end < 0)
@@ -473,7 +487,7 @@ internal sealed partial class SinglePlayerView
         text.Append(label.AsSpan(end));
         if (key < 0)
         {
-            return new TextBlock { Text = text.ToString() };
+            return Caption(new TextBlock { Text = text.ToString() });
         }
 
         var caption = new AccessText
@@ -481,7 +495,7 @@ internal sealed partial class SinglePlayerView
             Text = text.ToString(0, key).Replace("_", "__") + "_" + text.ToString(key, text.Length - key).Replace("_", "__")
         };
         caption.SetValue(AccessText.ShowAccessKeyProperty, true);
-        return caption;
+        return Caption(caption);
     }
 
     private void AddMenuItems(MenuItem parent, OwnedList<MenuEntry> entries, string group,

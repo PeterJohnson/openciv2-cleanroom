@@ -1,0 +1,104 @@
+[
+  {
+    "path": "build/m5a/motiontranslated800-4/receipt.json",
+    "sha256": "1c54f5a1633c1e9cf727d024c8cc56211a5c76409b74e0e4a8e323e472668f00",
+    "driver": "24cf8c00d7c199744ba8bec4a234f1617e92bf79644390423aaf7a2a6375a119",
+    "fixture": "7c35f5ce08811c2bb3be53b777affb19b1cdf536727c0b37714281b0b25d4978",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "62f48c38cf38287ce0bf148c950b505b6b1d803e59f959f01bbf3a19087265d9",
+        "size": "800x600"
+      },
+      {
+        "name": "translated-menu",
+        "sha256": "28ce3462d8b22983740c7db4919aea04a9959e0d5f47a214f5506c6975c3ac81"
+      },
+      {
+        "name": "translated-cancel",
+        "sha256": "b49db29c14848dc8aaefdc386de7237c4c065f10b0c3721594498f769e3b0eda",
+        "size": "800x600"
+      },
+      {
+        "name": "translated-apply",
+        "sha256": "0bc669399d379cb432a75a068c2e8d3a4684afcc35ab51cfe85fd9a644c9e5e7",
+        "size": "800x600"
+      },
+      {
+        "name": "translated-check",
+        "sha256": "d54327f74e7433323de5af05336c084068c114c04174cabc273dc64abe3a7cfc",
+        "size": "800x600"
+      },
+      {
+        "name": "translated-last-group",
+        "sha256": "0aaa5c194b6f9dbdda8c848cf98bdb3f105640935ea481899b3e01a580d0259c",
+        "size": "800x600"
+      },
+      {
+        "name": "translated",
+        "before": false,
+        "after": true,
+        "lastGroup": {
+          "x": 0,
+          "y": 32,
+          "width": 92,
+          "height": 32,
+          "enabled": true
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e216466761f7a8eb38cb436a1fd5fdc2208e879b7eca4d4ce3daf08e64ca4bb2"
+  },
+  {
+    "path": "build/m5a/motiontranslated1200-4/receipt.json",
+    "sha256": "cc81738950cdd5dd6b0c89c02e82c1ef07b645aec0706879331a950766263955",
+    "driver": "24cf8c00d7c199744ba8bec4a234f1617e92bf79644390423aaf7a2a6375a119",
+    "fixture": "21856e66b3f1c965d375db21db87eecda8f6c24969a9d06e19a4ed146b737758",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "0138a7316f0e98e9f01209bc0bb6bb9b02a4bf2f17eba629467cd381f53c7ce2",
+        "size": "1200x850"
+      },
+      {
+        "name": "translated-menu",
+        "sha256": "28ce3462d8b22983740c7db4919aea04a9959e0d5f47a214f5506c6975c3ac81"
+      },
+      {
+        "name": "translated-cancel",
+        "sha256": "2ad82bf71d34b565a1bcbecfe2ec0add0ea3a687d1994a4b8279a31cf81eea81",
+        "size": "1200x850"
+      },
+      {
+        "name": "translated-apply",
+        "sha256": "cb4965b5c789c87c85c1fbec8ea650c7ff71fccd624998ebdb52422df5c0a406",
+        "size": "1200x850"
+      },
+      {
+        "name": "translated-check",
+        "sha256": "4ce03721933daa41c520bd485c5cdaac58ab1664ee987240d9621bc220b92f7a",
+        "size": "1200x850"
+      },
+      {
+        "name": "translated-last-group",
+        "sha256": "1850eff5bb81d542d89a61bf71d33dc150b9c90459bd326d409ba2b42970bef3",
+        "size": "1200x850"
+      },
+      {
+        "name": "translated",
+        "before": false,
+        "after": true,
+        "lastGroup": {
+          "x": 768,
+          "y": 0,
+          "width": 92,
+          "height": 32,
+          "enabled": true
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "e216466761f7a8eb38cb436a1fd5fdc2208e879b7eca4d4ce3daf08e64ca4bb2"
+  }
+]

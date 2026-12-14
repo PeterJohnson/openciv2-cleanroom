@@ -2,6 +2,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -308,6 +309,21 @@ internal static class DesktopBundledContentChecks
                 Require(groups.Select(group => AutomationProperties.GetAutomationId(group)!.Split('.')[^1] + " " +
                     string.Join(" ", group.Items.Select(i => i is Separator ? "-" : AutomationProperties.GetAutomationId((MenuItem)i!)!.Split('/')[^1])))
                     .SequenceEqual(menuOrder), "bundled P05 menu groups, separators, fixed and session commands");
+                // Read every underlined key from the actual headings and children.
+                // Keep this ordered expectation independent of the caption adapter.
+                static string AccessKeys(IEnumerable<MenuItem> items) => string.Concat(items.Select(i =>
+                    i.Header is AccessText { ShowAccessKey: true, AccessKey: { Length: 1 } key } ? key : "?")).ToLowerInvariant();
+                Require(AccessKeys(groups) == "gkvoawcep", "bundled group access keys");
+                string[] mnemonics = [
+                    "ogcmfusljwtrq" + (hotseat ? "h" : ""), "thcr", "mvioxsengatc", "brimoetkplugjfhysdawvn",
+                    "chsdfatvu", "wtcds", "curhyeangtdmibkps", "saceitruv", "aiwugtcb"
+                ];
+                for (int i = 0; i < groups.Length; ++i)
+                {
+                    var actual = AccessKeys(groups[i].Items.OfType<MenuItem>());
+                    Require(actual == mnemonics[i] && actual.Distinct().Count() == actual.Length,
+                        $"bundled access keys for {menuOrder[i]} are missing, ambiguous or changed: {actual}");
+                }
                 var chat = groups.SelectMany(g => g.Items.OfType<MenuItem>()).Single(m =>
                     AutomationProperties.GetAutomationId(m) == "single-player.menu/classic.ADVISORS/507");
                 Require(!chat.IsEnabled, "Chat is unavailable in local play");

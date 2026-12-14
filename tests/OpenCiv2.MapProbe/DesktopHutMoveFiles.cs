@@ -82,6 +82,16 @@ internal static class DesktopHutMoveFiles
                     Directory.CreateDirectory(Path.Combine(root, "SOUND"));
                     File.WriteAllBytes(Path.Combine(root, "SOUND", "SWORDFGT.WAV"), order == "badwave" ? [1, 2] : w.ToArray());
                 }
+                if (order == "translated")
+                {
+                    // Authored translations exercise P04 line lengths and the P05 mnemonic channel.
+                    var french = FoundationSuite.ClassicMenuFixture()
+                        .Replace("_GAME café", "&Jeu")
+                        .Replace("GAME row 2\tCtrl+Q", "&Préférences graphiques pour les écrans, les animations et les messages de votre civilisation|Ctrl+P");
+                    File.WriteAllText(Path.Combine(root, "MENU.TXT"), french, System.Text.Encoding.Latin1);
+                    File.WriteAllText(Path.Combine(root, "HERALD.TXT"), "@HERALDWARNING\r\nAvis personnalisé pour les rencontres avec les émissaires des autres civilisations\r\n\r\n" +
+                        "Afficher seulement le portrait de votre interlocuteur\r\nAfficher toute la séquence animée lors de chaque visite\r\n\r\n", System.Text.Encoding.Latin1);
+                }
                 if (cargo == "monument") DesktopStockMedia.Configure(Path.Combine(AppContext.BaseDirectory, "content/media"), null);
                 var resources = authored || cargo == "monument" ? DesktopStockMedia.Capture(new(root), new(root, root, root), "GAME", new(), root, root) :
                     ClassicGameplayResources.Capture(new(root), new(root, root, root), "GAME", new(), root, root);

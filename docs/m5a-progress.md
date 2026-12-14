@@ -17,7 +17,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). Live opponent pacing review remains. |
-| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
+| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases). Full route sweep open. |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening). All six unassisted runs and independent comparisons |
 
@@ -2661,6 +2661,27 @@ settler and a road job that finishes within the exercise.
   ready. Record each round before the next order, follow the slot and token
   and wait for laid-out choices. The linked retests use the revised driver.
 
+## Translated menus
+
+[Authored French input](validation/m5a-translated.json) loads an ordinary
+native position with test MENU and HERALD data, without an installation.
+The first 800×600 popup clipped the translated graphics caption and its
+Ctrl+P hint. The top bar clipped the last group. Wrapping alone still left
+the second line behind the map. The final layout wraps the caption and
+sizes the menu bar to its rows. At both sizes open 102 by pointer,
+change herald animation and cancel. Use Alt+J then P to open it again.
+Check the unchanged field, toggle and apply. Reopen with Ctrl+P to
+verify persistence, dismiss and check map focus, cursor and unit records.
+Open 901 from the last heading and return to map focus. This fixture has
+no articles and checks the empty list.
+
+[Regression record](validation/m5a-wrap-controls.json) includes 222
+bundled entry, 138 resume, 56 autosave and 1,591 advisor checks plus
+bindings and hotseat ownership. The bundled check compares the ordered
+underlined keys against independent expectations for nine headings, 99
+fixed rows and the extra hotseat entry. It checks uniqueness within each
+group. It does not establish activation of every mnemonic.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2693,7 +2714,7 @@ settler and a road job that finishes within the exercise.
 | OP06 | Turn timer · N01/N03/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
 | OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
-| OP09 | Menu or shared prompt · P04/P05 | open | [Shared prompt order](#shared-prompt-order). Long translated layout review remains. |
+| OP09 | Menu or shared prompt · P04/P05 | desktop checked | [Shared prompt order](#shared-prompt-order) and [translated menus](#translated-menus). |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
 | MP02 | Orders and end turn · F04/U04/W04 | desktop checked | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). [Turn routes](#turn-routes). |
 | MP03 | Select from stack · U04 | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |

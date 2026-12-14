@@ -1720,7 +1720,7 @@ def check_aliases(driver, window, wait, read, capture, checks):
     capture("return-map")
 
 
-def check_order(driver, window, wait, read, capture, checks, variant):
+def check_order(driver, window, wait, read, capture, checks, variant, pid, root):
     initial = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
     active = initial['play']['ActiveUnit']
 
@@ -1753,6 +1753,51 @@ def check_order(driver, window, wait, read, capture, checks, variant):
     old = actor(initial)
     assert old['Home'] == city(initial, 'Juniper')['Slot']
     capture('initial')
+    if variant == "translated":
+        route = next(name for name in initial["menu"] if name.endswith("/102"))
+        original = None
+        for step in ("cancel", "apply", "check"):
+            if step == "cancel":
+                driver.play_command(window, wait, route, open_only=True)
+                time.sleep(.3)
+                popup = driver.window_for(pid, excluding=window, visible=True)
+                assert popup
+                path = root / "translated-menu.png"
+                subprocess.run(["import", "-window", str(popup), str(path)], check=True, timeout=10)
+                checks.append(dict(name="translated-menu", sha256=identity.sha(path)))
+                driver.play_command(window, wait, route)
+            elif step == "apply":
+                driver.chord("Alt_L", "j")
+                time.sleep(.3)
+                driver.key("p")
+            else:
+                driver.chord("Control_L", "p")
+            opened = wait(lambda s: "options.field.2" in (s.get("optionFields") or {}))
+            field = opened["optionFields"]["options.field.2"]
+            if original is None:
+                original = field["value"]
+            assert field["value"] == (not original if step == "check" else original)
+            capture("translated-" + step)
+            if step != "check":
+                driver.click(window, field["box"])
+                wait(lambda s: s["optionFields"]["options.field.2"]["value"] != original)
+            if step == "apply":
+                driver.click(window, opened["optionFields"]["options.apply"]["box"])
+            else:
+                driver.key("Escape")
+            closed = wait(lambda s: not s.get("optionsOpen") and s.get("mapFocused"))
+            assert closed["play"]["Units"] == initial["play"]["Units"] and closed["cursor"] == initial["cursor"]
+        last = next(name for name in initial["menu"] if name.endswith("/901"))
+        box = initial["menu"][last][0]["bounds"]
+        assert box["x"] + box["width"] <= initial["controls"]["end"]["x"] + initial["controls"]["end"]["width"]
+        assert box["y"] + box["height"] <= initial["worldMap"]["y"]
+        driver.play_command(window, wait, last)
+        wait(lambda s: s.get("encyclopediaOpen"))
+        capture("translated-last-group")
+        driver.key("Escape")
+        wait(lambda s: not s.get("encyclopediaOpen") and s.get("mapFocused"))
+        checks.append(dict(name="translated", before=original, after=not original, lastGroup=box))
+        return
     if variant in ("links", "gap"):
         paths = wait(lambda s: s.get("tradePaths"))["tradePaths"]
         expected = "TradeBonusSatisfied" if variant == "links" else "TradeBonusUnsatisfied"
@@ -2475,7 +2520,7 @@ def main():
     variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
-    variants.add_argument('--order', choices=['aliases','links','gap','rehome','tradehome','credit','return','remove'])
+    variants.add_argument('--order', choices=['translated','aliases','links','gap','rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
@@ -2608,7 +2653,7 @@ def main():
             elif args.order == "aliases":
                 check_aliases(driver, window, wait, read, capture, checks)
             elif args.order:
-                check_order(driver, window, wait, read, capture, checks, args.order)
+                check_order(driver, window, wait, read, capture, checks, args.order, process.pid, root)
             elif args.foreign in deliveries:
                 before=wait(lambda s:s['commandState']['move.1']['enabled'] and s['play']['ActiveUnit']==s['selectedUnit'])
                 def destination(s):
