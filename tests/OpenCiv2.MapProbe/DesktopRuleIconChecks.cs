@@ -137,6 +137,21 @@ internal static partial class DesktopEditorChecks
         }, () => { });
         city.Show(report, true, true, "", null, source);
         var cityWindow = new Window { Width = 700, Height = 650, Content = city }; cityWindow.Show(); Dispatcher.UIThread.RunJobs();
+        var destination = new CityTarget(new(2), new(2));
+        var roster = new LiveRecords<OwnCity>(new(new(1), new(1), 1, report.Owner), new([
+            new(target.Slot, target.Token, report.Position, report.Name, 3, 0, 0, 0),
+            new(destination.Slot, destination.Token, new(4, 2), "Next city", 2, 0, 0, 0)]));
+        var previous = (Button)city.Controls["previous"];
+        city.Show(null, true, false, "", null, source, pending: destination, roster: roster);
+        Require(city.IsVisible && city.Heading!.Contains(report.Name) && !previous.IsEffectivelyEnabled,
+            "city navigation keeps the outgoing report visible and inert while awaiting the destination");
+        city.Show(report with { City = destination, Name = "Next city" }, true, true, "", null, source);
+        Require(city.IsVisible && city.Heading!.Contains("Next city") && city.Controls["next"].IsEffectivelyEnabled,
+            "prepared city replaces the previous report without closing the window");
+        city.Show(null, true, false, "", null, source, pending: target,
+            roster: roster with { Observation = roster.Observation with { Observer = new(2) } });
+        Require(!city.IsVisible, "an observer change cannot retain the outgoing city while cycling");
+        city.Show(report, true, true, "", null, source);
         ((TabItem)city.Controls["production-tab"]).IsSelected = true;
         Require(Blue(Find(city, "city-management.production.icon")) == 138, "owned city production displays its wonder icon");
         var oldSell = (Button)city.Controls["sell.38"]; ((TextBox)city.Controls["name"]).Text = "Keep draft";

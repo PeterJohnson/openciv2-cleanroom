@@ -2711,6 +2711,18 @@ def check_turn(root, probe, driver, window, wait, read, capture, checks, variant
         first = wait(lambda s: (s.get('play') or {}).get('ActiveUnit') == play['ActiveUnit'] and s['cursor'] == {'X':22, 'Y':20})
         assert sorted(u['MovesLeft'] for u in first['play']['Units']) == [0, 3]
         capture('skip-return')
+        # Click the lone unit we just skipped. Inspect without submitting a
+        # fresh activation or taking the camera away from the movable unit.
+        before = read()
+        box, camera = before['worldMap'], before['camera']
+        driver.move(window, box['x'] + camera['X'] + 24 * 32 * camera['Zoom'],
+                    box['y'] + camera['Y'] + 20 * 16 * camera['Zoom'])
+        driver.button(1, 1)
+        driver.button(1, 0)
+        spent = wait(lambda s: 'Movement spent' in s.get('strip', '') and s['cursor'] == {'X':24, 'Y':20})
+        assert spent['camera'] == camera and spent['command']['Correlation'] == before['command']['Correlation']
+        assert spent['play']['ActiveUnit'] == play['ActiveUnit'] and spent['mode'] == 'MoveUnits'
+        capture('spent-inspection')
     issue('480')
     if variant == 'auto':
         advanced = wait(lambda s: (s.get('play') or {}).get('Turn',0) > play['Turn'] and s['play']['CanAct'])

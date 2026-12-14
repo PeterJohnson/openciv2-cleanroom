@@ -23,6 +23,33 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## City cycling and spent units
+
+On `03c3714e` at 800×600, Previous and Next exposed the world map for
+three and four frames respectively. Keeping the outgoing report visible
+still left an occasional blank worker map. Each report now holds its own
+terrain image until replaced. The outgoing controls are inert while the
+next owned city loads. The editor regression also checks that a change of
+observer hides the report.
+
+Scripted Linux XWayland retest at 800×600 and 1200×850 used the station
+fixture and a local capture variant of `run_unit_orders_desktop.py`.
+From Pine, Previous opened Hazel and Next returned to Pine. At 40 fps
+the sampled terrain region contained only the two cities' images across
+52 frames per click in both layouts. Local recordings and receipts are
+under `build/m5a/flash/city800-stable800` and `city1200-stable1200`.
+Desktop assembly list SHA-256 (sorted compact JSON)
+`65db14971ac2e17f06fe9e9e9a4324b6e8b6ac99158198c41a0c40375c424ddb`.
+
+Clicking a lone idle unit with no movement previously shifted the camera
+and showed command resolution. The `--turn pair` desktop regression now
+clicks the skipped unit, checks the movement-spent message, cursor,
+unchanged camera, command ID and active unit, then continues the turn.
+Stacks and units with orders still use the activation path.
+Both sizes passed on the same build. City management also passed at
+800×600 with 150% scaling after enlarging the virtual display to fit
+the initial title window.
+
 ## Active unit visibility
 
 The active unit now blinks over its tile, including a city. Each activation

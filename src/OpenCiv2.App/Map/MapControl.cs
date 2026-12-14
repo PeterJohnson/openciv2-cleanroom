@@ -5,6 +5,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Avalonia.Threading;
@@ -372,10 +374,28 @@ internal sealed partial class MapControl : Control
     internal void DrawSupport(DrawingContext dc, Size size) =>
         dc.Custom(new MapOverview.OverviewDraw(painter, epoch, new Rect(size), camera, Bounds.Size, null));
 
-    internal void DrawCity(DrawingContext context, MapCamera position, Size size) =>
-        context.Custom(new MapDraw(painter, renderer, epoch, position, new(size), host?.RenderScaling ?? 1,
-            null, new MapDisplay(Color: display.Color, Sentry: display.Sentry, HideCityNames: true), VisualFrame.Empty,
-            null, 0, 0, static (_, _, _, _, _, _, _, _) => { }));
+    // A city report owns a fixed worker map. Capture the terrain while its
+    // scene is current so a later map epoch cannot erase the outgoing frame.
+    internal WriteableBitmap CityTerrain(MapCamera position, Size size, double scale)
+    {
+        var pixels = PixelSize.FromSizeWithDpi(size, new Vector(96 * scale, 96 * scale));
+        var image = new WriteableBitmap(pixels, new(96 * scale, 96 * scale), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        try
+        {
+            using var buffer = image.Lock();
+            var info = new SKImageInfo(pixels.Width, pixels.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using var surface = SKSurface.Create(info, buffer.Address, buffer.RowBytes);
+            surface.Canvas.Scale((float)scale);
+            painter.Draw(surface.Canvas, epoch, position, size.Width, size.Height, scale, null,
+                new MapDisplay(Color: display.Color, Sentry: display.Sentry, HideCityNames: true), VisualFrame.Empty);
+            return image;
+        }
+        catch
+        {
+            image.Dispose();
+            throw;
+        }
+    }
 
     public override void Render(DrawingContext context)
     {

@@ -115,12 +115,23 @@ internal sealed partial class CityManagementView : Border
         Child = shell;
     }
 
+    private bool CyclingTo(CityTarget? destination, LiveRecords<OwnCity>? roster)
+    {
+        if (!IsVisible || shown is not { } from || destination is not { } to || from.City == to ||
+            roster is null || from.Owner != roster.Observation.Observer)
+        { return false; }
+
+        bool Owned(CityTarget city) => roster.Records.Any(c => c.Slot == city.Slot && c.Token == city.Token);
+        return Owned(from.City) && Owned(to);
+    }
+
     public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null,
         CityDisplayDetails? prepared = null, CityTarget? pending = null, SinglePlayerObservation? play = null, LiveRecords<OwnCity>? roster = null)
     {
-        // Keep the last prepared city behind its owned prompt while the command is suspended.
-        // The parent is inert, and Conceal clears the report on any seat change.
-        if (open && report is null && pending is { } targetCity && shown?.City == targetCity)
+        // Keep the last report inert behind its prompt or while cycling to
+        // another owned city. Never reopen a hidden view or cross a seat change.
+        if (open && IsVisible && report is null && pending is { } targetCity &&
+            (shown?.City == targetCity || CyclingTo(targetCity, roster)))
         {
             body.IsEnabled = actions.IsEnabled = false;
             return;
@@ -133,7 +144,7 @@ internal sealed partial class CityManagementView : Border
         dismissOrders = null;
         bool changedCity = shown?.City != report!.City;
         ++generation;
-        if (changedCity)
+        if (changedCity && restoreFocus is not ("previous" or "next"))
         {
             restoreFocus = null;
         }
@@ -637,7 +648,7 @@ internal sealed partial class CityManagementView : Border
                 return;
             }
 
-            if (id.StartsWith("tile.", StringComparison.Ordinal) || id.StartsWith("citizen.", StringComparison.Ordinal))
+            if (id is "previous" or "next" || id.StartsWith("tile.", StringComparison.Ordinal) || id.StartsWith("citizen.", StringComparison.Ordinal))
             {
                 restoreFocus = id;
             }

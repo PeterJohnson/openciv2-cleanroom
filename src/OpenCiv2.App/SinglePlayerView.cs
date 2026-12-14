@@ -1244,8 +1244,18 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         else if (selected.Kind == MapPickKind.Unit)
         {
-            map.Recenter(selected.Position);
-            ActivateStack(true);
+            // A lone spent unit has nothing to activate. Keep its inspection
+            // and the current camera, but still allow waking orders and stacks.
+            var spent = map.Scene?.Objects(selected.Position) is { Count: 1, Unit.Target: { } target }
+                ? panel.View.SinglePlayer?.Units.FirstOrDefault(row => row.Unit.Slot == target.Slot &&
+                    row.Unit.Token == target.Token && row.Unit.Position == selected.Position && row.MovesLeft == 0)
+                : null;
+            if (spent is null)
+            { map.Recenter(selected.Position); }
+            if (spent is { Unit.Orders: UnitOrder.None, Automated: false })
+            { feedback = $"{spent.Name}  ·  Movement spent"; }
+            else
+            { ActivateStack(true); }
         }
         Refresh();
     }
@@ -1900,7 +1910,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { message.Text = observationError; }
         bool wasOpen = cityManagement.IsVisible;
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons, report is null ? null : owner.Player?.ObserveCityDetails(report.City),
-            view.Command?.Interaction is not null ? presentation.SelectedCity : null, play, view.Cities);
+            view.Command is { } running && !running.Status.Terminal() ? presentation.SelectedCity : null, play, view.Cities);
         bool worldAvailable = !wonderMovie.IsVisible && !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         if (!worldAvailable || owner.Stopped || hotseatGate?.IsVisible == true)
         {

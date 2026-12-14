@@ -20,6 +20,8 @@ internal sealed class CityWorkMap : Panel
         public override void Render(DrawingContext context) => owner.Paint(context);
     }
     private readonly Terrain terrain;
+    private WriteableBitmap? landscape;
+    private (Size Size, double Scale) landscapeLayout;
     private readonly RuleIconSource? icons;
     private readonly Dictionary<string, WriteableBitmap> symbols = [];
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -27,6 +29,8 @@ internal sealed class CityWorkMap : Panel
         foreach (var bitmap in symbols.Values)
         { bitmap.Dispose(); }
         symbols.Clear();
+        landscape?.Dispose();
+        landscape = null;
         base.OnDetachedFromVisualTree(e);
     }
     private readonly MapControl map;
@@ -171,14 +175,21 @@ internal sealed class CityWorkMap : Panel
 
     private void Paint(DrawingContext context)
     {
-        if (clip is null || half < 1 || !ReferenceEquals(map.Scene, scene))
-        {
-            return;
-        }
+        if (clip is null || half < 1 || map.Scene?.Map.Identity != scene.Map.Identity)
+        { return; }
 
+        double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        if ((landscape is null || landscapeLayout != (Bounds.Size, scale)) && ReferenceEquals(map.Scene, scene))
+        {
+            landscape?.Dispose();
+            landscape = map.CityTerrain(camera, Bounds.Size, scale);
+            landscapeLayout = (Bounds.Size, scale);
+        }
+        if (landscape is null)
+        { return; }
         using (context.PushGeometryClip(clip))
         {
-            map.DrawCity(context, camera, Bounds.Size);
+            context.DrawImage(landscape, new Rect(Bounds.Size));
         }
         foreach (var (button, tile, _, _) in cells.Values)
         {
