@@ -4,6 +4,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -100,6 +101,7 @@ def exercise_view(driver, window, wait, capture, root, phase, start):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--opening-scale', type=float, choices=(1, 1.5), default=1)
     parser.add_argument('--credits', action='store_true', help='Review About and each credit roll in a separate report run.')
     parser.add_argument('--tutorial', action='store_true', help='Follow the first move through founding and first production advice.')
     parser.add_argument('--view', action='store_true', help='Exercise map commands at the --reports size.')
@@ -127,11 +129,15 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     store = root / 'storage'
     config = store / 'settings/graphics.oc2data'
+    if args.opening_scale != 1 and args.opening != 'absent':
+        parser.error('--opening-scale requires --opening absent')
     driver = X11()
     driver.x.XResizeWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_uint, ctypes.c_uint]
     captures = {}
 
     def launch(phase, width, height):
+        if args.opening_scale != 1:
+            width, height = round(width * args.opening_scale), round(height * args.opening_scale)
         observation = root / (phase + '.json')
         extra = []
         if args.opening:
@@ -148,7 +154,9 @@ def main():
                                 str(video)], check=True)
             extra = ['--installation-art', str(installation), '--assets', str(args.assets), '--fonts', str(args.fonts)]
         process = subprocess.Popen([*args.desktop, *extra, '--storage-directory', str(store), '--game', 'new',
-                                    '--map-renderer', 'cpu', '--observe', str(observation)])
+                                    '--map-renderer', 'cpu', '--observe', str(observation)],
+                                   env=dict(os.environ, AVALONIA_GLOBAL_SCALE_FACTOR=str(args.opening_scale))
+                                   if args.opening_scale != 1 else None)
 
         def wait(test):
             deadline = time.monotonic() + 90
@@ -171,6 +179,8 @@ def main():
             control(name)
             time.sleep(.2)
             box = control(name)
+            if args.opening_scale != 1:
+                box = {**box, **{k: round(box[k] * args.opening_scale) for k in ('x', 'y', 'width', 'height')}}
             assert 0 <= box['x'] <= width - box['width'] and 0 <= box['y'] <= height - box['height'], (name, box)
             driver.click(window, box)
 
@@ -255,6 +265,7 @@ def main():
                 assert not title['prompt'] and not title['busy'] and not title['opening']
                 if args.opening == 'absent':
                     assert title['openingResult'] is None and title['openingFrames'] == 0
+                capture('ready')
                 driver.key('Return')
                 question('size')
                 click('cancel-setup')

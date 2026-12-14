@@ -1,0 +1,90 @@
+[
+  {
+    "path": "build/m5a/setupfocus3.json",
+    "sha256": "a2616e811e9b4fdfaba99e33e83772259415915fb898b70c9dedafbc3cb58210",
+    "build": "ae7b0b21f12502bc6807b98bf923ca16383272dc4bb9c09f51a6142e68b339f5",
+    "sdk": "11.0.101",
+    "driver": "14f10608fd956d51e9fa6a161f470f6aade2a633fd6a281c28a76224736c1ac9",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "checks": [
+      "failed-content-retry",
+      "cancelled-initial-setup-retry",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "custom-name-and-title-cancellation",
+      "custom-generated-entry",
+      "native-close",
+      "setup-input-replay-save-equality"
+    ],
+    "captures": {
+      "setupfocus3.json.introduction.png": {
+        "size": [
+          1200,
+          850
+        ],
+        "sha256": "ee5b5744ddd3c0acda53b3af70edbe568d03829aefb1cfb6c0b905616bd734d9"
+      },
+      "setupfocus3.json.game.png": {
+        "size": [
+          1200,
+          850
+        ],
+        "sha256": "595d860ed0ecfd8e845b0424ddd3c21a971d7fbac3170b4c94c85d50e39a0b8b"
+      }
+    },
+    "result": {
+      "name": "setup-input-replay-save-equality",
+      "capsuleSha256": "ee65b27113d076175e4d30d484fe876cdb8e8f27db4ddfd53a4915420c1afd71",
+      "saveSha256": "ea53c90d145adc91ed79b82fd98918e02a91acc2a88fd19435e170cdbf9513d4"
+    }
+  },
+  {
+    "path": "build/m5a/setupfocus4.json",
+    "sha256": "35219de58168a191fdd4798841dd1886773cd1a8d768734f547ba4d136ec3614",
+    "build": "ae7b0b21f12502bc6807b98bf923ca16383272dc4bb9c09f51a6142e68b339f5",
+    "sdk": "11.0.101",
+    "driver": "14f10608fd956d51e9fa6a161f470f6aade2a633fd6a281c28a76224736c1ac9",
+    "content": "08f4e68e2cb2a476b221c47803bef817b88c70c73d31aa0a8d456f0e378d0455",
+    "checks": [
+      "failed-content-retry",
+      "cancelled-initial-setup-retry",
+      "resize-size",
+      "custom-size-invalid-and-back",
+      "player-back-retains-difficulty",
+      "custom-name-and-title-cancellation",
+      "resize-introduction",
+      "custom-generated-entry",
+      "native-close",
+      "setup-input-replay-save-equality",
+      "focus-invariant"
+    ],
+    "captures": {
+      "setupfocus4.json.game.png": {
+        "size": [
+          1200,
+          850
+        ],
+        "sha256": "1c03c5eadf44825b9b33857971ecc5d17cd8712132b56e32a7ed16bfa450d9db"
+      },
+      "setupfocus4.json.size.png": {
+        "size": [
+          800,
+          600
+        ],
+        "sha256": "3f5a91d0f846fe92312164353359bebeb34c302eeef8247596c644f901f5bb6b"
+      },
+      "setupfocus4.json.introduction.png": {
+        "size": [
+          1200,
+          850
+        ],
+        "sha256": "7eaafcd8f0a2e9bb8b6b0500c5441437538eb23d64120233cdc416e0b044f3fa"
+      }
+    },
+    "result": {
+      "name": "setup-input-replay-save-equality",
+      "capsuleSha256": "ee65b27113d076175e4d30d484fe876cdb8e8f27db4ddfd53a4915420c1afd71",
+      "saveSha256": "ea53c90d145adc91ed79b82fd98918e02a91acc2a88fd19435e170cdbf9513d4"
+    }
+  }
+]

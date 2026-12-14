@@ -1,0 +1,20 @@
+{
+  "path": "build/m5a/guide800-scale2",
+  "scale": 1.5,
+  "logical": [
+    800,
+    600
+  ],
+  "build": "4bbe1832da1042bdb1001d4200e0b3adfae1b8bcc0858a4348c3eaf1177fbc62",
+  "sdk": "11.0.101",
+  "drivers": {
+    "run_title_desktop.py": "bc5810b67d2209bae604a334ca66f093dea58951b66e2751d8315320036ce1f2",
+    "run_application_native.py": "32579b079e6b0fb115d924832c4353df953a14cb0654a520bb5430f5332fea94",
+    "run_xwayland_virtual.py": "1d2108c22f4d8d5cfcf090b4969220b857a0d5e360d858428b2a9acd309bd8d9"
+  },
+  "captures": {
+    "small-title.png": "b6eaeee47ea7300af63d74de4c436a9a74e83773750c29b6d1695ff0a1076fa6",
+    "small-ready.png": "b6eaeee47ea7300af63d74de4c436a9a74e83773750c29b6d1695ff0a1076fa6",
+    "small-reentered.png": "f7da1aad052a38aae9d14ad39fb75c1d5e85e24bd04f630b869067c30e8d835f"
+  }
+}

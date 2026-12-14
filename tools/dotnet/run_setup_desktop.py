@@ -5,6 +5,8 @@ Run only on an isolated Xvfb display. Selected installation inputs are text data
 these are implementation integration checks, not original-game observations.
 """
 import argparse
+from contextlib import contextmanager
+import shutil
 import json
 from pathlib import Path
 import subprocess
@@ -18,6 +20,24 @@ import write_identity as identity
 from rule_inputs import snapshot_bundle, continuation_identity, fresh_game_state
 
 
+@contextmanager
+def setup_directory(args):
+    if not args.record_replay:
+        with tempfile.TemporaryDirectory(prefix='oc2-setup-input-') as directory:
+            yield directory
+        return
+
+    # Capsules retain startup and storage paths. Recreate the same empty
+    # workspace for both runs without reusing any previous setup files.
+    baseline = args.focus_compare or args.output
+    root = baseline.resolve().with_name(baseline.name + '.workspace')
+    root.mkdir(mode=0o700)
+    try:
+        yield root
+    finally:
+        shutil.rmtree(root)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
@@ -26,6 +46,8 @@ def main():
     parser.add_argument('--map', type=Path, help='Authored classic raw map with a retained seed and tribe hints')
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
     parser.add_argument('--record-replacements', action='store_true', help='Include cancelled, failed, fresh and classic replacement attempts in the recording')
+    parser.add_argument('--focus-compare', type=Path,
+                        help='Repeat a seeded --record-replay run with focus changes and resize. Supply the first output JSON path.')
     parser.add_argument('--record-replay', action='store_true', help='Record initial wizard setup and replay its saved game')
     parser.add_argument('--new-starts', action='store_true', help='Use fresh starting locations on a premade map')
     parser.add_argument('--new-map-pattern', action='store_true', help='Generate a new premade resource pattern using a captured clock input')
@@ -38,6 +60,9 @@ def main():
     args = parser.parse_args()
     if args.review_width and (not args.assets or not args.fonts or args.gameplay or args.record_replay):
         parser.error('--review-width needs --assets and --fonts and the ordinary classic game')
+    if args.focus_compare and (not args.record_replay or args.record_replacements or args.map or args.gameplay
+                               or args.output.resolve() == args.focus_compare.resolve()):
+        parser.error('--focus-compare requires a second generated --record-replay run with a different output')
     if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
     if args.record_replacements and not args.record_replay: parser.error('--record-replacements requires --record-replay')
     if args.random and args.map: parser.error('--random and --map are separate setup modes')
@@ -52,7 +77,7 @@ def main():
     # F06 raw-map header: topology is the unsigned word at offset 6.
     flat = int.from_bytes(args.map.read_bytes()[6:8], 'little') != 0 if args.map else True
     checks = []
-    with tempfile.TemporaryDirectory(prefix='oc2-setup-input-') as directory, open(str(args.output) + '.log', 'w') as log:
+    with setup_directory(args) as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
         capsule = root / 'setup.oc2replay'
         selected_rules, rule_inputs = snapshot_bundle(args.gameplay, root / 'rules') if args.gameplay else (None, {})
@@ -178,7 +203,24 @@ def main():
 
             rivals = {}
 
+            def change_focus(question_id, width):
+                expected = question(question_id)['prompt']
+                height = 600 if width == 800 else 850
+                driver.x.XResizeWindow(driver.display, window, width, height)
+                driver.x.XFlush(driver.display)
+                time.sleep(.4)
+                driver.key('Tab')
+                driver.chord('Shift_L', 'Tab')
+                time.sleep(.3)
+                assert question(question_id)['prompt'] == expected
+                path = Path(str(args.output) + '.' + question_id + '.png')
+                subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                assert struct.unpack('>II', path.read_bytes()[16:24]) == (width, height)
+                checks.append(dict(name='resize-' + question_id, width=width, capture=identity.sha(path)))
+
             def wizard(exercise_back=False):
+                if args.focus_compare:
+                    change_focus('size', 800)
                 rivals.clear()
                 if args.map:
                     if args.review_width:
@@ -295,6 +337,8 @@ def main():
                     else:
                         rivals[slot] = tribe
                         choose(prompt['Id'], tribe)
+                if args.focus_compare:
+                    change_focus('introduction', 1200)
                 state = question('introduction')
                 assert state['prompt']['Title'] == 'Native Leader of the Native People'
                 if args.review_width:
@@ -467,6 +511,15 @@ def main():
                 assert not (root / 'storage').exists() and not content_directory.exists() and (not selected_map or not selected_map.exists())
                 assert not selected_rules or not selected_rules.exists()
                 checks.append({'name': 'setup-input-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
+                if args.focus_compare:
+                    # A matching capsule includes the setup answers and every
+                    # gameplay and presentation random boundary, even after
+                    # interaction decisions. Compare the save separately.
+                    reference = json.loads(args.focus_compare.read_bytes())
+                    baseline = next(c for c in reference['checks'] if c['name'] == 'setup-input-replay-save-equality')
+                    assert baseline['saveSha256'] == identity.sha(replayed)
+                    assert baseline['capsuleSha256'] == identity.sha(retained)
+                    checks.append(dict(name='focus-invariant', baseline=identity.sha(args.focus_compare)))
             if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **map_input, **rule_inputs}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')

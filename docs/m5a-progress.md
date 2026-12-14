@@ -13,7 +13,7 @@ and return point. Local denial remains required on peer-only rows.
 
 | ID | Deliverable | Status | Evidence / next check |
 | --- | --- | --- | --- |
-| M5a-01 | Illustrated title, setup and first turn | open | [Title and setup](#title-and-setup). [File selection](#file-selection) checked. Full variants and play review remain. |
+| M5a-01 | Illustrated title, setup and first turn | desktop checked | [Title and setup](#title-and-setup), ST01–15 below and [seeded comparison](#seeded-comparison). Independent play review remains in M5a-07. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
@@ -100,7 +100,7 @@ settings. They use the normal clock seed and are not paired RNG comparisons.
   its rules. The Linux Release FoundationProbe rerun on SDK 11.0.101 passed
   all 3,323 cases. Local report `build/m5a/native-check.json` SHA-256
   `2838172cf6aee4075ce823d41ba284cd1daaac7d48cb230e941322df6155ab21`.
-- **Open.** Review all ST variants, original comparison and fractional scale.
+- **Open at that build.** Review all ST variants, original comparison and fractional scale.
   The stock package omits the opening movie. No skip or audio result is
   inferred. First-turn captures still show the old turn layout and decision
   panel. No independent human playability signoff is recorded.
@@ -1348,6 +1348,29 @@ Both format checks, Release build, 88 focused P10/F05 cases and
 passed. The virtual desktop had no physical audio output. Decode and
 cancellation checks cannot attest to perceived volume or audible cutoff.
 Stock media still has no opening. No original movie was tested.
+
+## Seeded comparison
+
+[Two fresh Linux desktop launches](validation/m5a-setup-focus.json) used
+`run_setup_desktop.py --record-replay` with installed text inputs and seed
+99, then `--focus-compare` with the first report. Each repeated the setup
+retry, invalid size, Back and custom leader path. The second added Tab and
+Shift+Tab after resizing to 800×600 at world size and 1200×850 at the
+illustrated introduction. Reviewed both introductions and maps. The second
+map capture caught a command in progress. Each recording replayed without
+its original content and storage directories. Both complete replay capsules
+(including recorded RNG boundaries) and final saves matched byte for byte.
+The pilot had identical saves but different workspace paths in the capsules.
+The rerun created a new empty workspace at the same path each time.
+This comparison has no movie. See [Opening movie](#opening-movie) for
+separate skip tests.
+
+[Fractional title](validation/m5a-scaled-title.json) used bundled graphics,
+`run_title_desktop.py --reports 800 --opening absent --opening-scale 1.5`
+and a fresh profile. A driver error lost the enabled flag on the first
+scaled click. The retest opened world size with Enter, cancelled, reentered
+by click, cancelled and quit. Reviewed selection, type, frame and actions
+at 1200×900 physical pixels. These runs supply implementation evidence only.
 
 ## World generation
 
