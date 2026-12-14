@@ -44,6 +44,16 @@ positions cover a stack, workers, production, trade, combat and three
 spaceship stages. Expect placeholder names. These are separate from the
 unassisted sessions and cannot establish a match to a classic position.
 
+[Launch checks](../validation/m5a-review-launches.json) used the commands
+above at 1200×850 on Linux with a separate empty profile per process.
+The title showed Full graphics. Each of the nine verified saves opened
+on the single-player map. The synthetic content lacks a complete menu
+resource, so expect a notice above the map about using bundled commands.
+The first virtual display stopped after the title and six save captures.
+The last three saves (links, stack and workers) were checked on a new
+display. These captures verify startup only. No orders were issued and
+no turns were played.
+
 To regenerate them after building MapProbe in Release, run
 
 ```sh

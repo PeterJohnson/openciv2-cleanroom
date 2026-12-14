@@ -1,0 +1,79 @@
+{
+  "checkout": "6e1975d92fd2880a754eb534a16c439afabdd056",
+  "sdk": "11.0.101",
+  "release": {
+    "OpenCiv2.Desktop.dll": "ce60ccecf1cc033ac672c8319c1117ca137fbc29fd9bf549b763c9a43cc170f6",
+    "OpenCiv2.App.dll": "126f0c24af46b46b14f7d7e717454b991240a771f5d7d9e53d4a9f1412c81545"
+  },
+  "size": "1200x850",
+  "captures": [
+    {
+      "path": "build/m5a/position-check/title.png",
+      "sha256": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "window": "New / load game"
+    },
+    {
+      "path": "build/m5a/position-check/arrival.oc2save.png",
+      "sha256": "a8659bfe59b05ce37332df7d248049501cd50ed9840d1cc4636c71055b248ce0",
+      "window": "Single player",
+      "save": "arrival.oc2save",
+      "saveSha256": "5ec4ee7989c6353dabeef202397d26839d2f835d289f93ed209db99d11f16ff5"
+    },
+    {
+      "path": "build/m5a/position-check/battle.oc2save.png",
+      "sha256": "85b39af87f0bb212d05777dc020425a7484a1cd9564f8fda7c5aee1bed0746ab",
+      "window": "Single player",
+      "save": "battle.oc2save",
+      "saveSha256": "5cd53cc94f71611aa9b9063520e6d12587cd5c9b761bfabdecb4c44a78a32ea7"
+    },
+    {
+      "path": "build/m5a/position-check/empire.oc2save.png",
+      "sha256": "131a0dbaf28a1f42541f13c87ce50228d62d3775474ddf554084a91515fc6297",
+      "window": "Single player",
+      "save": "empire.oc2save",
+      "saveSha256": "575b2ef71edda7255681d3ac02a2106252676cc7300251847b6a4d93445eeab5"
+    },
+    {
+      "path": "build/m5a/position-check/first.oc2save.png",
+      "sha256": "54130ce761ee4e39742e0456728f38dee2df4766f741320c84d2985432783693",
+      "window": "Single player",
+      "save": "first.oc2save",
+      "saveSha256": "bbc21bf9142b289073f959cc907a2a62409cacb6001b2272ddb7d0de7a6dd8c6"
+    },
+    {
+      "path": "build/m5a/position-check/fleet.oc2save.png",
+      "sha256": "a8659bfe59b05ce37332df7d248049501cd50ed9840d1cc4636c71055b248ce0",
+      "window": "Single player",
+      "save": "fleet.oc2save",
+      "saveSha256": "ea500f2daf35472b0db9f44e6dedb2c6f6132873db5f490fecc4d3d6c8db3e86"
+    },
+    {
+      "path": "build/m5a/position-check/industry.oc2save.png",
+      "sha256": "3da38e187e99e577e569a4cfd8b34a1e5e8ca5b16a8839e5f2c5e2928022070d",
+      "window": "Single player",
+      "save": "industry.oc2save",
+      "saveSha256": "97d07c8f747e69a50723a88cac0190cbf5a88c169bca2192e3b62a7f84746d63"
+    },
+    {
+      "path": "build/m5a/position-check/links.oc2save.png",
+      "sha256": "baeb13a78f0bef49a50b6199e990ea08d64491fc62f633a2030ea324b09c6247",
+      "window": "Single player",
+      "save": "links.oc2save",
+      "saveSha256": "1a1c2a388583a3d01ef9de04716b40db62f003441da09ca1b48a53cd6c7a7ef1"
+    },
+    {
+      "path": "build/m5a/position-check/stack.oc2save.png",
+      "sha256": "26743bc027727620c3d8829f4290bbafa0e72e93e2ea61b7b5d812f84c837777",
+      "window": "Single player",
+      "save": "stack.oc2save",
+      "saveSha256": "01b555609f37d10b42d69f2f91fbb9f2d22b2ea43f7263964b44883492df14ac"
+    },
+    {
+      "path": "build/m5a/position-check/workers.oc2save.png",
+      "sha256": "822a728611bb9a58a02c9b8afd169264df095a3bc61d02529c3d501d3a9c987b",
+      "window": "Single player",
+      "save": "workers.oc2save",
+      "saveSha256": "d2263c8c73b21a8e26c78f279a4527522a0def960678bed602b78d874eac4545"
+    }
+  ]
+}
