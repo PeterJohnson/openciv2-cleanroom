@@ -42,7 +42,7 @@ internal static class MapInspection
             [
                 unit.Target is { } own ? $"Unit {own.Slot.Value}" : "Seen unit",
                 $"Civilization {unit.Owner.Value}",
-                $"Type {unit.Type.Value}",
+                unit.TypeName ?? $"Type {unit.Type.Value}",
                 $"{cell.Count} visible in stack",
                 Health(unit.Details.Health),
                 unit.Details.Order.Value is { } order ? $"Order {order}" : Field("Order", unit.Details.Order.State),

@@ -2257,6 +2257,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 help = Box(guideHelp),
                 dismiss = Box(guideDismiss)
             } : null,
+        inspectedSubject = boundPlayer is not null ? turnStatus.Subject : null,
+        inspectedArtwork = boundPlayer is not null && turnStatus.HasArtwork,
         worldMap = boundPlayer is not null ? Box(map) : null,
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         councilPage = boundPlayer is not null && dialog.Council is { } council ? new { council.Chapter, council.Caption } : null,

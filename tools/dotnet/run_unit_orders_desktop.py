@@ -2573,6 +2573,22 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
         refused('already moved' if variant == 'moved' else 'airbase', variant)
         return
 
+    driver.key('v')
+    wait(lambda s: s.get('mode') == 'View')
+    for column in (20, 18, 20, 22):
+        driver.key('Left' if column < read()['cursor']['X'] else 'Right')
+        seen = wait(lambda s: s.get('cursor') == {'X': column, 'Y': 20})
+        assert seen['play']['Units'] == unit_list
+        if column == 18:
+            label = seen['inspectedSubject']
+            assert label.startswith(next(u['Name'] for u in state['play']['Units'] if u['Paradrop']) + '\nCivilization ')
+            assert seen['inspectedArtwork'] and len(label.splitlines()) == 2
+            capture('visible-unit')
+            checks.append(dict(name='visible-unit-inspection', subject=label))
+        elif column == 20:
+            assert not seen.get('inspectedSubject') and not seen['inspectedArtwork']
+    driver.key('v')
+    wait(lambda s: s.get('mode') == 'MoveUnits')
     arm()
     hover(1, None)
     cancel('Escape')

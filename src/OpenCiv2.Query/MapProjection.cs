@@ -74,7 +74,11 @@ public static class MapProjection
             else if (unit.Visibility.Contains(observer)
                 && tiles[geometry.TileIndex(point)!.Value].Terrain is not null)
             {
-                units.Add(new(unit.Position, unit.Type, unit.Owner, null, MapUnitDetails.Withheld));
+                units.Add(new(unit.Position, unit.Type, unit.Owner, null, MapUnitDetails.Withheld)
+                {
+                    TypeName = unit.Type.Value < rules.Definitions.Units.Length
+                        ? RuleText.Display(rules.Definitions.Units[unit.Type.Value].Identity.Name) : null
+                });
             }
         }
 
@@ -133,7 +137,10 @@ public static class MapProjection
                         };
                     }
                     units.Add(new(member.Position, member.Type, member.Owner, target,
-                        UnitDetails(member, unitRule, stationary, !world.Globals.Rules.NormalCombat)));
+                        UnitDetails(member, unitRule, stationary, !world.Globals.Rules.NormalCombat))
+                    {
+                        TypeName = unitRule is null ? null : RuleText.Display(unitRule.Identity.Name)
+                    });
                     int next = (member.Next?.Value ?? -1);
                     j = next >= 0 && next < own.Length && own[next] && (pool[next].Previous?.Value ?? -1) == j &&
                         pool[next].Position.X == member.Position.X && pool[next].Position.Y == member.Position.Y ? next : -1;

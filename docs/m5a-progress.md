@@ -194,9 +194,8 @@ the city and save with Ctrl+S.
 The [desktop receipts](validation/m5a-turn-input.json) record 35 checks
 each at 1200×850 and 800×600, then 36 at 800×600 with 150% scaling.
 Reviewed the map images at all three sizes. The city's Phalanx and one
-stored shield appear alongside terrain, treasury and Alphabet. The extra
-space below the inspected square and technical feature names still need
-polish. An earlier fractional run was rejected because driver sources
+stored shield appear alongside terrain, treasury and Alphabet. For the later lower panel review see [visible units](#visible-units-and-scaled-play).
+The separate active unit uses the space below the inspected tile. An earlier fractional run was rejected because driver sources
 changed mid-run. Only the clean rerun counts.
 
 - [Production input](validation/m5a-turn-generated.json) with installed
@@ -305,8 +304,12 @@ also passed. [Menu and privacy checks](validation/m5a-paradrop-regression.json)
 passed 1,449 advisor/menu checks, both concealed handoffs, authentication
 and timer expiry. These are local cleanroom fixtures with supplemental menus.
 The GAME PARADROPRULES and PARADROPTARGET variants have semantic refusal
-coverage here. Authored strings, the foreign announcement and an installed
-menu mnemonic still need review.
+coverage here. [Turn routes](#turn-routes) adds the menu letter. The
+[U05 tests](../tests/OpenCiv2.FoundationCases/ParadropCases.cs) exercise
+the AI announcement, and [native text cases](../tests/OpenCiv2.FoundationCases/NativeResearchInformationCases.cs)
+check interpolation. These are supporting tests, separate from the MP11
+desktop refusals and landing. They do not establish original localized
+wording or an observed AI drop during independent play.
 
 ## Civilopedia
 
@@ -1528,6 +1531,29 @@ builds and 346 focused N03/N04/F04/U04 checks passed. The 14 scripted seat
 checks repeated with cold resume (`scriptseat-r9.json`, SHA-256
 `3ae5237975ec002770eec3215e1fe695debcaf8c227c06a1e6be77e59884b9c9`). Live listening
 and unassisted play remain separate. No classic password qualification.
+
+## Visible units and scaled play
+
+- [Foreign inspection](validation/m5a-visible-unit.json). In View move west
+  twice from the trooper at (22,20), then return east twice at both sizes.
+  The old unit description could truncate on internal field names. The new
+  subject uses the projected unit rule name and artwork above its owner.
+  The synthetic name here is Unit 0. Only the separate active unit at
+  (22,20) shows HP, movement and home. Both trips across the ocean cleared
+  the portrait. Inspected both captures, then exercised paradrop refusals,
+  cancellation and landing. Unit state stayed fixed during inspection.
+- [Fractional review](validation/m5a-look.json) at 800×600 logical,
+  1200×900 physical. The first virtual screen caused window maximization
+  and one city invocation lacked arguments. Used a larger desktop and
+  repeated both from startup. Reviewed the full graphics title and size
+  choice, Roman map, labor and specialist views and scrolling production
+  chooser. Food fell from 11 to 9 and the shortage appeared beside the
+  map. The current Phalanx focus and Help targets remained visible.
+  The city driver passed 44 checks. The production count showed “1 shields”.
+- [Privacy, bindings and save controls](validation/m5a-look-controls.json)
+  passed. All 31 native CPU map images matched the preceding matrix.
+  The full FoundationProbe run passed 3,326 cases (`look-native.json`,
+  SHA-256 `a7363a12837fba16d98242e4a033c2285786a72a47fc4085e599e118045ed5e3`).
 
 ## Follow-up checks
 

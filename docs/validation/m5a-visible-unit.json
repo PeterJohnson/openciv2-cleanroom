@@ -1,0 +1,316 @@
+[
+  {
+    "path": "build/m5a/motiontrooper800-1/receipt.json",
+    "sha256": "42ee77f2c851bda00477fa8eaa9b2cc2ad34efad132ec4afbbf7511efea259b1",
+    "driver": "6d5693df7d580efe3c9cb49c5bcb1fd8e6bf9749dd4c6e37e65e50bed05e9d2f",
+    "fixture": "45d411cce5f7673bd564d4c0b90d12134a61ba74528c9f7f20a94bd47036e1dd",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "cd1453e46e48751eba528e8f676da2d6813dcc409664b73f444f42dde95d29e9"
+      },
+      {
+        "name": "visible-unit",
+        "sha256": "526054cf8ecdee68e16de71959f862f0cdd2607b62532f9e2d6abff808316aa6",
+        "size": "800x600"
+      },
+      {
+        "name": "visible-unit-inspection",
+        "subject": "Unit 0\nCivilization 1"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "mnemonic-drop",
+        "sha256": "f9d90b65837471829647c6162b86eaf3010c931467ab35350d0b80bf7c452ce6",
+        "size": "800x600"
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "93783e4e07487d6ea74474f7e4d8108fec8d70ace59c9b93d1af779e20f1eac6",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "65281fe40224928d46082f26db3753bc70f18b0905f3869d7f32004dccb75e5f",
+        "size": "800x600"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "11c9cf8133746c6b81b522a9402f4ea942666fe73f543bb34509e7acfb36d579",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "1bb00deb49ddf6f6910225a36e2d36afb4a2fce8797b47a49d5d34f7d137a885",
+        "size": "800x600"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "e3f1ebaf6a4600b4388af1faebce550567f2fa1b06714629e061314e189b6ed0",
+        "size": "800x600"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "70790fe704b9372a2282535ff91e6e230cdc1bd4d18e19ee10d77a8fcd6ea3a3",
+        "size": "800x600"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "2f9c50d04763da0a5a9ea48221d5435cf0a120919309e85787154c9427985a21",
+        "size": "800x600"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "1cce829ed58e099dfd529939f5257df62d53d72d5b40e8842263d2ec556c37a4",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b0f8d00e8e5db3baa2fa029cd5489588554d45783e21c2881238d7bf2e5e2919"
+  },
+  {
+    "path": "build/m5a/motiontrooper1200-1/receipt.json",
+    "sha256": "7f42dd4d44db2daa28fca6d7c6ae819cc236f992b9ab9c3fafe6b37ceea33c47",
+    "driver": "6d5693df7d580efe3c9cb49c5bcb1fd8e6bf9749dd4c6e37e65e50bed05e9d2f",
+    "fixture": "17cff21bd984b8546da97031437047659f0027e53e21cd829230f2795ce2f439",
+    "checks": [
+      {
+        "name": "orders-menu",
+        "orders": {
+          "410": false,
+          "411": false,
+          "412": false,
+          "413": false,
+          "420": false,
+          "421": true,
+          "430": false,
+          "440": true,
+          "441": true,
+          "445": true,
+          "450": true,
+          "451": true,
+          "460": true,
+          "468": true,
+          "470": true,
+          "480": true,
+          "490": true
+        },
+        "sha256": "cd1453e46e48751eba528e8f676da2d6813dcc409664b73f444f42dde95d29e9"
+      },
+      {
+        "name": "visible-unit",
+        "sha256": "0ce0f38baaf05c404a9521e04fc93d2f9c81b9b74c9075475e806ec8d922b5e5",
+        "size": "1200x850"
+      },
+      {
+        "name": "visible-unit-inspection",
+        "subject": "Unit 0\nCivilization 1"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "mnemonic-drop",
+        "sha256": "ae8c635176b94f15858aa1eaf03a60bec8c9ceb48725f9e87f0191cb6925f783",
+        "size": "1200x850"
+      },
+      {
+        "name": "cancel-Escape"
+      },
+      {
+        "name": "cancel-p"
+      },
+      {
+        "name": "cancel-repeat-menu"
+      },
+      {
+        "name": "Out of range",
+        "target": {
+          "X": 28,
+          "Y": 20
+        }
+      },
+      {
+        "name": "out-of-range",
+        "sha256": "5807c8f8d1afabff059758e69fe7e5e0f31771224444ea418e984ec9c288e37b",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-beyond",
+        "message": "The destination is beyond this unit's paradrop range of 2."
+      },
+      {
+        "name": "reject-beyond-notice",
+        "sha256": "1215a1c8f25c7fc44990b3851afb4dd415a730dbc7753de78059f184b48d0b45",
+        "size": "1200x850"
+      },
+      {
+        "name": "Ocean",
+        "target": {
+          "X": 20,
+          "Y": 20
+        }
+      },
+      {
+        "name": "ocean",
+        "sha256": "e2e2c727d0b0161691f131d51c8afbc3091bb2a287b3e70d3cdae191b8a4179e",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-ocean",
+        "message": "A paradrop cannot land in the ocean."
+      },
+      {
+        "name": "reject-ocean-notice",
+        "sha256": "44a77485d5120af37a4db79271700a1150eac76a3f3ce9aaf2cc8ddee04dc0bb",
+        "size": "1200x850"
+      },
+      {
+        "name": "Occupied",
+        "target": {
+          "X": 18,
+          "Y": 20
+        }
+      },
+      {
+        "name": "occupied",
+        "sha256": "face0ad686fac54fb96e6f93c7f2551525879732c2284d2411843a1d2559080d",
+        "size": "1200x850"
+      },
+      {
+        "name": "reject-foreign-unit",
+        "message": "A foreign unit occupies the paradrop destination."
+      },
+      {
+        "name": "reject-foreign-unit-notice",
+        "sha256": "0a073d0b1e115f243a66ec40bf5331d9cf63e0de61674c0cdde0f26ba2788917",
+        "size": "1200x850"
+      },
+      {
+        "name": "valid",
+        "target": {
+          "X": 24,
+          "Y": 20
+        }
+      },
+      {
+        "name": "right-click-center"
+      },
+      {
+        "name": "landing",
+        "sha256": "d9e0caa3ded72c911884e0f6c0d2bb5bcd5ae84d0d9193e3b48aa8daf9111fbf",
+        "size": "1200x850"
+      },
+      {
+        "name": "landing-completed",
+        "destination": {
+          "X": 24,
+          "Y": 20
+        },
+        "message": "Paradrop completed at (24, 20)."
+      },
+      {
+        "name": "landed",
+        "sha256": "efa7fef005b077a9f363a3589d0ea0b2d43ab0e3df236cd9af22e8c26054020a",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "b0f8d00e8e5db3baa2fa029cd5489588554d45783e21c2881238d7bf2e5e2919"
+  }
+]

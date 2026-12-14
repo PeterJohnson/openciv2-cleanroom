@@ -25,6 +25,8 @@ internal sealed class TurnStatus : Grid
     private readonly RuleIconControl art = new() { Width = 56, Height = 42 };
     private readonly MapOverview overview;
     internal Control Overview => overview;
+    internal string? Subject => subject.IsVisible ? subject.Text : null;
+    internal bool HasArtwork => art.IsVisible && art.Pixels is not null;
 
     private static TextBlock Heading() => new()
     {
@@ -123,6 +125,19 @@ internal sealed class TurnStatus : Grid
             art.Show(icons.Unit(own.Unit.Type.Value), own.Name);
             art.IsVisible = true;
             name = $"{own.Name}{(own.Veteran ? " ★" : "")}\nHP {own.HitPoints}/{own.MaximumHitPoints}  Moves {own.MovesLeft}\n{Orders(own)}\nHome: {Home(own.Unit)}";
+        }
+        else if (pick.Kind == MapPickKind.Unit && scene is not null && scene.PermitsPick(pick)
+            && scene.Objects(cursor) is { Unit: { Target: null } seen } stack)
+        {
+            string label = seen.TypeName ?? $"Unit type {seen.Type.Value}";
+            art.Show(icons.Unit(seen.Type.Value), label);
+            name = $"{label}\nCivilization {seen.Owner.Value}";
+            if (seen.Details.Health.Value is { } health)
+            { name += $"\nHP {health.Remaining}/{health.Maximum}"; }
+            if (seen.Details.Order.Value is { } order)
+            { name += order == UnitOrder.None ? "\nNo orders" : $"\n{order}"; }
+            if (stack.Count > 1)
+            { name += $"\n{stack.Count} visible in stack"; }
         }
         else if (pick.Kind == MapPickKind.City && cities?.Records.FirstOrDefault(c => c.Position == cursor) is { } city)
         {

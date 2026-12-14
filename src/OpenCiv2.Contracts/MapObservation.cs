@@ -25,7 +25,11 @@ public readonly record struct ObservedMapUnit(
     UnitType Type,
     CivilizationSlot Owner,
     UnitTarget? Target,
-    MapUnitDetails Details = default);
+    MapUnitDetails Details = default)
+{
+    public string? TypeName { get; init; }
+}
+
 public sealed record ObservedMapCity(
     MapPoint Position,
     CitySlot Slot,
