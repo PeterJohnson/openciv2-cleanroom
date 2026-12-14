@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using OpenCiv2.Contracts;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -111,7 +112,7 @@ internal static class CityOverview
         };
         ToolTip.SetTip(name, p.Name);
         build.Children.Add(new DockPanel { Children = { art, name } });
-        Stock(build, p.Stock, p.Cost, "#376CA2", $"{p.Turns} turns");
+        Stock(build, p.Stock, p.Cost, "#376CA2", ProductionDisplay.Turns(p.Turns));
         build.Children.Add(actions);
         var grid = new Grid { RowDefinitions = new("Auto,*"), RowSpacing = 4 };
         Place(grid, Panel("Food storage", food), 0, 0);

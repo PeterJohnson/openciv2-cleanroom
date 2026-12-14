@@ -490,9 +490,13 @@ def main():
                 city_click('automate.' + str(mode))
                 checked('production-automation-' + str(mode), lambda s: report(s)['Production']['Automated'] and
                         (report(s)['Production'][key] if key else not report(s)['Production']['UnitsOnly'] and not report(s)['Production']['ImprovementsOnly']))
+            stored = report(read())['Production']['Stock']
             city_click('production')
             wait(lambda s: spec(s) and 'Choose production' in spec(s)['Prompt'])
-            assert all(o.get('Illustration') for o in spec(read())['Options'])
+            production = read()
+            assert all(o.get('Illustration') for o in spec(production)['Options'])
+            amount = '1 shield' if stored == 1 else f'{stored} shields'
+            assert production['dialogCaption'].endswith(' · ' + amount), production['dialogCaption']
             capture('production-options')
             reply(0)
             # The real production operation may ask for a category-change confirmation.
@@ -569,6 +573,16 @@ def main():
             saved = root / 'storage' / 'Loaded.SAV'; Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
             checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved)})
             original = saved.read_bytes()
+            alternate = root / 'storage' / 'Single-Loaded.oc2save'
+            assert not alternate.exists()
+            before = read()['play']['Observation']
+            driver.play_command(window, wait, 'save-native', args.scale)
+            returned = wait(lambda s: s.get('message', '').endswith(alternate.name) and alternate.is_file())
+            assert returned['play']['Observation'] == before and not returned.get('savePicker')
+            assert saved.read_bytes() == original and alternate.read_bytes().startswith(b'OC2DSP01')
+            alternate_hash = identity.sha(alternate)
+            capture('alternate-native')
+            checks.append({'name': 'native-menu-preserves-classic', 'sha256': alternate_hash})
             driver.chord('Control_L', 's')
             click('format', 'save')
             driver.key('End')
@@ -579,6 +593,7 @@ def main():
             native = root / 'storage' / 'second.oc2save'
             wait(lambda s: s.get('message', '').endswith('second.oc2save') and native.is_file())
             assert native.read_bytes().startswith(b'OC2DSP01') and saved.read_bytes() == original
+            assert identity.sha(alternate) == alternate_hash
             checks.append({'name': 'native-after-classic', 'sha256': identity.sha(native)})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
             driver.close_window(window); assert process.wait(timeout=10) == 0

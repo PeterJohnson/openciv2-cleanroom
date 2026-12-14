@@ -15,6 +15,8 @@ public sealed class ProductionDisplay(string title, int? current, OwnedList<stri
 {
     // Free item replies are paired with the ordinary signed product id.
     public const int FreeOffset = 256;
+    public static string Shields(int count) => count == 1 ? "1 shield" : $"{count} shields";
+    public static string Turns(int count) => count == 1 ? "1 turn" : $"{count} turns";
     public static bool FreeChoice(int value) => value >= FreeOffset - RuleLimits.Improvements;
     public string Title { get; } = title;
     public int? Current { get; } = current;
@@ -181,7 +183,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                             _ => "Improvement"
                         };
                         string text = ProductionText.Read(Current, o.ExpiredWonder ? ProductionTextKind.OptionExpired : ProductionTextKind.Option,
-                            $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""),
+                            $"{ProductionDisplay.Turns(o.Turns)} · {ProductionDisplay.Shields(o.Stock)}" + (o.ExpiredWonder ? " · Expired wonder" : ""),
                             new(Turns: ProductionText.Number(o.Turns), Stock: ProductionText.Number(o.Stock)));
                         if (o.Item == -BuildingIds.Capitalization)
                         { text = "Convert production to gold"; }
@@ -198,7 +200,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
 
                         if (loss > 0)
                         {
-                            detail += $" · Lose {loss} shields";
+                            detail += $" · Lose {ProductionDisplay.Shields(loss)}";
                         }
 
                         return new InteractionOption(o.Item, o.Name, detail)
@@ -223,7 +225,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                     definitions.Improvements[-currentItem].Identity.Name);
                 var blocked = unavailable.Select(o => RuleText.Display(o.Name) + " · " +
                     RuleRejectionPresentation.Describe(o.Rejection, definitions, context.UnitActionText)).ToArray();
-                new ProductionDisplay($"{World.Entities.Cities.At(city.Slot).Name} · {currentName} · {World.Production.SavedStock} shields", currentItem, new(blocked)).Capture(decision, definitions);
+                new ProductionDisplay($"{World.Entities.Cities.At(city.Slot).Name} · {currentName} · {ProductionDisplay.Shields(World.Production.SavedStock)}", currentItem, new(blocked)).Capture(decision, definitions);
                 context.Publish();
                 return new(CommandStatus.AwaitingInteraction, Interaction: decision);
             }
@@ -304,7 +306,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
         var quote = change.Quote;
         if (!quote.ConfirmationRequired)
         { return Finish(change.Complete(true)); }
-        return Ask(ProductionText.Read(Current, ProductionTextKind.Change, $"Change {quote.PreviousName} to {quote.Name}? The {quote.PenaltyPercent}% category penalty leaves {quote.Stock} shields.", new(Previous: quote.PreviousName, Name: quote.Name, Percent: ProductionText.Number(quote.PenaltyPercent), Stock: ProductionText.Number(quote.Stock))),
+        return Ask(ProductionText.Read(Current, ProductionTextKind.Change, $"Change {quote.PreviousName} to {quote.Name}? The {quote.PenaltyPercent}% category penalty leaves {ProductionDisplay.Shields(quote.Stock)}.", new(Previous: quote.PreviousName, Name: quote.Name, Percent: ProductionText.Number(quote.PenaltyPercent), Stock: ProductionText.Number(quote.Stock))),
             quote.Owner, ProductionText.Read(Current, ProductionTextKind.ChangeProduction, "Change production"));
     }
     private OperationStep BeginPurchase()

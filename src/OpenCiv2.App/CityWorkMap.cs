@@ -79,7 +79,7 @@ internal sealed class CityWorkMap : Panel
         string action = tile.Index == 20 ? "Center · Auto-assign" : tile.Worked ? "Worked" : tile.Available ? "Available" : "Blocked";
         string terrain = MapInspection.Describe(scene, new(tile.Position, MapPickKind.Tile)).Split(" · ")[0];
         string yields = tile.Food is null ? "Unknown yields" :
-            $"{(tile.Worked || tile.Index == 20 ? "Collected" : "Potential")} · {tile.Food} food  {tile.Shields} shields  {tile.Trade} trade";
+            $"{(tile.Worked || tile.Index == 20 ? "Collected" : "Potential")} · {tile.Food} food  {tile.Shields} {(tile.Shields == 1 ? "shield" : "shields")}  {tile.Trade} trade";
         return $"{action} · {terrain}\n{yields}";
     }
 

@@ -1532,6 +1532,51 @@ checks repeated with cold resume (`scriptseat-r9.json`, SHA-256
 `3ae5237975ec002770eec3215e1fe695debcaf8c227c06a1e6be77e59884b9c9`). Live listening
 and unassisted play remain separate. No classic password qualification.
 
+## Alternate hotseat save
+
+[Hotseat menu exercises](validation/m5a-alternate-hotseat.json) with
+`run_hotseat_desktop.py --native-save --review-width WIDTH` and the atlas
+passed 44 checks per size. Initial timed runs tried to change passwords
+before the incoming menu was ready. Wait for the incoming map, ruler and
+enabled change action. The repeats cover mismatch and authentication,
+timer expiry, a loaded decision, scenario entry, save from a loaded HOT
+and the separate native menu command. After removing the fixture sources,
+reject damage, cancel authentication, resume the native save, save again
+and play the next seat. This is local cleanroom use of protected saves.
+The [original-game deferral](m5-acceptance.md) still applies.
+
+Both private rejection screens concealed the outgoing map. Restored
+Scenario Two showed the correct map but the unselected Settlers in View
+fell back to a text description with no portrait. The save tests passed
+without checking that visual detail.
+
+## City and save retest
+
+[Full graphics city review](validation/m5a-last-city.json) repeated
+`run_city_management_desktop.py` on the FoundationProbe city prepared
+from the generated M4 save. The two standard sizes passed 45 checks each,
+and the 150% run passed 46. The earlier production capture read “1 shields”.
+The heading and fallback rows now show “1 shield” alongside the turns,
+cost, current build and Help. Inspected all three layouts and verified
+that the caption uses the stored count. Authored message templates still
+control their own wording.
+
+After finding the renamed city, save Loaded.SAV. Use the additional
+Save native game menu item and check Single-Loaded.oc2save without a
+decision or change of revision. Use Ctrl+S and the format chooser to save
+second.oc2save. The earlier two files stayed byte-identical. The final
+column shows the city status again with the active item, 40 shields and
+a destination notice below the map.
+
+[Control reruns](validation/m5a-count1-controls.json) cover advisors,
+bindings, handoffs and bundled entry, resume and autosave. The linked
+city record includes the 3,326-case native pass and .NET summaries.
+The main run passed 3,469 with 11 skips. Separately ran NativeAudioTests,
+NativeVideoTests and NativeVorbisTests with pinned providers and a private
+Linux sink (2, 9 and 2 passes, including tests shared with the main run).
+Only the Windows sharing-mode case remains platform-specific. No speaker
+or original-game observations follow from these tests.
+
 ## Visible units and scaled play
 
 - [Foreign inspection](validation/m5a-visible-unit.json). In View move west

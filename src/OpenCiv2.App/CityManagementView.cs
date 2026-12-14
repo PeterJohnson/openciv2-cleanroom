@@ -279,7 +279,7 @@ internal sealed partial class CityManagementView : Border
         var p = report.Production;
         if (Advice?.City != report.City)
         {
-            production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
+            production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {ProductionDisplay.Turns(p.Turns)}" +
                 (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
                 p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : p.Item >= 0 ? icons?.Unit(p.Item) : null, "city-management.production.icon"));
         }
@@ -475,7 +475,7 @@ internal sealed partial class CityManagementView : Border
         foreach (var unit in report.SupportedUnits)
         {
             var cost = prepared?.Support.FirstOrDefault(entry => entry.Unit == unit.Target);
-            string extra = cost is null ? "" : $" · {cost.Shields} shields · {cost.Food} food · {cost.Unhappy} unhappy";
+            string extra = cost is null ? "" : $" · {ProductionDisplay.Shields(cost.Shields)} · {cost.Food} food · {cost.Unhappy} unhappy";
             UnitRow(support, $"{unit.Name} · {unit.Position.X}, {unit.Position.Y}{extra}", unit.Type, unit.Owned, "support." + unit.Target.Slot.Value, false);
         }
         if (present.Children.Count == 0)

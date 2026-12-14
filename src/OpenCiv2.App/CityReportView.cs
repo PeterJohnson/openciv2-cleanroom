@@ -2,6 +2,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Media;
 using OpenCiv2.Contracts;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -50,7 +51,7 @@ internal sealed class CityReportView : StackPanel
         Add($"Shields: {r.Shields} produced, {r.ShieldSupport} support, {r.ShieldWaste} waste, {r.Shields - r.ShieldSupport} surplus. Pollution: {r.Pollution}.");
         Add($"Trade: {r.Trade}, corruption: {r.Corruption}. Tax: {r.Tax} ({report.Rates.Tax * 10}%), " +
             $"science: {r.Science} ({report.Rates.Science * 10}%), luxury: {r.Luxury} ({report.Rates.Luxury * 10}%).");
-        Children.Add(RuleIconControl.Row($"Production: {p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
+        Children.Add(RuleIconControl.Row($"Production: {p.Name} · {p.Stock}/{p.Cost} shields · {ProductionDisplay.Turns(p.Turns)}" +
             (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
             p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : null, "city-report.production.icon"));
         if (report.ImprovementSold)

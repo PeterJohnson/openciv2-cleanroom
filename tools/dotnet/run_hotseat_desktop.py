@@ -247,6 +247,10 @@ def main():
                             and fragment in (s.get('handoffText') or ''))
 
             def set_password(name):
+                # Authentication can finish before the incoming menu is laid out.
+                wait(lambda s: s.get('mapDrawn') and (s.get('play') or {}).get('Ruler') == name
+                     and (s.get('commandState', {}).get('password') or {}).get('enabled'))
+                capture('before-password-' + name.split()[-1])
                 click('password'); password_prompt('new password')
                 secret_reply(secrets[name], secrets[name].lower())
                 rejected = password_prompt('Passwords do not match')

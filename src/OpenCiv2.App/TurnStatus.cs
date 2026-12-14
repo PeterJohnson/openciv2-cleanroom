@@ -6,6 +6,7 @@ using Avalonia.Media;
 using OpenCiv2.App.Map;
 using OpenCiv2.Contracts;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
@@ -146,7 +147,7 @@ internal sealed class TurnStatus : Grid
             art.IsVisible = true;
             var item = choices?.City == new CityTarget(city.Slot, city.Token)
                 ? choices.Options.FirstOrDefault(o => o.Id == build)?.Name ?? choices.Unavailable.FirstOrDefault(o => o.Id == build)?.Name : null;
-            name = $"{city.Name}  ·  Size {city.Size}\n{item ?? "Production"}\n{city.ShieldBox} {(city.ShieldBox == 1 ? "shield" : "shields")}";
+            name = $"{city.Name}  ·  Size {city.Size}\n{item ?? "Production"}\n{ProductionDisplay.Shields(city.ShieldBox)}";
         }
         var actor = play.ActiveUnit is { } acting ? play.Units.FirstOrDefault(u => u.Unit.Slot == acting.Slot && u.Unit.Token == acting.Token) : null;
         active.Text = actor is not null && (actor != own || pick.Kind == MapPickKind.City)
