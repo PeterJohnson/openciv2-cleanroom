@@ -20,7 +20,7 @@ transport bridge are outside the delivery plan.
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). M5 covers scenario integration. Browser and cross-platform delivery remain deferred. |
 | M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
-| M5a | Desktop layout and playability | [In progress](m5a-progress.md). Complete the [desktop UI plan and play review](m5a-desktop.md) on Linux before starting M6. |
+| M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
 | M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -33,7 +33,7 @@ platform coverage, OS interruption and performance acceptance remain open. See
 
 ## Current implementation status
 
-**Desktop M5 closed on Linux. [M5a](m5a-desktop.md) is in progress.** The desktop supports standalone
+**Desktop M5 closed on Linux. [M5a](m5a-desktop.md) awaits play review.** The desktop supports standalone
 play with [bundled English content](content/bundled-classic.md), scenario
 authoring and export, and authenticated local hotseat. The [M5 audit](m5-acceptance.md)
 covers G13–G15, G19–G22 and M5-R01–R04. Local handoffs and replay provide
@@ -1405,7 +1405,10 @@ arbitrary custom behavior is not a claim of original-peer compatibility.
 
 ## M5a — Desktop layout and playability
 
-**In progress, required before M6 implementation.** Track [evidence and remaining work](m5a-progress.md). Follow the
+**M5a-07 remains open and blocks M6 implementation.** The [ledger](m5a-progress.md)
+records desktop checks for M5a-01 through M5a-06. Complete the
+[playthroughs and independent comparisons](testing/m5a-review-record.md)
+and retest any resulting fixes before closing M5a. Follow the
 [desktop plan and acceptance matrix](m5a-desktop.md) for Linux single-player
 and hotseat. M5's completed feature checks remain the regression baseline.
 

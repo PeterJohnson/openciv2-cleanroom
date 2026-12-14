@@ -1,6 +1,6 @@
 # M5a desktop menus and hotkeys
 
-**Planned · M5a-06 · Linux single-player and hotseat**
+**M5a-06 · Linux single-player and hotseat** · [Desktop evidence by route](m5a-progress.md#command-routes).
 
 Use this checklist while building [M5a](m5a-desktop.md). Each menu entry and
 each key must reach the intended decision or produce the intended effect in
@@ -44,7 +44,8 @@ IDs are hexadecimal. A dash means P05 assigns no direct shortcut to that row.
 Menu navigation and available mnemonics still apply. Single letters below are
 characters. Case matters where both cases have different effects. See
 [context and precedence](#context-and-precedence) for additional keys and variants.
-These tables specify expected results. Full routing verification is pending.
+The tables specify expected results. See the [route ledger](m5a-progress.md#command-routes)
+for the tested contexts, effective bundled access letters and local denials.
 
 ### Game and Kingdom
 

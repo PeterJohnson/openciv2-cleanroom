@@ -41,6 +41,46 @@ edition as a replacement baseline without documenting the differences.
   complete coverage. Classify fragments, actual screen variants, markers
   and any unreachable items explicitly under [evidence and closure](../m5a-dialogs.md#evidence-and-closure).
 
+## Desktop dispositions
+
+The case column below joins each occurrence to the [dialog results](../m5a-progress.md#dialogs).
+Use the case for the caller and outcome and this list for the role of the
+resource. The counts include repeated names. Apply the first matching row.
+
+- **NW01–07** (69). Peer interactions remain in M6. [Local denials and
+  handoffs](../m5a-progress.md#local-multiplayer-and-resource-boundaries) are checked
+  separately.
+- **XR01–05** (35). See the [individual
+  exclusions](../m5a-progress.md#local-multiplayer-and-resource-boundaries). Includes
+  TUTORIAL END.
+- **Remaining STOP, END and STRINGHEAP** (29). List boundaries and allocation
+  metadata. No independent interaction.
+- **Remaining GAME** (613). Questions, lists, notices, captions and response fragments
+  at the indicated local caller. Use the owning decision and return path, including
+  the alternate refusal or outcome, even when several keys compose one screen.
+- **Remaining DEBUG** (65). In-game editor fields, warnings and results under ED03–23.
+  Selectors and confirmations stay with their editor or child.
+- **HELP** (36). Reference and warning content for the indicated editor subject.
+- **PEDIA and DESCRIBE** (90). Pickers, page sections, facts and descriptions in
+  [article navigation](../m5a-progress.md#article-navigation).
+- **COUNCIL0–2** (102). Advice by era and speaker in the
+  [council](../m5a-progress.md#high-council).
+- **Remaining TUTORIAL** (30). Informational tips and their associated text at HL08.
+- **Remaining CITY** (25). Name lists and barbarian text used for founding and ransom.
+- **MENU and remaining LABELS** (11). Command groups, captions and popup vocabulary.
+  See [menu routes](../m5a-progress.md#command-routes).
+- **ADVICE** (5). Production and research recommendations under CI07 and RS01.
+- **Remaining credits files** (4). Selected text in the [credits
+  viewer](../m5a-progress.md#about-and-credits).
+- **ALEXANDR, ROME, WWII and HERALD** (4). Scenario briefing sources under ST10 and
+  media warning under ST14.
+
+This is a semantic crosswalk. A captured synthetic scenario or an authored
+warning tests its linked UI. It cannot establish execution of a historical
+file, every localized string or a particular original-game rendering.
+The bundled prefix table likewise identifies consumers. Dynamic values
+within an otherwise identical layout share the owning case's review.
+
 ## Classic commands and resources
 
 | Case | Menu IDs | File | Header identifiers |

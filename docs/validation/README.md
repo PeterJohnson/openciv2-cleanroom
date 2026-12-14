@@ -23,6 +23,26 @@ WASM matrix hit an allocation failure; a logging-only diagnostic rerun passed.
 Both results are retained in the closeout, with the unresolved failure assigned
 to M2-F02/F04 rather than declaring the current browser matrix accepted.
 
+## Linux M5a desktop review
+
+The [ledger](../m5a-progress.md) links the individual builds, captures
+and retests for M5a-01 through M5a-06. All 100 command routes have desktop
+checks. Of 164 dialog cases, 152 have desktop checks, seven concern M6
+peers and five fall outside the local profile. Local denials still apply.
+
+- [City and native checks](m5a-last-city.json) cover both sizes, 150%
+  scaling, the native suite and separate Linux media runs.
+  [Related controls](m5a-count1-controls.json) identify the matching
+  advisor, input, ownership and bundled runs.
+- [Restored inspection](m5a-inspect-result.json) covers both 44-step
+  hotseat reruns and compares 31 images with the [map gallery](m5a-map-review.json).
+  See [foreign inspection](m5a-inspected-foreign.json) and the
+  [control repeats](m5a-inspect3-controls.json) on that build.
+
+These are cleanroom results. [M5a-07](../testing/m5a-review-record.md)
+still requires unassisted play, listening and independent comparisons
+with classic play. M6 remains blocked.
+
 ## Linux M3 playable profile
 
 The [Alder Valley record](m3-linux-playable.md) covers the local game under

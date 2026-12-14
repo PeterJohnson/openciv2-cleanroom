@@ -1,6 +1,7 @@
 # M5a desktop dialog inventory
 
-**Planned · M5a-05 · Linux single-player and hotseat**
+**M5a-05 · Linux single-player and hotseat** · [Desktop results by case](m5a-progress.md#dialogs).
+[Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open.
 
 Use this inventory with the [desktop layout](m5a-desktop.md), the
 [command checklist](m5a-commands.md) and the [resource index](testing/m5a-dialog-index.md).

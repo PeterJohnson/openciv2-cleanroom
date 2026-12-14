@@ -1,6 +1,8 @@
 # M5a desktop review ledger
 
-**In progress. M6 remains blocked.** See the [delivery order](m5a-desktop.md#delivery-order),
+**M5a-07 remains open. M6 is blocked.** [Human review record](testing/m5a-review-record.md).
+Desktop checked means a scoped cleanroom result on the cited builds. It does
+not certify an unassisted run, all possible content or original-game parity. See the [delivery order](m5a-desktop.md#delivery-order),
 [dialog variants](m5a-dialogs.md), [resource index](testing/m5a-dialog-index.md),
 [commands](m5a-commands.md) and [playthroughs](testing/m5a-playability.md).
 The tables track all rows from the specifications independently of the controls
@@ -17,9 +19,62 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | desktop checked | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). [Opponent pacing](#opponent-pacing). Independent play review remains in M5a-07. |
-| M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). Review supplemental and dynamic actions. |
-| M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). All six unassisted runs and independent comparisons |
+| M5a-05 | Complete dialog and report coverage | desktop checked | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. [Resource dispositions](testing/m5a-dialog-index.md#desktop-dispositions) and [layout review](#layout-review). |
+| M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
+| M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
+
+## Layout review
+
+The [baseline](#baseline) records the problems at entry. The comparisons
+below are against repository references. Independent comparisons with a
+player using the original are recorded separately when available.
+
+- **Title and setup.** Compared with [F05 §2](algorithms/F05-game-setup-and-starting-positions.md#2-from-the-main-menu-to-a-new-world)
+  and the [illustration brief](m5a-desktop.md#title-and-main-menu).
+  The panorama frames the primary list. Size and world questions show
+  alternatives together and the introduction identifies the chosen leader.
+  Paths and optional setup are off the ordinary start route.
+  [Seeded replay](#seeded-comparison) checks focus changes separately.
+- **City.** Against [P06 §3 and Appendix D](algorithms/P06-city-interface.md#appendix-d-original-presentation-reference),
+  citizens sit across the top, labor at left, output alongside,
+  food and production at right, and improvements and unit details below.
+  Detail tabs keep the radius and balances visible. Compare the
+  [worker changes](#worker-exercise) and [fractional review](#visible-units-and-scaled-play).
+- **Map.** Against [P01](algorithms/P01-map-projection-and-interaction.md#original-behavior-reference)
+  and the [turn layout contract](m5a-desktop.md#turn-screen), orders act
+  directly on the large map. Overview, economy and subject share the right
+  column. A second actor stays visible during inspection. Log and tools
+  expand on demand. [Gestures](#coordinate-orders), [layers](#display-layers)
+  and [minimap](#minimap-navigation) exercise those regions.
+- **Reports and decisions.** [P07](algorithms/P07-advisors-reports-and-history.md#report-information-and-actions)
+  keeps city and unit lists actionable. [P08](algorithms/P08-civilopedia-and-technology-tree.md#encyclopedia-obligations)
+  connects topics and prerequisites. [P09](algorithms/P09-council-and-throne-room.md#council-and-throne-obligations)
+  separates speakers, advice and the throne scene. The [ship](#spaceships)
+  shows assembly alongside figures and the eligible action. The shared
+  frame and scrollable choices keep the decision with its subject.
+  See [dialog results](#dialogs) for the separate nested and failure cases.
+- **Input.** [P05](algorithms/P05-input-and-command-dispatch.md#desktop-menus-and-hotkeys)
+  supplies ordering and admission. Nine classic groups remain the primary
+  routes. More preserves additional actions. A conflicting authored hint
+  remains secondary to the working shortcut. [Command routes](#command-routes)
+  distinguish disabled local Chat from an absent binding.
+
+## Dynamic menu routes
+
+- [Private turns](#private-turns) cover inserted 1f2, password, roster,
+  host-only timer, saved preferences and changed seats. [About](#about-and-credits)
+  covers the disabled classic route and the separate local credits action.
+- [Script controls](#follow-up-checks) separate player and declared scenario
+  tasks. [Human control](#map-visibility-and-human-control) includes the
+  [menu test](../tests/OpenCiv2.MapProbe/DesktopEditorControlChecks.cs)
+  that cancels a pending pause, preserves the accepted advance and requests
+  another pause. This timing case uses in-process input.
+- [Save destinations](#file-selection), [alternate single-player save](#city-and-save-retest)
+  and [alternate hotseat save](#alternate-hotseat-save) distinguish manual
+  format choice from the additional command when destinations differ.
+  The [additional actions](#supplemental-actions) depend on the selected
+  city, unit and registered services. [Bindings](#command-state) cover
+  stale targets without constructing the old button collections.
 
 ## Baseline
 
@@ -168,8 +223,8 @@ and verify an illustration on each offered production option. There were
   cases including both codecs. Linux SDK 11.0.101 Release FoundationProbe
   passed all 3,323 cases. Local `build/m5a/display-native.json` SHA-256
   `e9f8ddaf161a5a6e3e0ea29595ee892f69f3cc0d66c77a3638522429a18eacc3`.
-  Unit actions, long production lists, changing owners and mature-city
-  comparisons remain open.
+  Later runs cover [units](#city-unit-orders), [long production](#production-chooser)
+  and [ownership](#capture-and-capital). The mature empire still needs human review.
 
 ## Turn layout
 
@@ -263,8 +318,9 @@ coordinate order, which takes its first step immediately.
 
 The fixture has one owned destination in both lists. Domain, range, knowledge
 and Airport filtering have separate U04 coverage. The fixture uses supplemental
-menus with a missing classic menu resource. Authored mnemonics, longer lists
-and hotseat presentation need separate review.
+menus with a missing classic menu resource. See the later [unit routes](#unit-orders),
+[established empire](#established-empire) and [hotseat cities](#hotseat-city-management)
+for their respective contexts.
 
 Both [X11 runs](validation/m5a-orders.json) passed ten checks each at
 800×600 and 1200×850. Both screenshots show distinct veteran and regular
@@ -339,8 +395,8 @@ handoffs were concealed. Both solutions were formatted and verified for
 the changed files. The fixtures use authored content. They do not qualify
 every description, caller, resource
 key or menu mnemonic. The map run covers cylindrical scrolling and one
-authorized terrain double-click. Flat bounds and other caller variants
-remain open.
+authorized terrain double-click. See the later [flat bounds](#minimap-navigation),
+[article navigation](#article-navigation) and [category keys](#civilopedia-access-keys).
 
 ## Turn flow
 
@@ -785,8 +841,8 @@ sets host authority and one local connection. The chooser rejected 9 and
 the deadline for unlimited play. Separate dispatcher and restored-owner
 runs exercised expiry, concealment and the next seat. Peer voting remains
 in M6. Hotseat framing was reviewed on the private prompt and handoff,
-including the high-contrast Cancel loading button. Extended live hotseat
-review and the menu route sweep remain open.
+including the high-contrast Cancel loading button. The later [private turns](#private-turns) cover the menu routes.
+Extended unassisted hotseat review remains open.
 
 ## City notifications and cargo
 
@@ -3023,8 +3079,8 @@ group. It does not establish activation of every mnemonic.
 | OP04 | Multiplayer Options · N01/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP05 | Game Profile · P05/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
 | OP06 | Turn timer · N01/N03/N04 | desktop checked | [Options and privacy](#options-and-privacy), [Private turns](#private-turns). |
-| OP07 | Pick Music · P10 | checked | [Music](#music) including unavailable output |
-| OP08 | Find City · P05/W03 | checked | [Find city](#find-city) |
+| OP07 | Pick Music · P10 | desktop checked | [Music](#music) including unavailable output |
+| OP08 | Find City · P05/W03 | desktop checked | [Find city](#find-city) |
 | OP09 | Menu or shared prompt · P04/P05 | desktop checked | [Shared prompt order](#shared-prompt-order) and [translated menus](#translated-menus). |
 | MP01 | View menu, map and minimap · P01/P02 | desktop checked | [Baseline](#baseline) failed. [Turn layout](#turn-layout) retest. [Edge scroll](#civilopedia). [Layer retest](#view-menu-and-temporary-terrain). [Minimap and bounds](#minimap-navigation). |
 | MP02 | Orders and end turn · F04/U04/W04 | desktop checked | [Coordinate orders](#coordinate-orders). [Turn flow](#turn-flow). [Work orders](#work-orders). [Disband](#unit-orders). [Turn routes](#turn-routes). |

@@ -1,6 +1,7 @@
 # M5a desktop play review
 
-**Pending.** This is the acceptance procedure for [M5a-07](../m5a-desktop.md#delivery-order)
+**Human review pending.** Use the [review record](m5a-review-record.md)
+to attach playthroughs and comparisons. This is the acceptance procedure for [M5a-07](../m5a-desktop.md#delivery-order)
 on Linux desktop. Run it on the integrated build, alongside the
 [screen checks](../m5a-desktop.md#acceptance-checks) and the
 [command checklist](../m5a-commands.md). Link each observation to its

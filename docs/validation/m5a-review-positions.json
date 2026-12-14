@@ -1,0 +1,71 @@
+{
+  "arrival.oc2save": {
+    "sha256": "5ec4ee7989c6353dabeef202397d26839d2f835d289f93ed209db99d11f16ff5",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 304946,
+    "priorSave": "8730fe7ff22d8494ea0bdd90fb09416d02f64f5e0552f1478cbd8524e93e0493",
+    "reference": "m5a-endings.json"
+  },
+  "battle.oc2save": {
+    "sha256": "5cd53cc94f71611aa9b9063520e6d12587cd5c9b761bfabdecb4c44a78a32ea7",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 337354,
+    "priorSave": "baf7c3ad81e7279bfadc278b6ebd4f1f83fd770a64e674afb4a994785eb19a38",
+    "reference": "m5a-defense.json"
+  },
+  "empire.oc2save": {
+    "sha256": "575b2ef71edda7255681d3ac02a2106252676cc7300251847b6a4d93445eeab5",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 302766,
+    "priorSave": "9c4fb0e4965919fbb7f063a5327029381e76fa91538ceb0e745499a2d7b50c9c",
+    "reference": "m5a-empire.json"
+  },
+  "first.oc2save": {
+    "sha256": "bbc21bf9142b289073f959cc907a2a62409cacb6001b2272ddb7d0de7a6dd8c6",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 304960,
+    "priorSave": "5080edb25439d9bd9bb0ea36889e023559cb5969c57e5e1e2e3c95040b7095d3",
+    "reference": "m5a-parts.json"
+  },
+  "fleet.oc2save": {
+    "sha256": "ea500f2daf35472b0db9f44e6dedb2c6f6132873db5f490fecc4d3d6c8db3e86",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 304946,
+    "priorSave": "e5cc494aff6c744b5ef028a81e657a7dc69071aa97ba97ec16a0360e3a603028",
+    "reference": "m5a-travel.json"
+  },
+  "industry.oc2save": {
+    "sha256": "97d07c8f747e69a50723a88cac0190cbf5a88c169bca2192e3b62a7f84746d63",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c"
+  },
+  "links.oc2save": {
+    "sha256": "1a1c2a388583a3d01ef9de04716b40db62f003441da09ca1b48a53cd6c7a7ef1",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 302313,
+    "priorSave": "0e2bbfbe6186f2591cb4d10751a85f2f097e20d405b73d65be783871c8799f89",
+    "reference": "m5a-links.json"
+  },
+  "stack.oc2save": {
+    "sha256": "01b555609f37d10b42d69f2f91fbb9f2d22b2ea43f7263964b44883492df14ac",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 302297,
+    "priorSave": "e6f1a5ea3cabc99d43067fe350502ef65f4ef6d389f94d175fa89633398d6aec",
+    "reference": "m5a-home-orders.json"
+  },
+  "workers.oc2save": {
+    "sha256": "d2263c8c73b21a8e26c78f279a4527522a0def960678bed602b78d874eac4545",
+    "sdk": "11.0.101",
+    "build": "545fad2ae0150a9781569e5b132e3935bc59944f3948bd3f29dcbf63b3f90f6c",
+    "matchingPrefixBytes": 302299,
+    "priorSave": "e065a3a0bc925807a4e976e3ffde7a50cb56c9eb1b87d8fa89211c97bde6848f",
+    "reference": "m5a-work-radius.json"
+  }
+}
