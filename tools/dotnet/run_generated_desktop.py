@@ -275,6 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
+    parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game before the gesture checks.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
     parser.add_argument('--content', type=Path, required=True)
@@ -292,6 +293,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.cheat_review and not args.gesture_width:
+        parser.error('--cheat-review requires --gesture-width')
     if args.civilopedia and not args.gesture_width:
         parser.error('--civilopedia requires --gesture-width')
     if args.overview_width and (args.gesture_width or args.resume or args.gameplay or args.terrain_work):
@@ -313,6 +316,8 @@ def main():
     if args.until_end: saves.mkdir(exist_ok=False)
     # Only these selected data files are eligible inputs; never enumerate/capture executables.
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
+    if args.cheat_review:
+        leaves.add('menu.txt')
     if args.civilopedia:
         leaves.update({'credits.txt', 'mpcredits.txt', 'fcredits.txt', 'scredits.txt'})
         leaves.update({'describe.txt', 'pedia.txt', 'menu.txt', 'units.gif', 'icons.gif', 'improve.gif', 'terrain1.gif', 'terrain2.gif'})
@@ -428,6 +433,9 @@ def main():
 
             if args.gesture_width:
                 height = resize_play(driver, window, args.gesture_width)
+                if args.cheat_review:
+                    from desktop_cheat import check_mode
+                    check_mode(driver, window, wait, read, args, checks)
                 if args.civilopedia:
                     check_book(driver, window, wait, read, args, checks)
                     from desktop_credits import check_credits
@@ -439,7 +447,8 @@ def main():
                         checks.append(dict(name=name, sha256=identity.sha(path)))
 
                     checks.append(dict(name="about", pages=check_credits(driver, window, wait, credit_capture, installed=True)))
-                check_targeting(driver, window, wait, read, args.gesture_width, height, args.output, checks)
+                if not args.cheat_review:
+                    check_targeting(driver, window, wait, read, args.gesture_width, height, args.output, checks)
                 state = read()
             elif args.resume:
                 driver.advanced_setup(wait, click)
@@ -550,7 +559,9 @@ def main():
                 if read().get('controls', {}).get('desk.close'): click('desk.close')
             for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
-                if args.gesture_width and turn == 0:
+                if args.cheat_review:
+                    click("end")
+                elif args.gesture_width and turn == 0:
                     # F04 has already finished the first round after the accepted final move.
                     assert before == 1
                     before = 0

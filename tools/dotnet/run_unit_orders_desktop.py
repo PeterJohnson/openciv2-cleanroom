@@ -453,6 +453,14 @@ def check_city_news(driver, window, start, wait, read, capture, checks, variant)
             government=shown["play"]["Government"],
         )
     )
+    if variant == "fullarmy":
+        assert "capacity" in shown["log"].lower(), shown["log"]
+        assert len(units) == len(start["play"]["Units"]) == 1949
+        assert roster["Juniper"]["Production"] == 2 and roster["Juniper"]["ShieldBox"] > 0
+        checks.append(dict(name="production-at-capacity", text=shown["log"]))
+        driver.key("Escape")
+        wait(lambda s: s.get("log") is None and s["play"]["CanAct"])
+        return
     if variant in ("heat", "climate", "smog", "disaster"):
         before = pre["environment"]
         after = shown["environment"]
@@ -2346,7 +2354,7 @@ def main():
     variants.add_argument('--foreign',choices=deliveries+governments+pretexts+field_missions+espionage+('established','spyback','embassyvisit','investigate','quote','broke','incite','immune','doublepay','theft','sabotage','poison','warning','withdraw','violate','democracy','demand','assist','declinehelp','compulsory','news','receive','rebuff','consult','nuclear','peace','cease','senate','pact','cancelpact','price','declineprice','tribute','resist','cede','withhold','unit','rejected','vacant','share','exchange','decline','sale','nosale','grant','known','allies','intervene','refuse','patience','audience','embassy','denied','veto','empty'))
     variants.add_argument('--defense',choices=('log','empty','battle','spoils','recapture','partisans','palaceai','evacuate','stay','friend','partner','schism'))
     variants.add_argument('--research',choices=('normal','future'))
-    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
+    variants.add_argument('--cargo', choices=('visit','empty','disabled','trade','withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','fullarmy','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended','abandon','build','automatic','repeat','obsolete','lasttown'))
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
@@ -3607,7 +3615,7 @@ def main():
                 checks.append(dict(name='goal-and-research',path=path['prompt'] if args.research=='normal' else title,advance=subject,beakers=result['Progress']))
                 driver.key('Escape')
                 wait(lambda s:not s.get('advisorsOpen'))
-            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
+            elif args.cargo in ('withdraw','near','rival','monument','expired','lostwonder','diplomat','heat','climate','smog','disaster','shortage','famine','limit','upkeep','mining','fullarmy','military','caravan','teach','persistent','king','riot','calm','revolt','festival','ended',"abandon","build","automatic","repeat","obsolete","lasttown"):
                 check_city_news(driver,window,start,wait,read,capture,checks,args.cargo)
             elif args.cargo=='trade':
                 driver.key('F5')

@@ -1,0 +1,298 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode4.json",
+    "sha256": "103ec71baa21984846da0864bc5c4a5dbc7d188f33e6747ccb3c38b16824f533",
+    "count": 10,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "832a620adb5dac021158757c9c7e269d70b3cf22abeb039c4a94d90c1257fa7a",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "1d27e7f394bbd2212d0d76e5709e45e6a55c078097e2702f1e0e67d9553f7912",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": null
+      },
+      {
+        "name": "create-open",
+        "sha256": "23f7b815520ecef3923e41bca94aa7ba48ad5b61de148f45174cecbf375635db",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-filtered",
+        "sha256": "0b351822256ffd1884a2e92e7a7253fa6d9cc6bf033abbb4ab8342790df40f83",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-result",
+        "sha256": "b4e6981aebbb1535dc1f7b18dfcf15d396aea7fe898961bf4bee472335f82490",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "cheat-remembered",
+        "sha256": "fe086fb5a646dc02df416f577c100486a454d6cd5ef7b7e44b0e4c27b18d6421",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode4.json",
+    "sha256": "8a05f17290dd5a4e69041d50779f9b49c620bcea9b3a3ed0f66c26a5d44b0e18",
+    "count": 10,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "832a620adb5dac021158757c9c7e269d70b3cf22abeb039c4a94d90c1257fa7a",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "2516576ba9738b88fe0e84f76758cf06266d235048159fc850d105afc8dd33b8",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": null
+      },
+      {
+        "name": "create-open",
+        "sha256": "c5e1ea2a5424f1c3625b3a9b94c1407f76207f077cb0129b290ccfba187e19be",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-filtered",
+        "sha256": "c37c271788c57dcbcdcadcd6c16dc05b99b1b67c6d5f7afa534c5412e292326b",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "create-result",
+        "sha256": "8066ff44f67c15ff6c99db64080e5377754257578648e23a7209139974e83907",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "title": "Create unit"
+      },
+      {
+        "name": "cheat-remembered",
+        "sha256": "2c422c2aa8cd48e489425401d5b06c8db1c952b49f0d130d6d70285eaad21b32",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/hintfullarmy800-mode4/receipt.json",
+    "sha256": "f81d1e5c0bec7f78f31aefc2b19f4ebe4165f033e55ad8e0662bf6efa5956073",
+    "count": 6,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "464520e0bf7808e22129ca4e17c9a823cff4e2d7ea620baba723c2959e558aed",
+    "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+    "fixture": "a31b1538f228babd7aeb0a6bfab6fc546b42cbba1f358a4f7095bc2242b18a12",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "15f473b3f3f8eb3312e8d32924e80ad943a4506f639ee20d2c5e73bccde470b9",
+        "size": "800x600"
+      },
+      {
+        "name": "settled",
+        "sha256": "0c03a7674f1dc6d40c18240e85da35bf6f3d2ee8aed1cf822ce07984c806dfd6",
+        "size": "800x600"
+      },
+      {
+        "name": "messages",
+        "sha256": "0abe3ea92d5f249701a5c9c88b557984e82c80481b9fd3dadd0eeff68a6a8821",
+        "size": "800x600"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 1994
+          }
+        },
+        "units": 1949,
+        "gold": 1,
+        "news": [],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "production-at-capacity",
+        "text": "Recommended research: Advance 47.\nNo free unit capacity remains. The new unit could not be created.\nFounded  in year -4000."
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/hintfullarmy1200-mode4/receipt.json",
+    "sha256": "9d31cae82607dc52ecfbfbbac1dcda8adb123db58bab8344017e65499c6bb86d",
+    "count": 6,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "464520e0bf7808e22129ca4e17c9a823cff4e2d7ea620baba723c2959e558aed",
+    "content": "b6a7be213e435af62b9876d3a8621908c36ac0fa770ccd9a9ad4c74a56a55862",
+    "fixture": "07549c2d359910e316e0c4bf3bf4152ef18d78240a393db61bc3387b5bf1fe7c",
+    "checks": [
+      {
+        "name": "decision",
+        "text": "Choose the next advance."
+      },
+      {
+        "name": "prompt0",
+        "sha256": "f60ec001c9a2a6feb2d87f73056d445a11d6bbb0d4bb732a240f7eff2f48d216",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled",
+        "sha256": "04029a037b16d90bf5f1ad91b7b82402aaf8ef08a8086b201203055685284275",
+        "size": "1200x850"
+      },
+      {
+        "name": "messages",
+        "sha256": "721cbac43a075f787a8a1b9ba64e0e35c8c4ec37235180eb73484742516b7c26",
+        "size": "1200x850"
+      },
+      {
+        "name": "settled-turn",
+        "turn": 3,
+        "cities": {
+          "Juniper": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 22,
+              "Y": 20
+            },
+            "Name": "Juniper",
+            "Size": 1,
+            "Production": 2,
+            "FoodBox": 2,
+            "ShieldBox": 1994
+          }
+        },
+        "units": 1949,
+        "gold": 1,
+        "news": [],
+        "government": {
+          "Id": 1,
+          "Name": "governments 1"
+        }
+      },
+      {
+        "name": "production-at-capacity",
+        "text": "Recommended research: Advance 47.\nNo free unit capacity remains. The new unit could not be created.\nFounded  in year -4000."
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/local800-citymode4.json",
+    "sha256": "a5e9ef46651e8179bcbd7a6bae6c37f37f041a5caef207e49fb184ae1257f819",
+    "count": 38,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "c05d0b4baa4053a959ae8bebd1bcce439f2c8013e4c55a66796e3ca295df8efd",
+    "content": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "protected-cheat-disabled",
+        "capture": "90c18b5255253018d90fc2dd0b5b0b458230851954abe86c4af2ab827f3d9978"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/local1200-citymode4.json",
+    "sha256": "bc03bd35a154c04c142af01101e09f872a2b8f12587b88017e0a85f056b4163d",
+    "count": 38,
+    "build": "bc9d02531eedf53176bf163028c0fdf1edf883e7273a0a495b64e31216e92c69",
+    "sdk": "11.0.101",
+    "driver": "c05d0b4baa4053a959ae8bebd1bcce439f2c8013e4c55a66796e3ca295df8efd",
+    "content": "3f4bf829a3fd9ed2e9b945acc019f1ee6213a27b7f043d0f7ed5d7d027721d8b",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "protected-cheat-disabled",
+        "capture": "24995c75bc7352627418b5363cb24e95544af2ffb67bc7234f3730b08110af6d"
+      }
+    ]
+  }
+]

@@ -118,6 +118,7 @@ internal sealed partial class SinglePlayerView
         int command = ShortcutCommand(e);
         string? control = command switch
         {
+            0x701 when owner is HotseatDesktopGame => "toggle-mode",
             0 when e.KeyModifiers == KeyModifiers.Control && e.Key == Key.H && owner is HotseatDesktopGame => "exit-hotseat",
             _ => PlayControl(command)
         };
@@ -232,7 +233,7 @@ internal sealed partial class SinglePlayerView
                 Key.Z => 0x320,
                 Key.Y => 0x104,
                 Key.J => 0x130,
-                Key.K when owner is SinglePlayerDesktopGame => 0x701,
+                Key.K => 0x701,
                 _ => 0
             };
         }

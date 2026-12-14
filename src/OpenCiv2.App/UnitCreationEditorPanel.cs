@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
@@ -13,6 +14,16 @@ internal sealed class UnitCreationEditorPanel : StackPanel
     private readonly IWorldEditor editor;
     private readonly Action<CommandId> follow;
     private readonly Action changed;
+    private readonly RuleIconSource? icons;
+    private readonly RuleIconControl portrait = new() { Width = 120, Height = 78, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock caption = new()
+    {
+        Foreground = DesktopTheme.Gold,
+        FontFamily = DesktopTheme.Display,
+        FontWeight = FontWeight.Bold,
+        TextAlignment = TextAlignment.Center,
+        TextWrapping = TextWrapping.Wrap
+    };
     private readonly ComboBox owner = new() { MinWidth = 260 };
     private readonly ComboBox type = new() { MinWidth = 260 };
     private readonly CheckBox veteran = new() { Content = "Veteran" };
@@ -30,14 +41,16 @@ internal sealed class UnitCreationEditorPanel : StackPanel
     private bool updating;
     internal WorldEditorUnitCreation? Inspection => inspection;
     public Dictionary<string, Control> Controls { get; } = [];
-    internal UnitCreationEditorPanel(IWorldEditor editor, Action<CommandId> follow, Action changed)
+    internal UnitCreationEditorPanel(IWorldEditor editor, Action<CommandId> follow, Action changed, RuleIconSource? icons = null)
     {
         this.editor = editor;
+        this.icons = icons;
         this.follow = follow;
         this.changed = changed;
         Spacing = 12;
         Add("owner", owner);
         Add("type", type);
+        veteran.Margin = obsolete.Margin = new(0, 0, 16, 0);
         Add("veteran", veteran);
         Add("obsolete", obsolete);
         Add("prerequisites", prerequisites);
@@ -45,13 +58,27 @@ internal sealed class UnitCreationEditorPanel : StackPanel
         Add("feedback", feedback);
         create = Button("create", "Create unit", Create);
         Children.Add(details);
-        Children.Add(new TextBlock { Text = "Owner" });
-        Children.Add(owner);
-        Children.Add(new TextBlock { Text = "Unit type" });
-        Children.Add(type);
-        Children.Add(veteran);
-        Children.Add(obsolete);
-        Children.Add(prerequisites);
+        Add("portrait", portrait);
+        Add("caption", caption);
+        owner.HorizontalAlignment = type.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var selectors = new StackPanel
+        {
+            Spacing = 4,
+            Children = { new TextBlock { Text = "Owner" }, owner, new TextBlock { Text = "Unit type" }, type }
+        };
+        var preview = new Border
+        {
+            Background = DesktopTheme.Gradient("#264458", "#132235"),
+            BorderBrush = DesktopTheme.Gold,
+            BorderThickness = new(2),
+            Padding = new(8),
+            Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { portrait, caption } }
+        };
+        Grid.SetColumn(preview, 1);
+        Children.Add(new Grid { ColumnDefinitions = new("*,185"), ColumnSpacing = 14, Children = { selectors, preview } });
+        Children.Add(new WrapPanel { Children = { veteran, obsolete, prerequisites } });
+        create.Background = DesktopTheme.Gold;
+        create.Foreground = DesktopTheme.Ink;
         Children.Add(new WrapPanel { Children = { create, Button("cancel", "Cancel draft", () => { lastType = -1; Load(position); }), Button("reload", "Reload", () => Load(position)) } });
         Children.Add(feedback);
         owner.SelectionChanged += (_, _) =>
@@ -128,7 +155,14 @@ internal sealed class UnitCreationEditorPanel : StackPanel
     }
     private EditorUnitCreationType? Selected => inspection is not null && type.SelectedIndex >= 0 && type.SelectedIndex < inspection.Types.Count
         ? inspection.Types[type.SelectedIndex] : null;
-    private void UpdateActions() => create.IsEnabled = inspection is not null && Selected is not null && pending is null;
+    private void UpdateActions()
+    {
+        var selected = Selected;
+        create.IsEnabled = selected is not null && pending is null;
+        string label = type.SelectedItem as string ?? "Choose a unit";
+        caption.Text = label;
+        portrait.Show(selected is null ? null : icons?.Unit(selected.Type), label);
+    }
     private void Create()
     {
         if (inspection is null || Selected is not { } selected || pending is not null)

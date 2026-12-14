@@ -14,7 +14,9 @@ internal static class DesktopMenuInput
         if (!id.StartsWith(prefix, StringComparison.Ordinal)) return null;
         var name = id[prefix.Length..];
         return root.GetLogicalDescendants().OfType<MenuItem>().FirstOrDefault(item =>
-            item.Tag is string command && command == name);
+            item.Tag is string command && command == name &&
+            // Classic editor commands share the general command tag but open a specific action.
+            (name != "editor" || AutomationProperties.GetAutomationId(item)?.EndsWith("/editor", StringComparison.Ordinal) == true));
     }
 
     public static MenuItem Require(Control root, string id) => Find(root, id)

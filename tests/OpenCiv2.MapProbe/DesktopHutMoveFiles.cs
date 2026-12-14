@@ -916,12 +916,31 @@ internal static class DesktopHutMoveFiles
                         BuildingQueries.SetBuilding(world, slot, BuildingIds.Temple, cargo == "upkeep");
                         rules.Improvements[BuildingIds.Temple] = rules.Improvements[BuildingIds.Temple] with { Upkeep = 20, CostRows = 4 };
                     }
-                    if (cargo is "mining" or "military" or "caravan")
+                    if (cargo is "mining" or "military" or "caravan" or "fullarmy")
                     {
                         world.Globals.GameOptions.Throne = false;
                         world.Globals.GameOptions.Tutorial = true;
                         ref var civ = ref world.Civilizations[world.Multiplayer.LocalHuman];
                         civ.LastCityTurn = world.Globals.Turn;
+                        if (cargo == "fullarmy")
+                        {
+                            // F02 reuses holes first. The turn recounts the actual roster before production.
+                            world.Globals.GameOptions.Tutorial = false;
+                            units[2] = units[2] with { Role = RuleRole.Defend };
+                            var create = new UnitCreation(world, runtime.Process, new StackOperations(world, new(10000000, 128)), new StackEffects());
+                            var geometry = world.Map.Geometry;
+                            civ.MilitaryCount = 0;
+                            for (int i = 0; i < 1949; ++i)
+                            {
+                                var point = geometry.Coordinates(i % geometry.Area);
+                                world.Map.TileAt(point).Terrain = Terrain.Grassland;
+                                var guard = create.Create(new(2), game.Player.Identity.Observer, point)
+                                    ?? throw new InvalidOperationException("Cannot fill the production fixture");
+                                ref var defender = ref world.Entities.Units.At(guard);
+                                defender.Orders = UnitOrder.Fortified;
+                                defender.Home = null;
+                            }
+                        }
                         if (cargo == "military")
                         {
                             units[2] = units[2] with { Role = RuleRole.Defend };

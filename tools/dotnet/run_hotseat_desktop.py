@@ -440,6 +440,15 @@ def main():
             first = wait(lambda s: s.get('cursor') == position and s.get('mapDrawn'))
             checks.append({'name': 'first-authenticated-player', 'state': first})
             Path(str(args.output) + '.first.json').write_text(json.dumps(first, indent=2))
+            if args.city_review:
+                assert not first['menu']['toggle-mode'][-1]['enabled']
+                driver.chord('Control_L', 'k')
+                time.sleep(.3)
+                blocked = read()
+                assert not blocked['editorOpen'] and not blocked.get('handoff') and not blocked.get('optionsOpen')
+                assert not blocked['menu']['toggle-mode'][-1]['enabled']
+                assert blocked['play']['Observation'] == first['play']['Observation'] and blocked['command'] == first['command']
+                capture('protected-cheat-disabled')
             subprocess.run(['import', '-window', str(window), str(args.output) + '.first.png'], check=True, timeout=10)
             click('city.found')
             state = wait(lambda s: s.get('textInput') and (s.get('command') or {}).get('Interaction'))

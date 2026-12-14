@@ -261,7 +261,12 @@ internal sealed partial class SinglePlayerView
                 ToolTip.SetTip(leaf.Item, command.Hint ?? command.Label);
                 ToolTip.SetShowOnDisabled(leaf.Item, true);
             }
-            if (command?.Checked is { } mark)
+            if (leaf.Command == 0x701)
+            {
+                leaf.Item.ToggleType = MenuItemToggleType.CheckBox;
+                leaf.Item.IsChecked = owner is SinglePlayerDesktopGame game && game.Editor.Status.Enabled;
+            }
+            else if (command?.Checked is { } mark)
             {
                 leaf.Item.ToggleType = MenuItemToggleType.CheckBox;
                 leaf.Item.IsChecked = mark;

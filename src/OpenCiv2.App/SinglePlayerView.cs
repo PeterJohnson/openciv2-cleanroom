@@ -369,7 +369,12 @@ internal sealed partial class SinglePlayerView : UserControl
             {
                 cityDirty = true;
                 Refresh();
-            }, Refresh, id => { panel.Follow(id); Refresh(); },
+            }, () =>
+            {
+                Refresh();
+                if (main.IsEffectivelyEnabled && main.IsEffectivelyVisible)
+                { map.Focus(); }
+            }, id => { panel.Follow(id); Refresh(); },
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor,
                 (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons,
                 exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null,
@@ -1832,6 +1837,8 @@ internal sealed partial class SinglePlayerView : UserControl
             : waiting ? "End of turn  ·  " + (view.Notices?.Items.LastOrDefault()?.Text ?? "Review your cities or finish the turn")
             : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
+        if (owner is SinglePlayerDesktopGame single && single.Editor.Status.Enabled)
+        { turnMessage.Text = "Cheat mode  ·  " + turnMessage.Text; }
         ToolTip.SetTip(turnMessage, turnMessage.Text);
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (!wasOpen && cityManagement.IsVisible && cityManagement.IsEnabled)
@@ -2046,6 +2053,12 @@ internal sealed partial class SinglePlayerView : UserControl
         advisorPrepared = advisors.IsVisible && advisors.Report is not null,
         advisorKind = advisors.IsVisible ? (AdvisorKind?)advisors.Kind : null,
         editorOpen = editor?.IsVisible == true,
+        editorHeading = editor?.IsVisible == true ? editor.Heading : null,
+        editorConfirming = editor?.Confirming == true,
+        creationDraft = editor?.IsVisible == true && editor.TypeCount is { } count
+            ? new { types = count, feedback = editor.CreationFeedback } : null,
+        editMode = owner is SinglePlayerDesktopGame game && boundPlayer is not null && owner.Ready
+            ? new { game.Editor.Status.Enabled, game.Editor.Status.EverCheated } : null,
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityDetail = cityManagement.IsVisible ? cityManagement.Controls.FirstOrDefault(pair => pair.Value is TabItem { IsSelected: true }).Key : null,

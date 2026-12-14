@@ -63,7 +63,10 @@ internal static partial class DesktopEditorChecks
                 var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single();
                 var menu = view.GetLogicalDescendants().OfType<Menu>().Single();
                 Require(!Open(0x752).IsEnabled && Open(0x701).IsEnabled, "toggle available before editing, money unavailable");
-                Click(Open(0x701)); Press("decline"); Press("close");
+                Click(Open(0x701));
+                Require(editor.Confirming && !editor.Controls["scope"].IsEffectivelyVisible, "classic toggle asks only for first-use confirmation");
+                Press("decline");
+                Require(!editor.IsVisible, "declining returns to play");
                 Require(!game.Editor.Status.Enabled && !game.Editor.Status.EverCheated, "declined classic toggle preserves cheat flags");
                 runtime.World.Multiplayer.Passwords.Present[0] = true;
                 Click(Open(0x701));
@@ -71,7 +74,13 @@ internal static partial class DesktopEditorChecks
                     && !game.Editor.Status.EverCheated && editor.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("1 civilization password is set", StringComparison.Ordinal) == true),
                     "password-blocked toggle opens the notice without confirmation or effects");
                 Press("close"); runtime.World.Multiplayer.Passwords.Present[0] = false;
-                Click(Open(0x701)); Press("confirm"); Press("close");
+                Click(Open(0x701)); Press("confirm");
+                if (game.Editor.Status.Scenario)
+                {
+                    Require(editor.IsVisible && ((TextBlock)editor.Controls["state"]).Text!.Contains("intended challenge", StringComparison.Ordinal), "scenario publishes warning after confirmation");
+                    Press("close");
+                }
+                Require(!editor.IsVisible, "accepted cheat mode returns to play");
                 Require(game.Editor.Status is { Enabled: true, EverCheated: true }, "classic toggle accepts existing confirmation");
                 var absent = new WorldEditorView(game.Editor, () => { }, () => { }, _ => { });
                 Require(!absent.CanOpenClassicAction(DesktopWorldEditorAction.SaveScenario, city.Position)
@@ -127,7 +136,8 @@ internal static partial class DesktopEditorChecks
                 var stale = Open(0x752);
                 Require(game.Editor.Apply(new(WorldEditKind.ToggleMode)).Accepted, "disable editing after menu capture");
                 Click(stale); Require(!editor.IsVisible, "stale classic Cheat entry rechecks mode before opening");
-                Click(Open(0x701)); Press("close");
+                Click(Open(0x701));
+                Require(!editor.IsVisible, "remembered cheat state returns directly to play");
                 Require(game.Editor.Status.Enabled, "previously cheated toggle needs no repeat confirmation");
                 before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 var export = Open(0x770); Click(export); Click(export);

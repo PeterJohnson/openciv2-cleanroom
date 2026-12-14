@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using OpenCiv2.Base;
@@ -15,7 +16,22 @@ internal sealed partial class WorldEditorView : Border
     private readonly IWorldEditor editor;
     private readonly Action changed;
     private readonly Action closed;
-    private readonly TextBlock title = new() { FontSize = 24, FontWeight = FontWeight.Bold };
+    private readonly TextBlock title = new()
+    {
+        FontFamily = DesktopTheme.Display,
+        FontSize = 21,
+        FontWeight = FontWeight.Bold,
+        Foreground = DesktopTheme.Gold,
+        VerticalAlignment = VerticalAlignment.Center,
+        TextWrapping = TextWrapping.Wrap
+    };
+    private readonly ScrollViewer content;
+    private bool modeOnly, placing;
+    internal string CreationFeedback => ((TextBlock)creation.Controls["feedback"]).Text ?? "";
+    internal int? TypeCount => creation.Inspection?.Types.Count;
+    private string? modeNotice;
+    internal bool Confirming => confirmation.IsVisible && IsVisible;
+    internal string Heading => title.Text ?? "";
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
@@ -86,7 +102,7 @@ internal sealed partial class WorldEditorView : Border
         technologies = new(editor, follow, changed);
         scenario = new(editor, changed);
         terrain = new(editor, changed);
-        creation = new(editor, follow, changed);
+        creation = new(editor, follow, changed, icons);
         destruction = new(editor, follow, changed);
         control = new(editor, changed);
         foreach (var item in control.Controls)
@@ -185,16 +201,20 @@ internal sealed partial class WorldEditorView : Border
         foreach (var control in civilizations.Controls)
         { Controls.Add("civilization." + control.Key, control.Value); }
         IsVisible = false;
-        Background = Brushes.White;
-        BorderBrush = Brushes.Gray;
-        BorderThickness = new(1);
-        Padding = new(24);
-        Margin = new(32);
-        MaxWidth = 760;
-        HorizontalAlignment = HorizontalAlignment.Stretch;
-        VerticalAlignment = VerticalAlignment.Stretch;
-        var header = new DockPanel();
+        Background = DesktopTheme.Gradient("#FFF8E6", "#EFDAB0");
+        BorderBrush = DesktopTheme.Gold;
+        BorderThickness = new(3);
+        BoxShadow = BoxShadows.Parse("4 7 15 1 #770B101C");
+        Padding = new(14);
+        Margin = new(18);
+        KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
+        var header = new DockPanel { Background = DesktopTheme.Ink, Margin = new(0, 0, 0, 3) };
+        title.Margin = new(10, 7);
+        DesktopTheme.HighlightRows(header);
         var close = Make("close", "Close editor", Close);
+        close.Background = DesktopTheme.Gold;
+        close.Foreground = DesktopTheme.Ink;
+        close.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(close, Dock.Right);
         header.Children.Add(close);
         header.Children.Add(title);
@@ -209,6 +229,7 @@ internal sealed partial class WorldEditorView : Border
             Make("confirm", "Enable editing", ConfirmMode),
             Make("decline", "Cancel", () =>
             {
+                if (modeOnly) { Close(); return; }
                 confirmation.IsVisible = false;
                 Refresh();
             })
@@ -230,8 +251,9 @@ internal sealed partial class WorldEditorView : Border
         apply = Make("apply", "Apply", Apply);
         reload = Make("reload", "Reload tile", Load);
         fields.Children.Add(new WrapPanel { Children = { apply, Make("cancel-draft", "Cancel draft", Load), reload } });
-        Child = new ScrollViewer
+        Child = content = new ScrollViewer
         {
+            Padding = new(0, 0, 12, 0),
             Content = new StackPanel
             {
                 Spacing = 16,
@@ -278,6 +300,11 @@ internal sealed partial class WorldEditorView : Border
             scenario.Children.Add(new TextBlock { Text = "Classic maps contain terrain and starting positions. New-game setup clears units, cities and ownership.", TextWrapping = TextWrapping.Wrap });
             scenario.Children.Add(this.exportMap);
         }
+        KeyDown += (_, e) =>
+        {
+            if (IsVisible && (modeOnly || placing) && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+            { e.Handled = true; Close(); }
+        };
         objects.SelectionChanged += (_, _) =>
         {
             if (!updating)
@@ -332,7 +359,17 @@ internal sealed partial class WorldEditorView : Border
     public void Open(MapPoint point, bool controlOnly = false, DesktopEditorSection? section = null, DesktopWorldEditorAction? action = null)
     {
         position = point;
-        title.Text = $"World editor · {point.X}, {point.Y}";
+        modeOnly = action == DesktopWorldEditorAction.Toggle;
+        placing = action == DesktopWorldEditorAction.CreateUnit;
+        modeNotice = null;
+        MaxWidth = modeOnly ? 482 : 844;
+        VerticalAlignment = modeOnly || placing ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+        content.Offset = default;
+        if (scenarioMode is not null)
+        { scenarioMode.IsVisible = !modeOnly; }
+        toggle.IsVisible = !modeOnly && !placing;
+        state.IsVisible = !placing;
+        title.Text = modeOnly ? "Cheat mode" : placing ? "Create unit" : $"World editor · {point.X}, {point.Y}";
         feedback.Text = "";
         confirmation.IsVisible = false;
         IsVisible = true;
@@ -345,6 +382,14 @@ internal sealed partial class WorldEditorView : Border
         Load();
         if (action is { } opened)
         { SelectClassicAction(opened); }
+        if ((modeOnly || placing) && IsVisible)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if ((modeOnly || placing) && IsEffectivelyVisible && !IsKeyboardFocusWithin)
+                { Controls[placing ? "creation.type" : Confirming ? "decline" : "close"].Focus(); }
+            }, Avalonia.Threading.DispatcherPriority.Input);
+        }
     }
     private void Close()
     {
@@ -437,11 +482,20 @@ internal sealed partial class WorldEditorView : Border
         toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
         toggle.IsEnabled = status.ControlAvailable && status.PasswordCount == 0 && !confirmation.IsVisible && !modeDraft;
         confirmation.IsEnabled = status.ControlAvailable;
-        scope.IsVisible = status.Enabled;
+        if (modeOnly)
+        {
+            if (scenarioMode is not null)
+            { scenarioMode.IsVisible = false; }
+            if (status.PasswordCount == 0)
+            { state.Text = modeNotice ?? (confirmation.IsVisible ? "This choice affects the entire game." : "Cheat mode is unavailable."); }
+        }
+        if (placing && scenarioMode is not null)
+        { scenarioMode.IsVisible = false; }
+        scope.IsVisible = !modeOnly && !placing && status.Enabled;
         scope.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         control.IsVisible = status.Enabled && scope.SelectedIndex == 7;
         control.IsEnabled = status.ControlAvailable && !confirmation.IsVisible && !modeDraft;
-        fields.IsVisible = status.Enabled && scope.SelectedIndex == 0;
+        fields.IsVisible = !modeOnly && status.Enabled && scope.SelectedIndex == 0;
         civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
@@ -481,7 +535,7 @@ internal sealed partial class WorldEditorView : Border
         { return; }
         if (!status.Enabled && !status.EverCheated)
         {
-            confirmationText.Text = "Enable editing? This game will be marked as cheated."
+            confirmationText.Text = "Enable cheat mode? This game will stay marked as cheated even if you turn it off."
                 + (status.Scenario ? " Editing this scenario can change its intended challenge." : "");
             confirmation.IsVisible = true;
             Refresh();
@@ -684,8 +738,22 @@ internal sealed partial class WorldEditorView : Border
     }
     private void Commit(WorldEdit edit)
     {
+        var before = editor.Status;
         var result = editor.Apply(edit);
         confirmation.IsVisible = false;
+        if (result.Accepted && modeOnly && edit.Kind == WorldEditKind.ToggleMode)
+        {
+            if (before.Scenario && !before.EverCheated && !before.Enabled)
+            {
+                modeNotice = "Cheat mode enabled. Editing this scenario can change its intended challenge.";
+                changed();
+                Refresh();
+                Controls["close"].Focus();
+            }
+            else
+            { changed(); Close(); }
+            return;
+        }
         if (result.Accepted)
         {
             Load();
