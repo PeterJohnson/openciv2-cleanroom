@@ -93,7 +93,7 @@ internal static partial class DesktopEditorChecks
                     (0x712, "Human control and map view", "control.roster"),
                     (0x713, "Human control and map view", "control.roster"),
                     (0x721, "Civilizations and turn", "civilization.value"),
-                    (0x722, "Destroy units or civilization", "destruction.civilization"),
+                    (0x722, "Destroy units or civilization", "destruction.roster"),
                     (0x731, "Technologies and research", "technology.complete-research"),
                     (0x732, "Technologies and research", "technology.apply"),
                     (0x740, "Civilizations and turn", "civilization.government"),

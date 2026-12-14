@@ -27,7 +27,15 @@ internal sealed partial class WorldEditorView : Border
     };
     private readonly ScrollViewer content;
     private bool modeOnly, placing, choosingObserver;
-    private bool SingleAction => modeOnly || placing || choosingObserver;
+    private DesktopWorldEditorAction? activeAction;
+    private bool SingleAction => modeOnly || placing || choosingObserver || activeAction is
+        DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
+        DesktopWorldEditorAction.DestroyCivilization or DesktopWorldEditorAction.DestroyUnits;
+    internal string? ActionStatus => civilizations.IsEffectivelyVisible
+        ? ((TextBlock)civilizations.Controls["feedback"]).Text
+        : destruction.IsEffectivelyVisible ? destruction.Warning ?? ((TextBlock)destruction.Controls["feedback"]).Text : null;
+    internal string? CivilizationDetails => civilizations.IsEffectivelyVisible
+        ? ((TextBlock)civilizations.Controls["details"]).Text : null;
     internal string CreationFeedback => ((TextBlock)creation.Controls["feedback"]).Text ?? "";
     internal int? TypeCount => creation.Inspection?.Types.Count;
     private string? modeNotice;
@@ -363,20 +371,27 @@ internal sealed partial class WorldEditorView : Border
         modeOnly = action == DesktopWorldEditorAction.Toggle;
         placing = action == DesktopWorldEditorAction.CreateUnit;
         choosingObserver = action is DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal;
+        activeAction = action;
+        civilizations.SelectForm(action);
+        destruction.SelectForm(action);
         control.QuickChoice = choosingObserver;
         modeNotice = null;
-        MaxWidth = modeOnly ? 482 : choosingObserver ? 530 : 844;
+        MaxWidth = modeOnly ? 482 : choosingObserver ? 530 : SingleAction && !placing ? 580 : 844;
         VerticalAlignment = SingleAction ? VerticalAlignment.Center : VerticalAlignment.Stretch;
         content.Offset = default;
         if (scenarioMode is not null)
         { scenarioMode.IsVisible = !modeOnly; }
         toggle.IsVisible = !SingleAction;
-        state.IsVisible = !placing && !choosingObserver;
-        feedback.IsVisible = !placing && !choosingObserver;
+        state.IsVisible = feedback.IsVisible = modeOnly || !SingleAction;
         title.Text = action switch
         {
             DesktopWorldEditorAction.Reveal => "Reveal map",
             DesktopWorldEditorAction.Human => "Choose human player",
+            DesktopWorldEditorAction.Turn => "Set game year",
+            DesktopWorldEditorAction.Money => "Change money",
+            DesktopWorldEditorAction.Government => "Force government",
+            DesktopWorldEditorAction.DestroyCivilization => "Destroy civilization",
+            DesktopWorldEditorAction.DestroyUnits => "Destroy units",
             DesktopWorldEditorAction.Toggle => "Cheat mode",
             DesktopWorldEditorAction.CreateUnit => "Create unit",
             _ => $"World editor · {point.X}, {point.Y}"
@@ -398,7 +413,19 @@ internal sealed partial class WorldEditorView : Border
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 if (SingleAction && IsEffectivelyVisible && !IsKeyboardFocusWithin)
-                { Controls[choosingObserver ? "control.roster" : placing ? "creation.type" : Confirming ? "decline" : "close"].Focus(); }
+                {
+                    string focus = activeAction switch
+                    {
+                        DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money => "civilization.value",
+                        DesktopWorldEditorAction.Government => "civilization.government",
+                        DesktopWorldEditorAction.DestroyCivilization => "destruction.roster",
+                        DesktopWorldEditorAction.DestroyUnits => "destruction.units",
+                        DesktopWorldEditorAction.Reveal or DesktopWorldEditorAction.Human => "control.roster",
+                        DesktopWorldEditorAction.CreateUnit => "creation.type",
+                        _ => Confirming ? "decline" : "close"
+                    };
+                    Controls[focus].Focus();
+                }
             }, Avalonia.Threading.DispatcherPriority.Input);
         }
     }

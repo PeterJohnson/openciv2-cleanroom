@@ -275,6 +275,7 @@ def check_targeting(driver, window, wait, read, width, height, output, checks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--overview-width', type=int, choices=[800, 1200])
+    parser.add_argument('--editor-case', choices=['civilization'], help='Focus --cheat-review on one action family.')
     parser.add_argument('--cheat-review', action='store_true', help='Exercise Cheat on a disposable generated game instead of targeting.')
     parser.add_argument('--civilopedia', action='store_true', help='Exercise all seven Civilopedia categories in the gesture run')
     parser.add_argument('--gesture-width', type=int, choices=[800, 1200])
@@ -293,6 +294,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.editor_case and not args.cheat_review:
+        parser.error('--editor-case requires --cheat-review')
     if args.cheat_review and not args.gesture_width:
         parser.error('--cheat-review requires --gesture-width')
     if args.civilopedia and not args.gesture_width:

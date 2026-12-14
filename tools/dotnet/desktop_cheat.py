@@ -57,6 +57,76 @@ def check_mode(driver, window, wait, read, args, checks):
     active = mode(True, True)
     assert start.get("command") == active.get("command")
 
+    if args.editor_case:
+        def control(name):
+            return wait(lambda s: s["editorOpen"] and (s["editorControls"].get(name) or {}).get("enabled"))
+
+        def click(name):
+            time.sleep(.25)
+            driver.click(window, control(name)["editorControls"][name])
+
+        def close():
+            click("close")
+            return mode(True, True)
+
+        def field(number):
+            click("civilization.value")
+            driver.chord("Control_L", "a")
+            for c in str(number):
+                driver.key("minus" if c == "-" else c)
+            click("civilization.apply")
+            return wait(lambda s: s.get("editorStatus") == "Change applied.")
+
+        if args.editor_case == "civilization":
+            menu("721")
+            draft = control("civilization.value")
+            assert "Turn 1 " in draft["civilizationDetails"]
+            capture("year", draft)
+            driver.key("Escape")
+            assert mode(True, True)["play"]["Turn"] == 1
+            driver.chord("Shift_L", "F4")
+            changed = field(65573)
+            assert "Turn 37  ·  Calendar year -2200" in changed["civilizationDetails"] and changed["civilizationDetails"] != draft["civilizationDetails"]
+            capture("year-recalculated", changed)
+            assert field(1)["civilizationDetails"] == draft["civilizationDetails"]
+            close()
+            menu("752")
+            high = field(30001)
+            assert "treasury 30000 " in high["civilizationDetails"]
+            capture("treasury-limit", high)
+            assert close()["play"]["Gold"] == 30000
+            driver.chord("Shift_L", "F9")
+            low = field(-5)
+            assert "treasury 0 " in low["civilizationDetails"]
+            capture("treasury-minimum", low)
+            assert close()["play"]["Gold"] == 0
+            menu("740")
+            capture("government", control("civilization.government"))
+            close()
+            driver.chord("Shift_L", "F7")
+            click("civilization.government")
+            choices = wait(lambda s: s["choices"] and s["prompt"])
+            capture("governments", choices)
+            driver.key("Escape")
+            wait(lambda s: not s["choices"] and s["editorOpen"])
+            close()
+            menu("722")
+            capture("destroy", control("destruction.roster"))
+            close()
+            driver.chord("Shift_L", "F5")
+            click("destruction.roster")
+            driver.key("Home")
+            driver.key("Down")
+            click("destruction.nation")
+            warning_state = control("destruction.cancel")
+            assert "Japanese civilization led by Tokugawa" in warning_state["editorStatus"]
+            capture("destroy-warning", warning_state)
+            click("destruction.cancel")
+            close()
+        driver.chord("Control_L", "k")
+        mode(False, True)
+        return
+
     def upgrade():
         return wait(lambda s: s.get("throneOpen") and s.get("throneOffers")
                     and all(box and box["height"] > 0 for box in s["throneOffers"].values()))

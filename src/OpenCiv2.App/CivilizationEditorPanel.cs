@@ -13,7 +13,21 @@ internal sealed class CivilizationEditorPanel : StackPanel
     private readonly IWorldEditor editor;
     private readonly Action changed;
     private readonly Action<CommandId> follow;
+    private readonly TextBlock subject = new() { Text = "Civilization or world date" };
+    private readonly TextBlock inputLabel = new() { IsVisible = false, FontWeight = FontWeight.Bold };
+    private readonly ListBox roster = new() { MaxHeight = 212, IsVisible = false };
+    private DesktopWorldEditorAction? form;
     private CommandId? pendingGovernment;
+    internal void SelectForm(DesktopWorldEditorAction? action)
+    {
+        form = action;
+        bool specific = form is DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government;
+        subject.IsVisible = civilization.IsVisible = operation.IsVisible = !specific;
+        roster.IsVisible = specific && form != DesktopWorldEditorAction.Turn;
+        inputLabel.IsVisible = form is DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Turn;
+        inputLabel.Text = form == DesktopWorldEditorAction.Turn ? "Turn number" : "Gold in treasury  ·  0 to 30,000";
+        apply.IsVisible = form != DesktopWorldEditorAction.Government;
+    }
     private readonly ComboBox civilization = new() { MinWidth = 320 };
     private readonly ComboBox operation = new() { MinWidth = 320 };
     private readonly ComboBox other = new() { MinWidth = 320 };
@@ -67,12 +81,20 @@ internal sealed class CivilizationEditorPanel : StackPanel
         }).ToArray();
         apply = Button("apply", "Apply", Apply);
         government = Button("government", "Force government…", ChooseGovernment);
-        Children.Add(new TextBlock { Text = "Civilization or world date" });
+        Children.Add(subject);
+        Add("roster", roster);
+        Children.Add(roster);
+        roster.SelectionChanged += (_, _) =>
+        {
+            if (roster.IsVisible && !updating && roster.SelectedIndex >= 0)
+            { civilization.SelectedIndex = roster.SelectedIndex + 1; }
+        };
         Children.Add(civilization);
         Children.Add(details);
         Children.Add(government);
         Children.Add(operation);
         Children.Add(other);
+        Children.Add(inputLabel);
         Children.Add(value);
         Children.Add(treaties);
         Children.Add(nameFields);
@@ -102,6 +124,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
         ClearNames();
         updating = true;
         civilization.ItemsSource = null;
+        roster.ItemsSource = null;
         other.ItemsSource = null;
         operation.ItemsSource = null;
         updating = false;
@@ -119,6 +142,16 @@ internal sealed class CivilizationEditorPanel : StackPanel
         civilization.ItemsSource = inspection is null ? [] : new[] { "World turn and date" }
             .Concat(inspection.Civilizations.Select(c => c.Adjective + " · " + c.Leader)).ToArray();
         civilization.SelectedIndex = inspection is null ? -1 : Math.Clamp(selected, 0, inspection.Civilizations.Count);
+        if (roster.IsVisible && inspection is not null)
+        {
+            roster.ItemsSource = inspection.Civilizations.Select(c => new ListBoxItem
+            {
+                MinHeight = 28,
+                Padding = new(10, 3),
+                Content = $"{c.Slot.Value}  ·  {c.Adjective}  ·  {c.Leader}"
+            }).ToArray();
+            roster.SelectedIndex = civilization.SelectedIndex - 1;
+        }
         updating = false;
         ChooseCivilization();
         feedback.Text = "";
@@ -129,6 +162,8 @@ internal sealed class CivilizationEditorPanel : StackPanel
         int human = inspection?.Civilizations.ToList().FindIndex(c => c.Slot.Value == localHuman) ?? -1;
         civilization.SelectedIndex = action == DesktopWorldEditorAction.Turn ? 0
             : human >= 0 ? human + 1 : -1;
+        if (roster.IsVisible)
+        { roster.SelectedIndex = human; }
         ChooseCivilization();
         if (action == DesktopWorldEditorAction.Government)
         { government.Focus(); }
@@ -188,13 +223,15 @@ internal sealed class CivilizationEditorPanel : StackPanel
         var selected = Selected;
         var relation = selected?.Relations.FirstOrDefault(r => r.Other == Other?.Slot);
         details.Text = inspection is null ? "Editing is unavailable." : selected is null
-            ? $"Current turn {inspection.Turn} · saved calendar value {inspection.Year}. Enter a turn; the calendar date is recalculated."
+            ? $"Turn {inspection.Turn}  ·  Calendar year {inspection.Year}\nEnter a turn number to recalculate the date."
             : $"Government: {selected.Government} · {(selected.Human ? "Human" : "AI")}\n"
                 + $"{(selected.Female ? "Female" : "Male")} leader · treasury {selected.Treasury} · reputation {selected.Reputation}\n"
                 + $"Research: {selected.Research} · {selected.ResearchProgress}/{selected.ResearchCost} · {selected.KnownAdvances} known advances";
-        government.IsVisible = selected is not null;
+        government.IsVisible = selected is not null && form != DesktopWorldEditorAction.Money;
+        if (form == DesktopWorldEditorAction.Government)
+        { value.IsVisible = false; }
         government.IsEnabled = selected is not null && pendingGovernment is null;
-        if (selected is { Human: false })
+        if (government.IsVisible && selected is { Human: false })
         { details.Text += "\nGovernment selection leaves AI civilizations unchanged."; }
         int number = Kind switch
         {
@@ -214,7 +251,12 @@ internal sealed class CivilizationEditorPanel : StackPanel
         { flags[i].IsChecked = values[i]; }
         apply.IsEnabled = inspection is not null && Kind is not null && (!other.IsVisible || Other is not null);
         feedback.Text = "";
-        apply.Content = Kind == CivilizationWorldEditKind.PrepareNames ? "Edit names…" : "Apply";
+        apply.Content = form switch
+        {
+            DesktopWorldEditorAction.Turn => "Set turn",
+            DesktopWorldEditorAction.Money => "Set treasury",
+            _ => Kind == CivilizationWorldEditKind.PrepareNames ? "Edit names…" : "Apply"
+        };
         if (Kind == CivilizationWorldEditKind.PrepareNames)
         { details.Text += "\nStarting a name edit keeps inherited names locally and resets tribe titles to government defaults. Cancel keeps these changes."; }
     }

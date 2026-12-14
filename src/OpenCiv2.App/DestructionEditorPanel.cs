@@ -13,12 +13,24 @@ internal sealed class DestructionEditorPanel : StackPanel
     private readonly IWorldEditor editor;
     private readonly Action<CommandId> follow;
     private readonly Action changed;
+    private readonly ListBox roster = new() { MaxHeight = 196, IsVisible = false };
+    internal string? Warning => draft is null ? null : question.Text;
     private readonly ComboBox civilization = new() { MinWidth = 260 };
     private readonly TextBlock location = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock question = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly Button units, nation, reload, confirm;
+    private readonly TextBlock subject = new() { Text = "Civilization" };
+    internal void SelectForm(DesktopWorldEditorAction? action)
+    {
+        roster.IsVisible = action == DesktopWorldEditorAction.DestroyCivilization;
+        subject.IsVisible = nation.IsVisible = action != DesktopWorldEditorAction.DestroyUnits;
+        civilization.IsVisible = nation.IsVisible && !roster.IsVisible;
+        units.IsVisible = location.IsVisible = action != DesktopWorldEditorAction.DestroyCivilization;
+        reload.IsVisible = units.IsVisible && nation.IsVisible;
+        civilization.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+    }
     private MapPoint position;
     private DestructionWorldEdit? draft;
     private CommandId? pending;
@@ -43,8 +55,15 @@ internal sealed class DestructionEditorPanel : StackPanel
         confirmation.Children.Add(new WrapPanel { Children = { confirm, Button("cancel", "Cancel", Cancel) } });
         Children.Add(location);
         Children.Add(units);
-        Children.Add(new TextBlock { Text = "Civilization" });
+        Children.Add(subject);
         Children.Add(civilization);
+        Add("roster", roster);
+        Children.Add(roster);
+        roster.SelectionChanged += (_, _) =>
+        {
+            if (roster.IsVisible && draft is null && pending is null)
+            { civilization.SelectedIndex = roster.SelectedIndex; }
+        };
         Children.Add(nation);
         Children.Add(confirmation);
         Children.Add(reload);
@@ -66,7 +85,7 @@ internal sealed class DestructionEditorPanel : StackPanel
     {
         Inspection = null;
         draft = null;
-        civilization.ItemsSource = null;
+        roster.ItemsSource = civilization.ItemsSource = null;
         location.Text = question.Text = feedback.Text = "";
         UpdateActions();
     }
@@ -79,7 +98,8 @@ internal sealed class DestructionEditorPanel : StackPanel
         { Clear(); return; }
         pending = null;
         civilization.ItemsSource = Inspection.Civilizations.Select(c => $"{c.Adjective} — {c.Leader}").ToArray();
-        civilization.SelectedIndex = -1;
+        roster.ItemsSource = roster.IsVisible ? civilization.ItemsSource : null;
+        roster.SelectedIndex = civilization.SelectedIndex = -1;
         location.Text = $"Cursor: ({position.X}, {position.Y}). Remove the entire unit stack at this location, including transported units.";
         question.Text = feedback.Text = "";
         UpdateActions();
@@ -90,7 +110,7 @@ internal sealed class DestructionEditorPanel : StackPanel
         confirmation.IsVisible = draft is not null;
         units.IsEnabled = ready && draft is null;
         nation.IsEnabled = ready && draft is null && Selected is not null;
-        civilization.IsEnabled = ready && draft is null;
+        roster.IsEnabled = civilization.IsEnabled = ready && draft is null;
         reload.IsEnabled = ready;
         confirm.IsEnabled = ready && draft is not null;
     }

@@ -1,0 +1,306 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode15.json",
+    "sha256": "69074e0ca3d772788567f2d7e6ad5f546411eda9d648c3a4e2240a2a29cd60eb",
+    "count": 14,
+    "build": "c4c60c004edc68348bbc409fe920ad725127300f25cf91fa364ecb3319179495",
+    "sdk": "11.0.101",
+    "driver": "d9c3d1a6563b1b913cf01e832d02def634f4352eb7800fefd50021f304285509",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "1d27e7f394bbd2212d0d76e5709e45e6a55c078097e2702f1e0e67d9553f7912",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "year",
+        "sha256": "76fccd6f747857cb163c5c908dbe25c69c192ae0df95c7c27c0d2b24656ae049",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "year-recalculated",
+        "sha256": "c528a23ee2842478065c91617feb2170d105569502b6686d6f7b420e4bd8810c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "treasury-limit",
+        "sha256": "e889b0c8085b60d1df188dff7863011df45568f227180a85b1ac4a8f592abd36",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "treasury-minimum",
+        "sha256": "7c19e1e9281f8e41e396aeceef096a541c11420134983ce0ff52ee3cd6586ebf",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "government",
+        "sha256": "4f843331eddf324f75bfc147ec3e574aff8ff7d28ecc05efdc25bd3801d5547f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Force government"
+      },
+      {
+        "name": "governments",
+        "sha256": "3c52688a817162752a0793f89f1b60ca9cd8f9e647915ef9960dff6998b505d4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Force government"
+      },
+      {
+        "name": "destroy",
+        "sha256": "5305804d6d778b1ee6bf80ae7068c326f7e7682a3353ced73047c110882b2fa9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      },
+      {
+        "name": "destroy-warning",
+        "sha256": "4d125cece59fdd9e64f9dbf3eea814ae42d2d49b5a8b69f119176c4386b7109c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode15.json",
+    "sha256": "e14f90f091a0e3d841d20ce976b670262fd1c78694b0e10f8d6392490bfea5c2",
+    "count": 14,
+    "build": "c4c60c004edc68348bbc409fe920ad725127300f25cf91fa364ecb3319179495",
+    "sdk": "11.0.101",
+    "driver": "d9c3d1a6563b1b913cf01e832d02def634f4352eb7800fefd50021f304285509",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d3fcd53257d0f70e68318b044f8568ffe0f80fc373336dc95a55f947d0b61537",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "year",
+        "sha256": "75e289a52d1f854d222f88e517ceb49c7a7c44d062ce17c4a1edd60bdaf5093a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "year-recalculated",
+        "sha256": "66d5b834ac539e59755085db0918f5fa9e6b73c7edc1d80388f1f9135404094d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Set game year"
+      },
+      {
+        "name": "treasury-limit",
+        "sha256": "3a64b12a682670a73be944e96e71a1f215d1b42b5debc825a3f779b799d71aad",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "treasury-minimum",
+        "sha256": "d9e9cbc6df2e5854381e345dec3b963967bd29afac5f16e5fa78a07609bafffb",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change money"
+      },
+      {
+        "name": "government",
+        "sha256": "e6a8cdb2b105e264ddf6b7626c7e4ce29c9f3f53228cd3edc258f58579894f66",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Force government"
+      },
+      {
+        "name": "governments",
+        "sha256": "f4f06421ce89f32f32d742b5daa2c5ba49ffc5d9897741a1d329879eecaebdb2",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": null,
+        "title": "Force government"
+      },
+      {
+        "name": "destroy",
+        "sha256": "e5e1903108624f38c0fe9b5ccbc43e69e0c9c12a280935e562a1ae8ea8670132",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      },
+      {
+        "name": "destroy-warning",
+        "sha256": "1a79bf6443a1953b828f369b405f6993a666f96044c242eb431533052a45a7c1",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Destroy civilization"
+      }
+    ]
+  }
+]

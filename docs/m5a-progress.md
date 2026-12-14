@@ -2305,6 +2305,27 @@ All 3,324 native checks passed including S03 editor replay and native
 restoration (result SHA-256 `9495c129d3dd0edc1883319f64d803c58aeca00ab41f3a01a0a683c96aaa46d9`).
 These runs cover the Q portion of ED23.
 
+## Civilization edits
+
+[Generated desktop runs](validation/m5a-civilization.json) with installed
+data and `--cheat-review --editor-case civilization` passed 14 checks
+each at 800×600 and 1200×850. Used menu entries and Shift+F4, F5, F7
+and F9. Cancelled the year draft, then entered 65573 and observed turn
+37 and year −2200. Restoring turn one restored the original date.
+Treasury entries of 30001 and −5 produced 30000 and 0 in the Roman
+editor and the main display. Opened the seven government choices and
+cancelled. The first elimination pilot selected Caesar with one Down
+from no selection. A visible roster now shows the selected ruler beside
+the confirmation. Both runs checked the warning names Tokugawa of the
+Japanese and cancelled. Inspected the date, treasury, government and
+confirmation captures.
+
+[Desktop controls](validation/m5a-mode15-controls.json) include the
+classic menu destinations, government decisions and restoration in
+`DesktopEditorGovernmentChecks` and confirmed elimination in
+`DesktopDestructionChecks`. The latter checks removal of the selected
+civilization, cities and human control and refresh of the roster.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2441,7 +2462,7 @@ These runs cover the Q portion of ED23.
 | ED01 | Toggle Cheat · S03 §2 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | ED02 | Create Unit · S03 §4 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | ED03 | Reveal Map and human assignment · S03 §3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
-| ED04 | Year, funds and civilization edits · S03 §3 | open | — |
+| ED04 | Year, funds and civilization edits · S03 §3 | desktop checked | [Civilization edits](#civilization-edits). |
 | ED05 | Research and technology edits · S03 §3 | open | — |
 | ED06 | Change Terrain or Destroy Units · S03 §§3–4 | open | — |
 | ED07 | Edit Unit · S03 §5 | open | — |
@@ -2552,14 +2573,14 @@ the specification does not remove the menu test.
 | 711 | ED02 | Shift+F1 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
 | 712 | ED03 | Shift+F2 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | 713 | ED03 | Shift+F3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
-| 721 | ED04 | Shift+F4 | open | — |
-| 722 | ED04 | Shift+F5 | open | — |
+| 721 | ED04 | Shift+F4 | desktop checked | [Civilization edits](#civilization-edits). |
+| 722 | ED04 | Shift+F5 | desktop checked | [Civilization edits](#civilization-edits). |
 | 731 | ED05 | Shift+F6 | open | — |
 | 732 | ED05 | Ctrl+Shift+F6 | open | — |
-| 740 | ED04 | Shift+F7 | open | — |
+| 740 | ED04 | Shift+F7 | desktop checked | [Civilization edits](#civilization-edits). |
 | 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | open | — |
 | 750 | ED06 | Ctrl+Shift+D | open | — |
-| 752 | ED04 | Shift+F9 | open | — |
+| 752 | ED04 | Shift+F9 | desktop checked | [Civilization edits](#civilization-edits). |
 | 755 | ED07 | Ctrl+Shift+U | open | — |
 | 760 | ED08 | Ctrl+Shift+C | open | — |
 | 765 | ED09 | Ctrl+Shift+K | open | — |
