@@ -1434,6 +1434,22 @@ internal static class DesktopHutMoveFiles
                     site.Region = world.Map.TileAt(from).Region;
                     var city = towns.Create(observer, destination) ?? throw new InvalidOperationException("No test city");
                     world.Entities.Cities.At(city).Name = "Juniper";
+                    if (order == "compass")
+                    {
+                        for (int dx = -2; dx <= 2; ++dx)
+                        {
+                            int dy = 2 - Math.Abs(dx);
+                            foreach (var y in new[] { from.Y + dy, from.Y - dy })
+                            {
+                                var neighbor = new MapPoint(from.X + dx, y);
+                                ref var cell = ref world.Map.TileAt(neighbor);
+                                cell.Terrain = Terrain.Grassland;
+                                cell.Features = default;
+                                cell.Region = site.Region;
+                                MapKnowledge.Explore(world, observer.Value, neighbor);
+                            }
+                        }
+                    }
                     if (order == "empire")
                     {
                         var west = new MapPoint(from.X - 2, from.Y);

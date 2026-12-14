@@ -1659,6 +1659,132 @@ def check_site(driver, window, wait, read, capture, checks, variant):
         checks.append(dict(name=variant,reason=failed['strip'],cities=len(initial)))
 
 
+def check_direction(driver, window, wait, capture, checks, direction):
+    # Independent P01 offsets in doubled-column map coordinates.
+    steps = {"NE": (0, 1, -1), "E": (1, 2, 0), "SE": (2, 1, 1), "S": (3, 0, 2),
+             "SW": (4, -1, 1), "W": (5, -2, 0), "NW": (6, -1, -1), "N": (7, 0, -2)}
+    index, dx, dy = steps[direction]
+    start = wait(lambda s: (s.get("play") or {}).get("CanAct") and s["mapFocused"])
+    active = start["play"]["ActiveUnit"]
+    def actor(state):
+        return next(row["Unit"] for row in state["play"]["Units"] if row["Unit"]["Token"] == active["Token"])
+    before = actor(start)
+    path = "single-player.menu/group.additional/move." + str(index)
+    driver.play_command(window, wait, path)
+    resumed = wait(lambda s: (s.get("play") or {}).get("CanAct") and s["mapFocused"] and actor(s)["Position"] != before["Position"])
+    after = actor(resumed)
+    assert after["Position"] == {"X": before["Position"]["X"] + dx, "Y": before["Position"]["Y"] + dy}
+    assert after["Slot"] == before["Slot"] and after["MovesUsed"] > before["MovesUsed"]
+    assert resumed["play"]["Turn"] == start["play"]["Turn"]
+    capture(direction)
+    checks.append(dict(name=direction + "-step", path=path, before=before, after=after))
+
+
+def check_more(driver, window, wait, read, capture, checks, root, pid):
+    base = "single-player.menu/group.additional/"
+    cities = ("city.manage", "city.prepare", "city.production.choose", "city.buy", "city.production.advice")
+    start = wait(lambda s: (s.get("play") or {}).get("CanAct") and s["mapFocused"])
+    expected = {"save", "new-game", "locate", "research.goal", "civilization.history", "civilization.hall",
+                "trade.commodities", "encyclopedia", "editor", "media", *cities, *("move." + str(i) for i in range(8))}
+    assert {k[len(base):] for k in start["menu"] if k.startswith(base)} == expected
+    assert not start["selectedCity"] and all(not start["menu"][base + item][-1]["enabled"] for item in cities)
+    capture("start")
+
+    def popup(name):
+        time.sleep(.35)
+        child = driver.window_for(pid, excluding=window, visible=True)
+        assert child
+        path = root / (name + ".png")
+        subprocess.run(["import", "-window", str(child), str(path)], check=True)
+        checks.append(dict(name=name, sha256=identity.sha(path)))
+        return child
+
+    driver.key("F1")
+    wait(lambda s: s.get("advisorPrepared") and s.get("advisorCities"))
+    capture("select")
+    report = read()
+    row = report["advisorRows"][0]
+    driver.click(window, report["advisorCities"]["advisors.city." + row["Key"]])
+    target = wait(lambda s: s.get("cityOpen") and s.get("city"))["city"]["City"]["City"]
+    driver.key("Escape")
+    wait(lambda s: not s.get("cityOpen") and s.get("advisorPrepared"))
+    driver.key("Escape")
+    selected = wait(lambda s: s.get("mapFocused") and s.get("selectedCity") == target)
+    assert all(selected["menu"][base + item][-1]["enabled"] for item in cities)
+    driver.chord("Alt_L", "m")
+    wait(lambda s: s["menu"][base + "city.manage"][0]["open"])
+    popup("selected-menu")
+    driver.key("Escape")
+    wait(lambda s: not s["menu"][base + "city.manage"][0]["open"])
+
+    def number(s):
+        return s["command"]["Correlation"]["Command"]["Value"]
+
+    def back():
+        state = wait(lambda s: s.get("mapFocused") and (s.get("play") or {}).get("CanAct"))
+        assert state["play"]["ActiveUnit"] == start["play"]["ActiveUnit"] and state["selectedCity"] == target
+        return state
+
+    labels = {"city.production.choose": "Choose production for Juniper", "city.buy": "Buying Unit 2 costs",
+              "research.goal": "Choose a research goal", "civilization.history": "Power history",
+              "civilization.hall": "Hall of Fame"}
+    results = {"city.prepare": "Juniper  ·  #2  ·  City report refreshed",
+               "city.production.advice": "Juniper  ·  #2  ·  Suggested production  ·  Unit 2",
+               "trade.commodities": "Supply search requires knowledge of Trade."}
+    for item in (*cities, "research.goal", "civilization.history", "civilization.hall", "trade.commodities"):
+        previous = number(read())
+        driver.play_command(window, wait, base + item)
+        if item == "city.manage":
+            opened = wait(lambda s: s.get("cityOpen") and s.get("city"))
+            assert opened["city"]["City"]["City"] == target
+        elif item in results:
+            opened = wait(lambda s: s.get("strip") == results[item])
+        else:
+            opened = wait(lambda s: (s.get("prompt") or "").startswith(labels[item]))
+        capture("more-" + item)
+        assert number(opened) == previous + 1, (item, previous, opened["command"])
+        if item not in results:
+            driver.key("Escape")
+        resumed = back()
+        assert number(resumed) == previous + 1, item
+        checks.append(dict(name=item, target=target, command=number(resumed),
+                           outcome=opened.get("prompt") or opened.get("strip")))
+    for item, flag in (("encyclopedia", "encyclopediaOpen"), ("editor", "editorOpen")):
+        driver.play_command(window, wait, base + item)
+        opened = wait(lambda s: s.get(flag))
+        capture("more-" + item)
+        if item == "editor":
+            driver.click(window, read()["editorControls"]["close"])
+        else:
+            driver.key("Escape")
+        back()
+    driver.key("v")
+    wait(lambda s: s.get("mode") == "View")
+    driver.key("Right")
+    wait(lambda s: s.get("cursor") != start["cursor"])
+    driver.play_command(window, wait, base + "locate")
+    wait(lambda s: s["cursor"] == start["cursor"])
+    capture("located")
+    back()
+    driver.play_command(window, wait, base + "save")
+    saved = root / "Single-Loaded.oc2save"
+    wait(lambda s: s.get("message", "").startswith("Saved to ") and saved.exists())
+    checks.append(dict(name="save", sha256=identity.sha(saved)))
+    driver.play_command(window, wait, base + "media")
+    time.sleep(.55)
+    child = popup("media-window")
+    driver.request_close(child)
+    time.sleep(.4)
+    driver.play_command(window, wait, base + "new-game")
+    title = wait(lambda s: s.get("kind") == "new-game-setup" and (s.get("controls", {}).get("return") or {}).get("enabled"))
+    capture("new-game")
+    driver.click(window, title["controls"]["return"])
+    resumed = back()
+    assert resumed["play"]["Turn"] == selected["play"]["Turn"]
+    capture("returned")
+    checks.append(dict(name="return-game", actor=resumed["play"]["ActiveUnit"], city=resumed["selectedCity"]))
+
+
 def check_empire(driver, window, wait, read, capture, checks):
     initial = wait(lambda s: (s.get("play") or {}).get("CanAct") and s["mapFocused"])
     active = initial["play"]["ActiveUnit"]
@@ -2637,14 +2763,15 @@ def main():
     variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
-    variants.add_argument('--order', choices=['empire','translated','aliases','links','gap','rehome','tradehome','credit','return','remove'])
+    variants.add_argument('--direction', choices=['NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'N'])
+    variants.add_argument('--order', choices=['more','empire','translated','aliases','links','gap','rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    kind = 'order' if args.order or args.work or args.industry or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
+    kind = 'order' if args.direction or args.order or args.work or args.industry or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
     snapshot.unlink(missing_ok=True)
@@ -2652,6 +2779,10 @@ def main():
     variant = args.industry if args.industry in ("race","advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if variant == "aliases":
         variant = "rehome"
+    if args.direction:
+        variant = "compass"
+    if variant == "more":
+        variant = "empire"
     if variant == "steady":
         # Same position as the reduced-motion pass. Leave motion enabled.
         variant = "reduced"
@@ -2767,6 +2898,10 @@ def main():
                 check_site(driver, window, wait, read, capture, checks, args.site)
             elif args.work:
                 check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)
+            elif args.direction:
+                check_direction(driver, window, wait, capture, checks, args.direction)
+            elif args.order == "more":
+                check_more(driver, window, wait, read, capture, checks, root, process.pid)
             elif args.order == "empire":
                 check_empire(driver, window, wait, read, capture, checks)
             elif args.order == "aliases":

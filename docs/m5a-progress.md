@@ -1550,6 +1550,36 @@ the package supplying its document. [Owner and restoration checks](validation/m5
 161 focused F06/S01/P05 checks, both format verifications and Release build
 passed. This covers the local Linux chooser, without additional platform claims.
 
+## Supplemental actions
+
+[18 X11 sessions](validation/m5a-more.json) at 800×600 and 1200×850
+exercise each of the 23 additional entries in the prepared ordinary
+profile. Use `run_unit_orders_desktop.py --order more` and separately
+`--direction NE`, E, SE, S, SW, W, NW and N. Input goes through the
+visible More menu. The directional saves are individually hashed. The
+initial unit record matched in all 16 and each moved just one step to
+the expected doubled-column tile, spending movement on the same turn.
+
+- Before selection the five city commands were disabled. After visiting
+  Juniper #2 from F1 the heading identified it separately from #19.
+  Manage opened that exact city. Refresh and advice previously returned
+  silently to the map. Now the strip confirms refresh and shows Unit 2 as
+  the recommendation. Change production and Buy show Juniper's choices
+  and the shortfall respectively. Cancel and check actor and city.
+- Research goal reached its chooser. History and Hall of Fame gave their
+  empty results. Before Trade, Commodities used to return silently.
+  The strip now explains the prerequisite. The [trade search](#domestic-advisors)
+  exercises known Trade. Each of the nine city and report commands advanced
+  the command number by one, including after dismissal.
+- Open and close Civilopedia and the general editor. In View move the
+  cursor away and locate the selected unit. Save to the loaded-game
+  destination, open and close the separate media window, then choose
+  New / load game and Return to Game with the same actor, city and turn.
+- [Controls](validation/m5a-more6-controls.json) include both handoffs,
+  clearing private result text and its tooltip, advisor checks, hotseat
+  ownership and bundled entry and restoration. The ordinary profile
+  does not assert optional script or seat-specific operations.
+
 ## Minister routes
 
 [Bundled opening at both sizes](validation/m5a-ministers.json) with

@@ -174,6 +174,9 @@ internal static class DesktopBindingChecks
             var old = host.Player!;
             Throws(() => view.BindPlayer());
             host.Player = null;
+            var strip = Find<TextBlock>(view, "single-player.turn-message");
+            strip.Text = secret + " city recommendation";
+            ToolTip.SetTip(strip, strip.Text);
             ToolTip.SetTip(workControl, secret + " terrain work reason");
             Throws(() => view.Conceal()); // Hiding is not revocation.
             host.Runtime.PrepareHotseatHandoff(old.Identity.Participant);
@@ -188,6 +191,8 @@ internal static class DesktopBindingChecks
             Require(dialog.TextEditor.Text == "" && dialog.ReplyInput.Text == "", "private input fields cleared");
             Require(AutomationProperties.GetName(dialog.TextEditor) == "Text reply", "private input accessibility label cleared");
             Require(!city.IsVisible && city.Controls.Count == 1 && name.Text == "", "city controls and draft cleared");
+            Require(string.IsNullOrEmpty(strip.Text) && ToolTip.GetTip(strip) is null && !ToolTip.GetIsOpen(strip),
+                "private turn result and tooltip cleared");
             Require(ToolTip.GetTip(workControl) is null && !ToolTip.GetIsOpen(workControl), "private work tooltip cleared");
             Require(console.Text == "" && !console.IsUndoEnabled && !name.IsUndoEnabled && !dialog.TextEditor.IsUndoEnabled, "undo cannot restore private drafts");
             Require(!view.Snapshot().Contains(secret, StringComparison.Ordinal), "concealed observation excludes outgoing information");

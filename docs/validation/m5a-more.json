@@ -1,0 +1,1508 @@
+[
+  {
+    "path": "build/m5a/motionmore800-6/receipt.json",
+    "sha256": "0d85b01d0d59b95f61a3a9153ae382f03e2c4fad643e94c56911df95cad3d94b",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "98499f0ed842c77809c11ed657e427d28239b1caaccc8c33d0bb00bc0ffed2d9",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "3a5bb2308d0331f4e2a85d359469db2d0be1bb042b56b496775835eca1c0dada",
+        "size": "800x600"
+      },
+      {
+        "name": "select",
+        "sha256": "15ee79b2660a47a797d4a420bfd6a065332e49803bb557403401ad468d60d910",
+        "size": "800x600"
+      },
+      {
+        "name": "selected-menu",
+        "sha256": "37e9d148171300b1720eeadd9eb981938306157313567c8ade2bd640c7a64428"
+      },
+      {
+        "name": "more-city.manage",
+        "sha256": "504dc6604d21bb1b71186b6b8a7fbe42316ec391007e96ae553ad0a72ebc5c5d",
+        "size": "800x600"
+      },
+      {
+        "name": "city.manage",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 5,
+        "outcome": "Ready for orders"
+      },
+      {
+        "name": "more-city.prepare",
+        "sha256": "1e80949eefdca1a245c3a020e9dacd2c4872d2a5cd71d31064f8186d1e59dd99",
+        "size": "800x600"
+      },
+      {
+        "name": "city.prepare",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 6,
+        "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+      },
+      {
+        "name": "more-city.production.choose",
+        "sha256": "df66ff2c37562c602682dcb2d5059c76a35e8da1fd3fde13ae0ab1c9bc3c0492",
+        "size": "800x600"
+      },
+      {
+        "name": "city.production.choose",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 7,
+        "outcome": "Choose production for Juniper"
+      },
+      {
+        "name": "more-city.buy",
+        "sha256": "78fee14a0af5bfffa25dc5b76be7dd1228aee868774c866f8057e9b3f7cbe56f",
+        "size": "800x600"
+      },
+      {
+        "name": "city.buy",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 8,
+        "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+      },
+      {
+        "name": "more-city.production.advice",
+        "sha256": "9b54835fda41d6b33a3e36a7327a6b75bd3777b234d408d3ea26984785fb19e4",
+        "size": "800x600"
+      },
+      {
+        "name": "city.production.advice",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 9,
+        "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+      },
+      {
+        "name": "more-research.goal",
+        "sha256": "abbddfda5abc0175e7ce2445342112815af8dcc56168b0f2df8660c50d8d3054",
+        "size": "800x600"
+      },
+      {
+        "name": "research.goal",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 10,
+        "outcome": "Choose a research goal to see the advances leading to it."
+      },
+      {
+        "name": "more-civilization.history",
+        "sha256": "71c5851f7dcea53da9d875e8c9e3a61651c461d288df21f829a1369d89d5750a",
+        "size": "800x600"
+      },
+      {
+        "name": "civilization.history",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 11,
+        "outcome": "Power history\nNo completed history samples."
+      },
+      {
+        "name": "more-civilization.hall",
+        "sha256": "ef6a494c4c435e1fc28604043b56f6d895fa60440aec7cf7a2b6e3b0f75d26f4",
+        "size": "800x600"
+      },
+      {
+        "name": "civilization.hall",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 12,
+        "outcome": "Hall of Fame\nNo recorded games."
+      },
+      {
+        "name": "more-trade.commodities",
+        "sha256": "4e1b289a1f8bf68ca50a4682905f96a9f7a05d36672a00eb2ade39e15ecdf04f",
+        "size": "800x600"
+      },
+      {
+        "name": "trade.commodities",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 13,
+        "outcome": "Supply search requires knowledge of Trade."
+      },
+      {
+        "name": "more-encyclopedia",
+        "sha256": "7f03f4dc885199f39004f157d7accb0c3b8e534ca5f2d5cb9e5c597f95a1fe33",
+        "size": "800x600"
+      },
+      {
+        "name": "more-editor",
+        "sha256": "8ff58683e55180b6dde91a6e68bd8218163b52d573e1e666996e7eccdc86ec1a",
+        "size": "800x600"
+      },
+      {
+        "name": "located",
+        "sha256": "77a9744037f14a664ad52df6662a4aefbc4268c95e362f495ac9a78a52be158a",
+        "size": "800x600"
+      },
+      {
+        "name": "save",
+        "sha256": "677ed4be494107d45f64fb53a7571f389a1bcfdb346b86e86cb589213c16f920"
+      },
+      {
+        "name": "media-window",
+        "sha256": "6e01d4fc942b6204b80e7a14bd2084cad53dbe31fba8d3a304a793c10393e541"
+      },
+      {
+        "name": "new-game",
+        "sha256": "e621980168cb7d29a197bbeac729dd966c19ac4c71baa3344ce2675f6adade92",
+        "size": "800x600"
+      },
+      {
+        "name": "returned",
+        "sha256": "04d0faac357b941bf85eeb931772f6aacb90e1256e0db55f0520fdfe602e11ff",
+        "size": "800x600"
+      },
+      {
+        "name": "return-game",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "city": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionNE800-6/receipt.json",
+    "sha256": "de0dd38f27e1ace949be2d397e2bb382874479e5aa366d69ed589260cfd49f6a",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "fce8c03849f4d73df0da01570fc0e98e26d2fc9623a97ed97784bcfa9de39f89",
+    "checks": [
+      {
+        "name": "NE",
+        "sha256": "f7973a7c7d53c690b9700564b6d1903f7a82c31fb5f752b346bb60596b475d81",
+        "size": "800x600"
+      },
+      {
+        "name": "NE-step",
+        "path": "single-player.menu/group.additional/move.0",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 23,
+            "Y": 19
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionE800-6/receipt.json",
+    "sha256": "40402a725e614639357b821f2cb8a4d50ef7c8171a629b50d29ec0f7847bf3c5",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "a50bb3fde8553e59e0eae7029cda212373a0cc68bdbfd6e1ffb9bb1c973d8cda",
+    "checks": [
+      {
+        "name": "E",
+        "sha256": "5624b01e9fad5eae85b56938546449b34c9dc9c15b12d115f5bad49356e27897",
+        "size": "800x600"
+      },
+      {
+        "name": "E-step",
+        "path": "single-player.menu/group.additional/move.1",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionSE800-6/receipt.json",
+    "sha256": "a965a15081ea4be477a445edc625d4b7f969750ad3d43ba52db2c88af1607b4f",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "7857b2704199beb46413739422cd4759bfb7bc503c14a4bb4c8bc2d97d3d1133",
+    "checks": [
+      {
+        "name": "SE",
+        "sha256": "e9dd1a917ed5deb79831afae9c4f8ffb2830f1c0132b03e7229e26a22b79accd",
+        "size": "800x600"
+      },
+      {
+        "name": "SE-step",
+        "path": "single-player.menu/group.additional/move.2",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 23,
+            "Y": 21
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionS800-6/receipt.json",
+    "sha256": "4540f14c9abc57ccf3385e5227366e54181b05a06a96b38f650321d9e4e27dc7",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "e8d579fa4fabd23cac69ff453d2899dece2981680d18c078f054bf30e2d50c02",
+    "checks": [
+      {
+        "name": "S",
+        "sha256": "646bf4fad0c77d98c00cc079f27048c0aa0f563feff7940ac1fc737d61f2d68b",
+        "size": "800x600"
+      },
+      {
+        "name": "S-step",
+        "path": "single-player.menu/group.additional/move.3",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 22
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionSW800-6/receipt.json",
+    "sha256": "19892f98abbee86b19e696253af2bd4a8f95279d5635e7ce2547229cd2b92fd9",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "163661ea8c7c96b4388bb20f32bb105987352f009cc4f5ddee0d7af03b8339b2",
+    "checks": [
+      {
+        "name": "SW",
+        "sha256": "c5b2c58a80d37ce3bbd68307bd9ae3416d949445a7be36085f4ebff71be44fd8",
+        "size": "800x600"
+      },
+      {
+        "name": "SW-step",
+        "path": "single-player.menu/group.additional/move.4",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 21,
+            "Y": 21
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionW800-6/receipt.json",
+    "sha256": "d2e926ea4c83be4f0839904406d0d89a7ddfa85edc80c11496d542aed4b88b8d",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "5d7721e593dac7c315a1b8296c29aa0bc4cbee5e718376a9a3296ef06e66d382",
+    "checks": [
+      {
+        "name": "W",
+        "sha256": "17d7145b2a97e28b70a10cf0517de5d1bec099cd12e80441f6578e84a2f08065",
+        "size": "800x600"
+      },
+      {
+        "name": "W-step",
+        "path": "single-player.menu/group.additional/move.5",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 20,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionNW800-6/receipt.json",
+    "sha256": "06d96ed14157beea7f73bc032b809dff5c698eb9474417c117c25efc2ec8fb51",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "4a3a7a6fa8610f31cd4fcbaa17cae499cd943d1de24a4f5595317d3d3633ff7f",
+    "checks": [
+      {
+        "name": "NW",
+        "sha256": "d9f932e41a6c64de8a9e2986f932e1b2f874344e46303ccf96affcf3b76502f2",
+        "size": "800x600"
+      },
+      {
+        "name": "NW-step",
+        "path": "single-player.menu/group.additional/move.6",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 21,
+            "Y": 19
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionN800-6/receipt.json",
+    "sha256": "3acd5d366d19227380333314666471ac143c6d7ccffcc32160a10340b8e1c414",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "8f295ba1d1ab6ec8f45911430a21234065bee0ea7dd823e7bdc5218906db92cd",
+    "checks": [
+      {
+        "name": "N",
+        "sha256": "ad18c3a109c9cf0c7ace07401ba65b0c54ed065ce9e7ab032519024249cc852c",
+        "size": "800x600"
+      },
+      {
+        "name": "N-step",
+        "path": "single-player.menu/group.additional/move.7",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 18
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionmore1200-6/receipt.json",
+    "sha256": "a361a2445f8493cb0ab21d4c1cad28324db0faf8602505a69cb983676c82de3f",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "76e7cb14f0c1b33a0f6153d7b58cbf30e776a31989058f32a0a1c48975c3674e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "131a0dbaf28a1f42541f13c87ce50228d62d3775474ddf554084a91515fc6297",
+        "size": "1200x850"
+      },
+      {
+        "name": "select",
+        "sha256": "798ce2272e23be03602525a6c7fb5a63e931984c67fe25403a3bd2b8f6e0375b",
+        "size": "1200x850"
+      },
+      {
+        "name": "selected-menu",
+        "sha256": "088c77e497e7532a9bbdbd2928ce3b335a6684695fe5539c8117c8e2f99ae240"
+      },
+      {
+        "name": "more-city.manage",
+        "sha256": "0e5776faccdb0e53b6241755a37133b61a360c02ce27885c637cb0f6f3f86a67",
+        "size": "1200x850"
+      },
+      {
+        "name": "city.manage",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 5,
+        "outcome": "Ready for orders"
+      },
+      {
+        "name": "more-city.prepare",
+        "sha256": "3be336d60991368d1eb449ab40704be2f4d20c88fb9b354dd3f6a5270a5b55ca",
+        "size": "1200x850"
+      },
+      {
+        "name": "city.prepare",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 6,
+        "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+      },
+      {
+        "name": "more-city.production.choose",
+        "sha256": "cf47e043b1fb75002596225aa8ec3ae8e9c38e7c8d9afa46b75ef1ba56232a45",
+        "size": "1200x850"
+      },
+      {
+        "name": "city.production.choose",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 7,
+        "outcome": "Choose production for Juniper"
+      },
+      {
+        "name": "more-city.buy",
+        "sha256": "3b1cec5af981d571c672547b778e49eb43ec6b75920dce92c3a3ad6ee8967848",
+        "size": "1200x850"
+      },
+      {
+        "name": "city.buy",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 8,
+        "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+      },
+      {
+        "name": "more-city.production.advice",
+        "sha256": "2ef91ab03661d52ec4507fda53c6385d37407d7b25a806fca6ce401359500fa8",
+        "size": "1200x850"
+      },
+      {
+        "name": "city.production.advice",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 9,
+        "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+      },
+      {
+        "name": "more-research.goal",
+        "sha256": "7fa7e4ed5479bbdd630301559fa019de5ac3f820d92e638d1c148456c2fd92d7",
+        "size": "1200x850"
+      },
+      {
+        "name": "research.goal",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 10,
+        "outcome": "Choose a research goal to see the advances leading to it."
+      },
+      {
+        "name": "more-civilization.history",
+        "sha256": "f4c489e5d89ac067de72abbbe54c115b1bced7c84eeb133f72c9bf766e02dcd8",
+        "size": "1200x850"
+      },
+      {
+        "name": "civilization.history",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 11,
+        "outcome": "Power history\nNo completed history samples."
+      },
+      {
+        "name": "more-civilization.hall",
+        "sha256": "69e32e54641352ddda54ae5647d78db7a28717e83f73f42166d4abb81ebc8055",
+        "size": "1200x850"
+      },
+      {
+        "name": "civilization.hall",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 12,
+        "outcome": "Hall of Fame\nNo recorded games."
+      },
+      {
+        "name": "more-trade.commodities",
+        "sha256": "da15d33ffec7408d8ff7bf9bccb99f9d8ce679e6302bbaf25c993872a63ca9e8",
+        "size": "1200x850"
+      },
+      {
+        "name": "trade.commodities",
+        "target": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "command": 13,
+        "outcome": "Supply search requires knowledge of Trade."
+      },
+      {
+        "name": "more-encyclopedia",
+        "sha256": "23bf1cb7f7f1a0c54f91bb8eec5d955f4891485b5cce3cd34246c799567ad2ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "more-editor",
+        "sha256": "174df7c34394f7e6309200f464249da5901b74c7f9394e90fe0ae2cb94bdf820",
+        "size": "1200x850"
+      },
+      {
+        "name": "located",
+        "sha256": "ea018441f2689da1b864100c1cfc0cdd202040dec5f4b4678c873db2d293e09e",
+        "size": "1200x850"
+      },
+      {
+        "name": "save",
+        "sha256": "3f50b405c7c38a6ca30b6dcfe79d01e334b12bb6c9ea538c0a01175bd52dee15"
+      },
+      {
+        "name": "media-window",
+        "sha256": "6e01d4fc942b6204b80e7a14bd2084cad53dbe31fba8d3a304a793c10393e541"
+      },
+      {
+        "name": "new-game",
+        "sha256": "2a2b538afbbdb5c2f41574c8ec72215d304995a6913541133147c893c17c38eb",
+        "size": "1200x850"
+      },
+      {
+        "name": "returned",
+        "sha256": "e9c6c9c21cd15fe444eaf960968ad70950d34675e64439d1575a254f051520a3",
+        "size": "1200x850"
+      },
+      {
+        "name": "return-game",
+        "actor": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        },
+        "city": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionNE1200-6/receipt.json",
+    "sha256": "fbc797e67e0db2a073fe34e694bd30af3fd7b13ac94c0b5a73f29c195d33073c",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "c65a63d6df1b4b0447b17350290bfd6af46ebe4ed3c5831b646d68378c14bbeb",
+    "checks": [
+      {
+        "name": "NE",
+        "sha256": "3840bd878faf15b0fe3e3d952c1cde3b98ea4bedb0bb7cf0c22f77aa017b17e3",
+        "size": "1200x850"
+      },
+      {
+        "name": "NE-step",
+        "path": "single-player.menu/group.additional/move.0",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 23,
+            "Y": 19
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionE1200-6/receipt.json",
+    "sha256": "dc28ec0b7ed647246e6156e2b3349b7a20a1ad3055afae259c328fe0c329e325",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "a833a03ca25ed8ca5d5e0a42c0820f314a9b077d8ed56dfc850ee7c2174cfc26",
+    "checks": [
+      {
+        "name": "E",
+        "sha256": "6d50445b4a76f0f45a3e7e5ac6f5e822216521a866cffa7a28b93f6e0c2b6da1",
+        "size": "1200x850"
+      },
+      {
+        "name": "E-step",
+        "path": "single-player.menu/group.additional/move.1",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 24,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionSE1200-6/receipt.json",
+    "sha256": "a405f18bffafe716735317c402b021ef666e303910f289d1dd07974fc19719f8",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "a95daeca71571203788e81af3aa8bc2f63a6771ac51a2fe4245bebcd2574421a",
+    "checks": [
+      {
+        "name": "SE",
+        "sha256": "98bd118ccaf1e3854aeebaa89606b4b300c06ab6e54216c34085d9cc240ce5d9",
+        "size": "1200x850"
+      },
+      {
+        "name": "SE-step",
+        "path": "single-player.menu/group.additional/move.2",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 23,
+            "Y": 21
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionS1200-6/receipt.json",
+    "sha256": "444516bf6051ec4e1df1fd507864bdbbdf8625a1b21c220236bd3f6f17ee2f93",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "a2689c21c8c51fa3deb8f20303cd0c965aed81c1f85da7733bb9d6f192774129",
+    "checks": [
+      {
+        "name": "S",
+        "sha256": "f868b0ac17a5a06a49999d5160ef63536a0aae5f72933d32116ff286bb9486c1",
+        "size": "1200x850"
+      },
+      {
+        "name": "S-step",
+        "path": "single-player.menu/group.additional/move.3",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 22
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionSW1200-6/receipt.json",
+    "sha256": "38acf0bbfbd33ebed53d433b72f072674cf9f32e9e463c07dad970b9a9ae6b0e",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "a2467fc32f724784ccdbd2ee93b7895e85896dc78900f461a8ce72fb228bba65",
+    "checks": [
+      {
+        "name": "SW",
+        "sha256": "020ec336f2a8809fa461ae00cfb598149f75b7fc037f2a22da4056045a1a0d84",
+        "size": "1200x850"
+      },
+      {
+        "name": "SW-step",
+        "path": "single-player.menu/group.additional/move.4",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 21,
+            "Y": 21
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionW1200-6/receipt.json",
+    "sha256": "7c59ce5055fdd19f796597e19699704e93945febd8ca9d4e0fc2d4fa42348d77",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "cb4914c576c3cc21778e17f72c694bf179d84307ba06521cdfd0dac7878541fa",
+    "checks": [
+      {
+        "name": "W",
+        "sha256": "24ba10e06426d3314d8390949717c01203f490c38e11ba501414003f54bb0a02",
+        "size": "1200x850"
+      },
+      {
+        "name": "W-step",
+        "path": "single-player.menu/group.additional/move.5",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 20,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionNW1200-6/receipt.json",
+    "sha256": "1e23665c14c42ab21ceb072df3c51d07796461ef9712fc5c9c0e8ce71e2d4efd",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "3108adc9086f5edac91b75f6ed3c24ee7314d4de0fca6e7cc2906da850eab0dc",
+    "checks": [
+      {
+        "name": "NW",
+        "sha256": "abe75d916d7fc22dd891fbc0d4b5216c8c281f6bd67604c90e5e915a02cd51a5",
+        "size": "1200x850"
+      },
+      {
+        "name": "NW-step",
+        "path": "single-player.menu/group.additional/move.6",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 21,
+            "Y": 19
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  },
+  {
+    "path": "build/m5a/motionN1200-6/receipt.json",
+    "sha256": "27ee96a1afcbeb9f5e8551f06a69c5eb4b9777af42f246a4b18d9dc8b38f4cd6",
+    "driver": "a781768e106148a02ed194dba54af0e9d30b2b56f2a5e81d0cf8f7037422e414",
+    "fixture": "2dd882ef037ad348399e00372ef9352be49596aee786fed2aba5837beeff17b6",
+    "checks": [
+      {
+        "name": "N",
+        "sha256": "b22af24c59b3b5172c31835d65eed9eaafae6c569b70c977a317bc2c0808f47b",
+        "size": "1200x850"
+      },
+      {
+        "name": "N-step",
+        "path": "single-player.menu/group.additional/move.7",
+        "before": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 20
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 0,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        },
+        "after": {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 22,
+            "Y": 18
+          },
+          "Type": {
+            "Value": 0
+          },
+          "MovesUsed": 3,
+          "Damage": 0,
+          "Orders": -1,
+          "Home": {
+            "Value": 1
+          }
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "7156798410886ea925cbb603a3d7833c5e67d8cdb8456b9db521077dd3ac594b"
+  }
+]

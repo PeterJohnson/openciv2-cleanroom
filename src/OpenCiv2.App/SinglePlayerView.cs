@@ -357,6 +357,7 @@ internal sealed partial class SinglePlayerView : UserControl
         recent.Background = DesktopTheme.Highlight;
         recent.Foreground = DesktopTheme.Cream;
         DockPanel.SetDock(recent, Dock.Left);
+        AutomationProperties.SetAutomationId(turnMessage, "single-player.turn-message");
         var strip = new DockPanel { Children = { recent, turnMessage } };
         CityOverview.Place(playfield, strip, 0, 1);
         main = new Grid { Children = { playfield, desk } };
@@ -673,6 +674,7 @@ internal sealed partial class SinglePlayerView : UserControl
         boundPlayer = null;
         previewCouncil = null;
         lastMovement = null;
+        mapResult = null;
         ConcealGameMenu();
         panel.Bind(null);
         deletingStack = null;
@@ -801,10 +803,46 @@ internal sealed partial class SinglePlayerView : UserControl
         Issue(new(name, new(arguments)));
         Refresh();
     }
+    private (CommandCorrelation Id, string Name, CityTarget? City)? mapResult;
+
+    // Supplemental commands can run without the city or advisor panel that
+    // normally presents the result. A prompt takes ownership if one appears.
+    private void ShowMapResult(CommandUpdate update)
+    {
+        if (mapResult is not { } pending || pending.Id != update.Correlation ||
+            update.Interaction is null && !update.Status.Terminal())
+        { return; }
+        mapResult = null;
+        if (update.Status != CommandStatus.Completed || cityOpen)
+        { return; }
+        if (pending.Name == SinglePlayerSession.Commodities)
+        {
+            feedback = "Supply search requires knowledge of Trade.";
+            return;
+        }
+        if (pending.City != presentation.SelectedCity || SelectedCityLabel() is not { } city)
+        { return; }
+        if (pending.Name == SinglePlayerSession.PrepareCity)
+        {
+            feedback = $"{city}  ·  City report refreshed";
+        }
+        else if (ProductionAdviceDisplay.Read(update.Result) is { } advice && advice.City == pending.City)
+        {
+            var choice = advice.Options.FirstOrDefault(o => o.Preferred) ?? advice.Options.FirstOrDefault();
+            feedback = choice is null ? $"{city}  ·  No production recommendation"
+                : $"{city}  ·  Suggested production  ·  {choice.Name}";
+        }
+    }
+
     private void Issue(CommandRequest request)
     {
         if (!panel.Submit(request))
         { return; }
+        if (!cityOpen && request.Name is SinglePlayerSession.PrepareCity or SinglePlayerSession.ProductionAdvice or SinglePlayerSession.Commodities
+            && panel.View.Command is { } submitted)
+        {
+            mapResult = (submitted.Correlation, request.Name, presentation.SelectedCity);
+        }
         if (request.Name != SinglePlayerSession.PrepareCity)
         { cityManagement.SetAdvice(null); }
         if (request.Name == SinglePlayerSession.Paradrop)
@@ -1561,6 +1599,8 @@ internal sealed partial class SinglePlayerView : UserControl
             feedback = "";
             editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
         }
+        if (panel.View.Command is { } update)
+        { ShowMapResult(update); }
         if (cityOpen && panel.View.Command is { Status: CommandStatus.Completed } completedCity &&
             ProductionAdviceDisplay.Read(completedCity.Result) is { } advice && advice.City == presentation.SelectedCity)
         { cityManagement.SetAdvice(advice); }

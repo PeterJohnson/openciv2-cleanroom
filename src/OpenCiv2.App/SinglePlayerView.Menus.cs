@@ -123,6 +123,11 @@ internal sealed partial class SinglePlayerView
     private MenuContext? CurrentMenuContext() => boundPlayer is not null && ReferenceEquals(owner.Player, boundPlayer)
         ? new(boundPlayer.Identity, unit, presentation.SelectedCity, presentation.Cursor) : null;
 
+    private TextBlock? cityMenuHeading;
+    private string? SelectedCityLabel() => presentation.SelectedCity is { } target &&
+        panel.View.Cities?.Records.FirstOrDefault(c => c.Slot == target.Slot && c.Token == target.Token) is { } city
+        ? $"{city.Name}  ·  #{city.Slot.Value + 1}" : null;
+
     private void ConcealGameMenu()
     {
         menuContext = null;
@@ -131,6 +136,7 @@ internal sealed partial class SinglePlayerView
         menuBar.IsVisible = false;
         ++menuGeneration;
         menuLoaded = false;
+        cityMenuHeading = null;
         gameMenu.Items.Clear();
         foreach (var leaf in menuLeaves)
         {
@@ -256,6 +262,10 @@ internal sealed partial class SinglePlayerView
                     gameMenu.Items.Add(extra);
                 }
             }
+        }
+        if (cityMenuHeading is not null)
+        {
+            cityMenuHeading.Text = SelectedCityLabel() is { } city ? "City  ·  " + city : "City  ·  Select a city first";
         }
         foreach (var leaf in menuLeaves)
         {
@@ -524,6 +534,10 @@ internal sealed partial class SinglePlayerView
             }
             if (entry.Kind == MenuEntryKind.Submenu)
             {
+                if (group == "group.additional" && entry.Items.Any(child => child.Action == "desktop.city.manage"))
+                {
+                    cityMenuHeading = (TextBlock)item.Header!;
+                }
                 AddMenuItems(item, entry.Items, group, classicCommands);
             }
             else if (entry.Action is null)
