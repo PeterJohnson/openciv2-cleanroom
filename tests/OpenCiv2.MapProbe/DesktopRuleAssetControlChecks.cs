@@ -44,7 +44,9 @@ internal static partial class DesktopEditorChecks
                             rename = () => { var v = improvements.Inspect()!; improvements.Apply(new(ImprovementRuleEditKind.Rename, v.Revision, v.Session, 1, Name: "Changed art")); };
                             break;
                         default:
-                            var terrains = DesktopTerrainRuleEditor.Bind(game); var terrainPanel = new TerrainRuleEditorPanel(terrains, () => { }, assets, picker);
+                            var terrains = DesktopTerrainRuleEditor.Bind(game); var terrainIcons = new RuleIconSource();
+                            terrainIcons.Select(MapArtSelection.ApplyAccepted(null, initial));
+                            var terrainPanel = new TerrainRuleEditorPanel(terrains, () => { }, assets, picker, terrainIcons);
                             panel = terrainPanel; controls = terrainPanel.Controls; load = terrainPanel.Load; cancel = terrainPanel.Cancel; rowId = "terrain";
                             rename = () => { var v = terrains.Inspect()!; terrains.Apply(new(TerrainRuleEditKind.Rename, v.Revision, v.Session, Name: "Changed art")); };
                             break;
@@ -55,6 +57,39 @@ internal static partial class DesktopEditorChecks
                     if (panel is ImprovementRuleEditorPanel improvementControls) { improvementControls.Refresh(true); }
                     if (panel is TerrainRuleEditorPanel terrainControls) { terrainControls.Refresh(true); }
                     Click("begin");
+                    if (parent == RuleAssetParent.Terrain)
+                    {
+                        var row = (ComboBox)controls[rowId];
+                        var groups = (ComboBox)controls["images.mode"];
+                        var targets = (ComboBox)controls["images.target"];
+                        var preview = (RuleIconControl)controls["images.current-image"];
+                        foreach (int index in new[] { 0, 3, 4, 5, 11, 30 })
+                        {
+                            row.SelectedIndex = index;
+                            Dispatcher.UIThread.RunJobs();
+                            Click("images");
+                            var help = (Expander)controls["images.terrain-help"];
+                            Require(help.IsEffectivelyVisible && !help.IsExpanded, "terrain layer help available");
+                            help.IsExpanded = true;
+                            for (int group = 0; group < (index == 0 ? 4 : 1); ++group)
+                            {
+                                groups.SelectedIndex = group;
+                                Dispatcher.UIThread.RunJobs();
+                                int count = group switch { 0 => index is 3 or 4 or 5 ? 17 : 1, 1 => 24, 2 => 20, _ => 32 };
+                                Require(targets.ItemCount == count, "full terrain preview group");
+                                for (int i = 0; i < count; ++i)
+                                {
+                                    targets.SelectedIndex = i;
+                                    Dispatcher.UIThread.RunJobs();
+                                    Require(preview.IsEffectivelyVisible && preview.Pixels is not null, $"terrain preview {index}/{group}/{i}");
+                                }
+                            }
+                            Click("images.close");
+                            Require(row.SelectedIndex == index, "overlay return preserves rule selection");
+                        }
+                        row.SelectedIndex = 0;
+                        Dispatcher.UIThread.RunJobs();
+                    }
                     if (parent == RuleAssetParent.Advance)
                     {
                         var row = (ComboBox)controls[rowId];

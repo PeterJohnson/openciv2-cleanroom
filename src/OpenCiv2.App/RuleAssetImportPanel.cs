@@ -38,6 +38,18 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
     private CancellationTokenSource? picking;
     private int generation;
     private readonly string id;
+    private readonly Expander terrainHelp = new()
+    {
+        Header = "How terrain layers fit together",
+        IsVisible = false,
+        Content = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            Text = "A resource sits on its base terrain. Forest, hills and mountains each have 16 connected variants. "
+                + "Rivers use 16 junctions and four mouths. Coast groups combine four quarters. "
+                + "Select a target above to see the current layer. Choose an image file only to preview a replacement."
+        }
+    };
     private readonly RuleIconSource? icons;
     private readonly RuleIconControl currentImage = new() { Width = 144, Height = 84, IsVisible = false };
     internal Dictionary<string, Control> Controls { get; } = [];
@@ -72,6 +84,8 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
             Register("current-image", currentImage);
             Children.Add(currentImage);
         }
+        Register("terrain-help", terrainHelp);
+        Children.Add(terrainHelp);
         Children.Add(state);
         Children.Add(Button("choose", "Choose image…", Choose));
         draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
@@ -150,6 +164,8 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
         Reset();
         request = current();
         cityRow = request?.Row ?? 0;
+        terrainHelp.IsExpanded = false;
+        terrainHelp.IsVisible = request?.Parent == RuleAssetParent.Terrain;
         Mode[] choices = request?.Parent switch
         {
             RuleAssetParent.City => [new("City images"), new("Fortifications and airbases", RuleAssetAction.Miscellaneous), new("Civilization flags", RuleAssetAction.Miscellaneous, 2)],
@@ -178,7 +194,7 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
     {
         if (icons is not null)
         {
-            currentImage.Show(inspection is { } item ? icons.CityAsset(item.Target) : null, targets.SelectedItem?.ToString() ?? "City");
+            currentImage.Show(inspection is { } item ? icons.TargetImage(item.Target) : null, targets.SelectedItem?.ToString() ?? "City");
         }
         pixels.Refresh(picking is null && !confirmation.IsVisible && !export.Pending);
         export.Refresh(picking is null && !confirmation.IsVisible && !pixels.Pending);

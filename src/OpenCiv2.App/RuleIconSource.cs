@@ -22,12 +22,35 @@ internal sealed class RuleIconSource(AssetAtlas? stock = null)
     internal RgbaImage? Government(int item) => Image(RuleIconBindings.Government(item));
     internal RgbaImage? City(MapCityAppearance appearance) => Image(MapArtCatalog.Stock.Cities[appearance.StockIndex].Body);
     internal RgbaImage? City(int style) => Image(MapArtCatalog.Stock.Cities[8 * style + 4].Body);
-    internal RgbaImage? CityAsset(ClassicAssetTarget target)
+    internal RgbaImage? TargetImage(ClassicAssetTarget target)
     {
         var catalog = MapArtCatalog.Stock;
         int cell = target.Cell;
         return target.Kind switch
         {
+            ClassicAssetKind.Terrain when cell is >= 0 and < 11 => Image(catalog.Terrain[cell].Body),
+            ClassicAssetKind.Terrain when cell is >= 22 and < 44 => Image(cell < 33
+                ? catalog.Terrain[cell % 11].FirstResource : catalog.Terrain[cell % 11].SecondResource),
+            ClassicAssetKind.TerrainMiscellaneous when cell is >= 0 and < 24 => Image(cell switch
+            {
+                0 => catalog.Improvements["irrigation"],
+                1 => catalog.Improvements["farmland"],
+                2 => catalog.Improvements["mine"],
+                3 => catalog.Improvements["pollution"],
+                4 => catalog.GrasslandShield,
+                5 => catalog.Improvements["village"],
+                < 15 => catalog.Roads[cell - 6],
+                _ => catalog.Rails[cell - 15]
+            }),
+            ClassicAssetKind.TerrainOverlay when cell is >= 0 and < 68 => Image(cell switch
+            {
+                < 16 => catalog.Rivers[cell],
+                < 32 => catalog.Relief[3][cell - 16],
+                < 48 => catalog.Relief[5][cell - 32],
+                < 64 => catalog.Relief[4][cell - 48],
+                _ => catalog.Mouths[cell - 64]
+            }),
+            ClassicAssetKind.Coast when cell is >= 0 and < 32 => Image(catalog.Coasts[cell % 4].Variants[cell / 4]),
             ClassicAssetKind.City when cell is >= 0 and < 48 => City(new MapCityAppearance(cell % 24 / 4, cell % 4, cell >= 24)),
             ClassicAssetKind.CityMiscellaneous when cell is >= 0 and < 3 =>
                 Image(catalog.Improvements[cell switch { 0 => "fortified", 1 => "fortress", _ => "airbase" }]),

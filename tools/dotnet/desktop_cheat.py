@@ -128,6 +128,18 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                         if prefix in ("rule-unit", "rule-terrain", "rule-tribe", "rule-improvement", "rule-technology"):
                             suffix = ".icon" if prefix in ("rule-improvement", "rule-technology") else ".art"
                             assert panel["editorControls"][prefix + suffix], prefix
+                        if prefix == "rule-terrain":
+                            click(prefix + ".images")
+                            child = prefix + ".images."
+                            capture("terrain-base", control(child + "current-image"))
+                            click(child + "terrain-help")
+                            for name, key in (("coast", "End"), ("river", "Up")):
+                                click(child + "mode")
+                                time.sleep(.3)
+                                driver.key(key)
+                                driver.key("Return")
+                                time.sleep(.5)
+                                capture("terrain-" + name, control(child + "current-image"))
                         if prefix in ("rule-technology", "rule-cosmic"):
                             click(prefix + ".help")
                             time.sleep(.4)

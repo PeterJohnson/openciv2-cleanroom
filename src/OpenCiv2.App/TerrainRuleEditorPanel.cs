@@ -51,7 +51,9 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
         tileArt.Children.Add(art);
         tileArt.Children.Add(relief);
         tileArt.Children.Add(resource);
-        editing.Children.Add(tileArt);
+        openImages = Button("images", "Textures and overlays…", () => { images?.Load(); Refresh(); });
+        openImages.IsVisible = assetPort is IRuleAssetPreviewSource;
+        editing.Children.Add(new WrapPanel { Children = { tileArt, openImages } });
         Field("name", "Name (up to 14 characters)", name, editing);
         rename = Button("rename", "Stage name", Rename);
         editing.Children.Add(rename);
@@ -82,9 +84,6 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
         editing.Children.Add(choiceFields[4]);
         stage = Button("stage", "Stage fields", StageFields);
         editing.Children.Add(new WrapPanel { Children = { stage, Button("discard", "Discard row changes", Load) } });
-        openImages = Button("images", "Import images…", () => { images?.Load(); Refresh(); });
-        openImages.IsVisible = assetPort is IRuleAssetPreviewSource;
-        editing.Children.Add(openImages);
         finish = Button("finish", "Apply all and export rules", Finish);
         sessionActions = new WrapPanel { Children = { finish, Button("cancel", "Cancel all rule changes", Cancel) } };
         editing.Children.Add(Button("reload", "Reload draft", Load));
@@ -96,7 +95,7 @@ internal sealed class TerrainRuleEditorPanel : StackPanel
             images = new(assetPort, assetPicker ?? new AvaloniaAssetPicker(() => TopLevel.GetTopLevel(this)),
                 () => inspection is { Open: true } view ? new(RuleAssetParent.Terrain, view.Revision, view.Session, Row) : null,
                 () => { inspection = port.Inspect(); Refresh(); changed(); },
-                () => { inspection = port.Inspect(); RebuildNames(Math.Max(rows.SelectedIndex, 0)); ShowRow(); }, "world-editor.rule-terrain");
+                () => { inspection = port.Inspect(); RebuildNames(Math.Max(rows.SelectedIndex, 0)); ShowRow(); }, "world-editor.rule-terrain", icons);
             foreach (var item in images.Controls)
             { Controls.Add("images." + item.Key, item.Value); }
             Children.Add(images);

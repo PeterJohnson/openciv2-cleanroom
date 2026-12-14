@@ -2447,6 +2447,20 @@ and native resave with renamed sound bytes after removing the source.
 An early editor probe assumed the heading scrolled with the content.
 The corrected probes scroll the body to the last controls.
 
+## Terrain layers
+
+[Real input](validation/m5a-terrain-art.json) passed 33 checks at each
+size. From the selected desert row open Textures and overlays and expand
+the layer guide. Inspect the installed base, coast and river images on
+changing the group without selecting an import file.
+[Control probes](validation/m5a-mode44-controls.json) select base and
+special rows, all 16 connections each for forest, hills and mountains,
+24 detail choices, 20 river and mouth choices and all 32 coastline
+quarters. Check a visible current image for each target and retain the
+parent row on return. Terrain edits cover movement, defense, yields,
+irrigation, mining and transformation with two omitted resource rows
+preserved. The asset probes check target pixels through save and restore.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2595,7 +2609,7 @@ The corrected probes scroll the body to the last controls.
 | ED13 | Cities editor · S04 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED14 | Effects editor · S04 §7 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED15 | Improvements editor · S04 §4 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| ED16 | Terrain editor · S04 §6 | open | — |
+| ED16 | Terrain editor · S04 §6 | desktop checked | [Terrain layers](#terrain-layers). |
 | ED17 | Tribes editor · S04 §7 | open | — |
 | ED18 | Units editor · S04 §5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED19 | Events editor · S03 §§8–12 | open | — |
