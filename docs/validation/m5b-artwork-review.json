@@ -1,0 +1,651 @@
+{
+  "scope": "2026-12-14 Linux x64, authored cleanroom fixtures. Local paths relative to build/m5b-review unless qualified. Individual runs retain their own build and result hashes.",
+  "commit": "5dcc46be61e529d4933ee7f87a8a6256261fe234",
+  "base": "d03118486944b1859ca480e7eb53773740988dec",
+  "plan": "e48ab7c1ec5751dce5e63f1d4ca6ca66bf6bd240",
+  "sdk": "11.0.101",
+  "runtime": "11.0.0",
+  "hash": "SHA-256. Build is sorted-key compact JSON of the build array of the run identity.",
+  "m5a": "All 15 binary hashes from m5a-corrective.json matched before and after.",
+  "binaries": {
+    "OpenCiv2.App.dll": "391ab4b2f34bad769f31b1f141021f1a0f22f1498ddb098f35e8eff50834010c",
+    "OpenCiv2.Base.dll": "d5a7a44753814604d282827ce7a72f4385362b764a03e623ee1e5a6993bd5117",
+    "OpenCiv2.Console.dll": "a07c67371ec70f009c4ce44a1cb9e9cdd4d4f87336dae43d3a78f1a7644b1079",
+    "OpenCiv2.Contracts.dll": "a1624c80d83ae534165e401c07553ff8bb78462283d3e36dccebaaf0c8a91ba3",
+    "OpenCiv2.Core.dll": "3801903e673d79db326bad8413716364141603b0d7c55cf2f53e2e47211cfaca",
+    "OpenCiv2.Desktop.dll": "f95a8e5382a3aae8a292c53d409d6bc59943b566a0c30eb1927337615135ba22",
+    "OpenCiv2.Formats.dll": "5fa247fd56ff7880820b6359c058bf6f116c125d6955dc6940ea7ff71cce3aee",
+    "OpenCiv2.IO.Native.dll": "fbb3e1578a23eeec2a5cec9061bcd0bdb75b5f6723091814c89fe2c3af5bcbfc",
+    "OpenCiv2.IO.dll": "35bda2df69471d00855d8d729c58e9c5ce9a4da92e0e7353c8d80ef62bbc1152",
+    "OpenCiv2.MapRendering.dll": "b4cffd6a7169996f2c13f9519f1fb69132bee5f17b6d880d8816b53d7f3d34b2",
+    "OpenCiv2.Network.dll": "83e5ccd2c87a4126c358ae14812d73de69702aea6b4655b41306febdd1986475",
+    "OpenCiv2.Platform.Native.dll": "68d8a911ce1fdc72c9690592ffbd982ffc48ec7626aa9ad74cbae37630fa9816",
+    "OpenCiv2.Query.dll": "34e12070c3fbbcdd0d03e07e6aef204da3052468d3b9e77b573c8e88c31c2f38",
+    "OpenCiv2.Session.dll": "d99526961da090ecca8f0aac0a704ab2ff3ab6173eb6ae4951a27db15f00aff1",
+    "OpenCiv2.ViewModels.dll": "15516ac521f6d368210d54970df7075ab42e4072d9a3656955e42c572ca45b59"
+  },
+  "hd": "9e1ec3b46b32f9926cac43e314ca0cd6a0115195bf474e8986a402323c42d007",
+  "driver": "5e613483eb59d398bad3ebaf0e50785cea8f2d60be0beb95d67e39e42cd4a50e",
+  "desktop": {
+    "temporary": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "e20f06df619fb67ee173b938f8801d99dffeafd006aaf0b678f21103498b68de",
+      "settings": {
+        "alder": false,
+        "temporary": true,
+        "with_hd": true,
+        "complete": false,
+        "hotseat": false,
+        "explicit": false,
+        "classic": true,
+        "base": null,
+        "width": 800,
+        "scale": 1,
+        "renderer": "cpu"
+      },
+      "selected": 31,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "installation/TERRAIN2.GIF": "53bbe37b57ffea5f3c94e96aff13a0a0e517ac5a98e65a090a8d38fe43272911",
+        "scenario/UNITS.GIF": "c6603d3d0a1774da69fc4744f894e661c59ae75ca24062f49452f2c1a9390a64",
+        "installation/CITIES.GIF": "903807fa91093ac9030a4bbcf11869ed70ceae8d8fa34f06745ddec2815e1f42",
+        "installation/ICONS.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/PEOPLE.GIF": "3d2c1c9b674f880ffc113a0680e8d3c8b4cab95cc7d1284fcfe9dba77d48f272",
+        "installation/EDITORPT.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/TILES86.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add"
+      },
+      "screens": {
+        "entry-F2.png": "2f413886aae97b468de0969cdc5f1cb4171a960eb150de858563f54bd2b13b69",
+        "entry-F4.png": "1549bebc046d818cd834a5d9be3d81cddb56de7994bf87068650d5a3fa54d301",
+        "entry-city.png": "305f24c81bdbceac1d03c01466d2ce51b5b0705caf0bf57c0cd4896768d89eb8",
+        "entry-isles-scenario-briefing.png": "826a3a133eec1a1b86a3035f901276d81dc33a33c0b922a47fe149d5f0c739dd",
+        "entry-isles-sources.png": "fd41befb441d10c74d63cfc6648826d069ba1b061c6b0e4a31769077604559de",
+        "entry-map.png": "171fa2d5bd9248aaa7fbbaf2974f61894a0758acf1381e98b5f202f2da78f8e2",
+        "entry-panorama.png": "81548ca37658b71aac8dee450da6f3d48a71aaa3d4ec2b0541bee4566e8c4871",
+        "entry-pedia.png": "ee574be471b54ba76f31589bbfdf576c3006825852d0501d93b3522631486d7a",
+        "entry-preferences.png": "55071bf9cf28315e49d81af61c8efba22f42eba5c8cf472a710e569f4d51ae44",
+        "entry-production.png": "40ea76ff767327e61d986eeaab6acd9ad2398f5e1275ec4a9e56508e65deb7c9",
+        "entry-title.png": "b6c804ebc6e57543a936cd56afa7c908b8aa95547596a024193641fe0cabcfa0",
+        "entry-verified.png": "79511d7a8ac701436d86811bb58d4b46f892cbc069d5c2f3eaa74e8c3a997ca8",
+        "recovery-graphics.png": "bdb9e3a93427791e061ccae8e777889ba23cf629cd9601b8c0b6dd150501770e",
+        "recovery-map.png": "171fa2d5bd9248aaa7fbbaf2974f61894a0758acf1381e98b5f202f2da78f8e2",
+        "recovery-moved.png": "7662a5f61a0de4be714a25f68159481d9d23c74391778efaeef6d5d2d38565ad",
+        "recovery-ordinary.png": "eb65fb4daf0819f995ae8461fe459ebf5cd7b1c71b1cca955f6794bd2213ece4",
+        "recovery-size.png": "09cd4a8397aa8916b3f9a25640841188f2048e74a0bd99d8fb45be16cbc39ff8",
+        "recovery-zoom.png": "a2fbfb059c9fe38ce44e480c5579f95a1560d0b6faa0ab9e88b2b14227f2312d"
+      }
+    },
+    "auto": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "660e792b8eb6a0e61c6e3ee2ddbffbe145ce71ff73f980d692ffdb89cbc30e2a",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": false,
+        "complete": false,
+        "hotseat": false,
+        "explicit": false,
+        "classic": false,
+        "base": null,
+        "width": 1200,
+        "scale": 1,
+        "renderer": "cpu"
+      },
+      "selected": 2,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "scenario/UNITS.GIF": "c6603d3d0a1774da69fc4744f894e661c59ae75ca24062f49452f2c1a9390a64"
+      },
+      "screens": {
+        "entry-F2.png": "e97db29ce1ef4b6b05f48adcfe5aa2f27acd54e82ba3df0287bf2303fa903dc9",
+        "entry-F4.png": "a1c9f66b6893700ccdb7425e2d4b5525f837e20bd71b5b9016c97d3913a2e628",
+        "entry-city.png": "c6d26a97d40aabed8421f0031de8df926e27797e70220ec63dc7bef6456a3f13",
+        "entry-isles-scenario-briefing.png": "9ec0e52fbde2a03a41483f80be0931edc3a104844de8dba685fb2aa85b7b3905",
+        "entry-isles-sources.png": "7dca68b3ec59d8556562220e892c703349953ee32606a98549576bdceea2c485",
+        "entry-map.png": "eb7864062c93636815329a777977088cb509bc1ff6752b1463d9c25f69ec745a",
+        "entry-pedia.png": "46ca4f0934f1bbc1f0ca1654b4b785b8f4a40fc15b6e1092581670d0fddad3b4",
+        "entry-production.png": "72ff23e27a9ad1fb6b6d918296b64e255a36da5ac11751e6445a30d24e24e666",
+        "recovery-cancel.png": "eb7864062c93636815329a777977088cb509bc1ff6752b1463d9c25f69ec745a",
+        "recovery-graphics.png": "dfb8333a5a886a770141521e1f8005cc35c021fddc0469940f1307515dd5f29f",
+        "recovery-map.png": "eb7864062c93636815329a777977088cb509bc1ff6752b1463d9c25f69ec745a",
+        "recovery-offline-scenario-briefing.png": "9ec0e52fbde2a03a41483f80be0931edc3a104844de8dba685fb2aa85b7b3905",
+        "recovery-offline-sources.png": "147c140479427c3c267489276ad9e792228a1fab584172383dacc66c60b2e3a4",
+        "recovery-offline.png": "eb7864062c93636815329a777977088cb509bc1ff6752b1463d9c25f69ec745a",
+        "recovery-ordinary.png": "4d2bfb073b99304cebc124d2658c6f14671df6dce7678f8bb01980f7b322bfce",
+        "recovery-second-scenario-briefing.png": "5871ffc1cbc4b294eb1be95d7fa66a0fcb37ba3cd56af9e1260163f502bc5acc",
+        "recovery-second-sources.png": "75e797ecb3506edd2bd7a9255b8a2c4b713558feae92ce966aa3ff07a7b24fa3",
+        "recovery-second.png": "f60ae50df5c741bb57bec8f9713e6e508313d1c36d1b30261ad2283a44a657b0",
+        "recovery-size.png": "385f707e5410f59c8bc2b9e6b559520f2276b0f873d1375e74847c18cbc19228",
+        "recovery-zoom.png": "276f6b3d587dd10cda481dc9991c443496e56b7f8e03fea076caf12c687ddae6"
+      }
+    },
+    "mixed": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "aacd17262505ac9d91b9e77622f4c6591dd62e28802cd645e3388889c68c86c2",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": true,
+        "complete": false,
+        "hotseat": false,
+        "explicit": false,
+        "classic": false,
+        "base": "default",
+        "width": 1200,
+        "scale": 1,
+        "renderer": "cpu"
+      },
+      "selected": 31,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "installation/TERRAIN2.GIF": "53bbe37b57ffea5f3c94e96aff13a0a0e517ac5a98e65a090a8d38fe43272911",
+        "scenario/UNITS.GIF": "c6603d3d0a1774da69fc4744f894e661c59ae75ca24062f49452f2c1a9390a64",
+        "installation/CITIES.GIF": "903807fa91093ac9030a4bbcf11869ed70ceae8d8fa34f06745ddec2815e1f42",
+        "installation/ICONS.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/PEOPLE.GIF": "3d2c1c9b674f880ffc113a0680e8d3c8b4cab95cc7d1284fcfe9dba77d48f272",
+        "installation/EDITORPT.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/TILES86.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add"
+      },
+      "screens": {
+        "entry-F2.png": "e97db29ce1ef4b6b05f48adcfe5aa2f27acd54e82ba3df0287bf2303fa903dc9",
+        "entry-F4.png": "f13097a7fe4c4515479c82d7390336279c23ce2108b15566ae226c8cf81d20ea",
+        "entry-city.png": "0caaa4a107f980ec1931739a7129ecab06784e78c23136f526708aef0104793d",
+        "entry-isles-scenario-briefing.png": "fe83542bbb7c22a8aa1d95caad57a18dd76782e42d1a3415f941ed58d2748a13",
+        "entry-isles-sources.png": "c368d48b17fb47457e973b2f71533ec8f5ccd1cbfc8839669bfb57050a02fc74",
+        "entry-map.png": "b3393cbf89635ca7c8e41a4b32decd7b6589176b0455e6e6f869168385312501",
+        "entry-panorama.png": "59c3068603f62e7c91316b25f220e38ce056619539e5a09999dc08728198fd9f",
+        "entry-pedia.png": "46ca4f0934f1bbc1f0ca1654b4b785b8f4a40fc15b6e1092581670d0fddad3b4",
+        "entry-preferences.png": "f228ee3badbe7299b35bf4b06dd9c7a765ad6bcab42f7ad38708cc9bbd46f01a",
+        "entry-production.png": "2636f4a49e59bd3164d9d95fe93012ced6fb5e092177da1ecdf36c579a5fd87b",
+        "entry-title.png": "db93ac849c6ef4e6dd35d622585b96e998eaa69e1e2427f5e2fb45676e184e66",
+        "entry-verified.png": "6be76f4a50bc8bcfc2cbafa8b5b1ac48b04a37b3056f7c7b0044999dbc02a544",
+        "recovery-graphics.png": "38d04f70bb6bbe9065734307f50be859c7a40d76f770100dc292b4399815cbe8",
+        "recovery-map.png": "b3393cbf89635ca7c8e41a4b32decd7b6589176b0455e6e6f869168385312501",
+        "recovery-moved.png": "15cdeaead02c56e452818373d4c79e44a07c1e18d354b37689227fbafced9775",
+        "recovery-ordinary.png": "9ee3f5a5c00fc194ea893820373c31c0f5caf016d40e2999d5f5fc87c18451ae",
+        "recovery-size.png": "385f707e5410f59c8bc2b9e6b559520f2276b0f873d1375e74847c18cbc19228",
+        "recovery-zoom.png": "8edc7a2dd782c5bf584dae57fe7ec9e4b78517229bb9a42dcb9d14bd20d8f2e5"
+      }
+    },
+    "hd": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "5485ab4c886ef60a55218844700ff406ad74ea0cab2c258ebb13025857e6f34d",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": true,
+        "complete": false,
+        "hotseat": false,
+        "explicit": false,
+        "classic": false,
+        "base": "hd",
+        "width": 800,
+        "scale": 1,
+        "renderer": "cpu"
+      },
+      "selected": 2,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "scenario/UNITS.GIF": "c6603d3d0a1774da69fc4744f894e661c59ae75ca24062f49452f2c1a9390a64"
+      },
+      "screens": {
+        "entry-F2.png": "2f413886aae97b468de0969cdc5f1cb4171a960eb150de858563f54bd2b13b69",
+        "entry-F4.png": "6d10d88e5fb57f19415a4cbd45ddeb545312268f2b49f20c9113c5796313f9a9",
+        "entry-city.png": "93c8283d50f9a5c5ff294ad9059dc6d4fd5b2fe865e51d3ccebe7ef79571c86f",
+        "entry-isles-scenario-briefing.png": "40fee55eb2c47b6e6653f84c80266e01570b3a8848ba898b89da0be00141c0db",
+        "entry-isles-sources.png": "842f8a315cc3bf5a9c0df82d550bd9a4dec8843a1a7ef4c5b8786cb2b6dc3f24",
+        "entry-map.png": "85063d03045bc4bf9502379f516eed75bbf0bc79cda2d0a0f6dcda537831741c",
+        "entry-pedia.png": "ee574be471b54ba76f31589bbfdf576c3006825852d0501d93b3522631486d7a",
+        "entry-preferences.png": "2563a449d5ce10ec2efb53f819d1d56e121507003d65e249529ced190bea959d",
+        "entry-production.png": "a2f1858033b80c70f85a44e04563d2e2240d83a8705f7ca50caac42652cef212",
+        "entry-title.png": "3ba66d0ccf2ac0272e09ff25a1f5d8d1ce547922ef77cdceb5df62199abd982e",
+        "entry-verified.png": "7c5c3fe130732cc7375efb65644d4d0dd7c6fa4ec2eba488cd77b22e0ce4ac9b",
+        "recovery-graphics.png": "bcfced9bca37fd81143f10633d3901dde6ee32f2c3b4cd484acf27df54d7689c",
+        "recovery-map.png": "85063d03045bc4bf9502379f516eed75bbf0bc79cda2d0a0f6dcda537831741c",
+        "recovery-moved.png": "9967d110295c1462f619f6e8008f330b6eb66eda61ede38822593a02f270c337",
+        "recovery-ordinary.png": "72b06bcbc5be416faf753b996705e65408472df388f656668d15608f182bd221",
+        "recovery-size.png": "09cd4a8397aa8916b3f9a25640841188f2048e74a0bd99d8fb45be16cbc39ff8",
+        "recovery-zoom.png": "4d9f250a3b80ed79a16b03a49464aa7af511c9bb43562565eb7d3da2b0e44809"
+      }
+    },
+    "classic": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "dce006842f881bff8a7afe84ba7318901a5f2d766aa5d93f63705493561e5492",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": false,
+        "complete": true,
+        "hotseat": false,
+        "explicit": false,
+        "classic": true,
+        "base": null,
+        "width": 800,
+        "scale": 1.5,
+        "renderer": "gpu"
+      },
+      "selected": 31,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "scenario/TERRAIN2.GIF": "53bbe37b57ffea5f3c94e96aff13a0a0e517ac5a98e65a090a8d38fe43272911",
+        "scenario/UNITS.BMP": "8940ef10647010db47e3953ae514277faa67c29d64eae637efa73265e74e4d82",
+        "scenario/CITIES.GIF": "903807fa91093ac9030a4bbcf11869ed70ceae8d8fa34f06745ddec2815e1f42",
+        "scenario/ICONS.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "scenario/PEOPLE.GIF": "3d2c1c9b674f880ffc113a0680e8d3c8b4cab95cc7d1284fcfe9dba77d48f272",
+        "installation/EDITORPT.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/TILES86.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add"
+      },
+      "screens": {
+        "entry-F2.png": "ddb30eeac461881b995bb9c9c806406877ef8453fb81fabfd81b3d872781deda",
+        "entry-F4.png": "5101ca44dabaea613caa3767d83311b185ce5cb0a1bf62ab4ff3586fa07d71fc",
+        "entry-city.png": "8136e2851fedf4c001623e8ce63194785f812f5eb6d8f31ac2a5a9c5281ac0f4",
+        "entry-isles-scenario-briefing.png": "0e41f9e90357b185370a3dfc44543b16eb6cad5dc675acb773ec346deec149f1",
+        "entry-isles-sources.png": "deccdf6553eb2fed4906966697172fbc3fe315e4faf855cd45266f90924d606f",
+        "entry-map.png": "e199a857f450f4746ef5314716b0be7a7ef7dd41f25ff6896596449a731a7dc2",
+        "entry-panorama.png": "39ae308ebbcc761b4d518e2b1f6f368da466452b50faa10de82dd459beb69723",
+        "entry-pedia.png": "0999b63c23748970347f2b81c6666fdd708514f94c7d9eba1481d6063f3d06f5",
+        "entry-preferences.png": "e0ee407b6e1d7b5ab21610edd2fd974d699d86587af75525f3562caeecaf9cc9",
+        "entry-production.png": "bb96dd759bcc125340017dc3e8b00230b8cc00f8e9fc03d659a531bdab47721c",
+        "entry-title.png": "55f195687678040c4da9d519322c4bde3dfbc0dcfdb88091bcff8dc713fbb974",
+        "entry-verified.png": "29a01d36f75334b54aa222a06f7eb3e200724054a79a67e75bd00f183814d29e",
+        "recovery-graphics.png": "b43193fb480321658fa24a479a984612aaa9c7a8d92ff61ffab5e6b6e106fa26",
+        "recovery-map.png": "e199a857f450f4746ef5314716b0be7a7ef7dd41f25ff6896596449a731a7dc2",
+        "recovery-moved.png": "ca0fbe29bd092cf1c034809ae7cae548cbd7ba4b7bbda43eb38ef1562ff40d10",
+        "recovery-ordinary.png": "f0b0d80784abd6d73dd61cbb634ddffbb3c1de6f578cf48c448d6faa69ccc688",
+        "recovery-size.png": "23aea47fe2ef48564ab778635ef5d9b6af14a9605a0738a820c9d9d4d18f3c9c",
+        "recovery-zoom.png": "13aba3e1814e078122a9b4c625eb6ca1f1ea496bd46b6c3ed23cdc4f5971bc29"
+      }
+    },
+    "override": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "d3c7d19e8651ab79ede1e4c78463e4c4faee484da38b05cabf3f3b4f17e82e29",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": true,
+        "complete": false,
+        "hotseat": true,
+        "explicit": true,
+        "classic": true,
+        "base": null,
+        "width": 800,
+        "scale": 1.5,
+        "renderer": "gpu"
+      },
+      "selected": 31,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "installation/TERRAIN2.GIF": "53bbe37b57ffea5f3c94e96aff13a0a0e517ac5a98e65a090a8d38fe43272911",
+        "scenario/UNITS.GIF": "c6603d3d0a1774da69fc4744f894e661c59ae75ca24062f49452f2c1a9390a64",
+        "installation/CITIES.GIF": "903807fa91093ac9030a4bbcf11869ed70ceae8d8fa34f06745ddec2815e1f42",
+        "installation/ICONS.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/PEOPLE.GIF": "3d2c1c9b674f880ffc113a0680e8d3c8b4cab95cc7d1284fcfe9dba77d48f272",
+        "installation/EDITORPT.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/TILES86.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add"
+      },
+      "screens": {
+        "entry-isles-scenario-briefing.png": "d0dfcbb07d3fa3c3581eaf20e61bc57a4afac816d6a5aaacb388412ae8d0cf79",
+        "entry-isles-sources.png": "2a8141e5646009fdda21bc4d692782edd26b17467010fdc6d5564e6c5bf29899",
+        "entry-map.png": "13daefebc61e53a70a54adf0d0d2c01d528354407aca3ef57502336e03b734eb",
+        "entry-preferences.png": "686b8835cce7d1412949e2e809dbf692d4170640e2373c16937a31e81045e0ee",
+        "entry-private-0.png": "1d06f7cad5ea45017211014a8fef8626294a0b818a435243df7466b4e6cdb2ac",
+        "entry-private-1.png": "96fd7710971348d2cf3728418f30db525dc1717d14984afa20cdb74fb495279f",
+        "entry-title.png": "86b5948835b2a40fccdaa18bbacad3ab67329a35aee313f11d2cfb9d48098644",
+        "entry-verified.png": "f9bcfdaadce18a584a36c246cb828dc3b9fd06c6874230b5d61aadc4b70f0d42",
+        "recovery-map.png": "13daefebc61e53a70a54adf0d0d2c01d528354407aca3ef57502336e03b734eb",
+        "recovery-moved.png": "def967f3e95108a86f660ad96aeeb8310017f2ae99a2b99bbcc92c37a18f7244",
+        "recovery-private-0.png": "1826ddbfd7c5ffef59e978ca5da5d5d3e3dafe24ed6d12717419f91a7efd7d23"
+      }
+    },
+    "private": {
+      "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b",
+      "result": "8ab39bf7bb9ab04a29330c375b632a46eb52b6fa046ce5c483a8aaa43a59ef1c",
+      "settings": {
+        "alder": false,
+        "temporary": false,
+        "with_hd": false,
+        "complete": true,
+        "hotseat": true,
+        "explicit": false,
+        "classic": true,
+        "base": null,
+        "width": 1200,
+        "scale": 1,
+        "renderer": "cpu"
+      },
+      "selected": 31,
+      "inputs": {
+        "scenario/TERRAIN1.GIF": "afeca1274c74c035c79602ea3ea6ec54d7adbf2d254f1c4a516cb4a017ea627d",
+        "scenario/TERRAIN2.GIF": "53bbe37b57ffea5f3c94e96aff13a0a0e517ac5a98e65a090a8d38fe43272911",
+        "scenario/UNITS.BMP": "8940ef10647010db47e3953ae514277faa67c29d64eae637efa73265e74e4d82",
+        "scenario/CITIES.GIF": "903807fa91093ac9030a4bbcf11869ed70ceae8d8fa34f06745ddec2815e1f42",
+        "scenario/ICONS.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "scenario/PEOPLE.GIF": "3d2c1c9b674f880ffc113a0680e8d3c8b4cab95cc7d1284fcfe9dba77d48f272",
+        "installation/EDITORPT.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add",
+        "installation/TILES86.GIF": "abd467b2395bb2460a5e1599589cca584dfb1c4f70871be36270e05a544b7add"
+      },
+      "screens": {
+        "entry-isles-scenario-briefing.png": "a3344a5f43c7c52a5ac504045d4e16d2db77c61f3c48e59d9ead4f87ed0823b3",
+        "entry-isles-sources.png": "fd5d7821510c8ab37c20ef22f4d415a34ee3a4c7f4d5c5798b4ddf0b60d80202",
+        "entry-map.png": "f00745819ae0005e774431768eb62ad5e96c55c82756c54bf5d5dc58c9b76284",
+        "entry-preferences.png": "7f2f8376af3372a3453d84736a2809b59bc0e223d1c4139ee6f04196bcd7b4d9",
+        "entry-private-0.png": "686df3c3fb20c5a20bd72263e84b1d67c246390e283fa9dc9ce680b439c626a9",
+        "entry-private-1.png": "617854fd2e5d4a25557a44a77c5163c834ee4afb260295824e7b9409db7c192c",
+        "entry-title.png": "4227d3c2ca1c68b5afc1c0c12449ad206860c333bfbd263beec51977daa2e760",
+        "entry-verified.png": "ea213a559dd25fde9ceb2d43234579a43cb37a32ae0284ca54a8e9580f3c2850",
+        "recovery-map.png": "f00745819ae0005e774431768eb62ad5e96c55c82756c54bf5d5dc58c9b76284",
+        "recovery-moved.png": "a7a6bc5ce615cffb7c270d5296e00d53cf7bfd3075375d7cffb033c39c1c9335",
+        "recovery-private-0.png": "2b0e9819f9ebf3778511d560ef9bf91af445c4dab0318e562de38059a4602094"
+      }
+    }
+  },
+  "probes": {
+    "handoff-package/entry": {
+      "result": "7aefe06d93e107e64d6205e5b07b964c49763304b5070b86709c2c5bb3e3e7a1",
+      "passed": true,
+      "checks": 54,
+      "build": "37a05d0b262839685a00fd0897540789b96ed49029f2cf19f0205db577e1355f"
+    },
+    "handoff-package/resume": {
+      "result": "97ee36150b23a303032e86fef3050d1ba95d053b4ff47fa2f0e092871708193d",
+      "passed": true,
+      "checks": 60,
+      "build": "37a05d0b262839685a00fd0897540789b96ed49029f2cf19f0205db577e1355f"
+    },
+    "verified-package-base/entry": {
+      "result": "7aefe06d93e107e64d6205e5b07b964c49763304b5070b86709c2c5bb3e3e7a1",
+      "passed": true,
+      "checks": 54,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-package-base/resume": {
+      "result": "97ee36150b23a303032e86fef3050d1ba95d053b4ff47fa2f0e092871708193d",
+      "passed": true,
+      "checks": 60,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-package-declared/entry": {
+      "result": "7aefe06d93e107e64d6205e5b07b964c49763304b5070b86709c2c5bb3e3e7a1",
+      "passed": true,
+      "checks": 54,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-package-declared/resume": {
+      "result": "97ee36150b23a303032e86fef3050d1ba95d053b4ff47fa2f0e092871708193d",
+      "passed": true,
+      "checks": 60,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-generated-package-base/entry": {
+      "result": "f24833a8c11400a694bad55a2f7a34c0d182bd99cb0165d54dc7d431cadbf4fa",
+      "passed": true,
+      "checks": 42,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-generated-package-base/resume": {
+      "result": "c8ea94736403eed0f74ea9d2a0573e7a19ad8112de61cacdc9cc39f7369ced4a",
+      "passed": true,
+      "checks": 48,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "verified-generated-package-declared/entry": {
+      "result": "f24833a8c11400a694bad55a2f7a34c0d182bd99cb0165d54dc7d431cadbf4fa",
+      "passed": true,
+      "checks": 42,
+      "build": "37a05d0b262839685a00fd0897540789b96ed49029f2cf19f0205db577e1355f"
+    },
+    "verified-generated-package-declared/resume": {
+      "result": "c8ea94736403eed0f74ea9d2a0573e7a19ad8112de61cacdc9cc39f7369ced4a",
+      "passed": true,
+      "checks": 48,
+      "build": "37a05d0b262839685a00fd0897540789b96ed49029f2cf19f0205db577e1355f"
+    },
+    "editor/desktop-editor": {
+      "result": "77aca8a96c7e767e8d8e1f1220c07e2625925a78d19f17f0be7b1bac8e6b912c",
+      "passed": true,
+      "checks": 5215,
+      "build": "411c52d27bafeda6f1cbb05317f5d241f90b0eecfdfa2ac089c4bca1329867df"
+    },
+    "single-player-file/desktop-single-player-file": {
+      "result": "e725a848afaf20fadb00c4804a6887ba111ba15a8bd02f7318784afe465a0224",
+      "passed": true,
+      "build": "411c52d27bafeda6f1cbb05317f5d241f90b0eecfdfa2ac089c4bca1329867df"
+    },
+    "hotseat-file/desktop-hotseat-file": {
+      "result": "1a3a1ada5d7e46e4c171f78d141f23fa0064f2c48f139d84aa63b623197978e5",
+      "passed": true,
+      "build": "411c52d27bafeda6f1cbb05317f5d241f90b0eecfdfa2ac089c4bca1329867df"
+    },
+    "hotseat-replay/hotseat-replay": {
+      "result": "c0b47655820c439faff03a14e9474a50e4ebb5fbdb320f487d019a726a6d8979",
+      "passed": true,
+      "build": "1e6d925983e07cfecd620377995689de89c25e9d2acd4582273ea8f0627e602c"
+    },
+    "hotseat-replay/timed-hotseat-replay": {
+      "result": "4142af4cef1550cedeeaa640655f0da07be203ebd348577bc016b0eb50de2367",
+      "passed": true,
+      "build": "1e6d925983e07cfecd620377995689de89c25e9d2acd4582273ea8f0627e602c"
+    },
+    "turn-timer/desktop-timer": {
+      "result": "9ab706f0ee789d30a59ddbee3f651a6d10e9db4cd647e0676b97d0d429f46500",
+      "passed": true,
+      "build": "26d72f63bdfd4ec665203c29b7d3e1de39d1558baec1ba03bfbdf8e5f9b3a6d5"
+    },
+    "package-editor/editor": {
+      "result": "915a28cb251a215fb830eb9f226ee4c36a2b90605e8ab557b1c8429b97fc0da2",
+      "passed": true,
+      "checks": 41,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "encyclopedia-ui/desktop-encyclopedia-ui": {
+      "result": "422df03ede74bfc3a353e0553e25fa1d7a8ab90d1f8b122a20115efa0de9af5d",
+      "passed": true,
+      "checks": 282,
+      "build": "8c7ea45abb3c6a87e4d3fd8e364a473b712ab271ad15ec63a61efce3fac31054"
+    },
+    "advisor-ui/desktop-advisors": {
+      "result": "02462cf93e2a8a7633b8bb198b94e090a17b644ab257182774cb8b0799e658d8",
+      "passed": true,
+      "checks": 1586,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "desktop-binding/desktop-bindings": {
+      "result": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11",
+      "passed": true,
+      "build": "26d72f63bdfd4ec665203c29b7d3e1de39d1558baec1ba03bfbdf8e5f9b3a6d5"
+    },
+    "launch-ui/launches": {
+      "result": "6dbb91cf0666bc3c66673cdf342839252b21ef4492a80adb0c9217f41d9d71ea",
+      "passed": true,
+      "checks": 134,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "herald-ui/herald": {
+      "result": "346cda0122db486c175f6a355f37eda351ee17555d7659a73c5296ff3de9bf46",
+      "passed": true,
+      "checks": 27,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "ending-ui/endings": {
+      "result": "0d90789d7ea0af1190bf3c191dd177408c9c7260ccb3e96973878b4d1a53be1a",
+      "passed": true,
+      "checks": 146,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "art-owner/entry": {
+      "result": "c1b54cf72acec1a7794ad10d6e53628f43b08efdbe64a5822f2c27e9295f1c5c",
+      "passed": true,
+      "checks": 224,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "art-owner/resume": {
+      "result": "e718e49816f2c2e1051665ef06e8704ad0762b3ae00856900d9f113fc9e9f598",
+      "passed": true,
+      "checks": 138,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "art-owner/autosave": {
+      "result": "9e65d7044e2cae2da54d5c7720fde624bd0ad89d1ade52ea580edfeee10bddf8",
+      "passed": true,
+      "checks": 56,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "hd-owner/entry": {
+      "result": "cf059b7f0c29c340d63eff3ad8d416ff45a3ff7fde372a3769809151eeffa0bb",
+      "passed": true,
+      "checks": 222,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "hd-owner/resume": {
+      "result": "e718e49816f2c2e1051665ef06e8704ad0762b3ae00856900d9f113fc9e9f598",
+      "passed": true,
+      "checks": 138,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    },
+    "hd-owner/autosave": {
+      "result": "9e65d7044e2cae2da54d5c7720fde624bd0ad89d1ade52ea580edfeee10bddf8",
+      "passed": true,
+      "checks": 56,
+      "build": "6827ce1746afdd4699f1e49aa8511de6b8a2d19baedbe34096c95ff48cee1cdb"
+    }
+  },
+  "map": {
+    "verified-cpu/matrix.json": {
+      "result": "9b976c7e393aa3f5eb2340d44f3e8f1553125c00f5cad2e213159b87139ec3e4",
+      "boards": 31,
+      "identities": 317
+    },
+    "verified-gpu/gpu-matrix.json": {
+      "result": "61d2b1cecf8aad8fde437bab26f998a0e8042868b61c80fb5275041d638004de",
+      "gpu": "AMD Radeon 890M Graphics (radeonsi, strix1, ACO, DRM 3.64, 7.0.0-44-generic)",
+      "driver": "4.6 (Compatibility Profile) Mesa 26.2.4-1ubuntu1~26.04.1",
+      "retainedFreshExact": 348,
+      "byTheme": {
+        "classic": {
+          "rows": 82,
+          "maxMeanChannelErrorVsCPU": 0.9332369229038066
+        },
+        "classic-only": {
+          "rows": 102,
+          "maxMeanChannelErrorVsCPU": 0.9332369229038066
+        },
+        "native": {
+          "rows": 82,
+          "maxMeanChannelErrorVsCPU": 1.49107522344393
+        },
+        "stock": {
+          "rows": 82,
+          "maxMeanChannelErrorVsCPU": 1.4841200086805555
+        }
+      }
+    },
+    "presentation/presentation-cpu.json": {
+      "result": "be099801e7c770f7794fc3204b9fb3541c8bd0e4c3b4d2b9a549eab86673fe68",
+      "rows": 108
+    },
+    "gpu-presentation/presentation-gpu.json": {
+      "result": "970be4da7b848659c4fcd04be36d1cfdebdd2f37e96dc26cbbe4b758608cce0e",
+      "rows": 108
+    }
+  },
+  "comparison": {
+    "single-expected.json": "7163f9a3ec17e513f12d14858b4d7a6ffdd9b1560f25911c1854778a21fc656d",
+    "hotseat-expected.json": "12e6954797492828aecafd6fcac9d6161f08e31930c74fd083674617961236f2",
+    "storage/next-turn.txt": "2888fbbe39428b7afeaa1f8bcba8a682b45b6976a813ef1aa114b1db60b9304f"
+  },
+  "verification": {
+    "root.log": "6a731eea30e580d0074d64bb0e2c7c00540897ce639cb389711105e1f5fa58ff",
+    "root-test.log": "b95d0d5b64953c40de5976d2cd22b80a316f861cf51f3d5f1b242af3921c9ea0",
+    "format.log": "c185f8a93f934d4d8c6be7e61b942d1577f34bcdc29fdb223505603a66a370bb",
+    "verify-root.log": "8540c769982e389a0c3586cbdabfaa9a6322c19d3929db0380535707a2268bfb",
+    "verify-app.log": "35a55f94e2153722ee1aaa1bf3e3f90f67d83a138d925092cbb794b5dc6f85ce",
+    "verify-automation.log": "49010f27910cf68cf379304a55fe97f155fc4c0de63e14f816d17d2e612fabbf",
+    "solutions.log": "34afc4aaae6925a3a242a61b5b3549b8405ea416039f1a143e43dc966bdad185",
+    "repo.log": "4e925eeab8042ab1b1c7ad3ea765d932d7a2e3127b51c33ac8890fbe7d97869f",
+    "unittest.log": "b68e92549e54dc491cbdfb897576a4d337d95db24d8ca4d38d7fcc21e5fb8f22",
+    "build-final.log": "e0f9060d7f0285102929a0b8043259ecf0d4b3431b2dc412480b5bebc4bfae61"
+  },
+  "reviewBinaries": {
+    "OpenCiv2.App.dll": "a4fd9dc6c8b276569a8dee22b5901f841b84b8a0f7351975c3d7efc26b6b4ebd",
+    "OpenCiv2.Base.dll": "dd1d7d794d8aa65e1a2df787d4a363c4a7e90b867655e5fc9663d32beeb1ead8",
+    "OpenCiv2.Console.dll": "2c4c5777e96f4d1e6541e5716a12d2c41317995648fde36f123b756421404908",
+    "OpenCiv2.Contracts.dll": "43cb6ca7d011cf312b03dfc2c65c5e1b6b112ce8716e2cc3c9e8d213d326a960",
+    "OpenCiv2.Core.dll": "8b7203602b67e94b3c4b381e537df8b18ef3b9e52d1717a81e424f2305b1ea5c",
+    "OpenCiv2.Desktop.dll": "62fff120e2d798101ca74977e15efbffb38e074954fbe6d7d49d61664ba80db9",
+    "OpenCiv2.Formats.dll": "90a901792022cdfc96567c70918b183f29fd821a49085c8f0e13968723a50028",
+    "OpenCiv2.IO.Native.dll": "14dcb083feb14e090c4db836ebaeb62a2c67efda4cb7ddb0de5dcd318305bd9d",
+    "OpenCiv2.IO.dll": "502d1ee47fbd8e711d5bd1308be0d2e25641f9de35254b7354e4c750c760d999",
+    "OpenCiv2.MapRendering.dll": "a9148b3bc3ca278a49d9ddf883777057fe17991a1e51e12f9af581074726cd09",
+    "OpenCiv2.Network.dll": "ea8b1da667b26e5a159ef9f9629cfa364150e3cc8fda7fce4b66dd27e2ee3001",
+    "OpenCiv2.Platform.Native.dll": "91ac87df15d1e7b736de420286c75d55773956857345413a4fed0d01578525a9",
+    "OpenCiv2.Query.dll": "49c68c46e1a90490733d60e3ce337f9a2e8f97c427fd1e9b5bcee068b198f479",
+    "OpenCiv2.Session.dll": "9fe83df0befd82a959ff1dccf26027c0b2eadcb7046c5d46177b4f370caf61ab",
+    "OpenCiv2.ViewModels.dll": "2375f035f51b6fac78a9bfddd9a9a99943cde17464a98cd46c4947c3823e9961"
+  },
+  "alder": {
+    "installation-map.png": "f7784209be75e147db0c5b1ad89de0de805d6e0d72950aa6bdad5c630eaedffa",
+    "scenario-map.png": "5ce014f540629b91c599e40287e9ac8e698aed589a09c3f55347e9773fd516f7",
+    "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b"
+  },
+  "capturedEditor": {
+    "edit-subjects.png": "48d1d58d01115c2247ee0bc2965a3326fce74380269c210bed1b87d184d4397d",
+    "restore-subjects.png": "48d1d58d01115c2247ee0bc2965a3326fce74380269c210bed1b87d184d4397d",
+    "handoff-editor-prepare.log": "57ed262864cf4095c035857b65f9f4e72d424272d8ff5c8d5b18f996a0ca8142",
+    "handoff-editor-edit.log": "9ab8dabda8a0e19248821f19418859f88392a184c9fe3ff64864098506db029d",
+    "handoff-editor-restore.log": "e12fdfec48915e1fa66b59aba2890e760b0bac424744cd9fd0d5b198e4e88001"
+  },
+  "packageScreens": {
+    "verified-package-base": {
+      "hotseat-base-False.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "hotseat-base-True.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "hotseat-entry.png": "d38e6fd28a645b7ada0d22dee42e7e06eec4b993b90775ee88413de83c72cb53",
+      "hotseat-restored.png": "d38e6fd28a645b7ada0d22dee42e7e06eec4b993b90775ee88413de83c72cb53",
+      "single-base-False.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "single-base-True.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "single-entry.png": "d38e6fd28a645b7ada0d22dee42e7e06eec4b993b90775ee88413de83c72cb53",
+      "single-restored.png": "d38e6fd28a645b7ada0d22dee42e7e06eec4b993b90775ee88413de83c72cb53"
+    },
+    "verified-package-declared": {
+      "hotseat-declared-False.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "hotseat-declared-True.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "hotseat-entry.png": "9913c92552c7870bdd55c1951c4fbc032338e5af864572e3f4bf70f6e3d3df94",
+      "hotseat-restored.png": "9913c92552c7870bdd55c1951c4fbc032338e5af864572e3f4bf70f6e3d3df94",
+      "single-declared-False.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "single-declared-True.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "single-entry.png": "9913c92552c7870bdd55c1951c4fbc032338e5af864572e3f4bf70f6e3d3df94",
+      "single-restored.png": "9913c92552c7870bdd55c1951c4fbc032338e5af864572e3f4bf70f6e3d3df94"
+    },
+    "verified-generated-package-base": {
+      "hotseat-base-False.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "hotseat-base-True.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "hotseat-entry.png": "56ee2753f0a7e1a3cc1ac734d0414c6591da92c211a0646bbddbf01f95fc192f",
+      "hotseat-restored.png": "56ee2753f0a7e1a3cc1ac734d0414c6591da92c211a0646bbddbf01f95fc192f",
+      "single-base-False.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "single-base-True.png": "fab7cb1cdfcdbb3a395a892d6ecdaec8c3f2ef425acd4864a50431826e75e09d",
+      "single-entry.png": "56ee2753f0a7e1a3cc1ac734d0414c6591da92c211a0646bbddbf01f95fc192f",
+      "single-restored.png": "56ee2753f0a7e1a3cc1ac734d0414c6591da92c211a0646bbddbf01f95fc192f"
+    },
+    "verified-generated-package-declared": {
+      "hotseat-declared-False.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "hotseat-declared-True.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "hotseat-entry.png": "41c1ca8657f88c1c52e18470d6a637281e29d720283e4c2ad3419341a61e9fe3",
+      "hotseat-restored.png": "41c1ca8657f88c1c52e18470d6a637281e29d720283e4c2ad3419341a61e9fe3",
+      "single-declared-False.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "single-declared-True.png": "d555b483b401c5b61c2588ccf4964512ff9bcb6313c135275873a563df516aa2",
+      "single-entry.png": "41c1ca8657f88c1c52e18470d6a637281e29d720283e4c2ad3419341a61e9fe3",
+      "single-restored.png": "41c1ca8657f88c1c52e18470d6a637281e29d720283e4c2ad3419341a61e9fe3"
+    }
+  },
+  "suppliedCompositions": {
+    "supplied-city.png": "4e7291fdd070dd48f2e38bfd04deaf0884c902b79aaaaed408c68e59170df274",
+    "supplied-room.png": "d209636c36b49e2614c7aee0075df7a4ec8b3daa5e3af59252cb4d2aa84c5fe5",
+    "supplied-ship.png": "c407f1eb822d8273f6a6eafbad75b642f0de09cefb10eeb6500b3f4c9cafd432",
+    "supplied-subjects.png": "cd293a6357624c9205e7671d91e2037fcaf85942abad587cbb51604577c907f4"
+  },
+  "handoffAlder": {
+    "installation-map.png": "f7784209be75e147db0c5b1ad89de0de805d6e0d72950aa6bdad5c630eaedffa",
+    "scenario-map.png": "571f32b34f82ce01a85dce982fd68ba923212ced5e5e9dcff949e807ea46dd3a",
+    "build": "d9d89b15e016996dc834bea81b43e19e95c15c2f553774eeb733dc55472a5e3b"
+  },
+  "mapProbe": "c5872f3d342b529482d2c3221d14f03f907e65e94c9c2619401e88687eaa5a71"
+}

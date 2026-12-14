@@ -1,5 +1,9 @@
 # M5b desktop artwork review
 
+See the [follow-up review](m5b-artwork-review.md) for the corrected
+editor inputs, package and Alder Valley entry, and illustration coverage.
+The results below describe the earlier builds.
+
 Linux x64, 14 December 2026. Implementation `f4decc1d`. [Build and result hashes](m5b-artwork.json)
 identify the isolated implementation, earlier runs and handoff binaries.
 [Reproduction](../testing/m5b-artwork.md) and the

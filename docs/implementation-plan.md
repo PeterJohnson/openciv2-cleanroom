@@ -21,7 +21,7 @@ transport bridge are outside the delivery plan.
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). M5 covers scenario integration. Browser and cross-platform delivery remain deferred. |
 | M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
 | M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
-| M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Artwork checks and handoff](validation/m5b-artwork.md) cover automatic scenario selection and classic-only play. |
+| M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Corrective review](validation/m5b-artwork-review.md) covers the editor, launch paths and illustration bindings. Ready for independent hands-on review. |
 | M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -1449,7 +1449,10 @@ and native control sequences remain optional.
 
 **Implemented on Linux in the isolated M5b worktree.** The
 [acceptance record](validation/m5b-artwork.md) covers M5b-01 through
-M5b-04. Single-player and hotseat use the selected classic scenario's
+M5b-04. The [corrective pass](validation/m5b-artwork-review.md) adds
+first edits from captured sheets, generated and predefined native package
+artwork, and exhaustive subject binding checks. Personal installation
+review remains separate. Single-player and hotseat use the selected classic scenario's
 sheets, including partial overrides. Ordinary games can select classic
 art independently of game data and the HD atlas. See the
 [art guide](content/desktop-art.md) for the six sheets, additional

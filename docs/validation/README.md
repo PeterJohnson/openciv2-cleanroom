@@ -25,7 +25,9 @@ to M2-F02/F04 rather than declaring the current browser matrix accepted.
 
 ## Linux M5b desktop artwork
 
-The [acceptance review](m5b-artwork.md) and [hashes](m5b-artwork.json)
+The [corrective review](m5b-artwork-review.md) and
+[receipts](m5b-artwork-review.json) cover the three independent findings.
+The [initial review](m5b-artwork.md) and [hashes](m5b-artwork.json)
 cover the isolated classic artwork build. They distinguish authored scenario
 entry, cold recovery, illustrated controls, editor and renderer checks from
 [unassisted M5a qualification](../testing/m5a-review-record.md). Reproduce
