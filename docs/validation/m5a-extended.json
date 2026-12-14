@@ -1,0 +1,603 @@
+[
+  {
+    "path": "build/m5a/rounds800-6",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc",
+    "sdk": "11.0.101",
+    "runtime": "ubuntu.26.04-x64",
+    "journal": "c7c1e7c73d1d854650599db6e90cc9fa92d294e5b220b507200e712c130570a4",
+    "driver": "1218c11d73dd61870f1ed2e6a8b6481d3f5ebdd0b6fa7284bd6238d9ee9eae95",
+    "launch": "33177553db5170e098bae00699d64685a3a6c5c064162a96a6f5dbf7f7858fb9",
+    "captures": {
+      "small-title.png": "3c502b2335832aff9a0dd24ac055dd2166b70d54aeea4e769decf49aaea07cf9",
+      "small-multiplayer.png": "0de53ecdf948bf302d5794830ca45dbd17f56c021a30156e5d67e76ee7a6b4c3",
+      "small-invalid-size.png": "3edbc1404634ff3de688bcebe02f36cee792dbd72e8669b7ac622469c4361d47",
+      "small-size.png": "c5f3b93b64c8f05a67c62e073680627a49540733c1422e556f7e5c193e09a016",
+      "small-parameter.Climate.png": "538397080fdecea613f91fde9ea23f9711f4077fc01b1165352f78af267ff8ab",
+      "small-parameter.Age.png": "235040eddb394668f166a070ed1ec7afa8c43d83e6b8f1b67e4636d6debb465c",
+      "small-tribe.png": "a0bf21f7c070b0822c86a41d29f163f3bd4d38fdf7957b7fb026430bfd2c3ab4",
+      "small-style.png": "a248300a56408c63f5d8afb850d5363905203c317cc896adf8ff5ca921732044",
+      "small-introduction.png": "406b2c468ebd9f03af980feeacb9dc8e9062a4b5ff2a17f676d88e14e9770b2c",
+      "small-first-turn.png": "633fc5978a79d7982b07469f173bfd69f0ee2f3767088c85a3f7401f6fe68856",
+      "small-opening-1.png": "633fc5978a79d7982b07469f173bfd69f0ee2f3767088c85a3f7401f6fe68856",
+      "small-first-move-help.png": "50a8c612940030db6527f1eff3e25105c743f229dcf2c682199d8c757ac93fd4",
+      "small-first-move-return.png": "181af1e42bc353b3d7ff2e315617cb8980ba5ad20ddadd8ecad5bf654c345440",
+      "small-naming.png": "9d28e76bbececd5d090a7bd1a1c458b547b6ee76e77e7c5895020f136eab5c4c",
+      "small-founded.png": "8bae0dae9459ad143236407fb291403c49ebc264c83d8c81e3af7e6a06913633",
+      "small-production-tip.png": "c1595a9725a65da91928e5c52188fc30392dfc561eb159e0afcd3350bbb2bb8d",
+      "small-production-granary.png": "86c7c99fd28f63bf7c4cc3e5e960ee8cbd93d8747607b01eb130e93f492b8b03",
+      "small-production-return.png": "f282056fd0f993eafce53f9870abec6b51828538e3bccfcf7070142a0af4c457",
+      "small-opening-city.png": "5ab7117793b768a530d41241006b1a21f1215715c13f4dc1a5380d59e6e1e3c1",
+      "small-opening-specialist.png": "9ff5ca68a8382e6df6a75fa02b8709955ca8cfdd4bdc13aa7e075303029f69f3",
+      "small-opening-production.png": "f3643d4d7e1e98f8443e5cb13d2e27e5b482208295523d80a62654e3dd29e4d7",
+      "small-opening-settlers.png": "560fbc8a56bb57dbd2b34d549c8ebd1b655494d43a95a9792b7e07953082d3da",
+      "small-before-explore.png": "3ffb8574dcdd0b7cfeeae401f37ec28de454300093ad19db6aa4f1216b75c1c8",
+      "small-explore.png": "ebaeef3e02a7dad0dda6f4d8974bd4371c9d3d37ace733714c99ecf42b999418",
+      "small-research-1.png": "8a614ffe9ae45ca00c027197cb38a46b156fd264af2834bbf821e3d20d6bd9f4",
+      "small-road.png": "999e8e05904ef51aeed6c232254e80a05b57b9164302fb7c1efecba81b50bf93",
+      "small-turn-2.png": "999e8e05904ef51aeed6c232254e80a05b57b9164302fb7c1efecba81b50bf93",
+      "small-completed.png": "999e8e05904ef51aeed6c232254e80a05b57b9164302fb7c1efecba81b50bf93",
+      "small-turn-10.png": "f3e13acc167ed5929ee0a05d696dd265096f361adcb7f3d8a69f5acd73e83e1a",
+      "small-turn-20.png": "f111eb23cf2017eb53184db6856db672a3d352a2ca2c97eb7cb09e1dd97c1958",
+      "small-turn-30.png": "9f0ab02479c2474941f10807265234d6bdfd75292c5e16c9cf7d248c3ac8dc0e"
+    },
+    "founding": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 27,
+        "Y": 63
+      },
+      "event": "after-founding",
+      "round": 0,
+      "year": -4000,
+      "actor": {
+        "Slot": {
+          "Value": 8
+        },
+        "Token": {
+          "Value": 9,
+          "Occupied": true
+        }
+      },
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 27,
+            "Y": 63
+          },
+          "Name": "Babylon",
+          "Size": 1,
+          "Production": 2,
+          "FoodBox": 0,
+          "ShieldBox": 0
+        }
+      ]
+    },
+    "roadOrderAtRoundBoundary": [],
+    "workEnded": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 25,
+        "Y": 63
+      },
+      "event": "work-ended",
+      "round": 2,
+      "year": -3960,
+      "actor": null,
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 27,
+            "Y": 63
+          },
+          "Name": "Babylon",
+          "Size": 1,
+          "Production": 0,
+          "FoodBox": 4,
+          "ShieldBox": 4
+        }
+      ],
+      "position": {
+        "X": 25,
+        "Y": 63
+      },
+      "unit": {
+        "Slot": {
+          "Value": 8
+        },
+        "Token": {
+          "Value": 9,
+          "Occupied": true
+        }
+      }
+    },
+    "rounds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "allRoundChecksFocused": true,
+    "choices": [
+      [
+        0,
+        "Choose production for Babylon",
+        0
+      ],
+      [
+        1,
+        "Choose the next advance.",
+        8
+      ],
+      [
+        10,
+        "Choose the next advance.",
+        9
+      ],
+      [
+        19,
+        "Select a unit or city to see its available actions. Civilopedia entries explain ",
+        0
+      ],
+      [
+        20,
+        "",
+        0
+      ],
+      [
+        28,
+        "Choose the next advance.",
+        12
+      ]
+    ],
+    "final": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 27,
+        "Y": 63
+      },
+      "event": "round",
+      "round": 30,
+      "year": -3400,
+      "actor": {
+        "Slot": {
+          "Value": 15
+        },
+        "Token": {
+          "Value": 24,
+          "Occupied": true
+        }
+      },
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 27,
+            "Y": 63
+          },
+          "Name": "Babylon",
+          "Size": 2,
+          "Production": 0,
+          "FoodBox": 7,
+          "ShieldBox": 33
+        }
+      ],
+      "units": [
+        {
+          "Unit": {
+            "Slot": {
+              "Value": 8
+            },
+            "Token": {
+              "Value": 9,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 25,
+              "Y": 63
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": null
+          },
+          "Name": "Settlers",
+          "Domain": 0,
+          "MovementAllowance": 3,
+          "MovesLeft": 3,
+          "MaximumHitPoints": 20,
+          "HitPoints": 20,
+          "Veteran": false,
+          "Automated": false,
+          "Settler": true,
+          "Paradrop": false
+        },
+        {
+          "Unit": {
+            "Slot": {
+              "Value": 15
+            },
+            "Token": {
+              "Value": 24,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 27,
+              "Y": 63
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "Name": "Settlers",
+          "Domain": 0,
+          "MovementAllowance": 3,
+          "MovesLeft": 3,
+          "MaximumHitPoints": 20,
+          "HitPoints": 20,
+          "Veteran": false,
+          "Automated": false,
+          "Settler": true,
+          "Paradrop": false
+        }
+      ]
+    }
+  },
+  {
+    "path": "build/m5a/rounds1200-6",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc",
+    "sdk": "11.0.101",
+    "runtime": "ubuntu.26.04-x64",
+    "journal": "5142d7993c411bca240a0d16f6826941136fa5f6f1f01d034ea9b4da1e8d362c",
+    "driver": "1218c11d73dd61870f1ed2e6a8b6481d3f5ebdd0b6fa7284bd6238d9ee9eae95",
+    "launch": "33177553db5170e098bae00699d64685a3a6c5c064162a96a6f5dbf7f7858fb9",
+    "captures": {
+      "normal-title.png": "9ac29a1b6a046d7d6f7f048df18ed210f3640b5ee1f330f64874a35d8ad055e4",
+      "normal-multiplayer.png": "4121fa6070adbe6aa31cd536fe55c9dadfe1a86293c56fa10633d305a8e054ba",
+      "normal-invalid-size.png": "a93bace40369492109b2c8cd0bafb3dd4dacac033c3f6f3ce655bd7b7e5350e0",
+      "normal-size.png": "df994f0311b3b8fa4f0db44ad4cc173b7368c459658feacb05e4d73cc65d19a7",
+      "normal-parameter.Climate.png": "0f236684bfb7c74e1b09b75cccf30ee56a6c52853d23b03bc829bfa41b925f3a",
+      "normal-parameter.Age.png": "e7d868edeb80a910d3994f485759deb133fba73a66d7cdc66d53561f89f53521",
+      "normal-tribe.png": "84f820052b81692696126eb62a6525fdb85f34860527c462ed1d920b8971ecaf",
+      "normal-style.png": "997c09e8e31e2adba3cfc27aae3d16b2a923d3b527e23117550f47caa52a8c69",
+      "normal-introduction.png": "57871a3a3357bceedca07befc423e86320ed7a23703803323b7dab72745f2737",
+      "normal-first-turn.png": "3158ecd44f27b0e2120bd293cda7a1a1cd1851aced4e476aa03d0e6c3700f6f7",
+      "normal-opening-1.png": "3158ecd44f27b0e2120bd293cda7a1a1cd1851aced4e476aa03d0e6c3700f6f7",
+      "normal-first-move-help.png": "a27cb510620ccea5fb43dab02abba3bd27bb706b1341eba0873c76b630f675ea",
+      "normal-first-move-return.png": "32f432ff8d9aea4507ade20c2e503c8c6ff56e5a754381c500ad111754a7a7ac",
+      "normal-settler.png": "eda1689a708e485055dbf9b133faa42330cffef1903e40e0360d76e7212b2996",
+      "normal-naming.png": "70e055f6c68494c76e0ef24e01c42902383d20673bfd48ef3599e88c2ef80a8e",
+      "normal-founded.png": "993ed1e9ea027878f76f32791ff0d174365bda28e6c4dd5f4fd962da1a9d8d01",
+      "normal-first-research.png": "3e0f1adc8716022eb80add11908e6cd503edcadb626c647e69ea4536daf098c1",
+      "normal-production-tip.png": "d501a78b8a02a3d9ee60102b02eada9d6e1a6106e2bcdcce3aca1beaf8d0885b",
+      "normal-production-granary.png": "a237da95187fb914748ab19864a9361970f6648a418c7dab2cda0f490dae616c",
+      "normal-production-return.png": "02044009011db9bcc6b710702b50359711dc66765880e63fb5e215d97d701cd6",
+      "normal-opening-city.png": "1230b0f7f42e1416b4ee4e6b7b29fbf36f075472a7eb4120f0ca6212ec3e5f7a",
+      "normal-opening-specialist.png": "07506d9e573a0ceee1a90878c6782439bc79e0fb0134ccbb0828be809465fc5e",
+      "normal-opening-production.png": "ba33633edd30c784c0ebcc395e62f76270b303d02b5fa03f3732b98ccd444d2c",
+      "normal-opening-settlers.png": "cd03a42d02bec4cabe0780ce5c83f2906f0c87b0d8cd1c0d9b53bca8f7250feb",
+      "normal-turn-2.png": "75f87ca2ad694a0fe34c2a52e09b831c6cb39dd93bc4e001c3774c61f60711b0",
+      "normal-turn-10.png": "07892e5f73acff20f67793cb55280cb937f80900b3f09efd994dbb71fa59635f",
+      "normal-before-explore.png": "161a75037599c15fd21b2b1377e440bc931bacce673e192bd63fa373ed2764ee",
+      "normal-explore.png": "526d3f0bff655dbb7062b572eb110555b53312b2c50fd714f43d02e401f6be91",
+      "normal-road.png": "52176a14a7cc1cf34426aec09d9280d91561ee6cefda518f1e3ccb79babc342c",
+      "normal-completed.png": "73a90e97540c209cb9259212b58260b5ac45fc45235e3cf99afeee39b4f53677",
+      "normal-turn-20.png": "3ba3cd88578aa657f360444bef40a0f5f8e73c1b654f9445e00f6a7fd534a02e",
+      "normal-turn-30.png": "4a1998e55513f861af8afcbca4bd3f11606c155a4221de1be1d6ac098fc20554"
+    },
+    "founding": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 76,
+        "Y": 36
+      },
+      "event": "after-founding",
+      "round": 1,
+      "year": -3980,
+      "actor": null,
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 76,
+            "Y": 36
+          },
+          "Name": "Babylon",
+          "Size": 1,
+          "Production": 2,
+          "FoodBox": 2,
+          "ShieldBox": 3
+        }
+      ]
+    },
+    "roadOrderAtRoundBoundary": [
+      15,
+      16
+    ],
+    "workEnded": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 76,
+        "Y": 38
+      },
+      "event": "work-ended",
+      "round": 17,
+      "year": -3660,
+      "actor": null,
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 76,
+            "Y": 36
+          },
+          "Name": "Babylon",
+          "Size": 1,
+          "Production": 0,
+          "FoodBox": 10,
+          "ShieldBox": 12
+        }
+      ],
+      "position": {
+        "X": 76,
+        "Y": 38
+      },
+      "unit": {
+        "Slot": {
+          "Value": 4
+        },
+        "Token": {
+          "Value": 12,
+          "Occupied": true
+        }
+      }
+    },
+    "rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "allRoundChecksFocused": true,
+    "choices": [
+      [
+        1,
+        "Choose production for Babylon",
+        0
+      ],
+      [
+        2,
+        "",
+        0
+      ],
+      [
+        5,
+        "Choose the next advance.",
+        12
+      ],
+      [
+        14,
+        "Choose the next advance.",
+        20
+      ],
+      [
+        19,
+        "Select a unit or city to see its available actions. Civilopedia entries explain ",
+        0
+      ],
+      [
+        26,
+        "Choose the next advance.",
+        36
+      ]
+    ],
+    "final": {
+      "focus": true,
+      "menus": [],
+      "cursor": {
+        "X": 76,
+        "Y": 38
+      },
+      "event": "round",
+      "round": 30,
+      "year": -3400,
+      "actor": {
+        "Slot": {
+          "Value": 4
+        },
+        "Token": {
+          "Value": 12,
+          "Occupied": true
+        }
+      },
+      "cities": [
+        {
+          "Slot": {
+            "Value": 1
+          },
+          "Token": {
+            "Value": 2,
+            "Occupied": true
+          },
+          "Position": {
+            "X": 76,
+            "Y": 36
+          },
+          "Name": "Babylon",
+          "Size": 1,
+          "Production": 0,
+          "FoodBox": 1,
+          "ShieldBox": 4
+        }
+      ],
+      "units": [
+        {
+          "Unit": {
+            "Slot": {
+              "Value": 4
+            },
+            "Token": {
+              "Value": 12,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 76,
+              "Y": 38
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "Name": "Settlers",
+          "Domain": 0,
+          "MovementAllowance": 3,
+          "MovesLeft": 3,
+          "MaximumHitPoints": 20,
+          "HitPoints": 20,
+          "Veteran": false,
+          "Automated": false,
+          "Settler": true,
+          "Paradrop": false
+        },
+        {
+          "Unit": {
+            "Slot": {
+              "Value": 12
+            },
+            "Token": {
+              "Value": 20,
+              "Occupied": true
+            },
+            "Position": {
+              "X": 76,
+              "Y": 36
+            },
+            "Type": {
+              "Value": 0
+            },
+            "MovesUsed": 0,
+            "Damage": 0,
+            "Orders": -1,
+            "Home": {
+              "Value": 1
+            }
+          },
+          "Name": "Settlers",
+          "Domain": 0,
+          "MovementAllowance": 3,
+          "MovesLeft": 3,
+          "MaximumHitPoints": 20,
+          "HitPoints": 20,
+          "Veteran": false,
+          "Automated": false,
+          "Settler": true,
+          "Paradrop": false
+        }
+      ]
+    }
+  }
+]

@@ -103,6 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--opening-scale', type=float, choices=(1, 1.5), default=1)
     parser.add_argument('--credits', action='store_true', help='Review About and each credit roll in a separate report run.')
+    parser.add_argument('--extended', action='store_true', help='Continue --tutorial for 30 rounds on a generated start with land for road work.')
     parser.add_argument('--tutorial', action='store_true', help='Follow the first move through founding and first production advice.')
     parser.add_argument('--view', action='store_true', help='Exercise map commands at the --reports size.')
     parser.add_argument('--reports', type=int, choices=(800, 1200), help='Run a focused bundled report and menu pass at the selected width.')
@@ -117,6 +118,8 @@ def main():
     args = parser.parse_args()
     if args.credits and (not args.reports or args.departure or args.world or args.opening or args.view or args.tutorial):
         parser.error('--credits requires a separate --reports run')
+    if args.extended and not args.tutorial:
+        parser.error('--extended requires --tutorial')
     if args.tutorial and (not args.reports or args.departure or args.world or args.opening or args.view):
         parser.error('--tutorial requires a separate --reports run')
     if args.world and (not args.reports or args.departure or args.opening):
@@ -557,6 +560,9 @@ def main():
                     driver.click(window, restored['tutorialGuide']['dismiss'])
                     wait(lambda s: (s.get('tutorialGuide') or {}).get('Sequence') != tip['Sequence'] and s['play']['CanAct'])
                     capture('production-return')
+                    if args.extended:
+                        from desktop_opening import exercise
+                        exercise(driver, window, wait, capture, root, phase)
                     return
                 if args.departure == 'single':
                     close_game(state['play']['Ruler'])

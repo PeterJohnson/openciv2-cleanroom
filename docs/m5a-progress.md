@@ -19,7 +19,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). Live opponent pacing review remains. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases). Full route sweep open. |
-| M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
+| M5a-07 | Desktop play review | open | [Automated opening](#automated-opening). All six unassisted runs and independent comparisons |
 
 ## Baseline
 
@@ -2636,6 +2636,30 @@ focuses the map before submission can disable its button. In both
 `--turn wait` runs click End turn, verify map focus and move the View
 cursor one tile west without changing any unit. [Control checks](validation/m5a-keyfocus-controls.json)
 include binding, hotseat, 1,591 advisor and 396 bundled checks.
+
+## Automated opening
+
+[Two fresh profiles](validation/m5a-extended.json) reached 30 completed
+rounds through the bundled title with `run_title_desktop.py --reports 800
+--tutorial --extended` and the 1200 variant. This is supplementary X11
+automation. Neither a human playthrough nor a matched starting position
+is claimed. The two generated maps and initial settler counts can differ.
+Use an opening with an accessible land tile, enough growth to produce a
+settler and a road job that finishes within the exercise.
+
+- Found Babylon, follow production guidance to the article and back,
+  unassign a worker, use center assignment, change production to Settlers
+  and choose research. Explore, issue r, observe the road order, check
+  that the same settler finishes work and continue. At 800×600 the short
+  job finished by round 2 between checks. At 1200×850 the order remained
+  active at rounds 15 and 16 and finished by 17. Inspect the screenshots
+  of the remembered road. Every recorded round had map focus and closed
+  menus. The driver uses visible controls and reads observations.
+- The first run exposed [lost focus](#keyboard-aliases). Subsequent pilot
+  assertions assumed movement never advanced the round, that an exhausted
+  unit always retained the cursor and that choice bounds were immediately
+  ready. Record each round before the next order, follow the slot and token
+  and wait for laid-out choices. The linked retests use the revised driver.
 
 ## Dialogs
 
