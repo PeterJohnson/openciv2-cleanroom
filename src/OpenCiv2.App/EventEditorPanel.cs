@@ -18,6 +18,14 @@ internal sealed partial class EventEditorPanel : StackPanel
 {
     private readonly IEventWorldEditor port;
     private readonly Action changed;
+    private readonly Map.MapControl? map;
+    private readonly StackPanel lists = new() { Spacing = 6 };
+    private readonly WrapPanel draftButtons = new();
+    private readonly WrapPanel sessionButtons = new();
+    private readonly TextBlock heading = new() { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.Bold };
+    private readonly StackPanel picking = new() { Spacing = 6, IsVisible = false };
+    private int? draftTopic;
+    private bool actionTopic;
     private readonly ComboBox events = new() { MinWidth = 320 };
     private readonly ComboBox actions = new() { MinWidth = 320 };
     private readonly ComboBox triggers = new() { ItemsSource = TriggerNames, SelectedIndex = 0 };
@@ -42,8 +50,9 @@ internal sealed partial class EventEditorPanel : StackPanel
     private static readonly string[] TriggerNames = ["Unit killed", "City taken", "Turn", "Turn interval", "Negotiation", "Scenario loaded", "Random turn", "No schism", "Received technology"];
     private static readonly string[] ActionNames = ["Text", "Move units", "Create units", "Change money", "Classic sound file", "Make aggression", "Just once", "CD / music track", "Suppress wonder movies", "Change terrain", "Destroy civilization", "Give technology", "Consumed", "Native sound resource"];
 
-    internal EventEditorPanel(IEventWorldEditor port, Action changed)
+    internal EventEditorPanel(IEventWorldEditor port, Action changed, Map.MapControl? map = null)
     {
+        this.map = map;
         this.port = port;
         this.changed = changed;
         Spacing = 10;
@@ -64,26 +73,34 @@ internal sealed partial class EventEditorPanel : StackPanel
         apply = Button("apply", "Apply draft", Apply);
         finish = Button("finish", "Finish and export EVENTS", Finish);
         cancel = Button("cancel", "Cancel all event changes", Cancel);
-        editing.Children.Add(new TextBlock { Text = "Triggers" });
-        editing.Children.Add(events);
-        editing.Children.Add(triggers);
-        editing.Children.Add(new WrapPanel { Children = { addTrigger, editTrigger, deleteTrigger } });
-        editing.Children.Add(new TextBlock { Text = "Actions for the selected trigger" });
-        editing.Children.Add(actions);
-        editing.Children.Add(kinds);
-        editing.Children.Add(new WrapPanel { Children = { addAction, editAction, deleteAction } });
-        editing.Children.Add(form);
-        editing.Children.Add(new WrapPanel
+        lists.Children.Add(RuleEditorField.Row("Event", events));
+        lists.Children.Add(RuleEditorField.Row("New trigger type", triggers));
+        lists.Children.Add(new WrapPanel
         {
-            Children = {
-            Button("context-help", "Selection help", () => ShowHelp(ActionRow is not null, ActionRow is { } action ? (int)action.Kind : TriggerIndex(Row?.Trigger, -1))),
-            Button("trigger-help", "Trigger help", () => ShowHelp(false, triggers.SelectedIndex)),
-            Button("action-help", "Action help", () => ShowHelp(true, (int)SelectedActionKind))
-        }
+            Children = { addTrigger, editTrigger, deleteTrigger,
+            Button("trigger-help", "Trigger help", () => ShowHelp(false, triggers.SelectedIndex)) }
         });
+        lists.Children.Add(RuleEditorField.Row("Ordered actions", actions));
+        lists.Children.Add(RuleEditorField.Row("New action type", kinds));
+        lists.Children.Add(new WrapPanel
+        {
+            Children = { addAction, editAction, deleteAction,
+            Button("action-help", "Action help", () => ShowHelp(true, (int)SelectedActionKind)) }
+        });
+        lists.Children.Add(Button("context-help", "Selection help", () => ShowHelp(ActionRow is not null, ActionRow is { } action ? (int)action.Kind : TriggerIndex(Row?.Trigger, -1))));
+        editing.Children.Add(lists);
+        editing.Children.Add(heading);
+        editing.Children.Add(form);
+        editing.Children.Add(picking);
+        draftButtons.Children.Add(apply);
+        draftButtons.Children.Add(Button("discard", "Cancel draft", Load));
+        draftButtons.Children.Add(Button("draft-help", "Help", () => ShowHelp(actionTopic, draftTopic ?? -1)));
+        editing.Children.Add(draftButtons);
         editing.Children.Add(help);
-        editing.Children.Add(new WrapPanel { Children = { apply, Button("discard", "Cancel draft", Load) } });
-        editing.Children.Add(new WrapPanel { Children = { finish, cancel, Button("reload", "Reload events", Load) } });
+        sessionButtons.Children.Add(finish);
+        sessionButtons.Children.Add(cancel);
+        sessionButtons.Children.Add(Button("reload", "Reload events", Load));
+        editing.Children.Add(sessionButtons);
         Children.Add(state);
         Children.Add(begin);
         Children.Add(editing);
@@ -103,7 +120,31 @@ internal sealed partial class EventEditorPanel : StackPanel
         {
             var word = EventEditorHelp.Topic(action, index);
             help.Text = word is null ? "No help for this status." : (port as IEventEditorHelp)?.Help(word)
-                ?? $"No help topic supplied for {word}.";
+                ?? word switch
+                {
+                    "UNITKILLED" => "Match a destroyed unit by type, attacker and defender. Use Any unit or Anybody to leave a filter open.",
+                    "CITYTAKEN" => "Enter the captured city's name and choose the attacker and defender. Confirm custom names absent from CITY.",
+                    "TURN" => "Enter a turn number, or −1 for every turn.",
+                    "TURNINTERVAL" => "Enter the number of turns between checks.",
+                    "NEGOTIATION" => "Choose both speakers and their control types. This condition has no action list.",
+                    "SCENARIOLOADED" => "On loading a scenario, play a sound or music track or suppress wonder movies.",
+                    "RANDOMTURN" => "Enter a denominator from 1 to 1,000. A value of 5 means a one in five chance.",
+                    "NOSCHISM" => "Choose the people protected from a split. This condition has no action list.",
+                    "RECEIVEDTECHNOLOGY" => "Select the receiver and technology. Actions can refer back to the receiver.",
+                    "TEXT" => "Enter up to 20 lines of text. Empty lines leave gaps in the message.",
+                    "MOVEUNIT" => "Select the owner and unit type, then four corners in boundary order and one destination. Clear All to enter a quantity.",
+                    "CREATEUNIT" => "Set the owner, type, experience and home. Pick locations in order or enter x,y pairs separated by semicolons.",
+                    "CHANGEMONEY" => "Select a recipient. Enter a positive amount to add money or a negative amount to subtract it.",
+                    "PLAYWAVEFILE" => "Choose a sound from this scenario or enter a classic sound file name in the file action.",
+                    "MAKEAGGRESSION" => "Select the aggressor first, then its target.",
+                    "JUSTONCE" => "Limit this event to one activation. Delete the action to remove the restriction.",
+                    "PLAYCDTRACK" => "Enter the music track number to play when the event occurs.",
+                    "DONTPLAYWONDERS" => "Suppress wonder movies when this event runs.",
+                    "CHANGETERRAIN" => "Choose terrain and four corners in boundary order. The editor retains the order entered.",
+                    "DESTROYACIVILIZATION" => "Choose the civilization removed when this event fires.",
+                    "GIVETECHNOLOGY" => "Select the technology and the civilization that receives it.",
+                    _ => "Select a trigger, then add actions in the desired event. Finish writes all applied changes."
+                };
         }
         catch (Exception error) when (error is ContentException or OpenCiv2.Formats.Classic.TextException or IOException or InvalidDataException)
         { help.Text = "Cannot read event help. " + error.Message; }
@@ -147,7 +188,14 @@ internal sealed partial class EventEditorPanel : StackPanel
         string directory = current?.Files is { } files ? (string.IsNullOrEmpty(files.Directory) ? files.Working : files.Directory) : "the scenario directory";
         state.Text = open ? $"Editing {current!.Events.Count} events. Gameplay and saving are paused.\nFinish writes EVENTS.{current.Files?.Language ?? "TXT"} in {directory}, keeping EVENTS.BAK. Cancel all restores the starting events."
             : "Begin an event-editing session. Drafts change nothing until Apply.";
+        if (open && current!.Limits is { } limits)
+        { state.Text += $"\nStorage   {current.Events.Count:N0} / {limits.Records:N0} events     {current.TextUnits:N0} / {limits.TextUnits:N0} text units"; }
         bool canEdit = open && draft is null;
+        lists.IsVisible = canEdit;
+        sessionButtons.IsVisible = canEdit;
+        heading.IsVisible = draft is not null;
+        draftButtons.IsVisible = draft is not null && !picking.IsVisible;
+        Controls["draft-help"].IsVisible = draftTopic.HasValue;
         addTrigger.IsEnabled = canEdit && triggers.SelectedIndex >= 0;
         editTrigger.IsEnabled = canEdit && Row?.Trigger is not (null or EventTriggerEdit.ScenarioLoaded);
         deleteTrigger.IsEnabled = canEdit && Row is not null;
@@ -199,6 +247,8 @@ internal sealed partial class EventEditorPanel : StackPanel
     }
     private void ClearDraft()
     {
+        EndPick();
+        draftTopic = null;
         draft = null;
         triggerDraft = null;
         actionDraft = null;
@@ -215,7 +265,7 @@ internal sealed partial class EventEditorPanel : StackPanel
         draftKind = kind;
         target = id;
         feedback.Text = "";
-        help.Text = description + " Cancel draft leaves all previously applied edits unchanged.";
+        heading.Text = description + " Cancel draft leaves all previously applied edits unchanged.";
     }
     private void Delete(bool action)
     {

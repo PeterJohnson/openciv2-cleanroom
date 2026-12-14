@@ -102,7 +102,7 @@ internal static partial class DesktopEditorChecks
                 Require(help.Text == "Write a notice", "captured action help");
                 ((ComboBox)eventPanel.Controls["trigger-kind"]).SelectedIndex = 2; Press("events.add-trigger");
                 ((TextBox)eventPanel.Controls["turn"]).Text = "77";
-                Press("events.trigger-help");
+                Press("events.draft-help");
                 Require(help.Text == "Choose a turn" && ((TextBox)eventPanel.Controls["turn"]).Text == "77",
                     "trigger help preserves the open draft");
                 Press("events.apply"); Press("events.finish");

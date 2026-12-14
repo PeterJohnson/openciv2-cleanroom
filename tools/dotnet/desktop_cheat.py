@@ -151,6 +151,71 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                         if prefix in ("rule-unit", "rule-terrain", "rule-tribe", "rule-improvement", "rule-technology"):
                             suffix = ".icon" if prefix in ("rule-improvement", "rule-technology") else ".art"
                             assert panel["editorControls"][prefix + suffix], prefix
+                        if prefix == "events":
+                            def event(key):
+                                key = "events." + key
+                                time.sleep(.25)
+                                box = control(key)["editorControls"][key]
+                                if box["y"] + box["height"] > (552 if args.gesture_width == 800 else 800):
+                                    driver.move(window, 93, 315)
+                                    for _ in range(8):
+                                        driver.button(5, 1)
+                                        driver.button(5, 0)
+                                    time.sleep(.5)
+                                click(key)
+
+                            def choose_event(key, index):
+                                event(key)
+                                time.sleep(.3)
+                                driver.key("Home")
+                                for _ in range(index):
+                                    driver.key("Down")
+                                driver.key("Return")
+                                time.sleep(.4)
+
+                            def pick(x, y):
+                                box = control("events.pick-map")["editorControls"]["events.pick-map"]
+                                driver.click(window, dict(box, x=box["x"] + (x - .5) * box["width"],
+                                                          y=box["y"] + (y - .5) * box["height"]))
+                                time.sleep(.3)
+
+                            choose_event("trigger-kind", 2)
+                            event("add-trigger")
+                            event("draft-help")
+                            capture("event-turn", control("events.turn"))
+                            event("apply")
+                            choose_event("action-kind", 1)
+                            event("add-action")
+                            event("rectangle-pick")
+                            time.sleep(.4)
+                            for xy in ((.43, .25), (.57, .25), (.57, .7), (.43, .7)):
+                                pick(*xy)
+                            capture("event-area", control("events.pick-use"))
+                            event("pick-undo")
+                            assert not read()["editorControls"]["events.pick-use"]["enabled"]
+                            pick(.43, .75)
+                            event("pick-use")
+                            event("destination-pick")
+                            time.sleep(.4)
+                            pick(.6, .5)
+                            control("events.pick-use")
+                            driver.key("Escape")
+                            capture("event-cancel-pick", control("events.destination"))
+                            event("destination-pick")
+                            time.sleep(.4)
+                            pick(.5, .5)
+                            event("pick-use")
+                            event("apply")
+                            choose_event("action-kind", 2)
+                            event("add-action")
+                            event("locations-pick")
+                            time.sleep(.4)
+                            pick(.46, .54)
+                            pick(.54, .46)
+                            capture("event-creation", control("events.pick-use"))
+                            event("pick-use")
+                            event("discard")
+                            capture("event-actions", control("events.edit-action"))
                         if prefix == "rule-tribe":
                             click(prefix + ".cities")
                             detail = wait(lambda s: "tacitus" in (s.get("tribeDetails") or ""))

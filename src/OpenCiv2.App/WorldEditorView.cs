@@ -123,7 +123,7 @@ internal sealed partial class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null, Action? exportMap = null, Action? exportPackage = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null, Action? exportMap = null, Action? exportPackage = null, Map.MapControl? eventMap = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -151,7 +151,7 @@ internal sealed partial class WorldEditorView : Border
         if (eventEditor is not null)
         {
             scope.ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features", "Create units", "Destroy units or civilization", "Human control and map view", "Events" };
-            events = new(eventEditor, () => { Refresh(); changed(); });
+            events = new(eventEditor, () => { Refresh(); changed(); }, eventMap);
         }
         if (ruleEditor is not null)
         {
@@ -352,6 +352,8 @@ internal sealed partial class WorldEditorView : Border
         }
         KeyDown += (_, e) =>
         {
+            if (IsVisible && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && events?.CancelPick() == true)
+            { e.Handled = true; return; }
             if (IsVisible && SingleAction && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
             { e.Handled = true; Close(); }
         };
@@ -500,6 +502,8 @@ internal sealed partial class WorldEditorView : Border
     }
     internal bool CancelFocusedAction()
     {
+        if (IsEffectivelyVisible && IsEffectivelyEnabled && events?.CancelPick() == true)
+        { return true; }
         if (!SingleAction || !IsEffectivelyVisible || !IsEffectivelyEnabled
             || Controls.Values.OfType<ComboBox>().Any(c => c.IsDropDownOpen))
         { return false; }

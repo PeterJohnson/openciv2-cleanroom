@@ -14,6 +14,7 @@ public sealed partial class SinglePlayerGame
 {
     private sealed partial class EventEditorPort
     {
+        private static readonly EventEditorLimits StorageLimits = new(NativeEventSnapshotCodec.MaximumEvents, 256 * 1024);
         public EventWorldInspection? Inspect()
         {
             game.CheckAlive();
@@ -82,7 +83,11 @@ public sealed partial class SinglePlayerGame
                 new(rules.Terrain.Select(t => RuleText.Display(t.Identity.Name))),
                 new(game.nativeScenario?.Profile.Pack.Resources.Where(r => r.Kind == ResourceKind.Audio)
                     .Select(r => new EventAudioResource(r.Id, r.File.Receipt.Path)) ?? []))
-            { Files = new(game.files.ScenarioDirectory, game.files.Text.Working, game.files.Text.Search, game.files.Text.Home, game.files.Text.Extension) };
+            {
+                Limits = StorageLimits,
+                TextUnits = rows.Sum(row => row.SavedNames.Sum(s => s is null ? 0L : s.Length + 1L)),
+                Files = new(game.files.ScenarioDirectory, game.files.Text.Working, game.files.Text.Search, game.files.Text.Home, game.files.Text.Extension)
+            };
         }
     }
 }

@@ -2479,6 +2479,29 @@ CITY headers separately. Check absent, written and failed CITY outcomes
 and unchanged home data. Inspection uses the live ordered catalog
 without advancing its cursor. No draft or save format change.
 
+## Event authoring
+
+[Desktop input](validation/m5a-event-authoring.json) passed 41 checks
+per size. Choose Turn, open matching help, then add a Move units action.
+Select four ordered corners on the current overview, undo one and replace
+it. Escape from destination selection preserves the typed value. Select
+again and apply. Pick two creation locations, discard that draft and
+return to the accepted action list. The overview uses the current
+observation. Typed coordinates remain available for locations outside
+that view and exact corner ordering.
+
+[Integrated checks](validation/m5a-mode50-controls.json) include all nine
+trigger drafts, all twelve classic action drafts and their help. Test
+wildcards, unknown city confirmation, invalid turn, multiple text lines,
+ten creation pairs, clamping, the applied action order and selection on
+reload. An oversized message leaves the previous text usage and the
+open draft intact. The meter uses the live host budget. Cancel a deletion
+and then a whole session. Verify backup and classic export, retained
+native text after failed encoding, and scenario event interchange.
+The first picker build caught early callback registration. A duplicate
+test declaration also failed compilation. Both were corrected before
+the recorded runs.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2630,9 +2653,9 @@ without advancing its cursor. No draft or save format change.
 | ED16 | Terrain editor · S04 §6 | desktop checked | [Terrain layers](#terrain-layers). |
 | ED17 | Tribes editor · S04 §7 | desktop checked | [Tribe names and cities](#tribe-names-and-cities). |
 | ED18 | Units editor · S04 §5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| ED19 | Events editor · S03 §§8–12 | open | — |
-| ED20 | Trigger details · S03 §§9–10 | open | — |
-| ED21 | Action details · S03 §11 | open | — |
+| ED19 | Events editor · S03 §§8–12 | desktop checked | [Event authoring](#event-authoring). |
+| ED20 | Trigger details · S03 §§9–10 | desktop checked | [Event authoring](#event-authoring). |
+| ED21 | Action details · S03 §11 | desktop checked | [Event authoring](#event-authoring). |
 | ED22 | Shared graphics and sound tools · S04 §§9–12 | open | — |
 | ED23 | Contextual cheat actions and warnings · S03/P05 | open | — |
 | NW01 | Network entry and discovery · N01 §§2–5 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |

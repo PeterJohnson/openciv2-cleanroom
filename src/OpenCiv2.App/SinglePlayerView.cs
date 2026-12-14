@@ -379,7 +379,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor,
                 (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons,
                 exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null,
-                exportPackage: owner is SinglePlayerDesktopGame { CanExportScenarioPackage: true } && choosePackagePath is not null && packageWorkspace is not null ? () => ExportWorld(false, true) : null);
+                eventMap: map, exportPackage: owner is SinglePlayerDesktopGame { CanExportScenarioPackage: true } && choosePackagePath is not null && packageWorkspace is not null ? () => ExportWorld(false, true) : null);
             body.Children.Insert(2, editor);
         }
         if (owner is HotseatDesktopGame hotseat)

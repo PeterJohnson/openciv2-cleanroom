@@ -22,6 +22,8 @@ public sealed record EventWorldInspection(ulong Revision, ulong Session, bool Op
     OwnedList<EventWorldRow> Events, OwnedList<string> Civilizations, OwnedList<string> Units,
     OwnedList<string> Technologies, OwnedList<string> Terrain, OwnedList<EventAudioResource> Audio)
 {
+    public EventEditorLimits? Limits { get; init; }
+    public long TextUnits { get; init; }
     public EventFileContext? Files { get; init; }
 }
 public interface IEventWorldEditor

@@ -44,6 +44,14 @@ internal static partial class DesktopEditorChecks
             for (int kind = 0; kind < 9; ++kind)
             {
                 Select("trigger-kind", kind); Click("add-trigger");
+                Click("draft-help");
+                Require(!string.IsNullOrWhiteSpace(((TextBlock)panel.Controls["help"]).Text), $"trigger {kind} help");
+                if (kind == 2)
+                {
+                    Set("turn", "not a turn"); Click("apply");
+                    Require(panel.Controls["apply"].IsVisible && runtime.World.Events.Collection.Count == original + kind, "invalid turn retains draft");
+                    Set("turn", "-1");
+                }
                 if (kind == 1)
                 {
                     Set("city", "Unknown"); Click("apply"); Require(runtime.World.Events.Collection.Count == original + kind, "unknown city rejected until confirmed");
@@ -62,7 +70,26 @@ internal static partial class DesktopEditorChecks
             for (int kind = 0; kind < 12; ++kind)
             {
                 Select("action-kind", kind); Click("add-action");
-                if (kind == 0) { Set("text", "First\n\nAfter hole"); }
+                Click("draft-help");
+                Require(!string.IsNullOrWhiteSpace(((TextBlock)panel.Controls["help"]).Text), $"action {kind} help");
+                if (kind == 0)
+                {
+                    var storage = port.Inspect()!;
+                    Require(storage.Limits is not null && ((TextBlock)panel.Controls["state"]).Text!.Contains("text units", StringComparison.Ordinal), "storage budget displayed");
+                    ((TextBox)panel.Controls["text"]).Text = new string('a', storage.Limits!.TextUnits + 1);
+                    ((Button)panel.Controls["apply"]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Require(((TextBlock)panel.Controls["feedback"]).Text!.Contains("storage limit", StringComparison.Ordinal)
+                        && port.Inspect()!.TextUnits == storage.TextUnits && panel.Controls["apply"].IsVisible, "oversize text retains draft and accepted storage");
+                    Set("text", "First\n\nAfter hole");
+                }
+                if (kind == 1)
+                {
+                    Set("destination", "4,6");
+                    Click("destination-pick");
+                    Require(!panel.Controls["pick-use"].IsEnabled && !panel.Controls["apply"].IsEffectivelyVisible, "map owns the draft until accepted or cancelled");
+                    Click("pick-cancel");
+                    Require(((TextBox)panel.Controls["destination"]).Text == "4,6", "cancel preserves typed destination");
+                }
                 if (kind == 2) { Set("home", "Rome"); Set("locations", string.Join(";", Enumerable.Range(0, 10).Select(i => i + "," + i))); }
                 if (kind == 3) { Set("amount", "999999"); }
                 if (kind == 4) { Set("wave", "alert"); }
@@ -70,6 +97,9 @@ internal static partial class DesktopEditorChecks
                 Require(!panel.Controls["apply"].IsVisible, "action draft closed after acceptance: " + kind);
             }
             Require(entry.Values.CreateLocationCount == 9 && entry.Values.CreateLocations[9].X == 9, "creation form retains tenth pair and count nine");
+            var applied = port.Inspect()!;
+            Require(applied.Events.Single(e => e.Identity == entry.Identity).Actions.Select(a => (int)a.Kind).SequenceEqual(Enumerable.Range(0, 12))
+                && applied.TextUnits > 0, "all twelve actions retain execution order and consume storage");
             Require(entry.Strings[4].Value == "First" && !entry.Strings[5].Present && entry.Strings[6].Value == "After hole", "multiline form retains a post-hole line");
             Select("actions", 2); Click("edit-action");
             Capture("events-create-draft.png");

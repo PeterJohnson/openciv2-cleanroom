@@ -135,7 +135,7 @@ public sealed partial class SinglePlayerGame
                 savedBindings = game.nativeScenario?.Events.CaptureBindings(Runtime.World);
                 var media = game.nativeScenario?.Events.InspectBindings(Runtime.World);
                 var prepared = new ScenarioEventEditor(Runtime.World.Events, CivilizationName, UnitName, CheckCityName,
-                    new(NativeEventSnapshotCodec.MaximumEvents, 256 * 1024), SoundPath);
+                    StorageLimits, SoundPath);
                 try
                 { pin = Runtime.BeginEventEditing(); }
                 catch { prepared.Dispose(); throw; }

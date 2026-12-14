@@ -25,8 +25,13 @@ internal sealed partial class EventEditorPanel
     {
         Add(key, control);
         fieldKeys.Add(key);
-        form.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap });
-        form.Children.Add(control);
+        if (label.Length == 0)
+        { form.Children.Add(control); }
+        else
+        {
+            Avalonia.Automation.AutomationProperties.SetName(control, label);
+            form.Children.Add(RuleEditorField.Row(label, control));
+        }
     }
     private Func<int> Number(string key, string label, int value)
     {
@@ -67,6 +72,17 @@ internal sealed partial class EventEditorPanel
     private Func<OwnedList<MapPoint>> Coordinates(string key, string label, IEnumerable<MapPoint> points, int minimum, int maximum)
     {
         var box = Text(key, label + " · x,y pairs separated by semicolons", Points(points));
+        if (map is not null)
+        {
+            string id = key + "-pick";
+            fieldKeys.Add(id);
+            form.Children.Add(Button(id, key switch
+            {
+                "rectangle" => "Pick four corners…",
+                "destination" => "Pick destination…",
+                _ => "Pick locations…"
+            }, () => BeginPick(box, minimum, maximum)));
+        }
         return () =>
         {
             var pairs = (box.Text ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -105,6 +121,8 @@ internal sealed partial class EventEditorPanel
         int kind = TriggerIndex(value, triggers.SelectedIndex);
         StartDraft(row is null ? EventWorldEditKind.AddTrigger : EventWorldEditKind.EditTrigger, row?.Identity ?? 0,
             TriggerNames[kind] + ". Numbers and coordinates outside the supported range are limited when applied; Finish reports this.");
+        draftTopic = kind;
+        actionTopic = false;
         switch (kind)
         {
             case 0:
@@ -166,6 +184,8 @@ internal sealed partial class EventEditorPanel
         int kind = value is EventActionEdit.NativeSound ? 13 : row is not null ? (int)row.Kind : kinds.SelectedIndex;
         StartDraft(row is null ? EventWorldEditKind.AddAction : EventWorldEditKind.EditAction, entry.Identity,
             ActionNames[kind] + ". Coordinates are limited to 0–32767 without adjusting map parity or corner order.");
+        draftTopic = kind == 13 ? (int)EventActionKind.PlayWaveFile : kind;
+        actionTopic = true;
         switch (kind)
         {
             case 0:
