@@ -32,7 +32,8 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 27. Versions 7–27 then store a bool
+2. u32 version, 1 through 41. Version 41 adds a u32 base version (2–40).
+   Base versions 7–40 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -1625,3 +1626,21 @@ Its native descriptor is `editor.destruction` version 2. Version 1 retains
 the previous behavior. Neither descriptor is offered to player or scenario
 clients. The descriptor distinguishes the two requests across a queued
 native save. Existing capture limits apply while a child decision is live.
+
+
+### Open city during replay (version 41)
+
+An open city window changes automatic turn advancement when the game
+prepares a city report. A map selection alone does not. When any frame
+has an open city, the writer prefixes the existing version field with
+u32 41. The following base version still selects all input, owner and
+boundary rules, including hotseat versions 33 and 34. The total envelope
+limit stays unchanged.
+
+The frame view's presence byte becomes a tag. Zero means absent, one
+means present with the window closed and two means present with the
+window open. Both present forms retain the cursor and optional city
+target. Advance chain links use the same tag. Reject unknown tags,
+nested extensions and version 41 tapes without any open window. Older
+formats still reject tag two and restore the window closed. Save files
+are unchanged.

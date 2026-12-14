@@ -136,6 +136,21 @@ public static partial class FoundationSuite
             SHA256.HashData(changed.AsSpan(0, changed.Length - 32)).CopyTo(changed, changed.Length - 32);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(changed));
         }
+        var open = document with
+        {
+            Tape = document.Tape with
+            {
+                Frames = new(document.Tape.Frames.Select((frame, i) =>
+                i == 0 ? frame with { View = first with { CityOpen = true } } : frame))
+            }
+        };
+        byte[] extended = SinglePlayerReplayCodec.Encode(open);
+        Equal(41u, BinaryPrimitives.ReadUInt32LittleEndian(extended.AsSpan(8)));
+        Equal(open, SinglePlayerReplayCodec.Decode(extended));
+        extended[start + 4] = 1;
+        SHA256.HashData(extended.AsSpan(0, extended.Length - 32)).CopyTo(extended, extended.Length - 32);
+        Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(extended));
+
         var unsupported = (byte[])encoded.Clone(); unsupported[8] = 4;
         SHA256.HashData(unsupported.AsSpan(0, unsupported.Length - 32)).CopyTo(unsupported, unsupported.Length - 32);
         Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(unsupported));

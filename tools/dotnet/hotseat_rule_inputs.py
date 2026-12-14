@@ -150,6 +150,8 @@ def timer_replay_summary(image):
         assert offset == len(document) - 32
         checked(replay, b'OC2REPLY')
         version, = struct.unpack_from('<I', replay, 8)
+        if version == 41:
+            version, = struct.unpack_from('<I', replay, 12)
         assert version in (33, 34) and timers.startswith(b'OC2TMR01')
         count, = struct.unpack_from('<i', timers, 8)
         assert 0 < count <= 65536

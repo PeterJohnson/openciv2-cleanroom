@@ -121,12 +121,13 @@ public sealed class SinglePlayerDesktopPresentation
         Restored = true;
     }
 
-    public SinglePlayerReplayView CaptureReplayView() => new(Cursor, SelectedCity);
+    public SinglePlayerReplayView CaptureReplayView() => new(Cursor, SelectedCity) { CityOpen = CityOpen };
     public void RestoreReplayView(SinglePlayerReplayView view)
     {
         ArgumentNullException.ThrowIfNull(view);
         Cursor = view.Cursor;
         SelectedCity = view.SelectedCity;
+        CityOpen = view.CityOpen;
     }
     public SinglePlayerReplayViewHost ReplayViewHost => new(CaptureReplayView, RestoreReplayView);
 

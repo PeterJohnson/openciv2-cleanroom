@@ -94,7 +94,12 @@ public sealed record SinglePlayerReplayBoundary(ulong Session, byte Observer, ul
 }
 /// <summary>Host view read by single-player presentation callbacks before an input runs.
 /// Selection is a retained target, not permission to reveal or mutate that city.</summary>
-public sealed record SinglePlayerReplayView(MapPoint Cursor, CityTarget? SelectedCity);
+public sealed record SinglePlayerReplayView(MapPoint Cursor, CityTarget? SelectedCity)
+{
+    // A selected city may only be inspected on the map. Preparing an open
+    // window additionally affects automatic end-of-turn admission.
+    public bool CityOpen { get; init; }
+}
 public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, SinglePlayerReplayBoundary After)
 {
     public SinglePlayerReplayView? View { get; init; }
