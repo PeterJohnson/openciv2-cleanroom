@@ -518,6 +518,29 @@ def main():
                 assert not state.get('prompt')
                 if args.credits:
                     from desktop_credits import check_credits
+                    visits = []
+                    for code, key, category in (("901", "a", 0), ("903", "i", 1), ("905", "w", 2),
+                                                ("907", "u", 3), ("909", "g", 5), ("90b", "t", 4), ("90d", "c", 6)):
+                        path = "single-player.menu/classic.PEDIA/" + code
+                        for route in ("pointer", "access"):
+                            if route == "pointer":
+                                driver.play_command(window, wait, path)
+                            else:
+                                driver.chord("Alt_L", "p")
+                                wait(lambda s: s["menu"][path][0]["open"])
+                                driver.key(key)
+                            book = wait(lambda s: s.get("encyclopediaOpen") and s.get("encyclopediaSelection"))
+                            page = book["encyclopediaSelection"]
+                            assert page["Kind"] == page["category"] == category and page["selected"] >= 0, page
+                            if route == "access":
+                                assert visits[-1]["page"] == page
+                                capture("book-" + code)
+                            visits.append(dict(code=code, key=key, route=route, page=page))
+                            driver.key("Escape")
+                            after = wait(lambda s: not s.get("encyclopediaOpen") and s.get("mapFocused"))
+                            assert after["play"]["Observation"] == state["play"]["Observation"]
+                            assert after.get("command") == state.get("command")
+                    (root / f"{phase}-articles.json").write_text(json.dumps(visits, indent=2) + "\n")
                     pages = check_credits(driver, window, wait, capture, installed=False)
                     (root/f'{phase}-credits.json').write_text(json.dumps(pages, indent=2)+'\n')
                     return

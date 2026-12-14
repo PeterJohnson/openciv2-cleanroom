@@ -2700,6 +2700,19 @@ rules case verifies each dedicated panel before starting an edit. The file
 and driver identities distinguish these reruns from the earlier installed
 menu and direct shortcut runs.
 
+## Civilopedia access keys
+
+[Bundled Linux review](validation/m5a-book-keys.json) at both sizes with
+`run_title_desktop.py --reports WIDTH --credits`. Open 901 through 90d by
+pointer and repeat each via Alt+P and the recorded letter. All 28 entries
+matched category, selected article, position and count across input methods.
+Escape restored map focus with the same observation and command. The
+reviewed Buffalo, AEGIS Cruiser and trading company pages show the selected
+index alongside the illustration, figures and links. The trading company
+has an effect summary but no separate description. Alt+P then B opened
+9f0. All four editions displayed and Close restored play. Installed pointer
+coverage is in [About and credits](#about-and-credits).
+
 ## Working shortcut labels
 
 [Translated rerun at both sizes](validation/m5a-shortcut-labels.json)

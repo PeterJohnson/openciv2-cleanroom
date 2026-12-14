@@ -1,0 +1,482 @@
+{
+  "drivers": {
+    "run_title_desktop": "69bec651deed9bb844b389801778992631bcf4791b67685bcf1a8dcdfd2c09c8",
+    "desktop_credits": "aa044095f8423b101e1dbec98cd2aac2e43a138c08da1c2555f37254ffc7da27"
+  },
+  "runs": [
+    {
+      "path": "build/m5a/guide800-pages1",
+      "sdk": "11.0.101",
+      "build": "c660174e15939296e8bdd7beae743d5373e1a1dc6d84c1d5b02a373d9a19e958",
+      "source": "bundled",
+      "captures": {
+        "small-book-901.png": "e8661c20e2c0ef017d679857e7912447a81d7260249d0a8fe3fa7d5acad7a594",
+        "small-book-903.png": "90ceb5a0556fa2f18d7ec346137df71e5244482bf92c0140bccd0a6290ccdb39",
+        "small-book-905.png": "20e8baec8fd7fe9827fb1fbb9bdd6bed04ffae98eb2873e6b2c43c12a3aa4ff9",
+        "small-book-907.png": "9e6ddf6baf509e189c2e005f3e4003c0a085217a63a33e112677a2c9ceb6dae5",
+        "small-book-909.png": "d9c29b65772e686e942c7daaa6263e1a6b988464cc8eff71813d40d2ad75c07a",
+        "small-book-90b.png": "bf752ce577675d1a0acd19a0cf1ab7aa4ffbebe329f04efe4453ffbb556c676a",
+        "small-book-90d.png": "bebf492c96a4b7915bdf0eabdb9b2813a6c328b01240cab1eb2a44cb57ba010f",
+        "small-credits-base.png": "e415af05715c57af84b0a7a15d968fb58e7f768d63ae45ff1b2e901292a8555b",
+        "small-credits-multiplayer.png": "1ec80b55c9183a52b1bc3ad92b4152fa056eef3a67824c26b61e0f1c2ae67d24",
+        "small-credits-fantastic-worlds.png": "5753006c7bfb2ffb3d74645b90144b8e79133ba5767aa4ac49f1c440d524d5e7",
+        "small-credits-scenarios.png": "e2ba38d2dd2acb36d71a7a791623d2d478ebae0e4c1fca6e00f3a50e5adf513c"
+      },
+      "blocks": {
+        "base": 6,
+        "multiplayer": 6,
+        "fantastic-worlds": 6,
+        "scenarios": 6
+      },
+      "visits": [
+        {
+          "code": "901",
+          "key": "a",
+          "route": "pointer",
+          "page": {
+            "Kind": 0,
+            "RuleSlot": 0,
+            "Name": "Advanced Flight",
+            "category": 0,
+            "offset": 0,
+            "selected": 0,
+            "count": 89,
+            "description": true
+          }
+        },
+        {
+          "code": "901",
+          "key": "a",
+          "route": "access",
+          "page": {
+            "Kind": 0,
+            "RuleSlot": 0,
+            "Name": "Advanced Flight",
+            "category": 0,
+            "offset": 0,
+            "selected": 0,
+            "count": 89,
+            "description": true
+          }
+        },
+        {
+          "code": "903",
+          "key": "i",
+          "route": "pointer",
+          "page": {
+            "Kind": 1,
+            "RuleSlot": 38,
+            "Name": "(Capitalization)",
+            "category": 1,
+            "offset": 0,
+            "selected": 0,
+            "count": 38,
+            "description": false
+          }
+        },
+        {
+          "code": "903",
+          "key": "i",
+          "route": "access",
+          "page": {
+            "Kind": 1,
+            "RuleSlot": 38,
+            "Name": "(Capitalization)",
+            "category": 1,
+            "offset": 0,
+            "selected": 0,
+            "count": 38,
+            "description": false
+          }
+        },
+        {
+          "code": "905",
+          "key": "w",
+          "route": "pointer",
+          "page": {
+            "Kind": 2,
+            "RuleSlot": 56,
+            "Name": "Adam Smith's Trading Co.",
+            "category": 2,
+            "offset": 0,
+            "selected": 0,
+            "count": 28,
+            "description": false
+          }
+        },
+        {
+          "code": "905",
+          "key": "w",
+          "route": "access",
+          "page": {
+            "Kind": 2,
+            "RuleSlot": 56,
+            "Name": "Adam Smith's Trading Co.",
+            "category": 2,
+            "offset": 0,
+            "selected": 0,
+            "count": 28,
+            "description": false
+          }
+        },
+        {
+          "code": "907",
+          "key": "u",
+          "route": "pointer",
+          "page": {
+            "Kind": 3,
+            "RuleSlot": 39,
+            "Name": "AEGIS Cruiser",
+            "category": 3,
+            "offset": 0,
+            "selected": 0,
+            "count": 51,
+            "description": true
+          }
+        },
+        {
+          "code": "907",
+          "key": "u",
+          "route": "access",
+          "page": {
+            "Kind": 3,
+            "RuleSlot": 39,
+            "Name": "AEGIS Cruiser",
+            "category": 3,
+            "offset": 0,
+            "selected": 0,
+            "count": 51,
+            "description": true
+          }
+        },
+        {
+          "code": "909",
+          "key": "g",
+          "route": "pointer",
+          "page": {
+            "Kind": 5,
+            "RuleSlot": 0,
+            "Name": "Anarchy",
+            "category": 5,
+            "offset": 0,
+            "selected": 0,
+            "count": 7,
+            "description": true
+          }
+        },
+        {
+          "code": "909",
+          "key": "g",
+          "route": "access",
+          "page": {
+            "Kind": 5,
+            "RuleSlot": 0,
+            "Name": "Anarchy",
+            "category": 5,
+            "offset": 0,
+            "selected": 0,
+            "count": 7,
+            "description": true
+          }
+        },
+        {
+          "code": "90b",
+          "key": "t",
+          "route": "pointer",
+          "page": {
+            "Kind": 4,
+            "RuleSlot": 12,
+            "Name": "Buffalo",
+            "category": 4,
+            "offset": 0,
+            "selected": 0,
+            "count": 32,
+            "description": true
+          }
+        },
+        {
+          "code": "90b",
+          "key": "t",
+          "route": "access",
+          "page": {
+            "Kind": 4,
+            "RuleSlot": 12,
+            "Name": "Buffalo",
+            "category": 4,
+            "offset": 0,
+            "selected": 0,
+            "count": 32,
+            "description": true
+          }
+        },
+        {
+          "code": "90d",
+          "key": "c",
+          "route": "pointer",
+          "page": {
+            "Kind": 6,
+            "RuleSlot": null,
+            "Name": "Airlift And Paradrop",
+            "category": 6,
+            "offset": 0,
+            "selected": 0,
+            "count": 20,
+            "description": true
+          }
+        },
+        {
+          "code": "90d",
+          "key": "c",
+          "route": "access",
+          "page": {
+            "Kind": 6,
+            "RuleSlot": null,
+            "Name": "Airlift And Paradrop",
+            "category": 6,
+            "offset": 0,
+            "selected": 0,
+            "count": 20,
+            "description": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/guide1200-pages1",
+      "sdk": "11.0.101",
+      "build": "c660174e15939296e8bdd7beae743d5373e1a1dc6d84c1d5b02a373d9a19e958",
+      "source": "bundled",
+      "captures": {
+        "normal-book-901.png": "10027d67dbfa58d9c1fe8c90713db6b0e7a0d14b59d182a26822c421ef7ce8bd",
+        "normal-book-903.png": "b376c09bc4517be0630fd3cb47fb339e6c121291cb323f0dc1ed27a193063441",
+        "normal-book-905.png": "d8193709c54a790fd82fa7c558986915e2d82d50b7013edabe3a857200e53542",
+        "normal-book-907.png": "7fe50fad5388fcd9d573dabd558b49e6acef7f1ef2d2b09e9b6742f476f3ab46",
+        "normal-book-909.png": "3cbbd617df509deeb2b774a0f0b7a86b3e322a0c4e15604becd0dc0317750c02",
+        "normal-book-90b.png": "85d2cb7550f2a19e9700b3406e9e242882e94f20ee04d5dc062ab9fe93b27274",
+        "normal-book-90d.png": "a0e8dd268f21c2f07e55b58882962e74c2bdfb213ac91c78e995fcef0cb03acf",
+        "normal-credits-base.png": "b768176ad3ff164b348d0cff7658680cb5bd01ee4bf98607a08d78445d980850",
+        "normal-credits-multiplayer.png": "23b99acdeedf063ff98588f635d790a2b917863af093a671d14ff74fb74bdda3",
+        "normal-credits-fantastic-worlds.png": "822fb57ab8872c538b0efac0623ec1e0dbce5058116457b3b8d492c535ee1144",
+        "normal-credits-scenarios.png": "c5d3f1b04b7cbf707330988a8d9010781b8896eb083cfc09ef96ea3fc9245d89"
+      },
+      "blocks": {
+        "base": 6,
+        "multiplayer": 6,
+        "fantastic-worlds": 6,
+        "scenarios": 6
+      },
+      "visits": [
+        {
+          "code": "901",
+          "key": "a",
+          "route": "pointer",
+          "page": {
+            "Kind": 0,
+            "RuleSlot": 0,
+            "Name": "Advanced Flight",
+            "category": 0,
+            "offset": 0,
+            "selected": 0,
+            "count": 89,
+            "description": true
+          }
+        },
+        {
+          "code": "901",
+          "key": "a",
+          "route": "access",
+          "page": {
+            "Kind": 0,
+            "RuleSlot": 0,
+            "Name": "Advanced Flight",
+            "category": 0,
+            "offset": 0,
+            "selected": 0,
+            "count": 89,
+            "description": true
+          }
+        },
+        {
+          "code": "903",
+          "key": "i",
+          "route": "pointer",
+          "page": {
+            "Kind": 1,
+            "RuleSlot": 38,
+            "Name": "(Capitalization)",
+            "category": 1,
+            "offset": 0,
+            "selected": 0,
+            "count": 38,
+            "description": false
+          }
+        },
+        {
+          "code": "903",
+          "key": "i",
+          "route": "access",
+          "page": {
+            "Kind": 1,
+            "RuleSlot": 38,
+            "Name": "(Capitalization)",
+            "category": 1,
+            "offset": 0,
+            "selected": 0,
+            "count": 38,
+            "description": false
+          }
+        },
+        {
+          "code": "905",
+          "key": "w",
+          "route": "pointer",
+          "page": {
+            "Kind": 2,
+            "RuleSlot": 56,
+            "Name": "Adam Smith's Trading Co.",
+            "category": 2,
+            "offset": 0,
+            "selected": 0,
+            "count": 28,
+            "description": false
+          }
+        },
+        {
+          "code": "905",
+          "key": "w",
+          "route": "access",
+          "page": {
+            "Kind": 2,
+            "RuleSlot": 56,
+            "Name": "Adam Smith's Trading Co.",
+            "category": 2,
+            "offset": 0,
+            "selected": 0,
+            "count": 28,
+            "description": false
+          }
+        },
+        {
+          "code": "907",
+          "key": "u",
+          "route": "pointer",
+          "page": {
+            "Kind": 3,
+            "RuleSlot": 39,
+            "Name": "AEGIS Cruiser",
+            "category": 3,
+            "offset": 0,
+            "selected": 0,
+            "count": 51,
+            "description": true
+          }
+        },
+        {
+          "code": "907",
+          "key": "u",
+          "route": "access",
+          "page": {
+            "Kind": 3,
+            "RuleSlot": 39,
+            "Name": "AEGIS Cruiser",
+            "category": 3,
+            "offset": 0,
+            "selected": 0,
+            "count": 51,
+            "description": true
+          }
+        },
+        {
+          "code": "909",
+          "key": "g",
+          "route": "pointer",
+          "page": {
+            "Kind": 5,
+            "RuleSlot": 0,
+            "Name": "Anarchy",
+            "category": 5,
+            "offset": 0,
+            "selected": 0,
+            "count": 7,
+            "description": true
+          }
+        },
+        {
+          "code": "909",
+          "key": "g",
+          "route": "access",
+          "page": {
+            "Kind": 5,
+            "RuleSlot": 0,
+            "Name": "Anarchy",
+            "category": 5,
+            "offset": 0,
+            "selected": 0,
+            "count": 7,
+            "description": true
+          }
+        },
+        {
+          "code": "90b",
+          "key": "t",
+          "route": "pointer",
+          "page": {
+            "Kind": 4,
+            "RuleSlot": 12,
+            "Name": "Buffalo",
+            "category": 4,
+            "offset": 0,
+            "selected": 0,
+            "count": 32,
+            "description": true
+          }
+        },
+        {
+          "code": "90b",
+          "key": "t",
+          "route": "access",
+          "page": {
+            "Kind": 4,
+            "RuleSlot": 12,
+            "Name": "Buffalo",
+            "category": 4,
+            "offset": 0,
+            "selected": 0,
+            "count": 32,
+            "description": true
+          }
+        },
+        {
+          "code": "90d",
+          "key": "c",
+          "route": "pointer",
+          "page": {
+            "Kind": 6,
+            "RuleSlot": null,
+            "Name": "Airlift And Paradrop",
+            "category": 6,
+            "offset": 0,
+            "selected": 0,
+            "count": 20,
+            "description": true
+          }
+        },
+        {
+          "code": "90d",
+          "key": "c",
+          "route": "access",
+          "page": {
+            "Kind": 6,
+            "RuleSlot": null,
+            "Name": "Airlift And Paradrop",
+            "category": 6,
+            "offset": 0,
+            "selected": 0,
+            "count": 20,
+            "description": true
+          }
+        }
+      ]
+    }
+  ]
+}

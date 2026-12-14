@@ -3,7 +3,13 @@
 
 def check_credits(driver, window, wait, capture, *, installed):
     before = wait(lambda s: (s.get("play") or {}).get("CanAct"))
-    driver.play_command(window, wait, "single-player.menu/classic.PEDIA/9f0")
+    path = "single-player.menu/classic.PEDIA/9f0"
+    if installed:
+        driver.play_command(window, wait, path)
+    else:
+        driver.chord("Alt_L", "p")
+        wait(lambda s: s["menu"][path][0]["open"])
+        driver.key("b")
 
     def visible(s):
         page = s.get("creditPage") or {}
