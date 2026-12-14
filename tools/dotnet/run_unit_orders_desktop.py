@@ -2811,12 +2811,14 @@ def main():
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.output.resolve()
-    root.mkdir(parents=True, exist_ok=True)
+    # Reserve the whole run before producing a fixture or touching evidence.
+    try:
+        root.mkdir(parents=True)
+    except FileExistsError:
+        parser.error('Choose a new --output directory for each desktop run')
     kind = 'order' if args.direction or args.order or args.work or args.industry or args.garrison or args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.site or args.lift else 'foreign' if args.foreign else 'defense' if args.defense else 'research' if args.research else 'cargo' if args.cargo else 'ship' if args.ship else 'throne' if args.throne else 'turn' if args.turn else 'drop' if args.drop else 'stack'
     source = root / (kind + '.oc2save')
     snapshot = root / 'state.json'
-    snapshot.unlink(missing_ok=True)
-    (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.industry if args.industry in ("race","advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
     if variant == "aliases":
         variant = "rehome"

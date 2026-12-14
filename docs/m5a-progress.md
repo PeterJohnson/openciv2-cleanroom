@@ -23,6 +23,34 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## Evidence reconciliation
+
+Run `python3 tools/check_m5a_evidence.py` from a workspace retaining the
+local evidence. It reads the M5a JSON manifests under `docs/validation`,
+checks file, receipt, report, capture and identity references with explicit
+paths or recorded naming conventions, and exits nonzero on unexpected
+changes. It does not verify standalone hashes without artifact locations,
+replay the tests or establish visual quality.
+
+The [reconciliation record](validation/m5a-reconciled.json) preserves
+the historical references separately from the reruns. Of the twelve
+reported receipts, ten had other bytes and both statusquo receipts were
+missing. The targets runs reused the missions destinations for incite,
+theft and poison. The targets receipts themselves verify. Grant and
+monarch had changed fixtures. Searching local M5a receipts by digest
+found none of the twelve originals. The unit orders driver now reserves
+a new output directory before creating any artifacts.
+
+The same audit found three earlier mode61 control identities displaced
+by intro61. The original result summaries remain historical. Fresh binding,
+hotseat owner and editor runs passed (5,204 editor checks). Linux XWayland
+reruns of grant, incite, theft, poison, monarch and statusquo passed at
+800×600 and 1200×850 under distinct `build/m5a/corrections/audit1-*`
+directories. The record includes the Release assembly list digest,
+fixture, driver, results and capture hashes. The initial scan of 266
+manifests checked 2,695 references including 15 unavailable originals
+with separate reruns. These are cleanroom results only.
+
 ## City cycling and spent units
 
 On `03c3714e` at 800×600, Previous and Next exposed the world map for

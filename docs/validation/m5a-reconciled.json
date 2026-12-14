@@ -1,0 +1,913 @@
+[
+  {
+    "manifest": "m5a-exchange.json",
+    "unavailable": "build/m5a/foreigngrant800-9/receipt.json",
+    "originalSha256": "b6f5ea11d101d94ea5498b1eca7bec47c543b8fde3754397f175af82046bceef",
+    "observedSha256": "cec4f9522cea4170361718face17013be2458bb6f2d510fa7c2b84b60a65b27c",
+    "case": "grant",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-grant-800/receipt.json",
+      "sha256": "e7d45bda450368d76b78b090d4b87362494cfc7c101ca7ca62bbdf75fd81a19f",
+      "captures": {
+        "audience.png": "ade64be772e41b215e9e3f774b79bd73355667f438ced5e14631e98c40a21f36",
+        "foreign.png": "406772e6297b54c580465f7e549a9c820d10b1ca0f6d3b03ba74eb387bbdac2c",
+        "gift-help.png": "339d77b39f8f79654c3831eaebc430c547e9d050d000c78865498ec212c61ae4",
+        "ours.png": "22de65ae1f21188a5289946f24d84e80c71f538f3ed8bc172898a12004fcb56c",
+        "reply.png": "6beed7d8b61d6688a22e4b4c6360b8f5353d8b172203f102d5a19266ca1e079f",
+        "theirs.png": "b356cf80754d9f1732b95bb4861dc39e7d9f84b65255f12b63414acfada5943e"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "a33987175d890f3c81ae96d48f13c755accd8857dad30929ae44ceec41e2c9e4",
+      "checks": [
+        {
+          "name": "foreign",
+          "sha256": "406772e6297b54c580465f7e549a9c820d10b1ca0f6d3b03ba74eb387bbdac2c",
+          "size": "800x600"
+        },
+        {
+          "name": "audience",
+          "sha256": "ade64be772e41b215e9e3f774b79bd73355667f438ced5e14631e98c40a21f36",
+          "size": "800x600"
+        },
+        {
+          "name": "reply",
+          "sha256": "6beed7d8b61d6688a22e4b4c6360b8f5353d8b172203f102d5a19266ca1e079f",
+          "size": "800x600"
+        },
+        {
+          "name": "gift-help",
+          "sha256": "339d77b39f8f79654c3831eaebc430c547e9d050d000c78865498ec212c61ae4",
+          "size": "800x600"
+        },
+        {
+          "name": "gift-help-reference",
+          "content": "Advance 23\nRequires: None.",
+          "subject": "Gift from Cedar Union"
+        },
+        {
+          "name": "ours",
+          "sha256": "22de65ae1f21188a5289946f24d84e80c71f538f3ed8bc172898a12004fcb56c",
+          "size": "800x600"
+        },
+        {
+          "name": "theirs",
+          "sha256": "b356cf80754d9f1732b95bb4861dc39e7d9f84b65255f12b63414acfada5943e",
+          "size": "800x600"
+        },
+        {
+          "name": "technology-result",
+          "remaining": 1200,
+          "known": [
+            "advance.8",
+            "advance.23"
+          ],
+          "other": [
+            "108",
+            "113",
+            "115",
+            "116",
+            "117",
+            "118",
+            "119",
+            "120",
+            "121",
+            "122",
+            "123",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "name": "foreign-return",
+          "variant": "grant"
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-exchange.json",
+    "unavailable": "build/m5a/foreigngrant1200-9/receipt.json",
+    "originalSha256": "b22f09b138f2ada08d0e3d4455d452e83339f17ca184881e0e853d94ae651d90",
+    "observedSha256": "2268d616619ad452bbf2a3ee06cc1c2249fa93a5175b55a6a4225cc7768ed682",
+    "case": "grant",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-grant-1200/receipt.json",
+      "sha256": "d9ffb3d3b42a9b662049f60314ae1bbaea407b39bcedbf54c65fd49277fd1134",
+      "captures": {
+        "audience.png": "9c2f01718de82a81a0b15af62ab54c7f5cabfbb8edaf57a1c5e18dfdf909f5b6",
+        "foreign.png": "3c7fb95926ef2705f8fdbd5d73acb86f930766263a9e012b3ab015b6d2ab25cc",
+        "gift-help.png": "4f929528e771b89f7b93bd43122a5d1502f60cc4da7bca4acdf943d2a9f576a7",
+        "ours.png": "2f7166e67721dd065722bcfdbe6514c8640b4d48b1a7f18cdda8dd1b44dd7698",
+        "reply.png": "5ef9602f96296ca0d321102288e6281011316a8283c33bf3ccd8b408d6a9ad0c",
+        "theirs.png": "48b759fce7b7749db7e248617bae84b185d59b7255689ffbcf7a80cc52fd63b2"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "72f9ceae5858be5e4414b108c376ff54d67a90ef0af724d6ee302365c198648e",
+      "checks": [
+        {
+          "name": "foreign",
+          "sha256": "3c7fb95926ef2705f8fdbd5d73acb86f930766263a9e012b3ab015b6d2ab25cc",
+          "size": "1200x850"
+        },
+        {
+          "name": "audience",
+          "sha256": "9c2f01718de82a81a0b15af62ab54c7f5cabfbb8edaf57a1c5e18dfdf909f5b6",
+          "size": "1200x850"
+        },
+        {
+          "name": "reply",
+          "sha256": "5ef9602f96296ca0d321102288e6281011316a8283c33bf3ccd8b408d6a9ad0c",
+          "size": "1200x850"
+        },
+        {
+          "name": "gift-help",
+          "sha256": "4f929528e771b89f7b93bd43122a5d1502f60cc4da7bca4acdf943d2a9f576a7",
+          "size": "1200x850"
+        },
+        {
+          "name": "gift-help-reference",
+          "content": "Advance 23\nRequires: None.",
+          "subject": "Gift from Cedar Union"
+        },
+        {
+          "name": "ours",
+          "sha256": "2f7166e67721dd065722bcfdbe6514c8640b4d48b1a7f18cdda8dd1b44dd7698",
+          "size": "1200x850"
+        },
+        {
+          "name": "theirs",
+          "sha256": "48b759fce7b7749db7e248617bae84b185d59b7255689ffbcf7a80cc52fd63b2",
+          "size": "1200x850"
+        },
+        {
+          "name": "technology-result",
+          "remaining": 1200,
+          "known": [
+            "advance.8",
+            "advance.23"
+          ],
+          "other": [
+            "108",
+            "113",
+            "115",
+            "116",
+            "117",
+            "118",
+            "119",
+            "120",
+            "121",
+            "122",
+            "123",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "name": "foreign-return",
+          "variant": "grant"
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-government.json",
+    "unavailable": "build/m5a/foreignmonarch800-9/receipt.json",
+    "originalSha256": "e027ef2b1f20cbc0d3a530ca234cae44e8633889be25bc56e18ebe446636999f",
+    "observedSha256": "ddeb0e7b0dd612a11064ef6671e1eb16686b2ce56ab7a8ffc9618ac4a19016f1",
+    "case": "monarch",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-monarch-800/receipt.json",
+      "sha256": "764f65b10914ba19c1d2040728eddbe36a8b0f7fed22c02a9114d2e2485357bd",
+      "captures": {
+        "before.png": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+        "captured-help.png": "9bef329a173e755ed21e635719fb9e72bb50733de99f6ed5c90f8365be118668",
+        "invitation.png": "46d26e743b65a273dae7fdcacbe0a45d6938b42fd2d4ed743cc95783c5d19e7b",
+        "outcome.png": "f7733fcb0d862ce0c7bb0d9f616c5192620f389a7d99b7064cec8bee4a75fb1a"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "5f4032916fa945f8e3cf87525f1ceb35cdda3954bfa52dad56da533ee57704d0",
+      "checks": [
+        {
+          "name": "before",
+          "sha256": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+          "size": "800x600"
+        },
+        {
+          "name": "invitation",
+          "sha256": "46d26e743b65a273dae7fdcacbe0a45d6938b42fd2d4ed743cc95783c5d19e7b",
+          "size": "800x600"
+        },
+        {
+          "name": "captured-help",
+          "sha256": "9bef329a173e755ed21e635719fb9e72bb50733de99f6ed5c90f8365be118668",
+          "size": "800x600"
+        },
+        {
+          "name": "captured-help-reference",
+          "content": "Advance 54\nRequires: None.",
+          "subject": "Acquired from Cedar Union"
+        },
+        {
+          "name": "outcome",
+          "sha256": "f7733fcb0d862ce0c7bb0d9f616c5192620f389a7d99b7064cec8bee4a75fb1a",
+          "size": "800x600"
+        },
+        {
+          "name": "government",
+          "original": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "final": {
+            "Id": 0,
+            "Name": "governments 0"
+          },
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-government.json",
+    "unavailable": "build/m5a/foreignmonarch1200-9/receipt.json",
+    "originalSha256": "b0bb7a791c73db648f4f6061b263f07694dfd4abcd02498bb41a42820ea33ce7",
+    "observedSha256": "74f837aefa016e38109e8549a4503a09ea99ca44c2d535001653116b4728f15e",
+    "case": "monarch",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-monarch-1200/receipt.json",
+      "sha256": "f8e49b16f7591ca407b60961f2627c3ad92a5f1cc244d088afc6832460ce970d",
+      "captures": {
+        "before.png": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+        "captured-help.png": "ab2ee236de09705a197ee6cfb7d8f1c49c1101478719dec8d1bbef03de873864",
+        "invitation.png": "c376bd2945a867adf37566f18db555a6297f93a28dfc4d99e50e7b295bf5e8d8",
+        "outcome.png": "e7a3149dd337cd19b7d3535a1b88b82cd579304eccbfe543fc1e7564e927a0d5"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "e748aa38ce8a750417589b97138e48dd955203bd491a7cfb4f823c094ea58d9e",
+      "checks": [
+        {
+          "name": "before",
+          "sha256": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+          "size": "1200x850"
+        },
+        {
+          "name": "invitation",
+          "sha256": "c376bd2945a867adf37566f18db555a6297f93a28dfc4d99e50e7b295bf5e8d8",
+          "size": "1200x850"
+        },
+        {
+          "name": "captured-help",
+          "sha256": "ab2ee236de09705a197ee6cfb7d8f1c49c1101478719dec8d1bbef03de873864",
+          "size": "1200x850"
+        },
+        {
+          "name": "captured-help-reference",
+          "content": "Advance 54\nRequires: None.",
+          "subject": "Acquired from Cedar Union"
+        },
+        {
+          "name": "outcome",
+          "sha256": "e7a3149dd337cd19b7d3535a1b88b82cd579304eccbfe543fc1e7564e927a0d5",
+          "size": "1200x850"
+        },
+        {
+          "name": "government",
+          "original": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "final": {
+            "Id": 0,
+            "Name": "governments 0"
+          },
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nA revolution is beginning. Your civilization enters Anarchy.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-government.json",
+    "unavailable": "build/m5a/foreignstatusquo800-9/receipt.json",
+    "originalSha256": "6f78dd762216c5936fe0ae1e926731daa9f862da71d51dcc56459bc1da7a7193",
+    "observedSha256": null,
+    "case": "statusquo",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-statusquo-800/receipt.json",
+      "sha256": "0e4db1b1af1f59af55ce5b3d0c4bd9dc52170a13b5b3050f6aee495d211787c5",
+      "captures": {
+        "before.png": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+        "captured-help.png": "9bef329a173e755ed21e635719fb9e72bb50733de99f6ed5c90f8365be118668",
+        "invitation.png": "46d26e743b65a273dae7fdcacbe0a45d6938b42fd2d4ed743cc95783c5d19e7b",
+        "outcome.png": "603ac2fa465bd288cecdd6332002f67394056a31cf54dd4e16a36f4fa34c586b"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "884254a50891d3a2b2147fe279b92407f9790c2ad0d331a2f5d269687718bc31",
+      "checks": [
+        {
+          "name": "before",
+          "sha256": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+          "size": "800x600"
+        },
+        {
+          "name": "invitation",
+          "sha256": "46d26e743b65a273dae7fdcacbe0a45d6938b42fd2d4ed743cc95783c5d19e7b",
+          "size": "800x600"
+        },
+        {
+          "name": "captured-help",
+          "sha256": "9bef329a173e755ed21e635719fb9e72bb50733de99f6ed5c90f8365be118668",
+          "size": "800x600"
+        },
+        {
+          "name": "captured-help-reference",
+          "content": "Advance 54\nRequires: None.",
+          "subject": "Acquired from Cedar Union"
+        },
+        {
+          "name": "outcome",
+          "sha256": "603ac2fa465bd288cecdd6332002f67394056a31cf54dd4e16a36f4fa34c586b",
+          "size": "800x600"
+        },
+        {
+          "name": "government",
+          "original": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "final": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-government.json",
+    "unavailable": "build/m5a/foreignstatusquo1200-9/receipt.json",
+    "originalSha256": "0f9010eb6eb6d6387f03d42f392f47b60489cd615f5eed757041f4481d438273",
+    "observedSha256": null,
+    "case": "statusquo",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-statusquo-1200/receipt.json",
+      "sha256": "bf06f3d4455582cf63dd7dc952ca7105a15ec426dd2f748f29a9af26fa08fffb",
+      "captures": {
+        "before.png": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+        "captured-help.png": "ab2ee236de09705a197ee6cfb7d8f1c49c1101478719dec8d1bbef03de873864",
+        "invitation.png": "c376bd2945a867adf37566f18db555a6297f93a28dfc4d99e50e7b295bf5e8d8",
+        "outcome.png": "57a90b5a8e07e72ad1e3967fd0469509792bdd577f401b6fce3bcf6f7b544b06"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "a92ab0fae7f120ff6a506ad4d39a09d6fbdd5e7504adfae2ddab9998702e0c3c",
+      "checks": [
+        {
+          "name": "before",
+          "sha256": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+          "size": "1200x850"
+        },
+        {
+          "name": "invitation",
+          "sha256": "c376bd2945a867adf37566f18db555a6297f93a28dfc4d99e50e7b295bf5e8d8",
+          "size": "1200x850"
+        },
+        {
+          "name": "captured-help",
+          "sha256": "ab2ee236de09705a197ee6cfb7d8f1c49c1101478719dec8d1bbef03de873864",
+          "size": "1200x850"
+        },
+        {
+          "name": "captured-help-reference",
+          "content": "Advance 54\nRequires: None.",
+          "subject": "Acquired from Cedar Union"
+        },
+        {
+          "name": "outcome",
+          "sha256": "57a90b5a8e07e72ad1e3967fd0469509792bdd577f401b6fce3bcf6f7b544b06",
+          "size": "1200x850"
+        },
+        {
+          "name": "government",
+          "original": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "final": {
+            "Id": 1,
+            "Name": "governments 1"
+          },
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 54\nRequires: None.\nRecommended research: Advance 47."
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreignincite800-9/receipt.json",
+    "originalSha256": "7abad0c5aadc2e17c22271a7f87596931db34e0ea2b9571d9a78dc06e3d36cd2",
+    "observedSha256": "3f5f05dddbbf23b61b6b85a62c22056e0ed60482819b4c27af136d71e1f726f8",
+    "case": "incite",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-incite-800/receipt.json",
+      "sha256": "84afa04bdc53719ef966bad0dc94c5773511903ea63b2eba44be6d9e1df22ea1",
+      "captures": {
+        "acquire.png": "9eda8a2061157df3251374c992162738013b48143c4156c9a69f402c3dde7057",
+        "agent.png": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+        "capture.png": "b0bebf22444c15c37eb268672180dbf6f908caf4f24d22cc23e3b7b42ff16289",
+        "missions.png": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+        "outcome.png": "6e18988ddc9f85693808f0dd062184d4026442fcf79aaf3b52b2abde54bc5721",
+        "plunder.png": "154c2ebc8383ca6fadea7ef5e485d70bf13832d5263fa335f99414ceea957dca",
+        "quote.png": "d14e618201b68795184e518053ba3239d0b1f4af6018c2fe484df6aaff1e93f7"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "9c9cc6b4c745fd3e431935680cc6375c01debcbb348db1929a53b4b030409fd3",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+          "size": "800x600"
+        },
+        {
+          "name": "missions",
+          "sha256": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+          "size": "800x600"
+        },
+        {
+          "name": "quote",
+          "sha256": "d14e618201b68795184e518053ba3239d0b1f4af6018c2fe484df6aaff1e93f7",
+          "size": "800x600"
+        },
+        {
+          "name": "acquire",
+          "sha256": "9eda8a2061157df3251374c992162738013b48143c4156c9a69f402c3dde7057",
+          "size": "800x600"
+        },
+        {
+          "name": "capture",
+          "sha256": "b0bebf22444c15c37eb268672180dbf6f908caf4f24d22cc23e3b7b42ff16289",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "6e18988ddc9f85693808f0dd062184d4026442fcf79aaf3b52b2abde54bc5721",
+          "size": "800x600"
+        },
+        {
+          "name": "plunder",
+          "sha256": "154c2ebc8383ca6fadea7ef5e485d70bf13832d5263fa335f99414ceea957dca",
+          "size": "800x600"
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Advance 12\nRequires: None.",
+          "gold": 9994,
+          "units": 0,
+          "towns": [
+            "Homeland",
+            "Hilltop"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreignincite1200-9/receipt.json",
+    "originalSha256": "8621281dc440d9d9515b1ed1d9c673e2d499289f1ef79333745fc661560b1d6a",
+    "observedSha256": "5416389e224e2676f62c5c9fefd97455099669c3353878b7d486fc8551bf212c",
+    "case": "incite",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-incite-1200/receipt.json",
+      "sha256": "050d59f4f57fd9170a30c75e649775da661342d61faacbd4f7eb12a242b63d27",
+      "captures": {
+        "acquire.png": "4f5d4fc384d69e20bd10e0f735fcfc2c5b5a7e6154439a594430059698eee1ab",
+        "agent.png": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+        "capture.png": "a4cae2335ad0f8930b4dbc2aa1b24ad90d6767f5c26f045220e1a8fefbf04ef8",
+        "missions.png": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+        "outcome.png": "bb9c429b483dc62659a6b0fac76cf87710c4dc4ba1e69e3b45642d0c2e043ceb",
+        "plunder.png": "2746551f92a7fe7970305caedf7d619e5661debe0864c66543c2f0fb01c2d4fa",
+        "quote.png": "72a778ee81c7fdada66ba368e4c9af9c4ec0e3ca4b4e6d424ac25a01c8bea718"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "4417cf16f50cbf863462b3005b2ade13cc8ae01db3f67dc6c7dc16bda8890d2b",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+          "size": "1200x850"
+        },
+        {
+          "name": "missions",
+          "sha256": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+          "size": "1200x850"
+        },
+        {
+          "name": "quote",
+          "sha256": "72a778ee81c7fdada66ba368e4c9af9c4ec0e3ca4b4e6d424ac25a01c8bea718",
+          "size": "1200x850"
+        },
+        {
+          "name": "acquire",
+          "sha256": "4f5d4fc384d69e20bd10e0f735fcfc2c5b5a7e6154439a594430059698eee1ab",
+          "size": "1200x850"
+        },
+        {
+          "name": "capture",
+          "sha256": "a4cae2335ad0f8930b4dbc2aa1b24ad90d6767f5c26f045220e1a8fefbf04ef8",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "bb9c429b483dc62659a6b0fac76cf87710c4dc4ba1e69e3b45642d0c2e043ceb",
+          "size": "1200x850"
+        },
+        {
+          "name": "plunder",
+          "sha256": "2746551f92a7fe7970305caedf7d619e5661debe0864c66543c2f0fb01c2d4fa",
+          "size": "1200x850"
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Advance 12\nRequires: None.",
+          "gold": 9994,
+          "units": 0,
+          "towns": [
+            "Homeland",
+            "Hilltop"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreigntheft800-9/receipt.json",
+    "originalSha256": "230ce6fefe2ff1317785e5032a458d2d8a7bda0dc79d4cb2f3cf077fd4c02df4",
+    "observedSha256": "687c047bf07805e05390853acb0bcc84f1d97032d6384331675704103145c6c4",
+    "case": "theft",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-theft-800/receipt.json",
+      "sha256": "2dae71016e8b62f2d6c6171a6dcd2590078ff192a17d16233594ffa2995d9fc6",
+      "captures": {
+        "agent.png": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+        "breach.png": "c6b4f5194c6d47b975a3eafef3aba3f55ed40c3e64ac184c2a09433cb259fc45",
+        "missions.png": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+        "outcome.png": "f65b03c52b4916c62ef84acb4f9df6c200f1151858a2b403fe5085fbf90999db",
+        "result.png": "dbcf65aefc63aa2bc9d6c44cd2450d70d2dcab6e73bdbb1a20f5e529237c8cf0",
+        "risk.png": "1325ea35748d5a1ee3cce5abdf3971dd88d80e56467b51225d52a3f2196f440a",
+        "science.png": "7223a851e3049cb64377e10d5642109cfacc97b66df3f3902318fc643f060d6d",
+        "stolen.png": "00c4a1136456fe8011c87bf7d2d661b73565cd000479bb48b303e8f0d543bccc"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "fb2eb2861158068840ae1cb4e24c864ce719f26e1240983f8bed9ac6c0eb5f93",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+          "size": "800x600"
+        },
+        {
+          "name": "missions",
+          "sha256": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+          "size": "800x600"
+        },
+        {
+          "name": "breach",
+          "sha256": "c6b4f5194c6d47b975a3eafef3aba3f55ed40c3e64ac184c2a09433cb259fc45",
+          "size": "800x600"
+        },
+        {
+          "name": "risk",
+          "sha256": "1325ea35748d5a1ee3cce5abdf3971dd88d80e56467b51225d52a3f2196f440a",
+          "size": "800x600"
+        },
+        {
+          "name": "stolen",
+          "sha256": "00c4a1136456fe8011c87bf7d2d661b73565cd000479bb48b303e8f0d543bccc",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "f65b03c52b4916c62ef84acb4f9df6c200f1151858a2b403fe5085fbf90999db",
+          "size": "800x600"
+        },
+        {
+          "name": "result",
+          "sha256": "dbcf65aefc63aa2bc9d6c44cd2450d70d2dcab6e73bdbb1a20f5e529237c8cf0",
+          "size": "800x600"
+        },
+        {
+          "name": "science",
+          "sha256": "7223a851e3049cb64377e10d5642109cfacc97b66df3f3902318fc643f060d6d",
+          "size": "800x600"
+        },
+        {
+          "name": "agent-result",
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Your espionage against the Cedar Union has become a cause for war.",
+          "gold": 10023,
+          "units": 0,
+          "towns": [
+            "Homeland"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreigntheft1200-9/receipt.json",
+    "originalSha256": "97663410c6a9319df550d22a531fbdf104b04fd4870f7dc7399aad46c8e3e380",
+    "observedSha256": "f82c1479d7a533eda7b3ea15cf15169cecd87370005feeeacd1fbc7d807f8102",
+    "case": "theft",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-theft-1200/receipt.json",
+      "sha256": "354b6c0ae02df497197b52f70a46daed8ceb82233ca4d380e048ac38639f7c89",
+      "captures": {
+        "agent.png": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+        "breach.png": "c8025f96aae8a2bde8b1bd85f41afa424b4ef80474d50aa239315891480c26a6",
+        "missions.png": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+        "outcome.png": "08758fd4a884d6036ba57ad66e0438ce4918a6a5a3322bef492396b78f456dd0",
+        "result.png": "ef996311754ecc77e9fdbe534e2fceaab0d126254dbb16e96842452d18dfb8f8",
+        "risk.png": "cd44f449e28b8e0b945f95e87da83a8276a764cca790eb79d6ab0043ea8d6181",
+        "science.png": "a39005b4ac1d25e266d78b6dffb6430ae9c7621a7d24cee133b2c0d22561bdd2",
+        "stolen.png": "554e0c6d3a17926dbcedf876d6514b59e4361e741ea6d3d957daa00129f4ffc5"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "9ad1efc745a8e50bb1d2542cab4780c687d278890513060c051c3676764450ef",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+          "size": "1200x850"
+        },
+        {
+          "name": "missions",
+          "sha256": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+          "size": "1200x850"
+        },
+        {
+          "name": "breach",
+          "sha256": "c8025f96aae8a2bde8b1bd85f41afa424b4ef80474d50aa239315891480c26a6",
+          "size": "1200x850"
+        },
+        {
+          "name": "risk",
+          "sha256": "cd44f449e28b8e0b945f95e87da83a8276a764cca790eb79d6ab0043ea8d6181",
+          "size": "1200x850"
+        },
+        {
+          "name": "stolen",
+          "sha256": "554e0c6d3a17926dbcedf876d6514b59e4361e741ea6d3d957daa00129f4ffc5",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "08758fd4a884d6036ba57ad66e0438ce4918a6a5a3322bef492396b78f456dd0",
+          "size": "1200x850"
+        },
+        {
+          "name": "result",
+          "sha256": "ef996311754ecc77e9fdbe534e2fceaab0d126254dbb16e96842452d18dfb8f8",
+          "size": "1200x850"
+        },
+        {
+          "name": "science",
+          "sha256": "a39005b4ac1d25e266d78b6dffb6430ae9c7621a7d24cee133b2c0d22561bdd2",
+          "size": "1200x850"
+        },
+        {
+          "name": "agent-result",
+          "log": "Your espionage against the Cedar Union has become a cause for war.\nYour Unit 47 died during the escape attempt.\nAdvance 12\nRequires: None.\nRecommended research: Advance 47."
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Your espionage against the Cedar Union has become a cause for war.",
+          "gold": 10023,
+          "units": 0,
+          "towns": [
+            "Homeland"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreignpoison800-9/receipt.json",
+    "originalSha256": "a940c49d1fdd5f141c3ac88ce5b875ba371a5959fd114c98e135a928fb994011",
+    "observedSha256": "2e4ccd211cfb041fd3dcdc4b374bed49445c645c8c776523e3b8891baf6c5b0c",
+    "case": "poison",
+    "width": 800,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-poison-800/receipt.json",
+      "sha256": "d39614eb06b65e6d53928350b20079601eeaa8bf8ad2925dc3ddabb8543ead22",
+      "captures": {
+        "agent.png": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+        "breach.png": "22d45e2a48f6d8db586790068ca3f79ec8e92c3bbbb6b65aff0a1eb155f6f5cf",
+        "missions.png": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+        "outcome.png": "d00452d94093d749e349e11eb529a2bb5d1a20fd0406065f894b5e371666d999",
+        "result.png": "8646f37df674c512e478a9e235d5956eea4ede702e6fefd176554dd352605351"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "70d908e4569e2eeda9a93cbe829cb5dcfb99c51c6b08a8cdcf42005c922543f9",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "e981e17c832e438f79d1d9be69b3a1f78f6d855324d8f245aeb65a5e784d16b0",
+          "size": "800x600"
+        },
+        {
+          "name": "missions",
+          "sha256": "73a1dcd79e59539f39c818632b0478ee7269024bd075525731777c5a9ae7838e",
+          "size": "800x600"
+        },
+        {
+          "name": "breach",
+          "sha256": "22d45e2a48f6d8db586790068ca3f79ec8e92c3bbbb6b65aff0a1eb155f6f5cf",
+          "size": "800x600"
+        },
+        {
+          "name": "outcome",
+          "sha256": "d00452d94093d749e349e11eb529a2bb5d1a20fd0406065f894b5e371666d999",
+          "size": "800x600"
+        },
+        {
+          "name": "result",
+          "sha256": "8646f37df674c512e478a9e235d5956eea4ede702e6fefd176554dd352605351",
+          "size": "800x600"
+        },
+        {
+          "name": "agent-result",
+          "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents poisoned the water supply of Hilltop.\nRecommended research: Advance 47."
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+          "gold": 10023,
+          "units": 1,
+          "towns": [
+            "Homeland"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-missions.json",
+    "unavailable": "build/m5a/foreignpoison1200-9/receipt.json",
+    "originalSha256": "9d958aac1714ecbd62f8083d10268d619b285ee576d435357d24c37a48f741ab",
+    "observedSha256": "1422c10d52cb48fdedd80c8b83e235a442a693384cae9f8fffefcd1d7591de29",
+    "case": "poison",
+    "width": 1200,
+    "replacement": {
+      "path": "build/m5a/corrections/audit1-poison-1200/receipt.json",
+      "sha256": "55811d1ca336ff96a00b0630562f72156a73d274301abf50a2575736243b045e",
+      "captures": {
+        "agent.png": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+        "breach.png": "3651f432079dd78baf2262dfefebf374181b55c9863ae752ecfcacaa0d226d44",
+        "missions.png": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+        "outcome.png": "2d4be32b804a432c019ace0a0aec9e9ddca9c32ea3de1ae21184a686516e33ac",
+        "result.png": "0c1ac856bceb6ceee3ebee94ccd0cadee04ddc8e2fa0e0996f16df4ef799baf3"
+      },
+      "driver": "5f87b3ed6f50ac95a0f75cc9d76be4af5226e9799de2c20f75d6834dde4cf6ec",
+      "fixture": "e1929de6c22911b0019d4c1de8cecc92d5606ba36bf75967b3e7872179c2eac2",
+      "checks": [
+        {
+          "name": "agent",
+          "sha256": "de5d1cdac6ccb52d6b404574dbc4752d33dce5ee74cef867aa151625da811ff0",
+          "size": "1200x850"
+        },
+        {
+          "name": "missions",
+          "sha256": "12df501e608627cf4b67436c24bf7d6ee59359b562b160b65a6c9d2b87fbc6c5",
+          "size": "1200x850"
+        },
+        {
+          "name": "breach",
+          "sha256": "3651f432079dd78baf2262dfefebf374181b55c9863ae752ecfcacaa0d226d44",
+          "size": "1200x850"
+        },
+        {
+          "name": "outcome",
+          "sha256": "2d4be32b804a432c019ace0a0aec9e9ddca9c32ea3de1ae21184a686516e33ac",
+          "size": "1200x850"
+        },
+        {
+          "name": "result",
+          "sha256": "0c1ac856bceb6ceee3ebee94ccd0cadee04ddc8e2fa0e0996f16df4ef799baf3",
+          "size": "1200x850"
+        },
+        {
+          "name": "agent-result",
+          "log": "Your Unit 47 escaped and will become a veteran. Destination: Homeland.\nYour agents poisoned the water supply of Hilltop.\nRecommended research: Advance 47."
+        },
+        {
+          "name": "mission-result",
+          "strip": "End of turn  ·  Your Unit 47 escaped and will become a veteran. Destination: Homeland.",
+          "gold": 10023,
+          "units": 1,
+          "towns": [
+            "Homeland"
+          ]
+        }
+      ]
+    },
+    "build": "079a5f19f052d2f9b7ad1c737c4edf3202498a21943b533e3b2cf8eaa4b20f23"
+  },
+  {
+    "manifest": "m5a-mode61-controls.json",
+    "unavailable": "build/m5a/ship-regmode61/desktop-bindings.identity.json",
+    "originalSha256": "277cb97b35254c058eae510adb10b5a4a1d4475634bbcd61203bc747ed8dd140",
+    "observedSha256": "41996800fa163b864e743cd78f512f2b61871ae2949b4b07c68aafcb283b3374",
+    "case": "desktop-bindings",
+    "replacement": {
+      "path": "build/m5a/ship-regaudit2/desktop-bindings.identity.json",
+      "sha256": "c9b41f8ae6e0ef50c58e92e76b04e5a0aa921cc83a0abe4c9720c220f8033876"
+    },
+    "result": {
+      "path": "build/m5a/ship-regaudit2/desktop-bindings.json",
+      "sha256": "946795dfc984fd6ed44412855981aa73a2a8e051c1c0c14d369603600502ba11"
+    },
+    "checks": {
+      "passed": true,
+      "handoffs": [
+        {
+          "outgoing": 1,
+          "incoming": 2,
+          "concealed": true,
+          "staleInteraction": 1
+        },
+        {
+          "outgoing": 2,
+          "incoming": 1,
+          "concealed": true,
+          "staleInteraction": 2
+        }
+      ]
+    }
+  },
+  {
+    "manifest": "m5a-mode61-controls.json",
+    "unavailable": "build/m5a/ship-regmode61/desktop-hotseat-owner.identity.json",
+    "originalSha256": "b399f9bdf8954c191696e03305b3e53050af4833dc63db556227f9d5f017f92a",
+    "observedSha256": "df0750f8ee5f92e8fdddad411a0a268e141c26e74c429204dad3ef6e3eb774ad",
+    "case": "desktop-hotseat-owner",
+    "replacement": {
+      "path": "build/m5a/ship-regaudit2/desktop-hotseat-owner.identity.json",
+      "sha256": "be44afc00c916a2cd236f120e5f4e2ace31387afa05dd1cf96301d1d463b1b45"
+    },
+    "result": {
+      "path": "build/m5a/ship-regaudit2/desktop-hotseat-owner.json",
+      "sha256": "ae0e98475b17855f82ac6a73e99242dc9c88e4c0003475914fd02ec0543eb754"
+    },
+    "checks": {
+      "passed": true,
+      "authentication": true,
+      "timerExpiry": true,
+      "throneTimer": false,
+      "nextSeat": 2,
+      "cancelledCandidate": true
+    }
+  },
+  {
+    "manifest": "m5a-mode61-controls.json",
+    "unavailable": "build/m5a/ship-regmode61/desktop-editor.identity.json",
+    "originalSha256": "081503d75b1734935de50a33f3e34b04de39b4010735463478727cb9d25cb546",
+    "observedSha256": "c93b0e4388e963ad2afd8babd7fc853e67b7263eb87ac01b0fee83e48e8f6f61",
+    "case": "desktop-editor",
+    "replacement": {
+      "path": "build/m5a/ship-regaudit2/desktop-editor.identity.json",
+      "sha256": "9b957a106d2b0a325492e30514a9b32d66c2d715e227ac670144275279e70990"
+    },
+    "result": {
+      "path": "build/m5a/ship-regaudit2/desktop-editor.json",
+      "sha256": "0dd6487580bd3628d2cdb6102e40d60e269e24fd357378455e36514b1d1d325b"
+    },
+    "checks": 5204
+  }
+]
