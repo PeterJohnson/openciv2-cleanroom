@@ -1723,11 +1723,28 @@ internal static class DesktopHutMoveFiles
                         }
                         world.Globals.GameOptions.Wait = true;
                         world.Entities.Units.At(settler.Slot).Home = city;
-                        if (order is "tradehome" or "rehome" or "credit")
+                        if (order is "links" or "gap" or "tradehome" or "rehome" or "credit")
                         {
                             var port = towns.Create(observer, from) ?? throw new InvalidOperationException("No home city");
                             world.Entities.Cities.At(port).Name = "Harbor";
                             world.Entities.Cities.At(port).ShieldBox = 3;
+                            if (order is "links" or "gap")
+                            {
+                                ref var harbor = ref world.Entities.Cities.At(port);
+                                harbor.RouteCount = 1;
+                                harbor.RoutePartners[0] = city;
+                                harbor.RouteGoods[0] = 0;
+                                var middle = new MapPoint(from.X + x / 2, from.Y);
+                                world.Map.TileAt(middle).Terrain = Terrain.Grassland;
+                                world.Map.TileAt(middle).Region = site.Region;
+                                foreach (var point in new[] { from, middle, destination })
+                                { MapKnowledge.Explore(world, observer.Value, point); }
+                                world.Map.TileAt(middle).Features = MapFeatures.Road;
+                                world.Map.RememberedLayer(observer.Value)[world.Map.Geometry.TileIndex(middle)!.Value] =
+                                    order == "links" ? MapFeatures.Road : MapFeatures.None;
+                                var stale = game.Player.ObserveTradePaths(new(port, harbor.Token), ulong.MaxValue);
+                                if (stale.Count != 0) { throw new InvalidDataException("Stale map returned trade links"); }
+                            }
                         }
                     }
                     if (order is null) world.Map.TileAt(new(from.X + x / 2, from.Y)).Features |= MapFeatures.Pollution;

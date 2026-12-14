@@ -1937,6 +1937,7 @@ public static partial class FoundationSuite
         ("C03.loss-examples", CityLossPublishedExamples),
         ("C03.production-pollution-waste", CityIndustrialPollutionWaste),
         ("C03.capital-raw-overlap", CityCapitalAndRawOverlap),
+        ("P02.trade-map-disclosure", TradeMapDisclosure),
         ("U03.road-connection-semantics", CityRoadConnectionSemantics),
         ("C03.food-route-multiplicity", CityFoodRouteMultiplicity),
         ("C03.distribution-rates-specialists", CityDistributionRatesAndSpecialists),

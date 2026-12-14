@@ -435,6 +435,13 @@ public sealed partial class SessionRuntime : IDisposable
                 new(current.Identity, current.Session, current.Revision, grant.Identity.Observer));
         }
 
+        public OwnedList<MapPath> ObserveTradePaths(CityTarget city, ulong revision)
+        {
+            var (current, grant) = Checked();
+            return current.Revision != revision ? OwnedList<MapPath>.Empty :
+                MapProjection.TradePaths(current.World, grant.Identity, revision, current.Process.Rules, city);
+        }
+
         public MapObservation? ObserveMap()
         {
             var (current, grant) = Checked();

@@ -3,6 +3,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Query;
 
 namespace OpenCiv2.FoundationCases;
 
@@ -106,6 +107,42 @@ public static partial class FoundationSuite
         f.AddCity(2, 1, new(20, 6)); BuildingQueries.SetBuilding(f.World, new(2), BuildingIds.Palace, true);
         f.AddCity(3, 1, new(8, 18)); BuildingQueries.SetBuilding(f.World, new(3), BuildingIds.Palace, true);
         e.CapitalAndOverlap(new(0)); Equal((CitySlot?)new CitySlot(2), w.CapitalCity); Equal(9, w.CapitalDistance); // First equal-distance palace.
+    }
+
+    private static void TradeMapDisclosure()
+    {
+        var f = WorkingFixture();
+        var w = f.World;
+        var identity = new ClientIdentity(new(1), new(1), new(1), new(1), new(1));
+        CityTarget source = new(new(0), new(1));
+        var middle = new MapPoint(10, 6);
+        f.AddCity(1, 2, new(12, 6));
+        ref var home = ref w.Entities.Cities.Storage[0];
+        home.RouteCount = 3;
+        home.RoutePartners[0] = home.RoutePartners[1] = new(1);
+        home.RoutePartners[2] = new(999);
+        Equal(0, MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source).Count);
+        w.Entities.Cities.Storage[1].KnownTo = CivilizationSet.Only(1);
+        Equal(0, MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source with { Token = new(9) }).Count);
+        Equal(0, MapProjection.TradePaths(w, identity with { Observer = new(2) }, 1, f.Process.Rules, source).Count);
+
+        var missing = MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source);
+        Equal(2, missing.Count);
+        Equal(MapPathKind.TradePartner, missing[0].Kind);
+        Equal(MapPathKind.TradeBonusUnsatisfied, missing[1].Kind);
+        Equal(middle, missing[1].Points[1]);
+        w.Map.TileAt(middle).Features = MapFeatures.Road | MapFeatures.Railroad | MapFeatures.Unit;
+        w.Map.TileAt(middle).Owner = 2;
+        Equal(missing, MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source));
+        w.Map.RememberedLayer(1)[w.Map.Geometry.TileIndex(middle)!.Value] = MapFeatures.Road;
+        w.Paths.Owner = 4;
+        var before = w.Paths.Capture();
+        var connected = MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source);
+        Equal(MapPathKind.TradeBonusSatisfied, connected[1].Kind);
+        Sequence(new[] { home.Position, middle, new MapPoint(12, 6) }, connected[1].Points);
+        Equal(before, w.Paths.Capture());
+        w.Map.TileAt(new(12, 6)).RevealedTo = default;
+        Equal(0, MapProjection.TradePaths(w, identity, 1, f.Process.Rules, source).Count);
     }
 
     private static void CityRoadConnectionSemantics()

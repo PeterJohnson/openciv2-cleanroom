@@ -41,6 +41,9 @@ public interface IPlayerClient
     /// </summary>
     MapObservation? ObserveMap();
 
+    /// <summary>Known partners and U03 estimates from this observer's map at the requested revision.</summary>
+    OwnedList<MapPath> ObserveTradePaths(CityTarget city, ulong revision) => OwnedList<MapPath>.Empty;
+
     /// <summary>Returns the observer's status and city-window data in a supported local game.</summary>
     LocalPlayObservation? ObserveLocalPlay() => null;
 

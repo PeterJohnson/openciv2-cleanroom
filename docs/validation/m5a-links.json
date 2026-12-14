@@ -1,0 +1,250 @@
+[
+  {
+    "path": "build/m5a/motionlinks800-2/receipt.json",
+    "sha256": "db1d1d7261c32631a1d7038fe9fdf3656c3be0f823d6aa821bdfc6371bfa7a78",
+    "driver": "2c8445df7abb4fb3c78e77df2ee1a7743ad625457270933644ef45da2704f1be",
+    "fixture": "28567014fc0f4a4b0026b19f05899f41ad0bf46f275bfc535054f181cc422b64",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "a3e7de38ac4a7e5bc130bda2f2d54691db60f3b46f8495c32de24d4fb63efb15",
+        "size": "800x600"
+      },
+      {
+        "name": "away",
+        "sha256": "e3cd7d99526e0453f64e772054d7b9ea8e5cb36c594c7f1fbfc64efeada162ec",
+        "size": "800x600"
+      },
+      {
+        "name": "restored",
+        "sha256": "7724643f4395429ed39bf72b5cc2202d968ecddc5bb081684dc6c9eaf2ab03b1",
+        "size": "800x600"
+      },
+      {
+        "name": "links",
+        "paths": [
+          {
+            "kind": "TradePartner",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          },
+          {
+            "kind": "TradeBonusSatisfied",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 24,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          }
+        ],
+        "cursorAway": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "85f3733678d6cabe7e9ef879dacd533a642b1d2cd7df69486b43716ec7d4f96f"
+  },
+  {
+    "path": "build/m5a/motionlinks1200-2/receipt.json",
+    "sha256": "2d2a05b47e8d0ee1fb2bedcda6c51d270b15689d6ec4d485c6765bef46530126",
+    "driver": "2c8445df7abb4fb3c78e77df2ee1a7743ad625457270933644ef45da2704f1be",
+    "fixture": "0e2bbfbe6186f2591cb4d10751a85f2f097e20d405b73d65be783871c8799f89",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "1483f907d24cd622d64f4855ba3b50833559053eea2407d30e46f0ba42bf937c",
+        "size": "1200x850"
+      },
+      {
+        "name": "away",
+        "sha256": "cab467ed1be473559e26be4484ff1e9ebf4028c71e09a1eff97b98a65ad269b2",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored",
+        "sha256": "801a7407c3c1dbd836ecd9d82f0057d5c61556bcdae49324b782f27fe77f530d",
+        "size": "1200x850"
+      },
+      {
+        "name": "links",
+        "paths": [
+          {
+            "kind": "TradePartner",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          },
+          {
+            "kind": "TradeBonusSatisfied",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 24,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          }
+        ],
+        "cursorAway": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "85f3733678d6cabe7e9ef879dacd533a642b1d2cd7df69486b43716ec7d4f96f"
+  },
+  {
+    "path": "build/m5a/motiongap800-2/receipt.json",
+    "sha256": "bcd1054c754f35e9d296b52d7e82336e32d0cea6e9a7e410733422d2d61c3c48",
+    "driver": "2c8445df7abb4fb3c78e77df2ee1a7743ad625457270933644ef45da2704f1be",
+    "fixture": "2a135850a79306517a428488ff77d0d8c0016c25bb24edce0094ac5045ba8d18",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "4cc2fdb9fa904ef169f085334a39aef9ca608d29fd6413f08940dd362cdc6e73",
+        "size": "800x600"
+      },
+      {
+        "name": "away",
+        "sha256": "6cbc0bdc7462986cd2649fc52dd5f2e58ddbd637b2749ff110cde90c83507726",
+        "size": "800x600"
+      },
+      {
+        "name": "restored",
+        "sha256": "39371c48aab74030000f1c4115816649293420eac12f4a540c02b9a03060d017",
+        "size": "800x600"
+      },
+      {
+        "name": "gap",
+        "paths": [
+          {
+            "kind": "TradePartner",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          },
+          {
+            "kind": "TradeBonusUnsatisfied",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 24,
+                "Y": 20
+              }
+            ]
+          }
+        ],
+        "cursorAway": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "85f3733678d6cabe7e9ef879dacd533a642b1d2cd7df69486b43716ec7d4f96f"
+  },
+  {
+    "path": "build/m5a/motiongap1200-2/receipt.json",
+    "sha256": "26b248e49cb7dea763bd680d9b314ad1d051cf47a43ae5ab2bc2b29e950349dd",
+    "driver": "2c8445df7abb4fb3c78e77df2ee1a7743ad625457270933644ef45da2704f1be",
+    "fixture": "1ac1172664ef817ba32c1cba5649f5f8c02b6505aa499a606d9321c53249bcdc",
+    "checks": [
+      {
+        "name": "initial",
+        "sha256": "4a1103d9f6e1d3563b9bc496bec35c16f41856c3a0c7b3adb23edae1c1f30c55",
+        "size": "1200x850"
+      },
+      {
+        "name": "away",
+        "sha256": "60eb677e047c2012194274d1df4d32dd51a64a0212e599d8c92b8fbeffdb9314",
+        "size": "1200x850"
+      },
+      {
+        "name": "restored",
+        "sha256": "666389bc366f91a6e4b4ef0405514073a208e768acc3b60eda63f3c9233425ae",
+        "size": "1200x850"
+      },
+      {
+        "name": "gap",
+        "paths": [
+          {
+            "kind": "TradePartner",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 26,
+                "Y": 20
+              }
+            ]
+          },
+          {
+            "kind": "TradeBonusUnsatisfied",
+            "points": [
+              {
+                "X": 22,
+                "Y": 20
+              },
+              {
+                "X": 24,
+                "Y": 20
+              }
+            ]
+          }
+        ],
+        "cursorAway": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "85f3733678d6cabe7e9ef879dacd533a642b1d2cd7df69486b43716ec7d4f96f"
+  }
+]

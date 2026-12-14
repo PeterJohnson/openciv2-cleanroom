@@ -32,6 +32,10 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly MusicControls? music;
     private IPlayerClient? boundPlayer;
     private MapObservation? editorMap;
+    private MapObservation? tradeSource, tradeMap;
+    private MapPoint tradeOrigin;
+    private string? tradeHint;
+
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
@@ -1657,6 +1661,29 @@ internal sealed partial class SinglePlayerView : UserControl
             _ => error.Code
         };
 
+    private MapObservation? WithTradeLinks(MapObservation? source)
+    {
+        if (source is null || boundPlayer is null || source.Identity != boundPlayer.Identity)
+        { return source; }
+        if (ReferenceEquals(source, tradeSource) && tradeOrigin == presentation.Cursor)
+        { return tradeMap; }
+        tradeSource = tradeMap = source;
+        tradeOrigin = presentation.Cursor;
+        tradeHint = null;
+        if (source.Cities.FirstOrDefault(c => c.Position == tradeOrigin && c.Details?.Knowledge == CityKnowledge.Own) is { } city &&
+            boundPlayer.ObserveTradePaths(new(city.Slot, city.Token), source.Revision) is { Count: > 0 } paths)
+        {
+            var names = paths.Where(p => p.Kind == MapPathKind.TradePartner)
+                .Select(p => source.Cities.First(c => c.Position == p.Points.Last()).Name);
+            var key = paths.Any(p => p.Kind == MapPathKind.TradeBonusSatisfied)
+                ? paths.Any(p => p.Kind == MapPathKind.TradeBonusUnsatisfied) ? "Green link · Dashed gap" : "Green road link"
+                : paths.Any(p => p.Kind == MapPathKind.TradeBonusUnsatisfied) ? "Dashed road gap" : "Partner only";
+            tradeHint = $"Known trade · {string.Join(", ", names)} · {key}";
+            tradeMap = source with { Annotations = (source.Annotations ?? MapAnnotations.Stock) with { Paths = paths }, Delta = null };
+        }
+        return tradeMap;
+    }
+
     private void Refresh()
     {
         RefreshGraphics();
@@ -1701,7 +1728,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         bool reboundMap = map.Scene is { } previousScene && observedMap?.Identity != previousScene.Map.Identity;
         var before = map.Scene;
-        map.Show(observedMap);
+        map.Show(WithTradeLinks(observedMap));
         if (presentation.Slide is { } slide)
         {
             presentation.ClearSlide();
@@ -1888,6 +1915,7 @@ internal sealed partial class SinglePlayerView : UserControl
             : map.Targeting ? "Go to — click a destination or press Esc to cancel"
             : !string.IsNullOrEmpty(message.Text) ? message.Text
             : guidePanel.IsVisible ? (waiting ? "End of turn  ·  " : "") + "Esc  ·  Dismiss tip"
+            : map.Scene is not null && tradeHint is not null && !map.Display.Bare ? tradeHint
             : waiting ? "End of turn  ·  " + (view.Notices?.Items.LastOrDefault()?.Text ?? "Review your cities or finish the turn")
             : view.Command?.Interaction?.Spec.Prompt
             ?? view.Notices?.Items.LastOrDefault()?.Text ?? (play?.CanAct == true ? "Ready for orders" : "Waiting for turn");
@@ -1938,7 +1966,9 @@ internal sealed partial class SinglePlayerView : UserControl
         previewCouncil = null;
         lastMovement = null;
         panel.Bind(current);
-        editorMap = null;
+        editorMap = tradeSource = tradeMap = null;
+        tradeOrigin = default;
+        tradeHint = null;
         revision = null;
         updating = true;
         try
@@ -2164,6 +2194,8 @@ internal sealed partial class SinglePlayerView : UserControl
         mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
         targeting = boundPlayer is null ? null : map.TargetSnapshot,
         terrainOnly = boundPlayer is not null && map.Display.Bare,
+        tradePaths = boundPlayer is null ? null : map.Scene?.Annotations.Paths?.Select(path =>
+            new { kind = path.Kind.ToString(), points = path.Points.ToArray() }).ToArray(),
         radiusShown = boundPlayer is not null && map.Display.CityRadius,
         ownershipShown = boundPlayer is not null && map.Display.Ownership,
         gridShown = boundPlayer is not null && map.Display.Grid,

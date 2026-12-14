@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | desktop checked | [Title and setup](#title-and-setup), ST01–15 below and [seeded comparison](#seeded-comparison). Independent play review remains in M5a-07. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). Trade overlay review remains. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). Live opponent pacing review remains. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -1741,6 +1741,32 @@ for V04 protests, withdrawal and the DP10 notices.
 The [desktop controls](validation/m5a-encounter-controls.json) cover
 advisors, binding, hotseat and bundled saves. The U02, U06 and V04
 selection passed 265 checks. All 3,324 native cases passed.
+
+## Trade links
+
+[Four X11 runs](validation/m5a-links.json) use `--order links` and
+`--order gap` at 800×600 and 1200×850. Inspect Harbor and Juniper in
+the authored native position. Both have a road between the cities, but
+only the first viewer remembers it. The status strip names Juniper.
+Green marks the connection and a dashed segment shows the first break.
+Switch to View, move one tile away to clear the overlay and return.
+Check the same path points and active unit. The pilot's generic legend
+was replaced with the specific partner and result.
+
+MV20 combines the [coordinate preview](#coordinate-orders) with outgoing
+C07 routes at the inspected owned city. The blue partner line can coincide
+with a green connection. The bonus preview runs U03's selected uniform
+route and obstruction tests on the player's known land, known city sites,
+visible occupants and remembered road network. It is an estimate, not a
+promise of payment or a probe of undisclosed conditions. The tests also
+reject a stale revision, invalid token, foreign source and unknown partner,
+ignore duplicates and hidden changes and preserve the retained path cache.
+
+[Controls](validation/m5a-links-controls.json) include both local modes,
+1,591 advisor checks and 396 bundled checks. Release FoundationProbe
+passed all 3,326 cases including P02.trade-map-disclosure and
+U03.road-connection-semantics. Local links-final-native.json SHA256
+`52c5e53a22fb3615ca223a1a48386127067869eb88ea5dd256bcdf7b9a07775e`.
 
 ## Display layers
 

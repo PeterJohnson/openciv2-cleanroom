@@ -1692,6 +1692,24 @@ def check_order(driver, window, wait, read, capture, checks, variant):
     old = actor(initial)
     assert old['Home'] == city(initial, 'Juniper')['Slot']
     capture('initial')
+    if variant in ("links", "gap"):
+        paths = wait(lambda s: s.get("tradePaths"))["tradePaths"]
+        expected = "TradeBonusSatisfied" if variant == "links" else "TradeBonusUnsatisfied"
+        assert [p["kind"] for p in paths] == ["TradePartner", expected], paths
+        assert paths[0]["points"] == [city(initial, name)["Position"] for name in ("Harbor", "Juniper")]
+        assert len(paths[1]["points"]) == (3 if variant == "links" else 2)
+        driver.key("v")
+        wait(lambda s: s["mode"] == "View")
+        driver.key("Left")
+        away = wait(lambda s: not s.get("tradePaths") and s["cursor"] != initial["cursor"])
+        capture("away")
+        driver.key("Right")
+        restored = wait(lambda s: s.get("tradePaths") == paths)
+        assert restored["play"]["ActiveUnit"] == active and restored["cursor"] == initial["cursor"]
+        assert "Juniper" in restored["strip"] and ("Green road link" if variant == "links" else "Dashed road gap") in restored["strip"]
+        capture("restored")
+        checks.append(dict(name=variant, paths=paths, cursorAway=away["cursor"]))
+        return
     if variant in ('credit','remove'):
         inside = variant == 'credit'
         for route in ('key','mnemonic','menu'):
@@ -2389,7 +2407,7 @@ def main():
     variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
-    variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
+    variants.add_argument('--order', choices=['links','gap','rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)

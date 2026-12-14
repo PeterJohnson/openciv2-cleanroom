@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
@@ -204,6 +205,61 @@ public static class MapProjection
         }
         return new(identity, revision, geometry.Width, geometry.Height, world.Globals.Rules.FlatWorld,
             new(tiles), new(units), new(cities), new(new(colors), active));
+    }
+
+    /// <summary>MV20 shows outgoing C07 links of one owned city. Compute a road
+    /// estimate only on disclosed land, with remembered improvements and known
+    /// occupants. Neither live hidden infrastructure nor hidden units enter U03.</summary>
+    public static OwnedList<MapPath> TradePaths(GameState world, ClientIdentity identity, ulong revision,
+        RuleState rules, CityTarget source)
+    {
+        var pool = world.Entities.Cities;
+        if (!pool.Live(source.Slot))
+        { return OwnedList<MapPath>.Empty; }
+        ref readonly var origin = ref pool.At(source.Slot);
+        if (origin.Token != source.Token || origin.Owner != identity.Observer ||
+            unchecked((sbyte)origin.RouteCount) <= 0 || Observe(world, identity, revision, rules) is not { } view)
+        { return OwnedList<MapPath>.Empty; }
+
+        var shape = world.Map.Geometry;
+        bool Known(MapPoint point) => shape.TileIndex(point) is int index && view.Tiles[index].Terrain.HasValue;
+        if (!Known(origin.Position))
+        { return OwnedList<MapPath>.Empty; }
+        var disclosed = new MapStorage(new());
+        disclosed.Allocate(shape);
+        for (int i = 0; i < view.Tiles.Count; ++i)
+        {
+            var tile = view.Tiles[i];
+            // U03's Warriors flood cannot walk through unexplored cells.
+            disclosed.Tiles[i].Terrain = tile.Terrain is { } terrain ? (Terrain)terrain : Terrain.Ocean;
+            disclosed.Tiles[i].Features = tile.Improvements & (MapFeatures.Road | MapFeatures.Railroad);
+        }
+        foreach (var unit in view.Units)
+        {
+            ref var tile = ref disclosed.TileAt(unit.Position);
+            tile.Owner = unit.Owner.Value;
+            tile.Features |= MapFeatures.Unit;
+        }
+        foreach (var city in view.Cities)
+        {
+            ref var tile = ref disclosed.TileAt(city.Position);
+            tile.Owner = view.Tiles[shape.TileIndex(city.Position)!.Value].Ownership.Value?.Owner?.Value;
+            tile.Features |= MapFeatures.CitySite;
+        }
+
+        var paths = new List<MapPath>();
+        var seen = new HashSet<CitySlot>();
+        for (int i = 0; i < Math.Min((int)origin.RouteCount, CityLimits.TradeRoutes); ++i)
+        {
+            if (origin.RoutePartners[i] is not { } other || other == source.Slot || !seen.Add(other) ||
+                view.Cities.FirstOrDefault(c => c.Slot == other) is not { } partner || !Known(partner.Position))
+            { continue; }
+            paths.Add(new(MapPathKind.TradePartner, new([origin.Position, partner.Position])));
+            if (RoadConnections.Preview(disclosed, view.Flat, rules.Definitions, identity.Observer,
+                origin.Position, partner.Position, owner => world.Civilizations[identity.Observer.Value].Treaties[owner].Alliance) is { } bonus)
+            { paths.Add(bonus); }
+        }
+        return new(paths);
     }
 
     // Remembered occupancy does not authorize disclosing a current unit.

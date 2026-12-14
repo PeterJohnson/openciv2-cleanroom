@@ -9,14 +9,29 @@ public static class RoadConnections
 {
     public static int Query(GameState world, RuleTables rules, int civilization, MapPoint source, MapPoint target)
     {
-        var map = world.Map;
-        bool flat = world.Globals.Rules.FlatWorld;
+        return Evaluate(world.Map, world.Globals.Rules.FlatWorld, rules, world.Paths, civilization, source, target,
+            owner => world.Civilizations[civilization].Treaties[owner].Alliance, null);
+    }
+
+    /// <summary>Trace U03 on a caller's disclosed map. Includes the first obstruction.
+    /// Never reuse or update the simulation's retained search.</summary>
+    public static MapPath? Preview(MapStorage disclosed, bool flat, RuleTables rules, CivilizationSlot viewer,
+        MapPoint source, MapPoint target, Func<int, bool> allied)
+    {
+        List<MapPoint> points = [source];
+        int result = Evaluate(disclosed, flat, rules, new(), viewer.Value, source, target, allied, points);
+        return points.Count < 2 ? null : new(result > 0 ? MapPathKind.TradeBonusSatisfied :
+            MapPathKind.TradeBonusUnsatisfied, new(points));
+    }
+
+    private static int Evaluate(MapStorage map, bool flat, RuleTables rules, GenerationPathWorkspace paths,
+        int civilization, MapPoint source, MapPoint target, Func<int, bool> allied, List<MapPoint>? points)
+    {
         if (map.LandRegion(source) != map.LandRegion(target) || map.Geometry.StepDistance(source, target, flat) >= 23)
         {
             return 0;
         }
 
-        var paths = world.Paths;
         paths.UniformCost = paths.RoadsOnly = true;
         paths.Owner = -1;
         paths.Goal = target;
@@ -38,15 +53,16 @@ public static class RoadConnections
                 break;
             }
 
+            points?.Add(current);
             if (current == target || map.CityOwner(current) == civilization)
             { blocked = false; break; }
-            if (map.CityOwner(current) is { } cityOwner && !world.Civilizations[civilization].Treaties[cityOwner].Alliance)
+            if (map.CityOwner(current) is { } cityOwner && !allied(cityOwner))
             {
                 break;
             }
 
             if (map.CityOrUnitOwner(current) is > 0 and var owner && owner != civilization
-                && !world.Civilizations[civilization].Treaties[owner].Alliance)
+                && !allied(owner))
             {
                 break;
             }
