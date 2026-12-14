@@ -38,13 +38,29 @@ public sealed partial class SeamApp : Application
         if (TopLevel.GetTopLevel(source) is not Window parent || StockMedia is null || AudioDecoder is null)
         { return; }
         var view = new MediaLibraryView(StockMedia, AudioDecoder, Media, Video);
-        var window = new Window { Title = "OpenCiv2 · Media", Width = 760, Height = 680, MinWidth = 480, MinHeight = 450, Content = view };
+        var window = CreateMediaWindow(view);
         ++mediaPreviews;
         window.Closed += (_, _) => { view.Stop(); --mediaPreviews; };
         try
         { window.Show(parent); }
         catch { --mediaPreviews; throw; }
     }
+    internal static Window CreateMediaWindow(MediaLibraryView view)
+    {
+        var window = new Window
+        {
+            Title = "OpenCiv2 · Media",
+            Width = 584,
+            MinWidth = 440,
+            MaxHeight = 540,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new ScrollViewer { Content = view }
+        };
+        window.Opened += (_, _) => view.Selection.Focus();
+        return window;
+    }
+
     public static async Task ConfigureServicesAsync(IByteStore storage, IFileTransfer? transfer = null,
         IPlatformClock? clock = null, IPresentationMedia? media = null, IPresentationVideo? video = null)
     {

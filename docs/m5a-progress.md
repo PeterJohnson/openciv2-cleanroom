@@ -1550,6 +1550,20 @@ the package supplying its document. [Owner and restoration checks](validation/m5
 161 focused F06/S01/P05 checks, both format verifications and Release build
 passed. This covers the local Linux chooser, without additional platform claims.
 
+## Media window
+
+[More → Media](validation/m5a-media-window.json) opened a 584 × 225
+window at both desktop sizes. The previous 760 × 680 preview reserved
+empty video space even for sounds. Reviewed the new compact selector,
+playback buttons and status line, then used Escape and continued to New
+Game. The [supplemental actions](#supplemental-actions) runs retain the
+earlier window manager close check. The same build passed 22 silent media
+checks with the production window. Inspected the Pyramids and herald
+frames with the extra space used for video. This checks layout and playback
+control, without making an audible output claim.
+[Bindings, private handoff and bundled save controls](validation/m5a-mediadesk-controls.json)
+also passed.
+
 ## Supplemental actions
 
 [18 X11 sessions](validation/m5a-more.json) at 800×600 and 1200×850

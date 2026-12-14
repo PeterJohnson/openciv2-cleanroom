@@ -1,0 +1,514 @@
+{
+  "sessions": [
+    {
+      "path": "build/m5a/motionmore800-7/receipt.json",
+      "sha256": "3405c9d12ea35f313c0aed1e0ef661262b8241e519acd8fa9165b4630c42975c",
+      "driver": "371b33e25b947819bbde02d3bfb9ef4ac29efa5a829cc7213b7b85db109e4586",
+      "fixture": "aa704917891c2585ca55aad8f5e816c64c827748bcc4714b35a9776374067c47",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "15c388447900d6b48a2aa0bd916e7e710d8d03072e035283065a2e63cd129ed3",
+          "size": "800x600"
+        },
+        {
+          "name": "select",
+          "sha256": "15ee79b2660a47a797d4a420bfd6a065332e49803bb557403401ad468d60d910",
+          "size": "800x600"
+        },
+        {
+          "name": "selected-menu",
+          "sha256": "37e9d148171300b1720eeadd9eb981938306157313567c8ade2bd640c7a64428"
+        },
+        {
+          "name": "more-city.manage",
+          "sha256": "504dc6604d21bb1b71186b6b8a7fbe42316ec391007e96ae553ad0a72ebc5c5d",
+          "size": "800x600"
+        },
+        {
+          "name": "city.manage",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 5,
+          "outcome": "Ready for orders"
+        },
+        {
+          "name": "more-city.prepare",
+          "sha256": "869a24d2a83171d308f8ffdf1ed97a9e85fe307c231e37030ff37e3012dca782",
+          "size": "800x600"
+        },
+        {
+          "name": "city.prepare",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 6,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+        },
+        {
+          "name": "more-city.production.choose",
+          "sha256": "df66ff2c37562c602682dcb2d5059c76a35e8da1fd3fde13ae0ab1c9bc3c0492",
+          "size": "800x600"
+        },
+        {
+          "name": "city.production.choose",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 7,
+          "outcome": "Choose production for Juniper"
+        },
+        {
+          "name": "more-city.buy",
+          "sha256": "78fee14a0af5bfffa25dc5b76be7dd1228aee868774c866f8057e9b3f7cbe56f",
+          "size": "800x600"
+        },
+        {
+          "name": "city.buy",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 8,
+          "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+        },
+        {
+          "name": "more-city.production.advice",
+          "sha256": "9b54835fda41d6b33a3e36a7327a6b75bd3777b234d408d3ea26984785fb19e4",
+          "size": "800x600"
+        },
+        {
+          "name": "city.production.advice",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 9,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+        },
+        {
+          "name": "more-research.goal",
+          "sha256": "abbddfda5abc0175e7ce2445342112815af8dcc56168b0f2df8660c50d8d3054",
+          "size": "800x600"
+        },
+        {
+          "name": "research.goal",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 10,
+          "outcome": "Choose a research goal to see the advances leading to it."
+        },
+        {
+          "name": "more-civilization.history",
+          "sha256": "71c5851f7dcea53da9d875e8c9e3a61651c461d288df21f829a1369d89d5750a",
+          "size": "800x600"
+        },
+        {
+          "name": "civilization.history",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 11,
+          "outcome": "Power history\nNo completed history samples."
+        },
+        {
+          "name": "more-civilization.hall",
+          "sha256": "ef6a494c4c435e1fc28604043b56f6d895fa60440aec7cf7a2b6e3b0f75d26f4",
+          "size": "800x600"
+        },
+        {
+          "name": "civilization.hall",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 12,
+          "outcome": "Hall of Fame\nNo recorded games."
+        },
+        {
+          "name": "more-trade.commodities",
+          "sha256": "4e1b289a1f8bf68ca50a4682905f96a9f7a05d36672a00eb2ade39e15ecdf04f",
+          "size": "800x600"
+        },
+        {
+          "name": "trade.commodities",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 13,
+          "outcome": "Supply search requires knowledge of Trade."
+        },
+        {
+          "name": "more-encyclopedia",
+          "sha256": "7f03f4dc885199f39004f157d7accb0c3b8e534ca5f2d5cb9e5c597f95a1fe33",
+          "size": "800x600"
+        },
+        {
+          "name": "more-editor",
+          "sha256": "8ff58683e55180b6dde91a6e68bd8218163b52d573e1e666996e7eccdc86ec1a",
+          "size": "800x600"
+        },
+        {
+          "name": "located",
+          "sha256": "77a9744037f14a664ad52df6662a4aefbc4268c95e362f495ac9a78a52be158a",
+          "size": "800x600"
+        },
+        {
+          "name": "save",
+          "sha256": "6eec2d3be11af5d7f56cb04cc31977cdef3a4d82b2d8fd51a02902abaa6e5903"
+        },
+        {
+          "name": "media-window",
+          "sha256": "cc4f011df0f01abd3de2b143e6bd54defe33786869f6d4c322f6c0ccf2cf0ba5"
+        },
+        {
+          "name": "new-game",
+          "sha256": "e621980168cb7d29a197bbeac729dd966c19ac4c71baa3344ce2675f6adade92",
+          "size": "800x600"
+        },
+        {
+          "name": "returned",
+          "sha256": "f195c3abd4881a4356497f9ee112aa40eab1655d15503ac7ab398a37ca82e8cc",
+          "size": "800x600"
+        },
+        {
+          "name": "return-game",
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1890c1c7e0d07213d7e706a958bd03b91728ea2895d7e84e66d7a2677de9d0e9"
+    },
+    {
+      "path": "build/m5a/motionmore1200-7/receipt.json",
+      "sha256": "faafe9025f256bf8b72a41bedf91eb2032828e57a623b13392297f402377091b",
+      "driver": "371b33e25b947819bbde02d3bfb9ef4ac29efa5a829cc7213b7b85db109e4586",
+      "fixture": "a10b276bf72bc72c2e2cf1fb71e78d28d1e89e646aed4f9def1d528e38675c48",
+      "checks": [
+        {
+          "name": "start",
+          "sha256": "02d3bbde9eabb9e0fc4cb9f5a9a005ad03cbe73d291a94ac40c59c7c70cedd64",
+          "size": "1200x850"
+        },
+        {
+          "name": "select",
+          "sha256": "798ce2272e23be03602525a6c7fb5a63e931984c67fe25403a3bd2b8f6e0375b",
+          "size": "1200x850"
+        },
+        {
+          "name": "selected-menu",
+          "sha256": "088c77e497e7532a9bbdbd2928ce3b335a6684695fe5539c8117c8e2f99ae240"
+        },
+        {
+          "name": "more-city.manage",
+          "sha256": "0e5776faccdb0e53b6241755a37133b61a360c02ce27885c637cb0f6f3f86a67",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.manage",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 5,
+          "outcome": "Ready for orders"
+        },
+        {
+          "name": "more-city.prepare",
+          "sha256": "3be336d60991368d1eb449ab40704be2f4d20c88fb9b354dd3f6a5270a5b55ca",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.prepare",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 6,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  City report refreshed"
+        },
+        {
+          "name": "more-city.production.choose",
+          "sha256": "d9d2a524e0ee4219d6918fa4b359dc2555f245bf596457a652c97701613a33b7",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.production.choose",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 7,
+          "outcome": "Choose production for Juniper"
+        },
+        {
+          "name": "more-city.buy",
+          "sha256": "3b1cec5af981d571c672547b778e49eb43ec6b75920dce92c3a3ad6ee8967848",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.buy",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 8,
+          "outcome": "Buying Unit 2 costs 50 gold; treasury has 0."
+        },
+        {
+          "name": "more-city.production.advice",
+          "sha256": "b2b4cded1842041340720e1df84c75b3144b756b496f095c2ff7d70a9cc4d673",
+          "size": "1200x850"
+        },
+        {
+          "name": "city.production.advice",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 9,
+          "outcome": "Juniper  \u00b7  #2  \u00b7  Suggested production  \u00b7  Unit 2"
+        },
+        {
+          "name": "more-research.goal",
+          "sha256": "7fa7e4ed5479bbdd630301559fa019de5ac3f820d92e638d1c148456c2fd92d7",
+          "size": "1200x850"
+        },
+        {
+          "name": "research.goal",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 10,
+          "outcome": "Choose a research goal to see the advances leading to it."
+        },
+        {
+          "name": "more-civilization.history",
+          "sha256": "f4c489e5d89ac067de72abbbe54c115b1bced7c84eeb133f72c9bf766e02dcd8",
+          "size": "1200x850"
+        },
+        {
+          "name": "civilization.history",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 11,
+          "outcome": "Power history\nNo completed history samples."
+        },
+        {
+          "name": "more-civilization.hall",
+          "sha256": "69e32e54641352ddda54ae5647d78db7a28717e83f73f42166d4abb81ebc8055",
+          "size": "1200x850"
+        },
+        {
+          "name": "civilization.hall",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 12,
+          "outcome": "Hall of Fame\nNo recorded games."
+        },
+        {
+          "name": "more-trade.commodities",
+          "sha256": "c5d6876e6072cd8f828689238793513008e2e54e55b5a0c84e974d93c0fa3466",
+          "size": "1200x850"
+        },
+        {
+          "name": "trade.commodities",
+          "target": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "command": 13,
+          "outcome": "Supply search requires knowledge of Trade."
+        },
+        {
+          "name": "more-encyclopedia",
+          "sha256": "23bf1cb7f7f1a0c54f91bb8eec5d955f4891485b5cce3cd34246c799567ad2ae",
+          "size": "1200x850"
+        },
+        {
+          "name": "more-editor",
+          "sha256": "174df7c34394f7e6309200f464249da5901b74c7f9394e90fe0ae2cb94bdf820",
+          "size": "1200x850"
+        },
+        {
+          "name": "located",
+          "sha256": "ea018441f2689da1b864100c1cfc0cdd202040dec5f4b4678c873db2d293e09e",
+          "size": "1200x850"
+        },
+        {
+          "name": "save",
+          "sha256": "0e3142cedcddc3e3d43e658f48c2564489bfc4a05306c94570fd79f080ac3158"
+        },
+        {
+          "name": "media-window",
+          "sha256": "cc4f011df0f01abd3de2b143e6bd54defe33786869f6d4c322f6c0ccf2cf0ba5"
+        },
+        {
+          "name": "new-game",
+          "sha256": "2a2b538afbbdb5c2f41574c8ec72215d304995a6913541133147c893c17c38eb",
+          "size": "1200x850"
+        },
+        {
+          "name": "returned",
+          "sha256": "31eb2d760a383cf9bf7a2a3b9839c7d3286fb675903c4f401c7af8c524c3257d",
+          "size": "1200x850"
+        },
+        {
+          "name": "return-game",
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "city": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          }
+        }
+      ],
+      "sdk": "11.0.101",
+      "build": "1890c1c7e0d07213d7e706a958bd03b91728ea2895d7e84e66d7a2677de9d0e9"
+    }
+  ],
+  "mediaUI": {
+    "passed": true,
+    "audio": "silent",
+    "checks": 22,
+    "captures": {
+      "audio.png": "239983bdb35ccc20ff49a715df300ab8b1cf0c16de0f8b4926410425e51c23e2",
+      "automatic-herald.png": "601187152bc1005e819d91bbd7578e81ff1662628af80fec2d654ee7c3735a64",
+      "automatic-pyramids.png": "7e66b44208561918ea825d8b7f437a7774b519e5b061861b74183a17762cb34e",
+      "herald.png": "bde363b88e2843cf635a11d5e115691bd62c225263bd279d56c387b5aa9370fb",
+      "pyramids.png": "daa6bea401d83fe6ae249f65cb5935060863f77d0407046bca0b4acd30b92e63"
+    }
+  }
+}

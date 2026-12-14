@@ -20,10 +20,11 @@ internal static class DesktopMediaUiChecks
         var stock = StockMedia.Load(name => File.OpenRead(Path.Combine(root, name)));
         var decoder = new NativeVideoDecoder(Path.Combine(AppContext.BaseDirectory, "video/ffmpeg"), Path.Combine(AppContext.BaseDirectory, "video/ffprobe"));
         var view = new MediaLibraryView(stock, decoder.DecodeAudioAsync, new SilentMedia(), new WebpVideoPlayer(new SilentMedia()));
-        var window = new Window { Width = 760, Height = 680, Content = view };
+        var window = SeamApp.CreateMediaWindow(view);
         window.Show(); Dispatcher.UIThread.RunJobs();
         try
         {
+            Capture("audio.png");
             view.Selection.SelectedIndex = 89;
             Task playing = view.PlaySelected();
             Pump(() => view.HasImage || playing.IsCompleted);
@@ -98,14 +99,17 @@ internal static class DesktopMediaUiChecks
                     "greeting and idle use exactly 72 authored frames without playing other responses or answering diplomacy");
                 heraldWindow.Close(); Require(!herald.HasImage && !herald.IsVisible, "herald detach revokes its last portrait");
             });
-            File.WriteAllText(Path.Combine(output, "media-ui.json"), "{\"passed\":true,\"audio\":\"silent\",\"checks\":19}\n");
+            File.WriteAllText(Path.Combine(output, "media-ui.json"), "{\"passed\":true,\"audio\":\"silent\",\"checks\":22}\n");
             Console.WriteLine("Media UI checks passed: " + output);
         }
         finally { view.Stop(); window.Close(); }
         void Capture(string name)
         {
-            view.Measure(new(760, 680)); view.Arrange(new(0, 0, 760, 680)); view.UpdateLayout();
-            using var bitmap = new RenderTargetBitmap(new(760, 680), new(96, 96));
+            view.Measure(new(584, double.PositiveInfinity));
+            int height = (int)Math.Ceiling(view.DesiredSize.Height);
+            Require(height > 0 && height <= (view.HasImage ? 540 : 280), $"media content height {height}");
+            view.Arrange(new(0, 0, 584, height)); view.UpdateLayout();
+            using var bitmap = new RenderTargetBitmap(new(584, height), new(96, 96));
             bitmap.Render(view); bitmap.Save(Path.Combine(output, name), PngBitmapEncoderOptions.Default);
         }
         static void Pump(Func<bool> done)

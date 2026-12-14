@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -20,7 +21,7 @@ internal sealed class MediaLibraryView : StackPanel
     internal Button Play { get; } = new() { Content = "Play" };
     internal Button StopButton { get; } = new() { Content = "Stop", IsEnabled = false };
     internal TextBlock Status { get; } = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly Image image = new() { Height = 360, Stretch = Stretch.Uniform };
+    private readonly Image image = new() { Height = 264, IsVisible = false, Stretch = Stretch.Uniform };
     private readonly StockMedia stock;
     private readonly Func<ReadOnlyMemory<byte>, CancellationToken, Task<PcmAudio>> decode;
     private readonly IPresentationMedia audio;
@@ -37,25 +38,68 @@ internal sealed class MediaLibraryView : StackPanel
         this.decode = decode;
         this.audio = audio;
         this.video = video;
-        Margin = new(20);
-        Spacing = 12;
-        Background = Brush.Parse("#f9f6ed");
-        Children.Add(new TextBlock { Text = "Sounds, music and movies", FontSize = 24 });
-        Children.Add(new TextBlock { Text = "Free stock media from openciv2-assets. You can also open your own audio or movie.", TextWrapping = TextWrapping.Wrap });
+        var close = new Button { Content = "Close", Background = DesktopTheme.Highlight, Foreground = Brushes.White };
+        close.Click += (_, _) => (TopLevel.GetTopLevel(this) as Window)?.Close();
+        AutomationProperties.SetAutomationId(close, "media.close");
+        var header = new DockPanel { Background = DesktopTheme.Ink };
+        DockPanel.SetDock(close, Dock.Right);
+        header.Children.Add(close);
+        header.Children.Add(new TextBlock
+        {
+            Text = "Sounds, music and movies",
+            Foreground = DesktopTheme.Gold,
+            FontFamily = DesktopTheme.Display,
+            FontSize = 19,
+            FontWeight = FontWeight.Bold,
+            Margin = new(8, 5),
+            TextWrapping = TextWrapping.Wrap
+        });
         Selection.ItemsSource = stock.Entries.Select(e => e.Kind + " · " + e.Title).ToArray();
         Selection.SelectedIndex = 0;
-        Children.Add(Selection);
         var open = new Button { Content = "Open media file…" };
-        Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Play, StopButton, open } });
-        Children.Add(image);
-        Children.Add(Status);
+        Play.Background = DesktopTheme.Highlight;
+        Play.Foreground = Brushes.White;
+        Status.Text = "Select a track or open a local audio or movie file.";
+        var panel = new StackPanel { Spacing = 9 };
+        panel.Children.Add(header);
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"Media library  ·  {stock.Entries.Count} items from openciv2-assets",
+            FontWeight = FontWeight.SemiBold,
+            Foreground = DesktopTheme.Ink,
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(Selection);
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { Play, StopButton, open } });
+        panel.Children.Add(new Border
+        {
+            Child = Status,
+            Padding = new(8, 5),
+            Background = DesktopTheme.Cream,
+            BorderBrush = DesktopTheme.Gold,
+            BorderThickness = new(1)
+        });
+        panel.Children.Add(image);
+        Children.Add(DesktopTheme.Frame(panel));
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Escape && !Selection.IsDropDownOpen && TopLevel.GetTopLevel(this) is Window window)
+            {
+                e.Handled = true;
+                window.Close();
+            }
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AutomationProperties.SetAutomationId(this, "media.library");
         AutomationProperties.SetAutomationId(Selection, "media.selection");
         AutomationProperties.SetAutomationId(Play, "media.play");
         AutomationProperties.SetAutomationId(StopButton, "media.stop");
         Play.Click += async (_, _) => await PlaySelected();
         StopButton.Click += (_, _) => Stop();
-        Selection.SelectionChanged += (_, _) => Stop();
+        Selection.SelectionChanged += (_, _) =>
+        {
+            Stop();
+            Status.Text = "Ready to play.";
+        };
         open.Click += async (_, _) =>
         {
             Stop();
@@ -84,6 +128,7 @@ internal sealed class MediaLibraryView : StackPanel
         playback = null;
         Play.IsEnabled = true;
         StopButton.IsEnabled = false;
+        image.IsVisible = false;
         image.Source = null;
         bitmap?.Dispose();
         bitmap = null;
@@ -118,7 +163,7 @@ internal sealed class MediaLibraryView : StackPanel
                         if (expected != generation || token.IsCancellationRequested)
                         { return; }
                         if (bitmap is null || bitmap.PixelSize != new PixelSize(pixels.Width, pixels.Height))
-                        { bitmap?.Dispose(); bitmap = new(new(pixels.Width, pixels.Height), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul); image.Source = bitmap; }
+                        { bitmap?.Dispose(); bitmap = new(new(pixels.Width, pixels.Height), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul); image.Source = bitmap; image.IsVisible = true; }
                         using var buffer = bitmap.Lock();
                         for (int row = 0; row < pixels.Height; ++row)
                         { Marshal.Copy(pixels.Bgra, row * pixels.Width * 4, buffer.Address + row * buffer.RowBytes, pixels.Width * 4); }

@@ -1773,8 +1773,9 @@ def check_more(driver, window, wait, read, capture, checks, root, pid):
     driver.play_command(window, wait, base + "media")
     time.sleep(.55)
     child = popup("media-window")
-    driver.request_close(child)
-    time.sleep(.4)
+    driver.key("Escape")
+    time.sleep(.45)
+    assert driver.window_for(pid, excluding=window, visible=True) is None
     driver.play_command(window, wait, base + "new-game")
     title = wait(lambda s: s.get("kind") == "new-game-setup" and (s.get("controls", {}).get("return") or {}).get("enabled"))
     capture("new-game")
