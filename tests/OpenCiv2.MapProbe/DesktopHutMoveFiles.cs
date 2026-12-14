@@ -1373,6 +1373,31 @@ internal static class DesktopHutMoveFiles
                         world.Globals.GameOptions.Wait = turn is "wait" or "pair";
                         world.Globals.ActiveUnit = settler.Slot;
                         world.MovementMode = MovementMode.MoveUnits;
+                        if (turn is "opponent" or "noslide" or "unseen" or "nohold")
+                        {
+                            int viewer = game.Player.Identity.Observer.Value;
+                            int other = Enumerable.Range(1, 7).First(i => i != viewer && world.Globals.CivsAlive.Contains(i));
+                            world.Globals.GameOptions.EnemyMoves = turn != "noslide";
+                            world.Globals.GameOptions.SkipEnemyPauses = turn == "nohold";
+                            world.Civilizations[viewer].Treaties[other].Contact = world.Civilizations[other].Treaties[viewer].Contact = true;
+                            world.Civilizations[viewer].Treaties[other].Peace = world.Civilizations[other].Treaties[viewer].Peace = true;
+                            int dx = turn == "unseen" ? 10 : 4;
+                            var origin = new MapPoint(settler.Position.X + dx, settler.Position.Y);
+                            var goal = new MapPoint(origin.X - 2, origin.Y);
+                            foreach (var p in new[] { origin, goal })
+                            {
+                                world.Map.TileAt(p).Terrain = Terrain.Grassland;
+                                world.Map.TileAt(p).Region = world.Map.TileAt(settler.Position).Region;
+                                MapKnowledge.Explore(world, other, p);
+                                if (turn != "unseen") { MapKnowledge.Explore(world, viewer, p); }
+                            }
+                            var slot = create.Create(new(2), new((byte)other), origin) ?? throw new InvalidOperationException("Missing opponent");
+                            ref var rival = ref world.Entities.Units.At(slot);
+                            rival.Visibility = CivilizationSet.Only(other);
+                            if (turn != "unseen") { rival.Visibility = rival.Visibility.With(viewer); }
+                            rival.Orders = UnitOrder.GoTo;
+                            rival.Destination = goal;
+                        }
                         if (turn == "pair")
                         {
                             var neighbor = new MapPoint(settler.Position.X + 2, settler.Position.Y);
@@ -1842,6 +1867,25 @@ internal static class DesktopHutMoveFiles
             }
             Console.WriteLine($"{leaf} {reference}");
         }
+    }
+
+    internal static void CheckOpponent(string original, string next)
+    {
+        UnitToken token = default;
+        MapPoint goal = default;
+        FoundationSuite.WithRestoredOrdinaryOwner(DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(original)).Engine, (_, runtime) =>
+        {
+            var rival = runtime.World.Entities.Units.Scanned.ToArray().Single(u =>
+                u.Token.Occupied && u.Type.Value == 2 && u.Orders == UnitOrder.GoTo);
+            token = rival.Token;
+            goal = rival.Destination;
+            if (rival.Position == goal) { throw new InvalidDataException("Expected a pending rival move."); }
+        });
+        FoundationSuite.WithRestoredOrdinaryOwner(DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(next)).Engine, (_, runtime) =>
+        {
+            var rival = runtime.World.Entities.Units.Scanned.ToArray().Single(u => u.Token == token);
+            if (rival.Position != goal) { throw new InvalidDataException($"Rival at {rival.Position}, expected {goal}."); }
+        });
     }
 
     internal static void CheckEncounter(string path, string outcome)

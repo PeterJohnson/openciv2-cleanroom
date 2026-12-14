@@ -2075,6 +2075,7 @@ internal sealed partial class SinglePlayerView : UserControl
         lastSound = boundPlayer is null ? null : lastSound,
         reducedMotion = map.Display.ReducedMotion,
         mapNotices = boundPlayer is not null ? map.CurrentFrame.Notices.Count : 0,
+        enemyPause = boundPlayer is not null && presentation.ShowingEnemyPause(boundPlayer.Identity.Observer.Value),
         impacts = boundPlayer is not null ? map.CurrentFrame.Effects.Select(e => e.Effect.Kind.ToString()).ToArray() : null,
         log = boundPlayer is not null && tools.IsVisible ? noticeLog : null,
         turnOptions = boundPlayer is not null && Settings?.ReadOptions(boundPlayer) is { } liveOptions ?

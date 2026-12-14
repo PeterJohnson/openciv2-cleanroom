@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | desktop checked | [Title and setup](#title-and-setup), ST01–15 below and [seeded comparison](#seeded-comparison). Independent play review remains in M5a-07. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). Live opponent pacing review remains. |
+| M5a-04 | Map, status and orders | desktop checked | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). [Opponent pacing](#opponent-pacing). Independent play review remains in M5a-07. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases). Full route sweep open. |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening). All six unassisted runs and independent comparisons |
@@ -1780,6 +1780,27 @@ then exercise the same attack and save comparison as below. An early
 assertion incorrectly required an unchanged observation revision across
 accepted options. The retest checks the actual unit records and restored
 world instead. Compare [grid and bare terrain](#view-menu-and-temporary-terrain).
+
+## Opponent pacing
+
+[Eight X11 turns](validation/m5a-pacing.json) used the ordinary owner and
+a prepared rival GoTo in `run_unit_orders_desktop.py --turn` at 800×600 and
+1200×850. End turn, refuse the emissary when offered, resume with the same
+active settler and save through Game. A separate probe restored both saves
+and verified the rival token reached its ordered destination in **all** cases.
+
+- `opponent` showed a slide followed by a pause.
+- `noslide` disabled Enemy Moves and still paused.
+- `nohold` enabled Skip Enemy Pauses and showed only the slide.
+- `unseen` showed neither effect and offered no contact.
+
+The viewer-scoped snapshot samples the live hold without disclosing an actor.
+No sampled hold admitted player orders. The prompt covered the map and the
+next turn recovered its orders panel at both sizes. The unseen destination
+remained outside the explored map. These are cleanroom observations with test
+rules and bundled menu fallback. [Control checks](validation/m5a-pace-controls.json)
+cover clock deadlines, handoff, bindings and bundled play. The X11 samples
+establish sequencing, not exact elapsed time.
 
 ## Motion comparison
 

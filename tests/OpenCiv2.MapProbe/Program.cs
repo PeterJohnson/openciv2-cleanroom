@@ -56,6 +56,11 @@ if (args is ["--compare-map-motion", string steady, string fast, string reduced]
     DesktopHutMoveFiles.CompareMotion(steady, fast, reduced);
     return;
 }
+if (args is ["--verify-opponent", string originalTurn, string nextTurn])
+{
+    DesktopHutMoveFiles.CheckOpponent(originalTurn, nextTurn);
+    return;
+}
 if (args is ["--verify-encounter", string encounterFile, string outcome])
 {
     DesktopHutMoveFiles.CheckEncounter(encounterFile, outcome);
@@ -81,7 +86,7 @@ if (args is ["--desktop-throne-fixture", string throneFile, string roomVariant] 
     DesktopHutMoveFiles.Create(throneFile, throne: roomVariant);
     return;
 }
-if (args is ["--desktop-turn-fixture", string turnFile, string flow] && flow is "wait" or "auto" or "city" or "pair")
+if (args is ["--desktop-turn-fixture", string turnFile, string flow] && flow is "wait" or "auto" or "city" or "pair" or "opponent" or "noslide" or "unseen" or "nohold")
 {
     DesktopHutMoveFiles.Create(turnFile, turn: flow);
     return;

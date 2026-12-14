@@ -42,6 +42,8 @@ public sealed class SinglePlayerDesktopPresentation
         pendingPause = (viewer, prior + (ulong)ticks * 10);
     }
 
+    internal bool ShowingEnemyPause(int viewer) => activePause?.Viewer == viewer;
+
     internal bool HoldEnemyMovement(int? viewer)
     {
         if (pendingPause is null && activePause is null)

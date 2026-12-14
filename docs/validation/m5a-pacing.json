@@ -1,0 +1,522 @@
+[
+  {
+    "path": "build/m5a/motionopponent800-4/receipt.json",
+    "sha256": "466c4d150b18133bce71e977e5fa1d377bd0e51ad188f44cc16ccbcd8885a2bd",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "203ec53a04447cb758f5c08d6bccc6ddf89f70888ed5944a694f32be46e25953",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "d1d4520d9ddc9704821229b11c787d93000ec1f6979332585df0960c3c092f5d",
+        "size": "800x600"
+      },
+      {
+        "name": "emissary",
+        "sha256": "bef4d928b84141c2ffa54b6f430f4745df9b481eddb15b7e1d98636d043f1ebb",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "3abe6b5931c1b0bdc4e6bc1085693ee93cf6986aed6a1a580c99584f98093f37",
+        "size": "800x600"
+      },
+      {
+        "name": "opponent",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Ready for orders",
+            1,
+            true
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [
+              "Move"
+            ],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            true,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "0fefa6bebba2813d553ae72ffe89ea72b3baf93e53eace50076d00729398e801"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionopponent1200-4/receipt.json",
+    "sha256": "fc7ce8deba0217cd89499ce8f46c4333751c486a21de96625681860ade1249f2",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "3fd4cd0d9e2341d10767fb504027967db4e9f7de12d84a1a1f7cec8414f564cf",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dbefb750e93bcd7dc3ba37addf2761c3737d09ebed02c0af3253ce4b0a97f7db",
+        "size": "1200x850"
+      },
+      {
+        "name": "emissary",
+        "sha256": "d7244da3a7085117423c22f3ef1c2b8ccf57ca26e8cc98bc506b77ca7c7f6f30",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "6a9db2df6fb2bf9a5cad553941599ab8a64c36a5f35063b8599035ca4333e626",
+        "size": "1200x850"
+      },
+      {
+        "name": "opponent",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Ready for orders",
+            1,
+            true
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [
+              "Move"
+            ],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            true,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "dab238954e705c54dd502cbe6ce65ed9e77e10d9975d84076e44bd227523a9b7"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionnoslide800-4/receipt.json",
+    "sha256": "a4016c65746eeddcbe91df8a08c3866b7c1b9b857cdb4e9650ec8cc3470873c4",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "db9a1a83b059317c6e255fd7eb561ba245dca2c34be4b399404b10c9d3e1d61e",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "2157afb3ed1aed9ef2c7a9941a627c8827d526a27cae9d6d9e1f7358a69eb872",
+        "size": "800x600"
+      },
+      {
+        "name": "emissary",
+        "sha256": "bef4d928b84141c2ffa54b6f430f4745df9b481eddb15b7e1d98636d043f1ebb",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "8821679f8bd28d2193cc6d4445efb1c80faf84bf2e3b79f95cc3747b77b51597",
+        "size": "800x600"
+      },
+      {
+        "name": "noslide",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            true,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "2132bd5f2772634d13489fca95c28afa518e7b5832fa1bb9440e8cea1eba43e9"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionnoslide1200-4/receipt.json",
+    "sha256": "2c32222e965566e2019bde1ad9f08bc11662fbec518c2fa6b50e9816d2b7b1f6",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "7aa7029ef21534175b0ad4847d8d1f190812d587c8dcc1e96d083186752004d7",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "cc3b4b382a06f29ba1cedd5f500eb65a32a7dba12c078f3b00fe7049c4fc21f5",
+        "size": "1200x850"
+      },
+      {
+        "name": "emissary",
+        "sha256": "d7244da3a7085117423c22f3ef1c2b8ccf57ca26e8cc98bc506b77ca7c7f6f30",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "56877e2b16e984beb889c84c21a0341b906be10d5e5def97472d0b8812fbcee8",
+        "size": "1200x850"
+      },
+      {
+        "name": "noslide",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            true,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "1ebe2c1c915cfe6729a2fc4887e64787db98268818bcde43b0a01ab726e18487"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionnohold800-4/receipt.json",
+    "sha256": "f65019bfbc2ccbf49c9632f2002390d32a44d181b99e515de3c9d4a7189825f2",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "0b595bbb1b3498d2b2a69e32511b51703f5689cae9d5eb9be4bd2476e4098e09",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "d1d4520d9ddc9704821229b11c787d93000ec1f6979332585df0960c3c092f5d",
+        "size": "800x600"
+      },
+      {
+        "name": "emissary",
+        "sha256": "bef4d928b84141c2ffa54b6f430f4745df9b481eddb15b7e1d98636d043f1ebb",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "8821679f8bd28d2193cc6d4445efb1c80faf84bf2e3b79f95cc3747b77b51597",
+        "size": "800x600"
+      },
+      {
+        "name": "nohold",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [
+              "Move"
+            ],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "58a6ce4ef39b356a7b1ef04a7bbeea444f06241b456723a5f642d32c91d0cfdb"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionnohold1200-4/receipt.json",
+    "sha256": "8846137c7282a865df9243eae4483ed3001bad1a4306f73e50f34e55ab2e4861",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "08c6aad94cb85b9578dd1d87bdd69b8fb715d54ac826819eb95728fd173ce2ab",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "dbefb750e93bcd7dc3ba37addf2761c3737d09ebed02c0af3253ce4b0a97f7db",
+        "size": "1200x850"
+      },
+      {
+        "name": "emissary",
+        "sha256": "d7244da3a7085117423c22f3ef1c2b8ccf57ca26e8cc98bc506b77ca7c7f6f30",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "56877e2b16e984beb889c84c21a0341b906be10d5e5def97472d0b8812fbcee8",
+        "size": "1200x850"
+      },
+      {
+        "name": "nohold",
+        "contact": true,
+        "states": [
+          [
+            false,
+            [],
+            "Ready for orders",
+            1,
+            true
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [
+              "Move"
+            ],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "0e5f715bdb87514bb1992ced28f6a905afc206b86736e0719c1b54205fdb3bd1"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionunseen800-4/receipt.json",
+    "sha256": "7db11f6acfaedd7c25547f8294bf9e8c6ce54c0a0cb57cf72363d7e00400539e",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "4961a7c1b0491b81645fcf4a73a94927767cc157dd83366b28d302864168838c",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "80e97c88da7e5169ce06550b927cb1e3fb19c0a8e4dbfc7c7afa6b746b343c7d",
+        "size": "800x600"
+      },
+      {
+        "name": "after",
+        "sha256": "3e6e3b4103bc0d1bed08815cca343d507ab382b68a922d4e5e57240675f56c8e",
+        "size": "800x600"
+      },
+      {
+        "name": "unseen",
+        "contact": false,
+        "states": [
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "625e86e2dd79af7f49b80dc39a9a4fff93c3aab80ce16fe2aa0cf47693bc9f64"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  },
+  {
+    "path": "build/m5a/motionunseen1200-4/receipt.json",
+    "sha256": "0865513e522eebc9898d8412f39740cc9e0b02accab3dfafceea9bc20e047275",
+    "driver": "d3be8da37644499ece67ddfa8d188eacd7e0a3ada70f24da84067de9ba23dcbc",
+    "fixture": "ac9bfe5dfed3b1413fc81d5ef95ab2b997082042c9f32e225d3d1240a2f37405",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "5413af272ed039638471bf606cf015e58af7ea7baf966d95cf1ee95665493aac",
+        "size": "1200x850"
+      },
+      {
+        "name": "after",
+        "sha256": "bf34172d71528c9212076dc534ab2286e67bdac178f55b9445982b481df09a33",
+        "size": "1200x850"
+      },
+      {
+        "name": "unseen",
+        "contact": false,
+        "states": [
+          [
+            false,
+            [],
+            "Ready for orders",
+            1,
+            true
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            1,
+            false
+          ],
+          [
+            false,
+            [],
+            "Resolving command\u2026",
+            2,
+            false
+          ],
+          [
+            false,
+            [],
+            "Ready for orders",
+            2,
+            true
+          ]
+        ],
+        "save": "91e155c442997d41d2891077d2f1d39563281aabd06027dbac09ee4f03858c54"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "095dcba9ff39d02c118dfa226ed7a104f878594bcb0459fa433d728535401c2f"
+  }
+]

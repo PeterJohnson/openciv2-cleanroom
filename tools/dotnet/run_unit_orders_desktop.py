@@ -2402,7 +2402,7 @@ def check_drop(driver, window, wait, read, capture, checks, variant):
     capture('landed')
 
 
-def check_turn(driver, window, wait, read, capture, checks, variant, route):
+def check_turn(root, probe, driver, window, wait, read, capture, checks, variant, route):
     def issue(code):
         if route == 'menu':
             driver.play_command(window,wait,'single-player.menu/classic.ORDERS/'+code)
@@ -2419,6 +2419,36 @@ def check_turn(driver, window, wait, read, capture, checks, variant, route):
     play = start['play']
     assert start['turnOptions']['Wait'] == (variant in ('wait', 'pair'))
     capture('start')
+    if variant in ("opponent", "noslide", "unseen", "nohold"):
+        driver.click(window, start["controls"]["end"])
+        history = []
+        def observe(s):
+            if not s.get("play"):
+                return False
+            status = (s["enemyPause"], s["impacts"], s["strip"], s["play"]["Turn"], s["play"]["CanAct"])
+            if not history or history[-1] != status:
+                history.append(status)
+            return s.get("prompt") or s["play"]["Turn"] > play["Turn"] and s["play"]["CanAct"]
+        end = wait(observe)
+        contact = (end.get("prompt") or "").startswith("Receive an emissary")
+        assert contact == (variant != "unseen"), end.get("prompt")
+        if contact:
+            capture("emissary")
+            driver.click(window, read()["choices"]["1"])
+            end = wait(lambda s: observe(s) and not (s.get("prompt") or "").startswith("Receive an emissary"))
+        assert not end.get("prompt") and end["play"]["CanAct"]
+        assert end["play"]["Turn"] == play["Turn"] + 1 and end["play"]["ActiveUnit"] == play["ActiveUnit"]
+        assert any("Move" in row[1] for row in history) == (variant in ("opponent", "nohold")), history
+        assert any(row[0] for row in history) == (variant in ("opponent", "noslide")), history
+        assert all(not row[4] and not row[1] for row in history if row[0]), history
+        capture("after")
+        saved = root / "Single-Loaded.oc2save"
+        saved.unlink(missing_ok=True)
+        driver.play_command(window, wait, "save")
+        wait(lambda s: s.get("message", "").startswith("Saved to ") and saved.exists())
+        subprocess.run(["dotnet", str(probe), "--verify-opponent", str(root / "turn.oc2save"), str(saved)], check=True)
+        checks.append(dict(name=variant, contact=contact, states=history, save=identity.sha(saved)))
+        return
     if variant == 'city':
         box = start['worldMap']
         x, y = box['x']+box['width']/2, box['y']+box['height']/2
@@ -2505,7 +2535,7 @@ def main():
     variants.add_argument('--ship', choices=('fleet','solo','empty','disabled','first','engine','fuel','habitat','life','solar','maxed','automatic','pending','arrival','rival','defeat','conquest','recall','destroy','locked','low','score','retire','quit','scheduled','warning','limit','victory','loss','chronicle'))
     variants.add_argument('--throne', choices=('pieces','decorations'))
     parser.add_argument('--switch-wait',action='store_true')
-    variants.add_argument('--turn', choices=('wait','auto','city','pair'))
+    variants.add_argument('--turn', choices=('wait','auto','city','pair','opponent','noslide','unseen','nohold'))
     variants.add_argument('--save-as', action='store_true')
     variants.add_argument('--work',choices=JOBS)
     parser.add_argument('--route',choices=['menu','key','mnemonic','shift','pointer'],default='key')
@@ -3950,7 +3980,7 @@ def main():
                         result=wait(lambda s:not s.get('optionsOpen') and s.get('turnOptions'))
                         assert result['turnOptions']['Wait']==(expected if confirm else not expected)
                         checks.append(dict(name='apply' if confirm else 'cancel',wait=result['turnOptions']['Wait']))
-                check_turn(driver, window, wait, read, capture, checks, args.turn, args.route)
+                check_turn(root, args.probe, driver, window, wait, read, capture, checks, args.turn, args.route)
             elif args.drop:
                 check_drop(driver, window, wait, read, capture, checks, args.drop)
             else:
