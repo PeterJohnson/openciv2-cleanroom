@@ -1,3 +1,5 @@
+using OpenCiv2.Contracts;
+
 namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
@@ -22,6 +24,28 @@ internal sealed partial class SinglePlayerView
         ConcealCredits();
         throneRevision = CurrentAdvisorRevision;
         throne.Open(room);
+        Refresh();
+    }
+    private void UpgradeThrone(SinglePlayerDesktopGame game)
+    {
+        panel.Refresh();
+        if (game.ReadThrone() is not { } room || room.Observer != panel.View.Identity
+            || CurrentAdvisorRevision is not { } revision || game.Game.ThroneEditorChoices() is not { Count: > 0 } choices)
+        { return; }
+        throneRevision = revision;
+        throne.Choose(room, choices, id =>
+        {
+            panel.Refresh();
+            if (throne.Presentation != room || !ReferenceEquals(boundPlayer, game.Player)
+                || room.Observer != panel.View.Identity || CurrentAdvisorRevision != revision
+                || game.Editor.InspectControl()?.Revision != revision)
+            { CloseThrone(); return; }
+            ConcealThrone();
+            var receipt = game.Editor.Apply(new(WorldEditKind.ThroneUpgrade, id, Owner: room.Observer.Observer));
+            feedback = receipt.Accepted ? "Throne room improved" : "That upgrade is no longer available.";
+            Refresh();
+            map.Focus();
+        });
         Refresh();
     }
     private void RefreshThrone()

@@ -37,6 +37,10 @@ def check_mode(driver, window, wait, read, args, checks):
         return state
 
     start = mode(False, False)
+    driver.key("q")
+    driver.key("y")
+    time.sleep(.3)
+    assert not read()["throneOpen"] and read().get("editorView") is None
     menu("701")
     capture("cheat-warning", warning())
     driver.key("Escape")
@@ -52,6 +56,40 @@ def check_mode(driver, window, wait, read, args, checks):
     driver.chord("Control_L", "k")
     active = mode(True, True)
     assert start.get("command") == active.get("command")
+
+    def upgrade():
+        return wait(lambda s: s.get("throneOpen") and s.get("throneOffers")
+                    and all(box and box["height"] > 0 for box in s["throneOffers"].values()))
+
+    driver.chord("Shift_L", "q", repeat=True)
+    offer = upgrade()
+    before = offer["throneRoom"]
+    capture("upgrade-cancel", offer)
+    driver.key("Escape")
+    wait(lambda s: not s["throneOpen"])
+    driver.key("q")
+    again = upgrade()
+    assert again["throneRoom"] == before
+    time.sleep(.3)
+    if args.gesture_width == 800:
+        driver.click(window, again["throneOffers"]["0"])
+    else:
+        driver.key("Return")
+    wait(lambda s: not s["throneOpen"])
+    time.sleep(.3)
+    driver.play_command(window, wait, "throne")
+    inspected = wait(lambda s: s["throneOpen"] and s["throneRoom"])
+    assert not inspected["throneOffers"]
+    after = inspected["throneRoom"]
+    expected = before["Pieces"].copy()
+    expected[0] += 1
+    assert after == dict(before, Pieces=expected), (before, after)
+    capture("upgraded", inspected)
+    checks.append(dict(name="throne-change", before=before, after=after))
+    driver.key("Escape")
+    upgraded = wait(lambda s: not s["throneOpen"])
+    assert upgraded["play"]["Observation"]["Revision"] == active["play"]["Observation"]["Revision"] + 1
+    active = upgraded
 
     def creation():
         return wait(lambda s: s.get("creationDraft") and

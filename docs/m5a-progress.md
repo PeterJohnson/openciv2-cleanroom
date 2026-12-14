@@ -2287,6 +2287,24 @@ box and an extra close. The [control rerun](validation/m5a-mode10-controls.json)
 checks the dedicated list, command return, stale rejection, No human,
 round pause and restoration alongside private and bundled play.
 
+## Throne upgrade
+
+[Generated desktop runs](validation/m5a-upgrade.json) passed 21 checks
+each at 800×600 and 1200×850. In cheat mode with an active unit, Q
+opens the illustrated P09 upgrade choices. Escape leaves the room
+unchanged. Repeated Shift+Q followed by a pointer choice at the smaller
+size or Enter at the larger size raises the arch to level two once.
+The other pieces remain unchanged and progress reads zero. Inspected
+the choice list alongside the room and the resulting illustrated arch.
+The first pilot compared a later cancellation to the pre-upgrade
+revision. The corrected driver checks one revision before continuing.
+
+[Control checks](validation/m5a-mode12-controls.json) include desktop
+bindings, hotseat ownership, advisors, editor and bundled play.
+All 3,324 native checks passed including S03 editor replay and native
+restoration (result SHA-256 `9495c129d3dd0edc1883319f64d803c58aeca00ab41f3a01a0a683c96aaa46d9`).
+These runs cover the Q portion of ED23.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2366,7 +2384,7 @@ round pause and restoration alongside private and bundled play.
 | AD07 | Science Advisor · P07 §8 | desktop checked | [Science and research](#science-and-research). |
 | AD08 | Casualties · P07 §13 | desktop checked | [Defense and casualties](#defense-and-casualties). |
 | AD09 | High Council · P09 §§2–6 | desktop checked | [High Council](#high-council). Independent visual comparison pending. |
-| AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. |
+| AD10 | Throne Room · P09 §§7–11 | desktop checked | [Throne room](#throne-room). Independent visual comparison pending. [Throne upgrade](#throne-upgrade) covers Q. |
 | GV01 | Tax Rate · P07 §18/V02 | desktop checked | [Baseline](#baseline) rates and [retest](#tax-rates-and-treasury). |
 | GV02 | Revolution · V02 §5/V03 §11 | desktop checked | [Government changes](#government-changes). |
 | GV03 | Government selection · V02 | desktop checked | [Government changes](#government-changes). |
@@ -2479,7 +2497,7 @@ the specification does not remove the menu test.
 | 1f1 | EN02 | Ctrl+Q | desktop checked | [Local departures](#local-departures). |
 | 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |
 | 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
-| 205 | AD10 | H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). |
+| 205 | AD10 | H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). [Throne upgrade](#throne-upgrade) covers Q. |
 | 210 | OP08 | C | desktop checked | [Find city](#find-city) menu and shortcut. [Report routes](#report-routes). |
 | 220 | GV02 | R | desktop checked | [Government changes](#government-changes). |
 | 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |

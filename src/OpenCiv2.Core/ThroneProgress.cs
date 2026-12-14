@@ -75,7 +75,10 @@ public sealed class ThroneProgress(GameState world, CivilizationScore score)
         return new(actor, civ.ThroneRoomUpgrades, new(((ReadOnlySpan<byte>)civ.ThroneRoom)[..8].ToArray()),
             new(Enumerable.Range(0, 7).Select(i => (overlays & (1 << i)) != 0)));
     }
-    public ThroneUpgrade? BeginUpgrade(int actor)
+    public ThroneUpgrade? BeginUpgrade(int actor) => BeginUpgrade(world, actor);
+
+    // P05 Q uses the same admission as an award without running the F04 score check.
+    public static ThroneUpgrade? BeginUpgrade(GameState world, int actor)
     {
         MapKnowledge.RequireLocal(world);
         ref var room = ref world.Civilizations[actor].ThroneRoom;

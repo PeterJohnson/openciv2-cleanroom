@@ -8,6 +8,16 @@ public sealed record ThronePresentation(ClientIdentity Observer, ThroneRoomRepor
 
 public sealed partial class SinglePlayerGame
 {
+    public IReadOnlyList<int> ThroneEditorChoices()
+    {
+        CheckAlive();
+        int actor = Player.Identity.Observer.Value;
+        if (Editor.Status is not { Enabled: true, Available: true } || runtime.World.Multiplayer.LocalHuman != actor)
+        { return []; }
+        using var upgrade = ThroneProgress.BeginUpgrade(runtime.World, actor);
+        return upgrade?.Choices().Select(ThroneInteraction.Id).ToArray() ?? [];
+    }
+
     public ThronePresentation? ReadThrone()
     {
         CheckAlive();

@@ -103,6 +103,8 @@ public static partial class FoundationSuite
         Equal(true, editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
         var selected = editor.Inspect(position)!.Units.First(u => u.Target.Slot == unit.Slot);
         Equal(true, editor.Apply(new(WorldEditKind.UnitDamage, 271, selected.Target, Owner: selected.Owner)).Accepted);
+        int first = game.ThroneEditorChoices().First();
+        Equal(true, editor.Apply(new(WorldEditKind.ThroneUpgrade, first, Owner: game.Player.Identity.Observer)).Accepted);
         var saved = RoundTripSingleOwner(game.CaptureNativeOwner());
         using var target = new LoadedOwnerFixture();
         using var restored = SinglePlayerGame.RestoreNativeOwner(saved, NativeOwnerRestoreServices(target),
@@ -126,6 +128,15 @@ public static partial class FoundationSuite
         var selected = editor.Inspect(world.Entities.Units.At(unit.Slot).Position)!.Units.First(u => u.Target.Slot == unit.Slot);
         Equal(true, editor.Apply(new(WorldEditKind.UnitDamage, 271, selected.Target, Owner: selected.Owner)).Accepted);
         Equal(true, editor.Apply(new(WorldEditKind.UnitVeteran, Unit: selected.Target, Owner: selected.Owner)).Accepted);
+        var room = game.ReadThrone()!.Room;
+        int offer = game.ThroneEditorChoices().First();
+        var choice = new WorldEdit(WorldEditKind.ThroneUpgrade, offer, Owner: game.Player.Identity.Observer);
+        Equal(false, editor.Apply(choice with { Owner = null }).Accepted);
+        Equal(false, editor.Apply(choice with { Value = 99 }).Accepted);
+        Equal(room, game.ReadThrone()!.Room);
+        Equal(true, editor.Apply(choice).Accepted);
+        Equal(room.Progress, game.ReadThrone()!.Room.Progress);
+        Equal((byte)(room.Pieces[offer] + 1), game.ReadThrone()!.Room.Pieces[offer]);
         var tape = RoundTripOwnerTape(recording.Capture());
         using (var target = new GeneratedOwnerFixture())
         using (var replayed = target.Start(999)!)

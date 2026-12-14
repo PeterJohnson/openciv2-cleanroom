@@ -1,0 +1,184 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode12.json",
+    "sha256": "d9d0792253c3e51b3382703ca4d26fb9759d02603f205321f5172b5548f319b7",
+    "count": 21,
+    "build": "2e953d62ace56b3922c305f6b01d755a9fdc72553056f5958bbfca8db75cebb2",
+    "sdk": "11.0.101",
+    "driver": "dd2b3b0d1a04432b02841813cad90f7794791525ee74e0d7b706b8b65414f7fd",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "upgrade-cancel",
+        "sha256": "ebdf621b9debf2c67c5a50baa0d4014c408e8755e1091d8697c77a3ca143c38c",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "upgraded",
+        "sha256": "d0572cd5fcc44f764b6df2161b00d0d10489b8eabaedfca4a5c621f280b1545d",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "throne-change",
+        "before": {
+          "Civilization": 1,
+          "Progress": 0,
+          "Pieces": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "Overlays": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "after": {
+          "Civilization": 1,
+          "Progress": 0,
+          "Pieces": [
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "Overlays": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode12.json",
+    "sha256": "62093b671966e2d1be31fcfcf6e21dd325c5212e8e61aec56ffb2d3b7f4007fd",
+    "count": 21,
+    "build": "2e953d62ace56b3922c305f6b01d755a9fdc72553056f5958bbfca8db75cebb2",
+    "sdk": "11.0.101",
+    "driver": "dd2b3b0d1a04432b02841813cad90f7794791525ee74e0d7b706b8b65414f7fd",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "upgrade-cancel",
+        "sha256": "2c97b2bee4bba0ab3853c8480a3b0f6d2d0116bd995d8bc40d7165eb5ab231d5",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "upgraded",
+        "sha256": "275d50706160a529c02cde173499ea63a741f907e412746124b7cb3942bd0fed",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "throne-change",
+        "before": {
+          "Civilization": 1,
+          "Progress": 0,
+          "Pieces": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "Overlays": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "after": {
+          "Civilization": 1,
+          "Progress": 0,
+          "Pieces": [
+            2,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "Overlays": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -7,9 +7,11 @@ using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
-/// <summary>P09 read-only display of all persistent piece and overlay identities.</summary>
+/// <summary>P09 inspection and the separate S03 upgrade choice for the local owner.</summary>
 internal sealed class ThroneView : UserControl
 {
+    private readonly Border draft = new() { IsVisible = false, Padding = new(18), Background = DesktopTheme.Ink };
+    internal Dictionary<int, DialogChoiceButton> Offers { get; } = [];
     private readonly Button done = new() { Content = "Close", Margin = new(12) };
     private readonly StackPanel rows = new() { Spacing = 8, Margin = new(16) };
     private readonly Border picture = new() { Margin = new(12) };
@@ -32,7 +34,9 @@ internal sealed class ThroneView : UserControl
         Grid.SetColumn(scroll, 1);
         Grid.SetColumnSpan(header, 2);
         Grid.SetRow(picture, 1);
-        Content = new Grid { RowDefinitions = new("Auto,*"), ColumnDefinitions = new("*,276"), Children = { header, picture, scroll } };
+        Grid.SetRow(draft, 1);
+        Grid.SetColumnSpan(draft, 2);
+        Content = new Grid { RowDefinitions = new("Auto,*"), ColumnDefinitions = new("*,276"), Children = { header, picture, scroll, draft } };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { close(); e.Handled = true; } };
         DetachedFromVisualTree += (_, _) => Conceal();
     }
@@ -56,6 +60,47 @@ internal sealed class ThroneView : UserControl
             {
                 done.Focus();
             }
+        }, Avalonia.Threading.DispatcherPriority.Input);
+    }
+    internal void Choose(ThronePresentation presentation, IReadOnlyList<int> choices, Action<int> select)
+    {
+        Conceal();
+        Presentation = presentation;
+        foreach (int id in choices)
+        {
+            var button = new DialogChoiceButton(ThroneScene.NameOf(id), "");
+            AutomationProperties.SetAutomationId(button, "throne.upgrade." + id);
+            button.Click += (_, _) =>
+            {
+                if (IsEffectivelyVisible && Offers.GetValueOrDefault(id) == button)
+                { select(id); }
+            };
+            Offers.Add(id, button);
+        }
+        var heading = new TextBlock
+        {
+            Text = "Choose an upgrade",
+            FontFamily = DesktopTheme.Display,
+            FontSize = 21,
+            Foreground = DesktopTheme.Gold,
+            Margin = new(6, 0, 0, 12)
+        };
+        var award = Award(presentation, Offers);
+        award.Height = double.NaN;
+        draft.Child = new Grid
+        {
+            RowDefinitions = new("Auto,*"),
+            MaxWidth = 1020,
+            MaxHeight = 644,
+            Children = { heading, award }
+        };
+        Grid.SetRow(award, 1);
+        draft.IsVisible = IsVisible = true;
+        var first = Offers[choices[0]];
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (first.IsEffectivelyVisible && Offers.GetValueOrDefault(choices[0]) == first)
+            { first.Focus(); }
         }, Avalonia.Threading.DispatcherPriority.Input);
     }
     private static Control Illustration(ThroneScene scene)
@@ -104,5 +149,12 @@ internal sealed class ThroneView : UserControl
     }
     private void Add(string text) => rows.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
     internal void Conceal()
-    { IsVisible = false; Presentation = null; picture.Child = null; rows.Children.Clear(); }
+    {
+        IsVisible = draft.IsVisible = false;
+        draft.Child = null;
+        Offers.Clear();
+        Presentation = null;
+        picture.Child = null;
+        rows.Children.Clear();
+    }
 }

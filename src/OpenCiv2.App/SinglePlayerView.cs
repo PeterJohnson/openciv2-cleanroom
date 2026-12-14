@@ -2013,6 +2013,8 @@ internal sealed partial class SinglePlayerView : UserControl
         scoring = boundPlayer is not null && dialog.Model is { } question ? (object?)ScoreDisplay.Read(question.Spec) : null,
         spaceship = boundPlayer is not null ? dialog.Ship : null,
         throneOpen = throne.IsVisible,
+        throneOffers = throne.IsVisible && boundPlayer is not null
+            ? throne.Offers.ToDictionary(pair => pair.Key, pair => Box(pair.Value)) : null,
         throneRoom = boundPlayer is not null && throne.IsVisible ? throne.Presentation?.Room : null,
         encyclopediaOpen = encyclopedia.IsVisible,
         encyclopediaReference = encyclopedia.RuleReference,

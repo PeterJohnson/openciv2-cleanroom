@@ -6,11 +6,12 @@ public enum WorldEditKind
 {
     // Stable replay-v7 identities; append future operations without renumbering.
     ToggleMode = 0, UnitVeteran = 1, UnitMovement = 2, UnitDamage = 3, UnitHome = 4, UnitFortification = 5, UnitCargo = 6,
-    CitySize = 7, CityRemoveWonders = 8, CityClearUnrest = 9, CityCopyImprovements = 10, CityShields = 11, CityObjective = 12
+    CitySize = 7, CityRemoveWonders = 8, CityClearUnrest = 9, CityCopyImprovements = 10, CityShields = 11, CityObjective = 12, ThroneUpgrade = 13
 }
 
 /// <summary>S03 accepted host editor input. Owner is captured with the selected object;
-/// Source is the chosen home/copy city, or null for no home. ToggleMode Value is confirmation.</summary>
+/// Source is the chosen home/copy city, or null for no home. ToggleMode Value is confirmation.
+/// ThroneUpgrade uses the P09 offer id and the current local owner.</summary>
 public sealed record WorldEdit(WorldEditKind Kind, int Value = 0, UnitTarget? Unit = null,
     CityTarget? City = null, CityTarget? Source = null, CivilizationSlot? Owner = null);
 public sealed record WorldEditorStatus(bool Available, bool Enabled, bool EverCheated, int PasswordCount, bool Scenario)

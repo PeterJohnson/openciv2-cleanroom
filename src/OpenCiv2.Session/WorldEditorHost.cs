@@ -109,6 +109,18 @@ public sealed partial class SessionRuntime
         {
             return new(false, "editor_disabled");
         }
+        if (edit.Kind == WorldEditKind.ThroneUpgrade)
+        {
+            if (edit.Owner is not { } actor || actor.Value != world.Multiplayer.LocalHuman
+                || edit.Unit is not null || edit.City is not null || edit.Source is not null
+                || ThroneInteraction.Selection(edit.Value) is not { } selected)
+            { return new(false, "invalid_edit"); }
+            using var upgrade = ThroneProgress.BeginUpgrade(world, actor.Value);
+            if (upgrade?.Select(selected) != true)
+            { return new(false, "edit_unavailable"); }
+            state.Publish();
+            return new(true, "");
+        }
         bool unitEdit = edit.Kind is >= WorldEditKind.UnitVeteran and <= WorldEditKind.UnitCargo;
         bool numeric = edit.Kind is WorldEditKind.UnitDamage or WorldEditKind.UnitCargo or WorldEditKind.CitySize or WorldEditKind.CityShields;
         bool source = edit.Kind is WorldEditKind.UnitHome or WorldEditKind.CityCopyImprovements;

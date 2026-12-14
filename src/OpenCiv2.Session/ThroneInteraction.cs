@@ -7,6 +7,7 @@ namespace OpenCiv2.Session;
 internal static class ThroneInteraction
 {
     public const int Decline = -1;
+    public static int Id(ThroneSelection choice) => choice.Kind == ThroneUpgradeKind.Overlay ? 100 + choice.Index : choice.Index;
     public static ThroneSelection? Selection(int choice) => choice == Decline ? null : new(choice >= 100 ? ThroneUpgradeKind.Overlay : ThroneUpgradeKind.Piece,
         choice >= 100 ? choice - 100 : choice);
     public static void Accepted(OperationContext context, ThroneUpgrade upgrade, ThroneSelection selected) =>
@@ -16,7 +17,7 @@ internal static class ThroneInteraction
         => Prompt(upgrade.Capture(), recipient, text);
     public static InteractionSpec Prompt(ThroneUpgradeState upgrade, Func<int, ParticipantId> recipient, ThroneUpgradeText? text = null)
     {
-        var options = ThroneUpgrade.Choices(upgrade).Select(c => new InteractionOption(c.Kind == ThroneUpgradeKind.Overlay ? c.Index + 100 : c.Index,
+        var options = ThroneUpgrade.Choices(upgrade).Select(c => new InteractionOption(Id(c),
             c.Kind == ThroneUpgradeKind.Overlay ? $"Add decoration {c.Index + 1}"
                 : $"Improve feature {c.Index + 1}: level {upgrade.Room[c.Index]} → {upgrade.Room[c.Index] + 1}")).Append(new InteractionOption(Decline, "Leave room unchanged")).ToArray();
         string body = (text?.Introduction is { } intro ? intro + "\n\n" : "") + (text?.Selection ?? "Choose an upgrade.");

@@ -114,6 +114,17 @@ internal sealed partial class SinglePlayerView
             e.Handled = true;
             return;
         }
+        if (e.Key == Key.Q && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
+            && !map.Targeting && !map.Dropping && owner is SinglePlayerDesktopGame game
+            && game.Editor.Status is { Enabled: true, Available: true }
+            && Settings?.ReadOptions(boundPlayer)?.MovementMode == MovementMode.MoveUnits
+            && panel.View.SinglePlayer is { CanAct: true, ActiveUnit: { } actor } && unit == actor)
+        {
+            e.Handled = true;
+            if (heldShortcuts.Add(e.Key))
+            { UpgradeThrone(game); }
+            return;
+        }
         // P05 character Y changes only the full-map bit. Shift+F2 owns the view chooser.
         if (e.Key == Key.Y && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift
             && owner is SinglePlayerDesktopGame local && editor?.IsVisible != true
