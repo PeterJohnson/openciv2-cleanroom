@@ -92,14 +92,24 @@ internal sealed partial class SinglePlayerView
             group = child;
         }
 
-        var match = group?.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsVisible && item.IsEffectivelyEnabled
-            && item.Header is AccessText caption && string.Equals(caption.AccessKey, e.KeySymbol, StringComparison.OrdinalIgnoreCase));
-        if (match is null)
+        var matches = group?.Items.OfType<MenuItem>().Where(item => item.IsVisible && item.IsEffectivelyEnabled
+            && item.Header is AccessText caption && string.Equals(caption.AccessKey, e.KeySymbol, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (matches is not { Length: > 0 })
         {
             return;
         }
 
         e.Handled = true;
+        if (matches.Length > 1)
+        {
+            // As with duplicate heading letters, cycle the focus and let Enter
+            // decide. Recompute from the open group after every context change.
+            int current = Array.FindIndex(matches, item => item.IsKeyboardFocusWithin);
+            matches[(current + 1) % matches.Length].Focus(NavigationMethod.Directional);
+            return;
+        }
+
+        var match = matches[0];
         if (match.Items.Count != 0)
         {
             match.IsSubMenuOpen = true;
@@ -607,7 +617,7 @@ internal sealed partial class SinglePlayerView
                 return;
             }
 
-            object[] path = [..parents,new { id = AutomationProperties.GetAutomationId(item), open = item.IsSubMenuOpen,
+            object[] path = [..parents,new { id = AutomationProperties.GetAutomationId(item), open = item.IsSubMenuOpen, focused = item.IsFocused,
                 bounds = visible ? MenuBounds(item) : null, enabled = item.IsEnabled, marked = item.IsChecked }];
             if (item.Tag is string command)
             {

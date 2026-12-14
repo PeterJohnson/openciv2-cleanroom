@@ -1768,8 +1768,15 @@ def check_order(driver, window, wait, read, capture, checks, variant, pid, root)
                 driver.play_command(window, wait, route)
             elif step == "apply":
                 driver.chord("Alt_L", "j")
-                time.sleep(.3)
-                driver.key("p")
+                other = next(name for name in initial["menu"] if name.endswith("/103"))
+                wait(lambda s: s["menu"][route][0]["open"] and s["menu"][other][-1]["bounds"])
+                for expected in (route, other, route):
+                    driver.key("p")
+                    selected = wait(lambda s: s["menu"][expected][-1]["focused"])
+                    assert selected["menu"][route][0]["open"] and not selected.get("optionsOpen")
+                    assert selected["command"] == initial["command"]
+                    checks.append(dict(name="focus", id=expected))
+                driver.key("Return")
             else:
                 driver.chord("Control_L", "p")
             opened = wait(lambda s: "options.field.2" in (s.get("optionFields") or {}))

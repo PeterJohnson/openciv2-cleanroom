@@ -2682,6 +2682,17 @@ settler and a road job that finishes within the exercise.
   ready. Record each round before the next order, follow the slot and token
   and wait for laid-out choices. The linked retests use the revised driver.
 
+## Shared access letters
+
+[French menu rerun](validation/m5a-shared-letters.json) on the prepared
+ordinary position at both sizes. The translated 102 and 103 entries now
+share P. Previously the first enabled match ran immediately. With Alt+J,
+P, P, P, desktop focus moved to 102, 103 and back to 102 without opening
+options or changing the command. Enter opened Graphics. The earlier pointer
+cancel, preference change, Ctrl+P persistence and map focus checks passed
+again, as did [the bundled, advisor and handoff controls](validation/m5a-dup-controls.json).
+The earlier single-P result below belongs to the unique-letter version.
+
 ## Translated menus
 
 [Authored French input](validation/m5a-translated.json) loads an ordinary

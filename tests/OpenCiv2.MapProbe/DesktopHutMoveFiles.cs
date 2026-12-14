@@ -87,6 +87,7 @@ internal static class DesktopHutMoveFiles
                     // Authored translations exercise P04 line lengths and the P05 mnemonic channel.
                     var french = FoundationSuite.ClassicMenuFixture()
                         .Replace("_GAME café", "&Jeu")
+                        .Replace("GAME row 3\tCtrl+Q", "&Préférences des rapports|Ctrl+E")
                         .Replace("GAME row 2\tCtrl+Q", "&Préférences graphiques pour les écrans, les animations et les messages de votre civilisation|Ctrl+P");
                     File.WriteAllText(Path.Combine(root, "MENU.TXT"), french, System.Text.Encoding.Latin1);
                     File.WriteAllText(Path.Combine(root, "HERALD.TXT"), "@HERALDWARNING\r\nAvis personnalisé pour les rencontres avec les émissaires des autres civilisations\r\n\r\n" +
