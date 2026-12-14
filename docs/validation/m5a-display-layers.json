@@ -1,0 +1,506 @@
+[
+  {
+    "width": 800,
+    "restored": [
+      "order.oc2save (177acc9c650f8d523d7872ab47072195af5bf4065fcbe2b40892b3cd7dc81219, Pcg32Position { Seed = 13833928408679906137, Stream = 6615546387280463009, Draws = 15515 }, Pcg32Position { Seed = 3987475420355817450, Stream = 1380915020506770389, Draws = 0 })",
+      "Single-Loaded.oc2save (f7675ea5fb0eb2bc1866182b1bbf7161664434373d041acf5685f68f5df5296e, Pcg32Position { Seed = 13833928408679906137, Stream = 6615546387280463009, Draws = 15526 }, Pcg32Position { Seed = 3987475420355817450, Stream = 1380915020506770389, Draws = 0 })"
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/motionsteady800-6/receipt.json",
+        "sha256": "007cc0476195bd023d5c66e697e687d885a135507e5afe9823c8986f918b6cd7",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "05ad4fd3c5c80c1f58f2ab1f440839820b0f70318993319e9df46b3572a3c8cd",
+        "checks": [
+          {
+            "name": "layer-options",
+            "sha256": "a56514775a4988344885ea7255bc2df39f53f85095e5e6904761b59a1c1ad257",
+            "size": "800x600"
+          },
+          {
+            "name": "layers-cancel",
+            "sha256": "10f154e4ff07965c7c79e6d6a649e53dc39d83606bd4ab029faecffad2b9273a",
+            "size": "800x600"
+          },
+          {
+            "name": "layers-on",
+            "sha256": "79ffa548a72f94d95dda810adc6d89b7a81db4cd036a1ef1b88aa773db0757e3",
+            "size": "800x600"
+          },
+          {
+            "name": "layers-off",
+            "sha256": "2b3fab5dcac9cdd2b0df05234ab5151279c769a5afca08109a48ec60686e03ec",
+            "size": "800x600"
+          },
+          {
+            "name": "approach",
+            "sha256": "19060e7c8fa38cf54553c04c272b63c2fb6d8034e1f6592ea905ba817ca6a6bb",
+            "size": "800x600"
+          },
+          {
+            "name": "battle",
+            "sha256": "0510bbf28c55b727e0b25c808c4d5e4d96e2d4d912cd19f264ace62318700795",
+            "size": "800x600"
+          },
+          {
+            "name": "outcome",
+            "battles": [
+              "Your Unit 2 defeated Example Unit 46 at 24, 20"
+            ],
+            "effects": [
+              "CombatParticipant",
+              "CombatParticipant",
+              "Explosion"
+            ]
+          },
+          {
+            "name": "result",
+            "sha256": "01c717199649c1c335f1a4d58bc9c246c55b045db8d89b090550b7c7125774de",
+            "size": "800x600"
+          },
+          {
+            "name": "notices",
+            "sha256": "78cc04c3e530fd7468bde964fdd7dc3a8946750e4c4dd2e00ae172c24778e96d",
+            "size": "800x600"
+          },
+          {
+            "name": "sound",
+            "cue": "Stock SWORDFGT.WAV"
+          },
+          {
+            "name": "battle-site",
+            "sha256": "d906ca6f6245b7b063940273e429c9fc78e6cc209c06b20d412b178a2439143a",
+            "size": "800x600"
+          },
+          {
+            "name": "steady",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "bac8d8e91b68aec41e4bd2d762bd8263719f3ae5f69195aa1c16b87b9d7dc65a"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      },
+      {
+        "path": "build/m5a/motionswift800-6/receipt.json",
+        "sha256": "f3f42eaf8f8c1e28cb16b09bddacdedc7d5926714f24381e324a455d267b45f5",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "79b58c378d9209f060a458d7a8896bb7753dbd5f22766cc50fada839d5e55463",
+        "checks": [
+          {
+            "name": "muted",
+            "sha256": "7181e6f7fa64f1da71d118ed5d31e7fa4e887824a7d6532befe4c419a8190af6",
+            "size": "800x600"
+          },
+          {
+            "name": "approach",
+            "sha256": "19060e7c8fa38cf54553c04c272b63c2fb6d8034e1f6592ea905ba817ca6a6bb",
+            "size": "800x600"
+          },
+          {
+            "name": "battle",
+            "sha256": "09cbdd188936b79a94590a8c364d475aa40cdeef970108eee2b946bd2431b173",
+            "size": "800x600"
+          },
+          {
+            "name": "outcome",
+            "battles": [
+              "Your Unit 2 defeated Example Unit 46 at 24, 20"
+            ],
+            "effects": [
+              "CombatParticipant",
+              "CombatParticipant",
+              "Explosion"
+            ]
+          },
+          {
+            "name": "result",
+            "sha256": "973aac14ab8583121ff03642c8ea2fe757b2cddc0ff97b22d0c84bcdb0095593",
+            "size": "800x600"
+          },
+          {
+            "name": "notices",
+            "sha256": "78cc04c3e530fd7468bde964fdd7dc3a8946750e4c4dd2e00ae172c24778e96d",
+            "size": "800x600"
+          },
+          {
+            "name": "muted",
+            "cue": null
+          },
+          {
+            "name": "battle-site",
+            "sha256": "603c3c086135376cd04d280d2a56db639a3cb509753d294f64e41766a9154956",
+            "size": "800x600"
+          },
+          {
+            "name": "swift",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "49f1add8ce4663587ed335610907eba558cf271557fcb09410cbc7f271f9987b"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      },
+      {
+        "path": "build/m5a/motionreduced800-6/receipt.json",
+        "sha256": "dc6fafa249af8bc8a90f4170a7ba75d49323910cd9033ac9fed33bc4a57c5c99",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "6c267d0e91c6a743a03e9a414d1a618d172caac3c2f27e7315c739247c57a79b",
+        "checks": [
+          {
+            "name": "motion-cancel",
+            "sha256": "db7364fbe912c83970da2f41aca27e088ee5d8c97b8fc48da90bd22ced81e2cc",
+            "size": "800x600"
+          },
+          {
+            "name": "motion-apply",
+            "sha256": "db7364fbe912c83970da2f41aca27e088ee5d8c97b8fc48da90bd22ced81e2cc",
+            "size": "800x600"
+          },
+          {
+            "name": "approach",
+            "sha256": "2b3fab5dcac9cdd2b0df05234ab5151279c769a5afca08109a48ec60686e03ec",
+            "size": "800x600"
+          },
+          {
+            "name": "reduced",
+            "sha256": "09cbdd188936b79a94590a8c364d475aa40cdeef970108eee2b946bd2431b173",
+            "size": "800x600"
+          },
+          {
+            "name": "result",
+            "sha256": "09cbdd188936b79a94590a8c364d475aa40cdeef970108eee2b946bd2431b173",
+            "size": "800x600"
+          },
+          {
+            "name": "notices",
+            "sha256": "6074fedb195756bf37b7b8ea31c2f77a57d52175ff838a5641449dfc666c0a17",
+            "size": "800x600"
+          },
+          {
+            "name": "sound",
+            "cue": "Stock SWORDFGT.WAV"
+          },
+          {
+            "name": "battle-site",
+            "sha256": "5c4fec4fd7737cd35cfd8dfd704f66fa6d3174616622537debee5674b5a799b9",
+            "size": "800x600"
+          },
+          {
+            "name": "reduced",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "ac6bf081b8fd8826434ebfe85b6a3f98f51d3533723a21aca2c4a87a1a7645da"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      }
+    ]
+  },
+  {
+    "width": 1200,
+    "restored": [
+      "order.oc2save (177acc9c650f8d523d7872ab47072195af5bf4065fcbe2b40892b3cd7dc81219, Pcg32Position { Seed = 13833928408679906137, Stream = 6615546387280463009, Draws = 15515 }, Pcg32Position { Seed = 3987475420355817450, Stream = 1380915020506770389, Draws = 0 })",
+      "Single-Loaded.oc2save (f7675ea5fb0eb2bc1866182b1bbf7161664434373d041acf5685f68f5df5296e, Pcg32Position { Seed = 13833928408679906137, Stream = 6615546387280463009, Draws = 15526 }, Pcg32Position { Seed = 3987475420355817450, Stream = 1380915020506770389, Draws = 0 })"
+    ],
+    "runs": [
+      {
+        "path": "build/m5a/motionsteady1200-6/receipt.json",
+        "sha256": "912358c71f322b88888e76ad66fedcf65cc9830db9b9af0d743042038e004e43",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "2a01e17d3291589b8df0de354d9bfa8dc57fa9780b3a551fd75de576179009ee",
+        "checks": [
+          {
+            "name": "layer-options",
+            "sha256": "6414ccddc336a1ee9405e60838a10119a9ac39a85a593624be2bffe7f806311d",
+            "size": "1200x850"
+          },
+          {
+            "name": "layers-cancel",
+            "sha256": "90bf0f081592609585085a02f9287e06b699012fbfd562b78d7a0179d7b5a4a9",
+            "size": "1200x850"
+          },
+          {
+            "name": "layers-on",
+            "sha256": "89187ccb8a607a73239780486a8eb9bd908a1bde84a659587475589a2094a4e7",
+            "size": "1200x850"
+          },
+          {
+            "name": "layers-off",
+            "sha256": "785b008bea155ccbcf5eb503897b3867eeff5a9d00e49af434c23db1082dbd60",
+            "size": "1200x850"
+          },
+          {
+            "name": "approach",
+            "sha256": "73aa885d14354331391d75edde9ff2129df09f39d6c9cdf0d29f8b884f1ca938",
+            "size": "1200x850"
+          },
+          {
+            "name": "battle",
+            "sha256": "eeb975ff672f270ef7526c305133b4cc2f0e406af7eec4b76eeb312757dfc028",
+            "size": "1200x850"
+          },
+          {
+            "name": "outcome",
+            "battles": [
+              "Your Unit 2 defeated Example Unit 46 at 24, 20"
+            ],
+            "effects": [
+              "CombatParticipant",
+              "CombatParticipant",
+              "Explosion"
+            ]
+          },
+          {
+            "name": "result",
+            "sha256": "da6381ed73bae3c2838bd2ffbc150da9150266f5601d606275e54c75182a9b1e",
+            "size": "1200x850"
+          },
+          {
+            "name": "notices",
+            "sha256": "15207a37b0bc2111ff87721817a298f34c2e68da414481202097d4a6d454ea45",
+            "size": "1200x850"
+          },
+          {
+            "name": "sound",
+            "cue": "Stock SWORDFGT.WAV"
+          },
+          {
+            "name": "battle-site",
+            "sha256": "a72ada3cf83cfb75a1936c7b340d586f1c3cd02f7c47f0495586d6615699ab8a",
+            "size": "1200x850"
+          },
+          {
+            "name": "steady",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "7640b39809eb7e9864e388682a32dec97abb75d5821950a21c25b6fe1b3f5a7f"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      },
+      {
+        "path": "build/m5a/motionswift1200-6/receipt.json",
+        "sha256": "c2638c39309021c984b7a3f0a2f28ad52bbbd70e54bf74a202702d9f0e4a078c",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "cf5e0b4a880614afcd5ae0ff4a29eda12d52983df92dcf926460959d5da0fdd0",
+        "checks": [
+          {
+            "name": "muted",
+            "sha256": "f1d494fbc2e6446d01a08c086d6bf5147e315713359994476e5e6b72cfd1ed87",
+            "size": "1200x850"
+          },
+          {
+            "name": "approach",
+            "sha256": "785b008bea155ccbcf5eb503897b3867eeff5a9d00e49af434c23db1082dbd60",
+            "size": "1200x850"
+          },
+          {
+            "name": "battle",
+            "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+            "size": "1200x850"
+          },
+          {
+            "name": "outcome",
+            "battles": [
+              "Your Unit 2 defeated Example Unit 46 at 24, 20"
+            ],
+            "effects": [
+              "CombatParticipant",
+              "CombatParticipant",
+              "Explosion"
+            ]
+          },
+          {
+            "name": "result",
+            "sha256": "da6381ed73bae3c2838bd2ffbc150da9150266f5601d606275e54c75182a9b1e",
+            "size": "1200x850"
+          },
+          {
+            "name": "notices",
+            "sha256": "983e458ad0ddba6ab11bedcff08ff00e98633ff67b7c6740cde0b1b1d6499ac2",
+            "size": "1200x850"
+          },
+          {
+            "name": "muted",
+            "cue": null
+          },
+          {
+            "name": "battle-site",
+            "sha256": "27d03731b8bc3a63bd93ad5aca0a810a5d53ada327e1cd7aac83f679dc3865e5",
+            "size": "1200x850"
+          },
+          {
+            "name": "swift",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "370919ec49e49a24efd4d5bf44b6dfed35bb30534723b14c259f7dee332d9c96"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      },
+      {
+        "path": "build/m5a/motionreduced1200-6/receipt.json",
+        "sha256": "371047dd552544db7e23545403482f74be017a05f40242a4942efdded278639f",
+        "driver": "9e2a7e79717bd437b01ddbf12de304637948ec130b173429dc7b0b9220b135e9",
+        "fixture": "98bdc0ac6db7d15ae53e477d94b1378dceaee0e38559697b96d3f8540b11b639",
+        "checks": [
+          {
+            "name": "motion-cancel",
+            "sha256": "480b434b935471dec37ae211a8e8bd8fb2af5230980706d923d4ea016fe8e7d7",
+            "size": "1200x850"
+          },
+          {
+            "name": "motion-apply",
+            "sha256": "480b434b935471dec37ae211a8e8bd8fb2af5230980706d923d4ea016fe8e7d7",
+            "size": "1200x850"
+          },
+          {
+            "name": "approach",
+            "sha256": "785b008bea155ccbcf5eb503897b3867eeff5a9d00e49af434c23db1082dbd60",
+            "size": "1200x850"
+          },
+          {
+            "name": "reduced",
+            "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+            "size": "1200x850"
+          },
+          {
+            "name": "result",
+            "sha256": "8baea5674ad44020346039edb887af16c9a38554288b89790d02eef43a7f45c0",
+            "size": "1200x850"
+          },
+          {
+            "name": "notices",
+            "sha256": "15207a37b0bc2111ff87721817a298f34c2e68da414481202097d4a6d454ea45",
+            "size": "1200x850"
+          },
+          {
+            "name": "sound",
+            "cue": "Stock SWORDFGT.WAV"
+          },
+          {
+            "name": "battle-site",
+            "sha256": "a72ada3cf83cfb75a1936c7b340d586f1c3cd02f7c47f0495586d6615699ab8a",
+            "size": "1200x850"
+          },
+          {
+            "name": "reduced",
+            "active": {
+              "Slot": {
+                "Value": 1
+              },
+              "Token": {
+                "Value": 2,
+                "Occupied": true
+              }
+            },
+            "nextUnit": {
+              "Slot": {
+                "Value": 3
+              },
+              "Token": {
+                "Value": 6,
+                "Occupied": true
+              }
+            },
+            "log": "",
+            "save": "9f2c974430083a8f596d9d87e3af807ad5f20bf5044d6a8f0280f7f1c6d118ca"
+          }
+        ],
+        "sdk": "11.0.101",
+        "build": "7c81d473c64b74e929e7dec7d4eb99b7ddd9b9e4d6b858a6976e3cae930b1496"
+      }
+    ]
+  }
+]

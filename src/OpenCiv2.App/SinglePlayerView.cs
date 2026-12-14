@@ -2164,6 +2164,8 @@ internal sealed partial class SinglePlayerView : UserControl
         mode = boundPlayer is { } player && main.IsEffectivelyEnabled ? Settings?.ReadOptions(player)?.MovementMode.ToString() : null,
         targeting = boundPlayer is null ? null : map.TargetSnapshot,
         terrainOnly = boundPlayer is not null && map.Display.Bare,
+        radiusShown = boundPlayer is not null && map.Display.CityRadius,
+        ownershipShown = boundPlayer is not null && map.Display.Ownership,
         gridShown = boundPlayer is not null && map.Display.Grid,
         camera = boundPlayer is null ? (MapCamera?)null : map.Camera,
         overview = boundPlayer is not null && map.Scene is { } currentMap

@@ -238,11 +238,16 @@ internal sealed partial class SinglePlayerView
             }
         }
 
-        CheckBox? motion = null;
+        CheckBox? motion = null, radius = null, ownership = null;
         if (group == OptionGroup.Graphics)
         {
             motion = new CheckBox { Content = "Reduce map motion for this session", IsChecked = map.Display.ReducedMotion };
             AutomationProperties.SetAutomationId(motion, "options.motion");
+            radius = new CheckBox { Content = "City radius", Margin = new(0, 0, 16, 0), IsChecked = map.Display.CityRadius };
+            ownership = new CheckBox { Content = "Ownership", IsChecked = map.Display.Ownership };
+            AutomationProperties.SetAutomationId(radius, "options.radius");
+            AutomationProperties.SetAutomationId(ownership, "options.ownership");
+            optionPanel.Children.Add(new WrapPanel { Children = { radius, ownership } });
             optionPanel.Children.Add(motion);
         }
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
@@ -286,10 +291,11 @@ internal sealed partial class SinglePlayerView
                 _ => options with { Messages = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) }
             };
             bool reduce = motion?.IsChecked == true;
+            bool showRadius = radius?.IsChecked == true, showOwnership = ownership?.IsChecked == true;
             ApplyOptions(player, group, options, changed);
             if (motion is not null && !optionPanel.IsVisible && ReferenceEquals(player, boundPlayer))
             {
-                map.Display = map.Display with { ReducedMotion = reduce };
+                map.Display = map.Display with { ReducedMotion = reduce, CityRadius = showRadius, Ownership = showOwnership };
             }
         };
     }

@@ -1406,6 +1406,22 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     active = start['play']['ActiveUnit']
     def free(s):
         return not s.get('prompt') and (s.get('play') or {}).get('CanAct')
+    if variant == "steady":
+        for action, before, after in (("cancel", False, False), ("apply", False, True), ("apply", True, False)):
+            driver.chord("Control_L", "p")
+            for name in ("options.radius", "options.ownership"):
+                field = wait(lambda s: name in (s.get("optionFields") or {}))["optionFields"][name]
+                assert field["value"] is before
+                driver.click(window, field["box"])
+                chosen = wait(lambda s: s["optionFields"][name]["value"] != before)
+            if action == "cancel":
+                capture("layer-options")
+            driver.click(window, chosen["optionFields"]["options." + action]["box"])
+            changed = wait(lambda s: not s.get("optionsOpen") and free(s))
+            assert changed["radiusShown"] is after and changed["ownershipShown"] is after
+            assert changed["camera"] == start["camera"] and changed["play"]["ActiveUnit"] == active
+            assert changed["cursor"] == start["cursor"] and changed["play"]["Units"] == start["play"]["Units"]
+            capture("layers-" + ("cancel" if action == "cancel" else "on" if after else "off"))
     if variant=='swift':
         driver.chord('Control_L','o')
         field=wait(lambda s:'options.field.0' in (s.get('optionFields') or {}))['optionFields']['options.field.0']

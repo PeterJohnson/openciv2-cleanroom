@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | desktop checked | [Title and setup](#title-and-setup), ST01–15 below and [seeded comparison](#seeded-comparison). Independent play review remains in M5a-07. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). Live display modes and overlay review remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). Trade overlay review remains. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -1741,6 +1741,19 @@ for V04 protests, withdrawal and the DP10 notices.
 The [desktop controls](validation/m5a-encounter-controls.json) cover
 advisors, binding, hotseat and bundled saves. The U02, U06 and V04
 selection passed 265 checks. All 3,324 native cases passed.
+
+## Display layers
+
+[Six repeat runs](validation/m5a-display-layers.json) add MV19 to
+the ordinary-speed encounter at both sizes. Open Graphic Options with
+Ctrl+P. Toggle City radius and Ownership and cancel. Repeat and apply,
+inspect the explored diamonds at Juniper and turn both layers back off.
+These viewer-local settings reset on concealment. Ownership shading uses
+only disclosed tiles. Check the camera, cursor, active unit and roster,
+then exercise the same attack and save comparison as below. An early
+assertion incorrectly required an unchanged observation revision across
+accepted options. The retest checks the actual unit records and restored
+world instead. Compare [grid and bare terrain](#view-menu-and-temporary-terrain).
 
 ## Motion comparison
 
