@@ -15,6 +15,7 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
     private readonly IRuleAssetImporter port;
     private readonly IClassicAssetPicker picker;
     private readonly AssetSheetExportPanel export;
+    private readonly StackPanel selector = new() { Spacing = 6 };
     private readonly PixelAssetPanel pixels;
     private readonly Action changed, closed;
     private readonly Func<RuleAssetRequest?> current;
@@ -76,18 +77,19 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
         AutomationProperties.SetName(modes, "Image group");
         AutomationProperties.SetName(targets, "Image to edit");
         AutomationProperties.SetName(cells, "Preview source image");
-        Children.Add(modes);
-        Children.Add(new TextBlock { Text = "Image to edit" });
-        Children.Add(targets);
+        Children.Add(selector);
+        selector.Children.Add(modes);
+        selector.Children.Add(new TextBlock { Text = "Image to edit" });
+        selector.Children.Add(targets);
         if (icons is not null)
         {
             Register("current-image", currentImage);
-            Children.Add(currentImage);
+            selector.Children.Add(currentImage);
         }
         Register("terrain-help", terrainHelp);
-        Children.Add(terrainHelp);
-        Children.Add(state);
-        Children.Add(Button("choose", "Choose image…", Choose));
+        selector.Children.Add(terrainHelp);
+        selector.Children.Add(state);
+        selector.Children.Add(Button("choose", "Choose image…", Choose));
         draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
         draft.Children.Add(cells);
         draft.Children.Add(preview);
@@ -96,9 +98,9 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
         confirmation.Children.Add(question);
         confirmation.Children.Add(Button("confirm", "Replace these images now", () => { Apply(); return Task.CompletedTask; }));
         confirmation.Children.Add(Button("decline", "Keep current images", () => { confirmation.IsVisible = false; Refresh(); return Task.CompletedTask; }));
-        Children.Add(draft);
-        Children.Add(confirmation);
-        Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
+        selector.Children.Add(draft);
+        selector.Children.Add(confirmation);
+        selector.Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
         export = new(port, () => inspection, () =>
         {
             if (inspection is { } prior)
@@ -115,7 +117,7 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
             Controls.Add("export." + item.Key, item.Value);
         }
 
-        Children.Add(export);
+        selector.Children.Add(export);
         pixels = new(port, picker, () => inspection, () => { ClearSelection(); changed(); request = current(); inspection = Resolve(); }, Refresh, id + ".images");
         foreach (var item in pixels.Controls)
         {
@@ -196,6 +198,7 @@ internal sealed partial class RuleAssetImportPanel : StackPanel
         {
             currentImage.Show(inspection is { } item ? icons.TargetImage(item.Target) : null, targets.SelectedItem?.ToString() ?? "City");
         }
+        selector.IsVisible = !pixels.Pending;
         pixels.Refresh(picking is null && !confirmation.IsVisible && !export.Pending);
         export.Refresh(picking is null && !confirmation.IsVisible && !pixels.Pending);
         Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;

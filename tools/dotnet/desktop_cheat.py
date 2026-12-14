@@ -142,6 +142,29 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                         driver.key("Return")
                         time.sleep(.5)
                         capture("city-walled", control("city-images.current-image"))
+                        pixel = "city-images.pixel."
+                        click(pixel + "open")
+                        time.sleep(.55)
+                        canvas = control(pixel + "canvas")["editorControls"][pixel + "canvas"]
+                        palette = control(pixel + "palette")["editorControls"][pixel + "palette"]
+                        def sample(name):
+                            state = control(pixel + "thumbnail")
+                            capture(name, state)
+                            path = str(args.output) + "." + name + ".png"
+                            def pixels(box):
+                                rect = "%dx%d+%d+%d" % tuple(round(box[key]) for key in ("width", "height", "x", "y"))
+                                return subprocess.check_output(["convert", path, "-crop", rect, "+repage", "-depth", "8", "rgb:-"])
+                            return pixels(canvas), pixels(state["editorControls"][pixel + "thumbnail"])
+                        before = sample("city-pixel")
+                        driver.click(window, dict(palette, width=60, height=60))
+                        time.sleep(.3)
+                        driver.click(window, dict(canvas, width=14, height=14))
+                        painted = sample("city-painted")
+                        assert all(a != b for a, b in zip(before, painted))
+                        click(pixel + "undo")
+                        assert sample("city-undone") == before
+                        click(pixel + "cancel")
+                        control("city-images.current-image")
                     else:
                         click(target)
                         time.sleep(.6)

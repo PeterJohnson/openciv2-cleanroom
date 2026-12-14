@@ -15,6 +15,7 @@ internal sealed class UnitAssetImportPanel : StackPanel
     private readonly IUnitAssetImporter port;
     private readonly IClassicAssetPicker picker;
     private readonly AssetSheetExportPanel export;
+    private readonly StackPanel selector = new() { Spacing = 6 };
     private readonly PixelAssetPanel pixels;
     private readonly Action changed, closed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
@@ -43,8 +44,9 @@ internal sealed class UnitAssetImportPanel : StackPanel
         Register("cell", cells);
         Register("preview", preview);
         AutomationProperties.SetName(cells, "Preview unit image");
-        Children.Add(state);
-        Children.Add(Button("choose", "Choose UNITS image…", Choose));
+        Children.Add(selector);
+        selector.Children.Add(state);
+        selector.Children.Add(Button("choose", "Choose UNITS image…", Choose));
         draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
         draft.Children.Add(cells);
         draft.Children.Add(preview);
@@ -53,9 +55,9 @@ internal sealed class UnitAssetImportPanel : StackPanel
         confirmation.Children.Add(new TextBlock { Text = "Replace all 63 unit images now? This takes effect immediately and survives Cancel all rule changes. Save in native format to retain the imported images.", TextWrapping = TextWrapping.Wrap });
         confirmation.Children.Add(Button("confirm", "Replace all 63 images now", () => { Apply(); return Task.CompletedTask; }));
         confirmation.Children.Add(Button("decline", "Keep current images", () => { confirmation.IsVisible = false; Refresh(); return Task.CompletedTask; }));
-        Children.Add(draft);
-        Children.Add(confirmation);
-        Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
+        selector.Children.Add(draft);
+        selector.Children.Add(confirmation);
+        selector.Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
         export = new(port, () => inspection, () =>
         {
             if (inspection is { } prior)
@@ -70,7 +72,7 @@ internal sealed class UnitAssetImportPanel : StackPanel
             Controls.Add("export." + item.Key, item.Value);
         }
 
-        Children.Add(export);
+        selector.Children.Add(export);
         pixels = new(port, picker, () => inspection, () => { if (inspection is { } prior) { inspection = port.Inspect(prior.Request.Row); } ClearSelection(); changed(); }, Refresh, "world-editor.rule-unit.images");
         foreach (var item in pixels.Controls)
         {
@@ -105,6 +107,7 @@ internal sealed class UnitAssetImportPanel : StackPanel
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
     private void Refresh()
     {
+        selector.IsVisible = !pixels.Pending;
         pixels.Refresh(picking is null && !confirmation.IsVisible && !export.Pending);
         export.Refresh(picking is null && !confirmation.IsVisible && !pixels.Pending);
         Controls["choose"].IsEnabled = inspection is not null && port is IUnitAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending && !pixels.Pending;

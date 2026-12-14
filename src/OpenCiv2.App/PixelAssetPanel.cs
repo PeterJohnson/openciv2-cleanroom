@@ -20,6 +20,8 @@ internal sealed class PixelAssetPanel : StackPanel
     private readonly StackPanel body = new() { Spacing = 6, IsVisible = false };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly PixelCanvas canvas = new();
+    private readonly PixelCanvas miniature = new() { Preview = true, IsHitTestVisible = false };
+    private readonly TextBlock colors = new() { TextWrapping = TextWrapping.Wrap };
     private readonly PixelPalette swatches = new();
     private readonly ComboBox tool = new(), brush = new(), cells = new();
     private readonly NumericUpDown color = new() { Minimum = 0, Maximum = 255, Increment = 1, Value = 10 };
@@ -52,6 +54,7 @@ internal sealed class PixelAssetPanel : StackPanel
         Register("body", body);
         Register("feedback", feedback);
         Register("canvas", canvas);
+        Register("thumbnail", miniature);
         Register("tool", tool);
         Register("brush", brush);
         Register("color", color);
@@ -66,18 +69,29 @@ internal sealed class PixelAssetPanel : StackPanel
         brush.SelectedIndex = 0;
         tool.SelectionChanged += (_, _) => { if (Draft is { } d && tool.SelectedItem is ClassicPixelTool t) { d.SelectTool(t); Draw(); } };
         brush.SelectionChanged += (_, _) => { if (Draft is { } d && brush.SelectedItem is ClassicPixelBrush b) { d.SelectBrush(b); Draw(); } };
-        body.Children.Add(new TextBlock { Text = "Left and right mouse buttons paint with separate colors. Apply replaces this image and writes its classic sheet. Cancel discards this draft.", TextWrapping = TextWrapping.Wrap });
-        body.Children.Add(Label("Tool", tool));
-        body.Children.Add(Label("Brush", brush));
-        body.Children.Add(Row(canvas, swatches));
-        body.Children.Add(Label("Palette slot (0 = transparent)", color));
-        body.Children.Add(Row(Button("left-color", "Set left color", () => SelectColor(ClassicPaintButtons.Left)), Button("right-color", "Set right color", () => SelectColor(ClassicPaintButtons.Right))));
-        body.Children.Add(Row(Button("previous-left", "Previous left color", () => Edit(d => d.PreviousLeft(ClassicPaintButtons.Left))), Button("previous-right", "Previous right color", () => Edit(d => d.PreviousRight(ClassicPaintButtons.Right)))));
+        body.Children.Add(Row(Label("Tool", tool), Label("Brush", brush),
+            Button("undo", "Undo / redo", () => Edit(d => d.Undo())),
+            Button("clear", "Clear", () => Edit(d => d.Clear())),
+            Button("replace", "Replace right with left", () => Edit(d => d.ReplaceColor())),
+            Button("swap", "Swap colors", () => Edit(d => d.SwapColors()))));
+        body.Children.Add(Row(canvas, swatches, new StackPanel
+        {
+            Spacing = 6,
+            Margin = new(10, 0, 0, 0),
+            Children =
+            {
+                new TextBlock { Text = "Actual size" }, miniature, colors
+            }
+        }));
+        body.Children.Add(new TextBlock { Text = "Choose a swatch with either mouse button, then paint with that button.", TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(Row(Label("Palette slot", color),
+            Button("left-color", "Set left", () => SelectColor(ClassicPaintButtons.Left)),
+            Button("right-color", "Set right", () => SelectColor(ClassicPaintButtons.Right)),
+            Button("previous-left", "Previous left", () => Edit(d => d.PreviousLeft(ClassicPaintButtons.Left))),
+            Button("previous-right", "Previous right", () => Edit(d => d.PreviousRight(ClassicPaintButtons.Right)))));
         body.Children.Add(Row(Label("Pixel X", x), Label("Pixel Y", y), Button("paint", "Paint pixel", () => Edit(d => { d.Press((int)(x.Value ?? 0), (int)(y.Value ?? 0), ClassicPaintButtons.Left); d.Release(); }))));
-        body.Children.Add(Row(Button("undo", "Undo / redo", () => Edit(d => d.Undo())), Button("clear", "Clear", () => Edit(d => d.Clear())), Button("replace", "Replace right with left", () => Edit(d => d.ReplaceColor())), Button("swap", "Swap colors", () => Edit(d => d.SwapColors()))));
         var choose = Button("import", "Import images…", () => { });
         choose.Click += async (_, _) => await Choose();
-        body.Children.Add(choose);
         importPanel.Children.Add(cells);
         importPanel.Children.Add(importPreview);
         importPanel.Children.Add(Button("import-use", "Use selected image in draft", () =>
@@ -111,7 +125,7 @@ internal sealed class PixelAssetPanel : StackPanel
         importPanel.Children.Add(Button("import-cancel", "Cancel image import", ClearImport));
         cells.SelectionChanged += (_, _) => { if (import is { IsOpen: true } source && cells.SelectedIndex >= 0) { source.Select(cells.SelectedIndex); importPreview.Show(source, "source image"); } };
         body.Children.Add(importPanel);
-        body.Children.Add(Row(Button("apply", "Apply pixels and write sheet", Apply), Button("cancel", "Cancel pixel changes", () => { Clear(); changed(); })));
+        body.Children.Add(Row(choose, Button("apply", "Apply pixels and write sheet", Apply), Button("cancel", "Cancel pixel changes", () => { Clear(); changed(); })));
         Children.Add(body);
         Children.Add(feedback);
         canvas.Changed = Draw;
@@ -120,13 +134,14 @@ internal sealed class PixelAssetPanel : StackPanel
         void Register(string name, Control control)
         { Controls.Add(name, control); AutomationProperties.SetAutomationId(control, id + ".pixel." + name); AutomationProperties.SetName(control, name); }
         Button Button(string name, string caption, Action action)
-        { var result = new Button { Content = caption }; Register(name, result); result.Click += (_, _) => action(); return result; }
+        { var result = new Button { Content = caption, Margin = new(3, 0, 3, 0) }; Register(name, result); result.Click += (_, _) => action(); return result; }
     }
     private static StackPanel Label(string text, Control control) => new() { Spacing = 2, Children = { new TextBlock { Text = text }, control } };
     private static WrapPanel Row(params Control[] controls) { var panel = new WrapPanel(); foreach (var c in controls) { panel.Children.Add(c); } return panel; }
     private ClassicPixelEditor? Draft => preview?.Draft is { IsOpen: true } d ? d : null;
     internal void Refresh(bool available)
     {
+        Controls["open"].IsVisible = !Pending;
         Controls["open"].IsEnabled = available && !Pending && capability is IPixelAssetEditor editor
             && capability is IPixelAssetPreviewSource && current() is { } value && editor.Inspect(value.Request) is not null;
     }
@@ -139,7 +154,12 @@ internal sealed class PixelAssetPanel : StackPanel
 
         var opened = source.OpenPixels(value);
         if (!opened.Receipt.Accepted || opened.Draft is null || opened.Palette is null || opened.SourceSha256 is null)
-        { feedback.Text = "Cannot open this image. Check the current selection and source sheets."; return; }
+        {
+            string sheet = ClassicAssetLayout.SheetName(value.Target.Kind);
+            feedback.Text = $"Cannot open this image. Check the {sheet} and UNITS sheets in the scenario or game folder."
+                + (sheet is "CITIES" or "UNITS" or "TERRAIN1" or "TERRAIN2" ? " Check EDITORPT.GIF in the game folder for the backdrop." : "");
+            return;
+        }
         preview = opened;
         selection = value;
         palette = opened.Palette;
@@ -171,6 +191,7 @@ internal sealed class PixelAssetPanel : StackPanel
         palette = null;
         body.IsVisible = false;
         canvas.Show(null, null);
+        miniature.Show(null, null);
         feedback.Text = "";
     }
     private void SelectColor(ClassicPaintButtons button) => Edit(d => d.SelectColor((byte)(color.Value ?? 0), button));
@@ -183,12 +204,15 @@ internal sealed class PixelAssetPanel : StackPanel
         Controls["import-use"].IsEnabled = import is not null && !bulkConfirmation.IsVisible;
         Controls["import-all"].IsEnabled = import is { CanImportAll: true } && CanBulk && !bulkConfirmation.IsVisible;
         canvas.Show(Draft, palette);
+        miniature.Show(Draft, palette);
         swatches.Show(palette);
         canvas.IsEnabled = swatches.IsEnabled = picking is null && import is null;
         if (Draft is { } d)
         {
             tool.SelectedItem = d.Tool;
             brush.SelectedItem = d.Brush;
+            colors.Text = $"Left   {d.Colors.Left}\nRight   {d.Colors.Right}" +
+                (d.Kind == ClassicAssetKind.Unit ? $"\nAnchor   {d.Marker.X}, {d.Marker.Y}" : "");
             AutomationProperties.SetName(canvas, $"Pixel canvas {d.Width} by {d.Height}; left color {d.Colors.Left}, right color {d.Colors.Right}; marker {d.Marker.X},{d.Marker.Y}");
         }
         foreach (var key in new[] { "tool", "brush", "color", "x", "y", "left-color", "right-color", "paint", "undo", "clear", "replace", "swap", "previous-left", "previous-right", "import", "apply" })
@@ -323,13 +347,14 @@ internal sealed class PixelCanvas : Control
 {
     private ClassicPixelEditor? draft;
     private IBrush[] colors = [];
+    internal bool Preview { get; init; }
     private int scale = 4;
     internal Action? Changed { get; set; }
     internal Control? Palette { get; set; }
     internal void Show(ClassicPixelEditor? value, OwnedList<uint>? palette)
     {
         draft = value;
-        scale = value is null || value.Width <= 64 ? 4 : value.Width <= 128 ? 2 : 1;
+        scale = Preview ? 1 : value is null || value.Width <= 64 ? 4 : value.Width <= 128 ? 2 : 1;
         Width = (value?.Width ?? 64) * scale;
         Height = (value?.Height ?? 48) * scale;
         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
@@ -352,7 +377,7 @@ internal sealed class PixelCanvas : Control
             { byte c = sprite.Pixel(x, y); context.FillRectangle(c == sprite.Key ? ((x + y) % 2 == 0 ? Brushes.White : Brushes.LightGray) : colors[c], new Rect(x * scale, y * scale, scale, scale)); }
         }
 
-        if (d.Kind == ClassicAssetKind.Unit)
+        if (!Preview && d.Kind == ClassicAssetKind.Unit)
         { var marker = d.Marker; context.DrawRectangle(null, new Pen(Brushes.Red, 1), new Rect(marker.X * scale, marker.Y * scale, scale, scale)); }
     }
     protected override void OnPointerPressed(PointerPressedEventArgs e)

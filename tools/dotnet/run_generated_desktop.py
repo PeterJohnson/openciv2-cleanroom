@@ -322,7 +322,7 @@ def main():
     if args.cheat_review:
         leaves.add('menu.txt')
     if args.editor_case == 'rules':
-        leaves.update({'debug.txt', 'icons.gif', 'terrain1.gif', 'terrain2.gif', 'cities.gif', 'units.gif', 'improve.gif'})
+        leaves.update({'debug.txt', 'editorpt.gif', 'icons.gif', 'terrain1.gif', 'terrain2.gif', 'cities.gif', 'units.gif', 'improve.gif'})
     if args.civilopedia:
         leaves.update({'credits.txt', 'mpcredits.txt', 'fcredits.txt', 'scredits.txt'})
         leaves.update({'describe.txt', 'pedia.txt', 'menu.txt', 'units.gif', 'icons.gif', 'improve.gif', 'terrain1.gif', 'terrain2.gif'})

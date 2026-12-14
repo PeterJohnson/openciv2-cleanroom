@@ -2502,6 +2502,23 @@ The first picker build caught early callback registration. A duplicate
 test declaration also failed compilation. Both were corrected before
 the recorded runs.
 
+## Pixel and sound tools
+
+[Generated desktop input](validation/m5a-pixel-art.json) passed 44 checks
+per size. Open the last walled city slot, select a palette color and
+paint. Compare captured RGB pixels in the enlarged grid and actual-size
+image. Both changed and Undo restored both exactly. Cancel back to the
+same slot. The first pilot lacked EDITORPT.GIF. An early 800×600 layout
+clipped Cancel, and a concurrent rebuild invalidated the larger run.
+The recorded runs include the backdrop and show the whole action row.
+
+[Control results](validation/m5a-mode53-controls.json) include unit
+anchor and line input, swap and undo, selected and bulk imports,
+sheet output failure with retained accepted pixels, and target checks
+across native restoration and replay. Unit sound controls exercise
+file choice, cancellation, accepted audio surviving parent cancellation
+and cold restore. No original media is included in the evidence.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2656,7 +2673,7 @@ the recorded runs.
 | ED19 | Events editor · S03 §§8–12 | desktop checked | [Event authoring](#event-authoring). |
 | ED20 | Trigger details · S03 §§9–10 | desktop checked | [Event authoring](#event-authoring). |
 | ED21 | Action details · S03 §11 | desktop checked | [Event authoring](#event-authoring). |
-| ED22 | Shared graphics and sound tools · S04 §§9–12 | open | — |
+| ED22 | Shared graphics and sound tools · S04 §§9–12 | desktop checked | [Pixel and sound tools](#pixel-and-sound-tools). |
 | ED23 | Contextual cheat actions and warnings · S03/P05 | open | — |
 | NW01 | Network entry and discovery · N01 §§2–5 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
 | NW02 | Lobby, connection and joining · N01 §§6–10 | M6 peer case | [Local routes](#local-multiplayer-and-resource-boundaries). |
