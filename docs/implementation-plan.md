@@ -1405,7 +1405,11 @@ arbitrary custom behavior is not a claim of original-peer compatibility.
 
 ## M5a — Desktop layout and playability
 
-**M5a-07 remains open and blocks M6 implementation.** The [ledger](m5a-progress.md)
+**M5a implementation is ready for hands-on qualification.**
+M5a-07 remains open and blocks M6 implementation. The
+[Linux Release record](validation/m5a-corrective.json) identifies the
+build and retests for timed saving, pending decisions, movement following,
+scenario calendars and city replay. The [ledger](m5a-progress.md)
 records desktop checks for M5a-01 through M5a-06. Complete the
 [playthroughs and independent comparisons](testing/m5a-review-record.md)
 and retest any resulting fixes before closing M5a. Follow the
@@ -1554,14 +1558,12 @@ and does not replace, X02's operation-level coverage ledger.
 
 ## Immediate implementation backlog
 
-Begin [M5a-01 and M5a-02](m5a-desktop.md#delivery-order) with desktop
-captures, the [M5a-05 dialog inventory](m5a-dialogs.md) and the
-[M5a-06 input inventory](m5a-commands.md#implementation-and-evidence).
-Establish [independent command availability](m5a-commands.md#command-availability)
-before simplifying the main screen in M5a-04.
-Exercise [startup through the first turn](m5a-desktop.md#startup-exercise)
-from a fresh profile and [worker reassignment](m5a-desktop.md#worker-exercise)
-in a live city before expanding the design to other screens. Preserve the
+Run [M5a-07](testing/m5a-review-record.md) on Linux. Record the six
+unassisted sessions, focused checks, physical audio review and independent
+classic comparisons. Reproduce defects from saved positions where possible
+and repeat affected checks after corrections. Keep the
+[independent command list](m5a-commands.md#command-availability) and
+[dialog inventory](m5a-dialogs.md) as review inputs. Preserve the
 following obligations throughout.
 
 1. Preserve [desktop M5 acceptance](m5-acceptance.md), including M5-R01–R04,

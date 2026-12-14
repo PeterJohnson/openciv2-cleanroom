@@ -1,6 +1,7 @@
 # M5a desktop review ledger
 
-**M5a-07 remains open. M6 is blocked.** [Human review record](testing/m5a-review-record.md).
+**M5a implementation complete and ready for hands-on qualification.**
+M5a-07 remains open. M6 is blocked. [Human review record](testing/m5a-review-record.md).
 Desktop checked means a scoped cleanroom result on the cited builds. It does
 not certify an unassisted run, all possible content or original-game parity. See the [delivery order](m5a-desktop.md#delivery-order),
 [dialog variants](m5a-dialogs.md), [resource index](testing/m5a-dialog-index.md),
@@ -23,7 +24,67 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## Corrective Linux Release
+
+The [Release record](validation/m5a-corrective.json) for `1c5d9bb3` pins the binaries,
+content, inputs and receipts. These are scripted cleanroom results.
+Prior results and manifests retain their original build scope. The
+integrated build passed 3,326 native cases, 1,622 advisor checks,
+5,204 editor checks, 416 bundled startup and restoration checks,
+108 CPU presentation rows and 800 renderer checks including 100 warmed
+replacements. The project graph, content, inventory and 119 Python
+tests passed. The validation record separates these from earlier
+frame sampling on the pre-replay build.
+
+- **Timed saving and Ctrl+S.** The chooser now pauses dispatcher time
+  for the authenticated owner while retaining the turn timer registration.
+  A fractional-delay check covers elapsed time before the next tick.
+  Real keyboard input at 800×600 and 1200×850 cancelled, tried to replace
+  a directory, corrected the destination, saved and cold-loaded an
+  unanswered question. The chooser preserved the caller and the timer.
+  Single-player government and private scenario decisions continued once
+  with matching world and random state. The private countdown resumed
+  after authentication, expired over a report and concealed the outgoing
+  seat before the next handoff. Both sizes passed 53 hotseat and 26
+  single-player scenario checks apiece. The restored timers initially
+  matched the saved values (113 and 111 seconds respectively), then
+  counted down to 111 and 109 in the next samples.
+- **Replay retest.** The first combined rule runs diverged after
+  `city.prepare` at frame 184 (800) and 202 (1200). A selected city alone
+  could not establish whether opening its report affected turn completion.
+  [Replay version 41](replay-format.md#open-city-during-replay-version-41)
+  preserves that distinction. Both rule branches now compare the final
+  world after replay without the original storage. Earlier traces missing
+  the window state remain historical. For each accepted run, the first
+  two owners used version 34 and the last used version 41 with base 34.
+- **Test interruptions.** Earlier attempts sampled unavailable commands,
+  missed clicks during layout, waited for an already consumed choice in
+  the driver or exceeded the short password setup timer under load.
+  Drivers now wait for the caller and controls, including the return
+  from the city panorama. Timed replay uses a one-minute setup seat
+  before the two-minute scenario. Stale build-input checks were rerun.
+  The record cites the successful attempts separately from the original
+  replay failures.
+- **Camera.** Nine cases at each size exercise local selection and foreign
+  movement after panning, a comfortable view, independent disabled follow,
+  no slide on a flat map, undisclosed movement, skipped pauses and reduced
+  motion. Receipts record camera offsets as well as settled outcomes.
+  A spent-unit click kept the active unit, camera and command unchanged.
+  The separate city capture retest sampled 52 frames per Previous and
+  Next click at each size. Each worker map changed directly between two
+  images, with no intervening world map or blank frame.
+- **Calendar.** The turn panel, advisor, power history and Save Game
+  checks use custom labels and annual and monthly values −13, 0 and 12.
+  The displayed monthly zero follows P04. F06 filename rules are separate.
+- **Readiness.** The full graphics title and all nine digest-checked
+  practice saves opened in separate processes. Wheel zoom changed the
+  camera without changing the observed play state. Complete the
+  [human review](testing/m5a-review-record.md) before closing M5a.
+
 ## Evidence reconciliation
+
+The final local scan checked 2,965 references across 267 manifests,
+including the 15 recorded exceptions below, with zero unexpected errors.
 
 Run `python3 tools/check_m5a_evidence.py` from a workspace retaining the
 local evidence. It reads the M5a JSON manifests under `docs/validation`,

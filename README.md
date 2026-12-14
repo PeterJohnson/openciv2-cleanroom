@@ -15,8 +15,9 @@ Browser delivery and additional-platform qualification remain deferred.
 [M2’s tracked deferrals](docs/m2-closeout.md) still apply. Whole-game
 original equivalence remains unqualified.
 
-**[M5a is underway](docs/m5a-progress.md), before network implementation.** It
-starts with an [illustrated title menu and game setup](docs/m5a-desktop.md#game-startup)
+**[M5a implementation](docs/m5a-progress.md) is ready for
+[hands-on qualification](docs/testing/m5a-review-record.md).** M5a-07
+remains open and blocks network implementation. The desktop starts with an [illustrated title menu and game setup](docs/m5a-desktop.md#game-startup)
 and a graphical city map with worker assignments, yields, growth and production
 visible together. The [turn screen](docs/m5a-desktop.md#turn-screen) gives
 the map most of the window and keeps status, orders and feedback in view.

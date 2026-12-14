@@ -220,6 +220,12 @@ first, then cancels the picker. **More → Game → Quick save** writes the
 fixed destination for the current mode. A chosen path never changes the
 quick-save or rotating autosave destinations.
 
+During a decision, use **Ctrl+S** if Save game is available. Finish editing
+text first. Saving leaves the question unanswered. In timed hotseat the
+clock pauses while the chooser is open, including during confirmation or
+a failed write. Correct the destination or cancel to return to the same
+seat. A native save resumes the remaining countdown after authentication.
+
 In single-player, **Game → Load game** (Ctrl+L) opens the file picker
 directly. After a failed load, correct the path or return to the current
 game. Use **New / load game** for other startup choices.
@@ -322,7 +328,16 @@ new consent. The control is hidden for owners without package export.
 
 In **Game options**, **Mouse go-to** enables directional clicks at the edges
 of the active unit in **Move pieces** mode. Click the center for selection.
-Dragging pans and Shift-dragging zooms. Escape cancels a pending click.
+Drag to pan and use the wheel to zoom. Right-click a tile to inspect it
+in View mode. For a Goto order, hold the left button or Shift-click with
+an active unit, release, then click the destination. Escape cancels targeting.
+Use **Graphics options** (Ctrl+P) to follow your own units, foreign units
+or both for this session. Following moves the camera when needed. The
+enemy animation and pause controls in Game options are separate.
+For [renderer selection](application.md#desktop-map-renderer-selection)
+use `--map-renderer cpu` (default with a fresh profile) or
+`--map-renderer gpu` (experimental) at launch.
+
 **Enter closes city** applies to unmodified Enter in city management. Finish
 text editing or respond to an active prompt first.
 

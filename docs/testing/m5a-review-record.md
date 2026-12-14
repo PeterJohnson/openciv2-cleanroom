@@ -6,6 +6,19 @@ cleanroom regression evidence on the identified builds. None of these
 automated sessions counts as an unassisted playthrough or a comparison
 with the original.
 
+## Linux Release candidate
+
+The [corrective record](../validation/m5a-corrective.json) identifies
+source commit `1c5d9bb3` and per-assembly SHA-256 values for the .NET 11.0.101
+SDK build. The desktop DLL digest is
+`c1fb0490d580aed019981c8254ab5aa9bc1d79dc29f41932732d4a91879ddb7e`.
+The title displayed Full graphics. All nine verified practice positions
+opened in fresh 1200×850 processes and accepted wheel zoom without
+altering the observed play state. At 150% scaling, checks covered the
+800×600 title, map, city, production options and save chooser plus
+1200×850 worker reassignment, city cycling and panoramas. No physical
+listening or independent comparison was performed.
+
 ## Start a review
 
 Build the [desktop](../BUILDING.md) and use a fresh storage directory for
@@ -16,9 +29,15 @@ example, run from the repository root
 profile=$(mktemp -d)
 printf "Review profile %s\n" "$profile"
 dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll \
-  --storage-directory "$profile" \
+  --storage-directory "$profile" --renderer-settings "$profile/renderer.json" \
   --assets build/m2-browser-content/runtime --fonts build/local/_deps/dejavu-src
 ```
+
+Use a fresh renderer profile for the default CPU renderer. To force one
+renderer for a run, add `--map-renderer cpu` or `--map-renderer gpu`
+(experimental). Record the active renderer and any fallback. The assets
+directory is the prepared full graphics runtime, not an installation
+directory. Check for **Full graphics** on the title before playing.
 
 Use **Start a New Game** for bundled play. Keep that profile for any
 restarts. Note the storage directory before closing. Start the mouse and
@@ -34,6 +53,24 @@ result, return point, captures and issue or retest links. Use the
 [case IDs](../m5a-progress.md#dialogs) and [command IDs](../m5a-progress.md#command-routes)
 to identify affected routes.
 
+### Suggested order
+
+1. Run the bundled 30-turn opening, then the 15-city empire, war and late
+   game. Compare mouse and keyboard from identical copies. Include city
+   cycling and clicking spent units. Watch for the map flashing through.
+2. Run private hotseat handoffs and recovery. Try Ctrl+S on an eligible
+   unanswered question outside text fields. Cancel, try an unwritable
+   destination, then save and restart. Verify the same question and seat,
+   a paused clock in the chooser and a continuing countdown after return.
+3. Complete the focused checks at both sizes and fractional scales, listen
+   on physical audio equipment and log independent classic comparisons.
+   Keep the [procedure](m5a-playability.md) open during preparation.
+
+Drag to pan, wheel to zoom and right-click to inspect. For Goto, hold
+the left button or Shift-click, then select a destination. Escape cancels.
+Ctrl+P offers independent local and foreign following for this seat and
+session. See the [desktop controls](../BUILDING.md) for movement options.
+
 ## Optional practice positions
 
 Nine synthetic native saves are available locally in `build/m5a/play-review`.
@@ -44,8 +81,8 @@ positions cover a stack, workers, production, trade, combat and three
 spaceship stages. Expect placeholder names. These are separate from the
 unassisted sessions and cannot establish a match to a classic position.
 
-[Launch checks](../validation/m5a-review-launches.json) used the commands
-above at 1200×850 on Linux with a separate empty profile per process.
+The [earlier launch checks](../validation/m5a-review-launches.json) ran
+at 1200×850 on Linux with a separate empty profile per process.
 The title showed Full graphics. Each of the nine verified saves opened
 on the single-player map. The synthetic content lacks a complete menu
 resource, so expect a notice above the map about using bundled commands.
