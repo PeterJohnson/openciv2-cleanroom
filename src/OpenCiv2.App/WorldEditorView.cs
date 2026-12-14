@@ -50,6 +50,8 @@ internal sealed partial class WorldEditorView : Border
     internal void ResetTerrain() => terrain.ResetFeatures();
     internal bool RepeatTerrain(MapPoint point) => terrain.TryRepeat(point);
     internal EditorTerrainFeatures? TerrainFeatures => terrain.IsEffectivelyVisible ? terrain.Applied : null;
+    internal string? TribeDetails => tribeRules is { Open: true, IsEffectivelyVisible: true }
+        ? ((TextBlock)tribeRules.Controls["leaders"]).Text + " " + ((TextBlock)tribeRules.Controls["city-list"]).Text : null;
     internal string? CivilizationDetails => civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["details"]).Text : null;
     internal string CreationFeedback => ((TextBlock)creation.Controls["feedback"]).Text ?? "";

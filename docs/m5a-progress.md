@@ -2461,6 +2461,24 @@ parent row on return. Terrain edits cover movement, defense, yields,
 irrigation, mining and transformation with two omitted resource rows
 preserved. The asset probes check target pixels through save and restore.
 
+## Tribe names and cities
+
+[Installed desktop runs](validation/m5a-tribe-names.json) passed 36 checks
+per size. Use Edit King → Identity → Edit names, accept the new leader,
+people and adjective, then inspect the tribe editor. The captures show
+the local names alongside Caesar and Livia and the 44 Roman city names.
+Close and reopen the tribe editor with Ctrl+Shift+6. Compare the leader
+and city text again. This is an editor reload. C01 selects cities using
+the rule plural even when a civilization has a custom name.
+
+[Control probes](validation/m5a-mode46-controls.json) show separate
+numbered choices for duplicate plurals, check the selected leaders and
+exercise government, title and commodity changes, including rejection
+and reload. S04 stages traits and style and rewrites applicable scenario
+CITY headers separately. Check absent, written and failed CITY outcomes
+and unchanged home data. Inspection uses the live ordered catalog
+without advancing its cursor. No draft or save format change.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2610,7 +2628,7 @@ preserved. The asset probes check target pixels through save and restore.
 | ED14 | Effects editor · S04 §7 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED15 | Improvements editor · S04 §4 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED16 | Terrain editor · S04 §6 | desktop checked | [Terrain layers](#terrain-layers). |
-| ED17 | Tribes editor · S04 §7 | open | — |
+| ED17 | Tribes editor · S04 §7 | desktop checked | [Tribe names and cities](#tribe-names-and-cities). |
 | ED18 | Units editor · S04 §5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
 | ED19 | Events editor · S03 §§8–12 | open | — |
 | ED20 | Trigger details · S03 §§9–10 | open | — |

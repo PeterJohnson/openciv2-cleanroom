@@ -96,6 +96,29 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
             capture("written", create("desktop", "initial SCN written"))
             close()
             if args.editor_case == "rules":
+                menu("765")
+                click("civilization.operation")
+                time.sleep(.3)
+                driver.key("End")
+                driver.key("Return")
+                time.sleep(.4)
+                click("civilization.apply")
+                control("civilization.leader-name")
+                time.sleep(.4)
+                driver.move(window, 375, 396)
+                for _ in range(9):
+                    driver.button(5, 1)
+                    driver.button(5, 0)
+                time.sleep(.5)
+                for label, text in (("leader", "tacitus"), ("plural", "citizens"), ("adjective", "civic")):
+                    click("civilization." + label + "-name")
+                    driver.chord("Control_L", "a")
+                    for letter in text:
+                        driver.key(letter)
+                capture("renamed-people", read())
+                click("civilization.apply")
+                wait(lambda s: "tacitus" in (s.get("civilizationDetails") or ""))
+                close()
                 sections = [
                     ("rule-technology", "Technology rules"), ("city-images", "City graphics"),
                     ("rule-cosmic", "Cosmic rules"), ("rule-improvement", "Improvement and wonder rules"),
@@ -128,6 +151,17 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                         if prefix in ("rule-unit", "rule-terrain", "rule-tribe", "rule-improvement", "rule-technology"):
                             suffix = ".icon" if prefix in ("rule-improvement", "rule-technology") else ".art"
                             assert panel["editorControls"][prefix + suffix], prefix
+                        if prefix == "rule-tribe":
+                            click(prefix + ".cities")
+                            detail = wait(lambda s: "tacitus" in (s.get("tribeDetails") or ""))
+                            assert "Rome" in detail["tribeDetails"]
+                            capture("tribe-names", detail)
+                            close()
+                            driver.chord("Control_L", str(i), shift=True)
+                            click(target)
+                            reloaded = control(prefix + ".cities")
+                            assert reloaded["tribeDetails"] == detail["tribeDetails"]
+                            capture("tribe-reopened", reloaded)
                         if prefix == "rule-terrain":
                             click(prefix + ".images")
                             child = prefix + ".images."

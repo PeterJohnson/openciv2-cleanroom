@@ -15,6 +15,9 @@ internal sealed class TribeRuleEditorPanel : StackPanel
     private readonly RuleIconControl art = new() { Width = 104, Height = 55, IsVisible = false };
     private readonly Action changed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock leaders = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock cityNames = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Expander cities = new() { Header = "City names" };
     private readonly ComboBox section = new() { ItemsSource = new[] { "Tribes", "Governments and titles", "Commodities" }, SelectedIndex = 0 };
     private readonly ComboBox[] rows = Enumerable.Range(0, 3).Select(_ => new ComboBox()).ToArray();
     private readonly ComboBox[] choices = Enumerable.Range(0, 4).Select(_ => new ComboBox()).ToArray();
@@ -41,6 +44,12 @@ internal sealed class TribeRuleEditorPanel : StackPanel
         Field("section", "Rule group", section, editing);
         editing.Children.Add(art);
         Field("tribe", "Tribe (plural · adjective)", rows[0], groups[0]);
+        Register("leaders", leaders);
+        Register("cities", cities);
+        Register("city-list", cityNames);
+        groups[0].Children.Add(leaders);
+        cities.Content = new ScrollViewer { MaxHeight = 138, Content = cityNames };
+        groups[0].Children.Add(cities);
         string[] ids = ["city-style", "attack", "expansion", "civilization"];
         string[] labels = ["City style", "Aggression", "Expansion", "Civilization"];
         for (int i = 0; i < choices.Length; ++i)
@@ -116,6 +125,22 @@ internal sealed class TribeRuleEditorPanel : StackPanel
         { int selected = Math.Max(rows[i].SelectedIndex, 0); rows[i].ItemsSource = items[i]; rows[i].SelectedIndex = items[i].Length == 0 ? -1 : Math.Min(selected, items[i].Length - 1); }
         updating = false;
     }
+    private void ShowNames(TribeRuleRow row, TribeRuleInspection view)
+    {
+        leaders.IsVisible = cities.IsVisible = row.Names is not null;
+        if (row.Names is not { } names)
+        { return; }
+        var same = view.Rows.Select((r, i) => (r, i)).Where(item =>
+            string.Equals(item.r.Plural, row.Plural, StringComparison.OrdinalIgnoreCase)).Select(item => item.i + 1).ToArray();
+        leaders.Text = $"Leaders   {Display(names.Male)}  ·  {Display(names.Female)}"
+            + (names.CurrentLeader is { } current ? $"     Current   {Display(current)}" : "")
+            + (same.Length > 1 ? $"\nSame plural on rows {string.Join(", ", same)}." : "");
+        cities.Header = $"City names  ·  {Display(names.CityKey)}  ({names.Cities.Count})";
+        cityNames.Text = (names.CurrentLeader is null ? "" : "Use Edit King → Identity → Edit names to change the current people and leader. The city list stays with the rule plural.\n")
+            + (names.MatchingLists > 1 ? $"{names.MatchingLists} matching lists. The first takes priority.\n" : "")
+            + (names.MatchingLists == 0 ? "No matching city list in this game." : string.Join("  ·  ", names.Cities));
+        ((ScrollViewer)cities.Content!).ScrollToHome();
+    }
     private void ShowGroup(int group)
     {
         if (Open)
@@ -123,7 +148,9 @@ internal sealed class TribeRuleEditorPanel : StackPanel
             updating = true;
             if (group == 0)
             {
-                var values = Values(inspection!.Rows[rows[0].SelectedIndex].Fields);
+                var row = inspection!.Rows[rows[0].SelectedIndex];
+                ShowNames(row, inspection);
+                var values = Values(row.Fields);
                 string[][] labels = [["Style 1", "Style 2", "Style 3", "Style 4"], ["Peaceful", "Neutral", "Aggressive"], ["Perfectionist", "Neutral", "Expansionist"], ["Militaristic", "Neutral", "Civilized"]];
                 for (int i = 0; i < choices.Length; ++i)
                 {

@@ -35,10 +35,25 @@ public sealed partial class SinglePlayerGame
         private SessionRuntime Runtime => game.runtime;
         private RuleState Rules => Runtime.Process.Rules;
         private TribeRuleEditorPort? Other => game.tribeRuleEditorPort is { } active && !ReferenceEquals(active, this) ? active : null;
+        private TribeNameDetails Names(int tribe)
+        {
+            var leader = Rules.Leaders[tribe];
+            int owner = Array.FindIndex(Runtime.World.Civilizations, 1, EntityLimits.Civilizations - 1, civ => civ.Tribe == tribe);
+            // C01 always uses the rule plural, even after S02 sets a custom local name.
+            string key = leader.Plural.Text;
+            Core.City.CityNameList[] lists;
+            try
+            { lists = game.session.EditorNames.MatchingLists(key).ToArray(); }
+            catch (ContentException) { lists = []; } // A native name may be outside the classic code page.
+            return new(leader.Names[0].Text, leader.Names[1].Text,
+                owner < 0 ? null : CivilizationText.Leader(Runtime.World, Rules, owner), key,
+                lists.FirstOrDefault()?.Names ?? new([]), lists.Length);
+        }
         private TribeRuleInspection Snapshot()
         {
             var rows = Open ? core!.Rows.Select((r, i) => new TribeRuleRow(Rules.Definitions.Tribes[i].Id, r.Plural, r.Adjective,
-                new(r.Fields.CityStyle, r.Fields.Attack, r.Fields.Expansion, r.Fields.Civilization))) : Rules.Leaders.Select((leader, tribe) =>
+                new(r.Fields.CityStyle, r.Fields.Attack, r.Fields.Expansion, r.Fields.Civilization))
+            { Names = Names(i) }) : Rules.Leaders.Select((leader, tribe) =>
                 {
                     int owner = Array.FindIndex(Runtime.World.Civilizations, 1, EntityLimits.Civilizations - 1, civ => civ.Tribe == tribe);
                     return new TribeRuleRow(Rules.Definitions.Tribes[tribe].Id,

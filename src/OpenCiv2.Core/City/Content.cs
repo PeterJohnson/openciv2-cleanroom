@@ -49,6 +49,10 @@ public sealed class NameCatalog
         this.comparison = comparison;
     }
 
+    /// <summary>Read-only editor view in selection order. Reading does not advance the naming cursor.</summary>
+    public IEnumerable<CityNameList> MatchingLists(string plural) =>
+        Layers.SelectMany(layer => layer.Civilizations).Where(list => comparison(plural, list.Plural));
+
     public NameAttempt Select(string plural, byte remaining)
     {
         foreach (var layer in Layers)

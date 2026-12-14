@@ -50,8 +50,14 @@ internal static partial class DesktopEditorChecks
                 ClickControl((Button)editor.Controls["mode"]); ClickControl((Button)editor.Controls["confirm"]);
                 var scope = (ComboBox)editor.Controls["scope"]; Scope("Tribe rules");
                 var panel = view.GetLogicalDescendants().OfType<TribeRuleEditorPanel>().Single();
+                rules.Leaders[20].Plural = rules.Leaders[19].Plural;
                 var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 Click("begin");
+                Select("tribe", 20);
+                Require(Text("leaders").Contains("Male20", StringComparison.Ordinal)
+                    && Text("leaders").Contains("Female20", StringComparison.Ordinal)
+                    && Text("leaders").Contains("20, 21", StringComparison.Ordinal), "duplicate plurals keep independent numbered leader rows");
+                Select("tribe", 0);
                 Require(!game.Editor.Status.Available && !scope.IsEnabled && editor.ContentSessionOpen, "tribe session holds other operations");
                 Require(!DesktopMenuInput.Require(view, "single-player.save").IsEnabled, "tribe session disables saving");
                 Require(Combo("tribe").ItemCount == 21 && Combo("government").ItemCount == 7 && Combo("commodity").ItemCount == 16, "tribe editor offers all rows");

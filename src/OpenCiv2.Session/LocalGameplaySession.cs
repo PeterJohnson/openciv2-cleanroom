@@ -51,6 +51,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     public SinglePlayerCivilizationTurns Civilization { get; }
     public CivilizationScore Score { get; }
     public GlobalTurn Global { get; }
+    internal NameCatalog EditorNames { get; }
     internal CalendarValues EditorCalendar { get; }
     internal Func<TutorialTextKind, TutorialTextValues?, string>? TutorialText { get; }
     internal Func<CityNoticeTextKind, CityNoticeTextValues, string>? CityNoticeText { get; }
@@ -91,6 +92,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
+        EditorNames = content.Names;
         EditorCalendar = content.Values.Calendar;
         TutorialText = content.TutorialText;
         CityNoticeText = content.CityNoticeText;

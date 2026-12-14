@@ -7,7 +7,13 @@ public enum CityNameOutput { NotAttempted, HomeSkipped, Absent, Written, Failed 
 public sealed record TribeRuleValues(int CityStyle, int Attack, int Expansion, int Civilization);
 public sealed record TribeRuleEdit(TribeRuleEditKind Kind, ulong Revision, ulong Session = 0, int Row = 0,
     TribeRuleValues? Fields = null, string? Name = null, string? Language = null);
-public sealed record TribeRuleRow(string Id, string Plural, string Adjective, TribeRuleValues Fields);
+public sealed record TribeRuleRow(string Id, string Plural, string Adjective, TribeRuleValues Fields)
+{
+    // Presentation only. S04 never publishes staged leader or people names to live rules.
+    public TribeNameDetails? Names { get; init; }
+}
+public sealed record TribeNameDetails(string Male, string Female, string? CurrentLeader, string CityKey,
+    OwnedList<string> Cities, int MatchingLists);
 public sealed record TribeGovernmentRow(string Id, string Name, string MaleTitle, string FemaleTitle);
 public sealed record TribeCommodityRow(string Id, string Name);
 public sealed record TribeRuleInspection(ulong Revision, ulong Session, bool Open, OwnedList<TribeRuleRow> Rows,

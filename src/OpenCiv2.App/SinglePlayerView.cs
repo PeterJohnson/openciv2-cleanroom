@@ -2112,6 +2112,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorHeading = editor?.IsVisible == true ? editor.Heading : null,
         editorConfirming = editor?.Confirming == true,
         civilizationDetails = editor?.CivilizationDetails,
+        tribeDetails = editor?.TribeDetails,
         scenarioDetails = editor?.ScenarioDetails,
         objectDetails = editor?.ObjectDetails,
         objectActions = editor?.Controls["actions"] is WrapPanel { IsEffectivelyVisible: true } list ?
