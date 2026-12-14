@@ -913,6 +913,14 @@ city name preservation and authorized sell callbacks. It captures technology,
 wonder and city views; these are implementation regressions, not original-game
 observations or qualification of the wider research/encyclopedia UI.
 
+`DesktopSceneChecks` runs with `--editor-checks` against the pinned atlas. It
+renders the [desktop scene layouts](../content/asset-format.md#desktop-scene-placement)
+at double density under `rule-icons/`. Inspect `hall-*.png` for paired upgrades,
+mixed levels and ornaments, `ship-*.png` for partial, ready and launched ships,
+and `city-*.png` for each landscape and the crowded panorama. The probe checks
+layer bounds, upgrade preview isolation, ship parts and highlights, building
+proportions and visible paint after occlusion. These are replacement-art checks.
+
 `ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
 marker retention, unnormalized editor backdrops, scoped ICONS output, real
 pixel-overlap traversal assertions, palette/source-region preservation, file

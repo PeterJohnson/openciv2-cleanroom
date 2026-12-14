@@ -1919,16 +1919,19 @@
       "sharedGroups": [
         "U02.unit-movement-allowances",
         "U04.activation-predicates",
-        "U04.activation-waiting-and-ties"
+        "U04.activation-waiting-and-ties",
+        "U04.goto-city-destinations"
       ],
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/Units/LandMovement.cs",
         "src/OpenCiv2.Core/Units/UnitActivation.cs",
+        "src/OpenCiv2.Core/Units/UnitGotoCities.cs",
         "src/OpenCiv2.Core/Units/UnitMovement.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/GotoCityCases.cs",
         "tests/OpenCiv2.FoundationCases/UnitMovementCases.cs"
       ]
     },
@@ -2147,6 +2150,7 @@
         "C05.growth-facility-order",
         "C05.military-membership",
         "C05.support-charge-domains",
+        "P02.trade-map-disclosure",
         "U03.road-connection-semantics"
       ],
       "sources": [
@@ -7920,6 +7924,7 @@
       "sharedGroups": [
         "C06.player-production-adapter-failure",
         "C06.session-advice-automation",
+        "C06.session-free-items",
         "C06.session-production-admission",
         "C06.session-production-scenario",
         "C06.session-production-selection",
@@ -12676,6 +12681,26 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/RuleIconArtCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleIconChecks.cs"
+      ]
+    },
+    {
+      "id": "desktop-scene-placement",
+      "contract": "P06 city panorama, P07 spaceship report and P09 throne room with the pinned desktop atlas",
+      "publicSurface": "CityArtwork.Compose, SpaceshipView.Assembly and ThroneArtwork.Highlight over prepared reports",
+      "review": "Double-density renders cover landscape placement, crowded silhouettes, installed and available ship parts, launch art, throne levels, paired upgrade previews and completed ornaments. Visual checks cover the replacement atlas only.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/CityArtwork.cs",
+        "src/OpenCiv2.App/CityPanorama.cs",
+        "src/OpenCiv2.App/IllustratedScene.cs",
+        "src/OpenCiv2.App/SpaceshipView.cs",
+        "src/OpenCiv2.App/ThroneArtwork.cs",
+        "src/OpenCiv2.App/ThroneView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopRuleIconChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopSceneChecks.cs"
       ]
     },
     {

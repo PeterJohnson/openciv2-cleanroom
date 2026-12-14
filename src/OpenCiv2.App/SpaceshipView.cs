@@ -95,6 +95,15 @@ internal sealed class SpaceshipView : Grid
         space.Children.Add(new Viewbox { Child = scene, Stretch = Stretch.Uniform, MaxHeight = 305 });
     }
 
+    // Four repeats of the publisher's space-layout.json bay. Its stats column lives
+    // outside this scene, so translate and scale the entire bay as one unit.
+    private static readonly (int Kind, int First, string Art, int X, int Width, int Height)[] ports = [
+        (1, 0, "propulsion", 197, 41, 36), (1, 1, "propulsion", 238, 41, 36),
+        (2, 0, "fuel", 284, 48, 36), (2, 1, "fuel", 333, 48, 36),
+        (5, 0, "solar", 386, 59, 45), (3, 0, "habitation", 450, 63, 40),
+        (4, 0, "life-support", 521, 65, 40)
+    ];
+
     internal static Control? Assembly(SpaceshipDisplay display, RuleIconSource? icons)
     {
         if (icons?.Artwork("resource/ss.dll/gifs/20000") is not { } sky)
@@ -103,55 +112,85 @@ internal sealed class SpaceshipView : Grid
         if (ship.Arrived && icons.Artwork("resource/ss.dll/gifs/498") is { } arrival)
         { return RuleIconControl.Picture(arrival, "Arrival", 640, 240); }
 
-        var scene = new IllustratedScene { Width = 640, Height = 480 };
-        scene.Place(sky, "Orbit", new(0, 0, 640, 480));
-        // Three trusses join four decks. Preserve the report's installed order
-        // and capacity markers even when the ship is only partly assembled.
-        bool Install(int kind, int index, string key, Rect box)
+        var scene = new IllustratedScene { Width = 640, Height = 480, ClipToBounds = true };
+        scene.Background = Brush.Parse("#071022");
+        scene.Place(sky, "Orbit", new(0, 0, 640, 480)).Opacity = .6;
+        const double scale = 1.5;
+        static Rect Bay(int deck, double x, double y, double width, double height) =>
+            new(28 + (x - 197) * scale, 20 + (72 * deck + y) * scale, width * scale, height * scale);
+
+        bool Install(int kind, int index, string key, Rect box, double rotation = 0)
         {
-            if (index >= ship.Parts[kind])
+            bool installed = index < ship.Parts[kind];
+            if (!installed && (index >= ship.Limits[kind] || kind == 0))
+            { return true; }
+            var art = icons.Artwork(installed ? "ship/" + key : "ship/empty");
+            if (art is null)
+            { return !installed; }
+            var layer = scene.Place(art, (installed ? "" : "Available ") + names[kind], box);
+            if (rotation != 0)
+            { layer.RenderTransform = new RotateTransform(rotation); }
+            if (!installed)
             {
-                if (index < ship.Limits[kind] && icons.Artwork("ship/empty") is { } empty)
-                {
-                    scene.Place(empty, "Available " + names[kind], box).Opacity = .46;
-                }
+                layer.Opacity = .46;
                 return true;
             }
-            if (icons.Artwork("ship/" + key) is not { } part)
-            { return false; }
-            var layer = scene.Place(part, names[kind], box);
             ToolTip.SetTip(layer, names[kind] + " " + (index + 1));
             var ink = index >= ship.Limits[kind] ? Brushes.IndianRed : index >= display.Previous[kind] ? DesktopTheme.Gold : null;
             if (ink is not null)
             {
-                var outline = new Border { Width = box.Width, Height = box.Height, BorderBrush = ink, BorderThickness = new(3), CornerRadius = new(6), IsHitTestVisible = false };
+                // The same spine sprite spans horizontal bays and upright connectors.
+                if (rotation > 45)
+                { box = new Rect(box.Center.X - box.Height / 2, box.Center.Y - box.Width / 2, box.Height, box.Width); }
+                var outline = new Border
+                {
+                    Width = box.Width,
+                    Height = box.Height,
+                    BorderBrush = ink,
+                    BorderThickness = new(kind == 0 ? 2 : 3),
+                    CornerRadius = new(6),
+                    IsHitTestVisible = false
+                };
                 Canvas.SetLeft(outline, box.X);
                 Canvas.SetTop(outline, box.Y);
                 scene.Children.Add(outline);
             }
             return true;
         }
-        for (int i = 0; i < 39; ++i)
+
+        // Nine truss sections per bay and three connecting struts account for
+        // all 39 structural parts. A faint guide keeps empty ports aligned.
+        var steel = Brush.Parse("#6698b7c0");
+        void Guide(Rect rail)
         {
-            int station = i / 3;
-            string part = station switch { 0 => "dock", 12 => "elbow", 4 or 8 => "cross", _ => "spine" };
-            if (!Install(0, i, "structural-" + part, new(72 + station * 37, 118 + i % 3 * 82, 46, 38)))
-            { return null; }
+            var guide = new Border { Width = rail.Width, Height = rail.Height, Background = steel, IsHitTestVisible = false };
+            Canvas.SetLeft(guide, rail.X);
+            Canvas.SetTop(guide, rail.Y);
+            scene.Children.Add(guide);
         }
+        Guide(Bay(0, 414, 40, 3, 216));
         for (int deck = 0; deck < 4; ++deck)
         {
-            int y = 73 + deck * 82;
-            for (int j = 0; j < 2; ++j)
+            Guide(Bay(deck, 206, 39, 368, 3));
+            for (int span = 0; span < 9; ++span)
             {
-                int index = deck * 2 + j;
-                if (!Install(1, index, ship.Launched ? "engine-active" : "propulsion", new(38 + j * 64, y, 72, 60))
-                    || !Install(2, index, "fuel", new(175 + j * 64, y, 72, 60)))
+                string part = span switch { 0 => "dock", 5 => "cross", 8 => "elbow", _ => "spine" };
+                if (!Install(0, deck * 10 + span, "structural-" + part, Bay(deck, 190 + span * 43, 25, 63, 32), part == "spine" ? -14 : 0))
                 { return null; }
             }
-            if (!Install(3, deck, "habitation", new(311, y, 78, 65))
-                || !Install(4, deck, "life-support", new(392, y, 78, 65))
-                || !Install(5, deck, "solar", new(474, y - 5, 96, 80)))
+            if (deck < 3 && !Install(0, deck * 10 + 9, "structural-spine", Bay(deck, 365.5, 60, 100, 33), 80))
             { return null; }
+        }
+
+        for (int deck = 0; deck < 4; ++deck)
+        {
+            foreach (var (kind, first, art, x, width, height) in ports)
+            {
+                int index = deck * (kind is 1 or 2 ? 2 : 1) + first;
+                string key = kind == 1 && ship.Launched ? "engine-active" : art;
+                if (!Install(kind, index, key, Bay(deck, x, 18, width, height)))
+                { return null; }
+            }
         }
         return scene;
     }

@@ -5,66 +5,92 @@ using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
-/// <summary>P09 layer order with the supplied atlas's individually painted palace pieces.</summary>
+/// <summary>P09 replacement artwork. The slot numbers belong to the saved room, not the draw order.</summary>
 internal sealed class ThroneArtwork
 {
-    private static readonly string[] pieces = ["throne", "dais", "columns", "arch", "rug", "brazier", "tapestry", "ceiling-medallion"];
-    private static readonly string[] names = ["Throne", "Dais", "Columns", "Arch", "Rug", "Braziers", "Tapestry", "Medallion"];
+    private static readonly string[] pieces = ["arch", "rug", "dais", "columns", "tapestry", "brazier", "throne", "ceiling-medallion"];
+    private static readonly string[] names = ["Arch", "Rug", "Dais", "Columns", "Tapestry", "Braziers", "Throne", "Medallion"];
     private static readonly string[] ornaments = ["Globe", "Horse", "Plant", "Mirror", "Bust", "Clock", "Fountain"];
     internal static string NameOf(int id) => id >= 100 ? ornaments[id - 100] : names[id];
 
-    // Anchors are the horizontal center and baseline of each layer. Columns and lights flank the seat.
-    private static readonly (int Id, int X, int Y, int Height)[] layers = [
-        (6,320,280,241), (3,320,312,305), (2,148,323,316), (2,492,323,316),
-        (7,320,85,76), (4,320,477,155), (1,320,369,96), (0,320,300,194),
-        (5,194,348,103), (5,446,348,103), (100,74,345,86), (101,566,345,86),
-        (102,45,416,91), (103,590,414,98), (104,141,395,70), (105,499,395,70), (106,320,475,97)
+    // Fit to the hall's centerline and floor. Width and height are limits for all four levels.
+    private readonly record struct Mount(int Id, int Center, int Base, int Width, int Height);
+    private static readonly Mount[] mounts = [
+        new(7,320,88,76,76), new(0,320,317,256,262), new(4,320,266,148,151),
+        new(3,136,360,134,196), new(3,504,360,134,196),
+        new(1,320,455,316,129), new(2,320,399,270,129), new(6,320,365,128,164),
+        new(5,164,419,72,114), new(5,476,419,72,114),
+        new(100,54,440,54,52), new(101,112,440,54,52), new(102,225,448,54,52),
+        new(103,320,448,54,52), new(104,415,448,54,52), new(105,528,440,54,52), new(106,586,440,54,52)
     ];
-    private readonly Border focus = new()
-    {
-        BorderBrush = DesktopTheme.Gold,
-        BorderThickness = new(4),
-        CornerRadius = new(8),
-        Background = Brush.Parse("#22ffdc61"),
-        IsVisible = false
-    };
+
+    private readonly List<(Mount Mount, RuleIconControl Icon, int Level)> layers = [];
+    private readonly List<Border> outlines = [];
+    private readonly RuleIconSource icons;
+    private int selected = -1;
     internal IllustratedScene Scene { get; } = new() { Width = 640, Height = 480, ClipToBounds = true };
 
     internal ThroneArtwork(ThronePresentation snapshot, RuleIconSource icons)
     {
+        this.icons = icons;
         Scene.Place(icons.Artwork("resource/pv.dll/gifs/100")!, "Throne room", new(0, 0, 640, 480));
         var room = snapshot.Room;
         bool complete = room.Pieces.All(n => n >= 4);
-        foreach (var (id, x, y, height) in layers)
+        foreach (var mount in mounts)
         {
-            string key;
-            if (id >= 100)
-            {
-                if (!complete || !room.Overlays[id - 100])
-                { continue; }
-                key = $"palace/bonus-{id - 100}";
-            }
-            else
-            {
-                int level = room.Pieces[id];
-                if (level is < 1 or > 4)
-                { continue; }
-                key = $"palace/{pieces[id]}-{level}";
-            }
-            var art = icons.Artwork(key)!;
-            double width = height * (double)art.Width / art.Height;
-            Scene.Place(art, NameOf(id), new(x - width / 2, y - height, width, height));
+            int id = mount.Id;
+            int level = id < 100 ? room.Pieces[id] : complete && room.Overlays[id - 100] ? 1 : 0;
+            var icon = new RuleIconControl();
+            Scene.Children.Add(icon);
+            layers.Add((mount, icon, level));
+            SetPiece(mount, icon, level);
         }
-        Scene.Children.Add(focus);
     }
 
+    private void SetPiece(Mount mount, RuleIconControl icon, int level)
+    {
+        int id = mount.Id;
+        var art = level is < 1 or > 4 ? null : icons.Artwork(id >= 100
+            ? $"palace/bonus-{id - 100}" : $"palace/{pieces[id]}-{level}");
+        icon.Show(art, NameOf(id));
+        if (art is null)
+        { return; }
+        double scale = Math.Min((double)mount.Width / art.Width, (double)mount.Height / art.Height);
+        icon.Width = art.Width * scale;
+        icon.Height = art.Height * scale;
+        Canvas.SetLeft(icon, mount.Center - icon.Width / 2);
+        Canvas.SetTop(icon, mount.Base - icon.Height);
+    }
+
+    // Preview the offered upgrade in place, including both sides of a paired furnishing.
     internal void Highlight(int id)
     {
-        var (_, x, y, height) = layers.First(l => l.Id == id);
-        focus.Width = id switch { 1 => 262, 3 => 352, 4 => 400, 6 => 152, _ => 98 };
-        focus.Height = height;
-        Canvas.SetLeft(focus, x - focus.Width / 2);
-        Canvas.SetTop(focus, y - height);
-        focus.IsVisible = true;
+        if (selected == id)
+        { return; }
+        foreach (var outline in outlines)
+        { Scene.Children.Remove(outline); }
+        outlines.Clear();
+        foreach (var (mount, icon, level) in layers)
+        {
+            if (mount.Id == selected)
+            { SetPiece(mount, icon, level); }
+            if (mount.Id != id)
+            { continue; }
+            SetPiece(mount, icon, level + 1);
+            var frame = new Border
+            {
+                BorderBrush = DesktopTheme.Gold,
+                BorderThickness = new(3),
+                CornerRadius = new(6),
+                IsHitTestVisible = false,
+                Width = icon.Width + 8,
+                Height = icon.Height + 8
+            };
+            Canvas.SetLeft(frame, Canvas.GetLeft(icon) - 4);
+            Canvas.SetTop(frame, Canvas.GetTop(icon) - 4);
+            Scene.Children.Add(frame);
+            outlines.Add(frame);
+        }
+        selected = id;
     }
 }

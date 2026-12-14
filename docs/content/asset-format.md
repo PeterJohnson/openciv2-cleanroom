@@ -137,11 +137,35 @@ The package's generated `hd_layouts.h` holds three constant data tables: city ar
 (binding key, replacement art ID, relative width, priority, waterfront/wall flags),
 city sites (land/water rectangles, gate point, perimeter points), and ship slots
 (kind/index, rectangle, art ID). It is data output, not an ABI or implementation
-dependency. The cleanroom build does not include or execute it. M2 should obtain
-versioned JSON equivalents from the asset publisher or transcribe reviewed values
-into owned typed tables with provenance, explicit dimensions/order and tests.
-Do not pull layout behavior from the old renderer or treat embedded source-path
-strings in asset metadata as implementation references.
+dependency. The cleanroom build does not include or execute it. Source paths in
+asset metadata are never implementation references.
+
+### Desktop scene placement
+
+The desktop uses owned tables in logical coordinates. The pinned publisher's
+[scene notes](https://github.com/PeterJohnson/openciv2-assets/blob/c4161c1843e8e06a5cf864e1633b6f6221abb797/assets/atlas-hd/RENDER-UPGRADES.md#scene-and-window-layouts)
+and the following data define the visual references.
+
+- P06 `CityArtwork` uses the [panorama layout](https://github.com/PeterJohnson/openciv2-assets/blob/c4161c1843e8e06a5cf864e1633b6f6221abb797/assets/atlas-hd/city/panorama/layout.json)
+  for relative widths, land and waterfront bounds and gate positions. The
+  1280 × 480 canvas uses 40 units per small house and 50 per large house before
+  crowding adjustments. The package's city art table marks the coastal fortress,
+  harbor, offshore platform, port facility and Lighthouse as waterfront items.
+  Only the coastal landscape separates them from the land district. The desktop
+  scores painted overlap locally, then paints by ground contact between the
+  rear wall and the front wall and gate.
+- P07 `SpaceshipView` uses the [four-bay layout](https://github.com/PeterJohnson/openciv2-assets/blob/c4161c1843e8e06a5cf864e1633b6f6221abb797/assets/atlas-hd/space-layout.json).
+  Each bay repeats seven ports at a 72-unit pitch. The desktop moves the
+  statistics outside the 640 × 480 scene and scales the bays together by 1.5.
+  Nine trusses per bay and three links show the 39 structural counts.
+- P09 `ThroneArtwork` uses a 640 × 480 hall. The documented
+  [replacement family order](https://github.com/PeterJohnson/openciv2/blob/2b6fa1f3c0f14c813acd2b0ddb24eb625556d91f/docs/HD-GRAPHICS.md)
+  associates slots 0–7 with the arch, rug, dais, columns, tapestry, braziers,
+  throne and medallion. Floor anchors and layer order were fitted visually to
+  the publisher's [mixed](https://github.com/PeterJohnson/openciv2-assets/blob/c4161c1843e8e06a5cf864e1633b6f6221abb797/assets/atlas-hd/review/images/throne-mixed-proposed.png)
+  and [complete](https://github.com/PeterJohnson/openciv2-assets/blob/c4161c1843e8e06a5cf864e1633b6f6221abb797/assets/atlas-hd/review/images/throne-complete-proposed.png) rooms.
+  One level controls both copies of each paired furnishing. Upgrade previews
+  leave the supplied levels and seven ownership flags unchanged.
 
 P03/F03 still own resource lookup and scenario override precedence. P04/P06–P09
 own semantic interaction and information. Replacement layout hints do not replace

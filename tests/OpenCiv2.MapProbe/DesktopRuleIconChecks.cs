@@ -127,6 +127,7 @@ internal static partial class DesktopEditorChecks
             new(-39, "First wonder", 3, 40, 13, false, false, false), new([]),
             new([new(1, "Palace", 0, false), new(38, "Last improvement", 1, false), new(39, "First wonder", 0, false), new(66, "Last wonder", 0, true)]),
             new([]), new([]), new([]), new([]), new([]));
+        SceneLayouts(stock, report, root, checks);
         var readOnly = new CityReportView(); readOnly.Show(report, source);
         Require(Blue(Find(readOnly, "city-report.production.icon")) == 138, "read-only city production resolves the negative wonder item");
         foreach (int item in new[] { 1, 38, 39, 66 }) { Require(Blue(Find(readOnly, "city-report.facility." + item)) == 99 + item, "read-only city facility resolves its positive item"); }
