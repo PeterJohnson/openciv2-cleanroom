@@ -2502,6 +2502,23 @@ direction, scenario list with values, folder warnings and save result.
 parameter changes, native restoration, mode transitions, output failures
 and classic scenario decoding. These are cleanroom runs.
 
+## Editor entry and keyboard focus
+
+[Installed data and staged scenario runs](validation/m5a-editor-entry.json)
+used `run_generated_desktop.py --cheat-review --editor-case rules`. The
+original dedicated editor used most of the window before a draft existed.
+The new centered entry shows the subject and scope, with focus on Begin.
+At 800×600, Enter opened each of the six rule drafts and Events. At
+1200×850 the pointer opened them. Both runs expanded to the editing
+layout, exercised the working controls and returned to play. City graphics
+keeps its immediate preview. The entry never starts an implicit edit.
+
+[Control checks](validation/m5a-intro61-controls.json) include editing,
+handoff, bindings and bundled save restoration. The first bundled attempt
+reused an output directory and aborted. Only the new, isolated bundled
+run counts. The generated editor receipts were archived under modeintro61
+to distinguish them from the earlier city cheat records.
+
 ## Rule editor controls
 
 [Generated desktop runs](validation/m5a-rule-editors.json) passed 30

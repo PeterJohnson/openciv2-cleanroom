@@ -184,7 +184,11 @@ def check_mode(driver, window, wait, read, args, checks, pid, root):
                         click(pixel + "cancel")
                         control("city-images.current-image")
                     else:
-                        click(target)
+                        if args.gesture_width == 800:
+                            driver.key("Return")
+                        else:
+                            click(target)
+                        control(prefix + ".cancel")
                         time.sleep(.6)
                         panel = read()
                         capture(prefix + "-draft", panel)

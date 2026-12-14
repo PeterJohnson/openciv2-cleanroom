@@ -479,6 +479,14 @@ internal sealed partial class WorldEditorView : Border
             {
                 if (SingleAction && IsEffectivelyVisible && !IsKeyboardFocusWithin)
                 {
+                    if (classicSection is not null && Controls.FirstOrDefault(pair =>
+                        pair.Key.EndsWith(".begin", StringComparison.Ordinal) && pair.Value.IsEffectivelyVisible
+                        && pair.Value.IsEffectivelyEnabled).Value is { } begin)
+                    {
+                        begin.Focus(NavigationMethod.Directional);
+                        return;
+                    }
+
                     string focus = activeAction switch
                     {
                         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money => "civilization.value",
@@ -600,6 +608,29 @@ internal sealed partial class WorldEditorView : Border
         else if (!status.Available && !ContentSessionOpen)
         {
             state.Text += " Wait for the current game operation to finish.";
+        }
+        if (classicSection is { } section && section != DesktopEditorSection.Cities)
+        {
+            // An explicit Begin acquires the draft. Give the working panel the
+            // full available height only while the session owns it.
+            bool intro = !ContentSessionOpen;
+            MaxWidth = intro ? 520 : 940;
+            VerticalAlignment = intro ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+            state.IsVisible = intro;
+            if (intro && status.Available)
+            {
+                state.Text = section switch
+                {
+                    DesktopEditorSection.Advances => "Choose an advance to review its prerequisites, era and dependencies.",
+                    DesktopEditorSection.Effects => "Review the current rule values and their allowed ranges.",
+                    DesktopEditorSection.Improvements => "Choose a building or wonder to review its cost and technology requirements.",
+                    DesktopEditorSection.Terrain => "Review terrain yields, improvements and map artwork.",
+                    DesktopEditorSection.Tribes => "Choose a civilization to review its rulers, names and cities.",
+                    DesktopEditorSection.Units => "Choose a unit to review its abilities, artwork and sounds.",
+                    DesktopEditorSection.Events => "Review the scenario’s triggers and the order of their actions.",
+                    _ => ""
+                };
+            }
         }
         toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
         toggle.IsEnabled = status.ControlAvailable && status.PasswordCount == 0 && !confirmation.IsVisible && !modeDraft;
