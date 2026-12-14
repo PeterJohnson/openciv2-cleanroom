@@ -290,16 +290,13 @@ public sealed partial class MapPainter
         DrawInspected(canvas, scene, frame, inspected);
         UnitTarget? focus = frame.Display.Bare || !frame.Display.ReducedMotion && visual?.Pulse == false
             ? null : scene.Annotations.ActiveUnit;
-        if (focus is { } active && frame.Moving?.Contains(active) != true && scene.Locate(active) is { } position &&
-            scene.InRegion(position))
+        if (focus is { } active && frame.Moving?.Contains(active) != true && scene.ActiveBody is { } actor)
         {
+            var position = actor.Position;
             if (backdrop is null || MapTileArt.Detail(zoom) != MapDetail.Overview ||
-                !TryDrawOverviewFocus(canvas, backdrop, scene, frame, position, selected, inspected))
+                !TryDrawOverviewFocus(canvas, backdrop, scene, frame, actor, selected, inspected))
             {
-                foreach (var center in SelectionCenters(scene.Map, frame, position))
-                {
-                    DrawActive(canvas, center.X, center.Y, zoom);
-                }
+                DrawFocusedUnit(canvas, scene, frame, actor, SelectionCenters(scene.Map, frame, position));
             }
         }
         if (visual is null)
@@ -379,25 +376,40 @@ public sealed partial class MapPainter
         }
     }
 
+    private void DrawFocusedUnit(SKCanvas canvas, MapScene scene, FrameKey frame, ObservedMapUnit actor,
+        IEnumerable<SKPoint> centers)
+    {
+        float zoom = (float)frame.Camera.Zoom;
+        using var ink = new SKPaint { IsAntialias = true };
+        using var font = text.Font(11);
+        using var grey = SKColorFilter.CreateColorMatrix(Greyscale);
+        using var bodyPaint = new SKPaint();
+        foreach (var center in centers)
+        {
+            DrawUnit(canvas, scene, actor, scene.Objects(actor.Position).Count,
+                center.X - 32 * zoom, center.Y - 32 * zoom, zoom, zoom * frame.Scaling,
+                MapTileArt.Detail(frame.Camera.Zoom), frame.Display, ink, bodyPaint, font, grey);
+            if (frame.Display.ReducedMotion)
+            { DrawActive(canvas, center.X, center.Y, zoom); }
+        }
+    }
+
     private bool TryDrawOverviewFocus(
         SKCanvas canvas,
         SKImage backdrop,
         MapScene scene,
         FrameKey frame,
-        MapPoint position,
+        ObservedMapUnit actor,
         MapPick? selected,
         MapPick? inspected)
     {
         float zoom = (float)frame.Camera.Zoom;
         var bounds = new SKRectI(0, 0, backdrop.Width, backdrop.Height);
         var patch = SKRectI.Empty;
-        var centers = SelectionCenters(scene.Map, frame, position).ToArray();
-        float reachX = 32 * zoom * .72f + 3, reachY = 16 * zoom * .72f + 3;
+        var centers = SelectionCenters(scene.Map, frame, actor.Position).ToArray();
         foreach (var center in centers)
         {
-            var box = ToBacking(
-                new(center.X - reachX, center.Y - reachY, center.X + reachX, center.Y + reachY),
-                frame.Scaling);
+            var box = ToBacking(BodyBounds(center.X, center.Y, zoom), frame.Scaling);
             if (box.IntersectsWith(bounds))
             {
                 patch.Union(SKRectI.Intersect(bounds, box));
@@ -409,7 +421,7 @@ public sealed partial class MapPainter
         }
 
         // At overview scale the GPU and CPU can cover different pixels for
-        // the same thin stroke. Composite the outline over a small opaque
+        // the same sprite. Composite the body over a small opaque
         // raster with the viewport pixel phase and the same overlay order.
         var padded = patch;
         padded.Inflate(DamageGuard, DamageGuard);
@@ -427,10 +439,7 @@ public sealed partial class MapPainter
         DrawSelection(raster, scene, frame, selected);
         ClipRegion(raster, scene, frame);
         DrawInspected(raster, scene, frame, inspected);
-        foreach (var center in centers)
-        {
-            DrawActive(raster, center.X, center.Y, zoom);
-        }
+        DrawFocusedUnit(raster, scene, frame, actor, centers);
 
         using var image = surface.Snapshot();
         var source = SKRect.Create(patch.Left - padded.Left, patch.Top - padded.Top, patch.Width, patch.Height);

@@ -237,14 +237,18 @@ public sealed partial class MapPainter
             {
                 var tile = value.Tile(point);
                 var cell = ForegroundCell(value, point, remaining);
-                var unit = value.ShowsUnit(point) ? cell.Unit : null;
+                // Keep the active stack out of the cached world. A departing actor
+                // leaves its remaining stack here while the slide owns its body.
+                bool focused = value.ActiveBody is { } active && active.Position == point &&
+                    frame.Moving?.Contains(active.Target!.Value) != true;
+                var unit = !focused && value.ShowsUnit(point) ? cell.Unit : null;
                 bool remembered = MapScene.RememberedCity(tile);
                 if (cell.City is not null || remembered)
                 {
                     objects++;
                 }
 
-                if (unit is not null)
+                if (focused || unit is not null)
                 {
                     objects += cell.Count;
                 }
@@ -335,6 +339,10 @@ public sealed partial class MapPainter
                 yield return art.Body;
             }
 
+            if (scene.ActiveBody is { } active && active.Position == point)
+            {
+                yield return UnitBinding(active).Body;
+            }
             if (scene.ShowsUnit(point) && cell.Unit is { } unit)
             {
                 yield return UnitBinding(unit).Body;

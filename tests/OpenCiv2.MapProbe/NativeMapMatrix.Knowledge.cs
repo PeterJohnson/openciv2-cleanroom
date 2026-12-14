@@ -190,6 +190,9 @@ internal static partial class NativeMapMatrix
         rules[0] = new() { Identity = new("settlers", RuleText.Empty), Role = RuleRole.Settle, HitPoints = 10 };
         rules[1] = new() { Identity = new("engineers", RuleText.Empty), Role = RuleRole.Settle, HitPoints = 10 };
         var units = world.Entities.Units.Storage;
+        // The counter under test belongs to the settler, not the engineer
+        // normally active in this shared stack.
+        world.Globals.ActiveUnit = new UnitSlot(0);
         units[0].Type = new(0);
         units[0].Orders = UnitOrder.Road;
         units[1].Type = new(1);

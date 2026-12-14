@@ -285,7 +285,8 @@ public sealed partial class MapPainter
                 && (old.Ownership != next.Ownership || ChangedColor(next.Ownership.Value?.Owner))
                 ||
                 frame.Display.CityRadius && (radius != before.InCityRadius(point) || radius && recoloredRadius);
-            bool body = !frame.Display.Bare && (previous != current || old.AirbaseOccupant != next.AirbaseOccupant ||
+            bool focusChanged = (before.ActiveBody?.Position == point) != (after.ActiveBody?.Position == point);
+            bool body = !frame.Display.Bare && (focusChanged || previous != current || old.AirbaseOccupant != next.AirbaseOccupant ||
                 ChangedColor(current.Unit?.Owner) || ChangedColor(current.City?.Details?.Owner)
                 || ChangedColor(next.AirbaseOccupant.Value?.Owner));
             if (!ground && !overlay && !body)

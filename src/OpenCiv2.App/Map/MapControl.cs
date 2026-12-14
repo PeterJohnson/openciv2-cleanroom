@@ -170,7 +170,7 @@ internal sealed partial class MapControl : Control
 
     internal void AdvancePresentation(long now)
     {
-        var next = timeline.Sample(scene, now, display.ReducedMotion);
+        var next = timeline.Sample(scene, now, display.ReducedMotion, blinkActive: !PlayInput || actor is not null);
         if (visual == next)
         {
             return;

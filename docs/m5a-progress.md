@@ -23,6 +23,39 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-06 | Complete menus and hotkeys | desktop checked | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). [Additional actions](#supplemental-actions), [dynamic routes](#dynamic-menu-routes), [dismissal](#menu-dismissal). |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). [Six unassisted runs and six independent comparisons](testing/m5a-review-record.md) outstanding, including live sound and matched keyboard and mouse play. |
 
+## Active unit visibility
+
+The active unit now blinks over its tile, including a city. Each activation
+starts visible. The hidden phase shows the city or terrain. Reduced motion
+keeps a steady unit and focus marker. Ordinary city clicks still open the
+city. The renderer uses the observed slot and token, leaving stack order,
+inspection and movement commands unchanged.
+
+Linux XWayland runs used a local variant of
+`tools/dotnet/run_unit_orders_desktop.py` that captured seven frames after
+activation. At 1200×850 the map click and stack choice showed the veteran
+alternating with open terrain. At 800×600 the city case used Activate and
+close on the local guard instead of the remote unit. The guard and shield
+alternated with Hazel's buildings and flag. Both sequences had two distinct
+frames. The local receipts are `build/m5a/blink/stack1200-b/receipt.json`
+and `build/m5a/blink/city800-b/receipt.json` (desktop assembly list SHA-256
+`263814a4421a87861e26a8397cc2aae10e8d9739251e21d72a60597a70673465`,
+sorted compact JSON). These are scripted cleanroom observations.
+
+The MV18 regression compares the two phases with static unit, empty tile
+and city frames. It also switches the active member within a garrison.
+The first matrix runs caught a missing active object count, an MV21
+fixture measuring the wrong stack member and a reduced-motion comparison
+against the animated frame. MV21 now activates the worker it measures.
+The motion test compares against the steady marked unit. The CPU rerun
+passed 31 boards. Offscreen EGL on Radeon 890M passed the stock, native
+and classic matrices at 1× and 2×. The GPU run preceded the final
+test-only changes to the reduced-motion and slot-reuse assertions.
+Local reports under `build/m5a/blink/` have these SHA-256 digests.
+
+- `matrix/matrix.json` — `58eac4ea09f77a91b78af894504e238c03f2c0c945fc1d8429cefaa110e43b64`
+- `gpu/gpu-matrix.json` — `e9409dc8b7deb3fa9ca5eadde8b7c5f534bc98f9605c2df52c9fcc866fb3622c`
+
 ## Desktop artwork follow-up
 
 [Linux run identities and results](validation/m5a-desktop-artwork.json)

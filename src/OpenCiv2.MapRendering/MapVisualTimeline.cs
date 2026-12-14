@@ -20,7 +20,7 @@ public sealed record VisualFrame(
         OwnedList<EffectFrame>.Empty,
         OwnedList<UnitTarget>.Empty,
         OwnedList<string>.Empty,
-        false);
+        true);
 }
 
 /// <summary>MV22/MV24 disposable, binding-local presentation timelines. Decision-bearing
@@ -39,6 +39,7 @@ public sealed class MapVisualTimeline(Action<ulong, PresentationEnd>? completed 
             return;
         }
 
+        blinking = null;
         binding = identity;
         sequence = 0;
         EndAll(PresentationEnd.Interrupted);
@@ -105,11 +106,21 @@ public sealed class MapVisualTimeline(Action<ulong, PresentationEnd>? completed 
         return true;
     }
 
-    public VisualFrame Sample(MapScene? scene, long now, bool reducedMotion)
+    private UnitTarget? blinking;
+    private long blinkStart;
+
+    public VisualFrame Sample(MapScene? scene, long now, bool reducedMotion, bool blinkActive = true)
     {
         if (scene is null || binding != scene.Map.Identity)
         {
             return VisualFrame.Empty;
+        }
+
+        var active = blinkActive ? scene.Annotations.ActiveUnit : null;
+        if (blinking != active)
+        {
+            blinking = active;
+            blinkStart = now;
         }
 
         var visible = new List<EffectFrame>(effects.Count);
@@ -143,7 +154,7 @@ public sealed class MapVisualTimeline(Action<ulong, PresentationEnd>? completed 
         }
 
         return new(new(visible), new(moving.Distinct().OrderBy(t => t.Slot.Value)),
-            new(notices.Values.Select(n => n.Notice.Message)), reducedMotion || (now / 400 & 1) == 0);
+            new(notices.Values.Select(n => n.Notice.Message)), reducedMotion || blinking is null || ((now - blinkStart) / 400 & 1) == 0);
     }
 
     public static int FrameIndex(MapEffectKind kind, double progress)

@@ -18,6 +18,8 @@ public sealed class MapScene
     private readonly HashSet<MapPoint>? region;
     private readonly HashSet<MapPoint> cityRadius = [];
     private readonly Dictionary<UnitTarget, MapPoint> ownUnits = [];
+    // Only a matching, disclosed target can replace the ordinary stack representative.
+    internal ObservedMapUnit? ActiveBody { get; }
     public MapAnnotations Annotations => Map.Annotations ?? MapAnnotations.Stock;
 
     public bool InRegion(MapPoint point) => region is null || region.Contains(point);
@@ -108,6 +110,8 @@ public sealed class MapScene
             if (unit.Target is UnitTarget target)
             {
                 ownUnits[target] = unit.Position;
+                if (target == Annotations.ActiveUnit)
+                { ActiveBody = unit; }
             }
 
             ref var cell = ref OccupiedCell(unit.Position, ref occupied);

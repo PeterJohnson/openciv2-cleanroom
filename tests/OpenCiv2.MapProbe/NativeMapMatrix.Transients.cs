@@ -108,7 +108,7 @@ internal static partial class NativeMapMatrix
         var origin = new MapPoint(6, 6);
         var destination = new MapPoint(10, 6);
         var actor = board.Units.First(u => u.Target is not null) with { Position = origin };
-        var second = actor with { Type = new(2), Target = new(new(20), new(6)) };
+        var second = actor with { Type = new((byte)(actor.Type.Value == 2 ? 3 : 2)), Target = new(new(20), new(6)) };
         var foreign = new ObservedMapUnit(origin, new(8), new(2), null, MapUnitDetails.Withheld);
         var selectedUnit = foreign with { Position = new(10, 8) };
         var plain = new ObservedTile(1, default, false, 0, false);
@@ -136,21 +136,52 @@ internal static partial class NativeMapMatrix
         SKColor highlighted = ReadPixel();
         Require(highlighted == ground && Pixels(target) != unselected,
             "the pinned selection outline leaves the tile interior unchanged and adds a visible border");
-        string off = Draw(VisualFrame.Empty);
+        var hidden = VisualFrame.Empty with { Pulse = false };
+        string off = Draw(hidden);
         var stable = VisualFrame.Empty with { Pulse = true };
         string on = Draw(stable);
         var activeInk = new SKColor(0xffe17d57);
         var inspectedInk = new SKColor(0xff88c8cd);
         var selectionInk = new SKColor(0xff000000 | MapArtCatalog.Stock.DisplayColors["selectionHighlight"]);
-        Require(off != on && RegionColor(target, camera, origin, activeInk) > 0 &&
+        Require(off != on && RegionColor(target, camera, origin, activeInk) == 0 &&
             RegionColor(target, camera, inspected.Position, inspectedInk) > 0 &&
             RegionColor(target, camera, selected.Position, selectionInk) > 0,
             "inspected tile, selected object and pulsing active unit appear at separate coordinates");
-        Require(Draw(VisualFrame.Empty, new(ReducedMotion: true)) == on, "reduced motion keeps a stable focus mark");
+        var reduced = new MapDisplay(ReducedMotion: true);
+        string steady = Draw(hidden, reduced);
+        Require(steady == Draw(stable, reduced) && RegionColor(target, camera, origin, activeInk) > 0,
+            "reduced motion keeps a stable body and focus mark");
+
+        // Compare whole frames with the real static stack and the empty tile.
+        // Merely changing an outline cannot satisfy either comparison.
+        epoch = painter.SetScene(new(world with { Annotations = MapAnnotations.Stock }));
+        Require(Draw(stable) == on, "visible phase draws the full unit, stack and shield");
+        epoch = painter.SetScene(new(world with { Units = new([selectedUnit]), Annotations = MapAnnotations.Stock }));
+        Require(Draw(stable) == off, "hidden phase clears the active stack without leaving a marker");
+
+        var port = world with { Cities = new([new(origin, new(0), new(1), "Harbor", 3)]) };
+        epoch = painter.SetScene(new(port with { Annotations = MapAnnotations.Stock }));
+        string cityOnly = Draw(stable);
+        epoch = painter.SetScene(new(port));
+        string first = Draw(stable);
+        Require(first != cityOnly && Draw(hidden) == cityOnly, "garrison blinks over the intact city");
+        Encode(target, Path.Combine(output, "MV18-garrison-hidden.png"));
+        var next = new MapScene(port with { Annotations = MapAnnotations.Stock with { ActiveUnit = second.Target } });
+        epoch = painter.SetScene(next);
+        string alternate = Draw(stable);
+        Encode(target, Path.Combine(output, "MV18-garrison-visible.png"));
+        Require(alternate != first && alternate != cityOnly && Draw(hidden) == cityOnly &&
+            Draw(hidden, reduced) == Draw(stable, reduced) && Draw(hidden, new(Bare: true)) == Draw(stable, new(Bare: true)),
+            "second stack member replaces the first, respecting reduced motion and bare terrain");
+        epoch = painter.SetScene(scene);
 
         var history = new List<(ulong, PresentationEnd)>();
         var timeline = new MapVisualTimeline((id, end) => history.Add((id, end)));
         timeline.Bind(world.Identity);
+        Require(timeline.Sample(scene, 501, false).Pulse && !timeline.Sample(scene, 901, false).Pulse
+            && timeline.Sample(next, 902, false).Pulse, "a newly active unit starts visible even during the old hidden phase");
+        Require(timeline.Sample(next, 1302, false, blinkActive: false).Pulse, "inspection keeps a steady body");
+        timeline.Sample(scene, 0, false);
         var move = new MapEffect(1, MapEffectKind.Move, origin, destination, 320, actor);
         Require(!timeline.Queue(world.Identity, move with { Unit = null }, 0) && timeline.Queue(world.Identity, move, 0),
             "actorless movement is rejected without swallowing a valid presentation ID");
@@ -173,7 +204,7 @@ internal static partial class NativeMapMatrix
         Require(Draw(VisualFrame.Empty) == midpoint, "moving body, banner and shadow match fresh static art at the midpoint");
         epoch = painter.SetScene(scene);
 
-        Require(Draw(marked, new(ReducedMotion: true)) == on, "the immediate reduced-motion draw restores the settled unit without trails");
+        Require(Draw(marked, reduced) == steady, "the immediate reduced-motion draw restores the settled unit without trails");
         Require(timeline.Sample(scene, 170, true).Effects.Count == 0 &&
             history.SequenceEqual(new[] { (1UL, PresentationEnd.Skipped), (2UL, PresentationEnd.Skipped) }),
             "each effect skipped exactly once");
@@ -190,8 +221,7 @@ internal static partial class NativeMapMatrix
         Require(cleared.Moving.Count == 0 && cleared.Effects.Count == 0 && history.Last() == (5UL, PresentationEnd.Interrupted),
             "slot reuse interrupts the specific old presentation target");
         epoch = painter.SetScene(revised);
-        Draw(stable);
-        Require(RegionColor(target, camera, origin, activeInk) == 0, "a recycled slot cannot inherit the old active focus");
+        Require(Draw(stable) == on && Draw(hidden) == on, "a recycled slot cannot inherit the old active blink");
         Require(world.Units[0] == actor && world.Units[1] == second && world.Units[2] == foreign, "visual stack choice leaves the owned units ordered");
 
         string Draw(VisualFrame frame, MapDisplay display = default)

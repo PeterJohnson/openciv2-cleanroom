@@ -885,7 +885,8 @@ public sealed partial class MapPainter : IDisposable
 
     private void DrawSelection(SKCanvas canvas, MapScene scene, FrameKey frame, MapPick? selected)
     {
-        if (selected is not { } target)
+        if (selected is not { } target ||
+            !frame.Display.Bare && target.Kind == MapPickKind.Unit && scene.ActiveBody?.Position == target.Position)
         {
             return;
         }
