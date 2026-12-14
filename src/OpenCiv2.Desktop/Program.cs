@@ -221,12 +221,13 @@ public static class DesktopHost
                     { SeamApp.ConfigureGraphics(remembered.Atlas, remembered.Fonts); }
                 }
             }
-            if (fonts is not null || native is not null || overrides && (showcase is not null || gameMode == "riverbend"))
+            bool directArt = localGame || showcase is not null || gameMode == "riverbend";
+            if (fonts is not null || native is not null || overrides && directArt)
             {
                 admissionStart = Stopwatch.GetTimestamp();
                 var atlas = assets is null ? savedGraphics?.Atlas : PinnedGraphics.LoadAtlas(new ContentDirectory(assets).OpenRead);
                 var fontBytes = fonts is null ? savedGraphics?.Fonts : PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
-                var selected = overrides && (showcase is not null || gameMode == "riverbend") ? MapArtSelection.Load(
+                var selected = overrides && directArt ? MapArtSelection.Load(
                     native is not null ? new ContentDirectory(native).OpenRead : null,
                     scenario is not null ? new ContentDirectory(scenario).OpenClassicLeaf : null,
                     (artOnly ?? installation) is { } artRoot ? new ContentDirectory(artRoot).OpenClassicLeaf : null) : null;
@@ -238,7 +239,7 @@ public static class DesktopHost
                     }
                 }
 
-                SeamApp.ConfigureGraphics(atlas, fontBytes, showcase is not null || gameMode == "riverbend" ? selected :
+                SeamApp.ConfigureGraphics(atlas, fontBytes, directArt ? selected :
                     native is not null ? MapArtSelection.Load(new ContentDirectory(native).OpenRead) : null);
                 admissionEnd = Stopwatch.GetTimestamp();
             }

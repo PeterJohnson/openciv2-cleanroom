@@ -10,6 +10,7 @@ internal sealed class IndexedMapSheet(byte[] indices, uint[] palette, byte? tran
     private const int Pixels = Width * Height;
     public const int MaxBytes = 4 * 1024 * 1024;
 
+    internal byte? TransparentIndex => transparent;
     public byte Index(int x, int y) => indices[y * Width + x];
 
     public uint Rgb(int x, int y) => palette[Index(x, y)];

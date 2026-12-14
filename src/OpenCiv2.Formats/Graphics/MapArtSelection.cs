@@ -6,7 +6,10 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Formats.Graphics;
 
-public sealed record MapImageOverride(RgbaImage Pixels, ArtPoint? Marker = null, ArtPoint? Flag = null);
+public sealed record MapImageOverride(RgbaImage Pixels, ArtPoint? Marker = null, ArtPoint? Flag = null)
+{
+    public bool ReplacesIcon { get; internal init; }
+}
 public sealed record MapArtReceipt(string Source, string Sha256);
 
 /// <summary>F03/P03 map service selection. The selected classic scenario has precedence

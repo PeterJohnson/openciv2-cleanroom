@@ -24,6 +24,29 @@ public sealed partial class MapArtSelection
         return new(images, colors, sources, diagnostics);
 
         void Add(ClassicAssetKind kind, int cell, string key)
-            => images[key] = new(AcceptedPixels(snapshot, snapshot.Saved.Sprite(kind, cell)));
+        {
+            var pixels = AcceptedPixels(snapshot, snapshot.Saved.Sprite(kind, cell));
+            // S04 publishes a whole family even for a single-cell edit. Do not
+            // displace named illustrations for unchanged installation symbols.
+            if (images.TryGetValue(key, out var previous) && SameAppearance(previous.Pixels, pixels))
+            { return; }
+            images[key] = new(pixels) { ReplacesIcon = true };
+        }
+
+        static bool SameAppearance(RgbaImage left, RgbaImage right)
+        {
+            if (left.Width != right.Width || left.Height != right.Height)
+            { return false; }
+            var a = left.Pixels;
+            var b = right.Pixels;
+            for (int i = 0; i < a.Length; i += 4)
+            {
+                if (a[i + 3] == 0 && b[i + 3] == 0)
+                { continue; }
+                if (!a.Slice(i, 4).SequenceEqual(b.Slice(i, 4)))
+                { return false; }
+            }
+            return true;
+        }
     }
 }

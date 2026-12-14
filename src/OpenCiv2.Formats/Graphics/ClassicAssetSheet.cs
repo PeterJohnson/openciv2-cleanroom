@@ -45,7 +45,29 @@ public sealed class ClassicAssetSheet
         return result;
     }
 
-    public ClassicAssetSheet Copy() => new(pixels, palette);
+    // A displayed P03 sheet already has its complete indexed palette. S04's
+    // external import palette window does not apply when opening that owner.
+    private byte? transparentSlot;
+    public static ClassicAssetSheet FromArtwork(ReadOnlySpan<byte> data)
+    {
+        var source = IndexedMapSheet.Decode(data);
+        var colors = new uint[256];
+        source.CopyPalette(colors);
+        var logical = new uint[256];
+        for (int i = 0; i < colors.Length; i++)
+        { logical[unchecked((byte)(i + 10))] = colors[i]; }
+        var sheet = new ClassicAssetSheet(new byte[Width * Height], logical);
+        if (source.TransparentIndex is byte key)
+        { sheet.transparentSlot = unchecked((byte)(key + 10)); }
+        for (int y = 0; y < Height; y++)
+        {
+            for (int x = 0; x < Width; x++)
+            { sheet.pixels[y * Width + x] = unchecked((byte)(source.Index(x, y) + 10)); }
+        }
+        return sheet;
+    }
+
+    public ClassicAssetSheet Copy() => new(pixels, palette) { transparentSlot = transparentSlot };
     public uint Color(byte slot) => palette[slot];
 
     public byte Pixel(int x, int y)
@@ -73,7 +95,7 @@ public sealed class ClassicAssetSheet
             for (int x = 0; x < r.Width; x++)
             {
                 byte color = Pixel(r.X + x, r.Y + y);
-                sprite[y * r.Width + x] = normalizeTransparency && color == 9 ? (byte)7 : color;
+                sprite[y * r.Width + x] = (normalizeTransparency && color == 9 || color == transparentSlot) ? (byte)7 : color;
             }
         }
         return new(r.Width, r.Height, 7, sprite);

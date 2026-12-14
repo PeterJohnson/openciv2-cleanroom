@@ -10,8 +10,8 @@ GPU for the GL checks. Run from the worktree root.
 
 ```sh
 set -e
-out=build/m5b/retest
-mkdir "$out"
+out=build/m5b-review/retest
+mkdir -p "$out"
 app=src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
 probe=tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll
 map=tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll
@@ -36,7 +36,13 @@ exercise_art full --width 1200 --classic --complete --with-hd
 exercise_art standalone --width 800 --classic --complete --scale 1.5 --renderer gpu
 exercise_art mixed --width 1200 --base default
 exercise_art hd --width 800 --base hd
+exercise_art temporary --width 800 --classic --temporary --with-hd
+exercise_art alder --width 1200 --alder
 ```
+
+Alder Valley starts twice and checks the installation and scenario colors
+in separate windows. The temporary case checks that recovery keeps the
+capture and a subsequent ordinary game has no remembered installation.
 
 The first run needs no artwork arguments. The driver builds an authored
 SCN, uses real title controls, opens the scenario, saves natively, removes
@@ -58,6 +64,20 @@ check_view() {
   shift 2
   run_display "$out/$dest-$mode.log" dotnet "$map" "$art" "$fonts" "$out/$dest" "--$mode-checks" "$@"
 }
+for phase in prepare edit restore
+do
+  run_display "$out/editor-$phase.log" dotnet "$map" --captured-editor "$out/captured" "$phase"
+done
+for world in "" generated-
+do
+  for layer in base declared
+  do
+    for step in startup resume
+    do
+      check_view "${world}package-$layer" "${world}package-$step" "$layer"
+    done
+  done
+done
 check_view hd-owner bundled-startup
 check_view art-owner bundled-startup "$out/standalone/absent"
 for owner in hd-owner art-owner

@@ -15,6 +15,11 @@ if (args is ["--desktop-foreign-fixture", string foreignFile, string foreignVari
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);
     return;
 }
+if (args is ["--captured-editor", string editorRoot, "prepare" or "edit" or "restore"])
+{
+    DesktopEditorChecks.CapturedEditor(Path.GetFullPath(editorRoot), args[2]);
+    return;
+}
 if (args is ["--desktop-defense-fixture", string defenseFile, "log" or "empty" or "battle" or "spoils" or "recapture" or "partisans" or "palaceai" or "schism" or "evacuate" or "stay" or "friend" or "partner"])
 {
     DesktopHutMoveFiles.Create(defenseFile, defense: args[2]);
@@ -183,6 +188,12 @@ if (args is [_, _, _, "--bundled-startup-checks", string artDirectory])
 }
 bool bundledStartup = args.Length == 4 && args[3] is "--bundled-startup-checks" or "--bundled-resume-checks" or "--bundled-autosave-checks";
 bool packageEditor = args.Length == 4 && args[3] is "--package-editor-checks" or "--package-editor-open-checks" or "--package-editor-step-checks" or "--package-editor-hotseat-checks" or "--package-editor-hotseat-open-checks" or "--package-editor-live-open-checks";
+string? packageArt = null;
+if (args is [_, _, _, "--package-startup-checks" or "--package-resume-checks" or "--generated-package-startup-checks" or "--generated-package-resume-checks", "base" or "declared"])
+{
+    packageArt = args[4];
+    args = args[..4];
+}
 bool packageStartup = args.Length == 4 && args[3] is "--package-startup-checks" or "--package-resume-checks" or "--generated-package-startup-checks" or "--generated-package-resume-checks";
 bool desktopAdvisors = args.Length == 4 && args[3] is "--advisor-ui-checks" or "--herald-ui-checks" or "--ending-ui-checks" or "--launch-ui-checks";
 bool hotseatReplay = args.Length == 4 && args[3] == "--hotseat-replay-checks";
@@ -229,7 +240,7 @@ if (packageEditor)
 }
 if (packageStartup)
 {
-    DesktopPackageStartupChecks.Run(atlas, fonts, args[2], args[3] is "--package-resume-checks" or "--generated-package-resume-checks", args[3].StartsWith("--generated-package", StringComparison.Ordinal));
+    DesktopPackageStartupChecks.Run(atlas, fonts, args[2], args[3] is "--package-resume-checks" or "--generated-package-resume-checks", args[3].StartsWith("--generated-package", StringComparison.Ordinal), packageArt);
     return;
 }
 if (desktopAdvisors)

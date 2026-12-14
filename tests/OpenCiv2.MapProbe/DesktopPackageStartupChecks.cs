@@ -8,6 +8,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using OpenCiv2.App;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
@@ -22,7 +23,7 @@ using OpenCiv2.Session;
 /// Independently authored fixtures; not original-game interchange evidence.</summary>
 internal static class DesktopPackageStartupChecks
 {
-    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume, bool generated = false)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume, bool generated = false, string? artwork = null)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -72,8 +73,29 @@ internal static class DesktopPackageStartupChecks
             IDesktopGame? installed = null;
             SinglePlayerDesktopPresentation? presentation = null;
             var selection = resume ? null : generated ? FoundationSuite.NativeGeneratedStartup() : FoundationSuite.NativePackageStartup(hotseat);
-            var pack = selection?.Content.Load();
-            var native = pack is null ? null : new DesktopNativeScenario(selection!.Content, pack, selection.ScenarioId,
+            var content = selection?.Content;
+            if (artwork is not null)
+            {
+                var root = Directory.CreateDirectory(Path.Combine(output, "pictures")).FullName;
+                DesktopStockMedia.InstallationArt = root;
+                foreach (var sheetName in new[] { "UNITS.GIF", "ICONS.GIF" })
+                {
+                    var path = Path.Combine(root, sheetName);
+                    if (resume) File.Delete(path);
+                    else File.WriteAllBytes(path, FoundationSuite.AssetInputGif());
+                }
+                if (content is not null && artwork == "declared")
+                {
+                    uint[] palette = new uint[256];
+                    palette[13] = 0x226699;
+                    var sheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), palette);
+                    var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit, sheet);
+                    var media = ClassicGameplayResources.WithoutClassicFiles(storage, new(storage, storage, storage), "GAME", storage, storage);
+                    content = DesktopPackageMedia.Capture(content, media.WithGraphics(new([new(family, palette)])));
+                }
+            }
+            var pack = content?.Load();
+            var native = pack is null ? null : new DesktopNativeScenario(content!, pack, selection!.ScenarioId,
                 generated ? null : new(pack, selection.ScenarioId), false);
             List<string> questions = [];
             var setup = new NewGameView((request, display, ask, cancel) => Task.Run<IDesktopGame?>(() =>
@@ -103,7 +125,7 @@ internal static class DesktopPackageStartupChecks
                 if (state.GetProperty("prompt").ValueKind == JsonValueKind.Object)
                 {
                     var prompt = state.GetProperty("prompt").Deserialize<SetupPrompt>()!; questions.Add(prompt.Id);
-                    if (prompt.Options.Length > 0)
+                    if (prompt.Options.Length > 0 && prompt.Id != "scenario-load-decision")
                     {
                         int index = prompt.Id == "scenario-civilization" ? Array.FindIndex(prompt.Options, o => o.Id == 4)
                             : prompt.Id == "hotseat-count" ? Array.FindIndex(prompt.Options, o => o.Label == "2") : 0;
@@ -119,6 +141,27 @@ internal static class DesktopPackageStartupChecks
             if (!resume) Require(generated ? questions.Contains("size") && !questions.Contains("scenario-briefing") : questions.Contains("scenario-briefing"),
                 generated ? "native package uses generated world setup, not a stored-world briefing" : "entry displayed the native briefing");
             using var painter = new MapPainter(atlas, fonts);
+            if (artwork is not null)
+            {
+                var baseline = owner.BaselineArt!;
+                Require(baseline?.Sources.Any(s => s.Source == "installation/UNITS.GIF") == true, "installation captured");
+                var icons = new RuleIconSource(atlas);
+                icons.Select(MapArtSelection.ApplyAccepted(baseline, owner.Graphics ?? ClassicAssetArchive.Empty));
+                Require(icons.Technology(0, 0)?.Pixels[2] == 60, "base icon remains visible");
+                var unit = icons.Unit(0);
+                byte expected = artwork == "declared" ? (byte)153 : (byte)60;
+                Require(unit?.Pixels[2] == expected, "effective unit artwork");
+                var picture = RuleIconControl.Picture(unit, "Settlers", 64, 48);
+                picture.Measure(new(64, 48)); picture.Arrange(new(0, 0, 64, 48));
+                using var render = new RenderTargetBitmap(new(64, 48), new(96, 96));
+                render.Render(picture);
+                var receipt = Path.Combine(output, $"{mode}-{artwork}-{resume}.png");
+                render.Save(receipt, PngBitmapEncoderOptions.Default);
+                using var decoded = SkiaSharp.SKBitmap.Decode(receipt);
+                Require(decoded.GetPixel(32, 24).Blue == expected, "rendered unit artwork");
+                Console.WriteLine($"{mode} generated={generated} resume={resume} artwork={artwork} blue={expected} " +
+                    string.Join(",", baseline!.Sources.Select(s => s.Source + "=" + s.Sha256)));
+            }
             var view = new SinglePlayerView(owner, presentation!, painter, false);
             window.Content = view; Dispatcher.UIThread.RunJobs(); view.Activate();
             if (resume && hotseat) Require(owner.Player is null, "cold hotseat load conceals the restored seat until consent");

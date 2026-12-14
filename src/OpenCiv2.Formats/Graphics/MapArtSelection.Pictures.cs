@@ -10,7 +10,7 @@ public sealed partial class MapArtSelection
 {
     // Aliases are a closed vocabulary. Neither an atlas key nor an alias is opened as a path.
     private static readonly Lazy<FrozenDictionary<string, string>> pictureKeys = new(Keys);
-    private static FrozenDictionary<string, string> PictureKeys => pictureKeys.Value;
+    public static IReadOnlyDictionary<string, string> PictureKeys => pictureKeys.Value;
     private const string Manifest = "desktop-art.json";
     public const int MaxPictures = 384, MaxPictureBytes = 32 * 1024 * 1024;
     private const int MaxPixels = 24_000_000;
@@ -41,7 +41,7 @@ public sealed partial class MapArtSelection
         Range("house-", 4, i => $"city/house-{i}");
         Range("bonus-", 7, i => $"palace/bonus-{i}");
         Range("tool-", 15, i => $"crop/file/editorpt/{1 + 33 * i},447,32,32");
-        Range("government-", 7, i => RuleIconBindings.Government(i)!);
+        Range("government-", 7, i => RuleIconBindings.GovernmentPicture(i)!);
         Range("treaty-", 4, i => $"crop/resource/tiles.dll/gifs/86/{2 + 66 * i},200,64,64");
         foreach (string part in new[] { "arch", "rug", "dais", "columns", "tapestry", "brazier", "throne", "ceiling-medallion" })
         {

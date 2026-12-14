@@ -35,6 +35,7 @@ internal static class LoadedHotseatGame
             { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule, persistence, ask); }
         }
         bool nativeEvents = native is not null || capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule);
+        var artwork = native is not null && capsule is null ? DesktopStockMedia.SelectArtwork() : null;
         bool standalone = string.IsNullOrWhiteSpace(request.Directory) && DesktopRuleSelection.HasPackageRules(native, capsule);
         if (string.IsNullOrWhiteSpace(request.Directory) && !standalone || !request.SeedValid)
         { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed for this save format."); }
@@ -91,9 +92,9 @@ internal static class LoadedHotseatGame
             gameplay?.Dispose();
             gameplay = null;
             gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
-                : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null));
+                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
+                : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
+                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null), native?.Pack, artwork, graphicsOnly: true));
             if (scenario is not null)
             { scenario.Artwork = gameplay.Resources.Artwork?.Selection; }
             presentation.ClearPrivateView();

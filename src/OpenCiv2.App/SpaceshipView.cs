@@ -106,11 +106,11 @@ internal sealed class SpaceshipView : Grid
 
     internal static Control? Assembly(SpaceshipDisplay display, RuleIconSource? icons)
     {
+        var ship = display.Ship;
+        if (ship.Arrived && icons?.Artwork("resource/ss.dll/gifs/498") is { } arrival)
+        { return RuleIconControl.Picture(arrival, "Arrival", 640, 240); }
         if (icons?.Artwork("resource/ss.dll/gifs/20000") is not { } sky)
         { return null; }
-        var ship = display.Ship;
-        if (ship.Arrived && icons.Artwork("resource/ss.dll/gifs/498") is { } arrival)
-        { return RuleIconControl.Picture(arrival, "Arrival", 640, 240); }
 
         var scene = new IllustratedScene { Width = 640, Height = 480, ClipToBounds = true };
         scene.Background = Brush.Parse("#071022");

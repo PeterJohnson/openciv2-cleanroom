@@ -87,6 +87,7 @@ internal static class LoadedGame
             { throw new NotSupportedException("Recording native ordinary checkpoints is not supported yet."); }
             return DesktopSinglePlayerPersistence.Load(capsule, saveDirectory, presentation, selectedRules, ruleHooks, cancellation, persistence, approve);
         }
+        var artwork = native is not null && capsule is null ? DesktopStockMedia.SelectArtwork() : null;
         bool standalone = string.IsNullOrWhiteSpace(contentDirectory) && DesktopRuleSelection.HasPackageRules(native, capsule);
         if (string.IsNullOrWhiteSpace(contentDirectory) && !standalone || !seedValid)
         { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed for this save format."); }
@@ -161,9 +162,9 @@ internal static class LoadedGame
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
                         ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null))
-                            : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null));
+                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
+                            : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
+                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null), native?.Pack, artwork, graphicsOnly: true));
                     if (scenario is not null)
                     { scenario.Artwork = captured.Resources.Artwork?.Selection; }
                     if (resume is null)

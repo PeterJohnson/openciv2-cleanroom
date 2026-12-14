@@ -44,6 +44,17 @@ public sealed class ClassicArtwork
         }
     }
 
+    // Only winning logical P03 files are exposed, never a local path or a live lookup.
+    public byte[]? EditorInput(string leaf) =>
+        Sheets.FirstOrDefault(s => s.Source.AsSpan(s.Source.IndexOf('/') + 1).SequenceEqual(leaf))?.Bytes.ToArray();
+
+    public ClassicAssetSheet EditorSheet(string family)
+    {
+        var bytes = EditorInput(family + ".BMP") ?? EditorInput(family + ".GIF")
+            ?? throw new InvalidDataException("No captured " + family + " artwork");
+        return ClassicAssetSheet.FromArtwork(bytes);
+    }
+
     internal static ClassicArtwork Restore(Sheet[] sheets, string[] rejected, OwnedList<DesktopPicture> pictures)
     {
         int index = 0, failure = 0;

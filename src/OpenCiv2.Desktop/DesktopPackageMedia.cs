@@ -17,7 +17,7 @@ internal static class DesktopPackageMedia
     private static string Sound(string leaf) => "openciv2.desktop.sound." + leaf.ToLowerInvariant();
     private static string Lookup(string directory, string leaf) => directory.TrimEnd('/', '\\') + "\\SOUND\\" + leaf;
 
-    internal static ClassicGameplayResources Install(ClassicGameplayResources initial, ResolvedPack? pack, ClassicArtwork? artwork = null)
+    internal static ClassicGameplayResources Install(ClassicGameplayResources initial, ResolvedPack? pack, ClassicArtwork? artwork = null, bool graphicsOnly = false)
     {
         if (artwork is not null)
         { initial = initial.WithArtwork(artwork); }
@@ -37,6 +37,8 @@ internal static class DesktopPackageMedia
 
             graphics = ClassicAssetArchiveCodec.Decode(image.File.Bytes.ToArray());
         }
+        if (graphicsOnly)
+        { return initial.WithGraphics(graphics); }
         var waves = initial.Waves.ToDictionary(wave => wave.Path);
         foreach (string leaf in Effects)
         {

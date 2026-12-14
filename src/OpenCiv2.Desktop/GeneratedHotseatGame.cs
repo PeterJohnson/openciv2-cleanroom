@@ -64,7 +64,7 @@ internal static class GeneratedHotseatGame
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
             gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working)), native?.Pack, artwork)
-                : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working, generated: artwork));
+                : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working), native?.Pack, artwork, graphicsOnly: true));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false, nativeEvents: native is not null);
         },
             new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,

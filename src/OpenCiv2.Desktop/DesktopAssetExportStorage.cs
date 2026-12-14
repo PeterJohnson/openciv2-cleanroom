@@ -4,15 +4,20 @@ using OpenCiv2.IO.Native;
 
 /// <summary>Explicit S04 sheet output. Reads are bounded before allocation; native
 /// prepared replacement resolves classic case aliases and leaves no partial target.</summary>
-internal sealed class DesktopAssetExportStorage : IExportFileStorage
+internal sealed class DesktopAssetExportStorage(OpenCiv2.Platform.Native.ClassicArtwork? artwork = null) : IExportFileStorage
 {
     private readonly ClassicStorage storage = new(Directory.GetCurrentDirectory());
     public byte[]? ReadAll(string path)
     {
+        // S04 composes on an existing destination BMP (including earlier writes
+        // to a different ICONS region). All other source reads use the frozen owner.
+        string leaf = path[(Math.Max(path.LastIndexOf('/'), path.LastIndexOf('\\')) + 1)..];
+        if (artwork is not null && !leaf.EndsWith(".BMP", StringComparison.Ordinal))
+        { return artwork.EditorInput(leaf); }
         using var stream = storage.OpenReadStream("", path, out _);
         if (stream is null)
         {
-            return null;
+            return artwork?.EditorInput(leaf);
         }
 
         if (stream.Length > ClassicAssetImport.MaximumBytes)

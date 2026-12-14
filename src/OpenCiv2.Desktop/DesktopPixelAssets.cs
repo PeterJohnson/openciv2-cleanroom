@@ -13,7 +13,7 @@ internal sealed class DesktopPixelAssets : IPixelAssetEditor, IPixelAssetPreview
     {
         source = new(content);
         colors = content.PixelColors;
-        port = game.PixelAssetEditor(new(source.ReadPixels, content.PublishGraphics, new DesktopAssetExportStorage()));
+        port = game.PixelAssetEditor(new(source.ReadPixels, content.PublishGraphics, source.Storage));
     }
     public RuleAssetInspection? Inspect(RuleAssetRequest request) => port.Inspect(request);
     public PixelAssetResult Apply(PixelAssetEdit edit) => port.Apply(edit);

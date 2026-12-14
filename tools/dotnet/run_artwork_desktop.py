@@ -194,6 +194,10 @@ def run(label, path, loading=False):
         "--renderer-settings",
         str(root / "renderer.json"),
     ]
+    if args.alder:
+        command.extend(["--game", "alder-valley", "--installation-art", str(base)])
+        if label == "scenario":
+            command.extend(["--scenario-art", str(folder)])
     if args.explicit and not loading:
         command.extend(["--scenario-art", str(root / "override")])
     log = (root / (label + ".log")).open("w")
@@ -376,7 +380,10 @@ def run(label, path, loading=False):
         return state
 
     try:
-        wait(lambda s: s.get("controls", {}).get("play-scenario"), 50)
+        if args.alder:
+            wait(lambda s: s and driver.window_for(process.pid), 50)
+        else:
+            wait(lambda s: s.get("controls", {}).get("play-scenario"), 50)
         window = driver.window_for(process.pid)
         driver.wait_placement(window)
         driver.x.XResizeWindow.argtypes = [
@@ -388,6 +395,13 @@ def run(label, path, loading=False):
         driver.x.XResizeWindow(driver.display, window, *pixels)
         driver.x.XFlush(driver.display)
         time.sleep(0.8)
+        if args.alder:
+            colors = {v for k, v in capture("map").getcolors(pixels[0] * pixels[1])}
+            orange = (240, 112, 32)
+            expected, excluded = (pink, orange) if label == "scenario" else (orange, pink)
+            assert expected in colors and excluded not in colors
+            print(label, expected)
+            return
         if classic and loading:
             click("settings")
             click("game-content")
@@ -406,7 +420,7 @@ def run(label, path, loading=False):
             if args.base == "hd":
                 driver.key("Down")
             driver.key("Return")
-            click("save-art")
+            click("apply-art" if args.temporary else "save-art")
             capture("preferences")
             click("home")
             click("home")
@@ -514,7 +528,7 @@ def run(label, path, loading=False):
             playable()
             picture = capture("ordinary")
             ordinary = (read().get("artwork") or {}).get("Sources", [])
-            if classic and not args.base:
+            if classic and not args.base and not args.temporary:
                 assert len(ordinary) == len(picture_index) + 8
                 assert all(
                     item["Source"].startswith(("installation/", "picture/"))
@@ -594,6 +608,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("output", "probe", "app", "assets", "fonts"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--alder", action="store_true")
+    parser.add_argument("--temporary", action="store_true")
     parser.add_argument("--with-hd", action="store_true")
     parser.add_argument(
         "--complete", action="store_true", help="Place all six families in the scenario"
@@ -644,6 +660,11 @@ if __name__ == "__main__":
     pink, mint = (248, 42, 145), (95, 245, 35)
     fixture(home, folder, pink)
     base = root / "classic"
+    if args.alder:
+        installation(base)
+        run("installation", None)
+        run("scenario", None)
+        raise SystemExit(0)
     if classic:
         installation(base)
         picture_index = pictures(base)

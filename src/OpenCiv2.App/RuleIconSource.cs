@@ -33,7 +33,8 @@ internal sealed partial class RuleIconSource(AssetAtlas? stock = null)
             : null;
     internal RgbaImage? Technology(int category, int epoch) => Image(RuleIconBindings.Technology(category, epoch));
     internal RgbaImage? Building(int item) => Image(RuleIconBindings.Building(item));
-    internal RgbaImage? Government(int item) => Image(RuleIconBindings.Government(item));
+    internal RgbaImage? Government(int item) => RuleIconBindings.GovernmentPicture(item) is { } key && selection?.Image(key) is not null
+        ? Image(key) : Image(RuleIconBindings.Government(item));
     internal RgbaImage? City(MapCityAppearance appearance) => Image(MapArtCatalog.Stock.Cities[appearance.StockIndex].Body);
     internal RgbaImage? City(int style) => Image(MapArtCatalog.Stock.Cities[8 * style + 4].Body);
     internal RgbaImage? TargetImage(ClassicAssetTarget target)

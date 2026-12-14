@@ -125,7 +125,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                     captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
                         () => mediaOwner?.ClassicScenarioDirectory ?? home)
                         ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home)), NativePackage?.Pack, artwork)
-                            : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home, generated: artwork));
+                            : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home), NativePackage?.Pack, artwork, graphicsOnly: true));
                     NativeRecording?.Bind(runtime, home);
                     NativeRecording?.UseResources(captured.Resources);
                     if (NativeRecording is not null)

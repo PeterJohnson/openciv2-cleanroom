@@ -11,7 +11,7 @@ internal sealed class DesktopRuleAssetImporter : IRuleAssetImporter, IRuleAssetP
     private readonly IRuleAssetExporter exporter;
     private readonly IRuleAssetImporter port;
     private DesktopRuleAssetImporter(SinglePlayerGame game, DesktopClassicGameplayContent content)
-    { pixels = new(game, content); source = new(content); port = game.RuleAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, new DesktopAssetExportStorage())); }
+    { pixels = new(game, content); source = new(content); port = game.RuleAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, source.Storage)); }
     internal static IRuleAssetImporter? Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content)
         => content is null ? null : new DesktopRuleAssetImporter(game, content);
     public RuleAssetInspection? Inspect(RuleAssetRequest request) => port.Inspect(request);

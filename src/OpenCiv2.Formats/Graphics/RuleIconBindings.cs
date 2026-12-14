@@ -19,6 +19,7 @@ public static class RuleIconBindings
     public static bool Contains(string key) => LogicalSize(key) is not null;
     public static ArtPoint? LogicalSize(string key) => keys.Contains(key) ? new(36, 20)
         : governments.Contains(key) ? new(34, 34) : null;
+    public static string? GovernmentPicture(int item) => item is >= 0 and < RuleLimits.Governments ? $"government/{item}" : null;
     // P03 §5: semantic government order differs from the resource-sheet order.
     public static string? Government(int item)
     {

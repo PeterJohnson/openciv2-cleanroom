@@ -19,7 +19,8 @@ In every column the chosen scenario's sheets win. An ordinary SAV or HOT in
 the classic home directory does not make that directory a scenario. Use
 **Play a Scenario** for SCN entry, including a scenario inside the home
 directory. This works with and without scenario rules. A native package
-provides its own declared resources. Its neighbors are never candidates.
+uses the ordinary base for both generated and predefined maps. Its declared
+graphics take precedence over that base. Its neighbors are never candidates.
 Accepted sprite edits take precedence. Canceling a replacement leaves
 the playing owner's selection intact.
 
@@ -54,6 +55,16 @@ without consulting replacement folders. Keep HD packs, fonts and native
 themes available separately. Older saves do not acquire uncaptured sheets.
 Keep saves and replays containing private content local.
 
+For owners with captured classic artwork, the graphics editor opens accepted
+families first and otherwise uses the captured indexed sheets. Required
+inputs such as UNITS for marker editing and EDITORPT for unit and tile
+backdrops must be available in the capture or accepted archive. Moving the
+art directory later cannot supply missing inputs. Preview and Cancel leave
+files alone. Applying a pixel edit can write a BMP in the scenario output
+directory. The separately selected picture folder grants no write access.
+Use a working copy of a scenario when editing. Existing BMP destinations
+still participate in composing an export, including other ICONS regions.
+
 ## Optional installation illustrations
 
 Supply data-only files you may use. The desktop never opens an executable or
@@ -86,10 +97,10 @@ compositions or visible bounds. PNG input retains its source resolution.
 | --- | --- |
 | `title`, `setup-0` … `setup-12` | Uniform title backdrop behind controls, setup images 901–913 by prompt with a 46-high header. Built-in landscape and prompt labels remain available. |
 | `leader-0` … `leader-41`, `treaty-0` … `treaty-3` | Portrait index, including 64×78 audience space. Ceasefire, peace, war and alliance use 64×64 sources. Cameos or labels cover absent and undisclosed identities. |
-| `government-0` … `government-6` | Rule slot, 34×34 reference. Text or stock symbol otherwise. |
-| `tool-0` … `tool-14`, `editor-1`, `editor-2`, `editor-4` | Editor sheet cells, cosmic, terrain and research symbols. Scope labels use 18-high icons from 32×32 sources. Only mapped tools appear. |
+| `government-0` … `government-6` | Rule slot, 34×34 reference. Anarchy (0) and Despotism (1) accept separate pictures and share the classic crop when absent. Text or stock symbol otherwise. |
+| `tool-0` … `tool-14`, `editor-1`, `editor-2`, `editor-4` | Editor sheet cells, cosmic, terrain and research symbols. Scope labels use 18-high icons from 32×32 sources. Scopes display cells 4, 9, 10, 11, 13 and 14. Other cells remain readable for archive compatibility and have no current scope. |
 | `pointer-N` | N in 500, 505, 507, 508, 509, 510. Apply button pointer at 32 logical pixels where supported, default pointer otherwise. |
-| `advance-0` … `advance-99`, `wonder-0` … `wonder-27` | Compatible subject identities only, including Civilopedia illustrations within 108×76. Custom rules, mismatched subjects and scenario or edited icons retain rule symbols. |
+| `advance-0` … `advance-99`, `wonder-0` … `wonder-27` | Match the bundled rule slot and name, plus category and epoch for advances, including Civilopedia illustrations within 108×76. Custom rules, mismatched subjects and scenario or changed icons retain rule symbols. A picture does not enable a reserved advance. |
 | `panorama-0` … `panorama-14`, `house-0` … `house-3` | Five views each for coast, river and inland. 1280×480 composition, housing at roughly 40 logical units. Incomplete background or housing uses the drawn town. |
 | `facility-N`, `wall-S-front`, `wall-S-rear`, `gate` | [P06 facility slots and widths](../../src/OpenCiv2.Formats/Graphics/MapArtSelection.CityFacilities.cs), S is coastal, river or inland. Full panorama wall layers and 120-wide gate. Missing optional layers are omitted without HD. |
 | `hall`, `NAME-1` … `NAME-4`, `bonus-0` … `bonus-6` | 640×480 hall. NAME is arch, rug, dais, columns, tapestry, brazier, throne or ceiling-medallion. Supply all levels and ornaments for upgrade previews. Otherwise the built-in room is used. |

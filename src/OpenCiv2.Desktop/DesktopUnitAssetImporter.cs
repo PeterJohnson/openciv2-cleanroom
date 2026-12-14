@@ -13,7 +13,7 @@ internal sealed class DesktopUnitAssetImporter : IUnitAssetImporter, IUnitAssetP
     private readonly IRuleAssetExporter exporter;
     private readonly IUnitAssetImporter port;
     private DesktopUnitAssetImporter(SinglePlayerGame game, DesktopClassicGameplayContent content)
-    { pixels = new(game, content); source = new(content); port = game.UnitAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, new DesktopAssetExportStorage())); }
+    { pixels = new(game, content); source = new(content); port = game.UnitAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, source.Storage)); }
     internal static IUnitAssetImporter? Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content)
         => content is null ? null : new DesktopUnitAssetImporter(game, content);
     public RuleAssetInspection? Inspect(int row) => port.Inspect(row);
