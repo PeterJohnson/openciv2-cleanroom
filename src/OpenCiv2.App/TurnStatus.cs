@@ -114,9 +114,16 @@ internal sealed class TurnStatus : Grid
         };
         string Home(OwnUnit unit) => unit.Home is { } slot
             ? cities?.Records.FirstOrDefault(c => c.Slot == slot)?.Name ?? "Unknown" : "None";
-        var own = target is { } id ? play.Units.FirstOrDefault(u => u.Unit.Position == cursor && u.Unit.Slot == id.Slot && u.Unit.Token == id.Token) : null;
         var pick = map.Selection is { } at && at.Position == cursor ? at : new MapPick(cursor, MapPickKind.Tile);
         var scene = map.Scene;
+        // Inspection in View can outlive the active unit. Follow the visible
+        // representative without selecting it or granting it an order.
+        PlayerUnitStatus? AtCursor(UnitTarget id) => play.Units.FirstOrDefault(u =>
+            u.Unit.Position == cursor && u.Unit.Slot == id.Slot && u.Unit.Token == id.Token);
+        var own = target is { } selected ? AtCursor(selected) : null;
+        if (own is null && pick.Kind == MapPickKind.Unit && scene is not null && scene.PermitsPick(pick)
+            && scene.Objects(cursor).Unit?.Target is { } representative)
+        { own = AtCursor(representative); }
         terrain.Text = scene is null ? "" : MapInspection.Describe(scene, new(cursor, MapPickKind.Tile));
         var name = scene is null || pick.Kind == MapPickKind.Tile ? "" : MapInspection.Describe(scene, pick, target);
         mode.Text = $"{(play.CommandPending ? "Resolving" : movement == MovementMode.View ? "View" : play.ActiveUnit is null ? "No active unit" : "Orders")}  ·  {cursor.X}, {cursor.Y}";

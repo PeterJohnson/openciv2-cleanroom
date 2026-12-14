@@ -1550,6 +1550,19 @@ Scenario Two showed the correct map but the unselected Settlers in View
 fell back to a text description with no portrait. The save tests passed
 without checking that visual detail.
 
+[Restored inspection retest](validation/m5a-inspect-result.json) passed
+44 steps at each size. While no unit is active, View now follows the
+visible unit at the cursor. After authentication the Settlers portrait
+appeared with 20/20 HP, 3 moves and no home. No order or selection was
+issued. The rejected password screen showed neither the portrait nor
+unit details. The [foreign unit retest](validation/m5a-inspected-foreign.json)
+showed only the public unit name, owner and portrait beside the inspected
+terrain, with the player's active unit separately identified below.
+Inspected both sizes. All 31 map captures matched the
+[earlier gallery](validation/m5a-map-review.json) and the
+[control reruns](validation/m5a-inspect3-controls.json) passed for advisors,
+bindings, hotseat ownership and bundled entry, resume and autosave.
+
 ## City and save retest
 
 [Full graphics city review](validation/m5a-last-city.json) repeated

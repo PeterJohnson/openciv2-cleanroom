@@ -1395,6 +1395,15 @@ def main():
                 assert native_restored['selectedCity'] == before_native['selectedCity']
                 assert native_restored['cursor'] == before_native['cursor']
                 assert native_restored['mapDrawn'] and not data.exists()
+                if args.review_width and not rules:
+                    assert native_restored['mode'] == 'View' and native_restored['play']['ActiveUnit'] is None
+                    inspected, = (u for u in native_restored['play']['Units'] if u['Unit']['Position'] == native_restored['cursor'])
+                    label = native_restored['inspectedSubject']
+                    assert label.startswith(inspected['Name']) and f"HP {inspected['HitPoints']}/{inspected['MaximumHitPoints']}" in label
+                    assert f"Moves {inspected['MovesLeft']}" in label and 'Home:' in label
+                    if '--assets' in args.adapter:
+                        assert native_restored['inspectedArtwork']
+                    assert not rejected.get('inspectedSubject') and not rejected['inspectedArtwork']
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.native-restored.png'], check=True, timeout=10)
                 checks.append({'name': 'native-resume-without-source-files', 'state': native_restored})
                 click('save'); wait(lambda s: s.get('message', '') == 'Saved to ' + str(native))
