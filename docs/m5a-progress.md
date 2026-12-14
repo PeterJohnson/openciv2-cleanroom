@@ -698,8 +698,8 @@ the two positions because native snapshots retain identity.
 
 [Control regressions](validation/m5a-load-regression.json) cover bundled
 startup, resume, autosave, advisors, bindings and hotseat privacy.
-Classic load continuation, system file chooser review and independent
-comparison still need separate coverage.
+See [file selection](#file-selection) for the later system chooser review.
+Independent comparison remains open.
 
 ## Save destinations
 
@@ -721,7 +721,8 @@ in shared storage with an unanswered tax decision, chosen and default files,
 cold resume and autosave (180, 125 and 52 checks). The 1,518 advisor checks
 include scenario monthly filenames for negative, zero and positive years.
 The earlier unrebuilt probe run after a formatting failure is excluded.
-The system folder chooser and independent usability review remain open.
+The later [file selection](#file-selection) checks cover folder cancellation.
+Independent usability review remains open.
 No change to protected classic HOT qualification.
 
 ## Find city
@@ -862,8 +863,8 @@ or confirmation returns to cargo before continuing play.
 1,564 advisor checks including forced research, pending native restore and
 report return, both handoffs and timed private expiry. Native suite passed
 3,324 cases (local research-native.json SHA-256
-`ba4869d95a6de0a75da53d00ef9f898fe59f2974b6d93373fc4d6eeba53dbac0`). Theft and exhausted goal paths
-still need separate desktop evidence.
+`ba4869d95a6de0a75da53d00ef9f898fe59f2974b6d93373fc4d6eeba53dbac0`). For the later theft and exhausted goal tests see
+[follow-up checks](#follow-up-checks).
 
 ## Defense and casualties
 
@@ -1527,6 +1528,35 @@ builds and 346 focused N03/N04/F04/U04 checks passed. The 14 scripted seat
 checks repeated with cold resume (`scriptseat-r9.json`, SHA-256
 `3ae5237975ec002770eec3215e1fe695debcaf8c227c06a1e6be77e59884b9c9`). Live listening
 and unassisted play remain separate. No classic password qualification.
+
+## Follow-up checks
+
+- [Research categories](validation/m5a-exhausted.json) — at both sizes
+  choose Research goal with only the fourth future level available.
+  Inspected both empty category returns. Browse units and Browse improvements
+  each returned to the same required choice with unchanged options, command
+  correlation and research. Selected the advance and confirmed progress in
+  F6. [Mission targets](#mission-targets-and-consequences) covers the path with no available
+  advances to steal and the return to captured technology.
+- [File selection](#file-selection) supersedes the earlier Load and Save
+  chooser questions. It includes cancellation in the Linux folder picker.
+- [Native map matrix](validation/m5a-map-review.json) — generated authored
+  P03 fixtures with `build_map_art_cases.py` and ran MapProbe `--matrix`.
+  Verified fixture and image hashes for MV01–MV30 and Mixed. The CPU
+  comparisons include retained versus fresh redraws with zero tolerance,
+  worker transitions and replacement. These are offscreen checks.
+- [Separate script commands](validation/m5a-joint-menu.json) — ran
+  `run_native_scenario_desktop.py --scenario-scripts --player-steps` with
+  the optional launcher. The pilot resized only the initial process. The
+  rerun applies the requested client size at every launch. Reviewed the
+  local Tools popup and the player's question at both sizes. With scenario
+  scripts paused the menu offered Resume and Cancel for the scenario,
+  and Start for the player. Cancel scenario scripts disabled both of its
+  commands. Starting the player still opened its own question without a
+  treasury change. Reloading the earlier save restored both controls.
+  Paused and resumed the two tasks separately, checked one accepted branch,
+  cold restore, player cancellation and rejection of unsupported recording.
+  The independent runs each passed 11 checks.
 
 ## File selection
 
@@ -2943,7 +2973,7 @@ group. It does not establish activation of every mnemonic.
 | GV02 | Revolution · V02 §5/V03 §11 | desktop checked | [Government changes](#government-changes). |
 | GV03 | Government selection · V02 | desktop checked | [Government changes](#government-changes). |
 | RS01 | Choose research · V03 §§4–5 | desktop checked | [Science and research](#science-and-research). |
-| RS02 | Research goal · V03 §6 | desktop checked | [Research paths](#science-and-research). [Mission targets](#mission-targets-and-consequences). |
+| RS02 | Research goal · V03 §6 | desktop checked | [Research paths](#science-and-research). [Exhausted](#follow-up-checks). [Mission targets](#mission-targets-and-consequences). |
 | RS03 | Advance received · V03 §§9–12 | desktop checked | [Advances received](#advances-received). |
 | WR01 | Wonders of the World · P07 §11 | desktop checked | [World reports](#world-reports) and [variants](#historian-and-report-variants). |
 | WR02 | Top Five Cities · P07 §4 | desktop checked | [World reports](#world-reports). |

@@ -369,12 +369,16 @@ def main():
             wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
-            driver.wait_placement(window)
-            if args.review_width:
-                height = 600 if args.review_width == 800 else 850
-                driver.x.XResizeWindow(driver.display, window, args.review_width, height)
-                driver.x.XFlush(driver.display)
-                time.sleep(.6)
+            def place_window():
+                driver.wait_placement(window)
+                if args.review_width:
+                    height = 600 if args.review_width == 800 else 850
+                    driver.x.XResizeWindow(driver.display, window, args.review_width, height)
+                    driver.x.XFlush(driver.display)
+                    driver.wait_placement(window)
+                    time.sleep(.35)
+
+            place_window()
 
             def click(name):
                 if driver.play_surface(window, read, wait, name): return
@@ -656,7 +660,7 @@ end
                 startup=[*command,'--game','loaded','--classic-content',str(args.content),'--load-save',str(pending_path),'--seed','999']
                 process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
                 question('resume-scenario-scripts'); window=driver.window_for(process.pid)
-                assert window is not None; driver.wait_placement(window); click('accept')
+                assert window is not None; place_window(); click('accept')
                 cold = wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id']
                     and (s.get('choices',{}).get(str(reply_choice)) or {}).get('enabled') and held(s))
                 assert cold['command']['Interaction']==prompt and cold['play']['Gold']==gold
@@ -1099,7 +1103,7 @@ money(7)""")
                     question('resume-scenario-scripts')
                     window=driver.window_for(process.pid)
                     if window is None: raise RuntimeError('No resumed desktop window')
-                    driver.wait_placement(window); click('accept')
+                    place_window(); click('accept')
                     if args.scenario_grants:
                         cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
                                   and (s.get('choices',{}).get('1') or {}).get('enabled'))
@@ -1157,7 +1161,7 @@ end
                 joint_command=[*args.adapter,'--script',str(player_source),'--steps','1',*command[len(args.adapter)+1:]]
                 process=subprocess.Popen(joint_command,stdout=log,stderr=subprocess.STDOUT)
                 wait(lambda s:s.get('kind')=='new-game-setup' and s.get('controls',{}).get('start'))
-                window=driver.window_for(process.pid); assert window is not None; driver.wait_placement(window)
+                window=driver.window_for(process.pid); assert window is not None; place_window()
                 if args.ordinary_player:
                     ordinary_content=root/'ordinary-content'; ordinary_content.mkdir()
                     for original in args.content.iterdir():
@@ -1190,7 +1194,7 @@ end
                     ordinary_start=[*command,'--game','loaded','--load-save',str(ordinary_path)]
                     process=subprocess.Popen(ordinary_start,stdout=log,stderr=subprocess.STDOUT)
                     question('resume-player-scripts'); window=driver.window_for(process.pid); assert window is not None
-                    driver.wait_placement(window); click('accept')
+                    place_window(); click('accept')
                     cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==ordinary_id
                         and (s.get('choices',{}).get('0') or {}).get('enabled'))
                     assert cold['automation']['Paused'] and semantic(cold)==semantic(ordinary_pending)
@@ -1234,12 +1238,35 @@ end
                     ready_gold=joint_ready['play']['Gold']
                     checks.append({'name':'joint-ready-explicit-start-independent-controls','state':read(),'command':joint_command})
                     parent.rename(root/'joint-parent-removed'); leaf.rename(root/'joint-leaf-removed'); player_source.unlink()
-                    click('new-game'); load(ready_path); question('resume-player-scenario-scripts'); click('accept')
-                    joint_ready=wait(lambda s:(s.get('automation') or {}).get('Status')=='Ready'
-                        and (s.get('scenarioAutomation') or {}).get('Paused') and (s.get('choices',{}).get('0') or {}).get('enabled'))
-                    assert joint_ready['play']['Gold']==ready_gold
-                    driver.click(window,joint_ready['choices']['0'])
-                    wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['commandState']['script.start']['enabled'])
+                    def open_joint_ready():
+                        click('new-game'); load(ready_path); question('resume-player-scenario-scripts'); click('accept')
+                        joint_ready=wait(lambda s:(s.get('automation') or {}).get('Status')=='Ready'
+                            and (s.get('scenarioAutomation') or {}).get('Paused') and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                        assert joint_ready['play']['Gold']==ready_gold
+                        driver.click(window,joint_ready['choices']['0'])
+                        wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['commandState']['script.start']['enabled'])
+
+                    open_joint_ready()
+                    if args.review_width:
+                        action = 'scenario-script.cancel'
+                        menu = driver.play_command(window, wait, action, open_only=True)
+                        assert menu['menu'][action][-1]['bounds']['enabled']
+                        time.sleep(.35)
+                        path = Path(str(args.output) + '.scenario-cancel.png')
+                        popup = driver.window_for(process.pid, excluding=window, visible=True)
+                        assert popup
+                        subprocess.run(['import', '-window', str(popup), str(path)], check=True, timeout=10)
+                        driver.play_command(window, wait, action)
+                        stopped = wait(lambda s: (s.get('scenarioAutomation') or {}).get('Status') == 'Cancelled')
+                        assert stopped['automation']['Status'] == 'Ready' and stopped['play']['Gold'] == ready_gold
+                        assert not stopped['commandState'][action]['enabled'] and not stopped['commandState']['scenario-script.pause']['enabled']
+                        assert stopped['commandState']['script.start']['enabled']
+                        driver.play_command(window, wait, 'script.start')
+                        started = wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec', {}).get('Prompt') == 'Saved player branch')
+                        assert started['scenarioAutomation']['Status'] == 'Cancelled' and started['play']['Gold'] == ready_gold
+                        checks.append({'name': 'joint-cancel-scenario-start-player', 'capture': identity.sha(path),
+                                       'path': menu['menu'][action], 'state': stopped, 'player': started['automation']})
+                        open_joint_ready()
                     click('script.start')
                     pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch'
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['commandState']['save']['enabled'])
@@ -1266,7 +1293,7 @@ end
                     startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(player_path)]
                     process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
                     question('resume-player-scenario-scripts'); window=driver.window_for(process.pid); assert window is not None
-                    driver.wait_placement(window); click('accept')
+                    place_window(); click('accept')
                     resumed=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending_id
                         and (s.get('choices',{}).get('0') or {}).get('enabled'))
                     assert resumed['automation']['Paused'] and resumed['scenarioAutomation']['Paused']
@@ -1304,7 +1331,7 @@ end
                     process=subprocess.Popen(recording_command,stdout=log,stderr=subprocess.STDOUT)
                     rejected=wait(lambda s:s.get('kind')=='new-game-setup' and 'Player step recording is not supported yet' in s.get('message',''))
                     checks.append({'name':'joint-ready-recording-load-rejected','state':rejected,'command':recording_command})
-                    window=driver.window_for(process.pid); assert window is not None; driver.wait_placement(window)
+                    window=driver.window_for(process.pid); assert window is not None; place_window()
                     # Rejection leaves setup usable and does not poison a later ordinary recording.
                     load(source); playable()
 

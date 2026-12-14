@@ -1,0 +1,124 @@
+[
+  {
+    "path": "build/m5a/motionfuture800-2/receipt.json",
+    "sha256": "9e8c73409f3800d8a929724463d1dc87a956e77c0b6220bb2261510aee2b7ce1",
+    "driver": "2269d505ab1d6f3f490e4efdafe3de9792bb50c98c27098cb7d8043654476907",
+    "fixture": "84e8e988570a03dd48089d8599e62b48e8526792839dfaf5137d9e203dc80b7d",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "1899ff6d3006c7da28c914aa53b66f5283996606e3ab775d4fd300931002e0b6",
+        "size": "800x600"
+      },
+      {
+        "name": "future",
+        "sha256": "fab1196cc70013b1ac590a9b5fed093d9635bb564d69aa1f92a141188a3e812b",
+        "size": "800x600"
+      },
+      {
+        "name": "future-goals-200",
+        "sha256": "1255acc513bf337b57185ff2dadb86c5ac267d946d3ea455d653c5febed88213",
+        "size": "800x600"
+      },
+      {
+        "name": "exhausted-200",
+        "sha256": "fab1196cc70013b1ac590a9b5fed093d9635bb564d69aa1f92a141188a3e812b",
+        "size": "800x600"
+      },
+      {
+        "name": "exhausted-goals",
+        "category": 200,
+        "returned": "Advance 89 4"
+      },
+      {
+        "name": "future-goals-201",
+        "sha256": "1255acc513bf337b57185ff2dadb86c5ac267d946d3ea455d653c5febed88213",
+        "size": "800x600"
+      },
+      {
+        "name": "exhausted-201",
+        "sha256": "fab1196cc70013b1ac590a9b5fed093d9635bb564d69aa1f92a141188a3e812b",
+        "size": "800x600"
+      },
+      {
+        "name": "exhausted-goals",
+        "category": 201,
+        "returned": "Advance 89 4"
+      },
+      {
+        "name": "active",
+        "sha256": "953c4868083f4747a607aa3e8916a238ac50c7b470910b875927644beba2ccf6",
+        "size": "800x600"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advance 89 4",
+        "advance": 89,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1890c1c7e0d07213d7e706a958bd03b91728ea2895d7e84e66d7a2677de9d0e9"
+  },
+  {
+    "path": "build/m5a/motionfuture1200-2/receipt.json",
+    "sha256": "5885d0f538e06390256081dcf2bd5f68676a716dd27a82ea8eba4f95a07771a8",
+    "driver": "2269d505ab1d6f3f490e4efdafe3de9792bb50c98c27098cb7d8043654476907",
+    "fixture": "9e05429db9e6d9c16ceb9fa140b0b79af9b53f44b58916f172187c99f35f9840",
+    "checks": [
+      {
+        "name": "known",
+        "sha256": "58e25c065a91b2765ebebe38d2775df25f7a6101ee079bc1da44bd98878cc702",
+        "size": "1200x850"
+      },
+      {
+        "name": "future",
+        "sha256": "7d91a5185830ced60ecd5c3b89e5cf41f7b86c389ef875874ae4fa4d3f85c6c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "future-goals-200",
+        "sha256": "1850daaf8110b2fbd98072652c9b3f34878914dd2a3da781c8f254bd397b2569",
+        "size": "1200x850"
+      },
+      {
+        "name": "exhausted-200",
+        "sha256": "7d91a5185830ced60ecd5c3b89e5cf41f7b86c389ef875874ae4fa4d3f85c6c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "exhausted-goals",
+        "category": 200,
+        "returned": "Advance 89 4"
+      },
+      {
+        "name": "future-goals-201",
+        "sha256": "1850daaf8110b2fbd98072652c9b3f34878914dd2a3da781c8f254bd397b2569",
+        "size": "1200x850"
+      },
+      {
+        "name": "exhausted-201",
+        "sha256": "7d91a5185830ced60ecd5c3b89e5cf41f7b86c389ef875874ae4fa4d3f85c6c7",
+        "size": "1200x850"
+      },
+      {
+        "name": "exhausted-goals",
+        "category": 201,
+        "returned": "Advance 89 4"
+      },
+      {
+        "name": "active",
+        "sha256": "b93f87cf1ebffc07dffbc4b2cb7101c6e19c35d685bfd5ca8f1b4bfa16e24b85",
+        "size": "1200x850"
+      },
+      {
+        "name": "goal-and-research",
+        "path": "Advance 89 4",
+        "advance": 89,
+        "beakers": 2
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "1890c1c7e0d07213d7e706a958bd03b91728ea2895d7e84e66d7a2677de9d0e9"
+  }
+]

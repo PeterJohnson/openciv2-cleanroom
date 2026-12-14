@@ -3967,6 +3967,18 @@ def main():
                     title=next(o['Label'] for o in future['command']['Interaction']['Spec']['Options'] if o['Value']==89)
                     assert title.endswith(' 4'),title
                     capture('future')
+                    for category in (200, 201):
+                        choose(100)
+                        goals = see(category)
+                        assert set(goals['choices']) == {'89', '1089', '200', '201'}
+                        capture(f'future-goals-{category}')
+                        choose(category)
+                        restored = see(100)
+                        assert restored['command']['Correlation'] == future['command']['Correlation']
+                        assert restored['command']['Interaction']['Spec'] == future['command']['Interaction']['Spec']
+                        assert restored['play']['Research'] == future['play']['Research']
+                        capture(f'exhausted-{category}')
+                        checks.append(dict(name='exhausted-goals', category=category, returned=title))
                     subject=89
                     choose(subject)
                 else:

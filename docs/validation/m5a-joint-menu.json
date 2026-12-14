@@ -1,0 +1,286 @@
+[
+  {
+    "path": "build/m5a/joint800-more2.json",
+    "sha256": "865b322e8b2cb3f8937ec57944944e94639ea077f2bcd0847b21768382b56b54",
+    "sdk": "11.0.101",
+    "build": "cdd802dc18eec5128b3729e211588a4861bafdcef714e54760426a609e859108",
+    "width": 800,
+    "driver": "a9f9d116b73b510aa232e420adbd3c9c7a43b6a2fc9be065e19189af550e5efa",
+    "checks": [
+      "existing-game-baseline",
+      "joint-player-ready-with-scenario-recovery",
+      "joint-ready-explicit-start-independent-controls",
+      "joint-cancel-scenario-start-player",
+      "joint-paused-player-dialog-save",
+      "joint-rejected-load-preserves-dialog-and-tasks",
+      "joint-cold-restore-archived-source-and-prompt",
+      "joint-accepted-branch-and-terminal-restore-once",
+      "joint-explicit-restart-cancel-and-restore",
+      "joint-ready-recording-load-rejected",
+      "native-close"
+    ],
+    "content": [
+      "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd"
+    ],
+    "save": [
+      "738468d14b7ec75e30a9ca91489695545e37fc5e10e126082ef9fb42a113e7c8"
+    ],
+    "fixture": {
+      "parent/scripts.json": "7ce4759ae57249e3d699a41248a1df561703c55fd4a149c1e1934198b732bae6",
+      "parent/background.lua": "16d538abbeee926c1211be9ccf3403a88683bfaf9d7ef55c6bb1a78e3cf284f2",
+      "parent/task.lua": "641e331070fd8a98c0ea3f29c8e4f0d9e47350f33c2c5e8461921cc36b5557ab",
+      "parent/nearby.lua": "471c3e0930bc31717512e7881d19425900b52bd80c44bc8b7aa1af1242981c5a",
+      "parent/EVENTS.TXT": "dbda0d7a3c7d0e2a2dc78037e93891e9896b1c9f10e3da299fe35e89c2648db3",
+      "parent/content.json": "385112ff753da252a576c5669e8dfec6df3c2302358af8b5f1096633fa4c2b6b",
+      "parent/test.wav": "60c0b6c740c791f5d9c1b7d688aa4e6719b93c8f4e7c4b7919ab86ad78b74068",
+      "parent/fallback.scn": "2e681be64b7a2fd26986b0449697438df8f75815a3ce216c4610b859defb5093",
+      "parent/world.scn": "2e681be64b7a2fd26986b0449697438df8f75815a3ce216c4610b859defb5093",
+      "parent/council.fr.json": "037c6a1776225aa92fe5893804c9a8ea88ec4a8eb8dff6dd3838abe2e89d7001",
+      "parent/encyclopedia.fr.json": "c6526e69bbd433133380bd9dbfae41188390bea7aa1863232e36a845b7eca046",
+      "parent/menus.fr.json": "059d0d29f9b3026e64c379e1cbf7397fb14124c7df10a3461570c23e75a562e4",
+      "parent/documents.fr.json": "9935996f45791ad7b1632dd0b31ed1b81cbfbe7b1790f1e8f652378ead70baa0",
+      "parent/text.fr.json": "b6c5f5300e182c2aa2e8ba42566f6257d917f03bfb478b90737fe51498469434",
+      "parent/council.en.json": "3cdc78ac3d9d51d4b105d3675e59977b5da40fe11423af271bc0d8d4fce5e82a",
+      "parent/encyclopedia.en.json": "bf0059cec8c439480f99e9c623d1de832a0e1bb0a5adb637bd568509d4daa2f0",
+      "parent/menus.en.json": "77a73efbbdf301acd905b407fe0313ac906029b3be1a84e5290a8e518efc0d9e",
+      "parent/documents.en.json": "129aaff7397cde13b88be63f5c329dd52aea5d9ea0a47704248f7f127a0460b9",
+      "parent/text.en.json": "bf8d01048fdaad3a203b1e8dc67ee6867e7d6c7aa8a1bbb097319f355509785c",
+      "parent/events.json": "1512f83fd1207d8b4886ad2caab3908cb82e31b1bb56c7e1a3d250d35a538e64",
+      "parent/cityPreferences.json": "ea7e2f16cdaad0579150308fd373aa5a08aeaf8037a38b6003cf823d7accdb5b",
+      "parent/cityNames.json": "60c1f9ca9662f422347e9ec6e72b9f6bfac9175d68a7e17a7f2d4d37a4a4972a",
+      "parent/rules.json": "a2d50d03495f8bc05c6a5f5cbf36d0dbb39a5449c1df44c1bf79b5107a510f81",
+      "leaf/nearby.lua": "471c3e0930bc31717512e7881d19425900b52bd80c44bc8b7aa1af1242981c5a",
+      "leaf/EVENTS.TXT": "dbda0d7a3c7d0e2a2dc78037e93891e9896b1c9f10e3da299fe35e89c2648db3",
+      "leaf/content.json": "ef176ed7a7d5fdd27d2d4547439ab6839368247f21dba13dd02688618e6caacc",
+      "player-step.lua": "0fd1b2c0433942409a15bb980469b086911710f7951f054bddc7ca5d2da93eae"
+    },
+    "menu": [
+      {
+        "id": "single-player.menu/local",
+        "open": true,
+        "focused": false,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 265,
+          "height": 32,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      },
+      {
+        "id": null,
+        "open": true,
+        "focused": true,
+        "bounds": {
+          "x": 1,
+          "y": 289,
+          "width": 263,
+          "height": 28,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      },
+      {
+        "id": "single-player.menu/local/scenario-script.cancel",
+        "open": false,
+        "focused": false,
+        "bounds": {
+          "x": 261,
+          "y": 406,
+          "width": 208,
+          "height": 28,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      }
+    ],
+    "capture": "ef3c949f42c54190a945da56f713d9a59b9c0d2595131b650f5994320f8b7273",
+    "worldMap": {
+      "x": 0,
+      "y": 49,
+      "width": 585,
+      "height": 517,
+      "enabled": true
+    },
+    "player": {
+      "Status": "Ready",
+      "Detail": "player-step.lua \u00b7 Game and scripts can be saved",
+      "CanStart": true,
+      "CanPause": false,
+      "CanCancel": false,
+      "Paused": false
+    },
+    "scenario": {
+      "Status": "Cancelled",
+      "Detail": "Scenario scripts",
+      "CanStart": false,
+      "CanPause": false,
+      "CanCancel": false,
+      "Paused": false
+    },
+    "playerAfterStart": {
+      "Status": "Running",
+      "Detail": "player-step.lua \u00b7 Game and scripts can be saved",
+      "CanStart": false,
+      "CanPause": true,
+      "CanCancel": true,
+      "Paused": false
+    },
+    "enabled": {
+      "script.start": true,
+      "script.pause": false,
+      "script.cancel": false,
+      "scenario-script.pause": false,
+      "scenario-script.cancel": false
+    }
+  },
+  {
+    "path": "build/m5a/joint1200-more2.json",
+    "sha256": "c2257cec0c0cf4abe0d9396c1c95c9fd7f8a8fd4615fa35f1aacd542d359d8d3",
+    "sdk": "11.0.101",
+    "build": "cdd802dc18eec5128b3729e211588a4861bafdcef714e54760426a609e859108",
+    "width": 1200,
+    "driver": "a9f9d116b73b510aa232e420adbd3c9c7a43b6a2fc9be065e19189af550e5efa",
+    "checks": [
+      "existing-game-baseline",
+      "joint-player-ready-with-scenario-recovery",
+      "joint-ready-explicit-start-independent-controls",
+      "joint-cancel-scenario-start-player",
+      "joint-paused-player-dialog-save",
+      "joint-rejected-load-preserves-dialog-and-tasks",
+      "joint-cold-restore-archived-source-and-prompt",
+      "joint-accepted-branch-and-terminal-restore-once",
+      "joint-explicit-restart-cancel-and-restore",
+      "joint-ready-recording-load-rejected",
+      "native-close"
+    ],
+    "content": [
+      "431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced",
+      "8155cce5e5771520feab366948c9d3ffaa34738ccc0b48a6ec09a73aba399c87",
+      "8a6f98b8260405091cd41d574c30bb05aa805c99a1f4357c49a73cf382fc2c03",
+      "b614ab5e34853a10a0d05f1d0b4a1a722936c9b3cd8e1bc75452858fa5fb1fdd"
+    ],
+    "save": [
+      "738468d14b7ec75e30a9ca91489695545e37fc5e10e126082ef9fb42a113e7c8"
+    ],
+    "fixture": {
+      "parent/scripts.json": "7ce4759ae57249e3d699a41248a1df561703c55fd4a149c1e1934198b732bae6",
+      "parent/background.lua": "16d538abbeee926c1211be9ccf3403a88683bfaf9d7ef55c6bb1a78e3cf284f2",
+      "parent/task.lua": "641e331070fd8a98c0ea3f29c8e4f0d9e47350f33c2c5e8461921cc36b5557ab",
+      "parent/nearby.lua": "471c3e0930bc31717512e7881d19425900b52bd80c44bc8b7aa1af1242981c5a",
+      "parent/EVENTS.TXT": "dbda0d7a3c7d0e2a2dc78037e93891e9896b1c9f10e3da299fe35e89c2648db3",
+      "parent/content.json": "385112ff753da252a576c5669e8dfec6df3c2302358af8b5f1096633fa4c2b6b",
+      "parent/test.wav": "60c0b6c740c791f5d9c1b7d688aa4e6719b93c8f4e7c4b7919ab86ad78b74068",
+      "parent/fallback.scn": "2e681be64b7a2fd26986b0449697438df8f75815a3ce216c4610b859defb5093",
+      "parent/world.scn": "2e681be64b7a2fd26986b0449697438df8f75815a3ce216c4610b859defb5093",
+      "parent/council.fr.json": "037c6a1776225aa92fe5893804c9a8ea88ec4a8eb8dff6dd3838abe2e89d7001",
+      "parent/encyclopedia.fr.json": "c6526e69bbd433133380bd9dbfae41188390bea7aa1863232e36a845b7eca046",
+      "parent/menus.fr.json": "059d0d29f9b3026e64c379e1cbf7397fb14124c7df10a3461570c23e75a562e4",
+      "parent/documents.fr.json": "9935996f45791ad7b1632dd0b31ed1b81cbfbe7b1790f1e8f652378ead70baa0",
+      "parent/text.fr.json": "b6c5f5300e182c2aa2e8ba42566f6257d917f03bfb478b90737fe51498469434",
+      "parent/council.en.json": "3cdc78ac3d9d51d4b105d3675e59977b5da40fe11423af271bc0d8d4fce5e82a",
+      "parent/encyclopedia.en.json": "bf0059cec8c439480f99e9c623d1de832a0e1bb0a5adb637bd568509d4daa2f0",
+      "parent/menus.en.json": "77a73efbbdf301acd905b407fe0313ac906029b3be1a84e5290a8e518efc0d9e",
+      "parent/documents.en.json": "129aaff7397cde13b88be63f5c329dd52aea5d9ea0a47704248f7f127a0460b9",
+      "parent/text.en.json": "bf8d01048fdaad3a203b1e8dc67ee6867e7d6c7aa8a1bbb097319f355509785c",
+      "parent/events.json": "1512f83fd1207d8b4886ad2caab3908cb82e31b1bb56c7e1a3d250d35a538e64",
+      "parent/cityPreferences.json": "ea7e2f16cdaad0579150308fd373aa5a08aeaf8037a38b6003cf823d7accdb5b",
+      "parent/cityNames.json": "60c1f9ca9662f422347e9ec6e72b9f6bfac9175d68a7e17a7f2d4d37a4a4972a",
+      "parent/rules.json": "a2d50d03495f8bc05c6a5f5cbf36d0dbb39a5449c1df44c1bf79b5107a510f81",
+      "leaf/nearby.lua": "471c3e0930bc31717512e7881d19425900b52bd80c44bc8b7aa1af1242981c5a",
+      "leaf/EVENTS.TXT": "dbda0d7a3c7d0e2a2dc78037e93891e9896b1c9f10e3da299fe35e89c2648db3",
+      "leaf/content.json": "ef176ed7a7d5fdd27d2d4547439ab6839368247f21dba13dd02688618e6caacc",
+      "player-step.lua": "0fd1b2c0433942409a15bb980469b086911710f7951f054bddc7ca5d2da93eae"
+    },
+    "menu": [
+      {
+        "id": "single-player.menu/local",
+        "open": true,
+        "focused": false,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 265,
+          "height": 32,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      },
+      {
+        "id": null,
+        "open": true,
+        "focused": true,
+        "bounds": {
+          "x": 1,
+          "y": 289,
+          "width": 263,
+          "height": 28,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      },
+      {
+        "id": "single-player.menu/local/scenario-script.cancel",
+        "open": false,
+        "focused": false,
+        "bounds": {
+          "x": 261,
+          "y": 406,
+          "width": 208,
+          "height": 28,
+          "enabled": true
+        },
+        "enabled": true,
+        "marked": false
+      }
+    ],
+    "capture": "ef3c949f42c54190a945da56f713d9a59b9c0d2595131b650f5994320f8b7273",
+    "worldMap": {
+      "x": 0,
+      "y": 49,
+      "width": 912,
+      "height": 767,
+      "enabled": true
+    },
+    "player": {
+      "Status": "Ready",
+      "Detail": "player-step.lua \u00b7 Game and scripts can be saved",
+      "CanStart": true,
+      "CanPause": false,
+      "CanCancel": false,
+      "Paused": false
+    },
+    "scenario": {
+      "Status": "Cancelled",
+      "Detail": "Scenario scripts",
+      "CanStart": false,
+      "CanPause": false,
+      "CanCancel": false,
+      "Paused": false
+    },
+    "playerAfterStart": {
+      "Status": "Running",
+      "Detail": "player-step.lua \u00b7 Game and scripts can be saved",
+      "CanStart": false,
+      "CanPause": true,
+      "CanCancel": true,
+      "Paused": false
+    },
+    "enabled": {
+      "script.start": true,
+      "script.pause": false,
+      "script.cancel": false,
+      "scenario-script.pause": false,
+      "scenario-script.cancel": false
+    }
+  }
+]

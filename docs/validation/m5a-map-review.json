@@ -1,0 +1,1902 @@
+{
+  "path": "build/m5a/review-gallery/matrix.json",
+  "sha256": "740e6d064db1340b10e992267859bd93c61416f61c97d5cb32b4e1665117adce",
+  "sdk": "11.0.101",
+  "build": "f8ac545d679faf3287f05dcfc515f32649e36a8a51c6f52f197eb58fa0624481",
+  "format": "openciv2-native-map-matrix/1",
+  "backend": "Skia CPU raster used by production map painter; offscreen, no physical presentation evidence",
+  "workerConcurrency": "native worker race executed",
+  "imageComparisonTolerance": 0,
+  "contentCases": [
+    {
+      "Source": "terrain-2.png",
+      "Sha256": "eb36e76e63941ad0f177f8e7402a642584f55e9ba6a6b0b28e7afcba7aa6ed7a"
+    },
+    {
+      "Source": "unit-32.png",
+      "Sha256": "64ef5ff212b459006009e0e6ce1929cbff3d95ac40d3bd0546dfd9cceaa320f9"
+    },
+    {
+      "Source": "city-47.png",
+      "Sha256": "064a07c94414a4192b69b2a2450d0751e5d0664f7bfb452c8ab150b38f1463cd"
+    },
+    {
+      "Source": "map-art.json",
+      "Sha256": "3dfa1f1f93354c35f137bf4c741087edbb92cb0b436eeea707cf198083e1ed8d"
+    },
+    {
+      "Source": "scenario/TERRAIN1.BMP",
+      "Sha256": "b20ad404921c0c51ef9d042da52dc0124cf64fca5ddc24e796f734731026ce35"
+    },
+    {
+      "Source": "scenario/TERRAIN2.GIF",
+      "Sha256": "948f9084c42d5248866bb448ab6edfd1b4a16416d3266d0c462989c1856dd4f4"
+    },
+    {
+      "Source": "scenario/UNITS.GIF",
+      "Sha256": "ab40acaa82c066999e6c4cb4a938cbac01d8a68f1c8f9f313c6e7907dd037a69"
+    },
+    {
+      "Source": "installation/CITIES.GIF",
+      "Sha256": "98d142baf61b5467c51a1e86fded955e53a4f1164e1ee56db0614279c3c7f909"
+    }
+  ],
+  "contentDiagnostics": [
+    "scenario/UNITS.BMP: Invalid scenario map sheet: expected a 640\u00d7480 indexed BMP with its 256-entry palette"
+  ],
+  "contracts": {
+    "docs/algorithms/P02-map-rendering-and-minimap.md": "849fa7fc02514c34a4f35cfb7ef1d45d255843e61145feca3c454843228254f6",
+    "docs/testing/map-rendering.md": "c7e05632f99f179a92ee287d62cbed2bbf50f3e50aeecbb396a5b6c50cb7d80c",
+    "docs/performance/map-rendering.md": "a3aad541db871db19198ecab9a21e0b753ea33fcf5b5ea185561dc29ce9b2c31",
+    "docs/content/map-asset-bindings.json": "3c037457547abff5dff9953201f0e0e3e83bfa1ef9b430c0b722d3c9d7cd18b7",
+    "tools/dotnet/build_map_art_cases.py": "5c04eeee00ab7e4ec67ece72f75e5b7b1d29cdb0a1db24aa1b6c6c89119a3be8"
+  },
+  "cases": [
+    {
+      "id": "MV01",
+      "Title": "Eleven terrain types",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 100
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV01.json",
+      "fixtureSha256": "1de1bc05a28683b4b12c283d6771be6d675bc39aadf798b517608196d6090a96",
+      "image": "MV01.png",
+      "imageSha256": "f9c0eb27b19a506f77a007eff180b4c3bb1e0cb2038506bb3d596984f9adf40c",
+      "selectors": 11,
+      "Tiles": 560,
+      "Objects": 0,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV02",
+      "Title": "Shoreline contact combinations",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 101
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV02.json",
+      "fixtureSha256": "b5e426d4b6e9322488234e289ca205495899b564d8356aa1d7b284342757aa3b",
+      "image": "MV02.png",
+      "imageSha256": "42ff7d87696d5e2149991cace24e74cf029f2da8c92e164cfbac285e537f6851",
+      "selectors": 32,
+      "Tiles": 896,
+      "Objects": 0,
+      "Batches": 24,
+      "Labels": 0
+    },
+    {
+      "id": "MV03",
+      "Title": "Relief and terrain transitions",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 102
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 0.7890625,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV03.json",
+      "fixtureSha256": "cc5f11dbdd302124f23ddb4fa2aa33f3ff63cb74281dc6a265c38631719c447d",
+      "image": "MV03.png",
+      "imageSha256": "39a5851e825b596e770f60a060cf1baedcc70f0b614060ac2be664cb636fe64a",
+      "selectors": 92,
+      "Tiles": 2240,
+      "Objects": 0,
+      "Batches": 48,
+      "Labels": 0
+    },
+    {
+      "id": "MV04",
+      "Title": "River masks, mouths and crossings",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 103
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV04.json",
+      "fixtureSha256": "e2feb3794e5f77429aecf5e6ee2c3342be5fde3e3df69553574115d4e2e83a65",
+      "image": "MV04.png",
+      "imageSha256": "5a3c505f6c0609f60c274d7070ffcda768d1787cc3eeb1397db2d39e2c3e859a",
+      "selectors": 20,
+      "Tiles": 728,
+      "Objects": 0,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV05",
+      "Title": "Both resources per terrain and the grassland shield",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 104
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV05.json",
+      "fixtureSha256": "8614dd631af3e3fbdce72871c298fd920fa945dbeb741015e262d3928085ae6a",
+      "image": "MV05.png",
+      "imageSha256": "b617b1c8d015befe88b45213373efe21d4996b68f19013a8a7059321127feb3e",
+      "selectors": 23,
+      "Tiles": 728,
+      "Objects": 0,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV06",
+      "Title": "Irrigation, farmland and mines",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 105
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV06.json",
+      "fixtureSha256": "ec5615c926cfdf7b5120a24960f0c1efd82b5056b5b69dec8deb24b40b4ec140",
+      "image": "MV06.png",
+      "imageSha256": "11ed82c6cdd4fef4ef0690e911e5ba6c7d63979ccc4ea464a3a87dff498c1ae9",
+      "selectors": 9,
+      "Tiles": 560,
+      "Objects": 3,
+      "Batches": 16,
+      "Labels": 3
+    },
+    {
+      "id": "MV07",
+      "Title": "Road, rail, mixed and city endpoints",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 106
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV07.json",
+      "fixtureSha256": "305363e387e957f477e5d8ac8f16abc6dc013307c1757310a24955747ab9acc4",
+      "image": "MV07.png",
+      "imageSha256": "c553ca30ae53d0e0b3a64086e3e0db55c18df05e72f2ab71c2f665d40398e83c",
+      "selectors": 42,
+      "Tiles": 1232,
+      "Objects": 8,
+      "Batches": 24,
+      "Labels": 0
+    },
+    {
+      "id": "MV08",
+      "Title": "Villages, pollution, fortresses and airbases",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 107
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV08.json",
+      "fixtureSha256": "21ef5ec4da47db35962debf71352b986c8af4d9602eb2873f4d753dfa4d62c18",
+      "image": "MV08.png",
+      "imageSha256": "904cb1848be7dbceb590e2b64801de56ffe532c010ce14d121b1351b86cd6574",
+      "selectors": 2,
+      "Tiles": 560,
+      "Objects": 1,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV09",
+      "Title": "Unknown edges and intersections",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 108
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV09.json",
+      "fixtureSha256": "678cc32b09247ce2e4070257393bc91a868843e97f040f87ad70d54e6a47e44c",
+      "image": "MV09.png",
+      "imageSha256": "de726f5375c4d4734c2fd2d832a93e3090fc8e58fcc6f5e2bf5d392eb02d017f",
+      "selectors": 33,
+      "Tiles": 728,
+      "Objects": 0,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV10",
+      "Title": "Unit bodies and leader",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 109
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV10.json",
+      "fixtureSha256": "32d51d00e90cea3d82c191b414187b57b74ae492bac226792c89997c559972eb",
+      "image": "MV10.png",
+      "imageSha256": "889a90852edcf863dad7d2ba38e81e24137b2d5a4f07138387f9d00db32983c5",
+      "selectors": 0,
+      "Tiles": 1568,
+      "Objects": 64,
+      "Batches": 520,
+      "Labels": 0
+    },
+    {
+      "id": "MV11",
+      "Title": "Faction shields and stacks",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 110
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV11.json",
+      "fixtureSha256": "9921708f3dc13931318c96005f6ba85455e262cd14f01c1020f0072aedb837ca",
+      "image": "MV11.png",
+      "imageSha256": "3b7df04275dea30af755f837ea829d6284c82ab546514b615be86aa4bda57125",
+      "selectors": 0,
+      "Tiles": 560,
+      "Objects": 32,
+      "Batches": 184,
+      "Labels": 0
+    },
+    {
+      "id": "MV12",
+      "Title": "Health and withheld inputs",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 111
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV12.json",
+      "fixtureSha256": "c88dcc06ce176152a14e0ca8426ae0e984f06647506fdfb77b2ecd5fd699b831",
+      "image": "MV12.png",
+      "imageSha256": "9753ec6e8c689ea3c11c640a3b4930008422684997e6287bf6dfcb21ceaa18e1",
+      "selectors": 0,
+      "Tiles": 560,
+      "Objects": 12,
+      "Batches": 184,
+      "Labels": 0
+    },
+    {
+      "id": "MV13",
+      "Title": "Orders, waiting, automation and veteran",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 112
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV13.json",
+      "fixtureSha256": "3a51a475cea53049a5a959c143c9500d90cd12adf7d99e3ea6187b13c3be4709",
+      "image": "MV13.png",
+      "imageSha256": "f537d8212bed4b128991b6d0804f867d6317aa224f85b98aa77f0f47ce729ada",
+      "selectors": 0,
+      "Tiles": 728,
+      "Objects": 18,
+      "Batches": 232,
+      "Labels": 0
+    },
+    {
+      "id": "MV14",
+      "Title": "Sleep, sentry and fortified units",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 113
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV14.json",
+      "fixtureSha256": "274f0f56d493bc6a78728e68388f1cdaa0df1bb0e4c0d3b0c7bafa4ec3651563",
+      "image": "MV14.png",
+      "imageSha256": "a5aca2eac7460a7993cbea332f332a013a54ed72a64d946f92fe5c2403c36ed8",
+      "selectors": 0,
+      "Tiles": 560,
+      "Objects": 16,
+      "Batches": 16,
+      "Labels": 0
+    },
+    {
+      "id": "MV15",
+      "Title": "All city appearances",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 114
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV15.json",
+      "fixtureSha256": "d26fc59cde7ab80c96628dbaacf965a3efb283676cc561e97358a12319c93aa0",
+      "image": "MV15.png",
+      "imageSha256": "178e21c7106f4190b2c89c208b05dee1b364212f5d50db8aa96d3bb9301a89ef",
+      "selectors": 0,
+      "Tiles": 1232,
+      "Objects": 48,
+      "Batches": 400,
+      "Labels": 48
+    },
+    {
+      "id": "MV16",
+      "Title": "City names, flags, garrisons and disorder",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 115
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV16.json",
+      "fixtureSha256": "a3e6670f221c7dd75e350017136fb7dd16137c49f568f0923b54294c7a8aeea7",
+      "image": "MV16.png",
+      "imageSha256": "8bc0f1511bdd6f84d1d92bbe5ce44ed3f9f95f5632b22d9baa406c4e7755ec27",
+      "selectors": 0,
+      "Tiles": 560,
+      "Objects": 16,
+      "Batches": 184,
+      "Labels": 16
+    },
+    {
+      "id": "MV17",
+      "Title": "Civilization colors and overlays",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 116
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": true,
+        "CityRadius": true,
+        "Ownership": true,
+        "ReducedMotion": true,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV17.json",
+      "fixtureSha256": "619d3dc290d2440b5e656d5b7cc7969ff03b6dddc0676c4859c32fd87445daa2",
+      "image": "MV17.png",
+      "imageSha256": "23a4c1adf5aa78eff5e4379e757b425538efdb7fa8d778bd9de3b409bc96b0a8",
+      "selectors": 0,
+      "Tiles": 1064,
+      "Objects": 32,
+      "Batches": 352,
+      "Labels": 16
+    },
+    {
+      "id": "MV18",
+      "Title": "Selection and active focus",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 117
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV18.json",
+      "fixtureSha256": "8b3320f136de497cebaf0bb24ec61ba52dbd8a806808f9f75c8b50c3d340e8bc",
+      "image": "MV18.png",
+      "imageSha256": "9753ec6e8c689ea3c11c640a3b4930008422684997e6287bf6dfcb21ceaa18e1",
+      "selectors": 0,
+      "Tiles": 560,
+      "Objects": 12,
+      "Batches": 184,
+      "Labels": 0
+    },
+    {
+      "id": "MV19",
+      "Title": "Grid, radius, ownership and bare terrain",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 118
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": true,
+        "CityRadius": true,
+        "Ownership": true,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV19.json",
+      "fixtureSha256": "30cc494427444047e0e3cd2396f7728850122cb808a498bf28043155cc7642a3",
+      "image": "MV19.png",
+      "imageSha256": "13d66194111f48f86b602d989de4f0999ff051538535f6f87db692fe98169007",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV20",
+      "Title": "Authored route and trade lines",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 119
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV20.json",
+      "fixtureSha256": "1df8cfffb17ad7739838a8883ef9c86baf650b7b8980b1086ad057eb6454f95b",
+      "image": "MV20.png",
+      "imageSha256": "39482394082b42c3adfcbae5f6594c66d8838aa2b48ea7b758a3c1a85a14aa6e",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV21",
+      "Title": "Worker counts and inspection",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 120
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 2.4088541666666665,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV21.json",
+      "fixtureSha256": "27e0d4ba416b9c60ac564c2f64b04283eaf828be2d2376d88225d1e404e068ee",
+      "image": "MV21.png",
+      "imageSha256": "e7f82228c78f2b32b22647a8e9db3558714ffc105c791c373f8b57be492014ab",
+      "selectors": 0,
+      "Tiles": 120,
+      "Objects": 8,
+      "Batches": 4,
+      "Labels": 2
+    },
+    {
+      "id": "MV22",
+      "Title": "Authored viewport notifications",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 121
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV22.json",
+      "fixtureSha256": "88cc6e212e6d51424b7ad207dadf6ad0fb764f11cf44831df213ee97d19b32b2",
+      "image": "MV22.png",
+      "imageSha256": "6d46279f4d56252f086da8d42c84c23d2b0342398ce300da52320ea0d00306b6",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 104,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV23",
+      "Title": "Overview and wrapped footprint",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 122
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV23.json",
+      "fixtureSha256": "54e0155a438d3270a079c712ff766e3615e653c7f4b89f20c4071595217ded4e",
+      "image": "MV23.png",
+      "imageSha256": "71f893628e3c9710f0cca0a2441bdd27b458962f72bfbd3d6ba15a17750b63f3",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV24",
+      "Title": "Authored movement and combat effects",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 123
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV24.json",
+      "fixtureSha256": "e87449eccd21dd31ceb2e8615752ea1a1ae337c0a22f9f5e98a05ce7f97a039e",
+      "image": "MV24.png",
+      "imageSha256": "6d46279f4d56252f086da8d42c84c23d2b0342398ce300da52320ea0d00306b6",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 104,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV25",
+      "Title": "Camera, presets and picks",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 124
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV25.json",
+      "fixtureSha256": "8ca5f63447e9989d154bb2ed3b2b00beaed3b5513e584af50f28b2a4c3e3c9c4",
+      "image": "MV25.png",
+      "imageSha256": "71f893628e3c9710f0cca0a2441bdd27b458962f72bfbd3d6ba15a17750b63f3",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV26",
+      "Title": "Detail bands and density",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 125
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV26.json",
+      "fixtureSha256": "09389970360bb8ce8dc21fd2909d4108547364baa6ad03ea539b61d2dddc5b8f",
+      "image": "MV26.png",
+      "imageSha256": "71f893628e3c9710f0cca0a2441bdd27b458962f72bfbd3d6ba15a17750b63f3",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV27",
+      "Title": "Crowded names and long labels",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 126
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 2.4088541666666665,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV27.json",
+      "fixtureSha256": "6261deef9c332dbfc15ef397f90c0ead0b1a21964d1af7b656ba501c8b950cfd",
+      "image": "MV27.png",
+      "imageSha256": "36133fb91eb64ed0b83adb360dda6fc5768e8c4068a98ac4f39b81dfc4bf6b62",
+      "selectors": 0,
+      "Tiles": 144,
+      "Objects": 16,
+      "Batches": 4,
+      "Labels": 8
+    },
+    {
+      "id": "MV28",
+      "Title": "Overlapping tall alpha layers",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 127
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 2.4088541666666665,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV28.json",
+      "fixtureSha256": "0d0f57bf2e7cb764dc6b9896913fe66a18f7a240820268295473d97acc8bf518",
+      "image": "MV28.png",
+      "imageSha256": "36133fb91eb64ed0b83adb360dda6fc5768e8c4068a98ac4f39b81dfc4bf6b62",
+      "selectors": 0,
+      "Tiles": 144,
+      "Objects": 16,
+      "Batches": 4,
+      "Labels": 8
+    },
+    {
+      "id": "MV29",
+      "Title": "Dirty updates and replacement",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 128
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV29.json",
+      "fixtureSha256": "dc981dbfafaeded22555d6809967d4b063ae10f2f63822fa20644c290e8c0c77",
+      "image": "MV29.png",
+      "imageSha256": "71f893628e3c9710f0cca0a2441bdd27b458962f72bfbd3d6ba15a17750b63f3",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "MV30",
+      "Title": "Display correction and texture recovery",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 129
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": true,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 1,
+        "HideCityNames": false
+      },
+      "zoom": 1.0323660714285714,
+      "detail": "Full",
+      "density": 1,
+      "fixture": "MV30.json",
+      "fixtureSha256": "7a429c3728fd4a436bba418e5e981ebd9b5b087b173839f5611fb735e80e712a",
+      "image": "MV30.png",
+      "imageSha256": "3731ef066d804e7010714f24762432c731f7b030911b77916efb79281875f297",
+      "selectors": 0,
+      "Tiles": 1612,
+      "Objects": 105,
+      "Batches": 36,
+      "Labels": 16
+    },
+    {
+      "id": "Mixed",
+      "Title": "Large mixed authored world",
+      "observer": {
+        "Runtime": {
+          "Value": 7242
+        },
+        "Session": {
+          "Value": 130
+        },
+        "Participant": {
+          "Value": 1
+        },
+        "Controller": {
+          "Value": 1
+        },
+        "Observer": {
+          "Value": 1
+        },
+        "Kind": 0,
+        "Access": 0
+      },
+      "Display": {
+        "Bare": false,
+        "Grid": false,
+        "CityRadius": false,
+        "Ownership": false,
+        "ReducedMotion": false,
+        "FollowActive": false,
+        "Sentry": 0,
+        "Color": 0,
+        "HideCityNames": false
+      },
+      "zoom": 0.25,
+      "detail": "Overview",
+      "density": 1,
+      "fixture": "Mixed.json",
+      "fixtureSha256": "370cf5282c3020a3ed6cdc17ca5da3c94f4a12281ae313bb86f7fbc8ce735b8a",
+      "image": "Mixed.png",
+      "imageSha256": "fb7d0953b123ddab3691ec7d513d6aba431b47b7d4ad93ca330488e2848b7a2b",
+      "selectors": 0,
+      "Tiles": 30744,
+      "Objects": 1995,
+      "Batches": 496,
+      "Labels": 0
+    }
+  ],
+  "selectorIdentities": [
+    "city/0",
+    "city/1",
+    "city/10",
+    "city/11",
+    "city/12",
+    "city/13",
+    "city/14",
+    "city/15",
+    "city/16",
+    "city/17",
+    "city/18",
+    "city/19",
+    "city/2",
+    "city/20",
+    "city/21",
+    "city/22",
+    "city/23",
+    "city/24",
+    "city/25",
+    "city/26",
+    "city/27",
+    "city/28",
+    "city/29",
+    "city/3",
+    "city/30",
+    "city/31",
+    "city/32",
+    "city/33",
+    "city/34",
+    "city/35",
+    "city/36",
+    "city/37",
+    "city/38",
+    "city/39",
+    "city/4",
+    "city/40",
+    "city/41",
+    "city/42",
+    "city/43",
+    "city/44",
+    "city/45",
+    "city/46",
+    "city/47",
+    "city/5",
+    "city/6",
+    "city/7",
+    "city/8",
+    "city/9",
+    "coast/0/0",
+    "coast/0/1",
+    "coast/0/2",
+    "coast/0/3",
+    "coast/0/4",
+    "coast/0/5",
+    "coast/0/6",
+    "coast/0/7",
+    "coast/1/0",
+    "coast/1/1",
+    "coast/1/2",
+    "coast/1/3",
+    "coast/1/4",
+    "coast/1/5",
+    "coast/1/6",
+    "coast/1/7",
+    "coast/2/0",
+    "coast/2/1",
+    "coast/2/2",
+    "coast/2/3",
+    "coast/2/4",
+    "coast/2/5",
+    "coast/2/6",
+    "coast/2/7",
+    "coast/3/0",
+    "coast/3/1",
+    "coast/3/2",
+    "coast/3/3",
+    "coast/3/4",
+    "coast/3/5",
+    "coast/3/6",
+    "coast/3/7",
+    "dither/0/0",
+    "dither/0/1",
+    "dither/0/2",
+    "dither/0/3",
+    "dither/1/0",
+    "dither/1/1",
+    "dither/1/2",
+    "dither/1/3",
+    "dither/12/0",
+    "dither/12/1",
+    "dither/12/2",
+    "dither/12/3",
+    "dither/2/0",
+    "dither/2/1",
+    "dither/2/2",
+    "dither/2/3",
+    "dither/3/0",
+    "dither/3/1",
+    "dither/3/2",
+    "dither/3/3",
+    "dither/4/0",
+    "dither/4/1",
+    "dither/4/2",
+    "dither/4/3",
+    "dither/5/0",
+    "dither/5/1",
+    "dither/5/2",
+    "dither/5/3",
+    "dither/6/0",
+    "dither/6/1",
+    "dither/6/2",
+    "dither/6/3",
+    "dither/7/0",
+    "dither/7/1",
+    "dither/7/2",
+    "dither/7/3",
+    "dither/8/0",
+    "dither/8/1",
+    "dither/8/2",
+    "dither/8/3",
+    "dither/9/0",
+    "dither/9/1",
+    "dither/9/2",
+    "dither/9/3",
+    "feature/forest/0",
+    "feature/forest/1",
+    "feature/forest/10",
+    "feature/forest/11",
+    "feature/forest/12",
+    "feature/forest/13",
+    "feature/forest/14",
+    "feature/forest/15",
+    "feature/forest/2",
+    "feature/forest/3",
+    "feature/forest/4",
+    "feature/forest/5",
+    "feature/forest/6",
+    "feature/forest/7",
+    "feature/forest/8",
+    "feature/forest/9",
+    "feature/hills/0",
+    "feature/hills/1",
+    "feature/hills/10",
+    "feature/hills/11",
+    "feature/hills/12",
+    "feature/hills/13",
+    "feature/hills/14",
+    "feature/hills/15",
+    "feature/hills/2",
+    "feature/hills/3",
+    "feature/hills/4",
+    "feature/hills/5",
+    "feature/hills/6",
+    "feature/hills/7",
+    "feature/hills/8",
+    "feature/hills/9",
+    "feature/mountains/0",
+    "feature/mountains/1",
+    "feature/mountains/10",
+    "feature/mountains/11",
+    "feature/mountains/12",
+    "feature/mountains/13",
+    "feature/mountains/14",
+    "feature/mountains/15",
+    "feature/mountains/2",
+    "feature/mountains/3",
+    "feature/mountains/4",
+    "feature/mountains/5",
+    "feature/mountains/6",
+    "feature/mountains/7",
+    "feature/mountains/8",
+    "feature/mountains/9",
+    "fog/0",
+    "fog/1",
+    "fog/2",
+    "fog/3",
+    "fog/full",
+    "improvement/farmland",
+    "improvement/irrigation",
+    "improvement/mine",
+    "improvement/pollution",
+    "improvement/village",
+    "mouth/0",
+    "mouth/1",
+    "mouth/2",
+    "mouth/3",
+    "rail/0",
+    "rail/1",
+    "rail/2",
+    "rail/3",
+    "rail/4",
+    "rail/5",
+    "rail/6",
+    "rail/7",
+    "rail/8",
+    "resource/0",
+    "resource/1",
+    "resource/10",
+    "resource/11",
+    "resource/12",
+    "resource/13",
+    "resource/14",
+    "resource/15",
+    "resource/16",
+    "resource/17",
+    "resource/18",
+    "resource/19",
+    "resource/2",
+    "resource/20",
+    "resource/21",
+    "resource/3",
+    "resource/4",
+    "resource/5",
+    "resource/6",
+    "resource/7",
+    "resource/8",
+    "resource/9",
+    "resource/shield",
+    "river/0",
+    "river/1",
+    "river/10",
+    "river/11",
+    "river/12",
+    "river/13",
+    "river/14",
+    "river/15",
+    "river/2",
+    "river/3",
+    "river/4",
+    "river/5",
+    "river/6",
+    "river/7",
+    "river/8",
+    "river/9",
+    "road/0",
+    "road/1",
+    "road/2",
+    "road/3",
+    "road/4",
+    "road/5",
+    "road/6",
+    "road/7",
+    "road/8",
+    "terrain/0",
+    "terrain/1",
+    "terrain/10",
+    "terrain/2",
+    "terrain/3",
+    "terrain/4",
+    "terrain/5",
+    "terrain/6",
+    "terrain/7",
+    "terrain/8",
+    "terrain/9",
+    "unit/0",
+    "unit/1",
+    "unit/10",
+    "unit/11",
+    "unit/12",
+    "unit/13",
+    "unit/14",
+    "unit/15",
+    "unit/16",
+    "unit/17",
+    "unit/18",
+    "unit/19",
+    "unit/2",
+    "unit/20",
+    "unit/21",
+    "unit/22",
+    "unit/23",
+    "unit/24",
+    "unit/25",
+    "unit/26",
+    "unit/27",
+    "unit/28",
+    "unit/29",
+    "unit/3",
+    "unit/30",
+    "unit/31",
+    "unit/32",
+    "unit/33",
+    "unit/34",
+    "unit/35",
+    "unit/36",
+    "unit/37",
+    "unit/38",
+    "unit/39",
+    "unit/4",
+    "unit/40",
+    "unit/41",
+    "unit/42",
+    "unit/43",
+    "unit/44",
+    "unit/45",
+    "unit/46",
+    "unit/47",
+    "unit/48",
+    "unit/49",
+    "unit/5",
+    "unit/50",
+    "unit/51",
+    "unit/52",
+    "unit/53",
+    "unit/54",
+    "unit/55",
+    "unit/56",
+    "unit/57",
+    "unit/58",
+    "unit/59",
+    "unit/6",
+    "unit/60",
+    "unit/61",
+    "unit/62",
+    "unit/7",
+    "unit/8",
+    "unit/9"
+  ],
+  "featureCrossing": {
+    "fixture": "MV04-pinned-crossing.json",
+    "sha256": "40d8b1c4bbbeed49b1d82d52e983f95877fb700aa8ae6b3aa76f30f8e4095597"
+  },
+  "shorelines": {
+    "fixture": "MV02-shoreline-pixels.json",
+    "sha256": "603afaf797bb5d621c67fa0a1b85042423da5109162561aac58dd78aff2399b9"
+  },
+  "groundNetworks": {
+    "MV03-MV04-stock.json": "1486ce936a007e8ee732385204eb9763e58ae4d83892025b362f9ccc851ee1a0",
+    "MV03-MV04-classic.json": "e1ea0df694e020168da89d962d6de135afbd9dbe2e67557bd880a658e9023ef4"
+  },
+  "agriculture": {
+    "MV06-agriculture-stock.json": "2d4a799edff36766a650441129a8501f77ecf5295a551d595c546d78c4f77003",
+    "MV06-agriculture-classic.json": "47d6d49d0f1708cd2421bce22fc9ceab2bdc70cc50b52f1c0f50d7e9f9946001"
+  },
+  "routeMemory": {
+    "fixture": "MV07-route-memory.json",
+    "sha256": "9ab9d5bf8f0fd0a0f08453736269a58ecdc2926603b9324b88d6e270b7ea705e"
+  },
+  "knowledgeAndInspection": {
+    "MV09-fog-stock.json": "c24842f68603bea3f3ed39c0d83b8eee7664fb64891cd9f3272418b115231d1b",
+    "MV09-fog-classic.json": "53dc5f58e9e9bf19ea95c2a0a310abf6c861b4f6a0e3e4055f240b11767395f9",
+    "MV09-region-replay.json": "ae9a2fd4aaca38a835dc43df0e04a1285c96f5594bd7cfdf94b7129ae01b21a0",
+    "MV21-work-projection.json": "7f8f7a91ce4565dd9e9198ab0b36e9740e9b67d1d9837e93b53df8342781b41c"
+  },
+  "colorAndDisplay": {
+    "MV17-role-stock.json": "b32d605a3ce4d27a84ad9889c30c3407085659e623e1340c9099b866c04eee2b",
+    "MV17-role-classic.json": "4a1044fb21eea481b0d748d6d344491d7ee11e6b7549e2aad8cefc126dd2d687",
+    "MV17-scoped-colors.json": "b0c64182bd8765e2005ca4120dd716aff80de79891788cdcf2ff016f54586324",
+    "MV19-display-modes.json": "c1027c804ecfb9caf16b1f41de07d15f643a62b9b013761d547d4ea9cd469ecc"
+  },
+  "groundResize": {
+    "fixture": "MV29-ground-resize.json",
+    "sha256": "26f0cc4bce2034d445329870022217699c130b08f7f788baeb5e717c4c4f03d1"
+  },
+  "pinnedTerrain": {
+    "MV01-MV05-stock-pixels.json": "f7534c28f31efaf481889bf9d728ca7fefc3d277b2018770221d9b86966c9e52",
+    "MV01-MV05-replacement-pixels.json": "e09d8fcf8804ec8584bc63467e9d1d729676ceac139dd583d8d529439ee90a00"
+  },
+  "pinnedImprovements": {
+    "MV08-stock-pixels.json": "fed0e329f33264fd65c7a4915e780d82500a8d2a41a1e3342c120294df0724b1",
+    "MV08-replacement-pixels.json": "52e113f486924f3faa6180ce84e56d0e2b35360452af7176f9c6ea97d3cc3c85"
+  },
+  "objectArt": {
+    "MV10-MV11-stock.json": "369a38cd2762c2a64bc34f0fdab1dc7319ab416b4b9dcebcf5ddbbe1b367e263",
+    "MV10-MV11-native.json": "42c66c18c41e2c326c3abbbffc107b786efbe31506407f623850f21b75dcfc43",
+    "MV10-MV11-classic.json": "e69035dae3f006d8110c69bc0c1fe89f9c0d1edb97b6b0e501b128770aeadfaf",
+    "MV15-MV16-stock.json": "79f80dd518756898a521cea247b4e700c5b146758f23766a6f93ad088bf25ea6",
+    "MV15-MV16-native.json": "9591c592b4979a0dc63ccd372d43d289990088891bede5041f4ea366c85ec9a3",
+    "MV15-MV16-classic.json": "41552e17a18203c6d6aaae3e2cb796bf0e02cb347aac317662295549a480fec7",
+    "MV29-left-shield-dirty.json": "120dba5be6f0d9e84f62606534c29e05506cff1beabde9fdc4322483ba049e4b"
+  },
+  "unitStatus": {
+    "fixture": "MV12-MV13-unit-status.json",
+    "sha256": "1d5626b18a3a7086bda0f7ef505702f972f6bf6ca4a271b0fcab9ebbdd954e39"
+  },
+  "aircraft": {
+    "fixture": "MV14-aircraft.json",
+    "sha256": "dc15532f3ff32487c38f719b654ce038b2c46e340cc5f343a283d8e52112d5a8"
+  },
+  "detailContinuity": {
+    "fixture": "MV26-cutoffs.json",
+    "sha256": "f9a9ccf66934fecd165731d17109897c3a1d28d5cdccda0493eab5b091e94cd6"
+  },
+  "labels": {
+    "fixture": "MV27-labels.json",
+    "sha256": "ca8081b9d927ee23afa7a6696da71e1aeb85e87620c49d99f997d9eb8b08a2a9"
+  },
+  "occlusion": {
+    "fixture": "MV28-occlusion.json",
+    "sha256": "860591c7ff0ab257e67309eb017c5fcbb8fc52dcd69bab8777788b007cd57123"
+  },
+  "replacement": {
+    "fixture": "MV29-live-themes.json",
+    "sha256": "23c9eebcbf45b02aef8696d701ab326863bd4bc8be1f0059a6913586cc719ab5"
+  },
+  "recovery": {
+    "fixture": "MV30-full-recovery.json",
+    "sha256": "24631f1145268215228aac682b4f02b3b544ce05587745c4a936ec71f26293f4"
+  },
+  "companionChecks": [
+    "style and health boundaries",
+    "flat and seam-split overview placement",
+    "HUD and effect life cycle",
+    "privacy and path eligibility",
+    "MV09-region-overhang.png",
+    "MV22-region-hud.png",
+    "MV09-hidden-invariance.json",
+    "MV02\u2013MV07 edge and mode selectors",
+    "dirty and cached camera fresh comparisons",
+    "resource eviction and density",
+    "pinned river, road, rail and resource crossing pixels",
+    "route colors, gaps, changed targets and wrapped pixels",
+    "moving focus, retained stack and reduced-motion restoration",
+    "whole-pixel terrain scroll, foreground recomposition, and exact flat/wrapped bounds at 1\u00d7 and 2\u00d7",
+    "cached masks retain source alpha, straight tint, and immutable source pixels",
+    "MV30-chunk-batch-recovered.png",
+    "viewport damage overhangs, wrapped copies, labels and offscreen cached terrain",
+    "bounded retained terrain atlas, exact unpacked reference and content/observer replacement"
+  ]
+}
