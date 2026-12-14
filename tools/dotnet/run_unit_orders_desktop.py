@@ -1427,7 +1427,7 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
             wait(lambda s:not s.get('optionsOpen') and s['reducedMotion']==(action=='apply'))
     capture('approach')
     driver.key('Left' if variant=='outside' else 'Right')
-    live = variant in ('stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced')
+    live = variant in ('steady','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced')
     special=variant in ('declinespecial','shield','special')
     if special:
         question=wait(lambda s:'nuclear' in (s.get('visiblePrompt') or '') and s.get('focusedReply')==0)
@@ -1532,7 +1532,7 @@ def check_encounter(driver, window, wait, read, capture, checks, variant, root, 
     saved.unlink(missing_ok=True)
     driver.play_command(window,wait,'save')
     wait(lambda s:s.get('message','').startswith('Saved to ') and saved.exists())
-    subprocess.run(['dotnet',str(probe),'--verify-encounter',str(saved),variant],check=True)
+    subprocess.run(['dotnet',str(probe),'--verify-encounter',str(saved),'reduced' if variant=='steady' else variant],check=True)
     checks.append(dict(name=variant,active=active,nextUnit=after,log=log,save=identity.sha(saved)))
 
 
@@ -2370,7 +2370,7 @@ def main():
     parser.add_argument('--scale',type=float,choices=(1,1.5),default=1)
     variants.add_argument('--village',choices=['tribe', 'mercenaries', 'metals', 'deserted', 'hostile', 'scrolls', 'nomads'])
     variants.add_argument('--stop',choices=['fighter','amphibious','zone','ford','partial','pacifist','fuel','wreck','tired','keepgoing','halt'])
-    variants.add_argument('--encounter',choices=['expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
+    variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
     variants.add_argument('--order', choices=['rehome','tradehome','credit','return','remove'])
@@ -2386,6 +2386,9 @@ def main():
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.industry if args.industry in ("race","advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    if variant == "steady":
+        # Same position as the reduced-motion pass. Leave motion enabled.
+        variant = "reduced"
     if args.radius and args.route not in ('key','pointer'):
         parser.error('--radius uses --route key or pointer')
     if not args.radius and args.route=='pointer':

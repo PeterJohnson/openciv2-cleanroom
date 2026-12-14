@@ -16,7 +16,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-01 | Illustrated title, setup and first turn | desktop checked | [Title and setup](#title-and-setup), ST01–15 below and [seeded comparison](#seeded-comparison). Independent play review remains in M5a-07. |
 | M5a-02 | Graphical city and worker assignment | desktop checked | [City input](#city-input) and [worker exercise](#worker-exercise). Human play review remains in M5a-07. |
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
-| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). Effects and further activation variants remain. |
+| M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). Live display modes and overlay review remain. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
 | M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
@@ -1741,6 +1741,26 @@ for V04 protests, withdrawal and the DP10 notices.
 The [desktop controls](validation/m5a-encounter-controls.json) cover
 advisors, binding, hotseat and bundled saves. The U02, U06 and V04
 selection passed 265 checks. All 3,324 native cases passed.
+
+## Motion comparison
+
+[Six X11 runs](validation/m5a-motion.json) use the same attack at both
+sizes with `run_unit_orders_desktop.py --encounter` steady, swift and
+reduced. Compare the ordinary effect interrupted with Escape at 800×600,
+ordinary completion at 1200×850, fast slides with sound muted via Game
+Options and reduced motion applied after a cancellation. Screenshots show
+a disclosed result throughout, with two participant markers and an impact
+during animation and no impact in reduced motion. Inspect the log and
+locate the encounter before saving.
+
+Run MapProbe `--compare-map-motion` with the three run directories in
+that order per size. Restore each starting and final native save in an
+ordinary owner, check input readiness and expected preferences, normalize
+only FastSlide and Sound and compare the encoded world and both PCG
+positions. Both sizes agreed at each boundary. Gameplay draws advanced
+from 15,515 to 15,526 and presentation draws stayed at zero. This checks
+the named fixture and complements [Battle feedback](#battle-feedback).
+The earlier pilot overlapped formatting and was excluded.
 
 ## Battle feedback
 

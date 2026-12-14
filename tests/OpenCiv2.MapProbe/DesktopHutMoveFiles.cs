@@ -1787,6 +1787,36 @@ internal static class DesktopHutMoveFiles
         }
         if (!Escorts(before, false).SequenceEqual(Escorts(after, true))) throw new InvalidDataException("Escort order changed");
     }
+    // Compare restored simulation state independently of desktop viewport, content paths
+    // and the two deliberately varied F03 settings. No graphics-only mock owner.
+    internal static void CompareMotion(params string[] paths)
+    {
+        foreach (string leaf in new[] { "order.oc2save", "Single-Loaded.oc2save" })
+        {
+            (string World, Pcg32Position Gameplay, Pcg32Position Presentation)? reference = null;
+            foreach (string path in paths)
+            {
+                var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(Path.Combine(path, leaf)));
+                FoundationSuite.WithRestoredOrdinaryOwner(saved.Engine, (owner, runtime) =>
+                {
+                    var world = runtime.World;
+                    if (!owner.Game.NeedsInput || world.Globals.GameOptions.FastSlide != (path == paths[1])
+                        || world.Globals.GameOptions.Sound != (path != paths[1] || leaf == "order.oc2save"))
+                    { throw new InvalidDataException("Unexpected input boundary, sound or speed in " + path); }
+                    world.Globals.GameOptions.FastSlide = false;
+                    world.Globals.GameOptions.Sound = true;
+                    var bytes = OpenCiv2.Formats.NativeWorldRecordCodec.Encode(world);
+                    var digest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+                    var result = (digest, runtime.GameplayRandom.Capture().Position, runtime.PresentationRandom.Capture().Position);
+                    reference ??= result;
+                    if (reference.Value != result)
+                    { throw new InvalidDataException($"World or RNG mismatch for {leaf} in {path}: {reference} / {result}"); }
+                });
+            }
+            Console.WriteLine($"{leaf} {reference}");
+        }
+    }
+
     internal static void CheckEncounter(string path, string outcome)
     {
         var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(path));

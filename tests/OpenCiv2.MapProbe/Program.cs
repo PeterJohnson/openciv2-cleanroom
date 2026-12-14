@@ -51,6 +51,11 @@ if (args is ["--verify-caravan-stack", string freightBefore, string freightAfter
     DesktopHutMoveFiles.CheckCaravanStack(freightBefore, freightAfter);
     return;
 }
+if (args is ["--compare-map-motion", string steady, string fast, string reduced])
+{
+    DesktopHutMoveFiles.CompareMotion(steady, fast, reduced);
+    return;
+}
 if (args is ["--verify-encounter", string encounterFile, string outcome])
 {
     DesktopHutMoveFiles.CheckEncounter(encounterFile, outcome);
