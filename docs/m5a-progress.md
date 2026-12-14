@@ -18,7 +18,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | desktop checked | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). [Opponent pacing](#opponent-pacing). Independent play review remains in M5a-07. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). All 164 case rows have dispositions. [Shared prompts](#shared-prompt-order) and [translations](#translated-menus) checked. Variant and layout audit remains. |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). Full route sweep open. |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases), [editor keys](#cheat-and-editor-access-keys) and [shared letters](#shared-access-letters). [Minister routes](#minister-routes). Review supplemental and dynamic actions. |
 | M5a-07 | Desktop play review | open | [Automated opening](#automated-opening) and [established empire](#established-empire). All six unassisted runs and independent comparisons |
 
 ## Baseline
@@ -64,9 +64,9 @@ hashes the assembly entry in its adjacent local identity file as sorted compact 
   capability and verify enabled Save before invoking it. The government fixture
   owns its own scenario continuation. These tests qualify the named fixtures
   only. The rerun passed 1,450 checks without council video.
-- The [turn layout](#turn-layout) removes the old command banks. Still compare
-  all entries against the independent checklist, and exercise the final
-  visible menus and keyboard paths in both local modes.
+- The [turn layout](#turn-layout) removes the old command banks. The later
+  [command ledger](#command-routes) pairs the independent checklist with
+  the bundled letters and input evidence for both local modes.
 
 ## Title and setup
 
@@ -678,7 +678,7 @@ original road caption and a single lowercase r submission. The hotseat
 credits test previously selected the first matching route. It now checks
 that About is disabled and supplemental credits remain usable until
 expiry. These are display and routing checks. Eligibility still depends
-on the live command checks. The full matrix of work outcomes remains open.
+on the live command checks. For subsequent outcomes see [work orders](#work-orders).
 
 ## Current-game Load
 
@@ -1549,6 +1549,19 @@ at each size including fallback and continued play. The briefing now names
 the package supplying its document. [Owner and restoration checks](validation/m5a-picker-controls.json),
 161 focused F06/S01/P05 checks, both format verifications and Release build
 passed. This covers the local Linux chooser, without additional platform claims.
+
+## Minister routes
+
+[Bundled opening at both sizes](validation/m5a-ministers.json) with
+`run_title_desktop.py --reports WIDTH --ministers`. Use pointer, Alt+K
+then R and Shift+R for 220. The same Despotism question opens with Keep
+current government focused. For 503 use pointer, Alt+A then F and F3.
+Each opens Foreign Minister with no known civilizations, Refresh focused,
+Help and Close available. The twelve visits compare prompt, choices and
+initial focus. Escape returned to the same active unit, turn and government
+with map focus. The synthetic diplomatic fixtures have deliberately
+incomplete menu data. Their fallback routes remain separate evidence for
+populated rosters and accepted changes.
 
 ## Report routes
 
@@ -2973,109 +2986,116 @@ group. It does not establish activation of every mnemonic.
 
 ## Command routes
 
-IDs and gestures are expectations from the checklist. Test menu, mnemonic
-and each direct key separately, including refusals. An absent shortcut in
-the specification does not remove the menu test.
+Use the [checklist](m5a-commands.md) for expected conditions, effects and
+direct key casing. For **Bundled access**, press the Alt chord, release,
+then press the unmodified item letter. These sequences apply to the English
+bundled groups. Installed or authored menus can have other letters.
+For [collisions](#shared-access-letters) select the intended item before
+Enter. The [control runs](#working-shortcut-labels) check the ordered groups
+and their underlines. Follow each row for the actual entry, target, result,
+return and build records. A dash in the shortcut column means menu access
+still applies. The inserted 1f2 exists only in hotseat. 507 is disabled
+locally and positive peer chat remains in M6.
 
-| ID | Dialog | Expected shortcut | Status | Evidence or scope |
-| --- | --- | --- | --- | --- |
-| 101 | OP01 | Ctrl+O | desktop checked | [Private turns](#private-turns). |
-| 102 | OP02 | Ctrl+P | desktop checked | [Graphic Options](#graphic-options). |
-| 103 | OP03 | Ctrl+E | desktop checked | [Private turns](#private-turns). |
-| 104 | OP04 | Ctrl+Y | desktop checked | [Private turns](#private-turns). |
-| 105 | OP05 | — | desktop checked | [Private turns](#private-turns). |
-| 106 | OP07 | — | desktop checked | [Music](#music). [Report routes](#report-routes). |
-| 110 | ST13 | Ctrl+S, S | desktop checked | [Save destinations](#save-destinations). [File selection](#file-selection). |
-| 120 | ST12 | Ctrl+L | desktop checked | [Current-game Load](#current-game-load). [File selection](#file-selection). |
-| 130 | HS04 | Ctrl+J | desktop checked | [Private turns](#private-turns). |
-| 131 | HS02 | Ctrl+W | desktop checked | [Private turns](#private-turns). |
-| 132 | OP06 | Ctrl+T | desktop checked | [Private turns](#private-turns). |
-| 1f0 | EN01 | Ctrl+R | desktop checked | [Local departures](#local-departures). |
-| 1f1 | EN02 | Ctrl+Q | desktop checked | [Local departures](#local-departures). |
-| 1f2 | HS05 | Ctrl+H | desktop checked | [Local departures](#local-departures). |
-| 201 | GV01 | T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
-| 205 | AD10 | H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). [Throne upgrade](#throne-upgrade) covers Q. |
-| 210 | OP08 | C | desktop checked | [Find city](#find-city) menu and shortcut. [Report routes](#report-routes). |
-| 220 | GV02 | R | desktop checked | [Government changes](#government-changes). |
-| 301 | MP01 | v from View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 302 | MP01 | v from Move | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 310 | MP01 | z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 311 | MP01 | x | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 320 | MP01 | Ctrl+Z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 321 | MP01 | Z | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 322 | MP01 | X | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 324 | MP01 | Ctrl+X | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 327 | MP01 | Ctrl+G | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 328 | MP01 | — | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 330 | MP01 | t | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 340 | MP01 | c in View | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
-| 401 | MP07 | b | desktop checked | [Order menu context](#order-menu-context). [City sites](#city-sites). |
-| 410 | MP08 | r | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 411 | MP08 | i | desktop checked | [Work orders](#work-orders). |
-| 412 | MP08 | m | desktop checked | [Work orders](#work-orders). |
-| 413 | MP08 | o | desktop checked | [Work orders](#work-orders). |
-| 417 | MP08 | e | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 418 | MP08 | f for Settle | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 41b | MP02 | k | desktop checked | [Work orders](#work-orders). |
-| 420 | MP08 | p or P for Settle | desktop checked | [Work orders](#work-orders). |
-| 421 | MP09 | P | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 430 | MP10 | u | desktop checked | [Order menu context](#order-menu-context). [Transport](#transport). |
-| 440 | MP04 | g | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
-| 441 | MP11 | p | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
-| 442 | MP12 | l | desktop checked | [Transport](#transport). |
-| 445 | MP05 | h | desktop checked | [Unit orders](#unit-orders). |
-| 450 | MP02 | f for other roles | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
-| 451 | MP02 | s | desktop checked | [Work orders](#work-orders). |
-| 460 | MP06 | D | desktop checked | [Unit orders](#unit-orders). |
-| 468 | MP03 | a | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
-| 470 | MP02 | w | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
-| 480 | MP02 | Space in Move | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
-| 490 | MP02 | Ctrl+N | desktop checked | [Turn flow](#turn-flow) strip. [Turn routes](#turn-routes). |
-| 507 | NW05 | Ctrl+C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
-| 500 | AD09 | Ctrl+Shift+T | desktop checked | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). [Report routes](#report-routes). |
-| 501 | AD01 | F1 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
-| 502 | AD02 | F2 | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
-| 503 | AD03 | F3 | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). |
-| 504 | AD05 | F4 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
-| 505 | AD06 | F5 | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
-| 506 | AD07 | F6 | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |
-| 508 | AD08 | Ctrl+D | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
-| 601 | WR01 | F7 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
-| 602 | WR02 | F8 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
-| 603 | WR03 | F9 | desktop checked | [Scores and retirement](#scores-and-retirement). [Report routes](#report-routes). |
-| 605 | WR04 | F11 | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
-| 606 | SP01 | F12 | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
-| 701 | ED01 | Ctrl+K | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
-| 711 | ED02 | Shift+F1 | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). |
-| 712 | ED03 | Shift+F2 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
-| 713 | ED03 | Shift+F3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
-| 721 | ED04 | Shift+F4 | desktop checked | [Civilization edits](#civilization-edits). |
-| 722 | ED04 | Shift+F5 | desktop checked | [Civilization edits](#civilization-edits). |
-| 731 | ED05 | Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
-| 732 | ED05 | Ctrl+Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
-| 740 | ED04 | Shift+F7 | desktop checked | [Civilization edits](#civilization-edits). |
-| 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
-| 750 | ED06 | Ctrl+Shift+D | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
-| 752 | ED04 | Shift+F9 | desktop checked | [Civilization edits](#civilization-edits). |
-| 755 | ED07 | Ctrl+Shift+U | desktop checked | [Unit and city editing](#unit-and-city-editing). |
-| 760 | ED08 | Ctrl+Shift+C | desktop checked | [Unit and city editing](#unit-and-city-editing). |
-| 765 | ED09 | Ctrl+Shift+K | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| 768 | ED10 | Ctrl+Shift+P | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| 770 | ED11 | Ctrl+Shift+S | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| 801 | ED11 | Ctrl+F | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). |
-| 802 | ED12 | Ctrl+Shift+1 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 803 | ED13 | Ctrl+Shift+2 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 804 | ED14 | Ctrl+Shift+3 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 805 | ED15 | Ctrl+Shift+4 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 806 | ED16 | Ctrl+Shift+5 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 807 | ED17 | Ctrl+Shift+6 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 808 | ED18 | Ctrl+Shift+7 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 809 | ED19 | Ctrl+Shift+8 | desktop checked | [Rule editor controls](#rule-editor-controls). |
-| 901 | HL02 | — | desktop checked | [Article navigation](#article-navigation). |
-| 903 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |
-| 905 | HL03 | — | desktop checked | [Article navigation](#article-navigation). |
-| 907 | HL04 | — | desktop checked | [Article navigation](#article-navigation). |
-| 909 | HL05 | — | desktop checked | [Article navigation](#article-navigation). |
-| 90b | HL06 | — | desktop checked | [Article navigation](#article-navigation). |
-| 90d | HL07 | — | desktop checked | [Article navigation](#article-navigation). |
-| 9f0 | HL10 | — | desktop checked | [About and credits](#about-and-credits). |
+| ID | Dialog | Expected shortcut | Bundled access | Status | Evidence or scope |
+| --- | --- | --- | --- | --- | --- |
+| 101 | OP01 | Ctrl+O | Alt+G, O | desktop checked | [Private turns](#private-turns). |
+| 102 | OP02 | Ctrl+P | Alt+G, G | desktop checked | [Graphic Options](#graphic-options). |
+| 103 | OP03 | Ctrl+E | Alt+G, C | desktop checked | [Private turns](#private-turns). |
+| 104 | OP04 | Ctrl+Y | Alt+G, M | desktop checked | [Private turns](#private-turns). |
+| 105 | OP05 | — | Alt+G, F | desktop checked | [Private turns](#private-turns). |
+| 106 | OP07 | — | Alt+G, U | desktop checked | [Music](#music). [Report routes](#report-routes). |
+| 110 | ST13 | Ctrl+S, S | Alt+G, S | desktop checked | [Save destinations](#save-destinations). [File selection](#file-selection). |
+| 120 | ST12 | Ctrl+L | Alt+G, L | desktop checked | [Current-game Load](#current-game-load). [File selection](#file-selection). |
+| 130 | HS04 | Ctrl+J | Alt+G, J | desktop checked | [Private turns](#private-turns). |
+| 131 | HS02 | Ctrl+W | Alt+G, W | desktop checked | [Private turns](#private-turns). |
+| 132 | OP06 | Ctrl+T | Alt+G, T | desktop checked | [Private turns](#private-turns). |
+| 1f0 | EN01 | Ctrl+R | Alt+G, R | desktop checked | [Local departures](#local-departures). |
+| 1f1 | EN02 | Ctrl+Q | Alt+G, Q | desktop checked | [Local departures](#local-departures). |
+| 1f2 | HS05 | Ctrl+H | Alt+G, H | desktop checked | [Local departures](#local-departures). |
+| 201 | GV01 | T | Alt+K, T | desktop checked | [Tax rates](#tax-rates-and-treasury). |
+| 205 | AD10 | H | Alt+K, H | desktop checked | [Throne room](#throne-room). [Report routes](#report-routes). [Throne upgrade](#throne-upgrade) covers Q. |
+| 210 | OP08 | C | Alt+K, C | desktop checked | [Find city](#find-city) menu and shortcut. [Report routes](#report-routes). |
+| 220 | GV02 | R | Alt+K, R | desktop checked | [Government changes](#government-changes). [Minister routes](#minister-routes). |
+| 301 | MP01 | v from View | Alt+V, M | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 302 | MP01 | v from Move | Alt+V, V | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 310 | MP01 | z | Alt+V, I | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 311 | MP01 | x | Alt+V, O | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 320 | MP01 | Ctrl+Z | Alt+V, X | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 321 | MP01 | Z | Alt+V, S | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 322 | MP01 | X | Alt+V, E | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 324 | MP01 | Ctrl+X | Alt+V, N | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 327 | MP01 | Ctrl+G | Alt+V, G | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 328 | MP01 | — | Alt+V, A | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 330 | MP01 | t | Alt+V, T | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 340 | MP01 | c in View | Alt+V, C | desktop checked | [View menu](#view-menu-and-temporary-terrain). |
+| 401 | MP07 | b | Alt+O, B | desktop checked | [Order menu context](#order-menu-context). [City sites](#city-sites). |
+| 410 | MP08 | r | Alt+O, R | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 411 | MP08 | i | Alt+O, I | desktop checked | [Work orders](#work-orders). |
+| 412 | MP08 | m | Alt+O, M | desktop checked | [Work orders](#work-orders). |
+| 413 | MP08 | o | Alt+O, O | desktop checked | [Work orders](#work-orders). |
+| 417 | MP08 | e | Alt+O, E | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 418 | MP08 | f for Settle | Alt+O, T | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 41b | MP02 | k | Alt+O, K | desktop checked | [Work orders](#work-orders). |
+| 420 | MP08 | p or P for Settle | Alt+O, P | desktop checked | [Work orders](#work-orders). |
+| 421 | MP09 | P | Alt+O, L | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 430 | MP10 | u | Alt+O, U | desktop checked | [Order menu context](#order-menu-context). [Transport](#transport). |
+| 440 | MP04 | g | Alt+O, G | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
+| 441 | MP11 | p | Alt+O, J | desktop checked | [Paradrop](#paradrop). [Turn routes](#turn-routes). |
+| 442 | MP12 | l | Alt+O, F | desktop checked | [Transport](#transport). |
+| 445 | MP05 | h | Alt+O, H | desktop checked | [Unit orders](#unit-orders). |
+| 450 | MP02 | f for other roles | Alt+O, Y | desktop checked | [Order menu context](#order-menu-context). [Work orders](#work-orders). |
+| 451 | MP02 | s | Alt+O, S | desktop checked | [Work orders](#work-orders). |
+| 460 | MP06 | D | Alt+O, D | desktop checked | [Unit orders](#unit-orders). |
+| 468 | MP03 | a | Alt+O, A | desktop checked | [Stack and city orders](#stack-and-city-orders). [Unit orders](#unit-orders). |
+| 470 | MP02 | w | Alt+O, W | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
+| 480 | MP02 | Space in Move | Alt+O, V | desktop checked | [Turn flow](#turn-flow) key. [Turn routes](#turn-routes). |
+| 490 | MP02 | Ctrl+N | Alt+O, N | desktop checked | [Turn flow](#turn-flow) strip. [Turn routes](#turn-routes). |
+| 507 | NW05 | Ctrl+C | Alt+A, C | desktop checked | [Local routes](#local-multiplayer-and-resource-boundaries). |
+| 500 | AD09 | Ctrl+Shift+T | Alt+A, H | desktop checked | [High Council](#high-council). Ordinary menu, key and cheat key checked. See [Shift menu previews](#shift-menu-previews). [Report routes](#report-routes). |
+| 501 | AD01 | F1 | Alt+A, S | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
+| 502 | AD02 | F2 | Alt+A, D | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
+| 503 | AD03 | F3 | Alt+A, F | desktop checked | [Foreign Minister and intelligence](#foreign-minister-and-intelligence). [Minister routes](#minister-routes). |
+| 504 | AD05 | F4 | Alt+A, A | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
+| 505 | AD06 | F5 | Alt+A, T | desktop checked | [Bundled routes](#bundled-menus), [F-key and return](#domestic-advisors). [Report routes](#report-routes). |
+| 506 | AD07 | F6 | Alt+A, V | desktop checked | [Bundled routes](#bundled-menus). [Science and research](#science-and-research). |
+| 508 | AD08 | Ctrl+D | Alt+A, U | desktop checked | [Bundled routes](#bundled-menus). [Defense and casualties](#defense-and-casualties). |
+| 601 | WR01 | F7 | Alt+W, W | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
+| 602 | WR02 | F8 | Alt+W, T | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
+| 603 | WR03 | F9 | Alt+W, C | desktop checked | [Scores and retirement](#scores-and-retirement). [Report routes](#report-routes). |
+| 605 | WR04 | F11 | Alt+W, D | desktop checked | [World reports](#world-reports). [Bundled routes](#bundled-menus). [Report routes](#report-routes). |
+| 606 | SP01 | F12 | Alt+W, S | desktop checked | [Spaceships](#spaceships) and [travel checks](#travel-checks). |
+| 701 | ED01 | Ctrl+K | Alt+C, C | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). [Access](#cheat-and-editor-access-keys). |
+| 711 | ED02 | Shift+F1 | Alt+C, U | desktop checked | [Cheat mode and unit creation](#cheat-mode-and-unit-creation). [Access](#cheat-and-editor-access-keys). |
+| 712 | ED03 | Shift+F2 | Alt+C, R | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). [Access](#cheat-and-editor-access-keys). |
+| 713 | ED03 | Shift+F3 | Alt+C, H | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). [Access](#cheat-and-editor-access-keys). |
+| 721 | ED04 | Shift+F4 | Alt+C, Y | desktop checked | [Civilization edits](#civilization-edits). [Access](#cheat-and-editor-access-keys). |
+| 722 | ED04 | Shift+F5 | Alt+C, E | desktop checked | [Civilization edits](#civilization-edits). [Access](#cheat-and-editor-access-keys). |
+| 731 | ED05 | Shift+F6 | Alt+C, A | desktop checked | [Research and technology edits](#research-and-technology-edits). [Access](#cheat-and-editor-access-keys). |
+| 732 | ED05 | Ctrl+Shift+F6 | Alt+C, N | desktop checked | [Research and technology edits](#research-and-technology-edits). [Access](#cheat-and-editor-access-keys). |
+| 740 | ED04 | Shift+F7 | Alt+C, G | desktop checked | [Civilization edits](#civilization-edits). [Access](#cheat-and-editor-access-keys). |
+| 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | Alt+C, T | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). [Access](#cheat-and-editor-access-keys). |
+| 750 | ED06 | Ctrl+Shift+D | Alt+C, D | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). [Access](#cheat-and-editor-access-keys). |
+| 752 | ED04 | Shift+F9 | Alt+C, M | desktop checked | [Civilization edits](#civilization-edits). [Access](#cheat-and-editor-access-keys). |
+| 755 | ED07 | Ctrl+Shift+U | Alt+C, I | desktop checked | [Unit and city editing](#unit-and-city-editing). [Access](#cheat-and-editor-access-keys). |
+| 760 | ED08 | Ctrl+Shift+C | Alt+C, B | desktop checked | [Unit and city editing](#unit-and-city-editing). [Access](#cheat-and-editor-access-keys). |
+| 765 | ED09 | Ctrl+Shift+K | Alt+C, K | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). [Access](#cheat-and-editor-access-keys). |
+| 768 | ED10 | Ctrl+Shift+P | Alt+C, P | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). [Access](#cheat-and-editor-access-keys). |
+| 770 | ED11 | Ctrl+Shift+S | Alt+C, S | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). [Access](#cheat-and-editor-access-keys). |
+| 801 | ED11 | Ctrl+F | Alt+E, S | desktop checked | [Rulers and scenario preparation](#rulers-and-scenario-preparation). [Access](#cheat-and-editor-access-keys). |
+| 802 | ED12 | Ctrl+Shift+1 | Alt+E, A | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 803 | ED13 | Ctrl+Shift+2 | Alt+E, C | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 804 | ED14 | Ctrl+Shift+3 | Alt+E, E | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 805 | ED15 | Ctrl+Shift+4 | Alt+E, I | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 806 | ED16 | Ctrl+Shift+5 | Alt+E, T | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 807 | ED17 | Ctrl+Shift+6 | Alt+E, R | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 808 | ED18 | Ctrl+Shift+7 | Alt+E, U | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 809 | ED19 | Ctrl+Shift+8 | Alt+E, V | desktop checked | [Rule editor controls](#rule-editor-controls). [Access](#cheat-and-editor-access-keys). |
+| 901 | HL02 | — | Alt+P, A | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 903 | HL03 | — | Alt+P, I | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 905 | HL03 | — | Alt+P, W | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 907 | HL04 | — | Alt+P, U | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 909 | HL05 | — | Alt+P, G | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 90b | HL06 | — | Alt+P, T | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 90d | HL07 | — | Alt+P, C | desktop checked | [Article navigation](#article-navigation). [Access](#civilopedia-access-keys). |
+| 9f0 | HL10 | — | Alt+P, B | desktop checked | [About and credits](#about-and-credits). [Access](#civilopedia-access-keys). |

@@ -1,0 +1,369 @@
+{
+  "driver": "3ad3b9ade315545f9c0c9e7ec9be0e256c638e47615ac429853dd2c6733b4bf6",
+  "runs": [
+    {
+      "path": "build/m5a/guide800-offices3",
+      "sdk": "11.0.101",
+      "build": "597e3231977164683a6681041b2bea18eea14123d132c3f3d37e3160f16979ae",
+      "source": "bundled",
+      "routes": [
+        {
+          "code": "220",
+          "route": "pointer",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-220-pointer.png",
+          "sha256": "3819a05c6adf72911a97738ff95064cf0d81ab4a416ffecfa3023578decfd5f7"
+        },
+        {
+          "code": "220",
+          "route": "access",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-220-access.png",
+          "sha256": "3819a05c6adf72911a97738ff95064cf0d81ab4a416ffecfa3023578decfd5f7"
+        },
+        {
+          "code": "220",
+          "route": "direct",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-220-direct.png",
+          "sha256": "3819a05c6adf72911a97738ff95064cf0d81ab4a416ffecfa3023578decfd5f7"
+        },
+        {
+          "code": "503",
+          "route": "pointer",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-503-pointer.png",
+          "sha256": "309fa6bf839cf8fbe863b06e882684075c3d2bca4004ef1eb66cdb7565d5322e"
+        },
+        {
+          "code": "503",
+          "route": "access",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-503-access.png",
+          "sha256": "309fa6bf839cf8fbe863b06e882684075c3d2bca4004ef1eb66cdb7565d5322e"
+        },
+        {
+          "code": "503",
+          "route": "direct",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "small-503-direct.png",
+          "sha256": "309fa6bf839cf8fbe863b06e882684075c3d2bca4004ef1eb66cdb7565d5322e"
+        }
+      ]
+    },
+    {
+      "path": "build/m5a/guide1200-offices3",
+      "sdk": "11.0.101",
+      "build": "597e3231977164683a6681041b2bea18eea14123d132c3f3d37e3160f16979ae",
+      "source": "bundled",
+      "routes": [
+        {
+          "code": "220",
+          "route": "pointer",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-220-pointer.png",
+          "sha256": "069ff044abf45eae115c21269115ce1b39557f0af343d8a7b87f31ecad53e964"
+        },
+        {
+          "code": "220",
+          "route": "access",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-220-access.png",
+          "sha256": "069ff044abf45eae115c21269115ce1b39557f0af343d8a7b87f31ecad53e964"
+        },
+        {
+          "code": "220",
+          "route": "direct",
+          "decision": {
+            "prompt": "Begin a revolution against your current government, Despotism? Your civilization will enter Anarchy before adopting a new government.",
+            "choices": [
+              "0",
+              "1"
+            ],
+            "focus": 1,
+            "caption": "Revolution"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-220-direct.png",
+          "sha256": "069ff044abf45eae115c21269115ce1b39557f0af343d8a7b87f31ecad53e964"
+        },
+        {
+          "code": "503",
+          "route": "pointer",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-503-pointer.png",
+          "sha256": "c51b9bdc5d0bb75e9fb73ad5215bf963f58b9c7d9e05f097f6b0b36751f3b704"
+        },
+        {
+          "code": "503",
+          "route": "access",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-503-access.png",
+          "sha256": "c51b9bdc5d0bb75e9fb73ad5215bf963f58b9c7d9e05f097f6b0b36751f3b704"
+        },
+        {
+          "code": "503",
+          "route": "direct",
+          "decision": {
+            "prompt": "Foreign Minister\nPower: 1.\nReputation: 0.\nNo known foreign civilizations.",
+            "choices": [
+              "-1",
+              "0"
+            ],
+            "focus": 0,
+            "caption": "Foreign Minister"
+          },
+          "actor": {
+            "Slot": {
+              "Value": 1
+            },
+            "Token": {
+              "Value": 2,
+              "Occupied": true
+            }
+          },
+          "government": {
+            "Id": 1,
+            "Name": "Despotism"
+          },
+          "turn": 1,
+          "capture": "normal-503-direct.png",
+          "sha256": "c51b9bdc5d0bb75e9fb73ad5215bf963f58b9c7d9e05f097f6b0b36751f3b704"
+        }
+      ]
+    }
+  ]
+}

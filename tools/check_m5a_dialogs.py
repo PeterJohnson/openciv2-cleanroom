@@ -85,8 +85,16 @@ def check(directory):
     destinations = {command: case for case, ids, *_ in rows(references, "Case", 4)
                     for command in ids.split()}
     bindings = re.findall(r"^\| ([0-9a-f]{3}) \| ([^|]+?) \|", checklist, re.M)
+    entries = list(rows(routes, "ID", 6))
     compare("Command ledger", [(key, destinations[key], chord) for key, chord in bindings],
-            [tuple(row[:3]) for row in rows(routes, "ID", 5)])
+            [tuple(row[:3]) for row in entries])
+    # Bundled headings are ordered by the high digit of the P05 ID.
+    seen = set()
+    for key, _, _, access, _, _ in entries:
+        heading = "GKVOAWCEP"[int(key[0]) - 1]
+        if not re.fullmatch(rf"Alt\+{heading}, [A-Z]", access) or access in seen:
+            raise ValueError(f"Invalid or duplicate bundled access for {key}: {access}")
+        seen.add(access)
 
     catalog = ROOT / "data/content/classic-en/text.en.json"
     messages = json.loads(catalog.read_text(encoding="utf-8"))["messages"]

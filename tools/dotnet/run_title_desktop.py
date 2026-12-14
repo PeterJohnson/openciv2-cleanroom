@@ -102,6 +102,7 @@ def exercise_view(driver, window, wait, capture, root, phase, start):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--opening-scale', type=float, choices=(1, 1.5), default=1)
+    parser.add_argument('--ministers', action='store_true', help='Compare Foreign Minister and Revolution routes in a new bundled game.')
     parser.add_argument('--credits', action='store_true', help='Review About and each credit roll in a separate report run.')
     parser.add_argument('--extended', action='store_true', help='Continue --tutorial for 30 rounds on a generated start with land for road work.')
     parser.add_argument('--tutorial', action='store_true', help='Follow the first move through founding and first production advice.')
@@ -116,6 +117,8 @@ def main():
     parser.add_argument('--opening', choices=('key', 'click', 'finish', 'invalid', 'absent'))
     parser.add_argument('--world', choices=('selected', 'random'))
     args = parser.parse_args()
+    if args.ministers and (not args.reports or args.departure or args.world or args.opening or args.view or args.tutorial or args.credits):
+        parser.error('--ministers requires a separate --reports run')
     if args.credits and (not args.reports or args.departure or args.world or args.opening or args.view or args.tutorial):
         parser.error('--credits requires a separate --reports run')
     if args.extended and not args.tutorial:
@@ -516,6 +519,44 @@ def main():
                         capture('first-move-return')
                     driver.click(window,state['choices']['0'])
                 assert not state.get('prompt')
+                if args.ministers:
+                    routes = []
+                    for group, heading, code, letter in (("KINGDOM", "k", "220", "r"), ("ADVISORS", "a", "503", "f")):
+                        path = "single-player.menu/classic." + group + "/" + code
+                        for route in ("pointer", "access", "direct"):
+                            if route == "pointer":
+                                driver.play_command(window, wait, path)
+                            elif route == "access":
+                                driver.chord("Alt_L", heading)
+                                wait(lambda s: s["menu"][path][0]["open"])
+                                driver.key(letter)
+                            elif code == "220":
+                                driver.chord("Shift_L", "r")
+                            else:
+                                driver.key("F3")
+                            opened = wait(lambda s: s.get("prompt") and s.get("choices") and s.get("focusedReply") is not None)
+                            capture(code + "-" + route)
+                            if code == "220":
+                                question = opened["governmentDecision"]
+                                assert question["Keep"] == opened["focusedReply"] == 1
+                                assert question["Current"] == state["play"]["Government"]["Name"]
+                            else:
+                                assert opened["foreignHelp"] and opened["focusedReply"] == 0
+                                assert set(opened["choices"]) == {"0", "-1"}
+                                assert "No known foreign civilizations" in opened["prompt"]
+                            decision = dict(prompt=opened["prompt"], choices=sorted(opened["choices"]),
+                                            focus=opened["focusedReply"], caption=opened["dialogCaption"])
+                            if route != "pointer":
+                                assert decision == routes[-1]["decision"]
+                            driver.key("Escape")
+                            resumed = wait(lambda s: not s.get("prompt") and s.get("mapFocused"))
+                            assert resumed["play"]["ActiveUnit"] == state["play"]["ActiveUnit"]
+                            assert resumed["play"]["Government"] == state["play"]["Government"]
+                            assert resumed["play"]["Turn"] == state["play"]["Turn"]
+                            routes.append(dict(code=code, route=route, decision=decision, actor=resumed["play"]["ActiveUnit"],
+                                               government=resumed["play"]["Government"], turn=resumed["play"]["Turn"]))
+                    (root / f"{phase}-ministers.json").write_text(json.dumps(routes, indent=2) + "\n")
+                    return
                 if args.credits:
                     from desktop_credits import check_credits
                     visits = []
