@@ -2174,6 +2174,44 @@ Pointer hover obscured the Dismiss and Review city labels in the earlier
 HL08 captures. Both labels remained legible under the pointer with the
 shared hover colors in the new Mining and disorder runs.
 
+## Scenario messages
+
+[Ten window runs](validation/m5a-scenario-dialogs.json) on local fixtures
+at 800×600 and 1200×850. The source of the dialog sets the heading.
+S02 supplies lines and separate media actions. The current scripted choice
+schema supplies prompt, labels, detail and optional text input. Neither
+supplies a separate title or picture. S01 briefings retain their own title,
+dates and permitted art. No message contents are interpreted as commands.
+
+- `run_scenario_desktop.py` expanded the numbered field to 0. Cancelling
+  during loading preserved the current game. Both runs passed 14 checks.
+- `run_native_scenario_desktop.py` preserved literal %STRING0 and Unicode
+  across multiple lines. Read from the beginning to “End of dispatch.”
+  using the wheel. The second event opened at the top with a single
+  Continue button. Verified the French briefing, fallback, save and next
+  round in 13 checks each. The first short fixture fit at 1200×850.
+  The longer fixture exercises scrolling at both sizes.
+- `run_hotseat_desktop.py --native-save --custom-scenario data --native-scenario`
+  with `--turn-event initial` and `--turn-event next-round` saved a pending
+  event, restored in a new process after removing inputs, checked concealment,
+  compared the command and player state and completed it once. The event
+  changed the intended treasury by 31. Checked a further save, reload and
+  ordinary handoffs. With `--scenario-scripts` on the optional launcher,
+  pause, save, reject corrupt input, cancel approval, then restore the
+  private question in a fresh process and resolve one branch. Both choices
+  and Cancel remain distinct. No secret is included in the ledger.
+- The first pending-save test rejected OC2GRC07. Its validator now accepts
+  the production launch-media version with checksum verification. One timed
+  setup handed off before password entry and one post-reply save menu
+  timed out. Reruns used the same timer settings. Runs overlapping source
+  changes or launched with missing paths are excluded.
+
+[Desktop regressions](validation/m5a-cards-controls.json) include private
+owner and bundled return paths. All 3,324 native cases passed, including
+S02 expanded-text retention, wave search and CD retries. Native fixtures
+request audio. No physical sound or independent original behavior is
+certified by these runs.
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2300,7 +2338,7 @@ shared hover colors in the new Mining and disorder runs.
 | HL06 | Terrain and resources · P08 §10 | desktop checked | [Article navigation](#article-navigation). |
 | HL07 | Concepts · P08 | desktop checked | [Article navigation](#article-navigation). |
 | HL08 | Tutorial and contextual hints · P04/P05/F04 | desktop checked | [Turn guidance](#turn-guidance) and [contextual tips](#contextual-tips). |
-| HL09 | Event message or scenario choice · S01/S02 | open | — |
+| HL09 | Event message or scenario choice · S01/S02 | desktop checked | [Scenario messages](#scenario-messages). |
 | HL10 | About and credits · P05/P10 §16 | desktop checked | [About and credits](#about-and-credits). |
 | EN01 | Retire or reach the end year · V08 §§5–7 | desktop checked | [Scores and retirement](#scores-and-retirement). Independent comparison pending. |
 | EN02 | Quit or close · V08/N04 | desktop checked | [Scores and retirement](#scores-and-retirement). [Local departures](#local-departures). [Window close](#window-close). |

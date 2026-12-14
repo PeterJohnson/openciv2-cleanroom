@@ -115,11 +115,15 @@ def main():
             if window is None: raise RuntimeError('No owned native window')
             driver.wait_placement(window)
 
-            if args.review_width:
-                height = 600 if args.review_width == 800 else 850
+            height = 600 if args.review_width == 800 else 850
+
+            def review_layout():
+                if not args.review_width: return
                 driver.x.XResizeWindow(driver.display, window, args.review_width, height)
                 driver.x.XFlush(driver.display)
                 time.sleep(.6)
+
+            review_layout()
 
             def capture(name):
                 if not args.review_width: return
@@ -745,6 +749,7 @@ def main():
                 window = driver.window_for(process.pid)
                 if window is None: raise RuntimeError('No joint-task native window')
                 driver.wait_placement(window)
+                review_layout()
                 enter('directory', str(data)); enter('seed', '99'); enter('load-path', str(resumed_file)); click('hotseat'); click('load')
                 playable('Seat Two')
 
@@ -858,7 +863,7 @@ def main():
                     assert image[:8] == (b'OC2DHT03' if args.scenario_scripts else b'OC2DHT01') and hashlib.sha256(image[:-32]).digest() == image[-32:]
                     engine, offset = block(image, 8); resources, offset = block(image, offset)
                     assert engine[:8] == version and hashlib.sha256(engine[:-32]).digest() == engine[-32:]
-                    assert resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06') and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
+                    assert resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06', b'OC2GRC07') and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
                     # OC2DHT's view and timer fields precede the optional task archive.
                     offset += 9 # Scenario-text flag and cursor coordinates.
                     for size in (6, 6, 2, 4): # Selected/pending city, paradrop, ship.
@@ -923,6 +928,8 @@ def main():
                     assert initial[3]['Consumed'] == [True, False]
                     click('end'); wait(lambda s: not (s.get('play') or {}).get('CanAct'))
                 pending = pending_event(advance=args.turn_event == 'next-round')
+                assert pending['dialogCaption'] == 'Scenario event' and pending['visiblePrompt'] == pending['prompt']
+                capture('event-open')
                 assert pending['commandState']['save']['enabled'] and not pending['play']['CanAct']
                 if args.scenario_scripts: assert pending['automation']['Status'] == task_status
                 image = save_event('Hotseat-Scenario.oc2save', 'pending'); captured = checkpoint(image, b'OC2HOT06')
@@ -964,6 +971,7 @@ def main():
                 window = driver.window_for(process.pid)
                 if window is None: raise RuntimeError('No cold turn-event resume window')
                 driver.wait_placement(window)
+                review_layout()
                 enter('load-path', str(pending_path)); click('hotseat'); click('load')
                 approve_tasks()
                 gate = wait(lambda s: s.get('kind') == 'hotseat' and s.get('handoff'))
@@ -976,6 +984,8 @@ def main():
                     assert rejected['play'] is None and rejected['command'] is None and not rejected['mapDrawn']
                     subprocess.run(['import', '-window', str(window), str(args.output) + '.turn-concealed.png'], check=True, timeout=10)
                 restored = pending_event()
+                assert restored['dialogCaption'] == 'Scenario event' and restored['visiblePrompt'] == restored['prompt']
+                capture('event-resume')
                 assert restored['command'] == pending['command'] and restored['play'] == pending['play']
                 if args.scenario_scripts: assert restored['automation']['Status'] == task_status
                 same_checkpoint(save_event('Hotseat-Loaded.oc2save', 'restored'))
@@ -1017,7 +1027,7 @@ def main():
                 assert all(secret not in json.dumps(checks) for secret in secrets.values() if secret)
                 driver.close_window(window); assert process.wait(timeout=10) == 0
                 for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
-                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-turn-event-desktop/1', 'passed': True,
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-turn-event-desktop/1', 'passed': True, 'identity': build,
                     'checks': checks, 'compiledSources': compiled, 'reportingInputs': reporting, 'invokedArtifacts': artifacts,
                     'contentInputs': content, 'authoredNativeSources': native_sources, 'command': command,
                     'scenarioScripts': args.scenario_scripts}, indent=2) + '\n')
@@ -1093,6 +1103,8 @@ def main():
                         secret_reply(secrets['Scenario One' if 'Scenario One' in state['handoff'] else 'Scenario Two'])
                     else: click('continue', 'handoffControls')
                 else: raise RuntimeError('Scenario task never reached its private branch')
+                assert state['dialogCaption'] == 'Scenario  ·  Choose a response' and state['visiblePrompt'] == state['prompt']
+                capture('script-open')
                 assert state['scenarioScripts']['enabled'] and state['play']['Ruler'] == 'Scenario One'
                 if args.joint_tasks:
                     assert state['automation']['Status'] == 'Ready' and not state['automation']['CanStart']
@@ -1146,6 +1158,7 @@ def main():
                 window = driver.window_for(process.pid)
                 if window is None: raise RuntimeError('No cold-resume native window')
                 driver.wait_placement(window)
+                review_layout()
                 enter('load-path', str(task_save)); click('hotseat'); click('load')
                 if args.joint_tasks:
                     approval = question('resume-hotseat-scenario-scripts')
@@ -1159,6 +1172,8 @@ def main():
                 recording_active = args.replay_resume
                 secret_reply(secrets['Scenario One'])
                 restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get(scenario_key) or {}).get('Status') == 'Paused')
+                assert restored['dialogCaption'] == 'Scenario  ·  Choose a response' and restored['visiblePrompt'] == restored['prompt']
+                capture('script-resume')
                 assert restored['commandState']['save']['enabled']
                 if args.scenario_rules:
                     assert process.pid != original_pid
@@ -1289,7 +1304,7 @@ def main():
                         'traceSha256': identity.sha(replay_trace), 'worldSha256': identity.sha(replay_world), 'storageRemoved': True})
                 for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
                 print(f'{len(checks)} graphical hotseat scenario task checks passed.', flush=True)
-                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True,
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True, 'identity': build,
                     'checks': checks, 'compiledSources': compiled, 'reportingSources': reporting, 'invokedArtifacts': artifacts,
                     'content': content, 'nativeSources': native_sources, 'command': command, 'resumeCommand': resume_command,
                     'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules, 'replayResume': args.replay_resume, 'timedReplay': args.timed_replay,

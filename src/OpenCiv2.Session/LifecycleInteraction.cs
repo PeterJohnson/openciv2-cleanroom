@@ -20,8 +20,8 @@ internal static class LifecycleInteraction
         Func<int, ParticipantId> recipient, ref InteractionSpec? intelligenceWindow,
         Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) => decision switch
         {
-            ScenarioText text => new(string.Join("\n", text.Lines), recipient(text.Recipient), null, new([0]))
-            { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Continue, "Continue"))]) },
+            ScenarioText text => ScenarioDisplay.Attach(new(string.Join("\n", text.Lines), recipient(text.Recipient), null, new([0]))
+            { Options = new([new(0, UnitActionText.Read(context, UnitActionTextKind.Continue, "Continue"))]) }),
             LifecycleContact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient,
                 intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
             EspionagePretext pretext => EspionageInteraction.Prompt(context, pretext, recipient(pretext.Victim.Civilization)),

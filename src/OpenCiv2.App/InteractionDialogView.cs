@@ -113,6 +113,7 @@ internal sealed partial class InteractionDialogView : UserControl
     public DialogView? Model => model.View;
     internal CouncilBench? Council => bench.Child as CouncilBench;
     internal bool ShowingSettlement => settlement.IsVisible && IsVisible;
+    internal string Caption => title.Text ?? "";
     internal string VisiblePrompt => prompt.IsVisible ? prompt.Text ?? "" : "";
     public string Prompt => Model?.Spec.Prompt ?? prompt.Text ?? "";
     public string Target => target.Text ?? "";
@@ -304,8 +305,9 @@ internal sealed partial class InteractionDialogView : UserControl
         var advice = view.Submitted ? null : council?.Invoke(view.Identity);
         bool tutorial = EncyclopediaSubject.FromTarget(view.Spec.Target) is { Kind: EncyclopediaSubjectKind.Unit or EncyclopediaSubjectKind.Improvement }
             && view.Spec.Choices is [0] && view.Spec.Options is [{ Value: 0, Illustration: not null, Detail.Length: > 0 }];
+        var scenario = ScenarioDisplay.Read(view.Spec);
         if (console is not null)
-        { console.IsVisible = !tutorial; }
+        { console.IsVisible = !tutorial && scenario is null; }
         bool opening = displayed != view.Identity;
         if (opening)
         {
@@ -333,6 +335,15 @@ internal sealed partial class InteractionDialogView : UserControl
                 title.Text = "Tutorial  ·  " + view.Spec.Options[0].Detail;
             }
             ClearForeign();
+            prompt.Padding = scenario is null ? default : new Thickness(14, 12);
+            prompt.Background = scenario is null ? null : DesktopTheme.Cream;
+            prompt.Foreground = scenario is null ? Brushes.Black : DesktopTheme.Ink;
+            if (scenario is not null)
+            {
+                card.MinWidth = 424;
+                card.MaxWidth = 590;
+                title.Text = scenario.Title;
+            }
             var caravan = CaravanDisplay.Read(view.Spec);
             var government = GovernmentDisplay.Read(view.Spec);
             discovery.Content = null;
@@ -882,7 +893,12 @@ internal sealed partial class InteractionDialogView : UserControl
         bool hasDecline = PalaceDisplay.Read(view.Spec) is not null || ProductionDisplay.Read(view.Spec) is { Current: null } || MovementQuestionDisplay.Read(view.Spec) is not null || AttackDisplay.Read(view.Spec) is not null || ExpulsionDisplay.Read(view.Spec) is not null ||
             AirliftDisplay.Read(view.Spec) is not null || LandingDisplay.Read(view.Spec) is not null ||
             PillageDisplay.Read(view.Spec) is not null || DisbandDisplay.Read(view.Spec) is not null;
-        Cancel.IsVisible = !tutorial && !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
+        if (scenario is not null && view.Spec.TextInput is null)
+        {
+            // Authored timeout defaults do not select a reply on the user's behalf.
+            initialReply = buttons.Values.FirstOrDefault();
+        }
+        Cancel.IsVisible = scenario is not { Event: true } && !tutorial && !hasDecline && MissionDisplay.Read(view.Spec) is not { SeparateCancel: false } && AudienceDisplay.Read(view.Spec) is null && ForeignDisplay.Read(view.Spec) is null && !(ResearchDisplay.Read(view.Spec) is { IsChooser: false } && buttons.Count == 1) && !(TradeDisplay.Read(view.Spec) is not null && buttons.ContainsKey(-1)) && !scores.IsVisible && !vessel.IsVisible && !throneAward && view.Spec.Cancellable && view.Spec.UnitLayout == UnitChoiceLayout.Ordinary;
         Cancel.IsEnabled = view.Spec.Cancellable && !view.Submitted;
         if (opening)
         {

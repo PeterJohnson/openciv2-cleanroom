@@ -177,6 +177,7 @@ def main():
 
             click('new-game'); load(scenario, scenario_setup=True); pending = question('scenario-load-decision')
             assert pending['prompt']['Description'] == 'Loaded setup event 0'
+            capture('classic-dispatch')
             click('cancel-setup'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
             click('return'); returned = playable()
             assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial

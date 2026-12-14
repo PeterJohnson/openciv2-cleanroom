@@ -1957,6 +1957,7 @@ internal sealed partial class SinglePlayerView : UserControl
         dialogHelp = boundPlayer is not null && dialog.IsVisible && dialog.Reference is { } linkButton ? Box(linkButton) : null,
         focusedReply = dialog.Choices.Where(item => item.Value.IsKeyboardFocusWithin).Select(item => (int?)item.Key).FirstOrDefault(),
         prompt = dialog.Model?.Spec.Prompt,
+        dialogCaption = dialog.IsVisible ? dialog.Caption : null,
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
         strip = boundPlayer is null ? null : turnMessage.Text,

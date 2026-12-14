@@ -260,6 +260,7 @@ public sealed partial class SessionRuntime
             if (!state.Definitions.TryGetValue(pending.Request.Name, out var definition) || definition.Descriptor != pending.Descriptor
                 || state.Commands.ContainsKey(pending.Update.Correlation.Command.Value))
             { throw new InvalidDataException("Pending round command descriptor changed"); }
+            ScenarioDisplay.Restore(pending.Round.Entry?.Trigger, pending.Update);
             var continuation = state.SinglePlayer!.RestoreRound(pending.Round);
             var record = new CommandRecord(pending.Actor, pending.Request, definition, pending.Update) { Continuation = continuation };
             record.Effects.AddRange(pending.Update.Committed);

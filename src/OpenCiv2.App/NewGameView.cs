@@ -565,7 +565,10 @@ internal sealed partial class NewGameView : UserControl
             }
         }
         ListBox? options = null;
-        if (question.Options.Length > 0)
+        // A single acknowledgment belongs in the footer. Focusing a
+        // duplicate list entry would scroll past the start of long dispatches.
+        bool dispatch = question is { Id: "scenario-load-decision", Fields: null, Options: [{ Id: 0 }] };
+        if (!dispatch && question.Options.Length > 0)
         {
             options = new ListBox
             {
@@ -605,7 +608,7 @@ internal sealed partial class NewGameView : UserControl
             Working();
             source.SetResult(reply);
         }
-        Button("accept", question.AcceptLabel, () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
+        Button("accept", dispatch ? question.Options[0].Label : question.AcceptLabel, () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
         controls["accept"].IsEnabled = question.AcceptEnabled;
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
@@ -683,6 +686,12 @@ internal sealed partial class NewGameView : UserControl
         picking,
         fileSummary = sourceHint.IsEffectivelyVisible && sourceHint.Parent == body ? sourceHint.Text : null,
         openingResult,
+        dispatchScroll = prompt?.Id == "scenario-load-decision" ? new
+        {
+            area = Box(questionScroll),
+            offset = questionScroll.Offset.Y,
+            maximum = questionScroll.Extent.Height - questionScroll.Viewport.Height
+        } : null,
         selectedRow = (controls.GetValueOrDefault("options") as ListBox)?.SelectedIndex,
         prompt,
         busy = cancellation is not null,

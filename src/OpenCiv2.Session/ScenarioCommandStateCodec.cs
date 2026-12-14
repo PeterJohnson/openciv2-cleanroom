@@ -264,7 +264,7 @@ public static partial class ScenarioCommandStateCodec
                     var observer = new CivilizationSlot(input.U8());
                     ulong? deadline = OptionalId(ref input);
                     Require(request.Name == SessionRuntime.ScenarioDialog || grantState is not null || creationState is not null, "unsupported interaction");
-                    var spec = creationState?.Prepared ?? grantState?.Prepared ?? AuthoredDialogOperation.Specification(Dialog(request), recipient, deadline);
+                    var spec = creationState?.Prepared ?? grantState?.Prepared ?? AuthoredDialogOperation.Specification(Dialog(request), recipient, deadline, scenario: true);
                     Require(grantState is null && creationState is null || deadline is null, "gameplay decision deadline");
                     interaction = new(id, recipient, observer, spec);
                 }

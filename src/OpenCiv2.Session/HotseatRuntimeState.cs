@@ -209,6 +209,7 @@ public sealed partial class SessionRuntime
             if (pending.Descriptor != HotseatRoundDescriptor || state.LocalGameplay is not HotseatSession host
                 || !state.Participants.TryGetValue(pending.NoticeRecipient.Value, out var recipient))
             { throw new InvalidDataException("Saved pending hotseat host command changed"); }
+            ScenarioDisplay.Restore(pending.Session.Round.Entry?.Trigger, pending.Update);
             var definition = new CommandDefinition(HotseatRoundDescriptor, (_, _, _) => new("host_only"),
                 _ => throw new InvalidOperationException("A restored round already owns its segment"));
             var record = new CommandRecord(null, pending.Request, definition, pending.Update)

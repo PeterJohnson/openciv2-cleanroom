@@ -218,9 +218,21 @@ def main():
         base['files']['rules'] = put_source(parent, 'rules.json', {'format': 'openciv2-rules/1'})
         add_scenario_cities(base, lambda name, value: put_source(parent, name, value),
                             next(p for p in args.content.iterdir() if p.name.lower() == 'rules.txt'))
-        base['files']['events'] = put_source(parent, 'events.json', {'format':'openciv2-events/1', 'events':[
+        opening = ['Loaded native %STRING0 世界']
+        pair = args.review_width and not args.scenario_scripts
+        if pair:
+            opening += ['The river road is open.', '']
+            opening += [f'Station {i} — A messenger has reached the northern ferry. The merchants will wait at the market until sunset. Bring fresh horses and deliver the sealed papers to the watch captain before departing.'
+                        for i in range(1, 17)]
+            opening.append('End of dispatch.')
+        events = [
             {'id':'event.load', 'trigger':{'type':'scenarioLoaded'}, 'once':True,
-             'actions':{'showText':{'lines':['Loaded native %STRING0 世界']}, 'playSound':{'sound':'sound.test'}, 'playMusic':{'track':1}}}]})
+             'actions':{'showText':{'lines':opening}, 'playSound':{'sound':'sound.test'}, 'playMusic':{'track':1}}}]
+        followup = 'Morning dispatch'
+        if pair:
+            events.append({'id':'event.dispatch', 'trigger':{'type':'scenarioLoaded'}, 'once':True,
+                           'actions':{'showText':{'lines':[followup]}}})
+        base['files']['events'] = put_source(parent, 'events.json', {'format':'openciv2-events/1', 'events':events})
         for locale in ('en', 'fr'):
             message = {'id':'briefing.authored', 'parameters':{'name':'text','technologyParadigm':'integer','start':'text','end':'text'},
                 'title':[{'text':locale + ' package briefing'}],
@@ -401,7 +413,7 @@ def main():
                     interaction = (state.get('command') or {}).get('Interaction')
                     if interaction is None: return state
                     spec = interaction['Spec']
-                    assert 'Loaded native' not in spec['Prompt'], 'Consumed load event executed again'
+                    assert 'Loaded native' not in spec['Prompt'] and followup not in spec['Prompt'], 'Consumed load event executed again'
                     choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
                     def active(s):
                         command = s.get('command') or {}
@@ -429,9 +441,31 @@ def main():
             def package_briefing(selected=0):
                 question('native-parent'); enter('parent-path', str(parent_manifest.resolve())); click('accept')
                 choose('native-locale', 1); choose('native-scenario', selected)
-                event = question('scenario-load-decision')
-                assert event['prompt']['Description'] == 'Loaded native %STRING0 世界'
-                click('accept'); return question('scenario-briefing')
+                for i, expected in enumerate(['\n'.join(opening)] + ([followup] if pair else [])):
+                    event = question('scenario-load-decision')
+                    assert event['prompt']['Description'] == expected, event['prompt']
+                    if pair and not any(c['name'] == f'opening-{i}' for c in checks):
+                        path = Path(str(args.output) + f'.opening-{i}.png')
+                        time.sleep(.35)
+                        subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                        checks.append({'name':f'opening-{i}', 'capture':identity.sha(path), 'text':expected})
+                        scroll = read()['dispatchScroll']
+                        assert scroll['offset'] == 0
+                        if i == 0:
+                            assert scroll['maximum'] > 0
+                            box = scroll['area']
+                            driver.move(window, box['x'] + box['width']/2, box['y'] + box['height']/2)
+                            for _ in range(46):
+                                driver.button(5, 1)
+                                driver.button(5, 0)
+                            wait(lambda s: s['dispatchScroll']['offset'] >= scroll['maximum'] - 1)
+                            time.sleep(.35)
+                            path = Path(str(args.output) + '.opening-bottom.png')
+                            subprocess.run(['import', '-window', str(window), str(path)], check=True, timeout=10)
+                            checks.append({'name':'opening-bottom', 'capture':identity.sha(path), 'distance':scroll['maximum']})
+                    click('accept')
+                    wait(lambda s: not isinstance(s.get('prompt'), dict) or s['prompt'].get('Description') != expected)
+                return question('scenario-briefing')
 
             def semantic(state):
                 play = state['play']
