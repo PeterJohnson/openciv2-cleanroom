@@ -64,7 +64,7 @@ public sealed record GovernmentSelectionWorldEdit(ulong Revision, CivilizationSl
 public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchChoiceWorldEdit(ulong Revision, CivilizationSlot Civilization);
 /// <summary>S03 §3 destruction: select exactly one cursor position or civilization.</summary>
-public sealed record DestructionWorldEdit(ulong Revision, MapPoint? Position = null, CivilizationSlot? Civilization = null);
+public sealed record DestructionWorldEdit(ulong Revision, MapPoint? Position = null, CivilizationSlot? Civilization = null, bool Refocus = false);
 public sealed record UnitCreationWorldEdit(ulong Revision, CivilizationSlot Owner, int Type, MapPoint Position,
     bool Veteran, bool ShowObsolete = false, bool IgnorePrerequisites = false);
 public sealed record EditorUnitOwner(CivilizationSlot Slot, string Name);

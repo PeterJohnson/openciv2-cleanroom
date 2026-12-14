@@ -531,7 +531,7 @@ internal sealed partial class SinglePlayerView
         }
     }
 
-    private (Action? Route, Func<bool>? Available) CommandRoute(int command, string control)
+    private (Action? Route, Func<bool>? Available) CommandRoute(int command, string control, KeyModifiers? shortcut = null)
     {
         Action? route = null;
         Func<bool>? available = null;
@@ -547,7 +547,12 @@ internal sealed partial class SinglePlayerView
         else if (control != "toggle-mode" && DesktopMenuActions.ClassicWorldEditor(command) is { } action)
         {
             available = () => owner is SinglePlayerDesktopGame && editor?.CanOpenClassicAction(action, presentation.Cursor) == true;
-            route = () => OpenEditor(null, action);
+            route = action switch
+            {
+                DesktopWorldEditorAction.Terrain => () => ChangeTerrain(shortcut == (KeyModifiers.Control | KeyModifiers.Shift)),
+                DesktopWorldEditorAction.DestroyUnits => () => DeleteStack(refocus: shortcut is null),
+                _ => () => OpenEditor(null, action)
+            };
         }
         return (route, available);
     }

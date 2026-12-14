@@ -38,7 +38,7 @@ internal sealed partial class WorldEditorView
         DesktopWorldEditorAction.ScenarioParameters or DesktopWorldEditorAction.SaveScenario => 3,
         DesktopWorldEditorAction.Terrain => 4,
         DesktopWorldEditorAction.CreateUnit => 5,
-        DesktopWorldEditorAction.DestroyUnits or DesktopWorldEditorAction.DestroyCivilization => 6,
+        DesktopWorldEditorAction.DestroyCivilization => 6,
         DesktopWorldEditorAction.Human or DesktopWorldEditorAction.Reveal => 7,
         _ => 0
     };
@@ -86,7 +86,6 @@ internal sealed partial class WorldEditorView
             DesktopWorldEditorAction.Technologies => "Choose a civilization and technology, then give or remove knowledge directly.",
             DesktopWorldEditorAction.Government => "Choose a civilization, then Force government to open its government selection.",
             DesktopWorldEditorAction.DestroyCivilization => "Choose a civilization, then Destroy civilization. Confirmation is required.",
-            DesktopWorldEditorAction.DestroyUnits => "Choose Destroy units at cursor. Confirmation is required.",
             DesktopWorldEditorAction.Turn => "Enter the world turn. The calendar date is recalculated when applied.",
             DesktopWorldEditorAction.Money => "Choose a civilization and enter its new treasury, then Apply.",
             _ => "Choose the desired edit. Changes take effect only when applied."

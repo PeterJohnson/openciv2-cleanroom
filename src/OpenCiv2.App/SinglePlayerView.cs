@@ -77,6 +77,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private DialogIdentity? encyclopediaInteraction;
     private EncyclopediaSubject? encyclopediaSubject;
     private CommandId? focusCommand;
+    private (IPlayerClient Player, CommandId Command, bool Refocus)? deletingStack;
     private CommandUpdate? lastMovement;
     private bool cityOpen { get => presentation.CityOpen; set => presentation.CityOpen = value; }
     private bool cityDirty { get => presentation.CityDirty; set => presentation.CityDirty = value; }
@@ -667,6 +668,7 @@ internal sealed partial class SinglePlayerView : UserControl
         lastMovement = null;
         ConcealGameMenu();
         panel.Bind(null);
+        deletingStack = null;
         focusCommand = null;
         presentation.ClearPrivateView();
         map.Display = new(FollowActive: true);
@@ -1316,6 +1318,55 @@ internal sealed partial class SinglePlayerView : UserControl
         { feedback = error.Message; }
         Refresh();
     }
+    private void DeleteStack(bool refocus)
+    {
+        if (deletingStack is not null || owner is not SinglePlayerDesktopGame game || boundPlayer is not { } player
+            || editor?.CanOpenClassicAction(DesktopWorldEditorAction.DestroyUnits, presentation.Cursor) != true
+            || game.Editor.InspectControl() is not { } current)
+        { return; }
+        var update = game.Editor.SubmitDestruction(new(current.Revision, presentation.Cursor, Refocus: refocus));
+        if (update.Status == CommandStatus.Rejected)
+        { feedback = "Cannot remove units here. Check the current turn and cheat mode."; }
+        else
+        {
+            deletingStack = (player, update.Correlation.Command, refocus);
+            panel.Follow(update.Correlation.Command);
+        }
+        Refresh();
+    }
+
+    private void FinishStackDeletion(CommandUpdate update)
+    {
+        if (deletingStack is not { } pending || pending.Command != update.Correlation.Command)
+        { return; }
+        deletingStack = null;
+        if (!ReferenceEquals(boundPlayer, pending.Player) || update.Status != CommandStatus.Completed)
+        { return; }
+        feedback = "Stack cleared.";
+        if (pending.Refocus)
+        {
+            focusCommand = pending.Command;
+            map.Display = map.Display with { FollowActive = true };
+        }
+        map.Focus();
+    }
+
+    private void ChangeTerrain(bool repeat)
+    {
+        if (editor?.CanOpenClassicAction(DesktopWorldEditorAction.Terrain, presentation.Cursor) != true)
+        { return; }
+        if (!repeat)
+        { editor.ResetTerrain(); }
+        else if (editor.RepeatTerrain(presentation.Cursor))
+        {
+            feedback = $"Repeated terrain features at {presentation.Cursor.X}, {presentation.Cursor.Y}.";
+            Refresh();
+            map.Focus();
+            return;
+        }
+        OpenEditor(null, DesktopWorldEditorAction.Terrain);
+    }
+
     private void OpenEditor() => OpenEditor(null);
     private void OpenEditor(DesktopEditorSection? section, DesktopWorldEditorAction? action = null)
     {
@@ -1517,7 +1568,10 @@ internal sealed partial class SinglePlayerView : UserControl
         }
 
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
-        { owner.RetireCommand(completed.Correlation.Command); }
+        {
+            owner.RetireCommand(completed.Correlation.Command);
+            FinishStackDeletion(completed);
+        }
         if (!paused && !pauseForControl && editor?.IsVisible != true)
         { automation?.Tick(); }
         panel.Refresh();
@@ -2058,6 +2112,7 @@ internal sealed partial class SinglePlayerView : UserControl
         editorHeading = editor?.IsVisible == true ? editor.Heading : null,
         editorConfirming = editor?.Confirming == true,
         civilizationDetails = editor?.CivilizationDetails,
+        terrainFeatures = editor?.TerrainFeatures,
         editorTechnology = editor?.Technology,
         editorStatus = editor?.IsVisible == true ? editor.ActionStatus : null,
         creationDraft = editor?.IsVisible == true && editor.TypeCount is { } count

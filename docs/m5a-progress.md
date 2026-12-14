@@ -2345,6 +2345,30 @@ remove action and application feedback visible together.
 including Help and restored decisions. Removing a technology does
 not undo the other consequences of granting it.
 
+## Terrain and stack deletion
+
+[Generated desktop runs](validation/m5a-ground.json) with installed
+data and `--cheat-review --editor-case ground` passed 14 checks each
+at 800×600 and 1200×850. Applied Railroad at (69,15), inspected
+the grassland preview and both road flags, switched to View and
+repeated at (71,15) with Ctrl+Shift+F8. Shift+F8 and menu 748 each
+reset the retained choice while preserving applied features.
+Ctrl+Shift+D cleared an empty tile and a newly created two-unit
+stack without moving the cursor. Menu 750 did both with a trailing
+U04 focusActive(0) step and returned to the original unit at
+(69,15). Checked unit counts, effects, cursor position and captures.
+The supplementary world editor retains its confirmation.
+
+[Desktop controls](validation/m5a-mode21-controls.json) include menu
+deletion on a city tile and an empty stack, terrain replacement,
+stale drafts, supplementary destruction and hotseat ownership.
+An initial implementation exposed refocus as an ordinary player command.
+The S03 scenario editor boundary test caught this in the first full run.
+The corrected trusted deletion operation also passed a queued native
+restore and replay comparison with one focus effect. See
+[replay version 40](replay-format.md#menu-stack-deletion-version-40).
+All 3,324 native checks passed (result SHA-256 `00a07ae095d7a73ce3faaed67f050b3537452bc027196e22c00a07b8e5857a8f`).
+
 ## Dialogs
 
 | Case | Subject and owner | Status | Evidence or scope |
@@ -2483,7 +2507,7 @@ not undo the other consequences of granting it.
 | ED03 | Reveal Map and human assignment · S03 §3 | desktop checked | [Map visibility and human control](#map-visibility-and-human-control). |
 | ED04 | Year, funds and civilization edits · S03 §3 | desktop checked | [Civilization edits](#civilization-edits). |
 | ED05 | Research and technology edits · S03 §3 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
-| ED06 | Change Terrain or Destroy Units · S03 §§3–4 | open | — |
+| ED06 | Change Terrain or Destroy Units · S03 §§3–4 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
 | ED07 | Edit Unit · S03 §5 | open | — |
 | ED08 | Edit City · S03 §5 | open | — |
 | ED09 | Edit King · S03 §6 | open | — |
@@ -2597,8 +2621,8 @@ the specification does not remove the menu test.
 | 731 | ED05 | Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
 | 732 | ED05 | Ctrl+Shift+F6 | desktop checked | [Research and technology edits](#research-and-technology-edits). |
 | 740 | ED04 | Shift+F7 | desktop checked | [Civilization edits](#civilization-edits). |
-| 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | open | — |
-| 750 | ED06 | Ctrl+Shift+D | open | — |
+| 748 | ED06 | Shift+F8, Ctrl+Shift+F8 | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
+| 750 | ED06 | Ctrl+Shift+D | desktop checked | [Terrain and stack deletion](#terrain-and-stack-deletion). |
 | 752 | ED04 | Shift+F9 | desktop checked | [Civilization edits](#civilization-edits). |
 | 755 | ED07 | Ctrl+Shift+U | open | — |
 | 760 | ED08 | Ctrl+Shift+C | open | — |

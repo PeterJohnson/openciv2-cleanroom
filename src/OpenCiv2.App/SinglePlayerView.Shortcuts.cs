@@ -176,7 +176,7 @@ internal sealed partial class SinglePlayerView
             Refresh();
             return;
         }
-        var (route, available) = CommandRoute(command, control);
+        var (route, available) = CommandRoute(command, control, shortcut: e.KeyModifiers);
         DispatchCommand(control, menuGeneration, route, available, CurrentMenuContext(), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
     }
 

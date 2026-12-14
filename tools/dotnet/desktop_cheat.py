@@ -77,6 +77,66 @@ def check_mode(driver, window, wait, read, args, checks):
             click("civilization.apply")
             return wait(lambda s: s.get("editorStatus") == "Change applied.")
 
+        if args.editor_case == "ground":
+            def terrain():
+                panel = control("terrain.apply")
+                assert not panel["editorControls"]["terrain.repeat"]
+                capture("terrain", panel)
+                click("terrain.railroad")
+                click("terrain.apply")
+                applied = wait(lambda s: (s.get("editorStatus") or "").startswith("Applied at "))
+                assert applied["terrainFeatures"] & 12 == 12
+                capture("railroad", applied)
+                close()
+
+            def destroy(keyboard, count):
+                before = read()
+                if keyboard:
+                    driver.chord("Control_L", "d", shift=True)
+                else:
+                    menu("750")
+                effect = "editor.destruction.completed" if keyboard else "unit.focus.completed"
+                after = wait(lambda s: not s["editorOpen"] and s.get("command")
+                             and s["command"]["Correlation"] != (before.get("command") or {}).get("Correlation")
+                             and any(c["Name"] == effect for c in s["command"]["Committed"]))
+                assert len(after["play"]["Units"]) == len(before["play"]["Units"]) - count
+                if keyboard:
+                    assert after["cursor"] == before["cursor"]
+                else:
+                    assert after["cursor"] == active["cursor"]
+                capture(("key" if keyboard else "menu") + ("-stack" if count else "-empty"), after)
+
+            menu("748")
+            terrain()
+            driver.key("v")
+            time.sleep(.5)
+            driver.key("Right")
+            destination = wait(lambda s: s["cursor"] != active["cursor"])
+            previous = destination["play"]["Observation"]
+            driver.chord("Control_L", "F8", shift=True)
+            capture("repeat", wait(lambda s: not s["editorOpen"] and s["play"]["Observation"] != previous))
+            driver.chord("Shift_L", "F8")
+            reset = control("terrain.apply")
+            assert reset["terrainFeatures"] & 12 == 12 and not reset["editorControls"]["terrain.repeat"]
+            capture("terrain-reset", reset)
+            click("terrain.apply")
+            wait(lambda s: (s.get("editorStatus") or "").startswith("Applied at "))
+            close()
+            menu("748")
+            assert not control("terrain.apply")["editorControls"]["terrain.repeat"]
+            close()
+            for keyboard, count in ((True, 0), (True, 2), (False, 0), (False, 2)):
+                if read()["cursor"] == active["cursor"]:
+                    driver.key("v")
+                    time.sleep(.5)
+                    driver.key("Right")
+                    wait(lambda s: s["cursor"] != active["cursor"])
+                for i in range(count):
+                    menu("711")
+                    click("creation.create")
+                    wait(lambda s: (s.get("creationDraft") or {}).get("feedback") == "Unit created.")
+                    close()
+                destroy(keyboard, count)
         if args.editor_case == "knowledge":
             menu("731")
             initial = control("technology.complete-research")

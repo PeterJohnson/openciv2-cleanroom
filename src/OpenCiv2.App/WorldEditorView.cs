@@ -30,13 +30,17 @@ internal sealed partial class WorldEditorView : Border
     private DesktopWorldEditorAction? activeAction;
     private bool SingleAction => modeOnly || placing || choosingObserver || activeAction is
         DesktopWorldEditorAction.Turn or DesktopWorldEditorAction.Money or DesktopWorldEditorAction.Government or
-        DesktopWorldEditorAction.DestroyCivilization or DesktopWorldEditorAction.DestroyUnits or
+        DesktopWorldEditorAction.Terrain or DesktopWorldEditorAction.DestroyCivilization or
         DesktopWorldEditorAction.CompleteResearch or DesktopWorldEditorAction.Technologies;
     internal EditorTechnology? Technology => technologies.IsEffectivelyVisible ? technologies.Selection : null;
     internal string? ActionStatus => technologies.IsEffectivelyVisible ? ((TextBlock)technologies.Controls["feedback"]).Text
         : civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["feedback"]).Text
+        : terrain.IsEffectivelyVisible ? ((TextBlock)terrain.Controls["feedback"]).Text
         : destruction.IsEffectivelyVisible ? destruction.Warning ?? ((TextBlock)destruction.Controls["feedback"]).Text : null;
+    internal void ResetTerrain() => terrain.ResetFeatures();
+    internal bool RepeatTerrain(MapPoint point) => terrain.TryRepeat(point);
+    internal EditorTerrainFeatures? TerrainFeatures => terrain.IsEffectivelyVisible ? terrain.Applied : null;
     internal string? CivilizationDetails => civilizations.IsEffectivelyVisible
         ? ((TextBlock)civilizations.Controls["details"]).Text : null;
     internal string CreationFeedback => ((TextBlock)creation.Controls["feedback"]).Text ?? "";
@@ -113,7 +117,7 @@ internal sealed partial class WorldEditorView : Border
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
         scenario = new(editor, changed);
-        terrain = new(editor, changed);
+        terrain = new(editor, changed, icons);
         creation = new(editor, follow, changed, icons);
         destruction = new(editor, follow, changed);
         control = new(editor, changed, Close);
@@ -397,7 +401,7 @@ internal sealed partial class WorldEditorView : Border
             DesktopWorldEditorAction.Money => "Change money",
             DesktopWorldEditorAction.Government => "Force government",
             DesktopWorldEditorAction.DestroyCivilization => "Destroy civilization",
-            DesktopWorldEditorAction.DestroyUnits => "Destroy units",
+            DesktopWorldEditorAction.Terrain => "Change terrain",
             DesktopWorldEditorAction.Toggle => "Cheat mode",
             DesktopWorldEditorAction.CreateUnit => "Create unit",
             _ => $"World editor · {point.X}, {point.Y}"
@@ -427,7 +431,7 @@ internal sealed partial class WorldEditorView : Border
                         DesktopWorldEditorAction.CompleteResearch => "technology.complete-research",
                         DesktopWorldEditorAction.Technologies => "technology.knowledge",
                         DesktopWorldEditorAction.DestroyCivilization => "destruction.roster",
-                        DesktopWorldEditorAction.DestroyUnits => "destruction.units",
+                        DesktopWorldEditorAction.Terrain => Controls["terrain.chain"].IsEnabled ? "terrain.chain" : "terrain.terrain",
                         DesktopWorldEditorAction.Reveal or DesktopWorldEditorAction.Human => "control.roster",
                         DesktopWorldEditorAction.CreateUnit => "creation.type",
                         _ => Confirming ? "decline" : "close"

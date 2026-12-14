@@ -98,7 +98,6 @@ internal static partial class DesktopEditorChecks
                     (0x732, "Technologies and research", "technology.apply"),
                     (0x740, "Civilizations and turn", "civilization.government"),
                     (0x748, "Terrain and features", "terrain.apply"),
-                    (0x750, "Destroy units or civilization", "destruction.units"),
                     (0x752, "Civilizations and turn", "civilization.value"),
                     (0x755, "Tile objects", "operation"),
                     (0x760, "Tile objects", "operation"),
@@ -123,8 +122,6 @@ internal static partial class DesktopEditorChecks
                 }
                 Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && random == runtime.GameplayRandom.Capture()
                     && visualRandom == runtime.PresentationRandom.Capture(), "navigation and duplicate clicks preserve complete world and both RNG states");
-                Click(Open(0x750)); Press("destruction.units"); Press("destruction.cancel"); Press("close");
-                Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)), "cancelled destruction from the menu preserves the stack");
                 Click(Open(0x752)); ((TextBox)editor.Controls["civilization.value"]).Text = "1234"; Press("civilization.apply"); Press("close");
                 Require(game.Editor.InspectCivilizations()!.Civilizations.Single(c => c.Slot == game.Player.Identity.Observer).Treasury == 1234,
                     "menu treasury draft applies to the human civilization");
@@ -161,6 +158,20 @@ internal static partial class DesktopEditorChecks
                 var scenarioToggle = Open(0x801); Click(scenarioToggle); Click(scenarioToggle); Press("close");
                 Require(game.Editor.Status is { Enabled: true, EverCheated: true, Scenario: false }
                     && Directory.Exists(Path.Combine(home, "SCENARIO", "WORLD")), "duplicate Scenario toggle disables once and retains prior folder effects");
+                for (int attempt = 0; attempt < 2; ++attempt)
+                {
+                    presentation.Cursor = city.Position;
+                    Require(runtime.World.Entities.Units.Scanned.ToArray().Any(u => u.Token.Occupied && u.Position == city.Position)
+                        == (attempt == 0), "menu stack fixture occupied, then empty");
+                    var destroy = Open(0x750);
+                    Require(destroy.IsEnabled, "menu permits stack deletion on the cursor");
+                    Click(destroy);
+                    Require(!editor.IsVisible, "menu stack deletion bypasses the supplementary editor confirmation");
+                    for (int i = 0; i < 10; ++i) { view.Tick(false); }
+                    Require(!runtime.World.Entities.Units.Scanned.ToArray().Any(u => u.Token.Occupied && u.Position == city.Position)
+                        && view.Snapshot().Contains("unit.focus.completed", StringComparison.Ordinal),
+                        "menu deletion clears the entire stack and refocuses even for an empty tile");
+                }
                 var pending = game.Player.Submit(new(SinglePlayerSession.EditRates, new([])));
                 for (int i = 0; i < 10000 && pending.Interaction is null && !pending.Status.Terminal(); ++i)
                 { game.AdvanceOne(); pending = game.Player.Result(pending.Correlation.Command)!; }
@@ -185,6 +196,37 @@ internal static partial class DesktopEditorChecks
                 }
             }
             finally { window.Close(); }
+        });
+        FoundationSuite.WithGovernmentOwner(false, false, (game, runtime, _) =>
+        {
+            Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable menu deletion fixture");
+            using var recording = game.BeginNativeReplayRecording(new string('a', 64), new string('b', 64), new string('b', 64), compactAdvances: true);
+            var point = Enumerable.Range(0, runtime.World.Map.Geometry.Area).Select(runtime.World.Map.Geometry.Coordinates)
+                .First(p => !runtime.World.Entities.Units.Scanned.ToArray().Any(u => u.Token.Occupied && u.Position == p));
+            var revision = game.Editor.InspectControl()!.Revision;
+            var submitted = game.Editor.SubmitDestruction(new(revision, point, Refocus: true));
+            Require(submitted.Status == CommandStatus.Pending && !game.Player.Commands().Any(c => c.Name.Contains("editor", StringComparison.Ordinal)),
+                "menu deletion stays on the trusted editor port");
+            var saved = NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
+            void Finish(SinglePlayerGame current)
+            {
+                var id = submitted.Correlation.Command;
+                for (int i = 0; i < 1000 && !current.Player.Result(id)!.Status.Terminal(); ++i)
+                { current.AdvanceOne(); }
+                var receipt = current.Player.Result(id)!;
+                Require(receipt.Status == CommandStatus.Completed && receipt.Committed.Count(e => e.Name == "unit.focus.completed") == 1,
+                    "menu destruction refocuses once");
+            }
+            Finish(game);
+            var world = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var document = NativeScenarioReplayCodec.Decode(NativeScenarioReplayCodec.Encode(recording.Capture()));
+            FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) =>
+            {
+                Finish(restored.Game);
+                Require(world.AsSpan().SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)), "restored menu destruction preserves focus");
+            });
+            FoundationSuite.WithReplayedNativeScenario(document, (_, target) =>
+                Require(world.AsSpan().SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)), "replayed menu destruction preserves focus"));
         });
         void Require(bool condition, string message)
         { if (!condition) { throw new InvalidOperationException(message); } checks.Add("classic-world-menu: " + message); }

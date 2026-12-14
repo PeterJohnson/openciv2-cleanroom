@@ -25,10 +25,7 @@ internal sealed class DestructionEditorPanel : StackPanel
     internal void SelectForm(DesktopWorldEditorAction? action)
     {
         roster.IsVisible = action == DesktopWorldEditorAction.DestroyCivilization;
-        subject.IsVisible = nation.IsVisible = action != DesktopWorldEditorAction.DestroyUnits;
-        civilization.IsVisible = nation.IsVisible && !roster.IsVisible;
-        units.IsVisible = location.IsVisible = action != DesktopWorldEditorAction.DestroyCivilization;
-        reload.IsVisible = units.IsVisible && nation.IsVisible;
+        civilization.IsVisible = units.IsVisible = location.IsVisible = reload.IsVisible = !roster.IsVisible;
         civilization.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
     }
     private MapPoint position;

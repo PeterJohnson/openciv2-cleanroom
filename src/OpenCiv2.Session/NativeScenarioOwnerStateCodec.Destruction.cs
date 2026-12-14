@@ -44,12 +44,13 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     private static void ValidateDestructionRequest(CommandRequest request, CommandDescriptor descriptor)
     {
-        Require(descriptor == SessionRuntime.EditorDestructionDescriptor && request.Name == SessionRuntime.EditorDestruction
+        bool refocus = descriptor == SessionRuntime.EditorMenuDestructionDescriptor;
+        Require((refocus || descriptor == SessionRuntime.EditorDestructionDescriptor) && request.Name == SessionRuntime.EditorDestruction
             && CommandDescriptor.ValidateValues(descriptor.Arguments, request.Arguments) is null, "invalid destruction editor request");
         var edit = LocalGameplaySession.DestructionRequest(request);
         var owner = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "owner")).Value;
         Require(edit.Civilization is { } civilization
-            ? civilization.Value is > 0 and < EntityLimits.Civilizations && edit.Cursor == default
+            ? !refocus && civilization.Value is > 0 and < EntityLimits.Civilizations && edit.Cursor == default
             : owner.Value == 0, "invalid destruction editor operands");
     }
     internal static void ValidateDestructionCommand(PendingDestructionCommand command)

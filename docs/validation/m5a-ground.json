@@ -1,0 +1,316 @@
+[
+  {
+    "report": "build/m5a/gesture800-mode21.json",
+    "sha256": "2c3b8abe476b87102a0f1d2265f8b659e862caad2df3f1709638864405e884e7",
+    "count": 14,
+    "build": "45a26293d89f6ec863ec9c9a75f2281a2efb39036408ca48eb78d48b186e1084",
+    "sdk": "11.0.101",
+    "driver": "f3cb40dd8eabc5c664fc56f32fb29ddae8c2028eb5d2b0570c65c0e50d2ba722",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "d169621ec98eb1d5d0c553d3a5a05b1bfb27e6c1d315300510d410fe1b9c3169",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "d429a15645913bacc73fd0c883a6257b88d3fade4fe810c4d1a17d4568954d55",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain",
+        "sha256": "2139cbef2ab376eaa9a4f5c7b82d32faefb0b0ec097b5a67eabff8a3c59b5863",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "railroad",
+        "sha256": "d7c4f83631f85e9c47aa6d17ae785b7e27aa925c663e41d2a82e5ca2c3bb7c31",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "repeat",
+        "sha256": "20339e32d9c30c54de16200d43df826223878c81d01449a10c7c44e6922a5355",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain-reset",
+        "sha256": "0e6c677d322294b8caeaaf62bf695d4e81aacab73de05aaead10a4f82fe10eee",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "key-empty",
+        "sha256": "0eacd41fd14b4d4ee96bffd361d361dbebd61c0883e5193593057662236fc06f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "key-stack",
+        "sha256": "8610443b152884ced82dc837a6e76bbc14376cfeb1894202661e7a3efd6cdf48",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "menu-empty",
+        "sha256": "7f1e449703eca97443cbbc64eeda97b718f8c435b55be214173fef2fe730c2cb",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "menu-stack",
+        "sha256": "312cbccd23e4b46a8431c3142cc80228b4095fa22449ec0174b59b10c1c29e29",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  },
+  {
+    "report": "build/m5a/gesture1200-mode21.json",
+    "sha256": "9212143dcd1a0b1c34bad93f825c18c3ad4a08d04a53cd8347a89a8e048fd499",
+    "count": 14,
+    "build": "45a26293d89f6ec863ec9c9a75f2281a2efb39036408ca48eb78d48b186e1084",
+    "sdk": "11.0.101",
+    "driver": "f3cb40dd8eabc5c664fc56f32fb29ddae8c2028eb5d2b0570c65c0e50d2ba722",
+    "content": "3d059e41e8ab512ccb9bb19830074920117ef6a16152d961a0d109e28703021f",
+    "fixture": null,
+    "checks": [
+      {
+        "name": "cheat-warning",
+        "sha256": "a80f796028640081bc810b3911db4f470eaf60d81665bdc8b273060f3c8ed2e2",
+        "mode": {
+          "Enabled": false,
+          "EverCheated": false
+        },
+        "view": null,
+        "title": "Cheat mode"
+      },
+      {
+        "name": "cheat-enabled",
+        "sha256": "6ccf4f88f19c7ec635310add9d804652acca26a20ea0fa4a9e0f839a6bcbf266",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain",
+        "sha256": "0d181f5f321309bd870ef2c89dbe59d381d6a4352c0e011f79db59a9df549232",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "railroad",
+        "sha256": "76fdf2d00007750f8b810a84e7bf59f9a9e9a3ea8f1c7a6ab34c066885fb76c4",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "repeat",
+        "sha256": "de24b18ae426cfc9fd670f78dfd6e7fb783025b9835bad0d39d37a05b3d90650",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "terrain-reset",
+        "sha256": "8f90941a272abf1ca7929561d4fa9561f2e1b2a1e30f7f7c8daf4e1280f1903a",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": "Change terrain"
+      },
+      {
+        "name": "key-empty",
+        "sha256": "2463a13054df9a15d075470c9b50cdb6821626990a1684b407739bbad3c66ef9",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "key-stack",
+        "sha256": "37944f6186f7e6f5c9fdb845febd812c540fa76e5f5080214cc78fb97d371a01",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "menu-empty",
+        "sha256": "4486c74ba984fda1c57b04759dd1e8cdf0a4eb023f16a33464209a96e13818e6",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      },
+      {
+        "name": "menu-stack",
+        "sha256": "ec90db6be5e62f6f12435867fa8f473e32ab536d59c15034be650bf92c68904f",
+        "mode": {
+          "Enabled": true,
+          "EverCheated": true
+        },
+        "view": {
+          "Revealed": false,
+          "ViewCivilization": null,
+          "LocalHuman": 1,
+          "PlayerActive": true
+        },
+        "title": null
+      }
+    ]
+  }
+]

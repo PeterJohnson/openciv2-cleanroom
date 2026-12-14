@@ -13,18 +13,43 @@ internal sealed class TerrainEditorPanel : StackPanel
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ComboBox chain = new() { MinWidth = 240 };
     private readonly ComboBox terrain = new() { MinWidth = 240 };
-    private readonly StackPanel features = new() { Spacing = 4 };
+    private readonly WrapPanel features = new();
+    private readonly Grid preview = new() { Width = 96, Height = 48 };
+    private readonly RuleIconSource? icons;
+    internal string Current => details.Text ?? "";
+    internal EditorTerrainFeatures? Applied => inspection?.Features;
+    internal void ResetFeatures() => lastFeatures = null;
+    internal bool TryRepeat(MapPoint point)
+    {
+        if (lastFeatures is null || editor.InspectTerrain(point) is not { Ocean: false } current)
+        { return false; }
+        position = point;
+        return Commit(new(TerrainWorldEditKind.Features, current.Revision, point, null, (int)lastFeatures.Value));
+    }
     private readonly Button apply, prepare, replace, repeat;
     private readonly Dictionary<EditorTerrainFeatures, CheckBox> checks = [];
     private WorldEditorTerrain? inspection;
     private EditorTerrainFeatures? lastFeatures;
     private MapPoint position;
     internal Dictionary<string, Control> Controls { get; } = [];
-    internal TerrainEditorPanel(IWorldEditor editor, Action changed)
+    internal TerrainEditorPanel(IWorldEditor editor, Action changed, RuleIconSource? icons = null)
     {
         this.editor = editor;
+        this.icons = icons;
+        terrain.SelectionChanged += (_, _) =>
+        {
+            preview.Children.Clear();
+            if (terrain.SelectedIndex < 0 || icons is null)
+            { return; }
+            foreach (var layer in icons.Terrain(terrain.SelectedIndex))
+            {
+                var icon = new RuleIconControl { Width = 96, Height = 48 };
+                icon.Show(layer, terrain.SelectedItem?.ToString() ?? "Terrain");
+                preview.Children.Add(icon);
+            }
+        };
         this.changed = changed;
-        Spacing = 10;
+        Spacing = 6;
         Add("chain", chain);
         Add("terrain", terrain);
         Add("feedback", feedback);
@@ -33,7 +58,7 @@ internal sealed class TerrainEditorPanel : StackPanel
         Children.Add(chain);
         foreach (var choice in Enum.GetValues<EditorTerrainFeatures>().Where(c => c != EditorTerrainFeatures.None))
         {
-            var check = new CheckBox { Content = choice.ToString() };
+            var check = new CheckBox { Content = choice.ToString(), MinWidth = 125 };
             checks.Add(choice, check);
             Add(choice.ToString().ToLowerInvariant(), check);
             features.Children.Add(check);
@@ -44,7 +69,8 @@ internal sealed class TerrainEditorPanel : StackPanel
         repeat = Button("repeat", "Repeat last features", Repeat);
         Children.Add(new WrapPanel { Children = { apply, prepare, repeat } });
         Children.Add(new TextBlock { Text = "Full terrain replacement keeps features and exploration. Choosing the original terrain keeps an applied irrigation choice.", TextWrapping = TextWrapping.Wrap });
-        Children.Add(terrain);
+        DockPanel.SetDock(preview, Dock.Right);
+        Children.Add(new DockPanel { Children = { preview, terrain } });
         replace = Button("replace", "Replace terrain", () => Apply(TerrainWorldEditKind.Terrain));
         Children.Add(new WrapPanel { Children = { replace, Button("cancel", "Cancel draft", () => Load(position)), Button("reload", "Reload tile", () => Load(position)) } });
         Children.Add(feedback);
@@ -72,6 +98,7 @@ internal sealed class TerrainEditorPanel : StackPanel
         chain.IsEnabled = features.IsEnabled = apply.IsEnabled = prepare.IsEnabled = land;
         replace.IsEnabled = inspection is not null;
         repeat.IsEnabled = land && lastFeatures is not null;
+        repeat.IsVisible = lastFeatures is not null;
         details.Text = inspection is null ? "Terrain editing is unavailable here. City tiles and invalid irrigation chains cannot be edited."
             : $"Tile {point.X}, {point.Y} · {inspection.Types[inspection.OriginalTerrain].Name}";
     }
@@ -96,7 +123,7 @@ internal sealed class TerrainEditorPanel : StackPanel
 
         Commit(new(TerrainWorldEditKind.Features, current.Revision, position, null, (int)saved));
     }
-    private void Commit(TerrainWorldEdit edit)
+    private bool Commit(TerrainWorldEdit edit)
     {
         var result = editor.ApplyTerrain(edit);
         if (result.Accepted)
@@ -108,11 +135,12 @@ internal sealed class TerrainEditorPanel : StackPanel
 
             Load(position);
             changed();
-            feedback.Text = "Applied. Cancelling later drafts keeps this change.";
+            feedback.Text = $"Applied at {position.X}, {position.Y}. Cancel keeps this change.";
         }
         else
         {
             feedback.Text = result.Code == "stale_target" ? "The game changed. Reload before applying this draft." : "This terrain edit is unavailable. Reload and check the tile.";
         }
+        return result.Accepted;
     }
 }

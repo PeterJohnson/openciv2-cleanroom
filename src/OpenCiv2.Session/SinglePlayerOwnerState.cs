@@ -245,7 +245,7 @@ public sealed partial class SessionRuntime
                 : command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
                 : command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
                 : command.Request.Name == EditorUnitCreation ? state.SinglePlayer!.EditorUnitCreationDefinition()
-                : command.Request.Name == EditorDestruction ? state.SinglePlayer!.EditorDestructionDefinition()
+                : command.Request.Name == EditorDestruction ? state.SinglePlayer!.EditorDestructionDefinition(command.Descriptor == EditorMenuDestructionDescriptor)
                 : command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
                 : state.Definitions.GetValueOrDefault(command.Request.Name);
             if (definition is null || definition.Descriptor != command.Descriptor
@@ -281,8 +281,9 @@ public sealed partial class SessionRuntime
         { commands.Add(RestoreRateEditCommand(rates)); }
         if (saved.Destruction is { } destruction)
         {
-            var record = new CommandRecord(destruction.Actor, destruction.Request, state.SinglePlayer!.EditorDestructionDefinition(), destruction.Update)
-            { Continuation = destruction.Destruction is { } retained ? state.SinglePlayer.RestoreDestruction(destruction.Request, retained) : null };
+            bool refocus = destruction.Descriptor == EditorMenuDestructionDescriptor;
+            var record = new CommandRecord(destruction.Actor, destruction.Request, state.SinglePlayer!.EditorDestructionDefinition(refocus), destruction.Update)
+            { Continuation = destruction.Destruction is { } retained ? state.SinglePlayer.RestoreDestruction(destruction.Request, retained, refocus) : null };
             record.Effects.AddRange(destruction.Update.Committed);
             commands.Add(record);
         }

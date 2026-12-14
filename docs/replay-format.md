@@ -925,7 +925,7 @@ Replay uses the trusted destruction port, then the ordinary retained lifecycle
 advances and private replies. Admission receipts and command/world/process/RNG
 boundaries are audited without granting player or scenario authority. Completed
 destruction commands restore in native ordinary/scenario owners. Pending native
-destruction checkpoints are not yet admitted; replay from a settled initial
+destruction checkpoints were outside version 19. Replay from a settled initial
 owner can execute the complete retained command.
 
 ## Version 20: trusted human-control and reveal editing
@@ -1609,3 +1609,19 @@ The new admission flag is absent from live edit requests and grants no scenario,
 player or file access. Physical sheet cells and stored OC2GFX01 keys are unchanged;
 archives need no migration. Initial and accepted relief presentation uses the
 corrected P03/S04 bank mapping, independent of replay's historical admission mode.
+
+### Menu stack deletion (version 40)
+
+Version 40 adds owner-input tag 46 for the P05 menu request to destroy
+the cursor stack and then run U04 `focusActive(0)`. It uses the exact
+tag 20 payload, including both optional fields so rejected drafts round
+trip. Only cursor requests can be accepted with refocus. Tag 20 still
+means deletion without refocus, including Ctrl+Shift+D and the supplementary
+editor. Tapes without the new input keep their previous encoding.
+
+The trusted destruction port owns both steps. A successful menu deletion
+appends one focus operation to the same command, even on an empty square.
+Its native descriptor is `editor.destruction` version 2. Version 1 retains
+the previous behavior. Neither descriptor is offered to player or scenario
+clients. The descriptor distinguishes the two requests across a queued
+native save. Existing capture limits apply while a child decision is live.

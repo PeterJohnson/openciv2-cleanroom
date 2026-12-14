@@ -99,7 +99,7 @@ internal static class BundledDesktopMenu
         0x732 => "Edit tech&nologies…|Ctrl+Shift+F6",
         0x740 => "Force &government…|Shift+F7",
         0x748 => "Change &terrain…|Shift+F8",
-        0x750 => "&Destroy units…|Ctrl+Shift+D",
+        0x750 => "&Destroy units|Ctrl+Shift+D",
         0x752 => "Change &money…|Shift+F9",
         0x755 => "Ed&it unit…|Ctrl+Shift+U",
         0x760 => "Edit city (&B)…|Ctrl+Shift+C",
