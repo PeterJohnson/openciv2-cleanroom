@@ -18,7 +18,7 @@ and return point. Local denial remains required on peer-only rows.
 | M5a-03 | Complete city management | desktop checked | [City input](#city-input). [Details](#city-details) added. [Cycling](#worker-exercise) checked. [City unit orders](#city-unit-orders) checked. [Production](#production-chooser) and [transactions](#production-advice-and-transactions) checked. [City turn review](#city-turn-review) checked. [Wonder races](#wonder-races) checked. [Capture and capital](#capture-and-capital) checked. [Turn news](#turn-news) checked. [Hotseat input](#hotseat-city-management) checked. Independent play remains in M5a-07. |
 | M5a-04 | Map, status and orders | open | [Turn layout](#turn-layout). [Coordinate orders](#coordinate-orders). [Stack and city orders](#stack-and-city-orders). [Paradrop](#paradrop). [Turn flow](#turn-flow). [Motion comparison](#motion-comparison). [Display layers](#display-layers). [Trade links](#trade-links). Live opponent pacing review remains. |
 | M5a-05 | Complete dialog and report coverage | open | [Civilopedia](#civilopedia), [Throne room](#throne-room), [High Council](#high-council), [Spaceships](#spaceships) and [scores](#scores-and-retirement). Other specialized views and nested choices remain. |
-| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. Full route sweep open. |
+| M5a-06 | Complete menus and hotkeys | open | [Command state](#command-state) and [stack and city orders](#stack-and-city-orders) landed. [Bundled menus](#bundled-menus) checked. [Keyboard aliases](#keyboard-aliases). Full route sweep open. |
 | M5a-07 | Desktop play review | open | All six live runs and independent comparisons |
 
 ## Baseline
@@ -2616,6 +2616,26 @@ the source directory, a literal ampersand and keyboard selection. The
 first advisor process was terminated. Its isolated rerun passed.
 See [Options and privacy](#options-and-privacy), [Event authoring](#event-authoring)
 and [File selection](#file-selection) for field, list and numeric controls.
+
+## Keyboard aliases
+
+[X11 runs](validation/m5a-input-aliases.json) at both sizes with
+`--order aliases` enable Enter closes city, switch to View and compare
+all eight directions and their keypad keys against P05 coordinates,
+unit records and the observation revision. Caps Lock+C opens Find City.
+Space opens Harbor. Cycle Harbor and Juniper using arrows and keypad
+2/4/6/8. Return dismisses City View alone. The pilot ignored Shift+X
+because the handler rejected all modified keys. The corrected city
+handler accepts shifted letters with the existing editing and modal
+guards. Shift+X closes the city. Repeated Shift+V returns to Move once.
+
+The first extended opening left keyboard navigation on a menu after
+ending turns with the button. The intended road command reached the
+Revolution question. Keep government returned to play. End turn now
+focuses the map before submission can disable its button. In both
+`--turn wait` runs click End turn, verify map focus and move the View
+cursor one tile west without changing any unit. [Control checks](validation/m5a-keyfocus-controls.json)
+include binding, hotseat, 1,591 advisor and 396 bundled checks.
 
 ## Dialogs
 

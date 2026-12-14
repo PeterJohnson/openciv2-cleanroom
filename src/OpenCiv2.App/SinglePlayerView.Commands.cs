@@ -29,7 +29,13 @@ internal sealed partial class SinglePlayerView
         void Register(CommandGroup group, string id, string label, Action execute) =>
             gameCommands.Add(id, new(group, label, execute));
 
-        Register(CommandGroup.Turn, "end", "End turn", () => Submit(SinglePlayerSession.EndTurn));
+        Register(CommandGroup.Turn, "end", "End turn", () =>
+        {
+            // The submitting button becomes disabled while the turn resolves.
+            // Leave the next arrow with the map, not the first menu heading.
+            map.Focus();
+            Submit(SinglePlayerSession.EndTurn);
+        });
         string[] directions = ["NE", "E", "SE", "S", "SW", "W", "NW", "N"];
         for (int i = 0; i < directions.Length; ++i)
         {

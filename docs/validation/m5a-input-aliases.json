@@ -1,0 +1,456 @@
+[
+  {
+    "path": "build/m5a/motionaliases800-4/receipt.json",
+    "sha256": "3d13d8d1d932cffe5be795e7b51d957f17b27c45b6cced9e9447b3751787fba2",
+    "driver": "14ae158dbf0304d24dff76f1be09eaaf663ab3d64b7c26792092c8e9d2027e93",
+    "fixture": "c6c7175bc6b59cebcc1b6c5eb73c653146679a7c7e63c3f2c1105dea7979f7fa",
+    "checks": [
+      {
+        "name": "view-Prior",
+        "cursor": {
+          "X": 23,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-Right",
+        "cursor": {
+          "X": 25,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-Next",
+        "cursor": {
+          "X": 26,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-Down",
+        "cursor": {
+          "X": 26,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-End",
+        "cursor": {
+          "X": 25,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-Left",
+        "cursor": {
+          "X": 23,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-Home",
+        "cursor": {
+          "X": 22,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-Up",
+        "cursor": {
+          "X": 22,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-KP_9",
+        "cursor": {
+          "X": 23,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-KP_6",
+        "cursor": {
+          "X": 25,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-KP_3",
+        "cursor": {
+          "X": 26,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-KP_2",
+        "cursor": {
+          "X": 26,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-KP_1",
+        "cursor": {
+          "X": 25,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-KP_4",
+        "cursor": {
+          "X": 23,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-KP_7",
+        "cursor": {
+          "X": 22,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-KP_8",
+        "cursor": {
+          "X": 22,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-cursor",
+        "sha256": "2fb466abd971b7f5fbfee497a317a3ddc26b533ed65c363162cf8decbfc6b5bd",
+        "size": "800x600"
+      },
+      {
+        "name": "caps-find",
+        "sha256": "17cd0ef1abe6f2a99833f1e2c94b722aae11d93f63976ff25daddcdf52295b9a",
+        "size": "800x600"
+      },
+      {
+        "name": "city-KP_2",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-KP_4",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-KP_6",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-KP_8",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-Down",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-Left",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-Right",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-Up",
+        "city": "Harbor"
+      },
+      {
+        "name": "cycled",
+        "sha256": "d1be54b408afe80939dd83ab91f4e46187e38e52cc3ef20fcb66dda485baa9da",
+        "size": "800x600"
+      },
+      {
+        "name": "return-map",
+        "sha256": "bf54901e14bffbaa1858187862470e31eaf8f37efbaf94e6b86eded094186b87",
+        "size": "800x600"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc"
+  },
+  {
+    "path": "build/m5a/motionaliases1200-4/receipt.json",
+    "sha256": "29bb6f7453b3557d7370866d5345c0762cf7961c4072073d43ef0e8b3c2c4543",
+    "driver": "14ae158dbf0304d24dff76f1be09eaaf663ab3d64b7c26792092c8e9d2027e93",
+    "fixture": "2b9a1dd670c9d573afe1c68398fba6fc465b2364ad32133ec658d20286547b2d",
+    "checks": [
+      {
+        "name": "view-Prior",
+        "cursor": {
+          "X": 23,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-Right",
+        "cursor": {
+          "X": 25,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-Next",
+        "cursor": {
+          "X": 26,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-Down",
+        "cursor": {
+          "X": 26,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-End",
+        "cursor": {
+          "X": 25,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-Left",
+        "cursor": {
+          "X": 23,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-Home",
+        "cursor": {
+          "X": 22,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-Up",
+        "cursor": {
+          "X": 22,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-KP_9",
+        "cursor": {
+          "X": 23,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-KP_6",
+        "cursor": {
+          "X": 25,
+          "Y": 19
+        }
+      },
+      {
+        "name": "view-KP_3",
+        "cursor": {
+          "X": 26,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-KP_2",
+        "cursor": {
+          "X": 26,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-KP_1",
+        "cursor": {
+          "X": 25,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-KP_4",
+        "cursor": {
+          "X": 23,
+          "Y": 23
+        }
+      },
+      {
+        "name": "view-KP_7",
+        "cursor": {
+          "X": 22,
+          "Y": 22
+        }
+      },
+      {
+        "name": "view-KP_8",
+        "cursor": {
+          "X": 22,
+          "Y": 20
+        }
+      },
+      {
+        "name": "view-cursor",
+        "sha256": "dad18cd58eddfeb9fe4bd02a84575e3e82b532f00bc73d2403425f613267e009",
+        "size": "1200x850"
+      },
+      {
+        "name": "caps-find",
+        "sha256": "781d6bb20d4bcfd82183a178c975385a7af85bf53f7fd6845f8cfc2e8006520f",
+        "size": "1200x850"
+      },
+      {
+        "name": "city-KP_2",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-KP_4",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-KP_6",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-KP_8",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-Down",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-Left",
+        "city": "Harbor"
+      },
+      {
+        "name": "city-Right",
+        "city": "Juniper"
+      },
+      {
+        "name": "city-Up",
+        "city": "Harbor"
+      },
+      {
+        "name": "cycled",
+        "sha256": "3b0b1b9d56079ed621b97c99f27ad19deef7f40d2184876f1ff3de7d963a3d5d",
+        "size": "1200x850"
+      },
+      {
+        "name": "return-map",
+        "sha256": "1cf9d44d5e3ea329242dca03bbfd8c9eb7f527ec2566ed051260f019c4e0c93e",
+        "size": "1200x850"
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc"
+  },
+  {
+    "path": "build/m5a/motionwait800-4/receipt.json",
+    "sha256": "09aa0b15eeea1e0adcfb3027cf3f4df57c9eb482a802df412bcd5115280f9edd",
+    "driver": "14ae158dbf0304d24dff76f1be09eaaf663ab3d64b7c26792092c8e9d2027e93",
+    "fixture": "cf7f9e24a1959a671260d5a487acb1861a458834cd1169a7505c0edfe7722ae1",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "fe4016b161dc733e478bf360cefc11486b3edf9c279d3bc2cf3ac877862e055a",
+        "size": "800x600"
+      },
+      {
+        "name": "manual-wait",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "f66aa8b64666b9d5fee1827cf4d3b7214627070b88d142dd3041f3b37ee33ed8",
+        "size": "800x600"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "870c61db8326117d5b7892d504979fe8001386186588bf4cd39bc7d34f7dd8c6",
+        "size": "800x600"
+      },
+      {
+        "name": "end-button-focus",
+        "before": {
+          "X": 22,
+          "Y": 20
+        },
+        "after": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc"
+  },
+  {
+    "path": "build/m5a/motionwait1200-4/receipt.json",
+    "sha256": "6111a565c9351be5c89b7b60cc5ab49a08feb34c8e23ad3ce7c4d82108af9990",
+    "driver": "14ae158dbf0304d24dff76f1be09eaaf663ab3d64b7c26792092c8e9d2027e93",
+    "fixture": "2dc97109e4f19b46bf98093e65aa2434541e6f7653bb94451543db3924ae0bce",
+    "checks": [
+      {
+        "name": "start",
+        "sha256": "b4a1b71622d83f6e2169027837fe4bc496fb8a89ea031801c89206c0249f676f",
+        "size": "1200x850"
+      },
+      {
+        "name": "manual-wait",
+        "options": {
+          "Wait": true,
+          "EndOfTurn": true,
+          "ResumeMovement": false
+        },
+        "strip": "End of turn  \u00b7  Review your cities or finish the turn"
+      },
+      {
+        "name": "waiting",
+        "sha256": "1002b4941c4a133f3e11199ca72ba5832071c4d7ccf7408140f6dc24230884c1",
+        "size": "1200x850"
+      },
+      {
+        "name": "accept-wait-without-ending-phase"
+      },
+      {
+        "name": "manual-advance",
+        "turn": 2,
+        "prompt": null
+      },
+      {
+        "name": "manual-advance",
+        "sha256": "59d037a7f6f3b49932c5130698f3bf0cfbb87943f082421b895a714120ab776b",
+        "size": "1200x850"
+      },
+      {
+        "name": "end-button-focus",
+        "before": {
+          "X": 22,
+          "Y": 20
+        },
+        "after": {
+          "X": 20,
+          "Y": 20
+        }
+      }
+    ],
+    "sdk": "11.0.101",
+    "build": "2b2d5e69e24b5b8e91356b657ac64d4f22f76d673193560455c7d822143461fc"
+  }
+]

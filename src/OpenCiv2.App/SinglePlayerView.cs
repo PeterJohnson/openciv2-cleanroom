@@ -519,7 +519,10 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement.Focusable = true;
         cityManagement.KeyDown += (_, key) =>
         {
-            if (key.KeyModifiers != KeyModifiers.None || key.Handled || !cityManagement.IsEffectivelyVisible
+            // P05 city letters are case-insensitive. Preserve modified navigation
+            // and editing gestures for their focused control.
+            bool shiftedLetter = key.KeyModifiers == KeyModifiers.Shift && key.Key is >= Key.A and <= Key.Z;
+            if ((key.KeyModifiers != KeyModifiers.None && !shiftedLetter) || key.Handled || !cityManagement.IsEffectivelyVisible
                 || !cityManagement.IsEffectivelyEnabled || dialog.IsVisible || optionPanel.IsVisible || finder.IsVisible
                 || boundPlayer is not { } player)
             {

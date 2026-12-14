@@ -1659,6 +1659,67 @@ def check_site(driver, window, wait, read, capture, checks, variant):
         checks.append(dict(name=variant,reason=failed['strip'],cities=len(initial)))
 
 
+def check_aliases(driver, window, wait, read, capture, checks):
+    initial = wait(lambda s: s["mode"] == "MoveUnits" and s["play"]["CanAct"])
+    driver.chord("Control_L", "o")
+    field = wait(lambda s: "options.field.10" in (s.get("optionFields") or {}))["optionFields"]["options.field.10"]
+    if not field["value"]:
+        driver.click(window, field["box"])
+        wait(lambda s: s["optionFields"]["options.field.10"]["value"])
+    driver.click(window, read()["optionFields"]["options.apply"]["box"])
+    wait(lambda s: not s["optionsOpen"])
+    driver.key("v")
+    view = wait(lambda s: s["mode"] == "View")
+    origin = view["cursor"]
+    directions = (("Prior", 9, 1, -1), ("Right", 6, 2, 0), ("Next", 3, 1, 1), ("Down", 2, 0, 2),
+                  ("End", 1, -1, 1), ("Left", 4, -2, 0), ("Home", 7, -1, -1), ("Up", 8, 0, -2))
+    for keypad in (False, True):
+        if keypad:
+            driver.key("Num_Lock")
+        x, y = origin["X"], origin["Y"]
+        for key, number, dx, dy in directions:
+            name = "KP_" + str(number) if keypad else key
+            x, y = x + dx, y + dy
+            driver.key(name)
+            current = wait(lambda s: s["cursor"] == {"X": x, "Y": y})
+            assert current["play"]["Observation"] == view["play"]["Observation"]
+            assert current["play"]["Units"] == initial["play"]["Units"]
+            checks.append(dict(name="view-" + name, cursor=current["cursor"]))
+        assert current["cursor"] == origin
+    capture("view-cursor")
+    driver.key("Caps_Lock")
+    driver.key("c")
+    wait(lambda s: s.get("findResults"))
+    capture("caps-find")
+    driver.key("Escape")
+    wait(lambda s: not s.get("findResults"))
+    driver.key("Caps_Lock")
+    driver.key("space")
+
+    def at(name):
+        return wait(lambda s: s.get("cityOpen") and ((s.get("city") or {}).get("City") or {}).get("Name") == name)
+
+    at("Harbor")
+    for index, name in enumerate(("KP_2", "KP_4", "KP_6", "KP_8", "Down", "Left", "Right", "Up")):
+        driver.key(name)
+        city = "Juniper" if index % 2 == 0 else "Harbor"
+        result = at(city)
+        assert result["play"]["Units"] == initial["play"]["Units"]
+        checks.append(dict(name="city-" + name, city=city))
+    capture("cycled")
+    driver.key("Num_Lock")
+    driver.key("v")
+    wait(lambda s: s.get("panorama"))
+    driver.key("Return")
+    wait(lambda s: s.get("cityOpen") and not s.get("panorama"))
+    driver.chord("Shift_L", "x")
+    wait(lambda s: not s.get("cityOpen") and s["mode"] == "View")
+    driver.chord("Shift_L", "v", repeat=True)
+    end = wait(lambda s: s["mode"] == "MoveUnits")
+    assert end["play"]["Units"] == initial["play"]["Units"]
+    capture("return-map")
+
+
 def check_order(driver, window, wait, read, capture, checks, variant):
     initial = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mode') == 'MoveUnits')
     active = initial['play']['ActiveUnit']
@@ -2371,6 +2432,13 @@ def check_turn(driver, window, wait, read, capture, checks, variant, route):
     assert manual['play']['Turn'] == play['Turn'] + 1
     checks.append(dict(name='manual-advance',turn=manual['play']['Turn'],prompt=manual.get('prompt')))
     capture('manual-advance')
+    if variant == "wait":
+        ready = wait(lambda s: s["mode"] == "View" and s["mapFocused"])
+        driver.key("Left")
+        moved = wait(lambda s: s["cursor"] != ready["cursor"])
+        assert moved["cursor"] == {"X": ready["cursor"]["X"] - 2, "Y": ready["cursor"]["Y"]}
+        assert moved["play"]["Units"] == ready["play"]["Units"]
+        checks.append(dict(name="end-button-focus", before=ready["cursor"], after=moved["cursor"]))
 
 
 def main():
@@ -2407,7 +2475,7 @@ def main():
     variants.add_argument('--encounter',choices=['steady','expel','unnamed','challenge','standdown','outside','overrule','reprisal','truce','stackwin','lostattack','chieftain','swift','customsound','badwave','obscured','reduced','declinespecial','shield','special'])
     variants.add_argument('--market',choices=['market','unseen','notrade','investigated','ownvisit'])
     variants.add_argument('--site',choices=['settle','last','join','crowded','adjacent','sea','capacity'])
-    variants.add_argument('--order', choices=['links','gap','rehome','tradehome','credit','return','remove'])
+    variants.add_argument('--order', choices=['aliases','links','gap','rehome','tradehome','credit','return','remove'])
     variants.add_argument('--reload', action='store_true')
     variants.add_argument('--drop', choices=('base', 'field', 'moved', 'trooper'))
     parser.add_argument('--adapter', required=True, nargs=argparse.REMAINDER)
@@ -2420,6 +2488,8 @@ def main():
     snapshot.unlink(missing_ok=True)
     (root / 'receipt.json').unlink(missing_ok=True)
     variant = args.industry if args.industry in ("race","advice","sell","poor","disorder","purchase") else "industry" if args.industry else "garrison" if args.garrison else args.radius or args.village or args.stop or args.encounter or args.market or args.landing or args.lift or args.site or args.order or args.foreign or args.defense or args.turn or args.drop or args.throne or args.ship or args.cargo or ('future' if args.research=='future' else None)
+    if variant == "aliases":
+        variant = "rehome"
     if variant == "steady":
         # Same position as the reduced-motion pass. Leave motion enabled.
         variant = "reduced"
@@ -2535,6 +2605,8 @@ def main():
                 check_site(driver, window, wait, read, capture, checks, args.site)
             elif args.work:
                 check_work(driver, window, wait, read, capture, checks, args.work, args.route, root, args.probe)
+            elif args.order == "aliases":
+                check_aliases(driver, window, wait, read, capture, checks)
             elif args.order:
                 check_order(driver, window, wait, read, capture, checks, args.order)
             elif args.foreign in deliveries:
