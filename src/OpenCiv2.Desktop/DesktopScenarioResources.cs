@@ -53,7 +53,7 @@ internal static class DesktopScenarioResources
             resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();
-            owner.Installed += content.ActivateEffects;
+            content.AttachEffects(owner);
             return owner;
         }
         catch

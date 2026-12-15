@@ -71,7 +71,7 @@ internal static class DesktopSinglePlayerPersistence
                 persistence?.PreparePlayer(owner, save);
             }
             cancellation.ThrowIfCancellationRequested();
-            owner.Installed += content.ActivateEffects;
+            content.AttachEffects(owner);
             return owner;
         }
         catch

@@ -17,6 +17,7 @@ public interface IDesktopGame : IDisposable
     bool CanSave { get; }
     IDesktopMusic? Music => null;
     OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => null;
+    Action<bool>? SetEventSound => null;
     string ContentSummary => "";
     bool ExternalContent => false;
     OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => null;

@@ -10,6 +10,11 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--event-audio-checks", string savePath])
+{
+    await DesktopEventAudioChecks.Run(savePath);
+    return;
+}
 if (args is ["--desktop-foreign-fixture", string foreignFile, string foreignVariant] && (DesktopHutMoveFiles.CityMissionFixture(foreignVariant) || foreignVariant is "warning" or "withdraw" or "violate" or "democracy" or "demand" or "assist" or "declinehelp" or "compulsory" or "news" or "receive" or "rebuff" or "consult" or "nuclear" or "peace" or "cease" or "senate" or "pact" or "cancelpact" or "price" or "declineprice" or "tribute" or "resist" or "cede" or "withhold" or "share" or "vacant" or "unit" or "rejected" or "exchange" or "decline" or "sale" or "nosale" or "known" or "grant" or "allies" or "intervene" or "refuse" or "patience" or "audience" or "embassy" or "denied" or "veto" or "empty"))
 {
     DesktopHutMoveFiles.Create(foreignFile, foreignReport: args[2]);

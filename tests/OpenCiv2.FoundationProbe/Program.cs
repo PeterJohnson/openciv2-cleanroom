@@ -2,6 +2,25 @@ using System.Text.Json;
 using OpenCiv2.Formats;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--embed-sounds", string scn, .. var names])
+{
+    var campaign = ClassicFiles.DecodeStoredSave(File.ReadAllBytes(scn));
+    StoredEvent Trigger(string leaf)
+    {
+        var fields = new OpenCiv2.Base.OwnedList<byte>?[35];
+        fields[34] = new(System.Text.Encoding.ASCII.GetBytes(leaf));
+        var values = new OpenCiv2.Core.State.EventValues
+        {
+            Trigger = OpenCiv2.Core.State.EventTrigger.ScenarioLoaded,
+            Actions = new() { PlayWaveFile = true, JustOnce = true }
+        };
+        return new(StateConversion.ToStored(values) with { WaveFile = 1 }, new(fields));
+    }
+    using var embedded = new FileStream(scn + ".embedded", FileMode.CreateNew);
+    embedded.Write(ClassicFiles.EncodeStoredSave(campaign with { Events = new(names.Select(Trigger)) }));
+    return 0;
+}
+
 if (args is ["--desktop-artwork", string destination])
 {
     var fixture = FoundationSuite.DesktopArtworkFixture();

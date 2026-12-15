@@ -5,8 +5,8 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01/02/03/04/05/06/07/08 local classic gameplay resource closure. Version2 retains graphics;
-/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media; version8 retains P03 artwork. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02/03/04/05/06/07/08/09 local classic gameplay resource closure. Version2 retains graphics;
+/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media; version8 retains P03 artwork; version9 retains selected desktop bases. Decode is inert and bounded.</summary>
 public static partial class ClassicGameplayResourcesCodec
 {
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;

@@ -69,8 +69,7 @@ internal static class DesktopHotseatPersistence
         {
             cancellation.ThrowIfCancellationRequested();
             owner.Music = content.Music;
-            owner.StopEffects = content.StopEffects;
-            owner.StartEffects = content.ActivateEffects;
+            content.AttachEffects(owner);
             var save = Attach(owner, saved.Resources, saved.PrepareScenarioText, destination, storage.Files, primary: true);
             if (tasks is not null)
             { tasks.Attach(owner, save); }

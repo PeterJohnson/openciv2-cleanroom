@@ -64,7 +64,7 @@ internal static class DesktopNativeContentPersistence
             persistence?.Prepare(owner, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();
-            owner.Installed += content.ActivateEffects;
+            content.AttachEffects(owner);
             return owner;
         }
         catch

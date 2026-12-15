@@ -148,7 +148,16 @@ internal static class LoadedGame
                     if (capsule is null)
                     { captured?.CaptureEventWaves(catalog); }
                     return catalog;
-                }, null!, () => { }, () => { }, _ => { }, _ => { }, null!);
+                }, null!, () => { }, () => { }, _ =>
+            {
+                // ConfigureSound runs after F06 has installed the final event catalog, before dispatch.
+                if (capsule is null && native is null && replayStartup is null && captured is { } content)
+                {
+                    content.PublishResources(content.Resources.CaptureOrdinaryEffects(data));
+                    if (scenario is not null)
+                    { scenario.ContentSummary = DesktopBases.Summary(content.Resources) + content.EventSummary; }
+                }
+            }, _ => { }, null!);
             }, values, (runtime, selected) =>
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -167,7 +176,7 @@ internal static class LoadedGame
                         ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(
                             data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                             : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack), native?.Pack, artwork), restored: capsule is not null);
+                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack, deferEffects: capsule is null && native is null && replayStartup is null), native?.Pack, artwork), restored: capsule is not null);
                     if (scenario is not null)
                     {
                         scenario.Artwork = captured.Resources.Artwork?.Selection;
@@ -277,7 +286,7 @@ internal static class LoadedGame
                     DesktopEncyclopedia.Attach(owner, () => captured.Resources);
                 }
                 if (captured is not null)
-                { owner.Installed += captured.ActivateEffects; }
+                { captured.AttachEffects(owner); }
                 return owner;
             }
             catch

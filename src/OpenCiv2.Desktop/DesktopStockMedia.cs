@@ -37,23 +37,11 @@ internal static class DesktopStockMedia
     }
 
     internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null, bool fresh = true, ResolvedPack? package = null)
+        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null, bool fresh = true, ResolvedPack? package = null, bool deferEffects = false)
     {
         var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home, tolerateWaveFailures: true));
-        // Capture user-provided unit sounds at acquisition only. A broken optional effect
-        // must not prevent entry, evict an event wave or require a lookup during restoration.
-        foreach (string leaf in Enum.GetValues<UnitSoundEffect>().Select(ClassicUnitSoundFile.FileName))
-        {
-            try
-            {
-                if (storage.EntryExists(scenario + "\\SOUND\\" + leaf) || storage.EntryExists(home + "\\SOUND\\" + leaf))
-                {
-                    captured = captured.CaptureAdditionalWaves([leaf], tolerateWaveFailures: true);
-                }
-            }
-            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
-            { Console.Error.WriteLine($"Cannot capture {leaf}. Check the SOUND folder and capture budget."); }
-        }
+        if (!deferEffects)
+        { captured = captured.CaptureOrdinaryEffects(storage); }
         var art = selectedFile ? SelectArtwork(!scenarioEntry && scenario == home ? null : scenario.Replace('\\', Path.DirectorySeparatorChar)) : generated;
         if (art is not null)
         { captured = captured.WithArtwork(art); }
@@ -135,6 +123,8 @@ internal static class DesktopStockMedia
         return ReferenceEquals(resources.HeraldVideos, captured.HeraldVideos) ? updated : AddStockHeraldVideos(updated);
     }
 
+    internal static bool IsStockWave(OwnedList<byte> bytes) => waves.Values.Any(w => ReferenceEquals(bytes, w));
+
     internal static ClassicGameplayResources AddStockWaves(ClassicGameplayResources resources, HashSet<string>? retained = null)
     {
         if (Catalog is null || Decoder is null)
@@ -157,7 +147,7 @@ internal static class DesktopStockMedia
                 waves.Add(item.Id, bytes);
             }
             if (bytes.Count > remaining)
-            { Console.Error.WriteLine("No room for optional matching effect."); return wave; }
+            { Console.Error.WriteLine("No room for optional matching effect."); return wave with { ReadFailure = "over budget" }; }
             remaining -= bytes.Count;
             changed = true;
             return wave with { Bytes = bytes };

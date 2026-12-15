@@ -94,6 +94,16 @@ internal static class DesktopBases
         return game.Waves.FirstOrDefault(w => StringComparer.OrdinalIgnoreCase.Equals(w.Path, path))?.Bytes;
     }
 
+    private static string WaveStatus(OwnedList<byte> bytes)
+    {
+        if (bytes.Count == 0)
+        { return "empty"; }
+        try
+        { _ = WaveAudio.Decode(bytes.ToArray()); }
+        catch (InvalidDataException) { return "invalid WAV"; }
+        return "available";
+    }
+
     internal static string Status(BaseFile file)
     {
         if (file.Failed)
@@ -104,9 +114,7 @@ internal static class DesktopBases
         { return "empty"; }
         if (ClassicBases.Effects.Contains(file.Key))
         {
-            try
-            { _ = WaveAudio.Decode(bytes.ToArray()); }
-            catch (InvalidDataException) { return "invalid WAV"; }
+            return WaveStatus(bytes);
         }
         else if (bytes.Contains((byte)0) || !bytes.Contains((byte)'@'))
         { return "check sections"; }
@@ -124,7 +132,43 @@ internal static class DesktopBases
         { return Describe(bases); }
         var local = Capture(new(ContentMode.Classic, scenario), new(ContentMode.Classic, scenario), "TXT");
         var present = local.Files.Where(f => f.Bytes != null || f.Failed).Select(f => f.Key + " " + Status(f));
-        return Describe(bases) + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found"));
+        return Describe(bases) + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found")) + "\nEvent sounds are checked at scenario setup.";
+    }
+
+    // Only aggregate results are public. Never reveal action names, triggers, targets or paths.
+    internal static string EventSummary(ClassicGameplayResources game, OpenCiv2.Core.State.EventCollection? events, bool restored)
+    {
+        if (events is null)
+        { return ""; }
+        var statuses = new Dictionary<string, int>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < events.Count; ++i)
+        {
+            var action = events.At(i);
+            if (!action.Values.Actions.PlayWaveFile)
+            { continue; }
+            var name = action.Strings[OpenCiv2.Core.ScenarioPresentationActions.WaveNameField];
+            if (!name.Present || !seen.Add(name.Value))
+            { continue; }
+            ClassicGameplayWave? Find(string directory) =>
+                game.Waves.FirstOrDefault(w => w.Path == directory + "\\SOUND\\" + name.Value);
+            var local = Find(game.ScenarioDirectory);
+            bool scenario = game.ScenarioDirectory != game.MediaHome && local?.Bytes is not null;
+            var selected = scenario ? local : Find(game.MediaHome);
+            string result;
+            if (selected?.Bytes is not { } bytes)
+            { result = (selected?.ReadFailure ?? "missing") + " · silent"; }
+            else
+            {
+                string layer = scenario ? "scenario" : DesktopStockMedia.IsStockWave(bytes) ? "matching free fallback" :
+                    restored ? "captured fallback" : game.ScenarioDirectory == game.MediaHome ? "home" : "home fallback";
+                string status = selected.ReadFailure ?? (restored && bytes.Count == 0 ? "empty or failed capture" : WaveStatus(bytes));
+                result = layer + (status == "available" ? "" : " " + status + " · silent");
+            }
+            statuses[result] = statuses.GetValueOrDefault(result) + 1;
+        }
+        return statuses.Count == 0 ? "" : "\nEvent sounds · " +
+            string.Join(", ", statuses.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Value} {p.Key}"));
     }
 
     internal static string Summary(ClassicGameplayResources game)

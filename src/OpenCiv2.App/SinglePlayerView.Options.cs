@@ -120,6 +120,12 @@ internal sealed partial class SinglePlayerView
         try
         {
             bool saved = Settings!.ApplyOptions(player, group, before, after, new Playback(owner.Music));
+            if (before.Game.Sound != after.Game.Sound)
+            {
+                owner.SetEventSound?.Invoke(after.Game.Sound);
+                if (!after.Game.Sound)
+                { StopSound(); }
+            }
             feedback = saved ? "Options saved." : "Options applied. Could not save preferences. Check the storage directory.";
             CloseOptions();
         }

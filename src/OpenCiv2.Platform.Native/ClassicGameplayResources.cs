@@ -14,7 +14,11 @@ public sealed record ClassicGameplayTextContext(string Working, string Search, s
 {
     public TextDirectories Directories() => new(Working, Search, Home, Extension);
 }
-public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes);
+public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes)
+{
+    // Acquisition detail only. Existing envelopes retain a silent empty override for failed reads.
+    public string? ReadFailure { get; init; }
+}
 public sealed record ClassicGameplayWaveReplacement(ClassicGameplayResources Resources, OwnedList<string> Paths);
 
 /// <summary>Complete external inputs for the classic local gameplay content adapter:
@@ -152,7 +156,10 @@ public sealed class ClassicGameplayResources
         ArgumentNullException.ThrowIfNull(names);
         string scenario = scenarioDirectory ?? ScenarioDirectory;
         ClassicTextSnapshotCodec.Path(scenario);
-        var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
+        var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path))
+            .Take(ClassicGameplayResourcesCodec.MaximumWaves - Waves.Count + 1).ToArray();
+        if (paths.Length + Waves.Count > ClassicGameplayResourcesCodec.MaximumWaves)
+        { throw new InvalidDataException(TooManyPaths); }
         var text = scenarioDirectory is null ? Text : CaptureEncyclopediaText(scenario);
         if (paths.Length == 0 && ReferenceEquals(text, Text) && scenario == ScenarioDirectory)
         { return this; }
@@ -163,6 +170,47 @@ public sealed class ClassicGameplayResources
         var movies = scenario == ScenarioDirectory ? WonderVideos : ClassicWonderVideos.Capture(storage, scenario, MediaHome);
         var heralds = scenario == ScenarioDirectory ? HeraldVideos : ClassicHeraldVideos.Capture(storage, scenario, MediaHome);
         return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics, CouncilVideos, movies, heralds, EndingVideos, LaunchVideos, Artwork, Bases);
+    }
+
+    // F06 calls this only after both saved and external S02 catalogs are known.
+    // Do not spend two slots per optional effect when the scenario already wins.
+    public ClassicGameplayResources CaptureOrdinaryEffects(ClassicStorage storage)
+    {
+        var paths = new List<string>();
+        foreach (string leaf in ClassicBases.Effects)
+        {
+            if (paths.Count + Waves.Count == ClassicGameplayResourcesCodec.MaximumWaves)
+            {
+                Console.Error.WriteLine("Ordinary WAV capture limit reached after scenario events.");
+                break;
+            }
+            foreach (string directory in new[] { ScenarioDirectory, MediaHome }.Distinct(StringComparer.Ordinal))
+            {
+                string path = directory + "\\SOUND\\" + leaf;
+                if (waves.TryGetValue(path, out var retained))
+                {
+                    if (retained is not null)
+                    { break; }
+                    continue;
+                }
+                try
+                {
+                    if (!storage.EntryExists(path))
+                    { continue; }
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    // CaptureWaves records failed reads as silent overrides.
+                }
+                paths.Add(path);
+                break;
+            }
+        }
+        if (paths.Count == 0)
+        { return this; }
+        var captured = CaptureWaves(storage, Working, paths, Waves, true);
+        return new(Working, Context, ScenarioDirectory, MediaHome, Text, new(captured), Graphics,
+            CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, Bases);
     }
 
     private ClassicTextSnapshot CaptureEncyclopediaText(string scenario)
@@ -219,12 +267,13 @@ public sealed class ClassicGameplayResources
             if (storage.ReplacementAffectsRead(destination, Working, wave.Path))
             { paths.Add(wave.Path); }
         }
-        var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes } : w).ToList();
+        var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes, ReadFailure = null } : w).ToList();
         if (!waves.ContainsKey(destination))
         { replacement.Add(new(destination, bytes)); }
         return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, Bases?.Prefer(paths.Select(p => p.Split('\\', '/').Last()))), new(paths.Order(StringComparer.Ordinal)));
     }
 
+    private const string TooManyPaths = "Too many scenario sound paths. Reduce distinct WAVs (128 scenario and home paths combined).";
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,
         IEnumerable<ClassicGameplayWave> retained, bool tolerateFailures)
     {
@@ -237,18 +286,19 @@ public sealed class ClassicGameplayResources
             { continue; }
             ClassicTextSnapshotCodec.Path(path);
             if (waves.Count == ClassicGameplayResourcesCodec.MaximumWaves)
-            { throw new InvalidDataException("Classic gameplay wave count exceeds its limit"); }
+            { throw new InvalidDataException(TooManyPaths); }
             byte[]? bytes = null;
+            string? failure = null;
             try
             {
                 using var input = storage.OpenReadStream(working, path, out _);
                 if (input is null && tolerateFailures && storage.EntryExists(path))
-                { bytes = []; }
+                { bytes = []; failure = "unreadable"; }
                 if (input is not null)
                 {
                     if (input.Length > ClassicGameplayResourcesCodec.MaximumWaveBytes
                         || total + input.Length > ClassicGameplayResourcesCodec.MaximumWaveBytes)
-                    { throw new InvalidDataException("Classic gameplay wave bytes exceed their limit"); }
+                    { failure = "over budget"; throw new InvalidDataException("Classic gameplay wave bytes exceed their limit"); }
                     bytes = new byte[checked((int)input.Length)];
                     input.ReadExactly(bytes);
                     if (input.ReadByte() != -1)
@@ -259,9 +309,10 @@ public sealed class ClassicGameplayResources
             catch (Exception ex) when (tolerateFailures && ex is IOException or UnauthorizedAccessException or InvalidDataException)
             {
                 // Present but unusable must block both home and stock fallback.
+                failure ??= "unreadable";
                 bytes = [];
             }
-            waves.Add(new(path, bytes is null ? null : new(bytes)));
+            waves.Add(new(path, bytes is null ? null : new(bytes)) { ReadFailure = failure });
         }
         return waves;
     }

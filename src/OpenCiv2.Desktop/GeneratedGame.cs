@@ -176,7 +176,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 DesktopEncyclopedia.Attach(owner, () => captured.Resources);
             }
             if (captured is not null)
-            { owner.Installed += captured.ActivateEffects; }
+            { captured.AttachEffects(owner); }
             return owner;
         }
         catch

@@ -29,8 +29,10 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public IDesktopMusic? Music { get; set; }
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
+    public Action<bool>? SetEventSound { get; set; }
+    public Func<string>? DescribeEvents { private get; set; }
     public Func<string>? DescribeContent { private get; set; }
-    public string ContentSummary => disposed ? "" : DescribeContent?.Invoke() ?? "";
+    public string ContentSummary => disposed ? "" : (DescribeContent?.Invoke() ?? "") + DescribeEvents?.Invoke();
     public Func<bool>? HasExternalContent { private get; set; }
     public bool ExternalContent => !disposed && HasExternalContent?.Invoke() == true;
     public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }

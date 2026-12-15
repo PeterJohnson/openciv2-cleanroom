@@ -86,7 +86,16 @@ internal static class LoadedHotseatGame
                 if (capsule is null)
                 { gameplay?.CaptureEventWaves(catalog); }
                 return catalog;
-            }, null!, () => { }, () => { }, _ => { }, _ => { }, null!);
+            }, null!, () => { }, () => { }, _ =>
+            {
+                // ConfigureSound runs after F06 has installed the final event catalog, before dispatch.
+                if (capsule is null && native is null && gameplay is { } content)
+                {
+                    content.PublishResources(content.Resources.CaptureOrdinaryEffects(data));
+                    if (scenario is not null)
+                    { scenario.ContentSummary = DesktopBases.Summary(content.Resources) + content.EventSummary; }
+                }
+            }, _ => { }, null!);
         }, bundle.Values, (runtime, selected) =>
         {
             cancellation.ThrowIfCancellationRequested();
@@ -97,7 +106,7 @@ internal static class LoadedHotseatGame
             gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(
                 data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                 : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack), native?.Pack, artwork));
+                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack, deferEffects: capsule is null && native is null), native?.Pack, artwork));
             if (scenario is not null)
             {
                 scenario.Artwork = gameplay.Resources.Artwork?.Selection;
@@ -140,8 +149,7 @@ internal static class LoadedHotseatGame
         if (owner is not null)
         {
             owner.Music = gameplay!.Music;
-            owner.StopEffects = gameplay!.StopEffects;
-            owner.StartEffects = gameplay!.ActivateEffects;
+            gameplay!.AttachEffects(owner);
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.Combine(storage.Working, scenario is null ? "Hotseat-Loaded.oc2save" : "Hotseat-Scenario.oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
             catch { owner.Dispose(); throw; }

@@ -9,6 +9,42 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class ClassicGameplayResourcesTests
 {
+    [Fact]
+    public void Required_event_candidates_precede_ordinary_effects_and_remain_bounded()
+    {
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        Directory.CreateDirectory(Path.Combine(Scenario, "SOUND"));
+        foreach (string key in ClassicBases.Effects)
+        {
+            Put("home/SOUND/" + key, "home");
+            Put("scenario/SOUND/" + key, "chosen");
+        }
+        var names = Enumerable.Range(0, 30).Select(i => $"effect{i}.wav").ToArray();
+        foreach (string name in names) { Put("home/SOUND/" + name, "fallback"); }
+        Put("scenario/SOUND/" + names[0], "");
+        var required = Capture().CaptureAdditionalWaves(names);
+        var all = required.CaptureOrdinaryEffects(new(root));
+        var full = required.CaptureAdditionalWaves(Enumerable.Range(0, 34).Select(i => "extra" + i));
+        Assert.Equal(128, full.Waves.Count);
+        Assert.Same(full, full.CaptureOrdinaryEffects(new(root)));
+        Assert.Throws<InvalidDataException>(() => full.CaptureAdditionalWaves(["overflow.wav"], tolerateWaveFailures: true));
+        var file = Path.Combine(Scenario, "SOUND", "huge.wav");
+        using (var output = File.Create(file)) { output.SetLength(ClassicGameplayResourcesCodec.MaximumWaveBytes + 1L); }
+        var huge = required.CaptureAdditionalWaves(["huge.wav"], tolerateWaveFailures: true);
+        Assert.Equal("over budget", huge.Waves.Single(w => w.Path.StartsWith(Scenario, StringComparison.Ordinal) && w.Path.EndsWith("huge.wav", StringComparison.Ordinal)).ReadFailure);
+        Directory.Delete(root, true);
+        var recovered = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(all));
+        Assert.Equal(95, recovered.Waves.Count);
+        Assert.Empty(recovered.ReadWave(Scenario + "\\SOUND\\" + names[0])!);
+        foreach (string name in names.Skip(1))
+        {
+            Assert.Null(recovered.ReadWave(Scenario + "\\SOUND\\" + name));
+            Assert.Equal("fallback"u8.ToArray(), recovered.ReadWave(Home + "\\SOUND\\" + name)!.ToArray());
+        }
+        foreach (string key in ClassicBases.Effects)
+        { Assert.Equal("chosen"u8.ToArray(), recovered.ReadWave(Scenario + "\\SOUND\\" + key)!.ToArray()); }
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

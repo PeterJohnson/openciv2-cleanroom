@@ -1,3 +1,4 @@
+using OpenCiv2.App;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
@@ -38,11 +39,36 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     internal bool Restored => restored || replayMedia is not null;
     // S01 can run ScenarioLoaded before the player accepts the briefing.
     // Keep the device closed until the candidate owns the visible desktop.
-    private bool installed, concealed;
+    private bool installed, concealed, muted;
+    private EventCollection? events;
+    internal string EventSummary => DesktopBases.EventSummary(resources, events, Restored);
+    internal void AttachEffects(SinglePlayerDesktopGame owner)
+    {
+        owner.DescribeEvents = () => EventSummary;
+        owner.SetEventSound = SetEventSound;
+        owner.Installed += ActivateEffects;
+    }
+    internal void AttachEffects(HotseatDesktopGame owner)
+    {
+        owner.DescribeEvents = () => EventSummary;
+        owner.SetEventSound = SetEventSound;
+        owner.StopEffects = StopEffects;
+        owner.StartEffects = ActivateEffects;
+    }
+    internal void SetEventSound(bool enabled)
+    {
+        if (disposed)
+        { return; }
+        muted = !enabled;
+        if (muted)
+        { CancelEffects(); }
+    }
     private readonly Queue<(string Name, OpenCiv2.Base.OwnedList<byte> Bytes)> pending = new();
     private Task playing = Task.CompletedTask;
     internal void ActivateEffects()
     {
+        if (disposed)
+        { return; }
         installed = true;
         concealed = false;
         while (pending.TryDequeue(out var cue))
@@ -52,20 +78,27 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     }
     private void Play(string name, OpenCiv2.Base.OwnedList<byte> bytes)
     {
-        if (disposed || concealed)
+        if (disposed || concealed || muted)
         { return; }
         if (!installed)
         { pending.Enqueue((name, bytes)); return; }
         playing = Submit(playing, name, bytes, cancellation.Token);
     }
+    // An outgoing owner can still be closing its device when the next owner
+    // becomes visible. Do not overlap their submissions or block the UI.
+    private static readonly SemaphoreSlim eventDevice = new(1, 1);
     private async Task Submit(Task previous, string name, OpenCiv2.Base.OwnedList<byte> bytes, CancellationToken token)
     {
         await previous.ConfigureAwait(false);
         if (token.IsCancellationRequested)
         { return; }
         try
+        { await eventDevice.WaitAsync(token).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        try
         { await audio.PlayAsync(new(name, Path.GetFileName(name), WaveAudio.Decode(bytes.ToArray())), token).ConfigureAwait(false); }
         catch (InvalidDataException) { Console.Error.WriteLine("Invalid event WAV. Playback skipped."); }
+        finally { eventDevice.Release(); }
     }
     private CancellationTokenSource cancellation = new();
     internal void StopEffects()
@@ -73,10 +106,23 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         if (disposed || !installed)
         { return; }
         concealed = true;
-        cancellation.Cancel();
-        cancellation.Dispose();
+        CancelEffects();
+    }
+    private void CancelEffects()
+    {
+        pending.Clear();
+        // Keep the tail as a barrier until the canceled native device has closed.
+        var old = cancellation;
         cancellation = new();
-        playing = Task.CompletedTask;
+        old.Cancel();
+        _ = ReleaseAfterPlayback(playing, old);
+    }
+    private static async Task ReleaseAfterPlayback(Task tail, CancellationTokenSource lifetime)
+    {
+        // NativeAudio may still be waiting on this token's wait handle.
+        try
+        { await tail.ConfigureAwait(false); }
+        finally { lifetime.Dispose(); }
     }
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
@@ -87,6 +133,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     public SinglePlayerGameplayContent Load(SessionRuntime runtime, StartingPositions starts, GameplayBundle bundle,
         MapCompatibility map, bool prepareScenarioText, bool nativeEvents = false)
     {
+        events = nativeEvents ? null : runtime.World.Events.Collection;
         music.BindPreference(() => runtime.World.Globals.GameOptions.Music);
         if (!nativeEvents)
         { resources.ValidateEvents(runtime.World.Events.Collection); }
@@ -142,7 +189,16 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-    public void Dispose() { if (disposed) { return; } disposed = true; pending.Clear(); music.Dispose(); cancellation.Cancel(); cancellation.Dispose(); }
+    public void Dispose()
+    {
+        if (disposed)
+        { return; }
+        disposed = true;
+        pending.Clear();
+        cancellation.Cancel();
+        _ = ReleaseAfterPlayback(playing, cancellation);
+        music.Dispose();
+    }
 }
 
 internal sealed class DesktopClassicRansom(Func<DesktopClassicGameplayContent> content) : IBarbarianRansomText

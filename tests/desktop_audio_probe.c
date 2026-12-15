@@ -4,6 +4,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// A held device consumes samples until cancellation. Record its lifetime
+// separately from the PCM so silence cannot be mistaken for cancellation.
+static void trace(char event) {
+    const char *name = getenv("OC2_TEST_DEVICE_LOG");
+    if (!name) return;
+    FILE *out = fopen(name, "ab");
+    if (!out) abort();
+    fputc(event, out);
+    fclose(out);
+}
+
 int oc2_audio_version(void) { return 11026; }
 
 int oc2_audio_open(float *samples, int frames, int rate, int channels, int loop, void **device) {
@@ -17,9 +28,10 @@ int oc2_audio_open(float *samples, int frames, int rate, int channels, int loop,
     fwrite(header, sizeof(header), 1, f);
     fwrite(samples, sizeof(float), frames * channels, f);
     fclose(f);
-    *device = (void *)1;
+    trace('O');
+    *device = (void *)(uintptr_t)(getenv("OC2_TEST_HOLD") && samples[0] == 3000.0f / 32768 ? 2 : 1);
     return 0;
 }
-int oc2_audio_state(void *device) { return 1; }
-uint64_t oc2_audio_clock(void *device) { return 0; }
-void oc2_audio_close(void *device) {}
+int oc2_audio_state(void *device) { return (uintptr_t)device == 1; }
+uint64_t oc2_audio_clock(void *device) { static _Atomic uint64_t sample; return ++sample; }
+void oc2_audio_close(void *device) { trace('C'); }

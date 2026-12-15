@@ -92,8 +92,7 @@ internal static class GeneratedHotseatGame
         if (owner is not null)
         {
             owner.Music = gameplay!.Music;
-            owner.StopEffects = gameplay!.StopEffects;
-            owner.StartEffects = gameplay!.ActivateEffects;
+            gameplay!.AttachEffects(owner);
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Hotseat-Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }
