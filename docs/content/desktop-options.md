@@ -237,6 +237,17 @@ A present empty, unreadable or malformed override gets a diagnostic and
 silence. Never substitute another sound. Retain native event bindings and
 accepted sound edits. Check the capture limits before adding more cues.
 
+On Linux, check the scenario briefing and Graphics Options (Ctrl+P) for
+aggregate event sound results. Check the scenario and home SOUND directories
+if a cue is missing. Repair a broken override or remove it to allow fallback.
+No action filenames or triggers are listed. Native recovery preserves silence.
+The existing save encoding represents both empty files and failed reads with
+zero bytes, so recovery reports those together. The capture ceiling remains
+128 paths and 64 MiB. A distinct scenario and home cost two paths per event
+name, including observed absences. Remaining capacity can hold the winning
+ordinary effects. Applying Sound off cancels active and queued event cues.
+Re-enabling applies to future cues.
+
 Test a named event WAV and a regular unit cue with different scenario,
 installation and free versions. Include mute, failure, repeat, cancellation,
 cold restore and concealment. Check the samples reaching the playback
@@ -254,7 +265,9 @@ authored facts and templates. In a separate scenario directory, missing
 `DESCRIBE` can suppress descriptions and advance facts. A present scenario
 `PEDIA` can suppress standard advance facts even when a section comes from
 home. Preserve these distinctions, including empty files and the concept
-exception. A generic fallback article can be actively misleading here.
+exception. An eligible wonder expiration prefix and its wonder links can still
+appear when an authored PEDIA suppresses standard advance facts.
+A generic fallback article can be actively misleading here.
 
 Bind by compatible topic and rule identity. Read names, numerical effects,
 relationships and observer knowledge from the active game. Where a scenario

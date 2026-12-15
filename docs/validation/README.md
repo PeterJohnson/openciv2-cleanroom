@@ -25,7 +25,8 @@ to M2-F02/F04 rather than declaring the current browser matrix accepted.
 
 ## Linux M5c sound and Civilopedia
 
-The [acceptance record](m5c-content.md) and [receipt index](m5c-content.json)
+The [corrective review](m5c-corrections.md) and its [receipts](m5c-corrections.json)
+track the five follow-up findings. The [initial record](m5c-content.md) and [receipt index](m5c-content.json)
 cover authored fixtures, both local modes, offline recovery and submitted PCM.
 [Device listening and personal content review](../testing/m5c-content.md#listening-and-personal-installation-review)
 remain open.

@@ -103,6 +103,90 @@ for mode in hotseat-owner hotseat-replay turn-timer single-player-file hotseat-f
 done
 ```
 
+## Corrective cases
+
+Use a fresh output directory, the shell functions above and the automation
+Release build. Keep the production provider intact. Use the two copies only
+for recording submissions.
+
+```bash
+for catalog in external embedded; do
+  scenario_check "catalog-$catalog-single" --classic --sources cc --catalog "$catalog"
+  scenario_check "catalog-$catalog-hot" --classic --sources cc --catalog "$catalog" --hotseat
+done
+for case in bad empty unreadable large missing home free; do
+  scenario_check "event-$case" --classic --sources cc --damage "event-$case"
+done
+OMP_THREAD_LIMIT=1 python3 -B tests/desktop_event_diagnostics.py "$out"
+scenario_check queue --classic --sources cc --damage queue
+scenario_check queue-hot --classic --sources cc --damage queue --hotseat
+mkdir -p "$out/audio-probe"
+cp -a "$(dirname "$map")/." "$out/audio-probe/"
+cp "$out/bin/liboc2_audio.so" "$out/audio-probe/"
+OC2_TEST_PCM="$PWD/$out/held.pcm" OC2_TEST_DEVICE_LOG="$PWD/$out/held.device" \
+  OC2_TEST_HOLD=1 dotnet "$out/audio-probe/OpenCiv2.MapProbe.dll" \
+  --event-audio-checks "$out/catalog-external-single/storage/Single-Scenario.oc2save"
+PYTHONPATH=tools/dotnet python3 -B - "$out/held.pcm" <<'PY'
+import sys
+from pathlib import Path
+from desktop_content import playback
+assert playback(Path(sys.argv[1])) == [3000, 3001] * 3
+PY
+```
+
+Inspect the scenario briefing and Graphics Options in each event-only run.
+Expect a category and count, with no event filenames, script details or
+paths in the summary. Combat must still submit 3001. Only the home case
+should also submit 2000. The free case requests an absent CATAPULT and
+should submit the matching free effect. Full catalogs submit 3000 through 3028, then
+2029 and combat 3001. Opening the native save offline should only submit
+the next combat. The two queue runs save again after toggling Sound and
+compare the world, both random streams and the gameplay archive. The held-device trace should read `OCOCOCOCOCOC`.
+Inspect `check-encyclopedia-ui/advance-expiration.png` for the prefix
+and two navigable wonders with standard facts suppressed.
+
+Use an ordinary generated SAV from the replay check above. Give the authored
+test tribes distinct colors and city lists, and enable founding for the
+hotseat fixture. Run the legacy automation drivers on separate displays.
+
+```bash
+dotnet "$probe" --desktop-artwork "$out/classic"
+python3 - "$out/classic" <<'PY'
+import sys
+from pathlib import Path
+folder=Path(sys.argv[1])
+p=folder/"RULES.TXT"
+s=p.read_text()
+for i in range(21):
+ s=s.replace(f'Leader,Leader,1,1,0,tribes {i},',f'Sailor{i},Pilot{i},0,{i%7+1},0,tribes {i},')
+p.write_text(s)
+(folder/"CITY.TXT").write_text("".join(f"@tribes {i}\nNorth\nSouth\n@STOP\n" for i in range(21))+"@DEFAULT\nValley\n@STOP\n")
+PY
+cp -a "$out/classic" "$out/settlers"
+sed -i 's/^units 0,no,0,2,0,1,1,3,1,10,0,0,nil,0/Settlers,no,0,2,0,1,1,3,1,10,0,5,nil,0/' "$out/settlers/RULES.TXT"
+host="$PWD/src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll"
+cp "$out/replay/generated-False/saves/Generated.SAV" "$out/source.sav"
+run_display "$out/native.kwin" python3 -B tools/dotnet/run_native_scenario_desktop.py \
+  --content "$PWD/$out/classic" --save "$PWD/$out/source.sav" --probe "$probe" \
+  --output "$PWD/$out/native.json" --scenario-scripts --adapter dotnet "$host"
+run_display "$out/hot.kwin" python3 -B tools/dotnet/run_hotseat_desktop.py \
+  --content "$PWD/$out/settlers" --native-scenario --probe "$probe" \
+  --output "$PWD/$out/hot.json" --scenario-scripts --native-save \
+  --custom-scenario data --turn-event initial --adapter dotnet "$host"
+run_display "$out/branch.kwin" python3 -B tools/dotnet/run_hotseat_desktop.py \
+  --content "$PWD/$out/settlers" --native-scenario --probe "$probe" \
+  --output "$PWD/$out/branch.json" --scenario-scripts --native-save \
+  --custom-scenario data --adapter dotnet "$host"
+```
+
+For the separate recording control, repeat the native command above
+with a new output and compositor log and add `--record-replay` before
+`--adapter`. Use a disposable copy of the authored input directory. This
+driver temporarily moves it while replaying. The acceptance run allowed
+a 6 GiB managed heap (`DOTNET_GCHeapHardLimit=0x180000000`). Allow several
+GiB of free disk for the variants. Keep sources and compiled inputs
+unchanged while the drivers check build identity.
+
 ## Listening and personal installation review
 
 Use the production Release directory. Start with low volume on a real Linux
@@ -110,7 +194,7 @@ output. The automated marker waves differ by as little as one quantization
 step. Make audible tones in a **copy** of the authored fixture for listening.
 After the matrix above, run the following in the same shell. On the
 acceptance machine a separate copy is already prepared. To use it, set
-`manual="$PWD/build/m5c/listen"` and skip directly to the `play_local`
+`manual="$PWD/build/m5c-review/manual"` and skip directly to the `play_local`
 function with the Release, art and font variables from the first block.
 
 ```bash

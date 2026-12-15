@@ -480,6 +480,10 @@ See [ResearchGoalContinuationCases.cs](../../tests/OpenCiv2.FoundationCases/Rese
 and the [native input driver](../../tools/dotnet/run_local_play_native.py).
 That continuation exercise covers installed custom names and facts. See the
 [M5c checks](m5c-content.md) for authored prose in the Linux desktop.
+The [corrective matrix](../validation/m5c-corrections.md) checks P08 advance
+expiration links under suppressed facts, S02 priority over optional effects,
+aggregate event diagnostics, cancellation at the provider boundary and
+versioned resource envelopes in both desktop scenario drivers.
 
 The `player-notices` family covers recipient-scoped informational history and
 the production research presentation adapter. Its snapshots are independent of

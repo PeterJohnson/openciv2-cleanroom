@@ -22,7 +22,7 @@ transport bridge are outside the delivery plan.
 | M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
 | M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
 | M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Corrective review](validation/m5b-artwork-review.md) covers the editor, launch paths and illustration bindings. Ready for independent hands-on review. |
-| M5c | [Sound and Civilopedia](content/desktop-options.md#m5c--sound-and-civilopedia) | Implemented on Linux. [Desktop automation](validation/m5c-content.md) covers both local modes. Device listening and personal installation review remain open. |
+| M5c | [Sound and Civilopedia](content/desktop-options.md#m5c--sound-and-civilopedia) | Implemented on Linux. [Corrective verification](validation/m5c-corrections.md) covers both local modes. Device listening and personal installation review remain open. |
 | M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -1462,7 +1462,7 @@ data-only illustrations, fallback behavior and recovery limits.
 ## M5c — Sound and Civilopedia
 
 **Implemented for Linux single-player and hotseat.** The
-[acceptance record](validation/m5c-content.md) covers the
+[initial record](validation/m5c-content.md) and [corrective review](validation/m5c-corrections.md) cover the
 [five deliverables](content/desktop-options.md#m5c--sound-and-civilopedia)
 through desktop automation, rendered pages and PCM submission. The
 [manual checks](testing/m5c-content.md#listening-and-personal-installation-review)
