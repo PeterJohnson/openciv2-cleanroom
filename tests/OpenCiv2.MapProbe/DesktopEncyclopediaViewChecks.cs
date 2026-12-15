@@ -157,6 +157,20 @@ internal static class DesktopEncyclopediaViewChecks
             Require(!browser.IsVisible && !browser.HasBook && browser.Page is null, "Close releases the current book");
             DesktopMenuInput.Invoke(open); Require(browser.HasBook && !browser.Controls["back"].IsEnabled && !browser.Controls["forward"].IsEnabled,
                 "reopening prepares a new book without the old history");
+            if (!native)
+            {
+                var book = DesktopEncyclopediaChecks.Expirations(owner.PrepareEncyclopedia()!, Require);
+                browser.Open(book, book.Link(EncyclopediaKind.Advance, 15).TopicId!, EncyclopediaKind.Advance);
+                Capture("advance-expiration.png", 1100, 850);
+                foreach (int wonder in new[] { 39, 40 })
+                {
+                    var target = book.Link(EncyclopediaKind.Wonder, wonder).TopicId!;
+                    Click(browser.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "encyclopedia.link." + target));
+                    Require(browser.Page!.Topic.Id == target, "advance opens expiring wonder " + wonder);
+                    Click((Button)browser.Controls["back"]);
+                    Layout();
+                }
+            }
             var articles = new EncyclopediaPages(owner.PrepareEncyclopedia()!,
                 [new("north", EncyclopediaKind.Concept,null,"Markets"),new("south",EncyclopediaKind.Concept,null,"Markets"),
                  new("glossary",EncyclopediaKind.Concept,null,"Trade")],

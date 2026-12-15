@@ -223,8 +223,10 @@ internal static class DesktopEncyclopedia
                 if (factSource is null && (entry.Kind != EncyclopediaKind.Advance || policy.AdvanceFactsAvailable && policy.ShowStandardAdvanceFacts))
                 {
                     facts = entry.Kind == EncyclopediaKind.Unit ? templates.Value.UnitFacts(context.Rules.Units[entry.Item].Abilities) : article.Facts;
-                    prefix = article.ExpirationPrefix;
                 }
+                // P08 suppresses standard fact lines independently of wonder obsolescence.
+                if (entry.Kind == EncyclopediaKind.Advance && policy.AdvanceFactsAvailable)
+                { prefix ??= article.ExpirationPrefix; }
             }
             return new(description, facts, prefix, related);
         });

@@ -12,6 +12,50 @@ using OpenCiv2.Session;
 
 internal static class DesktopEncyclopediaChecks
 {
+    internal static EncyclopediaPages Expirations(EncyclopediaContext owner, Action<bool, string> require)
+    {
+        var stock = ClassicRulesContent.Builtin.Rules.Definitions;
+        var rules = stock with { WonderObsolescence = new(Enumerable.Range(0, 28).Select(i => i < 2 ? (AdvanceReference)15 : AdvanceReference.None)) };
+        var context = owner with { Rules = rules, ScenarioMode = true, NativeCatalog = null, NativeScenarioId = null };
+        EncyclopediaPages? sample = null;
+        foreach (bool describe in new[] { false, true })
+            foreach (string? local in new string?[] { null, "", "@OTHER\nMissing section\n@END\n", DesktopEncyclopediaFixture.Pedia.Replace("Expires", "Local prefix", StringComparison.Ordinal) })
+                foreach (var mode in Enum.GetValues<ClassicBase>())
+                {
+                    string root = Directory.CreateTempSubdirectory("oc2-expiry-").FullName;
+                    ClassicGameplayResources captured;
+                    try
+                    {
+                        string home = Directory.CreateDirectory(Path.Combine(root, "home")).FullName;
+                        string scenario = Directory.CreateDirectory(Path.Combine(root, "isles")).FullName;
+                        string index = "@@ADVANCE_INDEX\n" + string.Concat(Enumerable.Repeat("-1\n", 15)) + "0\n-2\n@@Header\nIsland advance\n@END\n@@WONDER_INDEX\n0\n0\n-2\n@@Header\nIsland wonder\n@END\n";
+                        File.WriteAllText(Path.Combine(home, "DESCRIBE.TXT"), index);
+                        File.WriteAllText(Path.Combine(home, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
+                        if (describe) { File.WriteAllText(Path.Combine(scenario, "DESCRIBE.TXT"), index); }
+                        if (local != null) { File.WriteAllText(Path.Combine(scenario, "PEDIA.TXT"), local); }
+                        var selected = new DesktopBase((ContentMode)mode, home);
+                        captured = ClassicGameplayResources.Capture(new(root), new(root, scenario, home), "GAME", new(), scenario, home)
+                            .WithBases(DesktopBases.Capture(DesktopBase.Parse("default"), selected, "TXT"));
+                    }
+                    finally { Directory.Delete(root, true); }
+                    var restored = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(captured));
+                    var pages = DesktopEncyclopedia.Select(context, restored);
+                    var page = pages.Prepare(pages.Link(EncyclopediaKind.Advance, 15).TopicId!);
+                    var expiry = page.Rows.Where(r => r.Links.Count == 1 && r.Links[0].TopicId is { } id && pages.Find(id)?.Kind == EncyclopediaKind.Wonder && pages.Find(id)?.RuleSlot is 39 or 40).ToArray();
+                    require(page.AuthoredFacts.Count == (describe && local == null ? 2 : 0), "standard facts gate " + mode);
+                    require(expiry.Length == (describe ? 2 : 0), "expiration rows gate " + mode);
+                    if (describe)
+                    {
+                        string prefix = local == DesktopEncyclopediaFixture.Pedia.Replace("Expires", "Local prefix", StringComparison.Ordinal) ? "Local prefix" :
+                            mode == ClassicBase.OpenCiv2 ? new NativeEncyclopediaTextSource(ClassicContent.Builtin.Load()).Load(stock).ExpirationPrefix : "Expires";
+                        require(expiry.All(r => r.Label.Trim() == prefix.Trim()), "expiration prefix " + mode);
+                        require(expiry.Select(r => pages.Prepare(r.Links[0].TopicId!).Topic.RuleSlot).SequenceEqual(new int?[] { 39, 40 }), "both wonder links " + mode);
+                        if (mode == ClassicBase.OpenCiv2 && local == "") { sample = pages; }
+                    }
+                }
+        return sample!;
+    }
+
     internal static void Run(string output)
     {
         Directory.CreateDirectory(output); int checks = 0;
