@@ -1,13 +1,11 @@
 # Desktop content options
 
 **Linux single-player and hotseat.** The [art guide](desktop-art.md)
-describes the M5b implementation. Sound and Civilopedia selection and the
-combined exercise remain follow-up plans. The requirements below retain
-their original scope. Keep the
-[M5a playtest build](../testing/m5a-review-record.md) fixed. M5b covers
-classic art. Sound and Civilopedia have separate acceptance checks so a
-player can use any combination. Existing [desktop options](../BUILDING.md#avalonia-desktop)
-remain available until their replacements are verified.
+describes the M5b implementation. [M5c](#m5c--sound-and-civilopedia) plans
+independent sound and Civilopedia choices and a combined scenario exercise.
+Keep the [M5a playtest build](../testing/m5a-review-record.md) fixed.
+Existing [desktop options](../BUILDING.md#avalonia-desktop) remain available
+until their replacements are verified.
 
 ## What a player should be able to do
 
@@ -171,27 +169,69 @@ result for every illustrated family. Include single-player and hotseat at
 800×600, 1200×850 and fractional scaling. A decoded sheet alone cannot
 establish that a player saw it. Record any unsupported families explicitly.
 
-## Sound and Civilopedia
+## M5c — Sound and Civilopedia
 
-### Sound effects
+**Planned.** Build on the corrected M5b desktop. Keep its artwork settings
+and use separate build outputs, storage, renderer settings and test saves
+from M5a. The desktop already plays some classic WAVs and reads classic
+articles when a game supplies them. M5c adds independent source choices
+and verifies what the player hears and reads.
 
-Resolve ordinary cues and authored event requests separately. Changing the
-base effects must preserve [S02 PlayWaveFile](../algorithms/S02-event-language-and-execution.md#10-presentation-actions)
-and [P10](../algorithms/P10-audio-video-and-animation.md). For classic requests
-check scenario `SOUND` first and preserve the required home lookup. Only
-an absent eligible fallback may use the matching [free effect](free-media.md).
+### M5c-01 — Play a scenario with its own sounds and articles
+
+Start with the authored M5b scenario. Give its renamed unit a distinctive
+effect and description, trigger a named `PlayWaveFile` event and include a
+topic with a scenario-specific fact. Supply distinguishable home versions.
+From a fresh profile, choose **Play a Scenario**, the SCN and its classic
+data folder once. Use the actual selected scenario directory, including
+after a retry. Require no media switches or repeated folder selection.
+
+Verify the unit art, both sounds and the article opened from the unit.
+Save natively, quit, move the source folders, reopen and trigger another
+cue and article read. Return to a bundled game without carrying over any
+scenario content. Complete this desktop path before broadening the settings.
+
+### M5c-02 — Choose each source independently
+
+Extend **Settings → Game content** and the [launch options](#settings-and-launch).
+Offer **Game default**, **OpenCiv2** and **Classic** separately for effects
+and Civilopedia. Verify only the families the player selects. Allow reuse
+of an installation folder and accept a sound-only or article-only source
+without requiring classic rules, artwork or a complete installation.
+Retain the existing HD and Classic art choices. A player using bundled
+rules must be able to select either classic family alone or both.
+
+Use the same resolver for remembered defaults, one-game choices and explicit
+command-line options. Show the effective sources and actionable diagnostics
+before launch and in play. Test change, forget, restart, a moved folder and
+cancellation. Check fresh generated and predefined worlds, classic file entry
+and native packages in both modes. Keep package declarations authoritative
+and retain accepted editor changes. Only the base choices may vary. Never
+override scenario policy, change gameplay files or scan package neighbors.
+
+### M5c-03 — Play the selected sound effects
+
+Inventory the effects the desktop actually requests and map each supported
+identity to its installed WAV and [free effect](free-media.md), where available.
+For ordinary cues use the selected base after scenario overrides, following
+[P10](../algorithms/P10-audio-video-and-animation.md). For named
+[S02 PlayWaveFile](../algorithms/S02-event-language-and-execution.md#10-presentation-actions)
+requests always check scenario `SOUND` first and preserve the required home
+lookup, even when the player prefers free effects for ordinary cues.
+Only an absent eligible fallback may use the matching free effect.
 A present empty, unreadable or malformed override gets a diagnostic and
 silence. Never substitute another sound. Retain native event bindings and
 accepted sound edits. Check the capture limits before adding more cues.
 
 Test a named event WAV and a regular unit cue with different scenario,
 installation and free versions. Include mute, failure, repeat, cancellation,
-cold restore and concealment. Confirm the actual sound by listening on a
-device. Keep optional installed music and movies separate. Preserve existing
+cold restore and concealment. Check the samples reaching the playback
+device boundary, including expected silence. Confirm the actual sound by
+listening on a device. Keep music and movies separate. Preserve existing
 AVI lookup rules and track identities. CD emulation and new codecs need
 their own scope.
 
-### Civilopedia and related text
+### M5c-04 — Show compatible Civilopedia articles
 
 Use [F03](../algorithms/F03-rules-and-configuration.md) section lookup and
 [P08](../algorithms/P08-civilopedia-and-technology-tree.md) presence checks.
@@ -209,12 +249,12 @@ incompatible articles. Test renamed and duplicate topics, translations,
 missing sections, empty descriptions, Help links, history, refreshed editor
 art and private hotseat knowledge.
 
-Review Help, advice, labels, menus, council, briefings and credits against
-the [text inventory](text-resources.md) separately. Preserve each consumer's
-substitutions, option identities and required reads. Keep rules, events,
-city preferences and executable behavior outside presentation preferences.
+Check the rendered article and follow its links from the Help menu and
+in-game controls. Preserve the selected language and the other consumers
+in the [text inventory](text-resources.md). General interface translation,
+council, briefings and credits are outside this milestone.
 
-## Save, replay and distribution
+### Save, replay and distribution
 
 - Capture approved inputs once at the appropriate load boundary. Record
   source family, logical name, selected layer, digest, absence and diagnostics.
@@ -239,19 +279,27 @@ city preferences and executable behavior outside presentation preferences.
   inputs, captures and saves containing them local. Exclude installed art,
   sound and prose from release packages and automatic scenario exports.
 
-## Combined scenario acceptance
+### M5c-05 — Combined scenario acceptance
 
 Run the first M5b scenario again with a scenario WAV, a custom Civilopedia
 topic and a second family available only in the installation. Try all eight
 Classic/OpenCiv2 combinations for the three base choices, plus game defaults.
-Check which source actually supplied each item, including a missing base,
-mixed-case filenames, malformed overrides and a second scenario selected
-after cancellation. Verify the briefing, unit, city, event and article in
+For each combination check both a scenario override and an unmodified
+item that exposes each permitted base choice. Verify the bases separately
+with bundled rules and no scenario overrides. Include a
+missing base, mixed-case filenames, malformed overrides and two scenarios
+with identical filenames but different content. Exercise A → cancel B → B
+→ A → ordinary game. Verify the briefing, unit, city, event and article in
 normal play. Save during a supported unanswered decision, restart with the
-source folders unavailable, resume once and complete a private handoff.
+source folders unavailable and preferences changed, resume once and complete
+a private handoff. Verify supported replay and legacy saves without fresh
+reads, duplicate sounds or disclosure to the next seat.
 
-Compare identical commands and seeds across presentation choices. Require
-unchanged gameplay, random streams, pending decisions and timer behavior.
-Record the build, input hashes, screens, playback results and actual
-fallbacks. Keep automated fixture results separate from local hands-on
-review and independent original-game observations.
+**M5c acceptance** requires M5c-01 through M5c-05 on Linux single-player
+and hotseat. Compare identical commands and seeds across presentation choices.
+Require unchanged gameplay, random streams, pending decisions and timer
+behavior. Record the build, input hashes, screens, playback results and
+actual fallbacks. Publish reproducible launch and hands-on steps. Keep
+automated fixture results separate from device listening, personal installation
+review and independent original-game observations. Mark any unperformed
+check open and give exact steps to finish it.

@@ -22,6 +22,7 @@ transport bridge are outside the delivery plan.
 | M5 | Scenarios, editors, UI feature coverage and hotseat | Complete for desktop on Linux (2026-12-12), including the [U02 pause follow-up](m5-desktop.md#u02-enemy-movement-pause-follow-up). The [acceptance matrix](m5-acceptance.md) records the protected classic HOT, browser and additional-platform deferrals. |
 | M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
 | M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Corrective review](validation/m5b-artwork-review.md) covers the editor, launch paths and illustration bindings. Ready for independent hands-on review. |
+| M5c | [Sound and Civilopedia](content/desktop-options.md#m5c--sound-and-civilopedia) | Planned on top of M5b. Start with a classic scenario, then make both sources independently selectable in ordinary games. |
 | M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
@@ -1458,9 +1459,22 @@ art independently of game data and the HD atlas. See the
 [art guide](content/desktop-art.md) for the six sheets, additional
 data-only illustrations, fallback behavior and recovery limits.
 
-Independent sound and Civilopedia choices and their combined exercise
-remain separate [follow-up work](content/desktop-options.md). The
-M5a-07 playtest build remains fixed. Its hands-on review still gates M6.
+## M5c — Sound and Civilopedia
+
+**Planned for Linux single-player and hotseat.** Build on the corrected
+M5b desktop in isolation. Follow the [delivery and acceptance checks](content/desktop-options.md#m5c--sound-and-civilopedia).
+First open a classic scenario from the title, hear its event and unit
+sounds, read its own Civilopedia entry and recover both from a native save.
+Then let players select installed effects and compatible articles independently
+of each other, artwork and gameplay data, including games with bundled rules.
+
+**Exit gate.** Verify M5c-01 through M5c-05 in the desktop. Exercise all eight
+art, sound and article combinations plus game defaults. Check actual playback,
+visible articles, scenario restrictions, cancellation, offline recovery,
+supported replay and private handoff. Record device listening and independent
+review separately. Preserve the M5a-07 build, profile and evidence. Its
+hands-on qualification still gates M6. Music, movies, general interface
+translation and new platforms remain outside M5c.
 
 ## M6 — Complete desktop original-peer multiplayer
 
@@ -1571,7 +1585,7 @@ and does not replace, X02's operation-level coverage ledger.
 | N04 | M5 desktop/browser hotseat and mode adaptation, M5a desktop concealment and handoff review |
 | P01–P03 | M2 map rendering, interactions and content, M3–M5 live mechanics and editors, M5a turn screen and graphical city map |
 | P04–P05 | M2 map text, input, shell and dialogs, M3 live commands, M5 remaining interactions, M5a startup, all desktop menus, hotkeys and dialog routing |
-| P06–P10 | M3 city UI, M4 caller integration, M5 reports, media and content, M5a city layout, reports and play review |
+| P06–P10 | M3 city UI, M4 caller integration, M5 reports, media and content, M5a city layout, reports and play review, M5c Civilopedia and sound effects |
 | X01–X02 | M0 boundary; M1 runner; every milestone; M7 claim audit |
 
 ## Immediate implementation backlog
