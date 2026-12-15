@@ -147,6 +147,16 @@ if (args is ["--hut-move-compare", string hutFirst, string hutSecond])
     return;
 }
 
+if (args is ["--content-checks", string baseOutput])
+{
+    await DesktopBaseChecks.Run(baseOutput);
+    return;
+}
+if (args is ["--scenario-bases", string classicFile, string bases])
+{
+    DesktopBaseChecks.Saved(classicFile, bases);
+    return;
+}
 if (args is ["--media-ui-checks", string mediaUiRoot, string mediaUiOutput])
 {
     DesktopMediaUiChecks.Run(mediaUiRoot, mediaUiOutput);
@@ -181,6 +191,18 @@ bool desktopEditor = args.Length == 4 && args[3] == "--editor-checks";
 bool worldPackage = args.Length == 4 && args[3] is "--world-package-export-checks" or "--world-package-open-checks" or "--world-package-restore-checks" or "--world-package-revised-checks" or "--world-package-autosave-checks" or "--world-package-autosave-revised-checks";
 bool ruleInterchange = args.Length == 5 && args[3] == "--rule-interchange-checks";
 bool desktopEncyclopedia = args.Length == 4 && args[3] == "--encyclopedia-ui-checks";
+if (args is [_, _, _, "--bundled-startup-checks" or "--bundled-autosave-checks" or "--bundled-resume-checks", string selection, string installation] && selection.Length == 3 && selection.All(c => c is 'c' or 'o' or 'd'))
+{
+    DesktopBundledContentChecks.Selection = selection;
+    if (args[3] == "--bundled-startup-checks")
+    {
+        if (selection[0] == 'c') { DesktopStockMedia.InstallationArt = Path.GetFullPath(installation); }
+        DesktopBase Choice(char mode) => DesktopBase.Parse(mode switch { 'o' => "openciv2", 'c' => installation, _ => "default" });
+        DesktopBases.Sound = Choice(selection[1]);
+        DesktopBases.Articles = Choice(selection[2]);
+    }
+    args = args[..4];
+}
 if (args is [_, _, _, "--bundled-startup-checks", string artDirectory])
 {
     DesktopStockMedia.InstallationArt = Path.GetFullPath(artDirectory);

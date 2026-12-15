@@ -3,7 +3,8 @@ using OpenCiv2.Formats.Graphics;
 namespace OpenCiv2.App;
 
 public enum ArtworkMode { GameDefault, HD, Classic }
-public sealed record ArtworkPreferences(ArtworkMode Mode = ArtworkMode.GameDefault, string Installation = "");
+public enum ContentMode { GameDefault, OpenCiv2, Classic }
+public sealed record ArtworkPreferences(ArtworkMode Mode = ArtworkMode.GameDefault, string Installation = "", ContentMode Sound = ContentMode.GameDefault, ContentMode Articles = ContentMode.GameDefault);
 
 internal static class DesktopArtwork
 {

@@ -22,6 +22,7 @@ internal sealed record DesktopNativeEnvironment(string Home, string Working, str
     public ClassicWonderVideos WonderVideos { get; init; } = ClassicWonderVideos.Empty;
     public ClassicHeraldVideos HeraldVideos { get; init; } = ClassicHeraldVideos.Empty;
     public ClassicEndingVideos EndingVideos { get; init; } = ClassicEndingVideos.Empty;
+    public ClassicBases? Bases { get; init; }
     public ClassicArtwork? Artwork { get; init; }
     public ClassicLaunchVideos LaunchVideos { get; init; } = ClassicLaunchVideos.Empty;
 }
@@ -48,6 +49,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     private ClassicWonderVideos wonderVideos = ClassicWonderVideos.Empty;
     private ClassicHeraldVideos heraldVideos = ClassicHeraldVideos.Empty;
     private ClassicEndingVideos endingVideos = ClassicEndingVideos.Empty;
+    private ClassicBases? initialBases;
     private ClassicLaunchVideos launchVideos = ClassicLaunchVideos.Empty;
     private DesktopGraphicsJournal? graphics;
     public DesktopReplayWaves? Waves { get; private set; }
@@ -123,6 +125,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                     heraldVideos = resources.HeraldVideos;
                     endingVideos = resources.EndingVideos;
                     launchVideos = resources.LaunchVideos;
+                    initialBases = resources.Bases;
                 }
                 // The external lookup closure is complete only at final capture. Finalization
                 // replaces this provisional identity; no command or execution boundary changes.
@@ -143,7 +146,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(textInputs ?? resources?.Text ?? text!.Capture()), initialStorage!,
                     Waves!.Capture(), initialView!)
-                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos, LaunchVideos = launchVideos, Artwork = resources?.Artwork };
+                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos, LaunchVideos = launchVideos, Artwork = resources?.Artwork, Bases = initialBases };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 graphics!.Complete(document.Replay.Tape);

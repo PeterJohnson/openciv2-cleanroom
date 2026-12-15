@@ -259,7 +259,7 @@ internal sealed partial class SinglePlayerView
             optionPanel.Children.Add(motion);
             var details = new TextBlock
             {
-                Text = DesktopArtwork.Summary(selectedArt, icons.HasAtlas, details: true),
+                Text = DesktopArtwork.Summary(selectedArt, icons.HasAtlas, details: true) + "\n" + owner.ContentSummary,
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap
             };
             AutomationProperties.SetAutomationId(details, "options.artwork");

@@ -22,7 +22,7 @@ internal static class DesktopScenarioResources
         { return null; }
         cancellation.ThrowIfCancellationRequested();
         var storage = recording?.Initialize(resources, saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
-        var content = new DesktopClassicGameplayContent(resources);
+        var content = new DesktopClassicGameplayContent(resources, restored: true);
         if (recording is not null)
         { content.ResourcesChanged += recording.UseResources; content.SoundPublished += recording.SoundPublished; content.GraphicsPublished += recording.GraphicsPublished; }
         SinglePlayerGame? game = null;
@@ -53,6 +53,7 @@ internal static class DesktopScenarioResources
             resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();
+            owner.Installed += content.ActivateEffects;
             return owner;
         }
         catch

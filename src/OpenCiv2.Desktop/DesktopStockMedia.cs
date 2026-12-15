@@ -37,9 +37,9 @@ internal static class DesktopStockMedia
     }
 
     internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null)
+        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null, bool fresh = true, ResolvedPack? package = null)
     {
-        var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+        var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home, tolerateWaveFailures: true));
         // Capture user-provided unit sounds at acquisition only. A broken optional effect
         // must not prevent entry, evict an event wave or require a lookup during restoration.
         foreach (string leaf in Enum.GetValues<UnitSoundEffect>().Select(ClassicUnitSoundFile.FileName))
@@ -48,16 +48,23 @@ internal static class DesktopStockMedia
             {
                 if (storage.EntryExists(scenario + "\\SOUND\\" + leaf) || storage.EntryExists(home + "\\SOUND\\" + leaf))
                 {
-                    captured = captured.CaptureAdditionalWaves([leaf]);
+                    captured = captured.CaptureAdditionalWaves([leaf], tolerateWaveFailures: true);
                 }
             }
             catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
-            { }
+            { Console.Error.WriteLine($"Cannot capture {leaf}. Check the SOUND folder and capture budget."); }
         }
         var art = selectedFile ? SelectArtwork(!scenarioEntry && scenario == home ? null : scenario.Replace('\\', Path.DirectorySeparatorChar)) : generated;
-        return art is null ? captured : captured.WithArtwork(art);
+        if (art is not null)
+        { captured = captured.WithArtwork(art); }
+        return fresh ? DesktopBases.Install(captured, package) : captured;
     }
 
+    internal static ClassicGameplayResources Standalone(ClassicGameplayResources game, ResolvedPack? package, bool fresh = true)
+    {
+        var stock = AddStockResources(game);
+        return fresh ? DesktopBases.Install(stock, package) : stock;
+    }
     internal static ClassicGameplayResources AddStockResources(ClassicGameplayResources resources)
     {
         return AddStockHeraldVideos(AddStockWonderVideos(AddStockWaves(resources)));
@@ -85,7 +92,7 @@ internal static class DesktopStockMedia
         });
         var captured = new ClassicWonderVideos(movies);
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured, resources.HeraldVideos, resources.EndingVideos, resources.LaunchVideos, resources.Artwork) : resources;
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured, resources.HeraldVideos, resources.EndingVideos, resources.LaunchVideos, resources.Artwork, resources.Bases) : resources;
     }
 
     private static ClassicGameplayResources AddStockHeraldVideos(ClassicGameplayResources resources)
@@ -110,13 +117,13 @@ internal static class DesktopStockMedia
         });
         var captured = new ClassicHeraldVideos(movies);
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, resources.WonderVideos, captured, resources.EndingVideos, resources.LaunchVideos, resources.Artwork) : resources;
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, resources.WonderVideos, captured, resources.EndingVideos, resources.LaunchVideos, resources.Artwork, resources.Bases) : resources;
     }
 
     internal static ClassicGameplayResources CaptureAdditional(ClassicGameplayResources resources,
-        IEnumerable<string> names, string? scenario = null)
+        IEnumerable<string> names, string? scenario = null, bool tolerateWaveFailures = false)
     {
-        var captured = resources.CaptureAdditionalWaves(names, scenario);
+        var captured = resources.CaptureAdditionalWaves(names, scenario, tolerateWaveFailures);
         // Old missing observations are immutable replay inputs. Fill only newly captured paths.
         var old = resources.Waves.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
         var updated = AddStockWaves(captured, old);
@@ -133,6 +140,7 @@ internal static class DesktopStockMedia
         if (Catalog is null || Decoder is null)
         { return resources; }
         bool changed = false;
+        long remaining = ClassicGameplayResourcesCodec.MaximumWaveBytes - resources.Waves.Sum(w => (long)(w.Bytes?.Count ?? 0));
         var selected = resources.Waves.Select(wave =>
         {
             // Only the home fallback candidate is eligible; never replace a present
@@ -148,11 +156,14 @@ internal static class DesktopStockMedia
                 bytes = new(EncodeWave(pcm));
                 waves.Add(item.Id, bytes);
             }
+            if (bytes.Count > remaining)
+            { Console.Error.WriteLine("No room for optional matching effect."); return wave; }
+            remaining -= bytes.Count;
             changed = true;
             return wave with { Bytes = bytes };
         }).ToArray();
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos, resources.HeraldVideos, resources.EndingVideos, resources.LaunchVideos, resources.Artwork) : resources;
+            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos, resources.HeraldVideos, resources.EndingVideos, resources.LaunchVideos, resources.Artwork, resources.Bases) : resources;
     }
     private static byte[] EncodeWave(PcmAudio pcm)
     {

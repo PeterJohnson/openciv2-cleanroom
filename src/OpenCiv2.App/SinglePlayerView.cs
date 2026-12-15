@@ -342,6 +342,12 @@ internal sealed partial class SinglePlayerView : UserControl
         Avalonia.Input.KeyboardNavigation.SetTabNavigation(desk, Avalonia.Input.KeyboardNavigationMode.Cycle);
         desk.KeyDown += (_, e) => { if (!e.Handled && e.Key == Key.Escape) { CloseDesk(); e.Handled = true; } };
         turnStatus = new(map, painter, icons);
+        turnStatus.UnitHelp.Click += (_, _) =>
+        {
+            if (boundPlayer is not null && map.IsEffectivelyEnabled && !owner.Busy &&
+                turnStatus.UnitType is int slot && panel.View.SinglePlayer?.CanAct == true)
+            { OpenEncyclopedia(null, new(EncyclopediaSubjectKind.Unit, slot)); }
+        };
         playfield.SizeChanged += (_, _) => playfield.ColumnDefinitions[1].Width = new(Math.Clamp(playfield.Bounds.Width * .24, 215, 300));
         playfield.Children.Add(map);
         playfield.Children.Add(guidePanel);
@@ -1358,13 +1364,13 @@ internal sealed partial class SinglePlayerView : UserControl
         catch (ArgumentException error) { feedback = error.Message; }
         Refresh();
     }
-    private bool HasScenarioArt => selectedArt?.Sources.Any(s => s.Source.StartsWith("scenario/", StringComparison.Ordinal)) == true;
+    private bool HasScenarioArt => owner.ExternalContent || selectedArt?.Sources.Any(s => s.Source.StartsWith("scenario/", StringComparison.Ordinal)) == true;
     private void Save()
     {
         try
         {
             feedback = owner.Save() == CoreSaveStatus.Success ? "Saved to " + owner.SavePath +
-            (HasScenarioArt && owner.SavePath != owner.NativeSavePath ? " · Use native save to retain scenario artwork." : "") : "Could not save the game.";
+            (HasScenarioArt && owner.SavePath != owner.NativeSavePath ? " · Use native save to retain artwork, sounds and articles." : "") : "Could not save the game.";
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { feedback = error.Message; }
         Refresh();
@@ -2297,6 +2303,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 help = Box(guideHelp),
                 dismiss = Box(guideDismiss)
             } : null,
+        unitHelp = boundPlayer is not null && turnStatus.UnitHelp.IsVisible ? Box(turnStatus.UnitHelp) : null,
         inspectedSubject = boundPlayer is not null ? turnStatus.Subject : null,
         inspectedArtwork = boundPlayer is not null && turnStatus.HasArtwork,
         worldMap = boundPlayer is not null ? Box(map) : null,

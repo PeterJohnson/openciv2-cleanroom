@@ -21,6 +21,7 @@ using OpenCiv2.Session;
 /// invocations. Owned regression evidence, not original-game compatibility observations.</summary>
 internal static class DesktopBundledContentChecks
 {
+    internal static string? Selection { get; set; }
     private sealed record Evidence(string Prompt, string Interaction, string Before, string After, string Notices, ulong Cursor);
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume, bool autosave)
     {
@@ -139,6 +140,19 @@ internal static class DesktopBundledContentChecks
                 if (owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave) break;
             }
             Require(owner.Player is not null, "bundled owner has an authenticated player");
+            if (Selection is { } requested)
+            {
+                // OC2SCN autosaves are engine-only and retain the declared package.
+                string selected = autosave ? "ddd" : requested;
+                Require((owner.BaselineArt?.Sources.Count > 0) == (selected[0] == 'c'), "captured artwork selection");
+                var wave = display!.Wave!.Invoke("LARGEXPL.WAV");
+                Require(selected[1] == 'c' ? wave is not null && OpenCiv2.Formats.WaveAudio.Decode(wave.ToArray()).Samples[0] == 4001f / 32768 : wave is null, "captured effects selection: " + owner.ContentSummary);
+                var pages = owner.PrepareEncyclopediaPages() ?? throw new InvalidOperationException("No Civilopedia: " + owner.ContentSummary);
+                var topic = pages.Link(EncyclopediaKind.Unit, 0).TopicId!;
+                var page = pages.Prepare(topic);
+                Require(page.Description?.Contains("copper compass", StringComparison.Ordinal) == (selected[2] == 'c'), "captured unit article: " + page.Description + " " + owner.ContentSummary);
+                File.WriteAllText(Path.Combine(output, mode + "-" + (autosave ? "auto" : resume ? "cold" : "fresh") + "-sources.txt"), owner.ContentSummary + "\n" + page.Description);
+            }
             CheckOtherMode();
             Require(owner.SavePath == (resume ? Path.Combine(storage, prefix + "Loaded.oc2save") : generated), "mode-specific production save destination");
             void EnterCity(Control target, KeyModifiers modifiers = KeyModifiers.None, Key key = Key.Enter)
@@ -342,9 +356,10 @@ internal static class DesktopBundledContentChecks
                 Click(advisors.Controls["close"]); Tick();
                 MenuAction("encyclopedia"); Tick();
                 var book = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
-                Require(book.IsVisible && book.HasBook && book.VisibleTopics.Count > 250, "bundled Civilopedia covers all eligible rules and concepts");
+                Require(book.IsVisible && book.HasBook && book.VisibleTopics.Count > (Selection?[2] == 'c' ? 200 : 250), "bundled Civilopedia covers all eligible rules and concepts");
                 ((TextBox)book.Controls["search"]).Text = "Settlers"; Tick();
                 ((ListBox)book.Controls["topics"]).SelectedIndex = 0; Tick();
+                if (Selection?[2] == 'c') { Require(book.Page?.Description?.Contains("copper compass", StringComparison.Ordinal) == true, "Help opens the installed article"); }
                 Require(book.Page is not null, "actual Civilopedia page renders owned prose and live facts"); Snapshot("encyclopedia");
                 Click(book.Controls["close"]); Tick();
                 MenuAction("credits"); Tick();

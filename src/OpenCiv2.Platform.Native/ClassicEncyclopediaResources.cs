@@ -44,7 +44,21 @@ public sealed class ClassicEncyclopediaResources
     private Reader Reader()
     {
         RequireCaptured();
-        return new(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
+        return new(new(), resources.Context.Directories(), new(Open), TextCase.Ascii);
+    }
+
+    private OpenedText Open(string directory, string name)
+    {
+        if (resources.Bases is not { Articles: not ClassicBase.GameDefault } selected ||
+            SeparateScenarioDirectory && directory == resources.ScenarioDirectory)
+        { return resources.Open(directory, name); }
+        if (directory != resources.Context.Home || selected.Articles == ClassicBase.OpenCiv2)
+        { return new(); }
+        string key = name == describe ? "DESCRIBE" : name == pedia ? "PEDIA" : throw new InvalidDataException("Unexpected article lookup");
+        var file = selected.Files.Single(f => f.Key == key);
+        if (file.Failed)
+        { throw new InvalidDataException("Check the installed " + key + " file and its size."); }
+        return ClassicTextSnapshot.Open(new(resources.Working, directory, name, "installation/" + name, file.Bytes));
     }
 
     public ClassicEncyclopediaPolicy Policy(EncyclopediaKind kind, bool scenarioMode)

@@ -18,13 +18,14 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
     private Func<ClassicReader> reader = null!;
     private ClassicDialogContent? briefing;
     public OpenCiv2.Formats.Graphics.MapArtSelection? Artwork { get; set; }
+    public string? ContentSummary { get; set; }
     private bool firstFile = true;
     private string selectedPath = initialPath;
     public void Bind(SessionRuntime candidate, Func<ClassicReader> source) { runtime = candidate; reader = source; }
     private SetupReply Ask(SetupPrompt prompt)
     {
         cancellation.ThrowIfCancellationRequested();
-        return ask(prompt with { Artwork = prompt.Id == "scenario-file" ? null : Artwork }).WaitAsync(cancellation).GetAwaiter().GetResult();
+        return ask(prompt with { ContentSummary = prompt.Id == "scenario-briefing" ? ContentSummary : null, Artwork = prompt.Id == "scenario-file" ? null : Artwork }).WaitAsync(cancellation).GetAwaiter().GetResult();
     }
     public bool RetryNative() => Ask(new("native-retry", "Start this scenario again?", native!.ScenarioId,
         [], CancelLabel: "Cancel scenario", AcceptLabel: "Restart setup")).Choice >= 0;

@@ -24,6 +24,16 @@ internal sealed class TurnStatus : Grid
     private readonly TextBlock terrain = Detail();
     private readonly ProgressBar progress = new() { Height = 9, Foreground = DesktopTheme.Highlight, Background = Brush.Parse("#CCBF9D") };
     private readonly RuleIconControl art = new() { Width = 56, Height = 42 };
+    internal Button UnitHelp { get; } = new()
+    {
+        Width = 56,
+        Height = 42,
+        Background = Brushes.Transparent,
+        BorderThickness = new(0),
+        Padding = new(0),
+        IsVisible = false
+    };
+    internal int? UnitType { get; private set; }
     private readonly MapOverview overview;
     internal Control Overview => overview;
     internal string? Subject => subject.IsVisible ? subject.Text : null;
@@ -61,8 +71,12 @@ internal sealed class TurnStatus : Grid
         Children.Add(overview);
         var empire = new StackPanel { Background = DesktopTheme.Cream, Children = { ruler, economy, RuleIconControl.WithSymbol(research, icons.Artwork("economy/science"), "Science"), progress } };
         CityOverview.Place(this, empire, 0, 1);
-        var objectRow = new DockPanel { Children = { art, subject } };
-        DockPanel.SetDock(art, Dock.Left);
+        AutomationProperties.SetName(UnitHelp, "Open unit in Civilopedia");
+        AutomationProperties.SetAutomationId(UnitHelp, "single-player.unit-help");
+        ToolTip.SetTip(UnitHelp, "Open unit in Civilopedia");
+        var portrait = new Grid { Children = { art, UnitHelp } };
+        var objectRow = new DockPanel { Children = { portrait, subject } };
+        DockPanel.SetDock(portrait, Dock.Left);
         var location = new Grid { RowDefinitions = new("Auto,Auto,*,Auto"), Background = DesktopTheme.Cream };
         location.Children.Add(mode);
         CityOverview.Place(location, objectRow, 0, 1);
@@ -78,6 +92,8 @@ internal sealed class TurnStatus : Grid
         active.Text = ruler.Text = economy.Text = research.Text = mode.Text = subject.Text = terrain.Text = "";
         art.Show(null, "");
         art.IsVisible = false;
+        UnitType = null;
+        UnitHelp.IsVisible = false;
         progress.Value = 0;
         progress.Maximum = 1;
         foreach (var item in new[] { ruler, subject, terrain, research, active })
@@ -128,6 +144,8 @@ internal sealed class TurnStatus : Grid
         var name = scene is null || pick.Kind == MapPickKind.Tile ? "" : MapInspection.Describe(scene, pick, target);
         mode.Text = $"{(play.CommandPending ? "Resolving" : movement == MovementMode.View ? "View" : play.ActiveUnit is null ? "No active unit" : "Orders")}  ·  {cursor.X}, {cursor.Y}";
         art.IsVisible = false;
+        UnitType = pick.Kind != MapPickKind.City ? own?.Unit.Type.Value : null;
+        UnitHelp.IsVisible = UnitType.HasValue;
         if (own is not null && pick.Kind != MapPickKind.City)
         {
             art.Show(icons.Unit(own.Unit.Type.Value), own.Name);

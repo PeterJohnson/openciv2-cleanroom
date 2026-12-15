@@ -9,7 +9,7 @@ using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 /// <summary>One owned resource set for live and restored local gameplay graphs.</summary>
-internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources initialResources, IScenarioMedia? replayMedia = null) : IBarbarianRansomText, IScenarioMedia, IDisposable
+internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources initialResources, IScenarioMedia? replayMedia = null, bool restored = false) : IBarbarianRansomText, IScenarioMedia, IDisposable
 {
     private ClassicGameplayResources resources = initialResources;
     internal event Action<ClassicGameplayResources>? ResourcesChanged;
@@ -35,7 +35,49 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly NativeAudio audio = new();
     private readonly DesktopMusicPlayback music = new();
     internal DesktopMusicPlayback Music => music;
-    private readonly CancellationTokenSource cancellation = new();
+    internal bool Restored => restored || replayMedia is not null;
+    // S01 can run ScenarioLoaded before the player accepts the briefing.
+    // Keep the device closed until the candidate owns the visible desktop.
+    private bool installed, concealed;
+    private readonly Queue<(string Name, OpenCiv2.Base.OwnedList<byte> Bytes)> pending = new();
+    private Task playing = Task.CompletedTask;
+    internal void ActivateEffects()
+    {
+        installed = true;
+        concealed = false;
+        while (pending.TryDequeue(out var cue))
+        {
+            Play(cue.Name, cue.Bytes);
+        }
+    }
+    private void Play(string name, OpenCiv2.Base.OwnedList<byte> bytes)
+    {
+        if (disposed || concealed)
+        { return; }
+        if (!installed)
+        { pending.Enqueue((name, bytes)); return; }
+        playing = Submit(playing, name, bytes, cancellation.Token);
+    }
+    private async Task Submit(Task previous, string name, OpenCiv2.Base.OwnedList<byte> bytes, CancellationToken token)
+    {
+        await previous.ConfigureAwait(false);
+        if (token.IsCancellationRequested)
+        { return; }
+        try
+        { await audio.PlayAsync(new(name, Path.GetFileName(name), WaveAudio.Decode(bytes.ToArray())), token).ConfigureAwait(false); }
+        catch (InvalidDataException) { Console.Error.WriteLine("Invalid event WAV. Playback skipped."); }
+    }
+    private CancellationTokenSource cancellation = new();
+    internal void StopEffects()
+    {
+        if (disposed || !installed)
+        { return; }
+        concealed = true;
+        cancellation.Cancel();
+        cancellation.Dispose();
+        cancellation = new();
+        playing = Task.CompletedTask;
+    }
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
     public ClassicEncyclopediaResources Encyclopedia => resources.Encyclopedia;
@@ -55,15 +97,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         { Council = PrepareCouncil, EffectWave = EffectWave };
     }
 
-    private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf)
-    {
-        OpenCiv2.Base.OwnedList<byte>? Read(string directory)
-        {
-            string path = directory.TrimEnd('/', '\\') + "\\SOUND\\" + leaf;
-            return resources.Waves.FirstOrDefault(w => StringComparer.OrdinalIgnoreCase.Equals(w.Path, path))?.Bytes;
-        }
-        return Read(ScenarioDirectory) ?? Read(HomeDirectory);
-    }
+    private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf) => DesktopBases.Effect(resources, ScenarioDirectory, leaf);
     private ClassicCouncilResources? councilSource;
     private NativeCouncilCatalog? council;
     private NativeCouncilCatalog? PrepareCouncil()
@@ -78,25 +112,37 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         return council;
     }
     public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => new ClassicRansomText(Reader()).Read(city);
+    // F06 can load an external EVENTS catalog after constructing the owner.
+    // Bind its S02 paths before the first ScenarioLoaded action is dispatched.
+    internal void CaptureEventWaves(IEnumerable<EventInput> catalog)
+    {
+        if (replayMedia is not null)
+        { return; }
+        var names = catalog.Where(e => e.Values.Actions.PlayWaveFile)
+            .Select(e => e.Strings[ScenarioPresentationActions.WaveNameField]).OfType<string>();
+        PublishResources(DesktopStockMedia.CaptureAdditional(resources, names, tolerateWaveFailures: true));
+    }
+
     public bool WaveExists(string path) => replayMedia?.WaveExists(path) ?? resources.WaveExists(path);
     public void PlayWave(string path)
     {
         if (replayMedia is not null)
         { replayMedia.PlayWave(path); return; }
-        var bytes = resources.ReadWave(path) ?? throw new IOException("Captured scenario wave is unavailable");
-        _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
+        if (resources.ReadWave(path) is not { } bytes)
+        { return; }
+        Play(path, bytes);
     }
     public void PlayNativeWave(ResolvedResource resource)
     {
         if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > 64 * 1024 * 1024)
         { throw new InvalidDataException("Invalid or oversized native wave resource"); }
-        _ = audio.PlayAsync(new(resource.Id, resource.Id, WaveAudio.Decode(resource.File.Bytes.ToArray())), cancellation.Token);
+        Play(resource.Id, resource.File.Bytes);
     }
     public void PlayNativeTrack(int track) => music.Play(track);
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-    public void Dispose() { if (disposed) { return; } disposed = true; music.Dispose(); cancellation.Cancel(); cancellation.Dispose(); }
+    public void Dispose() { if (disposed) { return; } disposed = true; pending.Clear(); music.Dispose(); cancellation.Cancel(); cancellation.Dispose(); }
 }
 
 internal sealed class DesktopClassicRansom(Func<DesktopClassicGameplayContent> content) : IBarbarianRansomText

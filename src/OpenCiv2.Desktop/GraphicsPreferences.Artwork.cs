@@ -10,8 +10,9 @@ internal sealed partial class GraphicsPreferences
     public ArtworkPreferences Artwork { get; private set; } = new();
     public string ArtworkDiagnostic { get; private set; } = "";
 
-    public string LaunchArtwork => DesktopStockMedia.ScenarioArt is not null ? "Explicit scenario art folder for this launch" :
-        DesktopStockMedia.InstallationArt is not null ? "Explicit installation art for this launch" : "";
+    public Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.Run(() => DesktopBases.Inspect(value, launch, scenario));
+    public string LaunchArtwork => (DesktopBases.Sound is { } s ? $"Effects override · {s.Mode} " : "") + (DesktopBases.Articles is { } a ? $"Articles override · {a.Mode} " : "") + (DesktopStockMedia.ScenarioArt is not null ? "Explicit scenario art folder for this launch" :
+        DesktopStockMedia.InstallationArt is not null ? "Explicit installation art for this launch" : "");
 
     public Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario) =>
         Task.Run(() =>
@@ -32,12 +33,12 @@ internal sealed partial class GraphicsPreferences
             if (bytes is null)
             { return; }
             var value = JsonSerializer.Deserialize<ArtworkPreferences>(bytes);
-            if (value is null || !Enum.IsDefined(value.Mode) || value.Installation is null ||
+            if (value is null || !Enum.IsDefined(value.Sound) || !Enum.IsDefined(value.Articles) || !Enum.IsDefined(value.Mode) || value.Installation is null ||
                 value.Installation.Length != 0 && !Path.IsPathFullyQualified(value.Installation))
             { throw new InvalidDataException(); }
             Artwork = remembered = value;
             if (value.Installation.Length > 0 && !Directory.Exists(value.Installation))
-            { ArtworkDiagnostic = "The saved artwork folder has moved. Choose another folder or use available graphics."; }
+            { ArtworkDiagnostic = "The saved content folder has moved. Choose another folder or use available content."; }
         }
         catch (Exception error) when (Recoverable(error))
         { ArtworkDiagnostic = "Saved artwork settings could not be read. Choose the folder again."; }
@@ -56,7 +57,7 @@ internal sealed partial class GraphicsPreferences
                 if (!Directory.Exists(folder))
                 { return "Choose an existing folder or clear the path."; }
             }
-            if (folder.Length == 0 && value.Mode == ArtworkMode.Classic)
+            if (folder.Length == 0 && (value.Mode == ArtworkMode.Classic || value.Sound == ContentMode.Classic || value.Articles == ContentMode.Classic))
             { return "Choose a classic installation folder first."; }
             value = value with { Installation = folder };
             if (remember)
@@ -66,7 +67,7 @@ internal sealed partial class GraphicsPreferences
             }
             Artwork = value;
             ArtworkDiagnostic = "";
-            return remember ? "Saved for future games." : "Selected for the next game only.";
+            return (remember ? "Saved for future games." : "Selected for the next game only.") + " " + LaunchArtwork;
         }
         catch (Exception error) when (Recoverable(error))
         { return "Could not apply artwork settings. Check the folder and profile permissions."; }

@@ -79,10 +79,13 @@ internal static class LoadedHotseatGame
                     .Select(Path.GetFileName).Select(name => name!)), () =>
             {
                 using var reader = Reader();
-                return new ClassicEventParser(reader,
+                var catalog = new ClassicEventParser(reader,
                     civ => CivilizationText.Plural(runtime.World, runtime.Process.Rules, civ),
                     unit => RuleText.Display(runtime.Process.Rules.Definitions.Units[unit].Identity.Name),
                     (a, b) => TextCase.Ascii.Equal(ClassicText.EncodeWindows1252(a), ClassicText.EncodeWindows1252(b))).ReadCatalog();
+                if (capsule is null)
+                { gameplay?.CaptureEventWaves(catalog); }
+                return catalog;
             }, null!, () => { }, () => { }, _ => { }, _ => { }, null!);
         }, bundle.Values, (runtime, selected) =>
         {
@@ -91,12 +94,15 @@ internal static class LoadedHotseatGame
             selected.Text.Search = selected.ScenarioDirectory;
             gameplay?.Dispose();
             gameplay = null;
-            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
+            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(
+                data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                 : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null), native?.Pack, artwork, graphicsOnly: true));
+                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack), native?.Pack, artwork));
             if (scenario is not null)
-            { scenario.Artwork = gameplay.Resources.Artwork?.Selection; }
+            {
+                scenario.Artwork = gameplay.Resources.Artwork?.Selection;
+                scenario.ContentSummary = DesktopBases.Summary(gameplay.Resources);
+            }
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });
             var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, !nativeEvents, nativeEvents);
@@ -134,6 +140,8 @@ internal static class LoadedHotseatGame
         if (owner is not null)
         {
             owner.Music = gameplay!.Music;
+            owner.StopEffects = gameplay!.StopEffects;
+            owner.StartEffects = gameplay!.ActivateEffects;
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.Combine(storage.Working, scenario is null ? "Hotseat-Loaded.oc2save" : "Hotseat-Scenario.oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
             catch { owner.Dispose(); throw; }

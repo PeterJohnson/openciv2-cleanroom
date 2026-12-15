@@ -141,10 +141,13 @@ internal static class LoadedGame
                         .Select(path => Path.GetFileName(path))), () =>
                 {
                     using var reader = Reader();
-                    return new ClassicEventParser(reader,
+                    var catalog = new ClassicEventParser(reader,
                         civ => CivilizationText.Plural(runtime.World, runtime.Process.Rules, civ),
                         unit => RuleText.Display(runtime.Process.Rules.Definitions.Units[unit].Identity.Name),
                         (a, b) => TextCase.Ascii.Equal(ClassicText.EncodeWindows1252(a), ClassicText.EncodeWindows1252(b))).ReadCatalog();
+                    if (capsule is null)
+                    { captured?.CaptureEventWaves(catalog); }
+                    return catalog;
                 }, null!, () => { }, () => { }, _ => { }, _ => { }, null!);
             }, values, (runtime, selected) =>
             {
@@ -161,12 +164,15 @@ internal static class LoadedGame
                     captured = null;
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
-                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
-                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home)), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
+                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(
+                            data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                             : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
-                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null), native?.Pack, artwork, graphicsOnly: true));
+                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack), native?.Pack, artwork), restored: capsule is not null);
                     if (scenario is not null)
-                    { scenario.Artwork = captured.Resources.Artwork?.Selection; }
+                    {
+                        scenario.Artwork = captured.Resources.Artwork?.Selection;
+                        scenario.ContentSummary = DesktopBases.Summary(captured.Resources);
+                    }
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }
                     recording?.UseResources(captured.Resources);
@@ -270,6 +276,8 @@ internal static class LoadedGame
                     owner.ConfigureGraphics(() => captured.Resources.Graphics, captured.Resources.Artwork?.Selection);
                     DesktopEncyclopedia.Attach(owner, () => captured.Resources);
                 }
+                if (captured is not null)
+                { owner.Installed += captured.ActivateEffects; }
                 return owner;
             }
             catch

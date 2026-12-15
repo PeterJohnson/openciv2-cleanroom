@@ -253,16 +253,20 @@ internal sealed partial class NewGameView
         Button("browse-save", "Browse files…", async () => await BrowseSave());
         if (mode != "map" && SeamApp.GraphicsPreferences is { } settings)
         {
-            Button("inspect-art", "Check artwork", async () =>
+            Button("inspect-art", "Check content", async () =>
             {
                 string path = loadPath.Text?.Trim() ?? "";
                 if (Path.GetExtension(path).ToUpperInvariant() is not (".SAV" or ".HOT" or ".SCN"))
-                { message.Text = "Choose a classic file to check its folder. Native games use their recorded artwork."; return; }
+                { message.Text = "Choose a classic file to check its folder. Native saves restore captured content."; return; }
                 try
                 {
                     var selection = await settings.InspectArtwork(null, path, directory.Text, mode == "scenario");
+                    string? source = Path.GetDirectoryName(Path.GetFullPath(path));
+                    if (mode != "scenario" && !string.IsNullOrWhiteSpace(directory.Text) && Path.GetFullPath(directory.Text) == source)
+                    { source = null; }
+                    var content = await settings.InspectContent(settings.Artwork, source, true);
                     if (controls.ContainsKey("inspect-art") && path == loadPath.Text?.Trim())
-                    { message.Text = settings.LaunchArtwork + " " + DesktopArtwork.Summary(selection, fullGraphics, details: true); }
+                    { message.Text = settings.LaunchArtwork + " " + content + "\n" + DesktopArtwork.Summary(selection, fullGraphics, details: true); }
                 }
                 catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
                 { message.Text = "Check the selected file path."; }
@@ -319,7 +323,7 @@ internal sealed partial class NewGameView
         Reset("Settings", "Leave the content folder and rules empty for bundled English play.");
         if (SeamApp.GraphicsPreferences is { } graphics)
         {
-            Button("game-content", "Game content · Artwork…", () => ArtworkPage(graphics));
+            Button("game-content", "Game content…", () => ArtworkPage(graphics));
             Button("graphics", fullGraphics ? "Full graphics · Change folders…" : "Preview graphics · Set up full graphics…", () => GraphicsPage(graphics));
         }
 

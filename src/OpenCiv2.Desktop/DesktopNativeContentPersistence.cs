@@ -30,7 +30,7 @@ internal static class DesktopNativeContentPersistence
         cancellation.ThrowIfCancellationRequested();
         var resources = saved.Resources;
         var storage = recording?.Initialize(resources, saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
-        var content = new DesktopClassicGameplayContent(resources);
+        var content = new DesktopClassicGameplayContent(resources, restored: true);
         if (recording is not null)
         { content.ResourcesChanged += recording.UseResources; content.SoundPublished += recording.SoundPublished; content.GraphicsPublished += recording.GraphicsPublished; }
         SinglePlayerGame? game = null;
@@ -64,6 +64,7 @@ internal static class DesktopNativeContentPersistence
             persistence?.Prepare(owner, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();
+            owner.Installed += content.ActivateEffects;
             return owner;
         }
         catch

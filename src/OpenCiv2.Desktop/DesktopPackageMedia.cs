@@ -17,7 +17,7 @@ internal static class DesktopPackageMedia
     private static string Sound(string leaf) => "openciv2.desktop.sound." + leaf.ToLowerInvariant();
     private static string Lookup(string directory, string leaf) => directory.TrimEnd('/', '\\') + "\\SOUND\\" + leaf;
 
-    internal static ClassicGameplayResources Install(ClassicGameplayResources initial, ResolvedPack? pack, ClassicArtwork? artwork = null, bool graphicsOnly = false)
+    internal static ClassicGameplayResources Install(ClassicGameplayResources initial, ResolvedPack? pack, ClassicArtwork? artwork = null)
     {
         if (artwork is not null)
         { initial = initial.WithArtwork(artwork); }
@@ -37,8 +37,6 @@ internal static class DesktopPackageMedia
 
             graphics = ClassicAssetArchiveCodec.Decode(image.File.Bytes.ToArray());
         }
-        if (graphicsOnly)
-        { return initial.WithGraphics(graphics); }
         var waves = initial.Waves.ToDictionary(wave => wave.Path);
         foreach (string leaf in Effects)
         {
@@ -52,12 +50,15 @@ internal static class DesktopPackageMedia
                 throw new InvalidDataException("Expected an audio resource for " + leaf);
             }
 
-            _ = WaveAudio.Decode(sound.File.Bytes.ToArray());
+            // Keep even an invalid declaration authoritative. The player sees
+            // the diagnostic in Game content and hears no substitute.
+            if (sound.File.Bytes.Count > ClassicGameplayResourcesCodec.MaximumWaveBytes)
+            { throw new InvalidDataException("Package sound is too large: " + leaf); }
             string path = Lookup(initial.ScenarioDirectory, leaf);
             waves[path] = new(path, sound.File.Bytes);
         }
         return new(initial.Working, initial.Context, initial.ScenarioDirectory, initial.MediaHome, initial.Text, new(waves.Values),
-            graphics, initial.CouncilVideos, initial.WonderVideos, initial.HeraldVideos, initial.EndingVideos, initial.LaunchVideos, initial.Artwork);
+            graphics, initial.CouncilVideos, initial.WonderVideos, initial.HeraldVideos, initial.EndingVideos, initial.LaunchVideos, initial.Artwork, initial.Bases?.Prefer(Effects.Where(leaf => resources.ContainsKey(Sound(leaf)))));
     }
 
     internal static ContentArchive Capture(ContentArchive world, ClassicGameplayResources media)

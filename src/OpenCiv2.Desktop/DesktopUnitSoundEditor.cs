@@ -35,8 +35,8 @@ internal sealed class DesktopUnitSoundEditor : IExportFileStorage, IUnitSoundEdi
         try
         {
             string path = PathIn(current.ScenarioDirectory);
-            byte[]? bytes = ReadPreview(path);
-            if (bytes is null && content is not null)
+            byte[]? bytes = content is null || !content.Restored && content.Resources.Bases is null ? ReadPreview(path) : DesktopBases.Effect(content.Resources, current.ScenarioDirectory, leaf)?.ToArray();
+            if (bytes is null && content is not null && !content.Restored && content.Resources.Bases is null)
             { path = PathIn(content.Resources.MediaHome); bytes = ReadPreview(path); }
             return bytes is null ? new(new(false, "preview_missing"))
                 : new(new(true, ""), new(path, leaf, WaveAudio.Decode(bytes)));

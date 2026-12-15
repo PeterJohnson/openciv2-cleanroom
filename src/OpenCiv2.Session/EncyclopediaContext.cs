@@ -12,6 +12,7 @@ public sealed record EncyclopediaContext(ClientIdentity Observer, RuleDefinition
     OwnedList<string?> Labels, bool ScenarioMode, string? NativeScenarioId,
     NativeEncyclopediaCatalog? NativeCatalog, OwnedList<int> KnownAdvances)
 {
+    public PackIdentity? NativePack { get; init; }
     public NativeEncyclopediaTextSource? NativeText { get; init; }
 }
 
@@ -28,6 +29,6 @@ internal static class EncyclopediaPreparation
         var advances = runtime.World.Civilizations[observer.Observer.Value].Advances;
         return new(observer, rules, new(runtime.Process.Rules.Labels.Entries), runtime.World.Globals.Status.Scenario,
             native?.Profile.Id, catalog, new(Enumerable.Range(0, RuleLimits.Advances).Where(advances.Contains)))
-        { NativeText = native is null ? null : new(native.Profile.Pack) };
+        { NativePack = native?.Profile.Pack.Manifests.Last().Pack, NativeText = native is null ? null : new(native.Profile.Pack) };
     }
 }

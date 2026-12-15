@@ -63,8 +63,8 @@ internal static class GeneratedHotseatGame
         DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
-            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working)), native?.Pack, artwork)
-                : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working), native?.Pack, artwork, graphicsOnly: true));
+            gameplay = new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working), native?.Pack), native?.Pack, artwork)
+                : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working, package: native?.Pack), native?.Pack, artwork));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false, nativeEvents: native is not null);
         },
             new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,
@@ -92,6 +92,8 @@ internal static class GeneratedHotseatGame
         if (owner is not null)
         {
             owner.Music = gameplay!.Music;
+            owner.StopEffects = gameplay!.StopEffects;
+            owner.StartEffects = gameplay!.ActivateEffects;
             try
             { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Hotseat-Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }

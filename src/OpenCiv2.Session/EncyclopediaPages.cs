@@ -91,6 +91,8 @@ public sealed class EncyclopediaPages
     private string Label(int slot, string fallback) => slot < context.Labels.Count && context.Labels[slot] is { } text ? text : fallback;
     private static string Number(int number) => number.ToString(CultureInfo.InvariantCulture);
 
+    public EncyclopediaPageText Authored(string id) => read(byId[id]);
+
     public EncyclopediaPage Prepare(string id)
     {
         var topic = Find(id) ?? throw new KeyNotFoundException("Encyclopedia topic is unavailable: " + id);

@@ -44,7 +44,7 @@ internal static class DesktopSinglePlayerPersistence
             { return null; }
         }
         var storage = DesktopGameStorage.Native(saveDirectory);
-        var content = new DesktopClassicGameplayContent(saved.Resources);
+        var content = new DesktopClassicGameplayContent(saved.Resources, restored: true);
         SinglePlayerGame? game = null;
         SinglePlayerDesktopGame? owner = null;
         try
@@ -71,6 +71,7 @@ internal static class DesktopSinglePlayerPersistence
                 persistence?.PreparePlayer(owner, save);
             }
             cancellation.ThrowIfCancellationRequested();
+            owner.Installed += content.ActivateEffects;
             return owner;
         }
         catch

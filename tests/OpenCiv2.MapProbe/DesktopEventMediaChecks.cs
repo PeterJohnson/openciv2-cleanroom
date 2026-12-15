@@ -105,7 +105,7 @@ internal static partial class DesktopEditorChecks
         NativeEventMediaPersistence(output, checks);
         static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
     }
-    private static byte[] EventWave()
+    internal static byte[] EventWave()
     {
         var bytes = new ByteWriter();
         bytes.Append("RIFF"u8); bytes.U32(38); bytes.Append("WAVEfmt "u8); bytes.U32(16);

@@ -10,6 +10,7 @@ public interface IGraphicsPreferences
     ArtworkPreferences Artwork { get; }
     string LaunchArtwork { get; }
     Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario);
+    Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.FromResult("");
     string ArtworkDiagnostic { get; }
     Task<string> SelectArtwork(ArtworkPreferences value, bool remember);
     void Installed();
@@ -23,8 +24,8 @@ internal sealed partial class NewGameView
 {
     private void ArtworkPage(IGraphicsPreferences preferences)
     {
-        Reset("Game content", "Scenario artwork takes priority. The installation here supplies images only. Rules, sounds and Civilopedia stay with the game.");
-        var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional folder containing classic sheets" };
+        Reset("Game content", "Choose each base separately. Scenario and package overrides take priority. Rules stay with the game.");
+        var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional classic installation or partial folder" };
         Add("installation", "Classic installation", folder);
         Button("browse-installation", "Browse…", async () =>
         {
@@ -42,30 +43,44 @@ internal sealed partial class NewGameView
             { message.Text = error.Message; }
         });
         var mode = new ComboBox { ItemsSource = new[] { "Game default", "HD", "Classic" }, SelectedIndex = (int)preferences.Artwork.Mode };
+        string[] choices = ["Game default", "OpenCiv2", "Classic"];
+        var sound = new ComboBox { ItemsSource = choices, SelectedIndex = (int)preferences.Artwork.Sound };
+        var articles = new ComboBox { ItemsSource = choices, SelectedIndex = (int)preferences.Artwork.Articles };
+        ArtworkPreferences Draft() => new((ArtworkMode)mode.SelectedIndex, folder.Text?.Trim() ?? "", (ContentMode)sound.SelectedIndex, (ContentMode)articles.SelectedIndex);
         Button("verify-installation", "Verify", async () =>
         {
             string path = folder.Text?.Trim() ?? "";
             if (path.Length == 0)
             { message.Text = "Choose an installation folder."; return; }
-            var selected = await preferences.InspectArtwork(path, null, null, false);
-            if (controls.GetValueOrDefault("installation") == folder && folder.Text?.Trim() == path)
-            { message.Text = DesktopArtwork.Summary(selected, fullGraphics, details: true); }
+            var value = Draft();
+            string report = await preferences.InspectContent(value);
+            if (value.Mode == ArtworkMode.Classic || value is { Mode: ArtworkMode.GameDefault, Sound: ContentMode.GameDefault, Articles: ContentMode.GameDefault })
+            {
+                var selected = await preferences.InspectArtwork(path, null, null, false);
+                report += "\n" + DesktopArtwork.Summary(selected, fullGraphics, details: true);
+            }
+            if (controls.GetValueOrDefault("installation") == folder && Draft() == value)
+            { message.Text = report; }
         });
         Button("forget-installation", "Forget", async () =>
         {
             message.Text = await preferences.SelectArtwork(new(), true);
             folder.Text = preferences.Artwork.Installation;
             mode.SelectedIndex = (int)preferences.Artwork.Mode;
+            sound.SelectedIndex = (int)preferences.Artwork.Sound;
+            articles.SelectedIndex = (int)preferences.Artwork.Articles;
         });
         Join("browse-installation", "verify-installation", "forget-installation");
         Add("art-mode", "Base artwork", mode);
+        Add("sound-mode", "Sound effects", sound);
+        Add("article-mode", "Civilopedia", articles);
         message.Text = preferences.ArtworkDiagnostic + preferences.LaunchArtwork;
         body.Children.Add(message);
         async Task Apply(bool remember)
         {
             if (mode.SelectedIndex < 0)
             { return; }
-            message.Text = await preferences.SelectArtwork(new((ArtworkMode)mode.SelectedIndex, folder.Text ?? ""), remember);
+            message.Text = await preferences.SelectArtwork(Draft(), remember);
         }
         Button("apply-art", "Use for this game", async () => await Apply(false));
         Button("save-art", "Save defaults", async () => await Apply(true));

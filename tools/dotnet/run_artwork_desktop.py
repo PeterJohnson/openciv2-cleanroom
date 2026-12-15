@@ -194,6 +194,12 @@ def run(label, path, loading=False):
         "--renderer-settings",
         str(root / "renderer.json"),
     ]
+    if args.sources:
+        if classic and not args.base and not loading:
+            command.extend(["--classic-art", str(base)])
+        for name, selected in zip(("--sounds", "--civilopedia"), args.sources):
+            source = str(base) if selected == "c" else "openciv2"
+            command.extend([name, "default" if loading else source])
     if args.alder:
         command.extend(["--game", "alder-valley", "--installation-art", str(base)])
         if label == "scenario":
@@ -206,7 +212,11 @@ def run(label, path, loading=False):
         command,
         stdout=log,
         stderr=subprocess.STDOUT,
-        env=dict(os.environ, AVALONIA_GLOBAL_SCALE_FACTOR=str(scale)),
+        env=dict(
+            os.environ,
+            OC2_TEST_PCM=str(root / (label + ".pcm")),
+            AVALONIA_GLOBAL_SCALE_FACTOR=str(scale),
+        ),
     )
     driver = X11()
 
@@ -285,13 +295,21 @@ def run(label, path, loading=False):
             click("load-game" if loading else "play-scenario")
         if not loading:
             enter("directory", home)
-        enter("load-path", path)
+        retry = args.retry_content and not loading
+        enter("load-path", (root / "first" / "art.scn") if retry else path)
         if not loading and not cancel:
             click("inspect-art")
             time.sleep(0.5)
             capture(path.parent.name + "-sources")
         click("load" if loading else "scenario")
         if not loading:
+            if retry:
+                wait(lambda s: (s.get("prompt") or {}).get("Id") == "scenario-briefing")
+                capture("first-briefing")
+                click("back")
+                wait(lambda s: (s.get("prompt") or {}).get("Id") == "scenario-file")
+                enter("scenario-path", path)
+                click("accept")
             pages = (
                 [
                     "scenario-briefing",
@@ -356,6 +374,9 @@ def run(label, path, loading=False):
                 capture(f"private-{i}")
                 current = (read().get("handoffControls") or {}).get("continue")
                 if current and current["enabled"]:
+                    if args.content:
+                        assert not desktop_content.playback(root / (label + ".pcm"))
+                        print("private handoff silent", label, i, flush=True)
                     press(current)
                 time.sleep(0.6)
         state = wait(lambda s: s.get("mapDrawn") and s.get("play"))
@@ -369,13 +390,17 @@ def run(label, path, loading=False):
             if not state.get("choices"):
                 break
             time.sleep(0.25)
-            press(
-                next(
+            choice = next(
+                (
                     v
-                    for v in read()["choices"].values()
+                    for v in (read().get("choices") or {}).values()
                     if v and v["enabled"] and v["height"] > 0
-                )
+                ),
+                None,
             )
+            if choice is None:
+                continue
+            press(choice)
             time.sleep(0.4)
         return state
 
@@ -398,20 +423,39 @@ def run(label, path, loading=False):
         if args.alder:
             colors = {v for k, v in capture("map").getcolors(pixels[0] * pixels[1])}
             orange = (240, 112, 32)
-            expected, excluded = (pink, orange) if label == "scenario" else (orange, pink)
+            expected, excluded = (
+                (pink, orange) if label == "scenario" else (orange, pink)
+            )
             assert expected in colors and excluded not in colors
             print(label, expected)
             return
-        if classic and loading:
+        if args.content and not loading:
+            # A new title normally seeds from the clock. Use the same real
+            # Settings control in each process for comparable owner states.
+            click("settings")
+            click("seed")
+            driver.chord("Control_L", "a")
+            for digit in "123":
+                driver.key(digit)
+            click("home")
+        if classic and loading and (args.media_settings or not args.sources):
             click("settings")
             click("game-content")
             capture("moved")
+            if args.media_settings:
+                click("forget-installation")
+                capture("forgotten")
             click("home")
             click("home")
-        if classic and not loading:
+        if classic and not loading and not args.sources:
             click("settings")
             click("game-content")
             enter("installation", base)
+            if args.media_settings:
+                for key in ("sound-mode", "article-mode"):
+                    click(key)
+                    driver.key("End")
+                    driver.key("Return")
             click("verify-installation")
             time.sleep(0.65)
             capture("verified")
@@ -485,10 +529,57 @@ def run(label, path, loading=False):
             capture("zoom")
             driver.key("z")
             wait(lambda s: (s.get("camera") or {}).get("Zoom") == zoom)
-        if loading and not hotseat and not classic:
+        if args.content:
+            if not loading:
+                click("save-native")
+                wait(
+                    lambda s: native.exists()
+                    and s.get("message", "").startswith("Saved")
+                )
+            if args.retry_content:
+                driver.chord("Shift_L", "c")
+                wait(lambda s: s.get("findResults"))
+                click("find.open")
+                wait(lambda s: s.get("cityOpen"))
+                assert pink in {
+                    v for k, v in capture("city").getcolors(pixels[0] * pixels[1])
+                }
+                driver.key("Escape")
+                wait(lambda s: not s.get("cityOpen"))
+            if args.damage == "mute":
+                driver.chord("Control_L", "o")
+                fields = wait(
+                    lambda s: (s.get("optionFields") or {}).get("options.apply")
+                )["optionFields"]
+                if fields["options.field.0"]["value"]:
+                    press(fields["options.field.0"]["box"])
+                    wait(
+                        lambda s: s["optionFields"]["options.field.0"]["value"] is False
+                    )
+                press(fields["options.apply"]["box"])
+                wait(lambda s: not s.get("optionsOpen") and s.get("mapFocused"))
+            selected = args.sources or ("cc" if args.media_settings else "dd")
+            desktop_content.base_page(
+                root, label, driver, click, wait, capture, selected[1]
+            )
+            if not loading or not args.replace_content:
+                desktop_content.exercise(
+                    root, label, driver, click, wait, read, capture, press, args.damage
+                )
+            if not loading:
+                return
+        if (
+            loading
+            and not hotseat
+            and not classic
+            and (not args.content or args.replace_content)
+        ):
             (root / "away").rename(home)
             fixture(home, root / "second", mint)
-            (root / "second" / "rules.txt").unlink()
+            if args.content:
+                desktop_content.scenario(home, root / "second", second=True)
+            else:
+                (root / "second" / "rules.txt").unlink()
             for name, color, cancel in [
                 ("second", pink, True),
                 ("second", mint, False),
@@ -496,10 +587,12 @@ def run(label, path, loading=False):
             ]:
                 click("new-game")
                 wait(lambda s: s.get("controls", {}).get("play-scenario"))
+                if args.content:
+                    earlier = desktop_content.playback(root / (label + ".pcm"))
                 open_file(root / name / "art.scn", cancel=cancel)
                 state = playable()
                 assert state["play"]["Units"][0]["Name"] == (
-                    "units 22" if color == mint else "Lantern"
+                    "units 22" if color == mint and not args.content else "Lantern"
                 )
                 picture = capture("cancel" if cancel else name)
                 palette = {v for k, v in picture.getcolors(pixels[0] * pixels[1])}
@@ -507,6 +600,27 @@ def run(label, path, loading=False):
                     color in palette
                     and (mint if color == pink else pink) not in palette
                 )
+                if args.content:
+                    if cancel:
+                        assert (
+                            desktop_content.playback(root / (label + ".pcm")) == earlier
+                        )
+                        desktop_content.exercise(
+                            root, label, driver, click, wait, read, capture, press
+                        )
+                    else:
+                        desktop_content.exercise(
+                            root,
+                            label,
+                            driver,
+                            click,
+                            wait,
+                            read,
+                            capture,
+                            press,
+                            earlier=earlier,
+                            second=name == "second",
+                        )
         if loading and not hotseat:
             if classic:
                 (root / "absent").rename(base)
@@ -528,7 +642,13 @@ def run(label, path, loading=False):
             playable()
             picture = capture("ordinary")
             ordinary = (read().get("artwork") or {}).get("Sources", [])
-            if classic and not args.base and not args.temporary:
+            if (
+                classic
+                and not args.base
+                and not args.temporary
+                and not args.media_settings
+                and not args.sources
+            ):
                 assert len(ordinary) == len(picture_index) + 8
                 assert all(
                     item["Source"].startswith(("installation/", "picture/"))
@@ -608,6 +728,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("output", "probe", "app", "assets", "fonts"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--content", action="store_true")
+    parser.add_argument("--replace-content", action="store_true")
+    parser.add_argument("--retry-content", action="store_true")
+    parser.add_argument("--sources", choices=["oo", "oc", "co", "cc"])
+    parser.add_argument("--media-settings", action="store_true")
+    parser.add_argument(
+        "--damage", choices=["empty", "bad", "home", "free", "mute", "unreadable"]
+    )
     parser.add_argument("--alder", action="store_true")
     parser.add_argument("--temporary", action="store_true")
     parser.add_argument("--with-hd", action="store_true")
@@ -660,6 +788,22 @@ if __name__ == "__main__":
     pink, mint = (248, 42, 145), (95, 245, 35)
     fixture(home, folder, pink)
     base = root / "classic"
+    if args.content:
+        import desktop_content
+
+        desktop_content.scenario(home, folder)
+        if args.retry_content:
+            fixture(home, root / "first", mint)
+            desktop_content.scenario(home, root / "first", second=True)
+        if args.damage and args.damage != "mute":
+            for wav in (folder / "SoUnD").iterdir():
+                if args.damage == "unreadable":
+                    wav.rename(root / wav.name)
+                    wav.mkdir()
+                elif args.damage in ("home", "free"):
+                    wav.rename(root / wav.name)
+                else:
+                    wav.write_bytes(b"" if args.damage == "empty" else b"broken")
     if args.alder:
         installation(base)
         run("installation", None)
@@ -667,6 +811,8 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if classic:
         installation(base)
+        if args.content:
+            desktop_content.install(base, folder)
         picture_index = pictures(base)
         if args.complete:
             for file in ("terrain2.gif", "cities.gif", "PeOpLe.gif", "icons.gif"):
@@ -675,6 +821,13 @@ if __name__ == "__main__":
                 lambda index: 253 if index == 0 else index
             ).save(folder / "Units.bmp")
             (folder / "uNiTs.GiF").write_bytes((base / "uNiTs.GiF").read_bytes())
+    if args.content:
+        path = folder / "describe.txt"
+        data = path.read_text()
+        path.write_text(
+            data[: data.index("@@GOVERNMENT_INDEX")]
+            + data[data.index("@@TERRAIN_INDEX") :]
+        )
     if args.explicit:
         override = root / "override"
         override.mkdir()
@@ -693,6 +846,16 @@ if __name__ == "__main__":
         base.rename(root / "absent")
     run("recovery", native, True)
     assert checks["entry"] == checks["recovery"]
+    if args.content:
+        inputs = {
+            str(p.relative_to(root)): digest(p)
+            for layer in ("away", "offline", "absent", "home", "second", "first")
+            for p in (root / layer).rglob("*")
+            if p.is_file()
+        }
+        (root / "inputs.json").write_text(json.dumps(inputs, indent=2))
+        for name in ("entry", "recovery"):
+            print(name, desktop_content.playback(root / (name + ".pcm")), flush=True)
     hashes = {
         p.name: digest(p)
         for p in [*root.glob("*.png"), *app.parent.glob("OpenCiv2*.dll"), probe, native]

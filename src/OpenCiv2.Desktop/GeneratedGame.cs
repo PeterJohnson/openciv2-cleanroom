@@ -124,8 +124,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 {
                     captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
                         () => mediaOwner?.ClassicScenarioDirectory ?? home)
-                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home)), NativePackage?.Pack, artwork)
-                            : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home), NativePackage?.Pack, artwork, graphicsOnly: true));
+                        ?? new(standalone ? DesktopPackageMedia.Install(DesktopStockMedia.Standalone(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", home, home), NativePackage?.Pack), NativePackage?.Pack, artwork)
+                            : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home, package: NativePackage?.Pack), NativePackage?.Pack, artwork));
                     NativeRecording?.Bind(runtime, home);
                     NativeRecording?.UseResources(captured.Resources);
                     if (NativeRecording is not null)
@@ -175,6 +175,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 owner.ConfigureGraphics(() => captured.Resources.Graphics, captured.Resources.Artwork?.Selection);
                 DesktopEncyclopedia.Attach(owner, () => captured.Resources);
             }
+            if (captured is not null)
+            { owner.Installed += captured.ActivateEffects; }
             return owner;
         }
         catch

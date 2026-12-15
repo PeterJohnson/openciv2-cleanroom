@@ -78,6 +78,16 @@ internal static class DesktopPackageStartupChecks
             {
                 var root = Directory.CreateDirectory(Path.Combine(output, "pictures")).FullName;
                 DesktopStockMedia.InstallationArt = root;
+                var effects = Directory.CreateDirectory(Path.Combine(root, "sound")).FullName;
+                var cue = Path.Combine(effects, "HeliShot.wav");
+                var description = Path.Combine(root, "DESCRIBE.TXT");
+                if (!resume)
+                {
+                    File.WriteAllBytes(cue, DesktopEditorChecks.EventWave());
+                    File.WriteAllText(description, "@@UNIT_INDEX\n0\n-2\n@@Unit\nInstallation only\n@END\n");
+                }
+                else { File.Delete(cue); File.Delete(description); }
+                DesktopBases.Sound = DesktopBases.Articles = DesktopBase.Parse(root);
                 foreach (var sheetName in new[] { "UNITS.GIF", "ICONS.GIF" })
                 {
                     var path = Path.Combine(root, sheetName);
@@ -91,6 +101,9 @@ internal static class DesktopPackageStartupChecks
                     var sheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), palette);
                     var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit, sheet);
                     var media = ClassicGameplayResources.WithoutClassicFiles(storage, new(storage, storage, storage), "GAME", storage, storage);
+                    var custom = DesktopEditorChecks.EventWave();
+                    custom[^1] = 141;
+                    media = media.PrepareWaveReplacement(new(storage), storage + "\\SOUND\\HELISHOT.WAV", new(custom)).Resources;
                     content = DesktopPackageMedia.Capture(content, media.WithGraphics(new([new(family, palette)])));
                 }
             }
@@ -184,6 +197,24 @@ internal static class DesktopPackageStartupChecks
                     Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]);
                 }
                 if (owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave) break;
+            }
+            if (artwork is not null)
+            {
+                var cue = presentation!.Wave!.Invoke("HELISHOT.WAV");
+                Require(cue != null && cue.Last() == (artwork == "declared" ? 141 : 129), "declared sound above selected base, including cold recovery");
+                try
+                {
+                    var context = owner.PrepareEncyclopedia();
+                    Require(context?.NativeCatalog != null, "native catalog remains authoritative");
+                    var pages = owner.PrepareEncyclopediaPages()!;
+                    Require(pages.Topics.Select(t => t.Id).SequenceEqual(context!.NativeCatalog!.Entries.Select(e => e.Topic.Id)), "package topics are never replaced by installed text");
+                }
+                catch (ContentException error) when (error.Message.Contains("scenarioPolicies", StringComparison.Ordinal))
+                {
+                    // The minimal native startup fixture has no P08 policy table.
+                    // The partial installed catalog must not mask that validation failure.
+                    Require(error.Message.Contains("encyclopedia", StringComparison.Ordinal), "native catalog explicitly unavailable");
+                }
             }
             Require(owner.Player?.ObserveSinglePlayer()?.CanAct == true && owner.CanSave,
                 mode + " package reaches playable input and permits Save: " + view.Snapshot());

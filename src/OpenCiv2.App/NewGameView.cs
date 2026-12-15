@@ -31,6 +31,8 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public MapArtSelection? Artwork { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ContentSummary { get; init; }
 }
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
@@ -239,6 +241,8 @@ internal sealed partial class NewGameView : UserControl
         {
             body.Children.Add(new TextBlock { Text = DesktopArtwork.Summary(artwork, fullGraphics), TextWrapping = TextWrapping.Wrap });
         }
+        if (prompt is { Id: "scenario-briefing", ContentSummary: { } mediaSummary })
+        { body.Children.Add(new TextBlock { Text = mediaSummary, TextWrapping = TextWrapping.Wrap }); }
         if (description.Length != 0)
         { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
     }

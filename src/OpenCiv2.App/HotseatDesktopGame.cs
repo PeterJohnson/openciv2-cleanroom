@@ -80,6 +80,10 @@ public sealed class HotseatDesktopGame : IDesktopGame
     // Static selected content is independent of timer/access state; the view owns concealment.
     private Func<OpenCiv2.Formats.Classic.ClassicMenuDocument>? classicMenus;
     public OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => disposed ? null : classicMenus?.Invoke();
+    public Func<string>? DescribeContent { private get; set; }
+    public string ContentSummary => disposed || stopped || concealed || restoring || suspendedTimer ? "" : DescribeContent?.Invoke() ?? "";
+    public Func<bool>? HasExternalContent { private get; set; }
+    public bool ExternalContent => !disposed && HasExternalContent?.Invoke() == true;
     public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }
     public OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => disposed ? null : HeraldWarning?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
@@ -442,11 +446,14 @@ public sealed class HotseatDesktopGame : IDesktopGame
     }
     private HumanMovementView ReadView() => new(concealed ? concealedCursor : presentation.Cursor,
         concealed ? null : presentation.SelectedCity?.Slot);
+    public Action? StartEffects { private get; set; }
+    public Action? StopEffects { private get; set; }
     private void Conceal()
     {
         if (!concealed)
         { concealedCursor = presentation.Cursor; }
         concealed = true;
+        StopEffects?.Invoke();
         var attached = view ?? throw new InvalidOperationException("Attach a private desktop view before pumping hotseat");
         var previous = attached.DetachAutomation();
         if (previous is not null && !ReferenceEquals(previous, automation))
@@ -477,6 +484,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
             else
             { presentation.Restore(presentation.Capture() with { Cursor = concealedCursor }); }
             concealed = false;
+            if (installed)
+            { StartEffects?.Invoke(); }
             view!.BindPlayer(followActivation);
             automation?.BindPlayer();
             view.BindAutomation(automation);
@@ -584,6 +593,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
         if (!Ready)
         { throw new InvalidOperationException("Complete hotseat loading and authentication before installation"); }
         installed = true;
+        if (!concealed)
+        { StartEffects?.Invoke(); }
         Installed?.Invoke();
     }
     public void Suspend()

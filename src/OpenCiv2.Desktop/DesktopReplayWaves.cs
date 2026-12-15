@@ -94,12 +94,19 @@ internal sealed class DesktopCapturedMedia(string working, string scenario, stri
         { files[(working, path)] = bytes; }
     }
     internal PcmAudio DecodeWave(string path) => WaveAudio.Decode(Find(path) ?? throw new IOException("Selected wave is unavailable"));
-    public void PlayWave(string path) => _ = DecodeWave(path);
+    public void PlayWave(string path)
+    {
+        try
+        { _ = DecodeWave(path); }
+        catch (InvalidDataException) { /* Match silent playback of malformed captured audio. */ }
+    }
     public static void PlayNativeWave(ResolvedResource resource)
     {
         if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > DesktopReplayWaves.MaximumBytes)
         { throw new InvalidDataException("Invalid or oversized native wave resource"); }
-        _ = WaveAudio.Decode(resource.File.Bytes.ToArray());
+        try
+        { _ = WaveAudio.Decode(resource.File.Bytes.ToArray()); }
+        catch (InvalidDataException) { /* No fallback for malformed declarations. */ }
     }
     public int CdTrackCount() => 0;
     public void CloseCd() { }

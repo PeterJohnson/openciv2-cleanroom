@@ -48,7 +48,7 @@ internal static class DesktopHotseatPersistence
         }
         cancellation.ThrowIfCancellationRequested();
         var storage = recording?.Initialize(saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
-        var content = new DesktopClassicGameplayContent(saved.Resources);
+        var content = new DesktopClassicGameplayContent(saved.Resources, restored: true);
         var services = new LoadedSinglePlayerServices(saved.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Native hotseat restoration must not run F06 loading"), bundle.Values,
             (runtime, files) =>
@@ -69,6 +69,8 @@ internal static class DesktopHotseatPersistence
         {
             cancellation.ThrowIfCancellationRequested();
             owner.Music = content.Music;
+            owner.StopEffects = content.StopEffects;
+            owner.StartEffects = content.ActivateEffects;
             var save = Attach(owner, saved.Resources, saved.PrepareScenarioText, destination, storage.Files, primary: true);
             if (tasks is not null)
             { tasks.Attach(owner, save); }

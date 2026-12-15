@@ -76,7 +76,7 @@ internal sealed partial class SinglePlayerView
 
         var dependency = new TextBlock
         {
-            Text = "Classic files depend on nearby scenario artwork. Choose a native save to keep the artwork with the game.",
+            Text = "Classic saves depend on external files. Moving them may lose scenario artwork, sounds or articles. Use native save to keep these inputs.",
             TextWrapping = TextWrapping.Wrap,
             Foreground = DesktopTheme.Ink,
             IsVisible = false
