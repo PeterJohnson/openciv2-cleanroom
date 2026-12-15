@@ -215,6 +215,8 @@ def run(label, path, loading=False):
         env=dict(
             os.environ,
             OC2_TEST_PCM=str(root / (label + ".pcm")),
+            OC2_TEST_DEVICE_LOG=str(root / (label + ".device")),
+            **({"OC2_TEST_HOLD": "1"} if args.damage == "queue" else {}),
             AVALONIA_GLOBAL_SCALE_FACTOR=str(scale),
         ),
     )
@@ -262,7 +264,21 @@ def run(label, path, loading=False):
             and s["controls"][name]["height"] > 0
         )
         time.sleep(0.2)
-        press(read()["controls"][name])
+        box = read()["controls"][name]
+        # Inspection can push Start and Save below the scroll viewport.
+        # Bring the button into view before using its screen coordinates.
+        if (
+            name in ("scenario", "save-art", "apply-art")
+            and (box["y"] + box["height"] + 90) * scale > pixels[1]
+        ):
+            driver.move(window, pixels[0] // 2, pixels[1] // 2)
+            for _ in range(6):
+                driver.button(5, 1)
+                driver.button(5, 0)
+            time.sleep(0.6)
+            box = read()["controls"][name]
+            capture(name + "-scrolled")
+        press(box)
 
     def enter(name, value):
         click(name)
@@ -517,12 +533,13 @@ def run(label, path, loading=False):
             units=state["play"]["Units"],
             cities=state["cities"]["Records"],
         )
-        if loading and not hotseat:
+        if (loading and not hotseat) or (args.damage or "").startswith("event-"):
             driver.chord("Control_L", "p")
             wait(lambda s: (s.get("optionFields") or {}).get("options.cancel"))
             capture("graphics")
             press(read()["optionFields"]["options.cancel"]["box"])
             wait(lambda s: not s.get("optionsOpen") and s.get("mapFocused"))
+        if loading and not hotseat:
             zoom = state["camera"]["Zoom"]
             driver.key("x")
             wait(lambda s: (s.get("camera") or {}).get("Zoom", zoom) < zoom)
@@ -546,6 +563,36 @@ def run(label, path, loading=False):
                 }
                 driver.key("Escape")
                 wait(lambda s: not s.get("cityOpen"))
+            if args.damage == "queue" and not loading:
+                trace = root / (label + ".device")
+                assert trace.read_text() == "O"
+                for enabled in (False, True):
+                    driver.chord("Control_L", "o")
+                    fields = wait(
+                        lambda s: (s.get("optionFields") or {}).get("options.apply")
+                    )["optionFields"]
+                    assert fields["options.field.0"]["value"] != enabled
+                    press(fields["options.field.0"]["box"])
+                    wait(
+                        lambda s: s["optionFields"]["options.field.0"]["value"]
+                        == enabled
+                    )
+                    press(fields["options.apply"]["box"])
+                    wait(lambda s: not s.get("optionsOpen") and s.get("mapFocused"))
+                    time.sleep(0.4)
+                    assert trace.read_text() == "OC"
+                    assert desktop_content.playback(root / (label + ".pcm")) == [3000]
+                # Preserve the completed event and both random streams while
+                # changing only presentation preferences and device lifetime.
+                before = desktop_content.checkpoint(native)
+                stamp = native.stat().st_mtime_ns
+                click("save-native")
+                wait(
+                    lambda s: native.stat().st_mtime_ns != stamp
+                    and s.get("message", "").startswith("Saved")
+                )
+                assert desktop_content.checkpoint(native) == before
+                print("Mute cycle preserved the owner blocks", flush=True)
             if args.damage == "mute":
                 driver.chord("Control_L", "o")
                 fields = wait(
@@ -564,7 +611,16 @@ def run(label, path, loading=False):
             )
             if not loading or not args.replace_content:
                 desktop_content.exercise(
-                    root, label, driver, click, wait, read, capture, press, args.damage
+                    root,
+                    label,
+                    driver,
+                    click,
+                    wait,
+                    read,
+                    capture,
+                    press,
+                    args.damage,
+                    full=args.catalog is not None,
                 )
             if not loading:
                 return
@@ -728,13 +784,30 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("output", "probe", "app", "assets", "fonts"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--catalog", choices=["embedded", "external"])
     parser.add_argument("--content", action="store_true")
     parser.add_argument("--replace-content", action="store_true")
     parser.add_argument("--retry-content", action="store_true")
     parser.add_argument("--sources", choices=["oo", "oc", "co", "cc"])
     parser.add_argument("--media-settings", action="store_true")
     parser.add_argument(
-        "--damage", choices=["empty", "bad", "home", "free", "mute", "unreadable"]
+        "--damage",
+        choices=[
+            "empty",
+            "bad",
+            "home",
+            "free",
+            "mute",
+            "unreadable",
+            "queue",
+            "event-bad",
+            "event-empty",
+            "event-large",
+            "event-missing",
+            "event-unreadable",
+            "event-home",
+            "event-free",
+        ],
     )
     parser.add_argument("--alder", action="store_true")
     parser.add_argument("--temporary", action="store_true")
@@ -792,10 +865,36 @@ if __name__ == "__main__":
         import desktop_content
 
         desktop_content.scenario(home, folder)
+        if args.catalog:
+            desktop_content.full_catalog(
+                home, folder, probe, args.catalog == "embedded"
+            )
         if args.retry_content:
             fixture(home, root / "first", mint)
             desktop_content.scenario(home, root / "first", second=True)
-        if args.damage and args.damage != "mute":
+        if args.damage == "queue":
+            catalog = folder / "EVENTS.TXT"
+            event = catalog.read_text().split("\n", 1)[1]
+            catalog.write_text(
+                catalog.read_text() + event.replace("BELL.WAV", "LARGEXPL.WAV") + event
+            )
+        elif args.damage == "event-free":
+            catalog = folder / "EVENTS.TXT"
+            catalog.write_text(catalog.read_text().replace("BELL.WAV", "CATAPULT.WAV"))
+        elif (args.damage or "").startswith("event-"):
+            bell = folder / "SoUnD" / "Bell.WaV"
+            if args.damage in ("event-missing", "event-home", "event-unreadable"):
+                bell.rename(root / "bell")
+                if args.damage == "event-unreadable":
+                    bell.mkdir()
+                elif args.damage == "event-missing":
+                    (home / "SoUnD" / "Bell.WaV").rename(root / "home-bell")
+            elif args.damage == "event-large":
+                with bell.open("wb") as stream:
+                    stream.truncate(64 * 1024 * 1024 + 1)
+            else:
+                bell.write_bytes(b"broken" if args.damage == "event-bad" else b"")
+        elif args.damage and args.damage != "mute":
             for wav in (folder / "SoUnD").iterdir():
                 if args.damage == "unreadable":
                     wav.rename(root / wav.name)

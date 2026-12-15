@@ -21,6 +21,7 @@ from hotseat_scenario_inputs import create_package
 from hotseat_scenario_task_inputs import task_source, player_source, turn_event_task_source
 from hotseat_rule_inputs import configure_rules, rule_task_source, checkpoint_parts, timer_replay_summary
 import write_identity as identity
+from desktop_resources import check_resources
 
 
 def main():
@@ -75,7 +76,7 @@ def main():
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p): identity.sha(p) for p in [Path(__file__).resolve(),
         *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'hotseat_scenario_task_inputs.py', 'hotseat_rule_inputs.py', 'run_application_native.py',
-          'run_application.py', 'write_identity.py', 'run_xwayland_virtual.py')]]}
+          'run_application.py', 'write_identity.py', 'desktop_resources.py', 'run_xwayland_virtual.py')]]}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'; storage = root / 'storage'
@@ -470,8 +471,12 @@ def main():
             # Dismiss the founding report explicitly, without relying on timeout.
             wait(lambda s: 'Hidden One' in (s.get('prompt') or '') and (s.get('choices') or {}).get('0'))
             click('0', 'choices')
-            settled = wait(lambda s: s.get('handoff') or (s.get('play') or {}).get('CanAct'))
-            if not settled.get('handoff'): click('end')
+            # Founding can consume the last unit and begin an automatic handoff
+            # after CanAct first becomes true. Never click through the gate.
+            settled = wait(lambda s: s.get('handoff') or
+                           (s.get('play') or {}).get('CanAct') and (s.get('controls', {}).get('end') or {}).get('enabled'))
+            if not settled.get('handoff'):
+                driver.click(window, settled['controls']['end'])
             wait(lambda s: s.get('handoff'))
             second = playable('Seat Two')
             active_cursor(second)
@@ -903,7 +908,7 @@ def main():
                     assert image[:8] == (b'OC2DHT03' if args.scenario_scripts else b'OC2DHT01') and hashlib.sha256(image[:-32]).digest() == image[-32:]
                     engine, offset = block(image, 8); resources, offset = block(image, offset)
                     assert engine[:8] == version and hashlib.sha256(engine[:-32]).digest() == engine[-32:]
-                    assert resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06', b'OC2GRC07', b'OC2GRC08') and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
+                    check_resources(resources)
                     # OC2DHT's view and timer fields precede the optional task archive.
                     offset += 9 # Scenario-text flag and cursor coordinates.
                     for size in (6, 6, 2, 4): # Selected/pending city, paradrop, ship.
@@ -944,7 +949,11 @@ def main():
 
                 def pending_event(advance=False):
                     for _ in range(20):
-                        state = wait(lambda s: s.get('kind') == 'hotseat' and (s.get('handoff') or s.get('prompt') == turn_message
+                        # A concealed transition can precede the prompt without
+                        # offering input. Only answer a visible, actionable gate.
+                        state = wait(lambda s: s.get('kind') == 'hotseat' and (
+                            s.get('handoff') and ((s.get('handoffControls') or {}).get('continue') or {}).get('enabled')
+                            or s.get('prompt') == turn_message
                             or advance and (s.get('play') or {}).get('CanAct')))
                         if state.get('prompt') == turn_message: return state
                         if (state.get('play') or {}).get('CanAct'):
@@ -1213,6 +1222,8 @@ def main():
                     checks.append({'name': 'combined-rules-cold-pending-world-rng', 'oldPid': original_pid, 'newPid': process.pid})
                 if args.joint_tasks: assert restored['automation']['Status'] == 'Ready' and not restored['automation']['CanStart']
                 checks.append({'name': 'scenario-task-source-independent-private-resume', 'state': restored})
+                # Wait for the private prompt's first frame after authentication.
+                time.sleep(.5)
                 click(branch_reply, 'choices'); returned = playable('Scenario Two')
                 gold = returned['play']['Gold']
                 assert returned[scenario_key]['Status'] == 'Paused'

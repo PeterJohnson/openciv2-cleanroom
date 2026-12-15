@@ -55,6 +55,43 @@ def scenario(home, folder, second=False):
     )
 
 
+def full_catalog(home, folder, probe, embedded):
+    from pathlib import Path
+    import re
+
+    inventory = Path(__file__).resolve().parents[2] / "docs/content/desktop-effects.md"
+    effects = re.findall(r"\| ([A-Z0-9-]+\.WAV) \|", inventory.read_text())
+    assert len(set(effects)) == 35
+    for leaf in effects:
+        if leaf != "LARGEXPL.WAV":
+            for parent in (home, folder):
+                (parent / "SoUnD" / leaf).write_bytes(
+                    (parent / "SoUnD" / "Bell.WaV").read_bytes()
+                )
+    names = ["BELL.WAV"] + [f"S{i:02}.WAV" for i in range(1, 30)]
+    for i, name in enumerate(names[1:], 1):
+        for parent, marker in ((home, 2000), (folder, 3000)):
+            if i == 29 and parent == folder:
+                continue
+            with wave.open(str(parent / "SoUnD" / name), "wb") as stream:
+                stream.setparams((1, 2, 8000, 0, "NONE", ""))
+                stream.writeframes(struct.pack("<hh", marker + i, -marker - i) * 400)
+    scn = folder / "art.scn"
+    events = folder / "EVENTS.TXT"
+    if embedded:
+        subprocess.run(["dotnet", probe, "--embed-sounds", scn, *names], check=True)
+        scn.with_suffix(".scn.embedded").replace(scn)
+        events.unlink()
+    else:
+        events.write_text(
+            "@BEGINEVENTS\n"
+            + "".join(
+                f"@IF\nScenarioLoaded\n@THEN\nPlayWaveFile\n{leaf}\nJustOnce\n@ENDIF\n"
+                for leaf in names
+            )
+        )
+
+
 def install(base, folder):
     effects(base, 4000)
     (base / "PeDia.txt").write_text("@PEDIAUNITFACTS\n" + "^Installed signal\n" * 15)
@@ -114,6 +151,7 @@ def exercise(
     damage=None,
     earlier=None,
     second=False,
+    full=False,
 ):
     path = root / (label + ".pcm")
     expected = {
@@ -167,15 +205,24 @@ def exercise(
         time.sleep(0.4)
     if label == "recovery" and not earlier:
         expected = expected[1:]
+    if full and label == "entry":
+        expected = [*range(3000, 3029), 2029, 3001]
+        for _ in range(150):
+            if len(playback(path)) >= 30:
+                break
+            time.sleep(0.1)
+        assert playback(path) == expected[:-1]
+    if (damage or "").startswith("event-"):
+        expected = [3001]
+        if label == "entry" and damage in ("event-home", "event-free"):
+            expected.insert(0, 2000 if damage == "event-home" else "free")
     moves = 0
     for _ in range(16):
         time.sleep(0.35)
         if answer():
             continue
         if (
-            damage != "mute"
-            and expected
-            and expected[-1] in playback(path)[len(earlier) :]
+            damage != "mute" and expected and playback(path) == earlier + expected
         ) or read().get("handoff"):
             break
         if moves < 2 and read().get("mapFocused"):

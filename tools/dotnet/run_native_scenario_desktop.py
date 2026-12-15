@@ -20,6 +20,7 @@ from run_application_native import X11
 from hotseat_scenario_inputs import add_scenario_cities, add_scenario_messages
 from run_application import validate
 import write_identity as identity
+from desktop_resources import check_resources
 
 
 JOINT_SCENARIO_SOURCE = br"""
@@ -50,8 +51,8 @@ def scenario_checkpoint(image):
         assert 0 < length <= len(image) - 48
         resources = image[16 + length:-32]
         size, = struct.unpack_from('<i', image, 12 + length)
-        assert len(resources) == size and resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04', b'OC2GRC05', b'OC2GRC06', b'OC2GRC07', b'OC2GRC08')
-        assert hashlib.sha256(resources[:-32]).digest() == resources[-32:]
+        assert len(resources) == size
+        check_resources(resources)
         return image[12:12 + length]
     return image
 
