@@ -13,6 +13,7 @@ This does not establish complete standalone message coverage.
 
 | Family | Contract and current surface | Status | Sources and tests |
 | --- | --- | --- | --- |
+| desktop-content-bases | P08/P10, S02/S04 and F03. Linux independent article and effect choices, captured scenario overrides, cold restoration and playback boundary. Device listening remains open. | partial | [DesktopBases.cs](../../src/OpenCiv2.Desktop/DesktopBases.cs), [DesktopEncyclopedia.cs](../../src/OpenCiv2.Desktop/DesktopEncyclopedia.cs), [ClassicBasesTests.cs](../../tests/OpenCiv2.Base.Tests/ClassicBasesTests.cs), [DesktopBaseChecks.cs](../../tests/OpenCiv2.MapProbe/DesktopBaseChecks.cs), [desktop_content.py](../../tools/dotnet/desktop_content.py) |
 | desktop-arrival-move-checkpoint | U02/W06/V03/C09/P06 and M5: native ordinary hut government choice or capture city report, accepted reply and desktop cold restart | partial | [MovementDispatcher.ArrivalState.cs](../../src/OpenCiv2.Core/Units/MovementDispatcher.ArrivalState.cs); [HutMoveNativeCases.cs](../../tests/OpenCiv2.FoundationCases/HutMoveNativeCases.cs); [run_hut_move_desktop.py](../../tools/dotnet/run_hut_move_desktop.py) |
 | desktop-council-video | P09/P10/N04: private retained native clips, independent Linux pacing, skip/replay and generation-checked concealment; classic AVI binding is integrated; physical audio alignment remains | partial | [CouncilPresentation.cs](../../src/OpenCiv2.Session/CouncilPresentation.cs); [NativeVideoPlayer.cs](../../src/OpenCiv2.Platform.Native/NativeVideoPlayer.cs); [CouncilVideoView.cs](../../src/OpenCiv2.App/CouncilVideoView.cs); [DesktopAdvisorChecks.CouncilVideo.cs](../../tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.CouncilVideo.cs) |
 | retained-research-choice-artwork | V03/P03: captured classification, versioned option records, legacy restore and selected research-choice images | implemented | [RuleIllustration.cs](../../src/OpenCiv2.Contracts/RuleIllustration.cs); [ResearchIllustrationCases.cs](../../tests/OpenCiv2.FoundationCases/ResearchIllustrationCases.cs); [DesktopEditorResearchChecks.cs](../../tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs) |
@@ -477,8 +478,8 @@ pages and path acknowledgment to science and captured technology. Actual capture
 diplomacy, espionage and creation/contact parents preserve the full nested reply.
 See [ResearchGoalContinuationCases.cs](../../tests/OpenCiv2.FoundationCases/ResearchGoalContinuationCases.cs)
 and the [native input driver](../../tools/dotnet/run_local_play_native.py).
-Rule-reference pages use installed custom names and facts; full authored
-Civilopedia prose and general desktop gameplay binding remain open.
+That continuation exercise covers installed custom names and facts. See the
+[M5c checks](m5c-content.md) for authored prose in the Linux desktop.
 
 The `player-notices` family covers recipient-scoped informational history and
 the production research presentation adapter. Its snapshots are independent of

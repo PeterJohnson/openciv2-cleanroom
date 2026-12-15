@@ -2,7 +2,7 @@
 
 ## Playing with your own pictures
 
-Open **Settings**, then **Game content · Artwork**. Browse to a directory
+Open **Settings**, then **Game content**. Browse to a directory
 of loose sheets, or type its path and choose **Verify**. Use **Forget**
 to clear the stored selection. The local storage profile keeps the
 selection in `artwork.oc2data`. A missing folder can be replaced from
@@ -30,7 +30,7 @@ Use indexed 640×480 sheets, up to 4 MiB per file, following
 [P03](../algorithms/P03-graphics-and-asset-processing.md). Use unambiguous
 names regardless of case. Keep the palette, transparent indices, registration
 marks and cell layout intact. A bad file generates a warning and lookup
-continues. **Check artwork** previews classic candidates. The scenario
+continues. **Check content** previews classic candidates. The scenario
 briefing and in-game graphics settings report effective sources. Classic,
 Mixed, HD and Preview describe the six sheets. The illustrations line is
 separate. Missing images use available native and HD graphics or the

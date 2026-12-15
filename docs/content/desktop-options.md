@@ -1,7 +1,7 @@
 # Desktop content options
 
 **Linux single-player and hotseat.** The [art guide](desktop-art.md)
-describes the M5b implementation. [M5c](#m5c--sound-and-civilopedia) plans
+describes the M5b implementation. [M5c](#m5c--sound-and-civilopedia) adds
 independent sound and Civilopedia choices and a combined scenario exercise.
 Keep the [M5a playtest build](../testing/m5a-review-record.md) fixed.
 Existing [desktop options](../BUILDING.md#avalonia-desktop) remain available
@@ -21,8 +21,8 @@ until their replacements are verified.
 
 ### Settings and launch
 
-Add **Settings → Game content**. Offer one optional **Classic installation**
-folder with **Verify**, **Change** and **Forget**. Show the usable families
+Open **Settings → Game content**. Choose one optional **Classic installation**
+folder. Change it by browsing or editing the path. **Forget** clears it and resets the choices. **Verify** shows the usable families
 before saving. A folder containing only art is useful. Reuse the existing
 classic data folder when the player chooses it for both purposes. Keep the
 choice to load classic rules and gameplay text separate. Pointing at artwork
@@ -67,8 +67,21 @@ Use the same selection logic for desktop and command-line launches. Explicit
 launch choices override remembered settings for that run. Preserve
 `--assets`, `--fonts`, `--media`, `--map-art`, `--installation-art`,
 `--scenario-art` and `--classic-content`, including existing showcase cases
-and the optional opening movie. Document the new per-family switches when
-implemented. The new art preference grants no movie or script access.
+and the optional opening movie. The art preference grants no movie or script access.
+
+| Linux switch | Values | Scope |
+| --- | --- | --- |
+| `--sounds` | `default`, `openciv2` or an installation root | Ordinary effects in SOUND |
+| `--civilopedia` | `default`, `openciv2` or an installation root | DESCRIBE and PEDIA in the active language |
+| `--classic-art` | Installation root | [Supported art](desktop-art.md) |
+
+Each explicit argument applies for this launch. Use an absolute path or
+`./default` for a folder named like a choice. The two roots can differ.
+For example, `--sounds /games/audio --civilopedia /games/books` keeps the
+existing artwork choice. The settings preview checks TXT, while game
+capture uses the game extension. OpenCiv2 keeps active names and game
+facts. It cannot supply a compatible article for every custom subject.
+See [effect identities](desktop-effects.md) and [reproduction steps](../testing/m5c-content.md).
 
 ## Starting point before M5b
 
@@ -171,11 +184,12 @@ establish that a player saw it. Record any unsupported families explicitly.
 
 ## M5c — Sound and Civilopedia
 
-**Planned.** Build on the corrected M5b desktop. Keep its artwork settings
-and use separate build outputs, storage, renderer settings and test saves
-from M5a. The desktop already plays some classic WAVs and reads classic
-articles when a game supplies them. M5c adds independent source choices
-and verifies what the player hears and reads.
+**Implemented on Linux.** See the [acceptance record](../validation/m5c-content.md),
+[reproduction and listening guide](../testing/m5c-content.md) and
+[effect inventory](desktop-effects.md). Device listening and review with
+personal installations remain open. Keep separate build outputs, storage,
+renderer settings and test saves from M5a. The following requirements
+define the delivery and qualification criteria.
 
 ### M5c-01 — Play a scenario with its own sounds and articles
 

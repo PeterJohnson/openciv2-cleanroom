@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01–06
+# Classic gameplay continuation resources: OC2GRC01–09
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -260,3 +260,24 @@ A length of −1 marks a rejected illustration, including a single
 bytes, 32 MiB aggregate, a known identifier, the AtlasPng profile and
 24 million decoded pixels aggregate. Never follow names during recovery.
 Older readers reject the new magic. Classic SAV/HOT layouts are unchanged.
+
+### M5c desktop bases
+
+OC2GRC09 extends 07 and OC2ENV10 extends 08 (desktop checkpoint replay).
+After launch media write an I32 artwork flag (0 or 1), the existing artwork
+block if present, then a common selection block before the existing integrity
+trailer, if any. Ordinary replay retains its nested gameplay envelope.
+Older readers reject these signatures. Older saves and recordings have no
+selection block and acquire nothing. Existing total envelope limits apply.
+
+Write two I32 choices (effects, articles, each 0 game, 1 OpenCiv2, 2
+installation), then an I32 count and strictly ordinal unique logical keys
+(existing text encoding). Each key has an I32 status/length and, for
+nonnegative lengths, exactly that many bytes. -1 means absent, -2 failed
+read, 0 present empty. Require exactly DESCRIBE and PEDIA for installed
+articles (active extension implicit, 8 MiB each), and the S04 unit WAV
+leaves for installed effects (32 MiB combined). No other files. Finish
+with a counted, strictly sorted unique subset of S04 leaves whose captured
+scenario paths take precedence even when home and scenario coincide
+(package declarations and accepted edits). No installation path. SHA-256
+identities and decoder diagnostics are derived from the retained inputs.

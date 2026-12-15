@@ -45,15 +45,19 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
-Choose **Settings → Game content → Artwork** to verify a local folder and
-pick Game default, HD or Classic. Choose **Use for this game** or **Save
-defaults**. Art has its own folder setting. Keep the classic data folder
-empty for bundled rules. **Play a Scenario** and hotseat automatically
-look beside the chosen classic scenario. Use **Check artwork** before
-opening a file and **Graphic Options** (Ctrl+P) during play. A native save keeps
-admitted classic pictures even if those folders move. Classic SAV/HOT
-files still need the external files. See the [art guide](content/desktop-art.md)
-for supported images, priority, fallbacks and launch switches.
+Open **Settings → Game content**. Choose the base artwork, sound effects and
+Civilopedia independently. For Classic, choose a folder and press **Verify**.
+Use **Use for this game** or **Save defaults**. Keep the classic data
+folder empty for bundled rules. **Play a Scenario** and hotseat look beside
+the selected classic file. Use **Check content** before launch and **Graphic
+Options** (Ctrl+P) during play. Click the active unit portrait to read about it.
+
+For example, add `--sounds /games/classic --civilopedia openciv2` to use the
+installation's SOUND folder and bundled articles. See [content selection](content/desktop-options.md#settings-and-launch)
+and the [art guide](content/desktop-art.md). Use a **manual native save** to
+keep captured content offline. Classic SAV/HOT files and engine-only autosaves
+keep their existing external dependencies. Treat native saves and recordings
+as private when they include your installation files.
 
 The bundled game opens directly on the illustrated title. With explicit
 graphics and font paths and `--installation-art ROOT`, the Linux launcher

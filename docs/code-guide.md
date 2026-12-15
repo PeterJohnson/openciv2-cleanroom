@@ -75,7 +75,12 @@ source access. Rendering refresh remains separate from persistence.
 
 The [desktop art selection](content/desktop-art.md) belongs to each game.
 `GraphicsPreferences.Artwork` holds the local installation and next-game
-choice. `DesktopStockMedia.SelectArtwork` resolves acquisition policy.
+choice for all three families. `DesktopBases` resolves the explicit launch
+choices or the local draft and captures the selected unit WAV and article
+leaves. `ClassicBases` in OC2GRC09 and OC2ENV10 stores these inputs separately
+from the F03 text closure, S02 waves and published edits. The S01 candidate
+holds event audio until installation and hotseat reveal. `DesktopStockMedia.SelectArtwork`
+resolves artwork acquisition policy.
 Generated games and the F06 content callback capture an immutable
 `Platform.Native/ClassicArtwork`. Setup receives its read-only selection.
 `MapArtSelection` maps indexed files and optional data-only PNG bindings
@@ -269,8 +274,11 @@ text. `DesktopEncyclopedia` now supplies the classic adapter from captured resou
 DESCRIBE associations/prose, ordered PEDIA facts and expiration text retain the distinct
 scenario gates. It uses active rule names and does not guess the optional Gls suffix.
 The desktop owner invokes this provider only after context admission; each book keeps
-its selected immutable resources. New books see accepted resource replacements. Native
-catalogs are excluded from the classic path and use `Session/NativeEncyclopediaPages`.
+its selected immutable resources. New books see accepted resource replacements. Package
+catalogs use `Session/NativeEncyclopediaPages`. The bundled manifest can
+opt into classic articles. With classic rules, the selected base supplies
+only compatible sections under F03 and P08. A scenario index owns its
+subjects, including renamed ones.
 That adapter loads the selected locale through `Formats/Content/EncyclopediaTextContent`
 and the [semantic text registry](content/encyclopedia-text-profile.md). It applies
 native scenario policies, typed resource facts and current names for disabled authored
@@ -652,8 +660,9 @@ recorded content paths grant no native access. `UnitSoundEditorPanel` opens unde
 the unit draft, offers only staged roles, separates WAV selection/preview from
 explicit replacement and retains accepted output after parent cancellation.
 `IUnitSoundPreviewSource` revalidates the captured inspection before reading;
-`DesktopUnitSoundEditor` prefers captured media, otherwise reads a bounded scenario
-WAV with home fallback. Invalid overrides report failure. Preview uses the shared
+`DesktopUnitSoundEditor` uses the captured ordinary effect selection.
+Only an uncaptured live editor can preview a bounded file directly. Restoring
+an older capture does not reopen its missing files. Invalid overrides report failure. Preview uses the shared
 presentation media provider directly without changing game options or RNG.
 Closing, reloading or detaching cancels outstanding selection/playback; late results
 cannot populate or overwrite a reopened child.

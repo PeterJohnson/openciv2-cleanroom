@@ -23,6 +23,13 @@ WASM matrix hit an allocation failure; a logging-only diagnostic rerun passed.
 Both results are retained in the closeout, with the unresolved failure assigned
 to M2-F02/F04 rather than declaring the current browser matrix accepted.
 
+## Linux M5c sound and Civilopedia
+
+The [acceptance record](m5c-content.md) and [receipt index](m5c-content.json)
+cover authored fixtures, both local modes, offline recovery and submitted PCM.
+[Device listening and personal content review](../testing/m5c-content.md#listening-and-personal-installation-review)
+remain open.
+
 ## Linux M5b desktop artwork
 
 The [corrective review](m5b-artwork-review.md) and
