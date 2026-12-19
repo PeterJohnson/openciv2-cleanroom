@@ -27,8 +27,7 @@ internal static class DesktopStockMedia
     {
         var preference = OpenCiv2.App.SeamApp.GraphicsPreferences?.Artwork;
         string? installation = InstallationArt;
-        if (installation is null && preference is not null && (preference.Mode == OpenCiv2.App.ArtworkMode.Classic ||
-            preference.Mode == OpenCiv2.App.ArtworkMode.GameDefault && scenario is not null))
+        if (installation is null && preference?.Mode == OpenCiv2.App.ArtworkMode.Classic)
         { installation = preference.Installation; }
         if (ScenarioArt is null && scenario is null && string.IsNullOrEmpty(installation))
         { return null; }

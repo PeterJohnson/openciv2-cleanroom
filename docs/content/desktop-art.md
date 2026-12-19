@@ -2,8 +2,8 @@
 
 ## Playing with your own pictures
 
-Open **Settings**, then **Game content**. Browse to a directory
-of loose sheets, or type its path and choose **Verify**. Use **Forget**
+Open **Settings**, then **Game content**. Choose the original game
+folder containing `RULES.TXT`, select **Classic** for Artwork and choose **Verify**. Use **Forget**
 to clear the stored selection. The local storage profile keeps the
 selection in `artwork.oc2data`. A missing folder can be replaced from
 the same screen. The classic data folder on the file page supplies rules
@@ -11,8 +11,7 @@ and game text separately.
 
 | Base | Ordinary game | Classic scenario or classic file in a separate directory |
 | --- | --- | --- |
-| Game default | Available native theme and HD | Try the selected installation before native theme and HD |
-| HD | Available native theme and HD | Skip installation graphics |
+| Modern | Available native theme and HD | Skip installation graphics |
 | Classic | Try the selected installation first | Try the selected installation first |
 
 In every column the chosen scenario's sheets win. An ordinary SAV or HOT in
@@ -42,7 +41,7 @@ package, run the following from the repository root after building Release.
 
 ```sh
 dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll \
-  --classic-art /path/to/pictures --fonts /path/to/dejavu-fonts-ttf-2.37
+  --classic-art /path/to/original-game --fonts /path/to/dejavu-fonts-ttf-2.37
 ```
 
 Explicit switches take priority for the run. `--scenario-art ROOT` replaces

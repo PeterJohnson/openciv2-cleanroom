@@ -8,6 +8,7 @@ namespace OpenCiv2.App;
 public interface IGraphicsPreferences
 {
     ArtworkPreferences Artwork { get; }
+    Task<bool> CheckInstallation(string folder);
     string LaunchArtwork { get; }
     Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario);
     Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.FromResult("");
@@ -24,9 +25,9 @@ internal sealed partial class NewGameView
 {
     private void ArtworkPage(IGraphicsPreferences preferences)
     {
-        Reset("Game content", "Choose each base separately. Scenario and package overrides take priority. Rules stay with the game.");
-        var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional classic installation or partial folder" };
-        Add("installation", "Classic installation", folder);
+        Reset("Game content", "Choose a base for each category. Scenarios and packages keep their own overrides.");
+        var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional • Folder containing RULES.TXT" };
+        Add("installation", "Original game folder", folder);
         Button("browse-installation", "Browse…", async () =>
         {
             var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
@@ -42,21 +43,50 @@ internal sealed partial class NewGameView
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             { message.Text = error.Message; }
         });
-        var mode = new ComboBox { ItemsSource = new[] { "Game default", "HD", "Classic" }, SelectedIndex = (int)preferences.Artwork.Mode };
-        string[] choices = ["Game default", "OpenCiv2", "Classic"];
-        var sound = new ComboBox { ItemsSource = choices, SelectedIndex = (int)preferences.Artwork.Sound };
-        var articles = new ComboBox { ItemsSource = choices, SelectedIndex = (int)preferences.Artwork.Articles };
-        ArtworkPreferences Draft() => new((ArtworkMode)mode.SelectedIndex, folder.Text?.Trim() ?? "", (ContentMode)sound.SelectedIndex, (ContentMode)articles.SelectedIndex);
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        ComboBox Choice(string key, string label, bool classic)
+        {
+            var selector = new ComboBox
+            {
+                ItemsSource = new[] { "Modern", "Classic" },
+                SelectedIndex = classic ? 1 : 0,
+                IsEnabled = false,
+                MinWidth = 145
+            };
+            Register(key, selector);
+            var caption = new TextBlock { Text = label, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+            Avalonia.Automation.AutomationProperties.SetName(selector, label);
+            Grid.SetColumn(selector, 1);
+            body.Children.Add(new Grid { ColumnDefinitions = new("*,Auto"), Children = { caption, selector } });
+            return selector;
+        }
+        var initial = preferences.Artwork;
+        body.Children.Add(status);
+        var mode = Choice("art-mode", "Artwork", initial.Mode == ArtworkMode.Classic);
+        var sound = Choice("sound-mode", "Sound effects", initial.Sound == ContentMode.Classic);
+        var music = Choice("music-mode", "Music", initial.Music == ContentMode.Classic);
+        var articles = Choice("article-mode", "Civilopedia", initial.Articles == ContentMode.Classic);
+        var game = Choice("game-mode", "Other game content • New world rules and text", initial.Game == ContentMode.Classic);
+        Choice("style-mode", "Style • Classic dialogs are unavailable", false);
+        ComboBox[] options = [mode, sound, music, articles, game];
+        static ContentMode Source(ComboBox selector) => selector.SelectedIndex == 1 ? ContentMode.Classic : ContentMode.OpenCiv2;
+        ArtworkPreferences Draft() => new(mode.SelectedIndex == 1 ? ArtworkMode.Classic : ArtworkMode.HD,
+            folder.Text?.Trim() ?? "", Source(sound), Source(articles), Source(music), Source(game));
+
+        int revision = 0;
         Button("verify-installation", "Verify", async () =>
         {
-            string path = folder.Text?.Trim() ?? "";
-            if (path.Length == 0)
-            { message.Text = "Choose an installation folder."; return; }
             var value = Draft();
-            string report = await preferences.InspectContent(value);
-            if (value.Mode == ArtworkMode.Classic || value is { Mode: ArtworkMode.GameDefault, Sound: ContentMode.GameDefault, Articles: ContentMode.GameDefault })
+            if (!await preferences.CheckInstallation(value.Installation))
             {
-                var selected = await preferences.InspectArtwork(path, null, null, false);
+                if (controls.GetValueOrDefault("installation") == folder)
+                { await ValidateFolder(); }
+                return;
+            }
+            string report = await preferences.InspectContent(value);
+            if (value.Mode == ArtworkMode.Classic)
+            {
+                var selected = await preferences.InspectArtwork(value.Installation, null, null, false);
                 report += "\n" + DesktopArtwork.Summary(selected, fullGraphics, details: true);
             }
             if (controls.GetValueOrDefault("installation") == folder && Draft() == value)
@@ -65,27 +95,48 @@ internal sealed partial class NewGameView
         Button("forget-installation", "Forget", async () =>
         {
             message.Text = await preferences.SelectArtwork(new(), true);
-            folder.Text = preferences.Artwork.Installation;
-            mode.SelectedIndex = (int)preferences.Artwork.Mode;
-            sound.SelectedIndex = (int)preferences.Artwork.Sound;
-            articles.SelectedIndex = (int)preferences.Artwork.Articles;
+            if (preferences.Artwork.Installation.Length == 0)
+            { folder.Text = ""; }
         });
         Join("browse-installation", "verify-installation", "forget-installation");
-        Add("art-mode", "Base artwork", mode);
-        Add("sound-mode", "Sound effects", sound);
-        Add("article-mode", "Civilopedia", articles);
         message.Text = preferences.ArtworkDiagnostic + preferences.LaunchArtwork;
         body.Children.Add(message);
         async Task Apply(bool remember)
         {
-            if (mode.SelectedIndex < 0)
-            { return; }
             message.Text = await preferences.SelectArtwork(Draft(), remember);
         }
         Button("apply-art", "Use for this game", async () => await Apply(false));
         Button("save-art", "Save defaults", async () => await Apply(true));
         Join("apply-art", "save-art");
         Button("home", "Back", SettingsPage);
+
+        async Task ValidateFolder()
+        {
+            int current = ++revision;
+            string path = folder.Text?.Trim() ?? "";
+            foreach (var option in options)
+            { option.IsEnabled = false; }
+            controls["verify-installation"].IsEnabled = false;
+            controls["apply-art"].IsEnabled = controls["save-art"].IsEnabled = false;
+            bool valid = path.Length > 0 && await preferences.CheckInstallation(path);
+            if (current != revision || controls.GetValueOrDefault("installation") != folder)
+            { return; }
+            foreach (var option in options)
+            {
+                option.IsEnabled = valid;
+                if (!valid)
+                { option.SelectedIndex = 0; }
+            }
+            controls["verify-installation"].IsEnabled = valid;
+            controls["apply-art"].IsEnabled = controls["save-art"].IsEnabled = valid || path.Length == 0;
+            status.Text = valid ? "Classic music uses Music/Track02.wav through Track12.wav or .ogg files."
+                : path.Length == 0 ? "Choose the original game folder to enable Classic."
+                : "Choose a folder with a readable RULES.TXT file or clear the path.";
+        }
+        foreach (var option in options)
+        { option.SelectionChanged += (_, _) => message.Text = preferences.LaunchArtwork; }
+        folder.TextChanged += async (_, _) => await ValidateFolder();
+        _ = ValidateFolder();
         FocusLater(folder);
     }
 

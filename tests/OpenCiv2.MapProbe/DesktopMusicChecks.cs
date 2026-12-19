@@ -228,6 +228,7 @@ internal static class DesktopMusicChecks
         }
         var decoder = new NativeVideoDecoder(Path.Combine(AppContext.BaseDirectory, "video/ffmpeg"), Path.Combine(AppContext.BaseDirectory, "video/ffprobe"));
         DesktopStockMedia.Configure(Path.Combine(AppContext.BaseDirectory, "content/media"), decoder);
+        MixedContent(output, Require);
         foreach (int track in new[] { 2, 12 })
         {
             var sink = new DecodedAudio();
@@ -241,6 +242,68 @@ internal static class DesktopMusicChecks
         File.WriteAllText(Path.Combine(output, "music.identity.json"), ApplicationIdentity.Read(typeof(DesktopMusicChecks).Assembly, typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly));
         Console.WriteLine("Music checks passed: " + checks.Count);
     }
+    private static void MixedContent(string output, Action<bool, string> require)
+    {
+        string home = Directory.CreateDirectory(Path.Combine(output, "classic")).FullName;
+        string music = Directory.CreateDirectory(Path.Combine(home, "MuSiC")).FullName;
+        File.WriteAllText(Path.Combine(home, "rules.txt"), "@UNITS\n");
+        File.WriteAllBytes(Path.Combine(music, "TRACK02.Wav"), DesktopEditorChecks.EventWave());
+        File.WriteAllBytes(Path.Combine(music, "track12.ogg"), DesktopStockMedia.Catalog!.Music(12)!.Bytes.ToArray());
+        File.WriteAllBytes(Path.Combine(music, "Track01.wav"), DesktopEditorChecks.EventWave());
+        var source = new DesktopMusicSource(DesktopBase.Parse(home));
+        require(source.Tracks.Select(t => t.Track).SequenceEqual([2, 12]), "classic playlist includes only available logical tracks");
+        foreach (int number in new[] { 2, 12, 3 })
+        {
+            var sink = new DecodedAudio();
+            var play = source.Play(number, sink, CancellationToken.None);
+            Pump(() => play.IsCompleted);
+            var result = play.GetAwaiter().GetResult();
+            require(number == 3 ? result == MediaResult.Unavailable && sink.Request is null :
+                result == MediaResult.Skipped && sink.Request?.Identity == $"classic.track{number:D2}" && sink.Request.Audio is { Frames: > 0 },
+                "classic file playback and missing track policy " + number);
+        }
+        var preferences = new GraphicsPreferences(Path.Combine(output, "profile"));
+        SeamApp.GraphicsPreferences = preferences;
+        NewGameRequest? request = null;
+        var setup = new NewGameView((candidate, _, _, _) =>
+        {
+            request = candidate;
+            return Task.FromResult<IDesktopGame?>(null);
+        }, (_, _) => throw new InvalidOperationException());
+        var window = new Window { Width = 800, Height = 600, Content = setup };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Control Find(string id) => setup.GetLogicalDescendants().OfType<Control>().Single(c => AutomationProperties.GetAutomationId(c) == "setup." + id);
+        void Press(string id) => Click((Button)Find(id));
+        Press("settings");
+        Press("game-content");
+        var options = new[] { "art-mode", "sound-mode", "music-mode", "article-mode", "game-mode" }.Select(id => (ComboBox)Find(id)).ToArray();
+        var style = (ComboBox)Find("style-mode");
+        require(options.All(c => !c.IsEnabled && c.SelectedIndex == 0) && !style.IsEnabled, "Modern settings before choosing the original game");
+        var folder = (TextBox)Find("installation");
+        folder.Text = home;
+        Pump(() => options.All(c => c.IsEnabled));
+        require(!style.IsEnabled && style.SelectedIndex == 0, "Style remains locked to Modern");
+        options[2].SelectedIndex = 1;
+        Press("apply-art");
+        Pump(() => preferences.Artwork.Music == ContentMode.Classic);
+        using var classic = new DesktopMusicPlayback();
+        require(classic.Tracks.Count == 2 && preferences.Artwork.NewWorldDirectory == "", "music alone keeps bundled rules");
+        options[2].SelectedIndex = 0;
+        options[4].SelectedIndex = 1;
+        Press("save-art");
+        Pump(() => preferences.Artwork.Game == ContentMode.Classic);
+        using var modern = new DesktopMusicPlayback();
+        require(modern.Tracks.Count == 11 && classic.Tracks.Count == 2, "new playlist selection leaves the previous owner intact");
+        Press("home");
+        Press("home");
+        Press("start");
+        require(request?.Directory == home, "new world receives the selected classic data directory");
+        setup.Close();
+        window.Close();
+        SeamApp.GraphicsPreferences = null;
+    }
+
     private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     private static void Pump(Func<bool> done)
     {

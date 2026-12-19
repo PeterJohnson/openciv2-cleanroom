@@ -31,7 +31,7 @@ public static class DesktopHost
     {
         try
         {
-            DesktopBases.Sound = DesktopBases.Articles = null;
+            DesktopBases.Sound = DesktopBases.Articles = DesktopBases.Music = null;
             string? storageDirectory = null;
             bool localGame = false;
             bool generatedGame = false, loadedGame = false, seedOption = false;
@@ -82,6 +82,9 @@ public static class DesktopHost
                         break;
                     case "--sounds" when DesktopBases.Sound is null:
                         DesktopBases.Sound = DesktopBase.Parse(args[i + 1]);
+                        break;
+                    case "--music" when DesktopBases.Music is null:
+                        DesktopBases.Music = DesktopBase.Parse(args[i + 1]);
                         break;
                     case "--civilopedia" when DesktopBases.Articles is null:
                         DesktopBases.Articles = DesktopBase.Parse(args[i + 1]);
@@ -180,6 +183,13 @@ public static class DesktopHost
                 renderer ??= Environment.GetEnvironmentVariable("OPENCIV2_MAP_COMPOSITION");
                 gpuCache ??= Environment.GetEnvironmentVariable("OPENCIV2_MAP_GPU_CACHE_MIB");
             }
+            foreach (var source in new[] { DesktopBases.Sound, DesktopBases.Articles, DesktopBases.Music })
+            {
+                if (source is { Mode: ContentMode.Classic } && !GraphicsPreferences.IsInstallation(source.Directory))
+                { throw new ArgumentException("Choose the original game folder containing RULES.TXT for Classic content."); }
+            }
+            if ((artOnly ?? installation) is { } artworkRoot && !GraphicsPreferences.IsInstallation(artworkRoot))
+            { throw new ArgumentException("Classic artwork requires the original game folder containing RULES.TXT."); }
             var mediaDecoder = new NativeVideoDecoder(Path.Combine(AppContext.BaseDirectory, "video", "ffmpeg"),
                 Path.Combine(AppContext.BaseDirectory, "video", "ffprobe"));
             mediaRoot ??= Path.Combine(AppContext.BaseDirectory, "content", "media");
@@ -462,5 +472,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--media ROOT] [--sounds default|openciv2|ROOT] [--civilopedia default|openciv2|ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT|--classic-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--gameplay PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--media ROOT] [--sounds modern|default|ROOT] [--music modern|ROOT] [--civilopedia modern|default|ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT|--classic-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--gameplay PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

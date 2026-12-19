@@ -39,9 +39,42 @@ internal static class DesktopBaseChecks
         var install = Directory.CreateDirectory(Path.Combine(output, "install")).FullName;
         var profile = Directory.CreateDirectory(Path.Combine(output, "profile")).FullName;
         var prefs = new GraphicsPreferences(profile);
-        var saved = new ArtworkPreferences(ArtworkMode.HD, install, ContentMode.Classic, ContentMode.OpenCiv2);
+        var modern = new ArtworkPreferences();
+        Check(!modern.RequiresInstallation() && modern.NewWorldDirectory == "", "fresh profile uses bundled content");
+        foreach (ArtworkPreferences selection in new[]
+        {
+            modern with { Mode = ArtworkMode.Classic }, modern with { Sound = ContentMode.Classic },
+            modern with { Articles = ContentMode.Classic }, modern with { Music = ContentMode.Classic },
+            modern with { Game = ContentMode.Classic }
+        })
+        {
+            foreach (string invalid in new[] { "", install, Path.Combine(output, "missing") })
+            {
+                string result = await prefs.SelectArtwork(selection with { Installation = invalid }, true);
+                Check(result.Contains("RULES.TXT", StringComparison.Ordinal) && prefs.Artwork == modern, "classic source needs installation");
+            }
+        }
+        File.WriteAllText(Path.Combine(install, "RuLeS.TxT"), "@UNITS\n");
+        Directory.CreateDirectory(Path.Combine(profile, "settings"));
+        File.WriteAllText(Path.Combine(profile, "settings", "artwork.oc2data"), System.Text.Json.JsonSerializer.Serialize(
+            new { Mode = 0, Installation = install, Sound = 2, Articles = 0 }));
+        var legacy = new GraphicsPreferences(profile);
+        legacy.LoadArtwork();
+        Check(legacy.Artwork == new ArtworkPreferences(Installation: install, Sound: ContentMode.Classic), "existing profile migration");
+        for (int flags = 0; flags < 32; flags++)
+        {
+            ContentMode Choice(int bit) => (flags & bit) != 0 ? ContentMode.Classic : ContentMode.OpenCiv2;
+            var selection = new ArtworkPreferences((flags & 1) != 0 ? ArtworkMode.Classic : ArtworkMode.HD,
+                install, Choice(2), Choice(4), Choice(8), Choice(16));
+            await prefs.SelectArtwork(selection, true);
+            var loaded = new GraphicsPreferences(profile);
+            loaded.LoadArtwork();
+            Check(loaded.Artwork == selection && loaded.Artwork.NewWorldDirectory == ((flags & 16) != 0 ? install : ""),
+                "independent base preferences " + flags);
+        }
+        var saved = new ArtworkPreferences(ArtworkMode.HD, install, ContentMode.Classic, ContentMode.OpenCiv2, ContentMode.Classic);
         await prefs.SelectArtwork(saved, true);
-        var next = saved with { Sound = ContentMode.GameDefault, Articles = ContentMode.Classic };
+        var next = saved with { Sound = ContentMode.OpenCiv2, Articles = ContentMode.Classic, Music = ContentMode.OpenCiv2, Game = ContentMode.Classic };
         await prefs.SelectArtwork(next, false);
         Check(prefs.Artwork == next, "temporary draft");
         var reload = new GraphicsPreferences(profile);
@@ -68,6 +101,7 @@ internal static class DesktopBaseChecks
         Directory.Move(install, install + "-offline");
         reload.LoadArtwork();
         Check(reload.ArtworkDiagnostic.Contains("moved", StringComparison.Ordinal), "moved directory diagnosed");
+        Check(!reload.Artwork.RequiresInstallation(), "moved directory disables every classic selection");
         await reload.SelectArtwork(new(), true);
         reload.LoadArtwork();
         Check(reload.Artwork == new ArtworkPreferences(), "forget clears choices");
@@ -93,6 +127,6 @@ internal static class DesktopBaseChecks
         Check(DesktopBases.Effect(original.WithBases(sound), home, "HELISHOT.WAV")?.Count == 0, "invalid installed cue blocks substitution");
         Check(DesktopBases.Effect(original.WithBases(sound), home, "EXTRA1.WAV") == null, "missing cue eligible for matching free effect");
         Check(ReferenceEquals(ClassicContent.Builtin, DesktopPackageMedia.Capture(ClassicContent.Builtin, original.WithBases(sound))), "installed inputs not exported");
-        Console.WriteLine("Content settings, partial roots, article compatibility, failure and capture checks passed");
+        Console.WriteLine("32 content combinations, installation requirements, migration, article compatibility and capture checks passed");
     }
 }

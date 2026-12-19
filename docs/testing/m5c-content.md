@@ -41,7 +41,7 @@ for triple in ddd ooo ooc oco occ coo coc cco ccc; do
     case $triple in
       o*) flags+=(--base hd --sources "${triple:1}") ;;
       c*) flags+=(--classic --sources "${triple:1}") ;;
-      ddd) if [[ $seat == single ]]; then flags+=(--replace-content); fi ;;
+      ddd) flags+=(--sources dd); if [[ $seat == single ]]; then flags+=(--replace-content); fi ;;
     esac
     if [[ $seat == hot ]]; then flags+=(--hotseat); fi
     scenario_check "fixed-$triple-$seat" "${flags[@]}"
@@ -61,7 +61,7 @@ done
 The driver enters seed 123 through Settings. The final comparison checks
 the scenario world, both random streams and gameplay archive before combat.
 The letters select artwork, ordinary effects and articles in order.
-Use d for Game default, o for HD or OpenCiv2 and c for Classic.
+Use d for the legacy game default via explicit switches, o for Modern and c for Classic.
 Inspect the screenshots and logs, including the Anarchy description,
 Lantern portrait and article, and the combat after loading. Compare the
 PCM markers with the [acceptance record](../validation/m5c-content.md).
@@ -226,7 +226,8 @@ play_local
    folder. Use Scenario People 4, with Scenario People 1 as the second
    human in hotseat. Accept the other defaults. Expect one 660 Hz
    event tone. Inspect the pink unit, open its portrait and read the beacon
-   article. Check Civilopedia → Governments → Anarchy for the home article.
+   article. Check Civilopedia → Governments → Anarchy for the Modern article about revolution. Launch with
+   `--civilopedia default` to repeat the original home-article check.
 2. Save natively before attacking. Close Help and use the active unit
    (leave view mode with V if needed). Move right, decline the emissary
    if asked and confirm the attack.

@@ -11,14 +11,16 @@ internal sealed record DesktopBase(ContentMode Mode, string Directory)
     internal static DesktopBase Parse(string value) => value switch
     {
         "default" => new(ContentMode.GameDefault, ""),
-        "openciv2" => new(ContentMode.OpenCiv2, ""),
+        "openciv2" or "modern" => new(ContentMode.OpenCiv2, ""),
         _ => new(ContentMode.Classic, Path.GetFullPath(value))
     };
 }
 
 internal static class DesktopBases
 {
-    internal static DesktopBase? Sound, Articles;
+    internal static DesktopBase? Sound, Articles, Music;
+    internal static DesktopBase MusicSource(ArtworkPreferences value, bool launch) =>
+        launch && Music is not null ? Music : new(value.Music, value.Installation);
     private static (DesktopBase Sound, DesktopBase Articles) Resolve(ArtworkPreferences preferences, bool launch) =>
         (launch && Sound is not null ? Sound : new(preferences.Sound, preferences.Installation),
          launch && Articles is not null ? Articles : new(preferences.Articles, preferences.Installation));
@@ -128,11 +130,16 @@ internal static class DesktopBases
     {
         var choice = Resolve(value, launch);
         var bases = Capture(choice.Sound, choice.Articles, "TXT");
+        var music = MusicSource(value, launch);
+        string tracks = music.Mode == ContentMode.Classic
+            ? $"Classic · {new DesktopMusicSource(music).Tracks.Length} tracks found in Music"
+            : "Modern";
+        string report = Describe(bases) + $"\nMusic · {tracks}";
         if (scenario is null)
-        { return Describe(bases); }
+        { return report + "\nNew world rules and text · " + (value.Game == ContentMode.Classic ? "Classic" : "Modern"); }
         var local = Capture(new(ContentMode.Classic, scenario), new(ContentMode.Classic, scenario), "TXT");
         var present = local.Files.Where(f => f.Bytes != null || f.Failed).Select(f => f.Key + " " + Status(f));
-        return Describe(bases) + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found")) + "\nEvent sounds are checked at scenario setup.";
+        return report + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found")) + "\nEvent sounds are checked at scenario setup.";
     }
 
     // Only aggregate results are public. Never reveal action names, triggers, targets or paths.
@@ -229,5 +236,10 @@ internal static class DesktopBases
         { lines.Insert(1, $"{sounds}/{ClassicBases.Effects.Count} installed WAVs · missing cues use matching free effects if available"); }
         return string.Join("\n", lines);
     }
-    private static string Name(ClassicBase mode) => mode == ClassicBase.GameDefault ? "Game default" : mode.ToString();
+    private static string Name(ClassicBase mode) => mode switch
+    {
+        ClassicBase.GameDefault => "Game default",
+        ClassicBase.OpenCiv2 => "Modern",
+        _ => mode.ToString()
+    };
 }

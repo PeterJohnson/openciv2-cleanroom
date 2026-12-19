@@ -137,6 +137,7 @@ def main():
     terrain_one(scenario)
     terrain_two(scenario)
     units(scenario)
+    (installed / "RULES.TXT").write_text("@UNITS\n")
     cities(installed)
     native(native_root)
 

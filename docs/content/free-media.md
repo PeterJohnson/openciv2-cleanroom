@@ -50,8 +50,9 @@ same WAV contract, restored owners never reopen stock paths, and older recorded
 absences are not reinterpreted. Newly added editor sounds use the same policy.
 The embedded baseline pins bind acquisition; no new classic save/wire fields exist.
 
-Native scenario logical music tracks 2–12 use the free catalog. The active desktop
-game also schedules the stock playlist, with mute/next controls. Explicit native
+Native scenario logical music tracks 2–12 use the free catalog by default.
+[Classic music](desktop-options.md#settings-and-launch) selects local track files.
+The active desktop game schedules the selected playlist, with mute/next controls. Explicit native
 requests replace that selection; unavailable tracks report without substitution.
 Private concealment, view detach and foreground movies suspend the stream. Classic
 CD-drive emulation remains outside this implementation; the stock library is not

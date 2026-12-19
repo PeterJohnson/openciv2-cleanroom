@@ -1,7 +1,7 @@
 # Bundled standalone English content
 
-Start the desktop with no game arguments, leave **Classic content folder** empty,
-and choose **Set up game**. The normal world, difficulty and civilization wizard
+Start the desktop with no game arguments, leave **Other game content** on
+**Modern** in **Settings → Game content**, and choose **Start a New Game**. The normal world, difficulty and civilization wizard
 uses the embedded `openciv2.classic.en` revision 1 pack. Select **Hotseat** for the
 same content with the normal roster and concealed handoffs. An explicit classic
 folder or external package keeps its own selection behavior. Classic saves/maps

@@ -16,10 +16,12 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
     private int selected, generation;
     private string status = "Music paused.";
 
-    internal DesktopMusicPlayback() : this(
-        DesktopStockMedia.Catalog?.Entries.Where(e => e.Kind == "music" && e.Track is not null)
-            .Select(e => (e.Track!.Value, e.Title)).ToArray() ?? [],
-        (track, token) => DesktopStockMedia.PlayTrack(track, new OpenCiv2.Platform.Native.NativeAudio(), token))
+    internal DesktopMusicPlayback() : this(new DesktopMusicSource(
+        DesktopBases.MusicSource(SeamApp.GraphicsPreferences?.Artwork ?? new(), true)))
+    { }
+
+    private DesktopMusicPlayback(DesktopMusicSource source) : this(source.Tracks,
+        (track, token) => source.Play(track, new OpenCiv2.Platform.Native.NativeAudio(), token))
     { }
 
     internal DesktopMusicPlayback((int Track, string Title)[] tracks,

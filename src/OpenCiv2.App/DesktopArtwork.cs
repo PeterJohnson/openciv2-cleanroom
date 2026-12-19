@@ -4,7 +4,17 @@ namespace OpenCiv2.App;
 
 public enum ArtworkMode { GameDefault, HD, Classic }
 public enum ContentMode { GameDefault, OpenCiv2, Classic }
-public sealed record ArtworkPreferences(ArtworkMode Mode = ArtworkMode.GameDefault, string Installation = "", ContentMode Sound = ContentMode.GameDefault, ContentMode Articles = ContentMode.GameDefault);
+// Keep the original numeric values in profiles and captured game resources.
+public sealed record ArtworkPreferences(
+    ArtworkMode Mode = ArtworkMode.HD, string Installation = "",
+    ContentMode Sound = ContentMode.OpenCiv2, ContentMode Articles = ContentMode.OpenCiv2,
+    ContentMode Music = ContentMode.OpenCiv2, ContentMode Game = ContentMode.OpenCiv2)
+{
+    public bool RequiresInstallation() => Mode == ArtworkMode.Classic || Sound == ContentMode.Classic ||
+        Articles == ContentMode.Classic || Music == ContentMode.Classic || Game == ContentMode.Classic;
+
+    internal string NewWorldDirectory => Game == ContentMode.Classic ? Installation : "";
+}
 
 internal static class DesktopArtwork
 {

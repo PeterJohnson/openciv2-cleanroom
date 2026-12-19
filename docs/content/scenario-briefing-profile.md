@@ -57,7 +57,8 @@ folder. The no-folder path supports authored packages with complete required
 inputs; it does not supply a redistributable base catalog. Optional rules selection must match the
 package's captured gameplay identity. Native sounds decode the bound resource
 bytes; no classic filename search is used. The desktop stock music provider maps
-logical tracks to the selected free-media library; unavailable tracks retain the
+logical tracks to the [selected playlist](desktop-options.md#settings-and-launch).
+Unavailable tracks retain the
 media contract's skip policy.
 
 Single-player scenario starts write `Single-Scenario.oc2save`. Loading a native capsule

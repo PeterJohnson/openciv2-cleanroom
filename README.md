@@ -68,8 +68,7 @@ dotnet run --project src/OpenCiv2.Desktop -c Release -- \
 These packages are not included in a source checkout, and the launcher does not
 discover them automatically. Without a valid saved or supplied pair,
 the desktop shows preview shapes and outlines in place of map sprites.
-Selecting a classic game/content folder supplies gameplay data and text; it does
-not load the graphics atlas. Add `--no-build` before `--` when reusing an existing
+Add `--no-build` before `--` when reusing an existing
 Release build.
 
 The [build guide](docs/BUILDING.md) covers Windows, macOS, Linux, browser
@@ -82,6 +81,20 @@ offline staging). Desktop builds include the pinned media and credits. The
 **Media…** control plays stock sounds, music and movies; Linux supports Ogg
 Vorbis and animated WebP alongside original WAV/AVI inputs. See the
 [free-media guide](docs/content/free-media.md) for setup, compatibility and scope.
+
+### Mixing Modern and Classic content
+
+Open **Settings → Game content**. Artwork, sound effects, music, Civilopedia
+and other game content each have a Modern or Classic choice. Style stays
+disabled until classic dialogs are available. To unlock Classic, select
+the original game folder containing `RULES.TXT`. Choose **Verify**, then
+**Use for this game** or **Save defaults**. Classic music needs local
+`Music/Track02.wav` through `Track12.wav` files or their Ogg Vorbis equivalents.
+
+Leave **Other game content** on **Modern** to start a [bundled English
+game](docs/content/bundled-classic.md) in single-player or hotseat without
+any original installation. Classic maps, saves and scenarios can still
+require separate data. See [content sources and remaining gaps](docs/content/desktop-options.md#modern-content-coverage).
 
 ## Development
 

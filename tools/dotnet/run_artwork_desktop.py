@@ -68,7 +68,7 @@ def fixture(home, folder, color):
 
 def installation(directory):
     fixture(home, directory, (240, 112, 32))
-    for name in ("art.scn", "art.txt", "rules.txt", "describe.txt", "Units.bmp"):
+    for name in ("art.scn", "art.txt", "describe.txt", "Units.bmp"):
         (directory / name).unlink()
     sheet = Image.new("P", (640, 480), 0)
     sheet.putpalette(
@@ -198,7 +198,7 @@ def run(label, path, loading=False):
         if classic and not args.base and not loading:
             command.extend(["--classic-art", str(base)])
         for name, selected in zip(("--sounds", "--civilopedia"), args.sources):
-            source = str(base) if selected == "c" else "openciv2"
+            source = {"c": str(base), "o": "modern", "d": "default"}[selected]
             command.extend([name, "default" if loading else source])
     if args.alder:
         command.extend(["--game", "alder-valley", "--installation-art", str(base)])
@@ -477,8 +477,6 @@ def run(label, path, loading=False):
             capture("verified")
             click("art-mode")
             driver.key("Home" if args.base else "End")
-            if args.base == "hd":
-                driver.key("Down")
             driver.key("Return")
             click("apply-art" if args.temporary else "save-art")
             capture("preferences")
@@ -605,7 +603,7 @@ def run(label, path, loading=False):
                     )
                 press(fields["options.apply"]["box"])
                 wait(lambda s: not s.get("optionsOpen") and s.get("mapFocused"))
-            selected = args.sources or ("cc" if args.media_settings else "dd")
+            selected = args.sources or ("cc" if args.media_settings else "oo")
             desktop_content.base_page(
                 root, label, driver, click, wait, capture, selected[1]
             )
@@ -682,6 +680,16 @@ def run(label, path, loading=False):
                 (root / "absent").rename(base)
             click("new-game")
             wait(lambda s: s.get("controls", {}).get("play-scenario"))
+            if classic and not args.base and not args.temporary and not args.media_settings and not args.sources:
+                # The profile was opened with a missing installation. Reapply after repair.
+                click("settings")
+                click("game-content")
+                click("art-mode")
+                driver.key("End")
+                driver.key("Return")
+                click("save-art")
+                click("home")
+                click("home")
             click("start")
             for _ in range(25):
                 state = wait(
@@ -788,7 +796,7 @@ if __name__ == "__main__":
     parser.add_argument("--content", action="store_true")
     parser.add_argument("--replace-content", action="store_true")
     parser.add_argument("--retry-content", action="store_true")
-    parser.add_argument("--sources", choices=["oo", "oc", "co", "cc"])
+    parser.add_argument("--sources", choices=["dd", "oo", "oc", "co", "cc"])
     parser.add_argument("--media-settings", action="store_true")
     parser.add_argument(
         "--damage",
@@ -829,7 +837,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--base",
         choices=["default", "hd"],
-        help="Verify the installation but keep HD or Game default as the base",
+        help="Verify the installation but keep Modern as the base",
     )
     parser.add_argument("--width", type=int, choices=[800, 1200], default=1200)
     parser.add_argument("--scale", type=float, choices=[1, 1.5], default=1)
@@ -840,9 +848,9 @@ if __name__ == "__main__":
     if args.base:
         classic = True
         args.with_hd = True
-    if args.complete and (not classic or args.base == "hd"):
-        parser.error("--complete requires --classic or --base default")
-    installation_active = classic and args.base != "hd"
+    if args.complete and (not classic or args.base):
+        parser.error("--complete requires --classic")
+    installation_active = classic and not args.base
     pixels = round(width * scale), round((600 if width == 800 else 850) * scale)
     root = args.output.resolve()
     checks = {}

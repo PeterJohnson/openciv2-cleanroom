@@ -45,14 +45,15 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
-Open **Settings → Game content**. Choose the base artwork, sound effects and
-Civilopedia independently. For Classic, choose a folder and press **Verify**.
-Use **Use for this game** or **Save defaults**. Keep the classic data
-folder empty for bundled rules. **Play a Scenario** and hotseat look beside
+Open **Settings → Game content**. Choose artwork, sound effects, music,
+Civilopedia and other game content independently. To enable Classic, choose
+the original game folder containing `RULES.TXT`. Select **Verify**, then
+**Use for this game** or **Save defaults**. Keep **Other game content**
+on **Modern** for bundled rules. **Play a Scenario** and hotseat look beside
 the selected classic file. Use **Check content** before launch and **Graphic
 Options** (Ctrl+P) during play. Click the active unit portrait to read about it.
 
-For example, add `--sounds /games/classic --civilopedia openciv2` to use the
+For example, add `--sounds /games/classic --civilopedia modern` to use the
 installation's SOUND folder and bundled articles. See [content selection](content/desktop-options.md#settings-and-launch)
 and the [art guide](content/desktop-art.md). Use a **manual native save** to
 keep captured content offline. Classic SAV/HOT files and engine-only autosaves
@@ -151,7 +152,7 @@ dotnet run --project src/OpenCiv2.Desktop -c Release --no-build
 On the illustrated title screen, use the arrow keys and Enter or click a row.
 **Start a New Game** goes straight to world size with bundled English content.
 **Customize World** adds five illustrated world questions. **Settings** holds the
-seed, optional classic data and gameplay rules, and the graphics package chooser.
+seed, game content preferences, gameplay rules and graphics package chooser.
 Select the atlas and DejaVu folders together, verify them and restart. The desktop
 stores their paths in `settings/graphics.oc2data` under its storage directory.
 Missing or moved packages leave the title accessible with preview graphics.
@@ -620,8 +621,8 @@ showcase selector also offers the other MV boards and the large `Mixed` world.
 `--map-art ROOT` selects a native theme directory with `map-art.json`. Its
 `openciv2-map-art/1` manifest lists exact catalog keys in an `images` object.
 Each entry has a relative PNG `path`, `sha256`, and optional two-integer `marker`
-and `flag` anchors. Use `--classic-art ROOT` for an installation supplying
-pictures alone, or `--installation-art ROOT` for the existing opening movie
+and `flag` anchors. Use `--classic-art ROOT` to select only pictures
+from the original game folder, or `--installation-art ROOT` for the existing opening movie
 lookup as well. `--scenario-art ROOT` overrides automatic scenario art lookup
 for this launch. Supply `--fonts ROOT` alone for pinned fonts without an
 atlas. `--assets ROOT` still requires `--fonts ROOT`.

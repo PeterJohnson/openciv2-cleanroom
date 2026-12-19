@@ -150,6 +150,7 @@ def main():
             installation = root / 'art'
             video = installation / 'Video' / 'Opening.Avi'
             video.parent.mkdir(parents=True)
+            (installation / "RULES.TXT").write_text("@UNITS\n")
             if args.opening == 'invalid':
                 video.write_bytes(b'bad AVI')
             elif args.opening != 'absent':

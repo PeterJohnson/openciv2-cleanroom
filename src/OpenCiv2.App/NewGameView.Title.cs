@@ -182,6 +182,7 @@ internal sealed partial class NewGameView
 
     private void NewWorld(bool custom, bool seats)
     {
+        directory.Text = SeamApp.GraphicsPreferences?.Artwork.NewWorldDirectory ?? "";
         hotseat.IsChecked = seats;
         customize.IsChecked = custom;
         _ = Start();
@@ -238,6 +239,7 @@ internal sealed partial class NewGameView
 
     private void FilePage(string mode, bool seats = false)
     {
+        directory.Text = "";
         hotseat.IsChecked = seats;
         customize.IsChecked = false;
         var (title, hint) = mode switch
@@ -260,9 +262,10 @@ internal sealed partial class NewGameView
                 { message.Text = "Choose a classic file to check its folder. Native saves restore captured content."; return; }
                 try
                 {
-                    var selection = await settings.InspectArtwork(null, path, directory.Text, mode == "scenario");
+                    var home = ClassicFileDirectory();
+                    var selection = await settings.InspectArtwork(null, path, home, mode == "scenario");
                     string? source = Path.GetDirectoryName(Path.GetFullPath(path));
-                    if (mode != "scenario" && !string.IsNullOrWhiteSpace(directory.Text) && Path.GetFullPath(directory.Text) == source)
+                    if (mode != "scenario" && !string.IsNullOrWhiteSpace(home) && Path.GetFullPath(home) == source)
                     { source = null; }
                     var content = await settings.InspectContent(settings.Artwork, source, true);
                     if (controls.ContainsKey("inspect-art") && path == loadPath.Text?.Trim())
@@ -273,7 +276,8 @@ internal sealed partial class NewGameView
             });
             Join("browse-save", "inspect-art");
         }
-        directory.PlaceholderText = "Required for classic files";
+        directory.PlaceholderText = string.IsNullOrEmpty(SeamApp.GraphicsPreferences?.Artwork.Installation)
+            ? "Required for classic files" : "Use the original game folder for classic files";
         Add("directory", "Classic data folder (classic files only)", directory);
         Button("browse", "Browse folder…", async () => await Browse());
         message.Text = "";
@@ -320,21 +324,19 @@ internal sealed partial class NewGameView
 
     private void SettingsPage()
     {
-        Reset("Settings", "Leave the content folder and rules empty for bundled English play.");
+        Reset("Settings", "Choose content for new games. Saved games retain their captured resources.");
         if (SeamApp.GraphicsPreferences is { } graphics)
         {
             Button("game-content", "Game content…", () => ArtworkPage(graphics));
             Button("graphics", fullGraphics ? "Full graphics · Change folders…" : "Preview graphics · Set up full graphics…", () => GraphicsPage(graphics));
         }
 
-        Add("directory", "Classic data folder", directory);
-        Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Optional gameplay.json rules bundle", gameplayPath);
         Button("browse-gameplay", "Browse rules…", async () => await BrowseGameplay());
         Add("seed", "World seed", seed);
         message.Text = "";
         body.Children.Add(message);
         Button("home", "Done", Home);
-        FocusLater(directory);
+        FocusLater(controls.GetValueOrDefault("game-content") ?? gameplayPath);
     }
 }

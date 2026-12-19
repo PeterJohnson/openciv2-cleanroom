@@ -1,6 +1,7 @@
 using System.Text.Json;
 using OpenCiv2.App;
 using OpenCiv2.Formats.Graphics;
+using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 
 internal sealed partial class GraphicsPreferences
@@ -10,8 +11,24 @@ internal sealed partial class GraphicsPreferences
     public ArtworkPreferences Artwork { get; private set; } = new();
     public string ArtworkDiagnostic { get; private set; } = "";
 
+    public Task<bool> CheckInstallation(string folder) => Task.Run(() => IsInstallation(folder));
+
+    internal static bool IsInstallation(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        { return false; }
+        try
+        {
+            var storage = new ClassicStorage(folder);
+            using var marker = storage.OpenReadStream(storage.Working, "RULES.TXT", out _);
+            return marker is { Length: > 0 };
+        }
+        catch (Exception error) when (Recoverable(error))
+        { return false; }
+    }
+
     public Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.Run(() => DesktopBases.Inspect(value, launch, scenario));
-    public string LaunchArtwork => (DesktopBases.Sound is { } s ? $"Effects override · {s.Mode} " : "") + (DesktopBases.Articles is { } a ? $"Articles override · {a.Mode} " : "") + (DesktopStockMedia.ScenarioArt is not null ? "Explicit scenario art folder for this launch" :
+    public string LaunchArtwork => (DesktopBases.Music is { } m ? $"Music override · {m.Mode} " : "") + (DesktopBases.Sound is { } s ? $"Effects override · {s.Mode} " : "") + (DesktopBases.Articles is { } a ? $"Articles override · {a.Mode} " : "") + (DesktopStockMedia.ScenarioArt is not null ? "Explicit scenario art folder for this launch" :
         DesktopStockMedia.InstallationArt is not null ? "Explicit installation art for this launch" : "");
 
     public Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario) =>
@@ -27,18 +44,31 @@ internal sealed partial class GraphicsPreferences
 
     internal void LoadArtwork()
     {
+        Artwork = remembered = new();
+        ArtworkDiagnostic = "";
         try
         {
             var bytes = store.ReadAsync(ArtworkKey).GetAwaiter().GetResult();
             if (bytes is null)
             { return; }
             var value = JsonSerializer.Deserialize<ArtworkPreferences>(bytes);
-            if (value is null || !Enum.IsDefined(value.Sound) || !Enum.IsDefined(value.Articles) || !Enum.IsDefined(value.Mode) || value.Installation is null ||
+            if (value is null || !Enum.IsDefined(value.Sound) || !Enum.IsDefined(value.Articles) || !Enum.IsDefined(value.Mode) ||
+                !Enum.IsDefined(value.Music) || !Enum.IsDefined(value.Game) || value.Installation is null ||
                 value.Installation.Length != 0 && !Path.IsPathFullyQualified(value.Installation))
             { throw new InvalidDataException(); }
+            // Old "Game default" profiles could implicitly opt into other families.
+            value = value with
+            {
+                Mode = value.Mode == ArtworkMode.GameDefault ? ArtworkMode.HD : value.Mode,
+                Sound = value.Sound == ContentMode.GameDefault ? ContentMode.OpenCiv2 : value.Sound,
+                Articles = value.Articles == ContentMode.GameDefault ? ContentMode.OpenCiv2 : value.Articles
+            };
+            if ((value.RequiresInstallation() || value.Installation.Length > 0) && !IsInstallation(value.Installation))
+            {
+                ArtworkDiagnostic = "The saved folder has moved or lacks RULES.TXT. Using Modern until you choose the original game folder.";
+                value = new(Installation: value.Installation);
+            }
             Artwork = remembered = value;
-            if (value.Installation.Length > 0 && !Directory.Exists(value.Installation))
-            { ArtworkDiagnostic = "The saved content folder has moved. Choose another folder or use available content."; }
         }
         catch (Exception error) when (Recoverable(error))
         { ArtworkDiagnostic = "Saved artwork settings could not be read. Choose the folder again."; }
@@ -52,13 +82,9 @@ internal sealed partial class GraphicsPreferences
         {
             string folder = value.Installation.Trim();
             if (folder.Length != 0)
-            {
-                folder = Path.GetFullPath(folder);
-                if (!Directory.Exists(folder))
-                { return "Choose an existing folder or clear the path."; }
-            }
-            if (folder.Length == 0 && (value.Mode == ArtworkMode.Classic || value.Sound == ContentMode.Classic || value.Articles == ContentMode.Classic))
-            { return "Choose a classic installation folder first."; }
+            { folder = Path.GetFullPath(folder); }
+            if ((folder.Length != 0 || value.RequiresInstallation()) && !await CheckInstallation(folder))
+            { return "Choose the original game folder containing RULES.TXT, or clear the path for Modern."; }
             value = value with { Installation = folder };
             if (remember)
             {
@@ -67,7 +93,11 @@ internal sealed partial class GraphicsPreferences
             }
             Artwork = value;
             ArtworkDiagnostic = "";
-            return (remember ? "Saved for future games." : "Selected for the next game only.") + " " + LaunchArtwork;
+            string result = remember ? "Saved for future games." : "Selected for the next game only.";
+            if (value.Music == ContentMode.Classic && DesktopBases.Music is null &&
+                await Task.Run(() => new DesktopMusicSource(new(value.Music, folder)).Tracks.Length == 0))
+            { result += " No classic tracks found. Music will be unavailable."; }
+            return result + " " + LaunchArtwork;
         }
         catch (Exception error) when (Recoverable(error))
         { return "Could not apply artwork settings. Check the folder and profile permissions."; }

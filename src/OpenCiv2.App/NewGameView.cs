@@ -47,7 +47,7 @@ internal sealed partial class NewGameView : UserControl
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
     private readonly CheckBox hotseat = new() { Content = "Hotseat: several people on this computer" };
     private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game, scenario, map, or content package" };
-    private readonly TextBox gameplayPath = new() { PlaceholderText = "Optional gameplay.json; leave empty for classic rules" };
+    private readonly TextBox gameplayPath = new() { PlaceholderText = "Leave empty to use the selected game’s rules" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#862E1B") };
     private readonly StackPanel body = new() { Spacing = 8 };
     private readonly TextBlock heading = new()
@@ -246,10 +246,14 @@ internal sealed partial class NewGameView : UserControl
         if (description.Length != 0)
         { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
     }
-    private void Add(string id, string label, Control control)
+    private void Register(string id, Control control)
     {
         controls.Add(id, control);
         AutomationProperties.SetAutomationId(control, "setup." + id);
+    }
+    private void Add(string id, string label, Control control)
+    {
+        Register(id, control);
         if (label.Length != 0)
         { body.Children.Add(new TextBlock { Text = label }); }
         body.Children.Add(control);
@@ -292,6 +296,7 @@ internal sealed partial class NewGameView : UserControl
     private void Advanced()
     {
         prompt = null;
+        directory.Text = SeamApp.GraphicsPreferences?.Artwork.NewWorldDirectory ?? "";
         Reset("Advanced launch", "Leave the first two paths blank to use bundled content. Classic files need a data folder.");
         body.Spacing = 5;
         directory.PlaceholderText = "Leave empty to use bundled English content";
@@ -427,6 +432,9 @@ internal sealed partial class NewGameView : UserControl
         { message.Text = error.Message; }
         finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
     }
+    private string ClassicFileDirectory() => !string.IsNullOrWhiteSpace(directory.Text) ? directory.Text :
+        SeamApp.GraphicsPreferences?.Artwork.Installation ?? "";
+
     private async Task Start(bool load = false, bool premade = false, bool scenario = false, bool nativeScenario = false)
     {
         if (closed || cancellation is not null || packageEditor is not null)
@@ -434,7 +442,8 @@ internal sealed partial class NewGameView : UserControl
         bool nativeSave = load
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
         bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
-        if (!nativeSave && ((premade || scenario) && string.IsNullOrWhiteSpace(directory.Text)
+        string home = premade || scenario || load && !nativeSave ? ClassicFileDirectory() : directory.Text ?? "";
+        if (!nativeSave && ((premade || scenario) && string.IsNullOrWhiteSpace(home)
             || !validSeed))
         {
             if (onTitle || controls.ContainsKey("hotseat-new"))
@@ -447,7 +456,7 @@ internal sealed partial class NewGameView : UserControl
         }
         if ((load || premade || scenario || nativeScenario) && string.IsNullOrWhiteSpace(loadPath.Text))
         { message.Text = "Choose a saved game, scenario, classic map, or content package."; return; }
-        var request = new NewGameRequest(directory.Text ?? "", number, customize.IsChecked == true,
+        var request = new NewGameRequest(home, number, customize.IsChecked == true,
             load ? loadPath.Text : null, premade ? loadPath.Text : null,
             string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null, nativeScenario ? loadPath.Text : null,
             hotseat.IsChecked == true)
