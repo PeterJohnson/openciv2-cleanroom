@@ -15,7 +15,29 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
     private static bool Recoverable(Exception error) => error is IOException or InvalidDataException or
         UnauthorizedAccessException or ArgumentException or JsonException or OverflowException or NotSupportedException;
 
-    public (AssetAtlas Atlas, PinnedFonts Fonts)? Load()
+    public (AssetAtlas Atlas, PinnedFonts Fonts)? Load(string? checkoutContent = null)
+    {
+        var saved = LoadSaved();
+        if (saved is not null || checkoutContent is null)
+        { return saved; }
+
+        // Use the same pin checks as a manual selection, without changing the player's profile.
+        Assets = Path.Combine(checkoutContent, "assets");
+        Fonts = Path.Combine(checkoutContent, "fonts");
+        try
+        {
+            var graphics = Validate(Assets, Fonts);
+            Diagnostic = "Using Modern graphics from the checkout. " + Diagnostic;
+            return graphics;
+        }
+        catch (Exception error) when (Recoverable(error))
+        {
+            Diagnostic = "Checkout graphics unavailable. Run play.py to repair them. " + error.Message;
+            return null;
+        }
+    }
+
+    private (AssetAtlas Atlas, PinnedFonts Fonts)? LoadSaved()
     {
         try
         {

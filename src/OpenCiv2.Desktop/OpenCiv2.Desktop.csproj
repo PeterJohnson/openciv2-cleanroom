@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <!-- Only dotnet run gets the checkout fallback. Do not copy the atlas into builds or publications. -->
+  <PropertyGroup>
+    <Oc2CheckoutContent>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../build/desktop/content'))</Oc2CheckoutContent>
+    <StartArguments Condition="'$(StartArguments)' == '' and Exists('$(Oc2CheckoutContent)/assets/package.json') and Exists('$(Oc2CheckoutContent)/fonts/LICENSE')">--checkout-content &quot;$(Oc2CheckoutContent)&quot;</StartArguments>
+  </PropertyGroup>
   <PropertyGroup>
     <Oc2MediaDirectory Condition="'$(Oc2MediaDirectory)' == ''">$(MSBuildThisFileDirectory)../../build/media/runtime</Oc2MediaDirectory>
   </PropertyGroup>
@@ -7,6 +12,7 @@
     <Content Include="$(Oc2MediaDirectory)/**/*" Link="content/media/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="RequirePinnedMedia" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(Oc2MediaDirectory)')" Text="Desktop media is missing. Run $(Oc2Python) play.py --setup-only from the repository root to prepare the desktop." />
     <Exec Command="&quot;$(Oc2Python)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/stage_media.py&quot; --verify --output &quot;$(Oc2MediaDirectory)&quot;" />
   </Target>
   <PropertyGroup>

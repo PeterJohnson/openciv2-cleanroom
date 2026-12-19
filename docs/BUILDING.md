@@ -45,6 +45,52 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+### Play from source
+
+Run `python3 play.py` at the checkout root. The launcher uses the pinned SDK,
+Python's standard library, and a native C compiler. Linux additionally needs
+GNU Make and binutils for the [video provider](content/video-profile.md).
+Windows builds need a Visual Studio Developer Command Prompt with `cl` on
+PATH. Use the macOS command line tools for `cc` on macOS. Desktop play
+and the Vorbis/video provider are qualified on Linux.
+
+First use needs an internet connection. The launcher restores the locked
+desktop project, builds or verifies native audio and the Linux video tools,
+and stages HD graphics, fonts and the [free media](content/free-media.md).
+It builds Release and opens the game. Leave several minutes for the first
+build. The two graphics archives total about 229 MiB. The launcher checks
+the archive hashes in `dependencies.json` and verifies the selected files
+and license notices against the runtime inventories. Only the reviewed
+graphics and font files are extracted. The checkout keeps its local files
+under ignored `build/`, `bin/` and `obj/` directories.
+
+| Command | When to use it |
+| --- | --- |
+| `python3 play.py` | First launch, update after pulling changes, or repair staged assets |
+| `python3 play.py --setup-only` | Prepare a desktop build without opening a window |
+| `python3 play.py --no-build` | Start an existing build offline |
+| `python3 play.py --no-build -- --map-renderer gpu` | Pass desktop flags after `--` |
+| `dotnet run --project src/OpenCiv2.Desktop -c Release` | Build and launch after setup |
+
+On a normal desktop launch, explicit `--assets` and `--fonts` take priority.
+Next comes a valid saved graphics selection. For `dotnet run`, the project
+supplies `build/desktop/content/assets` and `build/desktop/content/fonts`
+as a fallback. This also works with `--no-build`. The fallback leaves
+profile settings unchanged. It does not travel with a published desktop or
+a direct DLL launch.
+
+**If the map shows outlines**, rerun `python3 play.py` and check for
+**Full graphics** on the title screen. To use existing packages, choose
+**Settings → Preview graphics**, supply the folder with `package.json` and
+`data/atlas-hd.pack` plus the DejaVu 2.37 folder with `LICENSE` and `ttf/`,
+then **Verify and save** and restart. For a single launch you can use
+`--assets /path/to/runtime-package --fonts /path/to/dejavu-fonts-ttf-2.37`.
+Native compilation logs are in `build/audio/build.log` and `build/video/build.log`.
+The launcher caches verified archives, so rerunning after a failed setup
+can reuse them. Ordinary builds leave downloads to the launcher.
+
+### Game content
+
 Open **Settings → Game content**. Choose artwork, sound effects, music,
 Civilopedia and other game content independently. To enable Classic, choose
 the original game folder containing `RULES.TXT`. Select **Verify**, then
@@ -138,6 +184,7 @@ headless solution remains independent of graphics packages.
 ```sh
 dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
 python tools/dotnet/build_audio.py
+python tools/dotnet/build_video.py # Linux only
 python tools/stage_media.py # offline: --source /path/to/openciv2-assets
 dotnet build solutions/OpenCiv2.App.slnx -c Release --no-restore
 dotnet publish src/OpenCiv2.Desktop -c Release --no-restore

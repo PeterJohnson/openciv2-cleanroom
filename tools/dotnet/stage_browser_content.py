@@ -9,17 +9,17 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def stage(bundle, assets, fonts, art=None, acceptance=False):
-    target = bundle / 'content'
+def verified_graphics(assets, fonts):
+    """Return just the approved runtime files for a desktop or browser installation."""
     asset_inventory = json.loads((ROOT / 'docs/content/assets.json').read_text())
     asset_pins = asset_inventory['runtimeRelease']
     font_pins = json.loads((ROOT / 'docs/content/fonts.json').read_text())
     manifest = json.loads((assets / 'package.json').read_text())
     if manifest != dict(schema=1, kind='openciv2-assets', version=asset_pins['version'], files=asset_pins['files']):
         raise ValueError('Asset package manifest differs from the pinned release')
-    inputs = [(assets / name, target / 'assets' / name, asset_pins['files'][name])
+    inputs = [(assets / name, Path('assets') / name, asset_pins['files'][name])
               for name in asset_inventory['selectedRuntimeFiles']]
-    inputs += [(fonts / pin['file'], target / 'fonts' / pin['file'], pin)
+    inputs += [(fonts / pin['file'], Path('fonts') / pin['file'], pin)
                for pin in [font_pins['license'], *font_pins['faces']]]
     # Validate every source before replacing any previously staged content.
     for source, _, pin in inputs:
@@ -27,16 +27,21 @@ def stage(bundle, assets, fonts, art=None, acceptance=False):
             digest = hashlib.file_digest(stream, 'sha256').hexdigest()
         if source.stat().st_size != pin['size'] or digest != pin['sha256']:
             raise ValueError(f'Pinned content mismatch: {source}')
-    for source, destination, _ in inputs:
+    return [(source, relative) for source, relative, _ in inputs] + [(assets / 'package.json', Path('assets/package.json'))]
+
+
+def stage(bundle, assets, fonts, art=None, acceptance=False):
+    target = bundle / 'content'
+    for source, relative in verified_graphics(assets, fonts):
+        destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
         # A restage must not leave stale HTTP representations of replaced bytes.
         for suffix in ('.br', '.gz'):
             destination.with_name(destination.name + suffix).unlink(missing_ok=True)
-    for name in asset_inventory['ignoredRuntimeFiles']:
+    for name in json.loads((ROOT / 'docs/content/assets.json').read_text())['ignoredRuntimeFiles']:
         for suffix in ('', '.br', '.gz'):
             (target / 'assets' / (name + suffix)).unlink(missing_ok=True)
-    shutil.copyfile(assets / 'package.json', target / 'assets/package.json')
     if art:
         staged_art = target / 'art'
         if staged_art.exists():
@@ -52,7 +57,7 @@ def stage(bundle, assets, fonts, art=None, acceptance=False):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
         write_index(fixtures)
-    print(f'Staged pinned graphics and {len(font_pins["faces"])} fonts in {target}')
+    print(f'Staged pinned graphics and fonts in {target}')
 
 
 def write_index(root):

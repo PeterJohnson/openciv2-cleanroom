@@ -42,6 +42,7 @@ public static class DesktopHost
             var generated = new GeneratedGameOptions(unchecked((ulong)DateTime.UtcNow.Ticks));
             bool generatedOptions = false;
             string? assets = null,
+                checkoutContent = null,
                 fonts = null,
                 observation = null,
                 native = null,
@@ -62,6 +63,9 @@ public static class DesktopHost
 
                 switch (args[i])
                 {
+                    case "--checkout-content" when checkoutContent is null:
+                        checkoutContent = args[i + 1];
+                        break;
                     case "--assets" when assets is null:
                         assets = args[i + 1];
                         break;
@@ -231,7 +235,7 @@ public static class DesktopHost
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 graphics.LoadArtwork();
                 SeamApp.GraphicsPreferences = graphics;
-                if (graphics.Load() is { } remembered && assets is null && fonts is null && showcase is null)
+                if (assets is null && fonts is null && graphics.Load(checkoutContent) is { } remembered)
                 {
                     savedGraphics = remembered;
                     if (native is null)

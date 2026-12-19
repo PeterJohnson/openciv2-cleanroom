@@ -5,6 +5,35 @@ A C#/.NET implementation of Civilization II Multiplayer Gold Edition
 desktop and browser UI. The portable core and command-line tools also run without
 a display, graphics assets, Lua or SQLite.
 
+## Play from a checkout
+
+From the repository root, run one command to prepare the Modern assets,
+build the desktop and open the game.
+
+```sh
+python3 play.py
+```
+
+Use **Python 3.12+**, **.NET SDK 11.0.101** and a C compiler. Linux also
+needs GNU Make and binutils. On Windows run `python play.py` in a Visual
+Studio Developer Command Prompt. Linux is the qualified desktop platform.
+
+The first run downloads and checks the pinned HD map graphics, DejaVu
+fonts, free media and native dependencies. Allow several minutes for the
+first build. Choose **Start a New Game** or **Hotseat**. A fresh profile
+needs no folder selection or original game installation.
+
+- **Play again offline** with `python3 play.py --no-build`.
+- **Use the GPU renderer** with `python3 play.py -- --map-renderer gpu`.
+- **Prepare without launching** with `python3 play.py --setup-only`.
+  After setup, `dotnet run --project src/OpenCiv2.Desktop -c Release`
+  also finds the graphics automatically.
+
+See [desktop setup and troubleshooting](docs/BUILDING.md#avalonia-desktop)
+and [mixing Modern and Classic content](#mixing-modern-and-classic-content).
+
+## Project status
+
 **Desktop M5 is complete with explicit deferrals, qualified on Linux.**
 [M4](docs/m4-acceptance.md) covers single-player mechanics, classic AI and
 player automation. [M4a](docs/m4a-acceptance.md) adds configurable rules and pure
@@ -37,50 +66,9 @@ dotnet test --project tests/OpenCiv2.Base.Tests -c Release --no-build --no-resto
 dotnet run --project src/OpenCiv2.Cli -c Release --no-build -- --help
 ```
 
-For the desktop application, restore the optional solution:
-
-```sh
-dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
-```
-
-**Full map graphics need the asset and font folders.** Obtain and verify the
-pinned graphics package and DejaVu fonts as described in the
-[graphics setup instructions](docs/BUILDING.md#avalonia-desktop).
-The asset root must contain `package.json` and `data/atlas-hd.pack`; the font root
-must contain `LICENSE` and `ttf/`. On the title screen open **Settings**, then
-**Preview graphics**, select both folders and choose **Verify and save**.
-Restart to apply them. Command-line paths take precedence for one launch.
-
-```sh
-dotnet run --project src/OpenCiv2.Desktop -c Release -- \
-  --assets /path/to/runtime-package \
-  --fonts /path/to/dejavu-fonts-ttf-2.37
-```
-
-For example, if you extracted the packages under `build/desktop/content/`:
-
-```sh
-dotnet run --project src/OpenCiv2.Desktop -c Release -- \
-  --assets build/desktop/content/assets \
-  --fonts build/desktop/content/fonts
-```
-
-These packages are not included in a source checkout, and the launcher does not
-discover them automatically. Without a valid saved or supplied pair,
-the desktop shows preview shapes and outlines in place of map sprites.
-Add `--no-build` before `--` when reusing an existing
-Release build.
-
-The [build guide](docs/BUILDING.md) covers Windows, macOS, Linux, browser
-publication, optional Lua/SQLite, independent CLI tests and formatting.
-[Packaging](docs/packaging.md) produces self-contained CLI archives.
-
-Free audio/video is staged separately from the graphics ZIP:
-`python3 tools/stage_media.py` (or add `--source /path/to/openciv2-assets` for
-offline staging). Desktop builds include the pinned media and credits. The
-**Media…** control plays stock sounds, music and movies; Linux supports Ogg
-Vorbis and animated WebP alongside original WAV/AVI inputs. See the
-[free-media guide](docs/content/free-media.md) for setup, compatibility and scope.
+The [build guide](docs/BUILDING.md) covers manual desktop setup, Windows,
+macOS, Linux, browser publication, optional Lua/SQLite, CLI tests and
+formatting. [Packaging](docs/packaging.md) produces self-contained CLI archives.
 
 ### Mixing Modern and Classic content
 
