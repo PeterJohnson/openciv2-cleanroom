@@ -22,7 +22,7 @@ public sealed partial class DesktopNetworkTests
         public int Partial { get; private set; }
         public bool Held { get; set; }
         public bool BreakAfterPrefix { get; set; }
-        private bool broken;
+        public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
 
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
@@ -35,15 +35,15 @@ public sealed partial class DesktopNetworkTests
                 DelayedStack = true;
                 return new(0, SocketError.WouldBlock);
             }
-            if (broken)
+            if (Broken)
             { return new(0, SocketError.Fatal); }
             if (Held || ++calls % 7 == 0)
             {
                 Blocks++;
                 return new(0, SocketError.WouldBlock);
             }
-            broken = BreakAfterPrefix;
-            int count = Math.Min(bytes.Length, broken ? 5 : 997);
+            Broken = BreakAfterPrefix;
+            int count = Math.Min(bytes.Length, Broken ? 5 : 997);
             if (count != bytes.Length)
             { Partial++; }
             accepted.Enqueue(bytes[..count].ToArray());
@@ -88,6 +88,78 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(Lobby.Query());
             };
         }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void FailedBroadcastRetainsMirrorAndDrainsSurvivor(bool priority, bool afterPrefix)
+    {
+        var server = new PeerTransport(true);
+        var state = new MessageSendState { NextSequence = uint.MaxValue };
+        var inbox = new MessageInbox(server, state);
+        var lost = new SimulatedStream();
+        var survivor = new SimulatedStream();
+        var guest = new SimulatedPeer(false);
+        guest.Inbox.SetupComplete = true;
+        guest.Transport.Connect(guest.Output, 0, 60000);
+        Assert.Equal(1, server.BeginAccept(lost, 0));
+        server.FinishAccept(500);
+        Assert.Equal(2, server.BeginAccept(survivor, 500));
+        server.FinishAccept(1000);
+        survivor.Deliver(guest.Transport, 0, 1000);
+        Assert.Equal(2, guest.Transport.LocalId);
+        var source = new NetworkWorldImage(new(8, 6), true);
+        var target = new NetworkWorldImage(new(8, 6), false);
+        var failures = new List<int>();
+        server.Lost += failures.Add;
+        lost.Broken = !afterPrefix;
+        lost.BreakAfterPrefix = afterPrefix;
+        survivor.Held = true;
+        source.Data[2].Backing[12] = 47;
+        int Send() => source.Changes.Send(3, false, priority, 2, 0, () => 0,
+            packet =>
+            {
+                Assert.Equal(afterPrefix, inbox.Send(255, packet));
+                Assert.Equal(afterPrefix ? packet.Length : -13, state.LastResult);
+            }, _ => Assert.Fail());
+        Assert.Equal(4, Send());
+        if (afterPrefix)
+        {
+            Assert.Empty(failures);
+            Assert.True(server.Pending(1));
+            server.Writable(1);
+        }
+        Assert.Equal([1], failures);
+        Assert.False(server.Pending(1));
+        Assert.Equal(0u, state.NextSequence);
+        Assert.True(server.Pending(2));
+        Assert.Equal(0, Send());
+        Assert.Equal(0u, state.NextSequence);
+        Assert.True(inbox.Header(2, 22));
+        var received = new List<MessageHeader>();
+        guest.Inbox.Dispatch += (_, packet) =>
+        {
+            received.Add(packet.Header);
+            if (packet.Header.Kind is 21 or 92)
+            { target.Changes.Receive(packet, false, () => 0, _ => { }, () => { }, () => { }); }
+        };
+        using var flush = inbox.BeginFlush(1000, 5000);
+        Assert.Null(flush.Poll(1001));
+        survivor.Held = false;
+        for (uint tick = 1002; tick < 1100 && received.Count < 2; tick++)
+        {
+            server.Writable(2);
+            survivor.Deliver(guest.Transport, 0, tick);
+            guest.Lobby.PollMessages!(1);
+        }
+        Assert.Equal(0, flush.Poll(1100));
+        Assert.Collection(received,
+            diff => { Assert.Equal(priority ? 92u : 21u, diff.Kind); Assert.Equal(uint.MaxValue, diff.Sequence); },
+            turn => { Assert.Equal(22u, turn.Kind); Assert.Equal(0u, turn.Sequence); });
+        Assert.Equal(source.Data[2].Backing, target.Data[2].Backing);
     }
 
     [Theory]
