@@ -12,16 +12,19 @@ public sealed class NetworkChat
     private readonly SessionRuntime runtime;
     private readonly NetworkLobby lobby;
     private readonly MessageInbox inbox;
+    private readonly NetworkParley parley;
     private readonly bool[] muted = new bool[8];
     private int Local => runtime.World.Multiplayer.LocalHuman;
     public bool Anonymous { get; set; }
     public bool MuteAnonymous { get; set; }
     public string History { get; private set; } = "";
     public int Unread { get; private set; }
+    public bool AutoOpen { get; private set; }
     public bool Open { get; private set; }
 
-    internal NetworkChat(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox)
+    internal NetworkChat(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox, NetworkParley parley)
     {
+        this.parley = parley;
         this.runtime = runtime;
         this.lobby = lobby;
         this.inbox = inbox;
@@ -51,6 +54,7 @@ public sealed class NetworkChat
 
     public bool Show()
     {
+        AutoOpen = false;
         if (!Contacts().Any())
         {
             return false;
@@ -145,9 +149,22 @@ public sealed class NetworkChat
         History += line;
     }
 
+    private static bool Valid(string text) => text.Length is > 0 and <= 256 && !text.Any(c => c is '\0' or > '\xff');
+
+    public bool SendParley(string text)
+    {
+        if (!parley.InDialogue || !Valid(text))
+        { return false; }
+        int peer = parley.Other;
+        Append("To " + Name(peer), text);
+        Deliver(peer, Local, peer, false, text);
+        Forward(peer, Local, peer, text);
+        return true;
+    }
+
     public bool Send(IEnumerable<int> selected, string text)
     {
-        if (text.Length is 0 or > 256 || text.Any(c => c is '\0' or > '\xff'))
+        if (!Valid(text))
         {
             return false;
         }
@@ -195,7 +212,8 @@ public sealed class NetworkChat
     {
         int sender = message.Arguments[0], target = message.Arguments[1];
         bool intercepted = (message.Arguments[2] & 255) != 0;
-        if (sender is < 0 or > 7 || target is < 1 or > 7 || sender == 0 && MuteAnonymous || !intercepted && muted[sender])
+        if (sender is < 0 or > 7 || target is < 1 or > 7 || sender == 0 && MuteAnonymous ||
+            !intercepted && muted[sender] && (!parley.InDialogue || parley.Other != sender))
         {
             return;
         }
@@ -211,6 +229,7 @@ public sealed class NetworkChat
         if (!Open)
         {
             Unread = unchecked(Unread + 1);
+            AutoOpen = !parley.InDialogue;
         }
     }
 }

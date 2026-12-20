@@ -1017,6 +1017,15 @@ public sealed partial class DesktopNetworkTests
                 Until(() => remote.Parley.Stage == Meeting.Invited);
                 Assert.Equal(1, guest.Inbox.Received(152));
                 Assert.Equal(82, second.World.Civilizations[hostCiv].Attitude[guestCiv]);
+                string category = RuleText.Display(second.Process.Rules.Definitions.DiplomaticAttitudes[6].Name);
+                Assert.Equal(category, remote.Parley.Attitude);
+                Assert.Contains(category, remote.Parley.Invitation);
+                Assert.Contains("Ada", remote.Parley.Invitation);
+                Assert.Contains("Lee", remote.Parley.Invitation);
+                second.World.Civilizations[hostCiv].Attitude[guestCiv] = 0;
+                Assert.Equal(RuleText.Display(second.Process.Rules.Definitions.DiplomaticAttitudes[0].Name), remote.Parley.Attitude);
+                Assert.Contains(category, remote.Parley.Invitation);
+                second.World.Civilizations[hostCiv].Attitude[guestCiv] = 82;
                 remote.Parley.Answer(false);
                 Until(() => !local.Parley.Active);
                 Assert.False(remote.Parley.Active);
@@ -1327,7 +1336,19 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(local.CanSave);
                     reviewer.Answer(true);
                     Until(() => proposer.Stage == Meeting.Accepted);
+                    Assert.False(local.Chat.SendParley("Too early"));
                     proposer.Compose();
+                    local.Chat.Anonymous = true;
+                    remote.Chat.Close();
+                    remote.Chat.Mute(a.LocalCivilization, true);
+                    Assert.True(local.Chat.SendParley("Within the audience"));
+                    Until(() => remote.Chat.History.EndsWith("Within the audience", StringComparison.Ordinal));
+                    Assert.Contains("Ada", remote.Chat.History.Split("\r\n")[^1]);
+                    Assert.False(remote.Chat.AutoOpen);
+                    Assert.Equal(1, remote.Chat.Unread);
+                    Assert.True(remote.Chat.Muted(a.LocalCivilization));
+                    remote.Chat.Mute(a.LocalCivilization, false);
+                    local.Chat.Anonymous = false;
                     Assert.True(proposer.Offer(OfferMode.Gold, new(OfferKind.Gold, 40)));
                     Until(() => reviewer.Reviewing != null);
                     Assert.Equal(100, proposer.Balance);
@@ -1353,6 +1374,31 @@ public sealed partial class DesktopNetworkTests
                     Until(() => reviewer.Stage == Meeting.AwaitOffer && host.Inbox.Received(134) >= 3);
                     proposer.Close();
                     Until(() => !reviewer.Active);
+                    Assert.Equal("Negotiation cancelled.", reviewer.Notice);
+                    Assert.False(remote.Chat.SendParley("Too late"));
+                    Assert.Equal(0, guest.Inbox.Received(129));
+                    Assert.Equal(0, host.Inbox.Received(129));
+                    int replies = host.Inbox.Received(128);
+                    Assert.True(proposer.Invite(b.LocalCivilization));
+                    Until(() => reviewer.Stage == Meeting.Invited);
+                    proposer.Close();
+                    Until(() => !reviewer.Active);
+                    reviewer.Answer(true);
+                    Assert.Equal("Negotiation cancelled.", reviewer.Notice);
+                    Assert.Equal(replies, host.Inbox.Received(128));
+                    Assert.Equal(0, guest.Inbox.Received(129));
+
+                    // V05 retains stale cancellations across audience startup.
+                    host.Inbox.Increment(129);
+                    Assert.True(proposer.Invite(b.LocalCivilization));
+                    local.PumpClock();
+                    Assert.False(proposer.Active);
+                    Assert.Equal("Negotiation cancelled.", proposer.Notice);
+                    Assert.Equal(0, host.Inbox.Received(129));
+                    Until(() => reviewer.Stage == Meeting.Invited);
+                    reviewer.Answer(false);
+                    Until(() => host.Inbox.Received(128) > replies);
+                    Assert.False(proposer.Active);
                     Assert.True(one.ObserveSinglePlayer()!.CanAct);
                     void Ballot(int kind, bool accept)
                     {

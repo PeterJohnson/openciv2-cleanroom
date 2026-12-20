@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using OpenCiv2.Network;
@@ -72,6 +73,32 @@ internal sealed partial class SinglePlayerView
             foreach (var refresh in refreshers)
             { refresh(); }
         };
+        parleyHistory = parleyInput = null;
+        if (meeting.InDialogue && owner is INetworkSetup { Chat: { } chat })
+        {
+            parleyHistory = new TextBox { Height = 74, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+            body.Children.Add(parleyHistory);
+            var input = parleyInput = MessageInput($"Message {meeting.Name}");
+            var send = new Button { Content = "Send chat" };
+            DockPanel.SetDock(send, Dock.Right);
+            body.Children.Add(new DockPanel { Children = { send, input } });
+            void Send()
+            {
+                if (chat.SendParley(input.Text ?? ""))
+                {
+                    input.Text = "";
+                    RefreshChat();
+                }
+                input.Focus();
+            }
+            send.Click += (_, _) => Send();
+            input.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                { e.Handled = true; Send(); }
+            };
+            RefreshChat();
+        }
         shownMeeting = meeting.Stage;
         parleyMessage = meeting.Notice;
         if (meeting.Notice != null)
@@ -79,10 +106,10 @@ internal sealed partial class SinglePlayerView
         switch (meeting.Stage)
         {
             case Meeting.Requesting:
-                Label("Waiting for a reply…");
+                Label($"Waiting for {meeting.Name} of the {meeting.Peer} to reply…");
                 break;
             case Meeting.Invited:
-                Label($"{meeting.Name} requests an audience.");
+                Label(meeting.Invitation);
                 Choice("Meet", () => meeting.Answer(true));
                 Choice("Decline", () => meeting.Answer(false));
                 break;
@@ -166,10 +193,18 @@ internal sealed partial class SinglePlayerView
             Choice(share ? "Share all details" : "Hide all details", () => meeting.ShareAll(share));
         }
         body.Children.Add(actions);
+        string title = $"Negotiations with the {meeting.Peer} ({meeting.Attitude})";
         if (parleyWindow != null)
-        { parleyWindow.Content = body; return; }
-        parleyWindow = VoteWindow("Negotiations with " + meeting.Name, body);
-        parleyWindow.Closed += (_, _) => { parleyWindow = null; refreshDisclosure = null; if (meeting.Active && !owner.Stopped) { meeting.Close(); } };
+        { parleyWindow.Title = title; parleyWindow.Content = body; return; }
+        parleyWindow = VoteWindow(title, body);
+        parleyWindow.Closed += (_, _) =>
+        {
+            parleyHistory = parleyInput = null;
+            parleyWindow = null;
+            refreshDisclosure = null;
+            if (meeting.Active && !owner.Stopped)
+            { meeting.Close(); }
+        };
         parleyWindow.Show(parent);
     }
 

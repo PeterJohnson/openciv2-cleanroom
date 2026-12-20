@@ -270,6 +270,16 @@ def main():
                             driver.click(sender, dict(enabled=True, x=470, y=62, width=4, height=4))
                             action(second, 'Invited')
                             action(first, 'Accepted')
+                            panel = action(first, 'Compose', 50, 103)
+                            driver.click(panel, dict(enabled=True, x=55, y=116, width=4, height=4))
+                            for key in ('h', 'i', 'Return'):
+                                driver.key(key)
+                            deadline = time.monotonic() + 10
+                            while read(second)['chat']['Unread'] == 0:
+                                if time.monotonic() >= deadline:
+                                    raise TimeoutError('No message in negotiation history')
+                                time.sleep(.1)
+                            assert not read(second)['chat']['Open']
                             action(first, 'Compose', 50, 103)
                             time.sleep(.5)
                             driver.key('1')

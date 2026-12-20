@@ -27,6 +27,19 @@ public sealed partial class NetworkParley
     public int Other { get; private set; } = -1;
     public bool Active => Stage != Meeting.Closed;
     public string Name => Other > 0 ? CivilizationText.Leader(runtime.World, runtime.Process.Rules, Other) : "";
+    public string Peer => Other > 0 ? CivilizationText.Plural(runtime.World, runtime.Process.Rules, Other) : "";
+    public string Invitation { get; private set; } = "";
+    public string Attitude
+    {
+        get
+        {
+            if (Other <= 0)
+            { return ""; }
+            int value = runtime.World.Civilizations[Other].Attitude[Local];
+            int category = value == 0 ? 0 : DiplomaticAttitudes.Category(value);
+            return RuleText.Display(runtime.Process.Rules.Definitions.DiplomaticAttitudes[category].Name);
+        }
+    }
     public string? Notice { get; private set; }
     public ParleyOffer? Reviewing => Stage == Meeting.Review ? received : null;
     public int Balance => runtime.World.Civilizations[Local].Gold;
@@ -97,6 +110,10 @@ public sealed partial class NetworkParley
             return;
         }
         Other = requester;
+        var rules = runtime.Process.Rules;
+        Invitation = $"{CivilizationText.Leader(world, rules, Local)} of the {CivilizationText.Plural(world, rules, Local)}, " +
+            $"{CivilizationText.Title(world, rules, Other)} {Name} of the {Peer} requests an audience. " +
+            $"Their attitude toward you is {Attitude}.";
         Stage = Meeting.Invited;
         Notice = null;
         started = ticks();
@@ -119,6 +136,12 @@ public sealed partial class NetworkParley
             return;
         }
         Reply(id, accept ? 1 : 0);
+        if (inbox.Received(129) != 0)
+        {
+            inbox.ResetCount(129);
+            Finish("Negotiation cancelled.");
+            return;
+        }
         if (accept)
         { Stage = Meeting.AwaitOffer; }
         else
@@ -373,7 +396,24 @@ public sealed partial class NetworkParley
             execute(offer);
             return;
         }
-        if (!Active || Connection(Other) != sender)
+        if (!Active)
+        { return; }
+        // N02 uses the sender as a table slot for cancellation. A pending
+        // invitation or open parley also admits cancellation independently.
+        if (kind == 129)
+        {
+            if (Stage == Meeting.Invited)
+            { Answer(false); }
+            else if (InDialogue)
+            { Close(); }
+            else if (sender < lobby.Players.Count && lobby.Players[sender].Civilization == Other)
+            {
+                inbox.ResetCount(129);
+                Finish("Negotiation cancelled.");
+            }
+            return;
+        }
+        if (Connection(Other) != sender)
         { return; }
         switch (kind)
         {
@@ -386,10 +426,6 @@ public sealed partial class NetworkParley
                     Stage = Meeting.Accepted;
                     started = ticks();
                 }
-                break;
-            case 129:
-                inbox.ResetCount(129);
-                Finish("Negotiation ended.");
                 break;
             case 130:
                 received = ParleyOffer.Decode(message);
@@ -452,7 +488,9 @@ public sealed partial class NetworkParley
             { Reply(id, 2); }
             Finish("Player is busy.");
         }
-        else if (Stage == Meeting.Requesting && inbox.Received(129) != 0)
+        else if (Stage == Meeting.Invited && inbox.Received(129) != 0)
+        { Answer(false); }
+        else if (Stage is Meeting.Requesting or Meeting.Accepted && inbox.Received(129) != 0)
         {
             inbox.ResetCount(129);
             Finish("Negotiation cancelled.");
@@ -476,14 +514,25 @@ public sealed partial class NetworkParley
     {
         if (Stage == Meeting.Invited)
         { Answer(false); return; }
-        if (Connection(Other) is { } id && inbox.Received(129) == 0 && inbox.Received(131) == 0)
-        { inbox.Header(id, 129); }
+        outgoing = received = null;
+        if (Other > 0 && inbox.Received(131) == 0)
+        {
+            if (inbox.Received(129) != 0)
+            {
+                inbox.ResetCount(129);
+                Finish("Negotiation cancelled.");
+                return;
+            }
+            if (Connection(Other) is { } id)
+            { inbox.Header(id, 129); }
+        }
         Finish(null);
     }
 
     private void Finish(string? notice)
     {
         Conceal();
+        Invitation = "";
         Stage = Meeting.Closed;
         outgoing = received = null;
         Other = -1;

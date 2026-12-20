@@ -74,7 +74,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         this.lobby = lobby;
         transfers = new(World, runtime.Process.Rules.Definitions, Gameplay.Stacks, Gameplay.Combat.Cession, Gameplay.Lifecycle.Revelation);
         Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer, transfers, Gameplay.Stacks);
-        Chat = new(runtime, lobby, inbox);
+        Chat = new(runtime, lobby, inbox, Parley);
         Drag = new(this);
         this.image = image;
         this.recipient = recipient;

@@ -12,6 +12,22 @@ internal sealed partial class SinglePlayerView
     private Window? chatWindow;
     private TextBox? chatHistory;
     private string draft = "";
+    private TextBox? chatInput, parleyInput, parleyHistory;
+
+    private TextBox MessageInput(string placeholder)
+    {
+        var input = new TextBox { Text = draft, MaxLength = 256, PlaceholderText = placeholder };
+        input.TextChanging += (_, _) =>
+        {
+            draft = input.Text ?? "";
+            foreach (var peer in new[] { chatInput, parleyInput })
+            {
+                if (peer != null && peer != input && peer.Text != draft)
+                { peer.Text = draft; }
+            }
+        };
+        return input;
+    }
     private readonly HashSet<int> recipients = [];
 
     private void RefreshChat()
@@ -25,14 +41,19 @@ internal sealed partial class SinglePlayerView
             chatWindow?.Close();
             return;
         }
-        if (chat.Unread > 0 && chatWindow == null && !dialog.IsVisible)
+        if (chat.AutoOpen && chatWindow == null && !dialog.IsVisible && owner is not INetworkSetup { Parley.InDialogue: true })
         {
             OpenChat();
         }
-        if (chatHistory != null && chatHistory.Text != chat.History)
+        Update(chatHistory);
+        Update(parleyHistory);
+        void Update(TextBox? history)
         {
-            chatHistory.Text = chat.History;
-            chatHistory.CaretIndex = chat.History.Length;
+            if (history != null && history.Text != chat.History)
+            {
+                history.Text = chat.History;
+                history.CaretIndex = chat.History.Length;
+            }
         }
     }
 
@@ -101,7 +122,7 @@ internal sealed partial class SinglePlayerView
                 }
             }
         };
-        var input = new TextBox { Text = draft, MaxLength = 256, PlaceholderText = "Write a message" };
+        var input = chatInput = MessageInput("Write a message");
         var send = new Button { Content = "Send" };
         var clear = new Button { Content = "Clear history" };
         var hint = new TextBlock();
@@ -183,7 +204,7 @@ internal sealed partial class SinglePlayerView
         window.Closed += (_, _) =>
         {
             chat.Close();
-            draft = input.Text ?? "";
+            chatInput = null;
             chatWindow = null;
             chatHistory = null;
         };
