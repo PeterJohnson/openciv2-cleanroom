@@ -281,16 +281,18 @@ public sealed partial class NetworkStart : IDisposable
         Phase = 1;
         Send(40, 1);
         inbox.ResetCounts();
-        SendProfile(runtime, inbox, image, events, lobby.GamePath, 255);
+        if (!SendProfile(runtime, inbox, image, events, lobby.GamePath, 255))
+        { throw new IOException("Could not send the game profile within the classic transport limits."); }
         choosing = true;
     }
 
-    internal static void SendProfile(SessionRuntime runtime, MessageInbox inbox, NetworkWorldImage image,
+    internal static bool SendProfile(SessionRuntime runtime, MessageInbox inbox, NetworkWorldImage image,
         byte[] events, NetworkGamePath path, ushort destination)
     {
-        inbox.Send(destination, path.Packet());
         image.CaptureJoin(runtime, events);
-        inbox.Send(destination, image.Packet(ImageKind.Join));
+        var packets = image.JoinPackets();
+        return packets.Length != 0 && inbox.Send(destination, path.Packet()) &&
+            packets.All(packet => inbox.Send(destination, packet));
     }
 
     // N01 §§6,8. The list counts bit zero, but no player can choose it.

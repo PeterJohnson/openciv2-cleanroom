@@ -90,8 +90,10 @@ public sealed partial class DesktopNetworkTests
         }
     }
 
-    [Fact]
-    public void DenseWorldUsesTrimmedEntityRunsAfterMapReduction()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DenseWorldUsesTrimmedEntityRunsAfterMapReduction(bool splitPool)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -114,6 +116,25 @@ public sealed partial class DesktopNetworkTests
         var random = new Random(451);
         foreach (int id in new[] { 5, 6, 22 })
         { random.NextBytes(sent.Data[id].Backing); }
+        if (splitPool)
+        {
+            random.NextBytes(sent.Data[23].Backing.AsSpan(0, 48600));
+            random.NextBytes(sent.Data[2].Backing);
+            random.NextBytes(sent.Data[8].Backing);
+            var profile = sent.JoinPackets();
+            Assert.Equal(2, profile.Length);
+            var preview = new NetworkWorldImage(world.Map.Geometry, false);
+            foreach (var encoded in profile)
+            {
+                Assert.InRange(encoded.Length, 1, 49972);
+                var message = Messages.DecodeArguments(encoded);
+                Assert.Equal(ImageApplyStop.Complete, preview.ReceiveShared(message, 0).Stop);
+            }
+            Assert.Equal(8u, Messages.DecodeArguments(profile[0]).Header.Kind);
+            Assert.Equal(9u, Messages.DecodeArguments(profile[1]).Header.Kind);
+            Assert.Equal(sent.Data[23].Backing, preview.Data[23].Backing);
+            Assert.Equal(sent.Data[2].Backing, preview.Data[2].Backing);
+        }
         Array.Fill(received.Data[5].Backing, (byte)0x72);
         Array.Fill(received.Data[6].Backing, (byte)0x73);
         Assert.True(sent.Packet(ImageKind.Full).Length > 49972);
@@ -132,11 +153,12 @@ public sealed partial class DesktopNetworkTests
             {
                 case 7:
                     var args = Messages.DecodeArguments(Messages.Encode(packet));
-                    Assert.Equal(14, received.ReceiveShared(args, 1, target).Applied);
                     images++;
+                    int expected = !splitPool ? 14 : images == 1 ? 13 : 1;
+                    Assert.Equal(expected, received.ReceiveShared(args, (uint)images, target).Applied);
                     break;
                 case 21:
-                    Assert.Equal(1, images);
+                    Assert.Equal(splitPool ? 2 : 1, images);
                     received.ReceiveDifferences(target, packet, () => { });
                     runs++;
                     break;
@@ -155,6 +177,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(1900, target.World.Entities.Units.End);
         Assert.Equal(200, target.World.Entities.Cities.End);
         Assert.Equal(sent.Data[22].Backing, received.Data[22].Backing);
+        Assert.Equal(sent.Data[23].Backing, received.Data[23].Backing);
         foreach (var (id, end, tail) in new[] { (5, 1900 * 32, 0x72), (6, 200 * 88, 0x73) })
         {
             Assert.Equal(sent.Data[id].Backing[..end], received.Data[id].Backing[..end]);
@@ -164,6 +187,7 @@ public sealed partial class DesktopNetworkTests
         // cannot fit must fail before any partial publication.
         random.NextBytes(sent.Data[23].Backing);
         host.Output.Held = true;
+        Assert.Empty(sent.JoinPackets());
         Assert.False(sent.SendFull(host.Inbox, 1));
         Assert.False(host.Transport.Pending(1));
         Assert.Equal(before, sent.Mirror.Bytes);

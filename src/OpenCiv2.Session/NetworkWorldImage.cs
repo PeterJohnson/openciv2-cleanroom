@@ -115,15 +115,33 @@ public sealed partial class NetworkWorldImage
     public byte[] Packet(ImageKind kind) => EncodePacket(kind, Raw(kind));
 
     // N05 tests the rounded frame, including its 12-byte header, on receipt.
+    private const int Capacity = ((50000 - 12) & ~63) - 12;
+
+    // Section 23 is the last record of both images and is never mirrored.
+    // Keep the entire pool in one record, including unused space. Before
+    // the first Full receipt the receiver uses the byte codec for kind 8.
+    private int EventOffset(byte[] raw) => raw.Length - Sections.PrefixSize - Data[23].Descriptor.Size;
+
+    public byte[][] JoinPackets()
+    {
+        var raw = Raw(ImageKind.Join);
+        var combined = EncodePacket(ImageKind.Join, raw);
+        if (combined.Length <= Capacity)
+        { return [combined]; }
+        int offset = EventOffset(raw);
+        var pool = EncodePacket(ImageKind.Delta, raw[offset..]);
+        var profile = EncodePacket(ImageKind.Join, raw[..offset]);
+        return pool.Length <= Capacity && profile.Length <= Capacity ? [pool, profile] : [];
+    }
+
     // For oversized worlds send the non-spatial image and then every map
     // word as N02 differences. Dense rosters can also require a second
     // reduction. Never send unused entity slots or disturb the live scan.
     public bool SendFull(MessageInbox inbox, ushort destination)
     {
-        const int capacity = ((50000 - 12) & ~63) - 12;
         var raw = Raw(ImageKind.Full);
         var packet = EncodePacket(ImageKind.Full, raw);
-        if (packet.Length <= capacity)
+        if (packet.Length <= Capacity)
         { return inbox.Send(destination, packet); }
 
         var baseline = new StateMirror();
@@ -151,10 +169,22 @@ public sealed partial class NetworkWorldImage
                 offset += length;
             }
             packet = EncodePacket(ImageKind.Full, reduced.ToArray());
-            if (packet.Length <= capacity)
+            if (packet.Length <= Capacity)
             { break; }
         }
-        if (packet.Length > capacity || !inbox.Send(destination, packet))
+        byte[]? pool = null;
+        if (packet.Length > Capacity)
+        {
+            // Both full records use the word codec. All sizes must fit
+            // before queuing the first frame of a split publication.
+            int offset = EventOffset(raw);
+            pool = EncodePacket(ImageKind.Full, raw[offset..]);
+            reduced.SetLength(reduced.Length - (raw.Length - offset));
+            packet = EncodePacket(ImageKind.Full, reduced.ToArray());
+            if (packet.Length > Capacity || pool.Length > Capacity)
+            { return false; }
+        }
+        if (!inbox.Send(destination, packet) || pool != null && !inbox.Send(destination, pool))
         { return false; }
 
         bool accepted = true;

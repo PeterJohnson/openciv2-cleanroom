@@ -326,9 +326,18 @@ internal sealed partial class NewGameView
                             return;
                         }
                         custom.IsVisible = false;
-                        setup.Start(simultaneous.IsChecked == true, seconds.Value,
-                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
-                            movement.IsChecked == true, production.IsChecked == true, (Difficulty)level.SelectedIndex);
+                        try
+                        {
+                            setup.Start(simultaneous.IsChecked == true, seconds.Value,
+                                Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
+                                movement.IsChecked == true, production.IsChecked == true, (Difficulty)level.SelectedIndex);
+                        }
+                        catch (IOException error)
+                        {
+                            NetworkPage();
+                            message.Text = error.Message;
+                            body.Children.Add(message);
+                        }
                     });
                     controls["network-start"].IsEnabled = false;
                 }

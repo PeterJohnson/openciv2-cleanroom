@@ -33,7 +33,9 @@ public sealed partial class NetworkTurns
         { return; }
         inbox.Send(sender, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0));
         lobby.PublishList();
-        NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender);
+        NetworkEvents.Capture(World.Events, events);
+        if (!NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender))
+        { inbox.Header(sender, 11); }
     }
 
     // N01 §8 and N03 §§3,5. A new seat can receive the world before

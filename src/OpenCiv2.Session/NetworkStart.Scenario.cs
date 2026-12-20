@@ -176,6 +176,9 @@ public sealed partial class NetworkStart
         world.Multiplayer.Saved.ClaimedHumans = 0;
         world.Multiplayer.NetworkHost = true;
         image = new(world.Map.Geometry, true) { Rules = image.Rules };
+        image.CaptureJoin(runtime, events);
+        if (image.JoinPackets().Length == 0)
+        { throw new InvalidDataException("The scenario event pool exceeds the classic transport limits."); }
         Restored = true;
     }
 }
