@@ -146,6 +146,8 @@ public sealed partial class NetworkTurns
             PollVote();
             return;
         }
+        if (Host && stage is Stage.WaitProduction or Stage.WaitHuman)
+        { Complete(out completionIndex); }
         CheckPlayers();
         if (!PendingDecision && !ExecutingCallback && !Parley.Active && Host && !scheduled && admissions.Count != 0 && !runtime.HasPendingCommands &&
             stage is Stage.Human or Stage.Wait or Stage.WaitHuman or Stage.Round)

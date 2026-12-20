@@ -56,7 +56,6 @@ public sealed partial class NetworkTurns
     {
         if (eventPass == 0)
         {
-            Synchronize();
             if (!World.Events.Loaded || resume != 0 && World.Multiplayer.ResumeEvent == 0)
             { return null; }
         }

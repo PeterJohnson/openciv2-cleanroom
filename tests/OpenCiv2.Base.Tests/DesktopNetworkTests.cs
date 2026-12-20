@@ -459,12 +459,31 @@ public sealed class DesktopNetworkTests
             local.CloseTimerWindows += () => closures++;
             first.World.Casualties[a.LocalCivilization].Count = 1;
         }
+        int[] dispatched = new int[169];
+        void Count(ushort sender, Message packet) => dispatched[packet.Header.Kind]++;
+        host.Inbox.Dispatch += Count;
+        guest.Inbox.Dispatch += Count;
+        bool checkDrain = prompts;
         Queue<int> choices = new();
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
         {
             var player = turns.Player!;
             var command = player.Submit(new(name, new(args)));
             Assert.NotEqual(CommandStatus.Rejected, command.Status);
+            if (checkDrain)
+            {
+                checkDrain = false;
+                Assert.Same(first, runtime);
+                int before = runtime.World.Globals.Turn;
+                Assert.True(host.Inbox.Enqueue(1, Messages.Encode(new(new(94), new([])))));
+                Assert.True(host.Inbox.Enqueue(1, Messages.Encode(new(new(116), new([])))));
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    runtime.AdvanceOne();
+                    Assert.Equal(before, runtime.World.Globals.Turn);
+                    Assert.False(player.Result(command.Correlation.Command)!.Status.Terminal());
+                }
+            }
             Until(() =>
             {
                 command = player.Result(command.Correlation.Command)!;
@@ -1217,6 +1236,19 @@ public sealed class DesktopNetworkTests
             Run(first, local, NetworkTurns.Advance);
             Assert.Equal(turn, local.CompletedRounds);
             Assert.Equal(turn, remote.CompletedRounds);
+            if (prompts)
+            {
+                foreach (int kind in simultaneous ? new[] { 139, 140, 141, 142, 143 } : new[] { 22, 162 })
+                { Assert.Equal(turn, dispatched[kind]); }
+                if (simultaneous)
+                {
+                    Assert.Equal(0, host.Inbox.Received(140));
+                    Assert.Equal(0, host.Inbox.Received(143));
+                    Assert.Equal(0, guest.Inbox.Received(139));
+                    Assert.Equal(0, guest.Inbox.Received(141));
+                    Assert.Equal(0, guest.Inbox.Received(142));
+                }
+            }
         }
         if (opponents > 0)
         {

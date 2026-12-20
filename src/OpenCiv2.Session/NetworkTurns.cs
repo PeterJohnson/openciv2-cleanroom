@@ -16,7 +16,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private enum Stage
     {
         Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, Finish,
-        Global, AIProduction, ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
+        BeginRound, AfterGlobal, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
+        LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
+        ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
         AIMovement, WaitAI, WaitMovement, WaitHuman
     }
     private Stage stage;
@@ -102,7 +104,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             if (resume > 0 && !simultaneous)
             {
                 next = resume;
-                stage = Stage.Events;
+                stage = Stage.Round;
             }
         }
         else
@@ -315,15 +317,27 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         {
             case Stage.Round:
                 Synchronize();
+                return Barrier(Stage.BeginRound, drain: true);
+            case Stage.BeginRound:
                 World.HumanWonders.Update(World);
-                next = 0;
-                stage = Stage.Events;
+                next = resume;
+                if (resume != 0)
+                { goto case Stage.Events; }
+                stage = Stage.AfterGlobal;
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
+            case Stage.AfterGlobal:
+                Synchronize();
+                return Barrier(Stage.Events);
             case Stage.Events:
+                stage = Stage.Events;
                 if (AdvanceEvents() is { } child)
                 { return child; }
-                stage = Stage.Scan;
+                if (World.Events.Loaded && (resume == 0 || World.Multiplayer.ResumeEvent != 0))
+                {
+                    Synchronize();
+                    return Barrier(Stage.Scan, 5000);
+                }
                 goto case Stage.Scan;
             case Stage.Scan:
                 Synchronize();
@@ -339,16 +353,19 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 actor = next++;
                 stage = Stage.Announce;
-                if (actor == resume)
+                if (resume != 0 && actor == resume)
                 {
                     goto case Stage.Announce;
                 }
                 return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
             case Stage.Announce:
                 Synchronize();
+                return Barrier(Stage.PublishActor, 5000, drain: true);
+            case Stage.PublishActor:
                 Announce();
                 if (actor != Local && World.Globals.HumanPlayers.Contains(actor))
                 {
+                    inbox.ResetCount(22);
                     finished = false;
                     stage = Stage.Wait;
                     inbox.Header(Destination, 22);
@@ -359,6 +376,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case Stage.Wait:
                 if (Host)
                 {
+                    inbox.ResetCount(22);
+                    inbox.ResetCount(107);
                     finished = false;
                     stage = Stage.Finish;
                     goto case Stage.Finish;
@@ -412,9 +431,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 inputHandled = false;
                 return human.BeginSegment(handled);
             case Stage.Finish:
-                ClearResume();
                 if (Host)
                 {
+                    ClearResume();
                     Exhaust(actor, true);
                     if (scheduled)
                     {
@@ -427,6 +446,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 Synchronize();
                 inbox.Send(0, Messages.EncodeArguments(162, [Local, 0, 0, 0, 0, 0], [], 0));
+                return Barrier(Stage.SentTurn);
+            case Stage.SentTurn:
+                ClearResume();
                 Exhaust(Local, false);
                 rounds++;
                 stage = Stage.Wait;
@@ -434,6 +456,26 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             default:
                 throw new InvalidOperationException();
         }
+    }
+
+    // A phase must not repeat its sync or send when the transport yields.
+    // The desktop continues pumping sockets while this child retains the flush.
+    private PhaseBarrier Barrier(Stage after, uint timeout = 60000, bool drain = false)
+    {
+        stage = after;
+        return new(inbox, milliseconds, timeout, drain);
+    }
+
+    private sealed class PhaseBarrier(MessageInbox queue, Func<uint> clock, uint timeout, bool drain) : IContinuation
+    {
+        private readonly PeerTransport.Flush? flush = timeout == 0 ? null : queue.BeginFlush(clock(), timeout);
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (flush != null && flush.Poll(clock()) == null || drain && (queue.Priority != 0 || queue.Ordinary != 0))
+            { return new(CommandStatus.Pending) { ReadyToContinue = true }; }
+            return new();
+        }
+        public void Dispose() => flush?.Dispose();
     }
 
     private sealed class Segment(NetworkTurns owner) : IContinuation

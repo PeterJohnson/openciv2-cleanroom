@@ -106,6 +106,8 @@ public sealed partial class NetworkTurns
                     recipient, presentation.Intelligence);
             case Stage.Global:
                 Synchronize();
+                return Barrier(Stage.BeginRound, drain: true);
+            case Stage.BeginRound:
                 World.HumanWonders.Update(World);
                 next = 0;
                 stage = Stage.Events;
@@ -113,11 +115,20 @@ public sealed partial class NetworkTurns
                 {
                     goto case Stage.Events;
                 }
+                stage = Stage.AfterGlobal;
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
+            case Stage.AfterGlobal:
+                Synchronize();
+                return Barrier(Stage.Events);
             case Stage.Events:
                 if (AdvanceEvents() is { } child)
                 { return child; }
+                if (World.Events.Loaded && (resume == 0 || World.Multiplayer.ResumeEvent != 0))
+                {
+                    Synchronize();
+                    return Barrier(Stage.AIProduction, 5000);
+                }
                 stage = Stage.AIProduction;
                 goto case Stage.AIProduction;
             case Stage.AIProduction:
@@ -126,13 +137,25 @@ public sealed partial class NetworkTurns
                 {
                     return Civilization.Begin(actor, recipient, presentation.Intelligence, Call + "/ai-upkeep");
                 }
+                return Barrier(Stage.BeginProduction);
+            case Stage.BeginProduction:
                 inbox.ResetCounts();
                 Array.Clear(phaseDone);
                 inbox.Header(255, 139);
                 goto case Stage.ProductionBegin;
             case Stage.ProductionBegin:
                 production = false;
+                if (!Host)
+                {
+                    inbox.ResetCount(22);
+                    inbox.ResetCount(139);
+                    return Barrier(Stage.LocalProduction, 0, drain: true);
+                }
+                goto case Stage.LocalProduction;
+            case Stage.LocalProduction:
                 StartActor(Local);
+                if (!Host && resume != 0 && World.Multiplayer.ResumeEvent == 0)
+                { return Barrier(Stage.ClientNotices); }
                 stage = Stage.ProductionEnd;
                 return Civilization.Begin(Local, recipient, presentation.Intelligence, Call + "/upkeep");
             case Stage.ProductionEnd:
@@ -143,6 +166,8 @@ public sealed partial class NetworkTurns
                     stage = Stage.WaitProduction;
                     return null;
                 }
+                return Barrier(Stage.ClientNotices);
+            case Stage.ClientNotices:
                 stage = Stage.ReportProduction;
                 return StartNotices();
             case Stage.ReportProduction:
@@ -150,7 +175,11 @@ public sealed partial class NetworkTurns
                 stage = Stage.WaitAI;
                 return null;
             case Stage.WaitProduction:
+                Complete(out completionIndex);
+                inbox.ResetCount(140);
                 Synchronize();
+                return Barrier(Stage.BeginAI);
+            case Stage.BeginAI:
                 inbox.Header(255, 141);
                 next = 0;
                 stage = Stage.AIMovement;
@@ -170,6 +199,8 @@ public sealed partial class NetworkTurns
                 completionIndex = 8;
                 Synchronize();
                 inbox.Header(255, 142);
+                return Barrier(Stage.BeginHuman);
+            case Stage.BeginHuman:
                 StartActor(Local);
                 stage = Stage.Notice;
                 if (TurnPrompt() is { } prompt)
@@ -179,32 +210,42 @@ public sealed partial class NetworkTurns
                 stage = Stage.Human;
                 return StartNotices();
             case Stage.WaitAI:
+                inbox.ResetCount(141);
                 aiMovement = false;
                 stage = Stage.WaitMovement;
                 return null;
             case Stage.WaitMovement:
+                inbox.ResetCount(142);
                 humanMovement = false;
                 StartActor(Local);
                 stage = Stage.Human;
                 return TurnPrompt() ?? Step();
             case Stage.Finish:
-                ClearResume();
                 Synchronize();
                 World.Globals.TransientFlags.EndOfTurn = false;
                 if (Host)
                 {
+                    ClearResume();
                     phaseDone[Local]++;
-                    stage = Stage.WaitHuman;
                 }
                 else
                 {
                     inbox.Send(0, Messages.EncodeArguments(143, [Local, 0, 0, 0, 0, 0], [], 0));
+                }
+                return Barrier(Stage.SentMovement);
+            case Stage.SentMovement:
+                if (Host)
+                { stage = Stage.WaitHuman; }
+                else
+                {
+                    ClearResume();
                     rounds++;
                     Exhaust(Local, false);
                     stage = Stage.ProductionBegin;
                 }
                 return null;
             case Stage.WaitHuman:
+                inbox.ResetCount(143);
                 Complete(out completionIndex);
                 Exhaust(completionIndex, true);
                 rounds++;
