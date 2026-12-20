@@ -13,7 +13,7 @@ public record struct MultiplayerValues
     public CivilizationArray<short> Introduced;
     public int TurnTimeLimit;
     public OwnedList<string> Passwords = new(Enumerable.Repeat("", EntityLimits.Civilizations));
-    public bool OpenGame, KillOnRetirement, ChatFromStart, Simultaneous;
+    public bool OpenGame, KillOnRetirement, ChatFromStart;
     /// <summary>N01/F06 live signed word; P07 tests nonzero, preserving imported values.</summary>
     public short ShowHumanStarts;
     public int CheatTurnTime;
@@ -22,7 +22,24 @@ public record struct MultiplayerValues
     public short ResumeEvent, AutoplayTurns;
     public bool AutoplayActive;
     public short ClaimedHumans;
-    public bool DoubleProduction, DoubleMovement;
+    // F06 stores signed words. N01 publishes all 16 bits to peers but uses
+    // the low byte of the simultaneous setting to select the live mode.
+    public short SimultaneousWord, DoubleProductionWord, DoubleMovementWord;
+    public bool Simultaneous
+    {
+        readonly get => unchecked((byte)SimultaneousWord) != 0;
+        set => SimultaneousWord = (short)(value ? 1 : 0);
+    }
+    public bool DoubleProduction
+    {
+        readonly get => DoubleProductionWord != 0;
+        set => DoubleProductionWord = (short)(value ? 1 : 0);
+    }
+    public bool DoubleMovement
+    {
+        readonly get => DoubleMovementWord != 0;
+        set => DoubleMovementWord = (short)(value ? 1 : 0);
+    }
 }
 public record struct PasswordFlags
 {

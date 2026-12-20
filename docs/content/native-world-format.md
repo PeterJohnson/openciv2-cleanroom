@@ -11,7 +11,7 @@ i32 within the component's maximum, followed by that exact complete encoded
 component (including its own magic and integrity suffix):
 
 1. [OC2PRC01 process](native-process-format.md).
-2. [OC2REC01/02 world records](native-world-records-format.md).
+2. [OC2REC01–04 world records](native-world-records-format.md).
 3. [OC2ENT01 entity backing](native-entities-format.md).
 4. [OC2MAP01 map storage](native-map-format.md).
 5. [OC2WRK01 workspaces](native-workspaces-format.md).

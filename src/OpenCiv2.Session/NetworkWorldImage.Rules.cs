@@ -10,8 +10,8 @@ public sealed partial class NetworkWorldImage
     internal static void SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination)
     {
         var saved = runtime.World.Multiplayer.Saved;
-        inbox.Send(destination, Messages.EncodeArguments(51, [saved.DoubleProduction ? 1 : 0,
-            saved.DoubleMovement ? 1 : 0, saved.Simultaneous ? 1 : 0, 0, 0, 0], [], 0));
+        inbox.Send(destination, Messages.EncodeArguments(51, [saved.DoubleProductionWord,
+            saved.DoubleMovementWord, saved.SimultaneousWord, 0, 0, 0], [], 0));
     }
 
     internal void SendRules(SessionRuntime runtime, MessageInbox inbox, ushort destination)
@@ -32,9 +32,9 @@ public sealed partial class NetworkWorldImage
         if (packet.Header.Kind == 51)
         {
             ref var settings = ref runtime.World.Multiplayer.Saved;
-            settings.DoubleProduction = unchecked((short)packet.Arguments[0]) != 0;
-            settings.DoubleMovement = unchecked((short)packet.Arguments[1]) != 0;
-            settings.Simultaneous = unchecked((byte)packet.Arguments[2]) != 0;
+            settings.DoubleProductionWord = unchecked((short)packet.Arguments[0]);
+            settings.DoubleMovementWord = unchecked((short)packet.Arguments[1]);
+            settings.SimultaneousWord = unchecked((sbyte)packet.Arguments[2]);
             return;
         }
         if (Rules == null)

@@ -34,9 +34,9 @@ public sealed class NetworkGameDetails
             Increment = world.Scenario.YearIncrement,
             StartYear = world.Scenario.StartYear,
             Turn = world.Globals.Turn,
-            Simultaneous = (short)(settings.Simultaneous ? 1 : 0),
-            DoubleProduction = (short)(settings.DoubleProduction ? 1 : 0),
-            DoubleMovement = (short)(settings.DoubleMovement ? 1 : 0)
+            Simultaneous = settings.SimultaneousWord,
+            DoubleProduction = settings.DoubleProductionWord,
+            DoubleMovement = settings.DoubleMovementWord
         };
     }
 

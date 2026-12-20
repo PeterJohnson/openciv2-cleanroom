@@ -141,15 +141,15 @@ public static partial class StateConversion
         result.KillOnRetirement = value.KillOnRetirement != 0;
         result.ShowHumanStarts = value.ShowHumanStarts;
         result.ChatFromStart = value.ChatFromStart != 0;
-        result.Simultaneous = value.Simultaneous != 0;
+        result.SimultaneousWord = value.Simultaneous;
         result.CheatTurnTime = value.CheatTurnTime;
         result.Emails = LiveTextFields(value.Emails, EntityLimits.Civilizations, 32);
         result.ResumeCiv = value.ResumeCiv;
         result.ResumeEvent = value.ResumeEvent;
         result.AutoplayActive = value.AutoplayActive != 0;
         result.AutoplayTurns = value.AutoplayTurns;
-        result.DoubleProduction = value.DoubleProduction != 0;
-        result.DoubleMovement = value.DoubleMovement != 0;
+        result.DoubleProductionWord = value.DoubleProduction;
+        result.DoubleMovementWord = value.DoubleMovement;
         result.ClaimedHumans = value.ClaimedHumans;
         return result;
     }
@@ -165,15 +165,15 @@ public static partial class StateConversion
         KillOnRetirement = value.KillOnRetirement ? (short)1 : (short)0,
         ShowHumanStarts = value.ShowHumanStarts,
         ChatFromStart = value.ChatFromStart ? (short)1 : (short)0,
-        Simultaneous = value.Simultaneous ? (short)1 : (short)0,
+        Simultaneous = value.SimultaneousWord,
         CheatTurnTime = value.CheatTurnTime,
         Emails = StoredTextFields(value.Emails, EntityLimits.Civilizations, 32),
         ResumeCiv = value.ResumeCiv,
         ResumeEvent = value.ResumeEvent,
         AutoplayActive = value.AutoplayActive ? (short)1 : (short)0,
         AutoplayTurns = value.AutoplayTurns,
-        DoubleProduction = value.DoubleProduction ? (short)1 : (short)0,
-        DoubleMovement = value.DoubleMovement ? (short)1 : (short)0,
+        DoubleProduction = value.DoubleProductionWord,
+        DoubleMovement = value.DoubleMovementWord,
         ClaimedHumans = value.ClaimedHumans,
     };
 

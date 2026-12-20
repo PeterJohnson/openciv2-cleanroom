@@ -553,6 +553,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 108)]
+    [InlineData(false, 0, false, false, 108)]
     [InlineData(true, 0, false, false, 107)]
     [InlineData(false, 0, false, false, 107)]
     [InlineData(true, 0, false, false, 106)]
@@ -724,6 +726,28 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(5, a.MaximumOpponents);
         Assert.Throws<ArgumentOutOfRangeException>(() => a.Start(simultaneous, 30, 6));
         a.Start(simultaneous, 30, opponents, chatFromStart: opponents == 0);
+        short mode = simultaneous ? (short)0x0180 : (short)0x0100;
+        int[] wire = [];
+        short? atOptions = null;
+        short? atImage = null;
+        short latest = 0;
+        if (attack == 108)
+        {
+            ref var flags = ref first.World.Multiplayer.Saved;
+            flags.SimultaneousWord = mode;
+            flags.DoubleProductionWord = -321;
+            flags.DoubleMovementWord = 257;
+            guest.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == 51)
+                {
+                    wire = Messages.DecodeArguments(Messages.Encode(packet)).Arguments.ToArray();
+                    atOptions = latest = second.World.Multiplayer.Saved.SimultaneousWord;
+                }
+                if (packet.Header.Kind == 7)
+                { atImage = latest = second.World.Multiplayer.Saved.SimultaneousWord; }
+            };
+        }
         Until(() => b.Choosing);
         Assert.Null(a.JoiningProfile());
         var summary = b.JoiningProfile();
@@ -760,6 +784,44 @@ public sealed partial class DesktopNetworkTests
         AdvisorKind? advisor = null;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
             city => { Assert.Equal(openCity, city); windowRefreshes++; }, () => advisor, () => reportUpdates++);
+        if (attack == 108)
+        {
+            Assert.Equal([-321, 257, (int)mode, 0, 0, 0], wire);
+            void Verify(GameState state, short expected)
+            {
+                var flags = state.Multiplayer.Saved;
+                Assert.Equal(simultaneous, flags.Simultaneous);
+                Assert.True(flags.DoubleMovement && flags.DoubleProduction);
+                Assert.Equal(expected, flags.SimultaneousWord);
+                Assert.Equal(-321, flags.DoubleProductionWord);
+                Assert.Equal(257, flags.DoubleMovementWord);
+                byte[] classic = ClassicRecords.Encode(StateConversion.ToStored(flags));
+                var stored = StateConversion.ToLive(ClassicRecords.DecodeMultiplayerRecord(classic));
+                Assert.Equal(expected, stored.SimultaneousWord);
+                Assert.Equal(-321, stored.DoubleProductionWord);
+                Assert.Equal(257, stored.DoubleMovementWord);
+                byte[] native = NativeWorldRecordCodec.Encode(state);
+                Assert.True(native.AsSpan().StartsWith("OC2REC04"u8));
+                var restored = new GameState(new());
+                NativeWorldRecordCodec.Decode(native).Apply(restored);
+                Assert.Equal(classic, ClassicRecords.Encode(StateConversion.ToStored(restored.Multiplayer.Saved)));
+                Assert.Equal(native, NativeWorldRecordCodec.Encode(restored));
+            }
+            Verify(first.World, mode);
+            // N02 priority 51 can overtake the full image. Section 11 carries
+            // the host word, whereas 51 sign-extends its low byte.
+            Assert.Equal((short)unchecked((sbyte)mode), atOptions);
+            Assert.Equal(mode, atImage);
+            Verify(second.World, latest);
+            Assert.True(second.Process.Rules.DoubleMovementApplied);
+            int previous = guest.Inbox.Received(51);
+            Assert.True(host.Inbox.Send(255, Messages.EncodeArguments(51, [65538, -65536, 257, 0, 0, 0], [], 0)));
+            Until(() => guest.Inbox.Received(51) > previous);
+            Assert.Equal(2, second.World.Multiplayer.Saved.DoubleProductionWord);
+            Assert.Equal(0, second.World.Multiplayer.Saved.DoubleMovementWord);
+            Assert.Equal(1, second.World.Multiplayer.Saved.SimultaneousWord);
+            return;
+        }
         if (attack == 107)
         {
             int viewer = a.LocalCivilization, target = b.LocalCivilization;
@@ -4377,7 +4439,22 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(guest.Session.Player!.ObserveSinglePlayer()!.CanAct);
             }
         }
+        void ApproveMovement(NetworkTurns leader, bool enabled, params NetworkTurns[] voters)
+        {
+            var change = leader.CurrentOptions with { DoubleMovement = enabled };
+            Assert.True(leader.ProposeOptions(change, new BufferedHallStorage()));
+            foreach (var voter in voters)
+            {
+                Until(() => voter.Question != null, "movement ballot");
+                Assert.True(voter.ReplyVote(voter.Question!, true));
+            }
+            Until(() => !leader.Voting && voters.All(voter => voter.CurrentOptions.DoubleMovement == enabled && voter.VoteNotice == "Multiplayer options approved."),
+                "movement settings");
+        }
         StartRound(first, original, (second, promoted), (third, remaining));
+        byte initialMovement = first.Process.Rules.Definitions.Units[0].Movement;
+        ApproveMovement(original, true, promoted, remaining);
+        Assert.Equal(initialMovement * 2, second.Process.Rules.Definitions.Units[0].Movement);
         if (simultaneous)
         {
             Run(second, promoted, NetworkTurns.EndTurn);
@@ -4500,6 +4577,11 @@ public sealed partial class DesktopNetworkTests
         Assert.False(participant.Reply(pending, paidHelp ? 1 : 2).Accepted);
         Assert.Equal(0, bystander.Inbox.Received(kind));
         StartRound(second, promoted, (third, remaining));
+        ApproveMovement(promoted, false, remaining);
+        Assert.Equal(initialMovement, second.Process.Rules.Definitions.Units[0].Movement);
+        Assert.Equal(initialMovement, third.Process.Rules.Definitions.Units[0].Movement);
+        Assert.False(second.Process.Rules.DoubleMovementApplied);
+        Assert.False(third.Process.Rules.DoubleMovementApplied);
         Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
         Run(second, promoted, NetworkTurns.EndTurn);
         if (!simultaneous)

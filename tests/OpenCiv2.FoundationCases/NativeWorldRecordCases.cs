@@ -204,6 +204,18 @@ public static partial class FoundationSuite
     private static void NativeWorldRecordsAdmission()
     {
         var source = NativeRecordWorld(); byte[] valid = NativeWorldRecordCodec.Encode(source);
+        var words = NativeRecordWorld();
+        words.Multiplayer.Saved.SimultaneousWord = 256;
+        words.Multiplayer.Saved.DoubleMovementWord = -1;
+        words.Multiplayer.PlayerHasQuit = true;
+        var extended = NativeWorldRecordCodec.Encode(words);
+        var restored = new GameState(new());
+        NativeWorldRecordCodec.Decode(extended).Apply(restored);
+        Equal(words.Multiplayer, restored.Multiplayer);
+        Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(extended[..^33])));
+        var inconsistent = extended[..^32];
+        inconsistent[^6] = 1; // Low byte now conflicts with the inactive simultaneous flag.
+        Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(inconsistent)));
         var corrupt = valid.ToArray(); corrupt[20] ^= 1; Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(corrupt));
         var body = valid[..^32]; body[8] = 2; Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(body)));
         body = valid[..^32]; body[66] = 2; // ActiveUnit presence after the logical flags and turn fields.

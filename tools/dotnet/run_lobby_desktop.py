@@ -24,6 +24,7 @@ def main():
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
+    parser.add_argument('--options-vote', action='store_true', help='Reject, approve and reverse the host double-setting changes in play')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
     ballot = parser.add_mutually_exclusive_group()
@@ -1003,6 +1004,45 @@ def main():
                         subprocess.run(['import', '-window', str(window), str(root / f'{role}-profile.png')], check=True)
                         driver.click(window, opened['optionFields']['network.profile.close']['box'])
                         wait(lambda snapshot: not snapshot['optionsOpen'])
+                    if args.options_vote and role == 'host':
+                        flags = ('DoubleMovement', 'DoubleProduction')
+
+                        def doubles(peer):
+                            values = read(peer)['networkVote']['CurrentOptions']
+                            return tuple(values[k] for k in flags)
+
+                        original = doubles('host')
+                        assert original == doubles('join')
+                        for step, accept in enumerate((False, True, True)):
+                            previous = doubles('host')
+                            driver.activate(window)
+                            driver.play_command(window, wait, 'options.multiplayer')
+                            dialog = child_window('host')
+                            driver.activate(dialog)
+                            for y in (118, 159):
+                                driver.click(dialog, dict(enabled=True, x=27, y=y, width=4, height=4))
+                            subprocess.run(['import', '-window', str(dialog), str(root / f'options-{step}.png')], check=True, timeout=6)
+                            driver.click(dialog, dict(enabled=True, x=43, y=224, width=4, height=4))
+                            wait(lambda s: s['networkVote']['Voting'])
+                            ballot = child_window('join')
+                            driver.activate(ballot)
+                            subprocess.run(['import', '-window', str(ballot), str(root / f'ballot-{step}.png')], check=True, timeout=6)
+                            assert previous == doubles('join') == doubles('host')
+                            driver.key('Return' if accept else 'Escape')
+                            notice = 'Multiplayer options approved.' if accept else 'Multiplayer options rejected.'
+                            deadline = time.monotonic() + 10
+                            while not all(read(peer)['networkVote']['VoteNotice'] == notice and
+                                          not read(peer)['networkVote']['Voting'] for peer in windows):
+                                if time.monotonic() > deadline:
+                                    raise TimeoutError(f'Waiting for option ballot {step}')
+                                time.sleep(.1)
+                            expected = tuple(not value for value in previous) if accept else previous
+                            for peer in windows:
+                                (root / f'{peer}-options-{step}.json').write_text(json.dumps(read(peer)))
+                                assert doubles(peer) == expected, (peer, step, doubles(peer), expected)
+                            wait(lambda s: s['play']['CanAct'])
+                        assert doubles('host') == original
+                        driver.activate(window)
                     if args.options and role == 'join':
                         flag = 'ClearChatOnNewGame'
                         initial = state['networkVote']['CurrentOptions'][flag]

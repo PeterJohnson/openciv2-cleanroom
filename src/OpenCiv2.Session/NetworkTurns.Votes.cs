@@ -42,6 +42,11 @@ public sealed partial class NetworkTurns
         }
         else if (kind is 65 or 66 or 68 or 69)
         {
+            // Units (27) can arrive before MultiOptionsChange (51), or
+            // priority dispatch can reverse them. Approval follows both.
+            // The host already transformed the bytes. Only mark the table.
+            if (kind == 69)
+            { runtime.Process.Rules.DoubleMovementApplied = World.Multiplayer.Saved.DoubleMovement; }
             Question = null;
             VoteNotice = ResultNotice(kind);
         }

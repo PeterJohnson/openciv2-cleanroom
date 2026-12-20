@@ -3606,7 +3606,7 @@ owned immutable storage; `Restore` validates and stages before swapping, preserv
 the destination process fallback binding and invalidating old spatial identities.
 These components require enclosing world/process/authority binding before play.
 
-`Formats/NativeWorldRecordCodec` owns [OC2REC01/02](content/native-world-records-format.md):
+`Formats/NativeWorldRecordCodec` owns [OC2REC01–04](content/native-world-records-format.md):
 logical globals/civilizations, names, setup, multiplayer, scenario parameters,
 layout/views and power/elimination/casualty histories. It preserves independent
 semantic flags, saved/runtime resume fields, counters and every fixed backing slot.

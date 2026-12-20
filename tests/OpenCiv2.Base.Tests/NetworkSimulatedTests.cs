@@ -876,6 +876,24 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(simultaneous ? new uint[] { 139, 141, 142 } : [22], signals.Order());
         Assert.Equal(simultaneous, aborted == 0);
         Assert.True(guest.Output.Blocks > 0);
+        // A fragmented Units packet arrives on its own provider event, before
+        // the priority option message can overtake it in the receive queue.
+        byte standard = first.Process.Rules.Definitions.Units[0].Movement;
+        foreach (bool enabled in new[] { true, false })
+        {
+            var settings = local.CurrentOptions with { DoubleMovement = enabled };
+            Assert.True(local.ProposeOptions(settings, new BufferedHallStorage()));
+            Until(() => remote.Question != null);
+            Assert.True(remote.ReplyVote(remote.Question!, true));
+            Until(() =>
+            {
+                local.PumpClock();
+                return !local.Voting && remote.VoteNotice == "Multiplayer options approved.";
+            });
+            Assert.Equal(enabled, remote.CurrentOptions.DoubleMovement);
+            Assert.Equal(enabled ? 2 * standard : standard, second.Process.Rules.Definitions.Units[0].Movement);
+            Assert.Equal(enabled, second.Process.Rules.DoubleMovementApplied);
+        }
         Assert.True(local.BeginTimerChange());
         Assert.False(local.SubmitTimer("-3"));
         Assert.True(first.World.PlayerPhaseActive);

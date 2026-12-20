@@ -28,21 +28,31 @@ public static class NativeWorldRecordCodec
     {
         ArgumentNullException.ThrowIfNull(world);
         var output = new ByteWriter();
-        bool departure = world.Multiplayer.PlayerHasQuit;
+        ref var settings = ref world.Multiplayer.Saved;
+        bool words = settings.DoubleMovementWord is not (0 or 1) || settings.DoubleProductionWord is not (0 or 1)
+            || settings.SimultaneousWord is not (0 or 1);
+        bool departure = words || world.Multiplayer.PlayerHasQuit;
         bool extended = departure;
         for (int c = 0; c < EntityLimits.Civilizations; ++c)
         { extended |= world.Multiplayer.Saved.Introduced[c] is not (0 or 1); }
-        output.Append(departure ? "OC2REC03"u8 : extended ? "OC2REC02"u8 : Magic);
+        output.Append(words ? "OC2REC04"u8 : departure ? "OC2REC03"u8 : extended ? "OC2REC02"u8 : Magic);
         WriteWorld(output, world, extended);
         if (departure)
         { Flag(output, world.Multiplayer.PlayerHasQuit); }
+        if (words)
+        {
+            output.I16(settings.SimultaneousWord);
+            output.I16(settings.DoubleProductionWord);
+            output.I16(settings.DoubleMovementWord);
+        }
         Budget(output, 32);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
     }
     public static NativeWorldRecords Decode(ReadOnlySpan<byte> bytes)
     {
-        bool departure = bytes.StartsWith("OC2REC03"u8);
+        bool words = bytes.StartsWith("OC2REC04"u8);
+        bool departure = words || bytes.StartsWith("OC2REC03"u8);
         bool extended = departure || bytes.StartsWith("OC2REC02"u8);
         if (bytes.Length is < 40 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
         { throw new InvalidDataException("Unsupported native world records"); }
@@ -56,6 +66,16 @@ public static class NativeWorldRecordCodec
             ReadWorld(ref input, world, extended);
             if (departure)
             { world.Multiplayer.PlayerHasQuit = Flag(ref input); }
+            if (words)
+            {
+                ref var settings = ref world.Multiplayer.Saved;
+                var flags = (settings.Simultaneous, settings.DoubleProduction, settings.DoubleMovement);
+                settings.SimultaneousWord = input.I16();
+                settings.DoubleProductionWord = input.I16();
+                settings.DoubleMovementWord = input.I16();
+                if (flags != (settings.Simultaneous, settings.DoubleProduction, settings.DoubleMovement))
+                { throw new InvalidDataException("Inconsistent multiplayer option words"); }
+            }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native world record bytes"); }
             return new(world);
