@@ -238,7 +238,9 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
                             if (!confirmed())
                             { return null; }
                         }
-                        else
+                        // A promoted requester can already have the previous
+                        // host's ownership acknowledgement in its world.
+                        else if (confirmed == null || w.Entities.Units.Storage[target].Owner.Value != actor)
                         {
                             parent.ApplyBribe(target, actor, victim, price);
                             w.NetworkDecisions?.PublishBribe();

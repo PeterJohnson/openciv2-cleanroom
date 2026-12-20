@@ -4925,16 +4925,27 @@ public sealed partial class DesktopNetworkTests
     public void BribeQuoteDuringTransfer(bool promoteResponder, bool simultaneous) =>
         ThreePeers(TransferCase.Bribe, promoteResponder, simultaneous);
 
-    // This remote quote has neither actor nor victim local to its requester.
-    private sealed class RemoteQuotePresentation : IUnitEspionageEffects
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommittedBribeDuringTransfer(bool promotePayer) =>
+        ThreePeers(TransferCase.CommittedBribe, promotePayer, true);
+
+    private sealed class RemoteQuotePresentation(int? payer = null) : IUnitEspionageEffects
     {
         public int Publications { get; private set; }
         public int Redraws { get; private set; }
         public void Publish() => Publications++;
         public void Redraw(MapPoint position) => Redraws++;
         public void Incorruptible(UnitMissionSubject target, int actor) => Assert.Fail();
-        public void Sound(UnitEspionageSound sound) => Assert.Fail();
-        public void RefreshStatus(int civilization) => Assert.Fail();
+        public List<int> Recruitments { get; } = [];
+        public void Sound(UnitEspionageSound sound)
+        {
+            Assert.NotNull(payer);
+            Assert.Equal(UnitEspionageSound.Spy, sound);
+        }
+        public void RefreshStatus(int civilization) => Assert.Equal(payer, civilization);
+        public void Recruited(UnitMissionSubject unit, int gold) => Recruitments.Add(gold);
         public void EnsureVisible(MapPoint position) => Assert.Fail();
         public void Deserted(UnitMissionSubject target, string newOwnerPlural) => Assert.Fail();
         public void Delay(int ticks) => Assert.Fail();
@@ -4942,7 +4953,7 @@ public sealed partial class DesktopNetworkTests
         public void Explosion(MapPoint position) => Assert.Fail();
     }
 
-    private enum TransferCase { Bribe, GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
+    private enum TransferCase { Bribe, CommittedBribe, GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
 
     private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous)
     {
@@ -5179,11 +5190,6 @@ public sealed partial class DesktopNetworkTests
         byte initialMovement = first.Process.Rules.Definitions.Units[0].Movement;
         ApproveMovement(original, true, promoted, remaining);
         Assert.Equal(initialMovement * 2, second.Process.Rules.Definitions.Units[0].Movement);
-        if (simultaneous)
-        {
-            Run(second, promoted, NetworkTurns.EndTurn);
-            Run(third, remaining, NetworkTurns.EndTurn);
-        }
         var deciding = promoteDecidingPlayer ? second : third;
         var participant = (promoteDecidingPlayer ? promoted : remaining).Player!;
         var destination = promoteDecidingPlayer ? successor : other;
@@ -5191,7 +5197,7 @@ public sealed partial class DesktopNetworkTests
         int civ = deciding.World.Multiplayer.LocalHuman;
         int ally = 0, enemy = a.LocalCivilization;
         UnitSlot subject = default;
-        if (bribe)
+        if (bribe || scenario == TransferCase.CommittedBribe)
         {
             int victim = Enumerable.Range(1, 7).First(civilization => first.World.Globals.CivsAlive.Contains(civilization) &&
                 !first.World.Globals.HumanPlayers.Contains(civilization));
@@ -5205,6 +5211,47 @@ public sealed partial class DesktopNetworkTests
         }
         int treasury = deciding.World.Civilizations[civ].Gold;
         int subversions = deciding.World.Civilizations[civ].SubversionCount;
+        if (scenario == TransferCase.CommittedBribe)
+        {
+            var payingPeer = promoteDecidingPlayer ? promoted : remaining;
+            var effects = new RemoteQuotePresentation(civ);
+            using var purchase = new UnitEspionage(deciding.World, deciding.Process.Rules, payingPeer.Gameplay.Stacks,
+                payingPeer.Gameplay.Lifecycle.Elimination, payingPeer.Gameplay.Lifecycle.Incidents, effects)
+                .Bribe(subject.Value, civ, "transfer/paid");
+            int cost = Assert.IsType<UnitMissionDecision.Bribe>(purchase.Resume()).Offer.Price;
+            Assert.Null(purchase.Resume(1));
+            Assert.Null(purchase.Result);
+            var worlds = new[] { first.World, second.World, third.World };
+            Until(() => worlds.All(world => world.Entities.Units.At(subject).Owner.Value == civ &&
+                world.Civilizations[civ].Gold == treasury - cost), "first payment");
+            Assert.True(original.ScheduleTransfer());
+            Run(second, promoted, NetworkTurns.EndTurn);
+            Run(third, remaining, NetworkTurns.EndTurn);
+            Run(first, original, NetworkTurns.EndTurn);
+            Until(() => original.Player!.ObserveSinglePlayer()!.CanAdvance, "finish simultaneous round");
+            Run(first, original, NetworkTurns.Advance);
+            Until(() => original.Stopped && second.World.Multiplayer.NetworkHost &&
+                !promoted.Transferring && !remaining.Transferring && other.Lobby.LocalSlot == 1, "reconnect");
+            Assert.Equal(promoteDecidingPlayer, deciding.World.Multiplayer.NetworkHost);
+            Assert.Null(purchase.Resume());
+            Assert.Equal(0, purchase.Result);
+            Assert.Null(purchase.Resume());
+            Assert.Equal(1, effects.Publications);
+            Assert.Equal(1, effects.Redraws);
+            Assert.Equal(cost, Assert.Single(effects.Recruitments));
+            foreach (var world in worlds)
+            {
+                Assert.Equal(treasury - cost, world.Civilizations[civ].Gold);
+                Assert.Equal(subversions + 1, world.Civilizations[civ].SubversionCount);
+                Assert.Equal(civ, world.Entities.Units.At(subject).Owner.Value);
+            }
+            return;
+        }
+        if (simultaneous)
+        {
+            Run(second, promoted, NetworkTurns.EndTurn);
+            Run(third, remaining, NetworkTurns.EndTurn);
+        }
         int quote = 0;
         var requester = promoteDecidingPlayer ? remaining : promoted;
         var quoting = promoteDecidingPlayer ? third : second;
