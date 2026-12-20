@@ -40,7 +40,9 @@ def main():
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     negotiation = parser.add_mutually_exclusive_group()
+    negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--unit-offer', action='store_true', help='Retain a checked unit across sorting and disclosure, decline it and then accept gold')
     negotiation.add_argument('--disclosure', action='store_true', help='Share and hide details with an offer and chat draft open')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
@@ -59,7 +61,9 @@ def main():
     args = parser.parse_args()
     if args.test_password and not (args.save or args.resume_from or args.reconnect):
         parser.error('--test-password requires --save, --resume-from or --reconnect')
-    if args.withdraw or args.disclosure:
+    if args.unit_offer:
+        args.disclosure = True
+    if args.withdraw or args.disclosure or args.parley_timeout:
         args.parley = True
     if args.chat_files:
         args.chat = True
@@ -109,6 +113,7 @@ def main():
     driver = X11()
     driver.x.XMoveWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int]
     processes = []
+    active = {}
     windows = {}
     controls = {}
 
@@ -125,6 +130,7 @@ def main():
                                     '--storage-directory', str(root / role), '--game', 'new',
                                     '--map-renderer', 'cpu', '--observe', str(observation)])
         processes.append(process)
+        active[role] = process
 
         def control(name):
             deadline = time.monotonic() + 45
@@ -443,6 +449,16 @@ def main():
         def read(role):
             return json.loads((root / (role + '.json')).read_text())
 
+        def child_window(peer):
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                time.sleep(.25)
+                chat = driver.window_for(active[peer].pid, excluding=windows[peer], visible=True, min_height=65 if args.parley else 100)
+                if chat:
+                    driver.wait_placement(chat)
+                    return chat
+            raise TimeoutError(f'{peer} did not open its dialog')
+
         def ready(role, turn):
             deadline = time.monotonic() + 45
             answered = set()
@@ -609,6 +625,23 @@ def main():
                         ready('host', 3)
                     recovered = ready('join', 3 if args.simultaneous else 2)
                     (root / 'recovered-input.json').write_text(json.dumps(recovered))
+                    if args.chat:
+                        assert all(read(peer)['chat']['contacts'] == 1 and not read(peer)['chat']['Open'] for peer in windows)
+                        driver.activate(windows['join'])
+                        driver.chord('Control_L', 'c')
+                        chat = child_window('join')
+                        driver.activate(chat)
+                        for y in (28, 510):
+                            driver.click(chat, dict(enabled=True, x=20, y=y, width=8, height=8))
+                        for key in ('b', 'a', 'c', 'k', 'Return'):
+                            driver.key(key)
+                        received = child_window('host')
+                        assert read('host')['chat']['Open']
+                        for peer, dialog in (('host', received), ('join', chat)):
+                            subprocess.run(['import', '-window', str(dialog), str(root / (peer + '-chat-reconnected.png'))], check=True)
+                            driver.activate(dialog)
+                            driver.key('Escape')
+                        driver.activate(windows['join'])
                     click('join', 'end')
                     if args.simultaneous:
                         click('host', 'end')
@@ -624,16 +657,6 @@ def main():
                 if turn == (2 if exhausted else 1):
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
-                    if args.options or ((args.chat or args.parley or args.vote) and role == 'host'):
-                        def child_window(index, peer):
-                            deadline = time.monotonic() + 10
-                            while time.monotonic() < deadline:
-                                time.sleep(.25)
-                                chat = driver.window_for(processes[index].pid, excluding=windows[peer], visible=True, min_height=65 if args.parley else 100)
-                                if chat:
-                                    driver.wait_placement(chat)
-                                    return chat
-                            raise TimeoutError(f'{peer} did not open its dialog')
                     if (args.chat or args.parley) and role == 'host':
                         driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
                         time.sleep(.5)
@@ -641,7 +664,7 @@ def main():
                         time.sleep(.5)
                         first = 'join' if read('join')['chat']['Open'] else 'host'
                         second = 'join' if first == 'host' else 'host'
-                        sender = child_window(int(first == 'join'), first)
+                        sender = child_window(first)
                         driver.activate(sender)
                         if args.parley:
                             def action(peer, stage, x=32, bottom=35):
@@ -650,7 +673,7 @@ def main():
                                     if time.monotonic() >= deadline:
                                         raise TimeoutError(f'{peer} waiting for {stage}, got {read(peer)["meeting"]}')
                                     time.sleep(.1)
-                                panel = child_window(int(peer == 'join'), peer)
+                                panel = child_window(peer)
                                 driver.activate(panel)
                                 attrs = WindowAttributes()
                                 driver.x.XGetWindowAttributes(driver.display, panel, ctypes.byref(attrs))
@@ -659,18 +682,32 @@ def main():
                                 return panel
                             before = {peer: read(peer)['meeting']['Balance'] for peer in windows}
                             driver.click(sender, dict(enabled=True, x=470, y=62, width=4, height=4))
-                            if args.withdraw:
+                            if args.withdraw or args.parley_timeout:
                                 deadline = time.monotonic() + 10
                                 while read(second)['meeting']['stage'] != 'Invited':
                                     if time.monotonic() >= deadline:
-                                        raise TimeoutError('No invitation to withdraw')
+                                        raise TimeoutError('No negotiation invitation')
                                     time.sleep(.1)
-                                action(first, 'Requesting')
+                                if args.parley_timeout:
+                                    started = time.monotonic()
+                                    invite = child_window(second)
+                                    subprocess.run(['import', '-window', str(invite), str(root / 'unanswered.png')], check=True)
+                                    deadline = started + 32
+                                else:
+                                    action(first, 'Requesting')
                                 while any(read(peer)['meeting']['stage'] != 'Closed' for peer in windows):
                                     if time.monotonic() >= deadline:
-                                        raise TimeoutError('Meeting remained open after withdrawal')
+                                        raise TimeoutError('Meeting remained open after withdrawal or timeout')
                                     time.sleep(.1)
-                                assert read(second)['meeting']['Notice'] == 'Negotiation cancelled.'
+                                if args.parley_timeout:
+                                    elapsed = time.monotonic() - started
+                                    result = {peer: read(peer)['meeting'] for peer in windows}
+                                    (root / 'invitation-timeout.json').write_text(json.dumps(dict(elapsed=elapsed, sender=first, peers=result)))
+                                    assert 18 <= elapsed <= 32, elapsed
+                                    expected = 'No reply.' if args.lan else 'Audience declined.'
+                                    assert result[first]['Notice'] == expected, result
+                                else:
+                                    assert read(second)['meeting']['Notice'] == 'Negotiation cancelled.'
                                 assert before == {peer: read(peer)['meeting']['Balance'] for peer in windows}
                             else:
                                 action(second, 'Invited')
@@ -687,9 +724,18 @@ def main():
                                 assert not read(second)['chat']['Open']
                                 action(first, 'Compose', 50, 103)
                                 time.sleep(.5)
-                                driver.key('1')
+                                if args.unit_offer:
+                                    driver.click(panel, dict(enabled=True, x=70, y=249, width=4, height=4))
+                                    driver.key('Down')
+                                    driver.key('Return')
+                                    time.sleep(.5)
+                                    driver.click(panel, dict(enabled=True, x=23, y=319, width=4, height=4))
+                                    driver.click(panel, dict(enabled=True, x=54, y=287, width=4, height=4))
+                                    subprocess.run(['import', '-window', str(panel), str(root / 'sorted.png')], check=True)
+                                else:
+                                    driver.key('1')
                                 if args.disclosure:
-                                    panel = child_window(int(second == 'join'), second)
+                                    panel = child_window(second)
                                     driver.activate(panel)
                                     driver.click(panel, dict(enabled=True, x=55, y=116, width=4, height=4))
                                     driver.key('x')
@@ -706,6 +752,14 @@ def main():
                                         else:
                                             raise TimeoutError(f'Disclosure stalled at {meeting}')
                                 action(first, 'Compose')
+                                if args.unit_offer:
+                                    action(second, 'Review', 229)
+                                    (root / 'Review.png').rename(root / 'unit-review.png')
+                                    action(first, 'Compose', 50, 103)
+                                    assert read(first)['meeting']['Notice'] == 'Offer declined.'
+                                    assert before == {peer: read(peer)['meeting']['Balance'] for peer in windows}
+                                    driver.key('1')
+                                    action(first, 'Compose')
                                 action(second, 'Review')
                                 action(first, 'AwaitOffer')
                                 time.sleep(.8)
@@ -726,7 +780,7 @@ def main():
                             for key in ('F1', 'F2', 'Right', 'h', 'i', 'Return'):
                                 driver.key(key)
                             subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
-                            receiver = child_window(int(second == 'join'), second)
+                            receiver = child_window(second)
                             subprocess.run(['import', '-window', str(receiver), str(root / 'received.png')], check=True)
                             for chat in (receiver, sender):
                                 driver.x.XSetInputFocus(driver.display, chat, 1, 0)
@@ -747,7 +801,7 @@ def main():
                         host_flag = read('host')['networkVote']['CurrentOptions'][flag]
                         driver.activate(window)
                         driver.play_command(window, wait, 'options.multiplayer')
-                        dialog = child_window(1, 'join')
+                        dialog = child_window('join')
                         driver.activate(dialog)
                         subprocess.run(['import', '-window', str(dialog), str(root / 'options.png')], check=True)
                         driver.click(dialog, dict(enabled=True, x=22, y=28, width=10, height=10))
@@ -758,19 +812,19 @@ def main():
                         driver.activate(window)
                     if args.vote and role == 'host':
                         driver.play_command(window, wait, 'timer')
-                        dialog = child_window(0, 'host')
+                        dialog = child_window('host')
                         driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
                         for key in ('minus', '2', 'Return', 'minus', '1', 'Return', '9', 'Return', 'Escape'):
                             driver.key(key)
                         wait(lambda snapshot: snapshot['play']['CanAct'])
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                         driver.play_command(window, wait, 'timer')
-                        dialog = child_window(0, 'host')
+                        dialog = child_window('host')
                         driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
                         driver.chord('Control_L', 'a')
                         for key in ('1', '8', '0', 'Return'):
                             driver.key(key)
-                        dialog = child_window(1, 'join')
+                        dialog = child_window('join')
                         subprocess.run(['import', '-window', str(dialog), str(root / 'vote.png')], check=True)
                         if args.lose_host:
                             processes[0].terminate()
