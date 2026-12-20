@@ -84,7 +84,10 @@ public sealed class ScenarioPresentationActions(GameState world, IScenarioMedia 
             { lines.Add(entry.Strings[field].Value); }
         }
         var prepared = prepareText(new(lines));
-        return world.Multiplayer.Saved.AutoplayActive ? null : new(world.Multiplayer.LocalHuman, prepared);
+        if (world.Multiplayer.Saved.AutoplayActive)
+        { return null; }
+        world.NetworkDecisions?.ScenarioLines(lines);
+        return new(world.Multiplayer.LocalHuman, prepared);
     }
     public void SuppressWonders() { MapKnowledge.RequireLocal(world); suppressWonders(); }
 }

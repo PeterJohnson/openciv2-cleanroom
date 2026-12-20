@@ -15,7 +15,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 {
     private enum Stage
     {
-        Round, Scan, Announce, Wait, Upkeep, Movement, Human, Finish,
+        Round, Events, Scan, Announce, Wait, Upkeep, Movement, Human, Finish,
         Global, AIProduction, ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
         AIMovement, WaitAI, WaitMovement, WaitHuman
     }
@@ -101,7 +101,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             if (resume > 0 && !simultaneous)
             {
                 next = resume;
-                stage = Stage.Scan;
+                stage = Stage.Events;
             }
         }
         else
@@ -133,6 +133,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         {
             case >= 23 and <= 30 or >= 33 and <= 36 or 51 when !Host && sender == 0:
                 image.ReceiveRules(runtime, packet);
+                break;
+            case 37 when !Host && sender == 0:
+                NetworkEvents.Receive(World.Events, events, packet);
                 break;
             case 46 when Host:
                 QueueJoin(sender, NetworkPlayerInfo.Decode(packet));
@@ -180,6 +183,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 var popup = Messages.DecodeArguments(Messages.Encode(packet));
                 if (popup.Arguments[0] == 61)
                 { Parley.Request(sender, popup.Arguments[3]); }
+                else if (popup.Arguments[0] == 79)
+                { ReceiveLines(popup); }
                 else if (Host || sender != 0)
                 { break; }
                 else if (popup.Arguments[0] == 83)
@@ -308,9 +313,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 Synchronize();
                 World.HumanWonders.Update(World);
                 next = 0;
-                stage = Stage.Scan;
+                stage = Stage.Events;
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
+            case Stage.Events:
+                if (AdvanceEvents() is { } child)
+                { return child; }
+                stage = Stage.Scan;
+                goto case Stage.Scan;
             case Stage.Scan:
                 Synchronize();
                 while (next < 8 && !World.Globals.CivsAlive.Contains(next))

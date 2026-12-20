@@ -5,6 +5,7 @@ using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
@@ -562,9 +563,31 @@ public sealed class DesktopNetworkTests
             Assert.Equal(first.World.Entities.Units.At(unit.Slot).Damage, second.World.Entities.Units.At(unit.Slot).Damage);
             Assert.Equal(first.World.Entities.Units.At(unit.Slot).Position, second.World.Entities.Units.At(unit.Slot).Position);
         }
+        int initialGold = first.World.Civilizations[a.LocalCivilization].Gold;
+        if (assets)
+        {
+            var names = new string?[35];
+            names[0] = "Scout";
+            names[4] = "Café";
+            names[5] = "";
+            names[33] = "Treasurer";
+            first.World.Events.Collection.Install(new([
+                new(new(){Trigger=EventTrigger.Turn,Turn=1,Actions=new(){ChangeMoney=true,JustOnce=true,Text=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=37},new(names)),
+                new(new(){Trigger=EventTrigger.Turn,Turn=999},new(names))
+            ]));
+            first.World.Events.Loaded = true;
+        }
         for (int turn = 1; turn <= 3; turn++)
         {
+            if (assets && turn == 1) { choices.Enqueue(0); }
             Run(first, local, NetworkTurns.Advance);
+            if (assets && turn == 1)
+            {
+                Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                choices.Enqueue(0);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.Empty(choices);
+            }
             if (simultaneous)
             {
                 Assert.False(one.ObserveSinglePlayer()!.CanAct);
@@ -583,6 +606,18 @@ public sealed class DesktopNetworkTests
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
+            if (assets)
+            {
+                Until(() => second.World.Events.Loaded);
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    if (turn == 1) { Assert.Equal(initialGold + 37, state.Civilizations[a.LocalCivilization].Gold); }
+                    Assert.True(state.Events.Collection.At(0).Values.Actions.Consumed);
+                    Assert.Equal("Café", state.Events.Collection.At(1).Strings[4].Value);
+                    Assert.Equal("", state.Events.Collection.At(1).Strings[5].Value);
+                    Assert.Equal("Treasurer", state.Events.Collection.At(1).Strings[33].Value);
+                }
+            }
             if (diplomacy)
             {
                 int hostCiv = a.LocalCivilization, guestCiv = b.LocalCivilization;
@@ -1388,6 +1423,12 @@ public sealed class DesktopNetworkTests
         Until(() => guest.Lobby.Claimed != 0);
         b.Choose(b.Choices().First().Leader, "Lee");
         Until(() => a.Ready && b.Ready);
+        if (saved.Events != null)
+        {
+            Assert.True(second.World.Events.Loaded);
+            Assert.True(second.World.Events.Collection.At(0).Values.Actions.Consumed);
+            Assert.Equal("Café", second.World.Events.Collection.At(1).Strings[4].Value);
+        }
         Assert.Equal(saved.Globals.Turn, second.World.Globals.Turn);
         Assert.Equal(saved.Units.Count, second.World.Entities.Units.End);
         Assert.Equal(simultaneous, second.World.Multiplayer.Saved.Simultaneous);

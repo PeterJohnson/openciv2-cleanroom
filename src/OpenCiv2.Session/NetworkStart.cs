@@ -88,10 +88,11 @@ public sealed class NetworkStart : IDisposable
         }
         var world = runtime.World;
         if (files.RecordBytes?.Globals?.Multiplayer is not (>= (byte)GameMode.Tcp and <= (byte)GameMode.Serial) || world.Multiplayer.ResumeCiv is < 1 or > 7 ||
-            world.Events.Loaded || world.Globals.CivsAlive.With(0, false).Count < 2)
+            world.Globals.CivsAlive.With(0, false).Count < 2)
         {
-            throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations and no scenario events.");
+            throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations.");
         }
+        NetworkEvents.Capture(world.Events, events);
         world.Globals.Multiplayer = GameMode.Tcp;
         world.Globals.HumanPlayers = default;
         world.Multiplayer.NetworkHost = true;
@@ -299,6 +300,9 @@ public sealed class NetworkStart : IDisposable
             case >= 23 and <= 30 or >= 33 and <= 36 or 51:
                 image.ReceiveRules(runtime, message);
                 break;
+            case 37:
+                NetworkEvents.Receive(runtime.World.Events, image.Data[23].Backing, message);
+                break;
             case 40:
                 Phase = BinaryPrimitives.ReadInt32LittleEndian(message.Body.ToArray());
                 break;
@@ -406,6 +410,7 @@ public sealed class NetworkStart : IDisposable
 
     private void PublishWorld(uint now)
     {
+        NetworkEvents.Capture(runtime.World.Events, events);
         image.Capture(runtime, events);
         inbox.Send(255, image.Packet(ImageKind.MapHeader));
         inbox.Send(255, image.Packet(ImageKind.Full));
@@ -424,7 +429,7 @@ public sealed class NetworkStart : IDisposable
         switch (sent)
         {
             case Sent.World:
-                Send(37, 0, 0);
+                Send(37, runtime.World.Events.Loaded ? 1 : 0, runtime.World.Events.Collection.Count);
                 inbox.Header(255, 22);
                 sent = Sent.Start;
                 flush = inbox.BeginFlush(now, 180000);

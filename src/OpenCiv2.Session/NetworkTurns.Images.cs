@@ -15,8 +15,13 @@ public sealed partial class NetworkTurns
         {
             return false;
         }
+        NetworkEvents.Capture(World.Events, events);
         image.Capture(runtime, events);
-        return inbox.Send(255, image.Packet(ImageKind.Full));
+        if (!inbox.Send(255, image.Packet(ImageKind.Full)))
+        { return false; }
+        if (World.Events.Loaded)
+        { SendEvents(255); }
+        return true;
     }
 
     private void ReceiveImage(Message message)

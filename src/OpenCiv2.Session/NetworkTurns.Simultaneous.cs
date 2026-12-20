@@ -108,13 +108,18 @@ public sealed partial class NetworkTurns
                 Synchronize();
                 World.HumanWonders.Update(World);
                 next = 0;
-                stage = Stage.AIProduction;
+                stage = Stage.Events;
                 if (resume != 0)
                 {
-                    goto case Stage.AIProduction;
+                    goto case Stage.Events;
                 }
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
+            case Stage.Events:
+                if (AdvanceEvents() is { } child)
+                { return child; }
+                stage = Stage.AIProduction;
+                goto case Stage.AIProduction;
             case Stage.AIProduction:
                 Synchronize();
                 if (NextAI())

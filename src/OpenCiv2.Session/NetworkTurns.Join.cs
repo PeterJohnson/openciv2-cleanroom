@@ -114,13 +114,14 @@ public sealed partial class NetworkTurns
                 joinStage = JoinStage.Changes;
                 break;
             case JoinStage.Changes:
+                NetworkEvents.Capture(World.Events, events);
                 image.Capture(runtime, events);
                 inbox.Send(joiningPlayer, image.Packet(ImageKind.MapHeader));
                 inbox.Send(joiningPlayer, image.Packet(ImageKind.Full));
                 joinStage = JoinStage.Image;
                 break;
             case JoinStage.Image:
-                inbox.Send(joiningPlayer, Messages.EncodeArguments(37, [0, 0, 0, 0, 0, 0], [], 0));
+                SendEvents(joiningPlayer);
                 image.SendRules(runtime, inbox, joiningPlayer);
                 joinStage = JoinStage.Rules;
                 break;

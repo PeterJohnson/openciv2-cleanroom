@@ -5,6 +5,7 @@ namespace OpenCiv2.Core;
 /// <summary>Remote human decisions and one-way notifications. The session owns peer mapping.</summary>
 public interface INetworkDecisions
 {
+    void ScenarioLines(IReadOnlyList<string> lines);
     void Politics(int ai, int human, bool seekAlly);
     void Advance(int owner, int advance, int source, bool skipPedia);
     void Rates(int owner, bool check);

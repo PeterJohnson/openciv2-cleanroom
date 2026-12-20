@@ -1,0 +1,89 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Formats;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class NetworkTurns
+{
+    private int eventPass;
+    void INetworkDecisions.ScenarioLines(IReadOnlyList<string> lines)
+    {
+        var bytes = new List<byte>();
+        foreach (string line in lines)
+        {
+            var encoded = ClassicText.EncodeField(line);
+            if (encoded.Length >= 260)
+            { throw new InvalidDataException("Scenario line exceeds network text capacity."); }
+            bytes.AddRange(encoded);
+            bytes.Add(0);
+        }
+        inbox.Send(255, Messages.EncodeArguments(106, [79, lines.Count, 0, 0, 0, 0], bytes.ToArray(), 0));
+    }
+
+    private void ReceiveLines(ArgumentMessage popup)
+    {
+        int count = popup.Arguments[1];
+        if (count is < 0 or > 20 || popup.Arguments[2] != 0)
+        { return; }
+        var text = popup.Payload.ToArray().AsSpan();
+        var lines = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            int length = text.IndexOf((byte)0);
+            if (length is < 0 or >= 260)
+            { return; }
+            lines[i] = ClassicText.DecodeField(text[..length]);
+            text = text[(length + 1)..];
+        }
+        decisions.Enqueue(() => new EventText(new(Local, new(lines)), recipient));
+    }
+
+    private sealed class EventText(ScenarioText text, Func<int, ParticipantId> recipient) : IContinuation
+    {
+        private InteractionSpec? window;
+        public OperationStep Resume(OperationContext context, OperationInput input) =>
+            LifecycleInteraction.ResearchReply(text, input) != null ? new() : new(CommandStatus.AwaitingInteraction,
+                Interaction: LifecycleInteraction.Prompt(context, text, recipient, ref window));
+        public void Dispose() { }
+    }
+
+    // N03 §§3,5. Select once before the first pass. A trigger can change
+    // the world or suspend for a private decision before the following pass.
+    private IContinuation? AdvanceEvents()
+    {
+        if (eventPass == 0)
+        {
+            Synchronize();
+            if (!World.Events.Loaded || resume != 0 && World.Multiplayer.ResumeEvent == 0)
+            { return null; }
+        }
+        var triggers = Gameplay.Lifecycle.Triggers;
+        var child = eventPass++ switch
+        {
+            0 => triggers.BeginTurn(World.Globals.Turn, Call + "/events/turn"),
+            1 => triggers.BeginInterval(World.Globals.Turn, Call + "/events/interval"),
+            2 => triggers.BeginRandom(Call + "/events/random"),
+            3 => triggers.BeginTechnology(Call + "/events/technology"),
+            _ => null
+        };
+        if (child != null)
+        { return new ScenarioTriggerOperation(child, recipient, presentation.Intelligence); }
+        eventPass = 0;
+        NetworkEvents.Capture(World.Events, events);
+        // Section 23 has no difference mirror. Publish consumed actions before
+        // another machine can save the world or take over as host.
+        if (!events.AsSpan().SequenceEqual(image.Data[23].Backing))
+        {
+            image.Capture(runtime, events);
+            inbox.Send(255, image.Packet(ImageKind.Full));
+            SendEvents(255);
+        }
+        return null;
+    }
+
+    private void SendEvents(ushort destination) => inbox.Send(destination, Messages.EncodeArguments(37,
+        [World.Events.Loaded ? 1 : 0, World.Events.Collection.Count, 0, 0, 0, 0], [], 0));
+}
