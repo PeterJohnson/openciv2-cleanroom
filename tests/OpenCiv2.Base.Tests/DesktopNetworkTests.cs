@@ -493,6 +493,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 67)]
+    [InlineData(false, 0, false, false, 67)]
     [InlineData(true, 0, false, false, 66)]
     [InlineData(false, 0, false, false, 66)]
     [InlineData(true, 0, false, false, 65)]
@@ -1751,6 +1753,54 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(0, staying.World.Globals.HumanPlayers.Count);
                 Assert.Equal(beforeUnlock + 2, lastPeer.Inbox.Received(42));
                 Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
+                return;
+            }
+            if (attack == 67)
+            {
+                if (!simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                int victim = b.LocalCivilization, killer = a.LocalCivilization;
+                int mask = 1 << victim;
+                first.World.Globals.Rules.NoRestart = true;
+                int history = first.World.Eliminations.Count;
+                int locks = host.Inbox.Received(42);
+                var traffic = new List<uint>();
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is 42 or 107 or 116 or 98 ||
+                        packet.Header.Kind == 106 && Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == 14)
+                    { traffic.Add(packet.Header.Kind); }
+                };
+                Assert.NotEqual(0, host.Lobby.Claimed & mask);
+                int? result = null;
+                Until(() =>
+                {
+                    local.PumpClock();
+                    result = second.World.RemoteEntities!.CheckCivilization(victim, killer);
+                    return result != null;
+                });
+                Assert.Equal(1, result);
+                // The last settler causes a nested check. Both checks redraw, but only the
+                // outer has a killer. N02 drains the priority queue independently.
+                Assert.Equal([42u, 98u], traffic.Where(id => id < 103));
+                Assert.Equal([106u, 107u, 116u, 116u], traffic.Where(id => id >= 103));
+                Assert.Equal(locks + 2, host.Inbox.Received(42));
+                Assert.Equal(0, host.Lobby.Claimed & mask);
+                Assert.Equal(0, guest.Lobby.Claimed & mask);
+                Assert.Equal(EndReason.Defeat, second.World.PendingEndReason);
+                Assert.Equal(EndReason.Conquest, first.World.PendingEndReason);
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    Assert.Equal(history + 1, state.Eliminations.Count);
+                    Assert.False(state.Globals.HumanPlayers.Contains(victim));
+                    Assert.True(state.Globals.HumanPlayers.Contains(killer));
+                    Assert.False(state.Globals.CivsAlive.Contains(victim));
+                }
+                CheckAlerts(true, "civilization has been destroyed");
                 return;
             }
             if (attack == 66)

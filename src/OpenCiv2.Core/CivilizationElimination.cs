@@ -92,8 +92,10 @@ public sealed partial class CivilizationElimination(GameState world, RuleState r
     {
         if (!world.Multiplayer.Saved.AutoplayActive)
         {
-            effects.Destroyed(new(civilization, killer, CivilizationText.Adjective(world, rules, civilization),
-                CivilizationText.Plural(world, rules, killer), world.Civilizations[civilization].LeaderPortrait));
+            var notice = new CivilizationDestroyedNotice(civilization, killer, CivilizationText.Adjective(world, rules, civilization),
+                CivilizationText.Plural(world, rules, killer), world.Civilizations[civilization].LeaderPortrait);
+            world.NetworkDecisions?.Destroyed(notice);
+            effects.Destroyed(notice);
         }
         ref var history = ref world.Eliminations;
         if (history.Count < EliminationHistory.Capacity)

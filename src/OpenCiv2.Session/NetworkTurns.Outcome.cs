@@ -16,6 +16,34 @@ public sealed partial class NetworkTurns
     private int[] Outcome(EndReason reason) =>
         [StateConversion.EncodeGameStatus(World.Globals.Status), (int)reason, World.SpaceshipWinner, 0, 0, 0];
 
+    void INetworkDecisions.UnlockNation(int owner) => lobby.RequestNation(owner, 0, unlock: true);
+
+    void INetworkDecisions.PublishMap()
+    {
+        Synchronize();
+        inbox.Header(255, 116);
+    }
+
+    IEnumerator<bool> INetworkDecisions.FlushRemoval()
+    {
+        Synchronize();
+        using var flush = inbox.BeginFlush(milliseconds(), 5000);
+        while (flush.Poll(milliseconds()) == null)
+        { yield return false; }
+    }
+
+    void INetworkDecisions.Destroyed(CivilizationDestroyedNotice notice) =>
+        SendText(255, 14, notice.Civilization, 0, [notice.Adjective, notice.KillerName]);
+
+    private void ReceiveDestruction(ArgumentMessage message)
+    {
+        if (ReadText(message, 2, false, out var names, out _))
+        {
+            QueuePopup(() => new EventText(new(Local,
+                new([SinglePlayerLifecyclePresentation.DestructionText(Current(), names[0], names[1])])), recipient));
+        }
+    }
+
     void INetworkDecisions.Defeat(int civilization) =>
         SendDecision(civilization, 107, Outcome(EndReason.Defeat));
 

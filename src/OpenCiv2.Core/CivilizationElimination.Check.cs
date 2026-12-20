@@ -107,9 +107,11 @@ public sealed partial class CivilizationElimination
                         }
                     }
 
-                    if (world.Globals.Multiplayer == GameMode.Hotseat)
+                    world.FlushTileBatch?.Invoke();
+                    if (world.Globals.Multiplayer is GameMode.Hotseat or GameMode.Tcp)
                     {
                         world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civilization, false);
+                        world.NetworkDecisions?.UnlockNation(civilization);
                     }
 
                     creation = parent.Recreate(civilization, Call + "/creation");
@@ -126,6 +128,7 @@ public sealed partial class CivilizationElimination
                     owner.presentationFailures.AddRange(creation.PresentationFailures);
                     creation.Dispose();
                     creation = null;
+                    world.NetworkDecisions?.PublishMap();
                     if (world.Globals.Multiplayer != GameMode.Hotseat || world.Globals.CivsAlive.Contains(world.Multiplayer.LocalHuman))
                     {
                         parent.RedrawMaps();

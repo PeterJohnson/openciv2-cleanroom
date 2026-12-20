@@ -106,8 +106,10 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
         };
         Tell(notice.Owner, notice.Destination is { } destination ? UnitActionText.Read(Current, UnitActionTextKind.SpyDestination, $"{fate} Destination: {destination}.", new(Text: fate, Destination: destination)) : fate);
     }
-    public void Destroyed(CivilizationDestroyedNotice notice) =>
-        Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilizationDestroyed, $"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.", new(Adjective: notice.Adjective, Name: notice.KillerName)));
+    public void Destroyed(CivilizationDestroyedNotice notice) => Announce(DestructionText(Current, notice.Adjective, notice.KillerName));
+    internal static string DestructionText(OperationContext context, string adjective, string killer) =>
+        UnitActionText.Read(context, UnitActionTextKind.CivilizationDestroyed,
+            $"The {adjective} civilization has been destroyed by the {killer}.", new(Adjective: adjective, Name: killer));
     public void SpaceshipLost(SpaceshipLossNotice notice) => Announce(ShipLossText(Current, notice.Returning, notice.Adjective));
     internal static string ShipLossText(OperationContext context, bool returning, string adjective) => returning
         ? UnitActionText.Read(context, UnitActionTextKind.SpaceshipReturning, $"{OutcomeText.Date(context.World, context.World.Globals.Year)} · The {adjective} spaceship is returning home.", new(Adjective: adjective))
