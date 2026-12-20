@@ -457,7 +457,7 @@ internal sealed partial class NewGameView
                 bool leaving = false;
                 Button("back", "Leave lobby", () =>
                 {
-                    if (setup.ChoiceFailure != null || lobbyOwner == null)
+                    if (lobbyOwner == null || setup.ChoiceFailure != null)
                     { NetworkPage(); return; }
                     leaving = true;
                     foreach (var control in controls.Values)
@@ -492,6 +492,19 @@ internal sealed partial class NewGameView
                                     target.Focus();
                                     target.SelectAll();
                                 }
+                            }
+                            if (!connection.CanRetryAddress && connection.NetworkStatus is { } failure)
+                            {
+                                // A lost setup connection can no longer accept claims, passwords
+                                // or a tutorial reply. Keep the reason visible until Leave.
+                                password.Text = "";
+                                instructions.IsVisible = false;
+                                foreach (var (id, control) in controls)
+                                { control.IsVisible = id == "back"; }
+                                controls["back"].IsEnabled = true;
+                                status.Text = message.Text = failure;
+                                CloseLobby();
+                                return;
                             }
                             instructions.IsVisible = controls["network-continue"].IsVisible = setup.TutorialPending;
                             if (setup.Ready)

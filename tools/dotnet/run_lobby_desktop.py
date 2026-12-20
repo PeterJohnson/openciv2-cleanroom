@@ -49,6 +49,7 @@ def main():
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
+    parser.add_argument('--tutorial-loss', choices=['host', 'join'], help='Disconnect this process during the simultaneous introduction')
     parser.add_argument('--restart', action='store_true', help='Recover from a busy host port, then cancel and reopen LAN discovery')
     parser.add_argument('--bad-guest-rules', action='store_true', help='Reject malformed local scenario rules on the guest and retry in both existing windows')
     parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
@@ -74,6 +75,10 @@ def main():
         args.world = True
     if args.world:
         args.profile = True
+    if args.tutorial_loss:
+        if args.world or args.resume_from or args.scenario_from:
+            parser.error('--tutorial-loss requires a fresh Chieftain game')
+        args.simultaneous = True
     if args.expire or args.restart:
         args.lan = True
     if args.retry and args.lan:
@@ -499,6 +504,30 @@ def main():
                     driver.key(char)
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'ruler.png')], check=True)
         click('join', 'network-confirm')
+        if args.tutorial_loss:
+            for role in windows:
+                controls[role]('network-continue')
+            lost = args.tutorial_loss
+            survivor = 'join' if lost == 'host' else 'host'
+            active[lost].terminate()
+            active[lost].wait(timeout=10)
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                try:
+                    state = json.loads((root / (survivor + '.json')).read_text())
+                except (FileNotFoundError, json.JSONDecodeError):
+                    continue
+                if state.get('message', '').endswith('was lost.'):
+                    (root / 'disconnected.json').write_text(json.dumps(state))
+                    subprocess.run(['import', '-window', str(windows[survivor]), str(root / 'disconnected.png')], check=True)
+                    assert state['kind'] != 'network'
+                    assert not any(box['height'] > 0 and box['enabled']
+                                   for key, box in state['controls'].items() if box and key != 'back'), state['controls']
+                    click(survivor, 'back')
+                    controls[survivor]('network-host')
+                    return
+            raise TimeoutError('No disconnect notice during simultaneous introduction')
         def receive_world(role):
             continued = False
             deadline = time.monotonic() + 45
