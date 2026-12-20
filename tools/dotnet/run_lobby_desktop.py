@@ -28,6 +28,7 @@ def main():
     ballot.add_argument('--lose-guest', action='store_true', help='Stop the guest while the host awaits a timer vote')
     ballot.add_argument('--vote-timeout', action='store_true', help='Let both visible timer ballot windows expire')
     parser.add_argument('--double', action='store_true')
+    parser.add_argument('--console', action='store_true', help='End turn two via the visible command console on both peers')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
@@ -650,7 +651,21 @@ def main():
                     time.sleep(1)
                 state = read(role)
                 if state['play']['CanAct'] and state['play']['Turn'] == turn:
-                    if args.script and turn == 2:
+                    if args.console and turn == 2:
+                        driver.activate(window)
+                        prior = state['command']['Correlation']
+                        if not state['controls'].get('console'):
+                            click(role, 'tools')
+                        if not read(role)['controls'].get('input'):
+                            click(role, 'console')
+                        click(role, 'input')
+                        driver.chord('Control_L', 'a')
+                        for key in 'turn.end':
+                            driver.key('period' if key == '.' else key)
+                        driver.key('Return')
+                        result = wait(lambda s: s['command']['Correlation'] != prior and not s['play']['CanAct'])
+                        (root / f'{role}-console.json').write_text(json.dumps(result))
+                    elif args.script and turn == 2:
                         driver.x.XRaiseWindow(driver.display, window)
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                         driver.play_command(window, wait, 'script.start')
