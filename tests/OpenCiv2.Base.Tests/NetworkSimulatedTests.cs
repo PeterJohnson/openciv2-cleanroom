@@ -495,11 +495,23 @@ public sealed partial class DesktopNetworkTests
     public void RefusedTurnSignal(bool simultaneous, int kind) =>
         RunProvider(simultaneous, rejectSignal: (uint)kind);
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, false)]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, true)]
+    public void EndSequenceAtClientWait(int gate, bool refuseCompletion) =>
+        RunProvider(gate != 0, endAt: gate, rejectSignal: refuseCompletion ? gate == 0 ? 162u : 143u : null);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
-        uint? rejectSignal = null)
+        uint? rejectSignal = null, int? endAt = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1145,6 +1157,56 @@ public sealed partial class DesktopNetworkTests
             if (signal != 0)
             { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
+        }
+        if (endAt is int gate)
+        {
+            // Sequential grant, simultaneous production, AI and human movement
+            // waits respectively. Keep the host back so the next grant cannot
+            // release the client before EndSequence arrives.
+            if (gate >= 2)
+            {
+                Advance(first, local, NetworkTurns.Advance);
+                Until(() => guest.Inbox.Received(139) != 0);
+                Advance(second, remote, NetworkTurns.Advance);
+                Until(() => host.Inbox.Received(140) != 0);
+                if (gate == 3)
+                {
+                    Assert.True(host.Inbox.Header(1, 141));
+                    Until(() => guest.Inbox.Received(141) != 0);
+                    Advance(second, remote, NetworkTurns.Advance);
+                    Assert.Equal("AI movement", remote.WaitingFor);
+                }
+            }
+            uint completion = simultaneous ? 143u : 162u;
+            int completions = 0;
+            host.Inbox.Dispatch += (_, message) =>
+            {
+                if (message.Header.Kind == completion)
+                {
+                    Assert.Equal(b.LocalCivilization, Messages.DecodeArguments(Messages.Encode(message)).Arguments[0]);
+                    completions++;
+                }
+            };
+            guest.Output.Immediate = true;
+            guest.Output.RejectKind = rejectSignal;
+            Assert.True(host.Inbox.Send(1, Messages.EncodeArguments(107, [0, 0, 0, 0, 0, 0], [], 0)));
+            Until(() => guest.Inbox.Received(107) == 1);
+            var client = remote.Player!;
+            var end = client.Submit(new(NetworkTurns.Advance, new([])));
+            Until(() =>
+            {
+                second.AdvanceOne();
+                end = client.Result(end.Correlation.Command)!;
+                return end.Status.Terminal();
+            });
+            Assert.Equal(CommandStatus.Completed, end.Status);
+            Assert.Null(guest.Output.RejectKind);
+            for (int i = 0; i < 20; i++) { Pump(); }
+            Assert.Equal(1, completions);
+            Assert.Equal(gate == 3 ? 0 : 1, guest.Inbox.Received(107));
+            Assert.False(remote.Stopped);
+            Assert.Equal(gate != 3, client.ObserveSinglePlayer()!.CanAdvance);
+            return;
         }
         if (rejectTransfer is { } kind)
         {

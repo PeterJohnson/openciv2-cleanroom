@@ -671,7 +671,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     goto case Stage.Scan;
                 }
                 Synchronize();
-                inbox.SendControl(0, Messages.EncodeArguments(162, [Local, 0, 0, 0, 0, 0], [], 0));
+                SendCompletion();
                 return Barrier(Stage.SentTurn);
             case Stage.SentTurn:
                 ClearResume();

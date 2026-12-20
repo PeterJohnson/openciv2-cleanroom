@@ -116,6 +116,9 @@ public sealed partial class NetworkTurns
         return Barrier(Stage.Reports);
     }
 
+    private void SendCompletion() =>
+        inbox.SendControl(0, Messages.EncodeArguments(simultaneous ? 143u : 162u, [Local, 0, 0, 0, 0, 0], [], 0));
+
     // N03 §§4,6. Even an end sequence received during a wait has the normal
     // completion tail. Only a pending outcome takes the quit/report path.
     private IContinuation? OutcomeStep()
@@ -139,9 +142,13 @@ public sealed partial class NetworkTurns
                 RequestStop();
                 return null;
             default:
+                // Only the second continuation gate in the simultaneous
+                // human helper clears the receipt before the common tail.
+                if (stage == Stage.WaitMovement)
+                { inbox.ResetCount(107); }
                 timer.Stop(true);
                 Synchronize();
-                inbox.Send(0, Messages.EncodeArguments(simultaneous ? 143u : 162u, [Local, 0, 0, 0, 0, 0], [], 0));
+                SendCompletion();
                 return Barrier(Stage.EndSent);
         }
     }

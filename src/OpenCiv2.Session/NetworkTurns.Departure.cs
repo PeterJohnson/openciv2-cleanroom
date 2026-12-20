@@ -55,7 +55,7 @@ public sealed partial class NetworkTurns
             yield break;
         }
         Synchronize();
-        inbox.Send(0, Messages.EncodeArguments(simultaneous ? 143u : 162u, [Local, 0, 0, 0, 0, 0], [], 0));
+        SendCompletion();
         yield return new PhaseBarrier(inbox, milliseconds, 60000, false);
         ClearResume();
         inbox.Send(0, Messages.EncodeArguments(45, [Local, 0, 0, 0, 0, 0], [], 0));

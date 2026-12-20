@@ -260,7 +260,7 @@ public sealed partial class NetworkTurns
                 }
                 else
                 {
-                    inbox.SendControl(0, Messages.EncodeArguments(143, [Local, 0, 0, 0, 0, 0], [], 0));
+                    SendCompletion();
                 }
                 return Barrier(Stage.SentMovement);
             case Stage.SentMovement:
