@@ -414,6 +414,13 @@ def main():
                         driver.play_command(window, wait, 'timer')
                         dialog = child_window(0, 'host')
                         driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
+                        for key in ('minus', '2', 'Return', 'minus', '1', 'Return', '9', 'Return', 'Escape'):
+                            driver.key(key)
+                        wait(lambda snapshot: snapshot['play']['CanAct'])
+                        driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                        driver.play_command(window, wait, 'timer')
+                        dialog = child_window(0, 'host')
+                        driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
                         driver.chord('Control_L', 'a')
                         for key in ('1', '8', '0', 'Return'):
                             driver.key(key)

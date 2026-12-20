@@ -33,7 +33,9 @@ public interface INetworkSetup : IDisposable
     NetworkQuestion? Question { get; }
     string? VoteNotice { get; }
     void AutoplayEscape();
-    bool ProposeTimer(int seconds);
+    bool BeginTimerChange();
+    bool SubmitTimer(string text);
+    void CancelTimerChange();
     bool ProposeOptions(MultiplayerOptionChoices choices);
     void CancelVote();
     bool ReplyVote(NetworkQuestion question, bool accepted);

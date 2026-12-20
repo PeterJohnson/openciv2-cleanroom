@@ -384,6 +384,22 @@ public sealed partial class DesktopNetworkTests
         });
         Assert.Equal(new[] { 2, 2 }, ended);
         Assert.True(guest.Output.Blocks > 0);
+        Assert.True(local.BeginTimerChange());
+        Assert.False(local.SubmitTimer("-3"));
+        Assert.True(first.World.PlayerPhaseActive);
+        if (simultaneous)
+        {
+            Assert.True(local.SubmitTimer("60"));
+            Until(() => remote.Question != null);
+            Assert.True(remote.ReplyVote(remote.Question!, false));
+            Until(() => { local.PumpClock(); return !local.Voting; });
+        }
+        else
+        { local.CancelTimerChange(); }
+        Assert.True(first.World.Multiplayer.Saved.AutoplayActive);
+        Assert.Equal(3, first.World.Multiplayer.Saved.AutoplayTurns);
+        Assert.False(first.World.PlayerPhaseActive);
+        Assert.Equal(0, local.TimerSeconds);
         // Backpressure must retain exactly one pending delivery.
         guest.Output.Held = true;
         Assert.True(remote.Chat.Send([a.LocalCivilization], "held packet"));

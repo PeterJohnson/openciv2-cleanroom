@@ -148,6 +148,8 @@ public sealed partial class NetworkTurns
             { AdvanceJoin(); }
             return;
         }
+        if (ChoosingTimer)
+        { return; }
         if (Voting)
         {
             PollVote();

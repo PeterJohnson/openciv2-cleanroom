@@ -8,7 +8,7 @@ namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
 {
-    private Window? voteDialog;
+    private Window? timerDialog, voteDialog;
     private NetworkQuestion? displayedQuestion;
     private string? displayedNotice;
 
@@ -30,7 +30,7 @@ internal sealed partial class SinglePlayerView
         { return; }
         var body = new StackPanel { Spacing = 10, Margin = new Thickness(18) };
         var options = network.CurrentOptions;
-        var seconds = new TextBox { Text = network.TimerSeconds.ToString(), MaxLength = 4 };
+        var seconds = new TextBox { Text = network.TimerSeconds.ToString(), MaxLength = 11 };
         var fresh = new CheckBox { Content = "Clear chat for a new game", IsChecked = options.ClearChatOnNewGame };
         var restart = new CheckBox { Content = "Clear chat when starting the application", IsChecked = options.ClearChatOnBoot };
         var movement = new CheckBox { Content = "Double land movement", IsChecked = options.DoubleMovement };
@@ -58,18 +58,28 @@ internal sealed partial class SinglePlayerView
         var dialog = VoteWindow(changeTime ? "Turn timer" : "Multiplayer options", body);
         if (changeTime)
         {
+            if (!network.BeginTimerChange())
+            { return; }
+            timerDialog = dialog;
+            dialog.Closed += (_, _) =>
+            {
+                timerDialog = null;
+                network.CancelTimerChange();
+            };
             dialog.Opened += (_, _) => { seconds.Focus(); seconds.SelectAll(); };
         }
         cancel.Click += (_, _) => dialog.Close();
         submit.Click += (_, _) =>
         {
-            if (!Editable())
+            if (owner.Stopped || !changeTime && !Editable())
             { dialog.Close(); return; }
             if (changeTime)
             {
-                if (!int.TryParse(seconds.Text, out int value) || !network.ProposeTimer(value))
+                if (!network.SubmitTimer(seconds.Text ?? ""))
                 {
                     message.Text = "Enter 0 or a whole number from 10 to 3600.";
+                    seconds.Focus();
+                    seconds.SelectAll();
                     return;
                 }
             }
@@ -92,6 +102,8 @@ internal sealed partial class SinglePlayerView
     {
         if (owner is not INetworkSetup network || TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
+        if (owner.Stopped)
+        { timerDialog?.Close(); }
         if (displayedNotice != network.VoteNotice)
         {
             displayedNotice = network.VoteNotice;

@@ -104,12 +104,54 @@ public sealed partial class NetworkTurns
         return true;
     }
 
-    public bool ProposeTimer(int seconds)
+    public bool ChoosingTimer { get; private set; }
+
+    public bool BeginTimerChange()
     {
-        if (!CanPropose || seconds != 0 && seconds is < 10 or > 3600)
+        if (!CanPropose)
         { return false; }
+        ChoosingTimer = true;
+        escapePressed = false;
         VoteNotice = null;
         timer.Stop(true);
+        runtime.Publish();
+        return true;
+    }
+
+    public void CancelTimerChange()
+    {
+        if (!ChoosingTimer)
+        { return; }
+        ChoosingTimer = false;
+        if (Stopped || !Host)
+        { return; }
+        timer.Resume(true);
+        CompleteTimerChange();
+    }
+
+    public bool SubmitTimer(string text)
+    {
+        if (!ChoosingTimer || Stopped || !Host)
+        { return false; }
+        // The desktop's single field also represents the no-limit row.
+        int? seconds = text.Trim() == "0" ? 0 : NetworkStart.ParseTimer(runtime, text);
+        if (!seconds.HasValue)
+        { return false; }
+        StartTimerVote(seconds.Value);
+        return true;
+    }
+
+    public bool ProposeTimer(int seconds)
+    {
+        if (seconds != 0 && seconds is < 10 or > 3600 || !BeginTimerChange())
+        { return false; }
+        StartTimerVote(seconds);
+        return true;
+    }
+
+    private void StartTimerVote(int seconds)
+    {
+        ChoosingTimer = false;
         ref var preference = ref runtime.Process.MultiplayerPreferences.Timer;
         priorChoice = preference;
         preference = seconds switch { 0 => 0, 30 => 1, 60 => 2, 120 => 3, 180 => 4, 300 => 5, _ => 6 };
@@ -119,12 +161,11 @@ public sealed partial class NetworkTurns
         if (lobby.Count < 2)
         {
             FinishTimerVote(true, false);
-            return true;
+            return;
         }
         World.Multiplayer.Vote = new(lobby.Count - 1, 0, (uint)GameTicks);
         BroadcastVote(64, lobby.Players[0].Name, seconds == 0 ? "No limit" : $"{seconds / 60:00}:{seconds % 60:00}");
         runtime.Publish();
-        return true;
     }
 
     private void FinishTimerVote(bool accept, bool announce)
@@ -151,6 +192,16 @@ public sealed partial class NetworkTurns
         }
         else
         { timer.Resume(true); }
+        CompleteTimerChange();
+    }
+
+    private void CompleteTimerChange()
+    {
+        if (World.Multiplayer.Saved.AutoplayActive)
+        {
+            World.PlayerPhaseActive = false;
+            inputHandled = true;
+        }
         runtime.Publish();
     }
 

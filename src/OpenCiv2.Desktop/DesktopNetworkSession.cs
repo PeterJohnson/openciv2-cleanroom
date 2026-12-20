@@ -162,7 +162,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkQuestion? Question => turns?.Question;
     public string? VoteNotice => turns?.VoteNotice;
     public void AutoplayEscape() => turns?.AutoplayEscape();
-    public bool ProposeTimer(int seconds) => turns!.ProposeTimer(seconds);
+    public bool BeginTimerChange() => turns?.BeginTimerChange() == true;
+    public bool SubmitTimer(string text) => turns?.SubmitTimer(text) == true;
+    public void CancelTimerChange() => turns?.CancelTimerChange();
     public bool ProposeOptions(MultiplayerOptionChoices choices) => turns!.ProposeOptions(choices, preferences);
     public void CancelVote() => turns!.CancelVote();
     public bool ReplyVote(NetworkQuestion question, bool accepted) => turns!.ReplyVote(question, accepted);

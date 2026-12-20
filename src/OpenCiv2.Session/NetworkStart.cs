@@ -195,6 +195,11 @@ public sealed partial class NetworkStart : IDisposable
     {
         if (!host || Phase != 0 || Restored && !ScenarioSetup)
         { throw new InvalidOperationException("Timer setup is closed."); }
+        return ParseTimer(runtime, text);
+    }
+
+    internal static int? ParseTimer(SessionRuntime runtime, string text)
+    {
         int seconds;
         try
         { seconds = Formats.Classic.TextReader.ParseInteger(ClassicText.EncodeWindows1252(text)); }
