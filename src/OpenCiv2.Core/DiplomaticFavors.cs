@@ -112,8 +112,17 @@ public sealed partial class DiplomaticFavors(GameState world, RuleState rules, G
         DiplomaticRelations.Set(world, b, t, new() { Contact = true, RecentContact = true, War = true });
         world.Civilizations[b].Treaties[t].Aggressor = world.Civilizations[b].Treaties[t].ExtendedAggressor = true;
         world.Civilizations[b].Treaties[a].Mercenary = true;
+        world.NetworkDecisions?.PublishDiplomacy();
         effects.Publish();
         Notice(DiplomaticFavorNoticeKind.Declare, a, b, t, 0);
+        if (world.NetworkDecisions is { } network)
+        {
+            foreach (int viewer in new[] { b, t })
+            {
+                if (viewer != world.Multiplayer.LocalHuman && world.Globals.HumanPlayers.Contains(viewer))
+                { network.MercenaryWar(viewer, Party(b), Party(t)); }
+            }
+        }
         if (world.Civilizations[a].Treaties[t].Alliance)
         {
             if (random.PrimaryModulo(new ChoiceKey("V05.mercenary-betray-alliance", call), 2) == 0)
@@ -131,6 +140,7 @@ public sealed partial class DiplomaticFavors(GameState world, RuleState rules, G
             DiplomaticRelations.Set(world, a, t, new() { War = true });
             world.Civilizations[t].Treaties[a].Vendetta = true;
         }
+        world.NetworkDecisions?.PublishDiplomacy();
         effects.Publish();
     }
 }

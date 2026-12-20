@@ -42,6 +42,7 @@ internal sealed class RuleIllustrationView : ContentControl
                 RuleIllustrationKind.Technology => source.Technology(illustration.Index / 4, illustration.Index % 4),
                 RuleIllustrationKind.Unit => source.Unit(illustration.Index),
                 RuleIllustrationKind.Building => source.Building(illustration.Index),
+                RuleIllustrationKind.Government => source.Government(illustration.Index),
                 _ => null
             };
             if (pixels is null)

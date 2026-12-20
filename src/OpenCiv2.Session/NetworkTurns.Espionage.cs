@@ -84,6 +84,16 @@ public sealed partial class NetworkTurns
 
     void INetworkDecisions.ChatSpySound() => SpySound?.Invoke();
 
+    void INetworkDecisions.Incorruptible(int actor) => SendText(actor, 33, 0, 0, []);
+
+    private void ReceiveIncorruptible()
+    {
+        const int democracy = (int)Government.Democracy;
+        string government = RuleText.Display(runtime.Process.Rules.Definitions.Governments[democracy].Identity.Name);
+        QueuePopup(() => new EventText(new(Local, new([$"Units under {government} cannot be bribed."])), recipient,
+            new(RuleIllustrationKind.Government, democracy)));
+    }
+
     Func<int?> INetworkDecisions.AskBribe(int actor, int target, int price, bool affordable)
     {
         SendText(actor, affordable ? 36 : 35, Local, target, [], price);

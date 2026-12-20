@@ -41,6 +41,20 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(ParleyGoldEdit.Apply("1234567", 7, null));
     }
 
+    private sealed class WarOfferEffects : IDiplomaticFavorEffects, INegotiatedMapEffects
+    {
+        public int Declarations { get; private set; }
+        public void Notice(DiplomaticFavorNotice notice)
+        {
+            Assert.Equal(DiplomaticFavorNoticeKind.Declare, notice.Kind);
+            ++Declarations;
+        }
+        public void RefreshStatus() { }
+        public void Publish() { }
+        public void Accepted(int requester, DiplomaticParty grantor) => Assert.Fail();
+        public void RedrawMaps(int localHuman) => Assert.Fail();
+    }
+
     private sealed class StaleContactEffects : IDiplomacyTurnEffects
     {
         public void ExchangeAdvances(int from, int to) => Assert.Fail();
@@ -535,6 +549,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 121)]
+    [InlineData(false, 2, false, false, 121)]
+    [InlineData(true, 2, false, false, 122)]
+    [InlineData(false, 2, false, false, 122)]
+    [InlineData(true, 2, false, false, 123)]
+    [InlineData(false, 2, false, false, 123)]
+    [InlineData(true, 2, false, false, 124)]
+    [InlineData(false, 2, false, false, 124)]
     [InlineData(false, 2, false, false, 47)]
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
@@ -1325,6 +1347,8 @@ public sealed partial class DesktopNetworkTests
                     return command.Interaction != null;
                 });
                 Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                if (phrase == "cannot be bribed")
+                { Assert.Equal(new RuleIllustration(RuleIllustrationKind.Government, (int)Government.Democracy), command.Interaction.Spec.Options[0].Illustration); }
                 if (phrase is "were identified" or "not identified")
                 { Assert.Equal(new RuleIllustration(RuleIllustrationKind.Building, 39 + WonderIds.Manhattan), command.Interaction.Spec.Options[0].Illustration); }
                 Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
@@ -1915,6 +1939,27 @@ public sealed partial class DesktopNetworkTests
                     }
                 }
                 attackStart = attackerRandom.Draws;
+            }
+            if (bribe)
+            {
+                int prior = machine.World.Civilizations[defender].Gold;
+                var inbox = (byHost ? guest : host).Inbox;
+                int reports = inbox.Received(106);
+                var initial = machine.World.Civilizations[attacker].Government;
+                machine.World.Civilizations[attacker].Government = Government.Democracy;
+                foreach (bool autoplay in new[] { true, false })
+                {
+                    machine.World.Multiplayer.Saved.AutoplayActive = autoplay;
+                    using var refused = acting.Gameplay.Missions.Units.Bribe(unit.Slot.Value, defender, "network/democracy");
+                    Assert.Null(refused.Resume());
+                    Assert.Equal(0, refused.Result);
+                }
+                machine.World.Civilizations[attacker].Government = initial;
+                Until(() => inbox.Received(106) > reports);
+                CheckAlerts(byHost, "cannot be bribed");
+                Assert.Equal(reports + 1, inbox.Received(106));
+                Assert.Equal(prior, machine.World.Civilizations[defender].Gold);
+                Assert.Equal(attacker, machine.World.Entities.Units.At(unit.Slot).Owner.Value);
             }
             if (bribe && byHost)
             {
@@ -2933,9 +2978,9 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48)
+            if (attack is 47 or 48 or >= 121 and <= 124)
             {
-                bool byHost = attack == 47;
+                bool byHost = attack % 2 == 1;
                 if (!byHost && !simultaneous)
                 {
                     Run(first, local, NetworkTurns.EndTurn);
@@ -2956,8 +3001,43 @@ public sealed partial class DesktopNetworkTests
                     if (packet.Header.Kind == 106)
                     { delivered.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
                 };
+                var gameplay = (byHost ? local : remote).Gameplay;
+                var war = gameplay.Diplomacy.War;
+                if (attack >= 121)
+                {
+                    int partner = attack <= 122 ? viewer : ai;
+                    int target = attack <= 122 ? ai : viewer;
+                    world.Civilizations[actor].Gold = 30000;
+                    world.Civilizations[partner].Gold = 0;
+                    world.Civilizations[partner].Treaties[target] = new() { Contact = true };
+                    world.Civilizations[actor].Treaties[target] = new() { War = true };
+                    var effects = new WarOfferEffects();
+                    var favors = new DiplomaticFavors(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
+                        gameplay.Research.Stance, gameplay.Diplomacy.Technology, gameplay.Research.Grants,
+                        new(world, machine.Process.Rules, effects), war, effects);
+                    using var operation = favors.Begin(actor, partner, new(10, 10), "network/mercenary");
+                    Assert.IsType<DiplomaticFavorDecision.Menu>(operation.Resume());
+                    Assert.IsType<DiplomaticFavorDecision.Target>(operation.Resume(new(2)));
+                    var offer = Assert.IsType<DiplomaticFavorDecision.War>(operation.Resume(new(target))).Offer;
+                    int price = offer.Gold!.Value;
+                    Assert.Null(operation.Resume(new(1)));
+                    Assert.True(operation.Completed);
+                    Assert.Equal(1, effects.Declarations);
+                    Until(() => delivered.Count >= 1);
+                    CheckAlerts(byHost, "declared war");
+                    Assert.Equal([98], delivered);
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        Assert.True(state.Civilizations[partner].Treaties[target].War);
+                        Assert.True(state.Civilizations[target].Treaties[partner].War);
+                        Assert.True(state.Civilizations[partner].Treaties[actor].Mercenary);
+                        Assert.Equal(price, state.Civilizations[partner].Gold);
+                        Assert.Equal(30000 - price, state.Civilizations[actor].Gold);
+                    }
+                    Assert.Equal(before, observer.Draws);
+                    return;
+                }
                 world.Multiplayer.Saved.AutoplayActive = true;
-                var war = (byHost ? local : remote).Gameplay.Diplomacy.War;
                 void Activate(int defender, int enemy)
                 {
                     world.Civilizations[defender].Treaties[enemy].Contact = true;

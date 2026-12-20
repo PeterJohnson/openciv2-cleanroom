@@ -33,6 +33,8 @@ public interface INetworkDecisions
     void ShipLost(SpaceshipLossNotice notice);
     void GovernmentChanged(int viewer, GovernmentChangeNotice notice, GovernmentAnnouncement names);
     void AllyNotice(DiplomaticWarNotice notice);
+    void PublishDiplomacy();
+    void MercenaryWar(int viewer, DiplomaticParty partner, DiplomaticParty target);
     void WarEnded(int viewer, int first, int second);
     void NuclearNotice(NuclearNotice notice);
     void PlantedDevice(PlantedNuclearNotice notice);
@@ -59,6 +61,7 @@ public interface INetworkDecisions
     void CaptureNotice(City.CaptureNotice notice, MapPoint center);
     Func<int?> AskPalace(string capital, City.PalaceEscapeChoice offer);
     void PalaceMoved(string capital, City.PalaceEscapeChoice offer);
+    void Incorruptible(int actor);
     Func<int?> AskBribe(int actor, int target, int price, bool affordable);
     Func<bool> RequestBribe(int target, int actor, int price);
     void ChatSpySound();

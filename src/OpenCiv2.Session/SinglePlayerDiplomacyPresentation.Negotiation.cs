@@ -6,6 +6,10 @@ namespace OpenCiv2.Session;
 
 public sealed partial class SinglePlayerDiplomacyPresentation
 {
+    internal static string Declaration(OperationContext context, string partner, string target) =>
+        DiplomacyText.Read(context, DiplomacyTextKind.FavorNoticeDeclare,
+            $"The {partner}: We have declared war on the {target}.", new(Name: partner, Target: target));
+
     public void Notice(TechnologyNegotiationNotice notice) => Tell(notice.Recipient,
         notice.Kind switch
         {
@@ -59,7 +63,7 @@ public sealed partial class SinglePlayerDiplomacyPresentation
             DiplomaticFavorNoticeKind.RefusedWar => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeRefusedWar, $"The {notice.Partner.Plural}: We will not go to war with the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
             DiplomaticFavorNoticeKind.EternalAllies => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeEternalAllies, $"The {notice.Partner.Plural}: We will not betray our allies, the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
             DiplomaticFavorNoticeKind.Unaffordable => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeUnaffordable, $"The {notice.Partner.Plural}: You cannot afford the agreed payment.", new(Name: notice.Partner.Plural)),
-            DiplomaticFavorNoticeKind.Declare => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeDeclare, $"The {notice.Partner.Plural}: We have declared war on the {Third(notice.Target)}.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
+            DiplomaticFavorNoticeKind.Declare => Declaration(Current, notice.Partner.Plural, Third(notice.Target)),
             DiplomaticFavorNoticeKind.BetrayAlly => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeBetrayAlly, $"The {notice.Partner.Plural}: The {Third(notice.Target)} have learned of your betrayal of their alliance.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
             DiplomaticFavorNoticeKind.BetrayPeace => DiplomacyText.Read(Current, DiplomacyTextKind.FavorNoticeBetrayPeace, $"The {notice.Partner.Plural}: The {Third(notice.Target)} have learned of your betrayal of the peace treaty.", new(Name: notice.Partner.Plural, Target: Third(notice.Target))),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))

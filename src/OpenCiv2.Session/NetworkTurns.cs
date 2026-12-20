@@ -256,6 +256,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveCapture(popup); }
                 else if (popup.Arguments[0] is 23 or 24)
                 { ReceivePalace(sender, popup); }
+                else if (popup.Arguments[0] == 33 && ReadText(popup, 0, false, out _, out _))
+                { ReceiveIncorruptible(); }
                 else if (popup.Arguments[0] is 35 or 36)
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
@@ -288,7 +290,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveShip(popup); }
                 else if (popup.Arguments[0] is 0 or 1)
                 { ReceiveDeparture(popup); }
-                else if (popup.Arguments[0] is 56 or 57 or 80)
+                else if (popup.Arguments[0] is 56 or 57 or 80 or 98)
                 { ReceiveWarNotice(popup); }
                 else if (popup.Arguments[0] is 32 or >= 47 and <= 52)
                 { ReceiveAnnouncement(popup); }

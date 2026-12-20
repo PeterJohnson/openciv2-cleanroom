@@ -29,17 +29,28 @@ public sealed partial class NetworkTurns : INetworkDecisions
         SendText(notice.Participant!.Value, notice.Kind == DiplomaticWarNoticeKind.AllyActivated ? 56 : 57,
             0, 0, [notice.First.Plural, notice.Third!.Plural, notice.Second.Plural, ""]);
 
+    // Keep treaty changes behind earlier ordinary turn deltas, ahead of the notice.
+    void INetworkDecisions.PublishDiplomacy() => Synchronize();
+
+    void INetworkDecisions.MercenaryWar(int viewer, DiplomaticParty partner, DiplomaticParty target) =>
+        SendText(viewer, 98, 0, 0, [partner.Plural, target.Plural]);
+
     void INetworkDecisions.WarEnded(int viewer, int first, int second) =>
         SendText(viewer, 80, 0, 0, [CivilizationText.Plural(World, runtime.Process.Rules, first), CivilizationText.Plural(World, runtime.Process.Rules, second)]);
 
     private void ReceiveWarNotice(ArgumentMessage message)
     {
         int kind = message.Arguments[0];
-        if (!ReadText(message, kind == 80 ? 2 : 4, false, out var names, out _))
+        if (!ReadText(message, kind is 80 or 98 ? 2 : 4, false, out var names, out _))
         { return; }
         QueuePopup(() =>
         {
             var context = Current();
+            if (kind == 98)
+            {
+                string declaration = SinglePlayerDiplomacyPresentation.Declaration(context, names[0], names[1]);
+                return new EventText(new(Local, new([declaration])), recipient);
+            }
             string text = kind == 80
                 ? context.TurnNoticeText?.Invoke(OpenCiv2.Formats.Content.TurnNoticeTextKind.WarEnded,
                     new(First: names[0], Second: names[1])) ?? $"The war between the {names[0]} and the {names[1]} has ended."
