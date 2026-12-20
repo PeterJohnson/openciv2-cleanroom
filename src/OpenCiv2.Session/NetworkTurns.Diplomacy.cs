@@ -63,6 +63,12 @@ public sealed partial class NetworkTurns : INetworkDecisions
         Synchronize();
         SendDecision(victim, 164, [actor, victim, 0, 0, 0, 0]);
     }
+    IEnumerator<bool> INetworkDecisions.PublishRelations()
+    {
+        Synchronize();
+        return ((INetworkDecisions)this).FlushPending();
+    }
+
     void INetworkDecisions.Politics(int ai, int human, bool seekAlly) =>
         SendDecision(human, seekAlly ? 161u : 160u, [ai, human, 0, 0, 0, 0]);
 

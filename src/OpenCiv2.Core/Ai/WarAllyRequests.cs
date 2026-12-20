@@ -95,6 +95,10 @@ public sealed class WarAllyRequests(GameState world, RuleState rules, EmissaryRe
             if (!paid && !unpaid)
             {
                 world.Civilizations[sender].Treaties[enemy].Fighting = false;
+                // A08 §9 publishes each cleanup before inspecting the next enemy.
+                using var flush = world.NetworkDecisions?.PublishRelations();
+                while (flush?.MoveNext() == true)
+                { yield return null; }
                 continue;
             }
             operation.Requested = true;

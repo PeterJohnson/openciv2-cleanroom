@@ -244,6 +244,10 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
                 { yield return new DiplomacyTurnDecision.Review(decision); }
             }
             operation.Report(child.PresentationFailures);
+            // A08 §7 completes the attitude update before the next review.
+            using var flush = world.NetworkDecisions?.PublishRelations();
+            while (flush?.MoveNext() == true)
+            { yield return null; }
         }
     }
 

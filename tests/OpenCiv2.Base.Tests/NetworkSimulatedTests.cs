@@ -298,7 +298,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, false, false, null, false, 0, true)]
     [InlineData(true, false, false, null, false, 0, true)]
     [InlineData(false, false, false, null, false, 0, false, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false, bool wonder = false)
+    [InlineData(false, false, false, null, false, 0, false, false, true)]
+    [InlineData(true, false, false, null, false, 0, false, false, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false, bool wonder = false, bool political = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -375,7 +377,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(10, a.CustomTimer("10"));
             Assert.Equal(3600, a.CustomTimer("3600"));
         }
-        a.Start(simultaneous, chatFromStart: true, showHumanStarts: preset == WorldSize.Large);
+        a.Start(simultaneous, computerPlayers: political ? 2 : 0, chatFromStart: true, showHumanStarts: preset == WorldSize.Large);
         if (missingScenario)
         {
             Until(() => b.ChoiceFailure != null && !b.Canceling && host.Lobby.Count == 1);
@@ -544,6 +546,79 @@ public sealed partial class DesktopNetworkTests
         }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+        if (political)
+        {
+            int partner = b.LocalCivilization;
+            var alive = Enumerable.Range(1, 7).Where(c => second.World.Globals.CivsAlive.Contains(c)).ToArray();
+            int sender = alive.First(c => !second.World.Globals.HumanPlayers.Contains(c));
+            var enemies = alive.Where(c => c != sender && c != partner).ToArray();
+            Assert.Equal(2, enemies.Length);
+            foreach (var state in new[] { first.World, second.World })
+            {
+                state.Globals.Turn = (short)(4 * sender);
+                state.Civilizations[partner].Reputation = 0;
+                state.Civilizations[partner].Treaties[sender].Contact = false;
+                foreach (int enemy in enemies)
+                { state.Civilizations[sender].Treaties[enemy].Fighting = true; }
+            }
+            bool Fighting(SessionRuntime peer, int index) =>
+                peer.World.Civilizations[sender].Treaties[enemies[index]].Fighting;
+            remote.Synchronize();
+            int markers = host.Inbox.Received(120);
+            Assert.True(guest.Inbox.Header(0, 120));
+            Until(() => host.Inbox.Received(120) > markers);
+            guest.Output.Held = true;
+            first.World.NetworkDecisions!.Politics(sender, partner, true);
+            Until(() => guest.Inbox.Received(161) == 1);
+            for (int i = 0; i < 20; i++)
+            {
+                Pump();
+                remote.PumpClock();
+                Assert.True(guest.Transport.InFlush);
+                Assert.False(Fighting(second, 0));
+                Assert.True(Fighting(second, 1));
+                Assert.True(Fighting(first, 0));
+            }
+            guest.Output.Held = false;
+            Until(() =>
+            {
+                remote.PumpClock();
+                return !Fighting(first, 0);
+            });
+            Assert.True(Fighting(first, 1));
+            Until(() =>
+            {
+                remote.PumpClock();
+                return !Fighting(first, 1) && !guest.Transport.InFlush;
+            });
+            Assert.False(Fighting(second, 1));
+
+            // No contact makes A08's final attitude adjustment zero. Publish
+            // the retained attitude and keep the following message queued.
+            second.World.Civilizations[sender].Treaties[partner].Contact = false;
+            second.World.Civilizations[sender].Attitude[partner] = 37;
+            guest.Output.Held = true;
+            first.World.NetworkDecisions.Politics(sender, partner, false);
+            int redraws = guest.Inbox.Received(121);
+            Assert.True(host.Inbox.Header(1, 121));
+            Until(() => guest.Inbox.Received(160) == 1);
+            for (int i = 0; i < 20; i++)
+            {
+                Pump();
+                remote.PumpClock();
+                Assert.True(guest.Transport.InFlush);
+                Assert.Equal(redraws, guest.Inbox.Received(121));
+            }
+            guest.Output.Held = false;
+            Until(() =>
+            {
+                remote.PumpClock();
+                return first.World.Civilizations[sender].Attitude[partner] == 37 &&
+                    guest.Inbox.Received(121) > redraws;
+            });
+            Assert.False(guest.Transport.InFlush);
+            return;
+        }
 
         foreach (var world in new[] { first.World, second.World })
         {

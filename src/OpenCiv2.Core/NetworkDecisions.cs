@@ -24,6 +24,7 @@ public interface INetworkDecisions
     void UnlockNation(int owner);
     void PublishMap();
     IEnumerator<bool> FlushPending();
+    IEnumerator<bool> PublishRelations();
     void Uprising(BarbarianUprisingNotice notice);
     void RaiderLanding(BarbarianLandingNotice notice);
     void Warming(WarmingNotice notice);
