@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
@@ -9,8 +10,47 @@ using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
 
+public sealed record NetworkScenarioContent(LoadedContent Content, string SelectedPath, string Extension,
+    Func<Formats.Classic.TextReader>? Reader);
+
 public sealed partial class NetworkStart
 {
+    public Func<NetworkGamePath, NetworkScenarioContent?>? ScenarioContent { get; init; }
+
+    // N01 §6. Only the local resolver may choose resources. No guest SCN
+    // load, alternative selection, event parsing or ScenarioLoaded execution.
+    private bool PrepareScenario(NetworkGamePath path)
+    {
+        try
+        {
+            if (ScenarioContent?.Invoke(path) is not { } local)
+            {
+                FailChoice($"Scenario data unavailable for {path.Subdirectory}.");
+                return false;
+            }
+            var rules = runtime.Process.Rules;
+            var input = local.Content.Rules;
+            local.Content.Labels?.Install(rules.Labels);
+            new RuleInstaller(input, rules).Load(false);
+            RuleCompatibility.InstallUnitFlags(rules.Definitions, input);
+            image.Rules = new(rules, input);
+            var world = runtime.World;
+            if (path.Kind == 2 || world.Globals.Status.Scenario)
+            {
+                GameInstallation.RestoreScenarioLeaders(world, rules, true);
+                ReadBriefing(local.SelectedPath, local.Extension, local.Reader);
+                world.Globals.GameOptions.Tutorial = false;
+            }
+            return true;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidDataException or IOException or
+            TextException or RuleLoadException or UnauthorizedAccessException)
+        {
+            FailChoice($"Cannot prepare scenario {path.Subdirectory}. {error.Message}");
+            return false;
+        }
+    }
+
     public bool ScenarioSetup => lobby.GamePath.Kind == 2 && Restored;
     public string? Briefing { get; private set; }
 
@@ -81,9 +121,23 @@ public sealed partial class NetworkStart
         }
 
         world.Globals.HumanPlayers = default;
+        ReadBriefing(dialog.ChosenPath!, files.Text.Extension, reader);
+        if (notices.Count != 0)
+        { Briefing = string.Join("\n", notices) + "\n" + Briefing; }
+        if (suppressWonders)
+        { world.Globals.GameOptions.WonderMovies = false; }
+        AcceptLoaded(files, 2);
+    }
+
+    private void ReadBriefing(string path, string extension, Func<Formats.Classic.TextReader>? reader)
+    {
+        var world = runtime.World;
+        var rules = runtime.Process.Rules;
         string? narrative = null;
         bool LoadBriefing(string resource, ScenarioBriefingArguments arguments)
         {
+            if (reader == null)
+            { return false; }
             using var source = reader();
             var parameters = new TextParameters();
             parameters.Strings[0] = arguments.Name;
@@ -100,7 +154,7 @@ public sealed partial class NetworkStart
             narrative = string.Join('\n', briefing.Text.Select(line => line.TrimStart('^')));
             return true;
         }
-        ScenarioBriefingSetup.Show(runtime, dialog.ChosenPath!, files.Text.Extension, GameplayContent.Builtin.Values.Calendar,
+        ScenarioBriefingSetup.Show(runtime, path, extension, GameplayContent.Builtin.Values.Calendar,
             new(year => CalendarText.Format(year, world.Scenario.YearIncrement < 0, rules.Labels) ?? year.ToString(),
                 LoadBriefing, model =>
                 {
@@ -108,11 +162,6 @@ public sealed partial class NetworkStart
                     Briefing = $"{info.Name} · {info.Start} – {info.End} · Technology cost {info.TechnologyParadigm}/10\n{narrative}".Trim();
                     return 0;
                 }));
-        if (notices.Count != 0)
-        { Briefing = string.Join("\n", notices) + "\n" + Briefing; }
-        if (suppressWonders)
-        { world.Globals.GameOptions.WonderMovies = false; }
-        AcceptLoaded(files, 2);
     }
 
     private void AcceptLoaded(ClassicFileState files, short kind)

@@ -2607,6 +2607,30 @@ public sealed partial class DesktopNetworkTests
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
     }
 
+    [Fact]
+    public void ServerPathSelectsOnlyInstalledScenarioText()
+    {
+        var storage = Directory.CreateTempSubdirectory();
+        try
+        {
+            var root = storage.FullName;
+            var folder = Directory.CreateDirectory(Path.Combine(NetworkScenarioFolder.Home(root), "Two Rivers"));
+            var request = new NetworkGamePath(2, "story.SCN", "TWO RIVERS");
+            Assert.False(NetworkScenarioFolder.Find(root, request)!.HasBriefing);
+            File.WriteAllText(Path.Combine(folder.FullName, "Story.txt"), "@SCENARIO\nHold both banks.\n");
+            var found = NetworkScenarioFolder.Find(root, request)!;
+            Assert.True(found.HasBriefing);
+            Assert.Equal(folder.FullName, found.DirectoryPath);
+            Assert.Equal("Story.SCN", Path.GetFileName(found.SelectedPath));
+            foreach (var invalid in new[] { "", "..\\Two Rivers", "Two Rivers/.", "Z:story", folder.FullName })
+            {
+                Assert.Null(NetworkScenarioFolder.Find(root, request with { Filename = invalid }));
+                Assert.Null(NetworkScenarioFolder.Find(root, request with { Subdirectory = invalid }));
+            }
+        }
+        finally { storage.Delete(true); }
+    }
+
     private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false, bool scenario = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Restored game", null, 0, 0, 0);
@@ -2656,6 +2680,10 @@ public sealed partial class DesktopNetworkTests
             Assert.Contains("Hold both banks.", a.Briefing);
             Assert.Contains("Flood warning", a.Briefing);
             Assert.True(a.ScenarioSetup);
+            host.Lobby.GamePath = host.Lobby.GamePath with { Subdirectory = "Rivers" };
+            string installed = Directory.CreateDirectory(Path.Combine(NetworkScenarioFolder.Home(directory), "rivers")).FullName;
+            File.WriteAllText(Path.Combine(installed, "rivers.txt"), "@SCENARIO\n^Read the local briefing.\n\n");
+            File.WriteAllText(Path.Combine(installed, "EVENTS.TXT"), "guest must not parse this");
             Assert.Contains("Two rivers", a.Briefing);
             Assert.Contains("12/10", a.Briefing);
             Assert.Equal(0, first.World.Globals.HumanPlayers.Count);
@@ -2664,7 +2692,25 @@ public sealed partial class DesktopNetworkTests
         { a.Load(ClassicStorage.ClassicPath(Path.Combine(directory, "network.NET")), files, services); }
         Assert.True(a.Restored);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
-        using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, other, new(rules));
+        NetworkScenarioContent? Resolve(NetworkGamePath request)
+        {
+            var folder = NetworkScenarioFolder.Find(directory, request);
+            Assert.NotNull(folder);
+            Assert.False(File.Exists(folder.SelectedPath));
+            var local = new ClassicStorage(folder.DirectoryPath);
+            var source = new TextFiles(new ClassicTextFiles(local).Open);
+            string search = ClassicStorage.ClassicPath(folder.DirectoryPath);
+            var input = rules with
+            {
+                Definitions = rules.Definitions with
+                {
+                    Cosmic = rules.Definitions.Cosmic with { FoodBoxRows = 17 }
+                }
+            };
+            return new(new(input), ClassicStorage.ClassicPath(folder.SelectedPath), "TXT",
+                () => new(new(), new(search, search, search), source, TextCase.Ascii));
+        }
+        using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, other, new(rules)) { ScenarioContent = Resolve };
         uint now = 0;
         void Until(Func<bool> done)
         {
@@ -2688,13 +2734,18 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(0, guest.Lobby.Claimed);
         if (scenario)
         {
+            Assert.Contains("Read the local briefing.", b.JoiningProfile());
+            Assert.DoesNotContain("Flood warning", b.JoiningProfile());
+            Assert.Equal(17, second.Process.Rules.Definitions.Cosmic.FoodBoxRows);
+            Assert.Equal(rules.Definitions.Cosmic.FoodBoxRows, first.Process.Rules.Definitions.Cosmic.FoodBoxRows);
+            Assert.False(second.World.Globals.GameOptions.Tutorial);
             Assert.Contains("Two rivers", b.JoiningProfile());
             Assert.Contains("12/10", b.JoiningProfile());
             Assert.Contains(b.Choices(), choice => choice.Name.Contains("Riverfolk", StringComparison.Ordinal));
         }
         Assert.Equal(scenario ? 2 : 1, guest.Lobby.GamePath.Kind);
         Assert.Equal(scenario ? "rivers.SCN" : "network.NET", guest.Lobby.GamePath.Filename);
-        Assert.Empty(guest.Lobby.GamePath.Subdirectory);
+        Assert.Equal(scenario ? "Rivers" : "", guest.Lobby.GamePath.Subdirectory);
         a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
         if (!guestFile && !scenario)
         {
@@ -2722,6 +2773,7 @@ public sealed partial class DesktopNetworkTests
             Assert.False(b.CheckingPassword);
         }
         Until(() => a.Ready && b.Ready);
+        Assert.Equal(first.Process.Rules.Definitions.Cosmic.FoodBoxRows, second.Process.Rules.Definitions.Cosmic.FoodBoxRows);
         foreach (var peer in new[] { first, second })
         {
             var civ = peer.World.Civilizations[guestCiv];

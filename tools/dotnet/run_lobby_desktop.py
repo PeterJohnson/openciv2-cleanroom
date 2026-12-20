@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
+    parser.add_argument('--scenario-rules', action='store_true', help='Install the independent F03 fixture in both scenario folders')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
@@ -46,14 +47,25 @@ def main():
         parser.error('--retry requires a direct Internet join')
     if args.lose_host:
         args.vote = True
+    if args.scenario_rules and not args.scenario_from:
+        parser.error('--scenario-rules requires --scenario-from')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     if args.scenario_from:
-        scenario = root / 'campaign.scn'
+        scenario = root / 'host' / 'scenarios' / 'rivers' / 'campaign.scn'
+        scenario.parent.mkdir(parents=True)
+        guest = root / 'join' / 'scenarios' / 'rivers'
+        guest.mkdir(parents=True)
+        (guest / 'campaign.txt').write_text('@SCENARIO\n^Guest briefing. Hold both banks.\n\n@END\n')
         probe = Path('tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
+        if args.scenario_rules:
+            fixture = root / 'fixture'
+            subprocess.run(['dotnet', str(probe), '--desktop-artwork', str(fixture)], check=True)
+            for folder in (scenario.parent, guest):
+                (folder / 'RULES.TXT').write_bytes((fixture / 'RULES.TXT').read_bytes())
         subprocess.run(['dotnet', str(probe), '--desktop-new-scenario', str(args.scenario_from), str(scenario)], check=True)
         scenario.with_suffix('.txt').write_text('@SCENARIO\n^^Technology %NUMBER0/10\nHold both banks.\n\n@END\n')
-        (root / 'events.txt').write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
+        (scenario.parent / 'events.txt').write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
         args.profile = True
     driver = X11()
     driver.x.XMoveWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int]

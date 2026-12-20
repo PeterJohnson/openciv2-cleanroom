@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
@@ -76,6 +77,30 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         preferences = new(directory);
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
+        string home = NetworkScenarioFolder.Home(directory);
+        var workspace = new TextWorkspace();
+        LoadedContent LocalRules(ClassicStorage storage, TextFiles text)
+        {
+            if (!storage.Exists(files.Text.Search, "RULES.TXT"))
+            { return content; }
+            using var source = new OpenCiv2.Formats.Classic.TextReader(workspace, files.Text, text, TextCase.Ascii);
+            var input = new RuleLoader(source, TextCase.Ascii).Load("RULES");
+            return SinglePlayerRules.Bind(GameplayContent.Builtin, new(input));
+        }
+        NetworkScenarioContent? Resolve(NetworkGamePath request)
+        {
+            var folder = NetworkScenarioFolder.Find(directory, request);
+            if (folder == null)
+            { return null; }
+            var storage = new ClassicStorage(folder.DirectoryPath);
+            files.Text.Home = files.Text.Working = ClassicStorage.ClassicPath(home);
+            files.ScenarioDirectory = files.Text.Search = ClassicStorage.ClassicPath(folder.DirectoryPath);
+            files.RememberedSubdirectory = request.Subdirectory;
+            files.LoadedFilename = request.Filename;
+            var text = new TextFiles(new ClassicTextFiles(storage).Open);
+            return new(LocalRules(storage, text), ClassicStorage.ClassicPath(folder.SelectedPath),
+                files.Text.Extension, folder.HasBriefing ? () => new(workspace, files.Text, text, TextCase.Ascii) : null);
+        }
         connection = new(address, name, game, remote, now,
             captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE"), lan: lan);
         runtime = new(new(), new(1));
@@ -83,20 +108,28 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         {
             if (PreferenceFiles.Load(runtime.Process, new(1024, true), preferences) == PreferenceLoadStatus.Input)
             { throw new IOException("Could not read multiplayer preferences."); }
-            Setup = new(runtime, connection.Inbox, connection.Lobby, remote == null,
-                random, content);
-            if (save != null)
+            string? sourceDirectory = save == null ? null : Path.GetDirectoryName(Path.GetFullPath(save));
+            var storage = sourceDirectory == null ? null : new ClassicStorage(sourceDirectory);
+            var text = storage == null ? null : new TextFiles(new ClassicTextFiles(storage).Open);
+            if (storage != null)
             {
-                var storage = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(save))!);
-                files.Text.Home = files.Text.Search = files.Text.Working = ClassicStorage.ClassicPath(storage.Working);
+                bool installed = ClassicStorage.PathEqual(Path.GetDirectoryName(storage.Working) ?? "", home);
+                files.Text.Home = ClassicStorage.ClassicPath(installed ? home : storage.Working);
+                files.Text.Search = files.Text.Working = ClassicStorage.ClassicPath(storage.Working);
+                if (installed)
+                { content = LocalRules(storage, text!); }
+                else if (storage.Exists(files.Text.Search, "RULES.TXT"))
+                { throw new InvalidDataException($"Install the scenario and its rule table together in a folder under {home}."); }
+            }
+            Setup = new(runtime, connection.Inbox, connection.Lobby, remote == null,
+                random, content)
+            { ScenarioContent = Resolve };
+            if (save != null && storage != null && text != null)
+            {
                 var input = new CoreLoadServices(storage, () => { }, storage.ChangeDirectory,
                     storage.Exists, ClassicStorage.PathEqual, () => content);
                 if (Path.GetExtension(save).Equals(".SCN", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (storage.Exists(files.Text.Home, "RULES.TXT"))
-                    { throw new InvalidDataException("This scenario has a separate rule table. Choose a scenario using the bundled rules."); }
-                    var workspace = new TextWorkspace();
-                    var text = new TextFiles(new ClassicTextFiles(storage).Open);
                     Setup.LoadScenario(ClassicStorage.ClassicPath(save), files, input,
                         (_, _) => new(Directory.EnumerateFiles(storage.Working)
                             .Where(item => Path.GetExtension(item).Equals(".ALT", StringComparison.OrdinalIgnoreCase))
@@ -194,7 +227,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public bool Busy => runtime.HasPendingCommands;
     public bool Stopped => turns?.Stopped == true;
     public bool CanSave => turns?.CanSave == true;
-    public string SavePath => Path.Combine(directory, $"Network-{Setup.LocalCivilization}.NET");
+    public string SavePath => Path.Combine(files.RememberedSubdirectory.Length == 0 ? directory :
+        files.ScenarioDirectory.Replace('\\', Path.DirectorySeparatorChar), $"Network-{Setup.LocalCivilization}.NET");
     public ManualSaveTarget ManualSave { get; } = new();
     public string ModeName => "TCP/IP Multiplayer";
     public int ScenarioScriptCount => 0;

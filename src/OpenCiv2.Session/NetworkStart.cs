@@ -169,6 +169,8 @@ public sealed partial class NetworkStart : IDisposable
         string date = CalendarText.Format(year, monthly, runtime.Process.Rules.Labels)
             ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
         string summary = MultiplayerProfile.Format(world, null, date, answer.Game, MultiplayerProfile.Humans(lobby.Count) - 1, answer);
+        if (Briefing != null)
+        { return summary + "\n" + Briefing; }
         if (!ScenarioSetup)
         { return summary; }
         int end = world.Scenario.MaximumTurns == 0 ? 2000 : Calendar.Year(world.Scenario.MaximumTurns, world.Globals,
@@ -536,12 +538,8 @@ public sealed partial class NetworkStart : IDisposable
                 }
                 if (message.Header.Kind == 9)
                 {
-                    // Never resolve a peer-supplied directory against the local filesystem.
-                    if (lobby.GamePath is { Kind: > 0, Subdirectory.Length: > 0 } path)
-                    {
-                        FailChoice($"Scenario data unavailable for {path.Subdirectory}.");
-                        return;
-                    }
+                    if (lobby.GamePath is { Kind: > 0, Subdirectory.Length: > 0 } path && !PrepareScenario(path))
+                    { return; }
                     Restored = lobby.GamePath.Kind == 2 || runtime.World.Multiplayer.Saved.ResumeCiv != 0 || Phase >= 2;
                     if (Restored)
                     {

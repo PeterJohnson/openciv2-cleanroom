@@ -353,7 +353,8 @@ internal sealed partial class NewGameView
                 }
                 bool reviewed = host;
                 var profile = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-                body.Children.Add(profile);
+                var profileScroll = new ScrollViewer { Content = profile, MaxHeight = 300, IsVisible = false };
+                body.Children.Add(profileScroll);
                 Button("network-profile", "Continue to civilization selection", () => reviewed = true);
                 controls["network-profile"].IsVisible = false;
                 var selection = new ListBox { Height = 195 };
@@ -475,10 +476,10 @@ internal sealed partial class NewGameView
                                 { return; }
                                 status.Text = message.Text = "Game profile";
                                 profile.Text = summary;
-                                controls["network-profile"].IsVisible = profile.IsVisible = true;
+                                controls["network-profile"].IsVisible = profileScroll.IsVisible = profile.IsVisible = true;
                                 return;
                             }
-                            controls["network-profile"].IsVisible = profile.IsVisible = false;
+                            controls["network-profile"].IsVisible = profileScroll.IsVisible = profile.IsVisible = false;
                             if (setup.Choosing)
                             { setup.CheckAvailability(); }
                             if (setup.ChoiceFailure is { } reason)

@@ -5,7 +5,7 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkWorldImage
 {
-    internal NetworkRuleTables? Rules { get; init; }
+    internal NetworkRuleTables? Rules { get; set; }
 
     internal static void SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination)
     {

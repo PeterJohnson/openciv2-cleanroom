@@ -1,0 +1,43 @@
+using OpenCiv2.IO.Native;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Platform.Native;
+
+/// <summary>N01 §6. Only immediate, locally installed scenario folders may be selected by ServerPath.</summary>
+public sealed record NetworkScenarioFolder(string DirectoryPath, string SelectedPath)
+{
+    public static string Home(string storage) => Path.Combine(Path.GetFullPath(storage), "scenarios");
+
+    public static NetworkScenarioFolder? Find(string storage, NetworkGamePath request)
+    {
+        string home = Home(storage);
+        if (!Directory.Exists(home) || request.Subdirectory.Length == 0 || request.Filename.Length == 0 ||
+            request.Subdirectory.IndexOfAny(['/', '\\', ':', '\0']) >= 0 ||
+            request.Filename.IndexOfAny(['/', '\\', ':', '\0']) >= 0)
+        { return null; }
+
+        // Match local directory entries only. Never open a save named by the
+        // server. Its basename selects at most an installed briefing text.
+        var matches = new DirectoryInfo(home).EnumerateDirectories()
+            .Where(d => ClassicStorage.PathEqual(d.Name, request.Subdirectory) &&
+                (d.Attributes & FileAttributes.ReparsePoint) == 0).Take(2).ToArray();
+        if (matches.Length != 1)
+        { return null; }
+        var directory = matches[0];
+        string stem = Path.GetFileNameWithoutExtension(request.Filename);
+        if (stem.Length == 0 || stem.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        { return null; }
+        var texts = directory.EnumerateFiles().Where(f => ClassicStorage.PathEqual(f.Name, stem + ".TXT") ||
+            ClassicStorage.PathEqual(f.Name, "RULES.TXT")).ToArray();
+        if (texts.Any(f => (f.Attributes & FileAttributes.ReparsePoint) != 0) ||
+            texts.Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != texts.Length)
+        { return null; }
+        string? briefing = texts.FirstOrDefault(f => ClassicStorage.PathEqual(f.Name, stem + ".TXT"))?.FullName;
+        string selected = Path.ChangeExtension(briefing ?? Path.Combine(directory.FullName, "SCENARIO"), ".SCN");
+        if (selected.Length >= 260)
+        { return null; }
+        return new(directory.FullName, selected) { HasBriefing = briefing != null };
+    }
+
+    public bool HasBriefing { get; init; }
+}

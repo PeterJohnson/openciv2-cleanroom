@@ -146,6 +146,11 @@ public static class GameInstallation
 
             return;
         }
+        RestoreScenarioLeaders(world, rules, false);
+    }
+
+    internal static void RestoreScenarioLeaders(GameState world, RuleState rules, bool received)
+    {
         for (int civ = 1; civ < EntityLimits.Civilizations; ++civ)
         {
             int selected = Tribe(civ, world.Civilizations);
@@ -164,9 +169,14 @@ public static class GameInstallation
                 }
             }
 
-            live.LeaderName = live.LeaderName with { Custom = !live.LeaderName.Custom };
-            live.Plural = live.Plural with { Custom = !live.Plural.Custom };
-            live.Adjective = live.Adjective with { Custom = !live.Adjective.Custom };
+            // N01 §6 rechecks the live adjective for every reference. A shared
+            // tribe whose adjective is already custom keeps all three signs.
+            if (!received || !live.Adjective.Custom)
+            { live.LeaderName = live.LeaderName with { Custom = !live.LeaderName.Custom }; }
+            if (!received || !live.Adjective.Custom)
+            { live.Plural = live.Plural with { Custom = !live.Plural.Custom }; }
+            if (!received || !live.Adjective.Custom)
+            { live.Adjective = live.Adjective with { Custom = !live.Adjective.Custom }; }
         }
     }
 
