@@ -11,7 +11,8 @@ public sealed partial class NetworkTurns
     private PeerTransport.Flush? transferFlush;
     private int awaited, transferStart;
     private bool scheduled;
-    public bool CanTransfer => Host && !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
+    public bool CanTransfer => Host && !ChoosingTimer && !Voting && !PendingDecision && !ExecutingCallback && !Parley.Active &&
+        !Joining && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
     public bool Transferring => transfer != Transfer.None;
     public string? TransferMessage { get; private set; }
 
@@ -56,9 +57,9 @@ public sealed partial class NetworkTurns
         inbox.Header(0, 16);
     }
 
-    private void FailTransfer()
+    private void FailTransfer(string message = "Host transfer failed.")
     {
-        TransferMessage = "Host transfer failed.";
+        TransferMessage = message;
         transfer = Transfer.None;
         World.PlayerPhaseActive = false;
         RequestStop();
@@ -81,6 +82,11 @@ public sealed partial class NetworkTurns
         TransferMessage = Host ? "You are now hosting." : $"New host · {lobby.Players[0].Name}";
         if (Host)
         {
+            if (lobby.Awaited > 0)
+            {
+                TransferMessage += lobby.Awaited == 1 ? " 1 player did not reconnect." :
+                    $" {lobby.Awaited} players did not reconnect.";
+            }
             World.RemoteEntities = null;
             UnitTurnReset.RebuildPresence(World);
             image.Capture(runtime, events);
@@ -200,8 +206,12 @@ public sealed partial class NetworkTurns
                 {
                     return;
                 }
-                if (expired && lobby.Awaited > 0 && lobby.Awaited == savedRoster!.Count - 1 ||
-                    !lobby.MatchAddresses(savedRoster!))
+                if (expired && lobby.Awaited > 0 && lobby.Awaited == savedRoster!.Count - 1)
+                {
+                    FailTransfer("No players reconnected. Host transfer failed.");
+                    return;
+                }
+                if (!lobby.MatchAddresses(savedRoster!))
                 {
                     FailTransfer();
                     return;

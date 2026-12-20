@@ -1618,6 +1618,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.True(local.BeginTimerChange());
                     Assert.False(local.CanSave);
                     Assert.False(local.BeginTimerChange());
+                    Assert.False(local.ScheduleTransfer());
                     Assert.False(local.SubmitTimer("9"));
                     Assert.False(local.SubmitTimer("-32768"));
                     Assert.Equal(short.MinValue, first.World.Multiplayer.Saved.AutoplayTurns);
@@ -1636,6 +1637,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(local.SubmitTimer("90"));
                     Assert.True(local.BeginTimerChange());
                     Assert.True(local.SubmitTimer("90"));
+                    Assert.False(local.ScheduleTransfer());
                     local.CancelTimerChange();
                     Ballot(64, false);
                     Assert.Equal(30, local.TimerSeconds);
