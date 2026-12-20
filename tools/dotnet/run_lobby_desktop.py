@@ -35,6 +35,7 @@ def main():
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
+    parser.add_argument('--test-password', action='store_true', help='Use a disposable test password with --save, --resume-from or --reconnect')
     parser.add_argument('--resume-from', type=Path, help='Load the host NET from a prior --save output and check the restored turn')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
@@ -56,6 +57,8 @@ def main():
     parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.test_password and not (args.save or args.resume_from or args.reconnect):
+        parser.error('--test-password requires --save, --resume-from or --reconnect')
     if args.withdraw or args.disclosure:
         args.parley = True
     if args.chat_files:
@@ -273,6 +276,28 @@ def main():
             time.sleep(.4)
             driver.click(windows[role], control(name))
 
+        def confirm_password(role):
+            def submit(text):
+                driver.activate(windows[role])
+                click(role, 'network-password')
+                for char in text:
+                    driver.key(char)
+                click(role, 'network-confirm')
+            submit('mistyped')
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                state = json.loads((root / (role + '.json')).read_text())
+                if 'Incorrect password' in state['message']:
+                    (root / (role + '-retry.json')).write_text(json.dumps(state))
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError('No password correction prompt')
+            click(role, 'network-cancel-password')
+            controls[role]('network-tribes')
+            click(role, 'network-confirm')
+            submit('sample')
+
         if args.expire:
             controls['join']('network-connect')
             def capture_listing(filename):
@@ -354,6 +379,8 @@ def main():
         click('host', 'network-start')
         if not args.claim_conflict:
             click('host', 'network-confirm')
+            if args.test_password and args.resume_from:
+                confirm_password('host')
             time.sleep(1)
         if args.profile:
             controls['join']('network-profile')
@@ -567,6 +594,8 @@ def main():
                     launch('join')
                     click('join', 'network-profile')
                     click('join', 'network-confirm')
+                    if args.test_password:
+                        confirm_password('join')
                     receive_world('join')
                     returned = read('join')
                     (root / 'reconnected.json').write_text(json.dumps(returned))
@@ -793,6 +822,26 @@ def main():
                         else:
                             raise TimeoutError('Turn timer vote did not take effect')
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                    if args.test_password and not args.resume_from and role == ('join' if args.reconnect else 'host'):
+                        driver.play_command(window, wait, 'password')
+                        deadline = time.monotonic() + 12
+                        while time.monotonic() < deadline:
+                            dialog = driver.window_for(processes[int(role == 'join')].pid, excluding=window, visible=True)
+                            if dialog:
+                                break
+                            time.sleep(.1)
+                        else:
+                            raise TimeoutError('No change password dialog')
+                        driver.wait_placement(dialog)
+                        driver.activate(dialog)
+                        time.sleep(.4)
+                        for char in 'sample':
+                            driver.key(char)
+                        driver.key('Return')
+                        time.sleep(.5)
+                        driver.key('Return')
+                        time.sleep(.5)
+                        driver.activate(window)
                     if args.save:
                         driver.play_command(window, wait, 'save')
                         wait(lambda s: any(p.stat().st_size > 0 for p in (root / role).glob('*.NET')))

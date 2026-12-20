@@ -4380,6 +4380,15 @@ public sealed partial class DesktopNetworkTests
         b.ChooseRuler(guestCiv, takeover);
         if (guestFile)
         {
+            Until(() => b.CheckingPassword && (guest.Lobby.Claimed & (1 << guestCiv)) != 0);
+            b.ReplyPassword(null);
+            Assert.True(b.ReleasingChoice);
+            Assert.False(b.CheckAvailability());
+            Assert.Null(b.ChoiceFailure);
+            Until(() => b.Choosing);
+            Assert.True(b.CheckAvailability());
+            Assert.Contains(b.Choices(), choice => choice.Leader == guestCiv);
+            b.ChooseRuler(guestCiv, takeover);
             Until(() => b.CheckingPassword);
             b.ReplyPassword("Example");
             Assert.False(b.CheckingPassword);

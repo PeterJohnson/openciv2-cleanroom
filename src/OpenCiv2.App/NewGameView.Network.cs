@@ -383,6 +383,8 @@ internal sealed partial class NewGameView
                 selection.IsVisible = false;
                 var ruler = new NetworkRuler(this, setup);
                 var password = new TextBox { IsUndoEnabled = false, MaxLength = 31, PasswordChar = '●', PlaceholderText = "Civilization password, if set", IsVisible = false };
+                controls.Add("network-password", password);
+                AutomationProperties.SetAutomationId(password, "setup.network-password");
                 body.Children.Add(password);
                 (int Leader, string Name)[] choices = [];
                 Button("network-confirm", "Confirm civilization", () =>
@@ -391,6 +393,8 @@ internal sealed partial class NewGameView
                     {
                         setup.ReplyPassword(password.Text ?? "");
                         password.Text = "";
+                        if (setup.WrongPassword)
+                        { password.Focus(); }
                     }
                     else if (selection.SelectedIndex is int index && index >= 0 && index < choices.Length)
                     {
@@ -529,7 +533,10 @@ internal sealed partial class NewGameView
                             }
                             selection.IsVisible = setup.Choosing;
                             controls["network-confirm"].IsVisible = setup.Choosing || setup.CheckingPassword;
+                            bool focusPassword = setup.CheckingPassword && !password.IsVisible;
                             password.IsVisible = controls["network-cancel-password"].IsVisible = setup.CheckingPassword;
+                            if (focusPassword)
+                            { password.Focus(); }
                             if (setup.Choosing)
                             {
                                 var available = setup.Choices().ToArray();

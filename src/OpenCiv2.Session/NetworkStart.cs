@@ -64,7 +64,8 @@ public sealed partial class NetworkStart : IDisposable
     }
 
     public bool Ready { get; private set; }
-    public bool Choosing => choosing && !waiting && !CheckingPassword;
+    public bool ReleasingChoice { get; private set; }
+    public bool Choosing => choosing && !waiting && !CheckingPassword && !ReleasingChoice;
     public bool CanStart => host && Phase == 0 && lobby.Count >= 2 &&
         (!Restored || lobby.Count <= runtime.World.Globals.CivsAlive.With(0, false).Count);
     public int LocalCivilization => localCivilization;
@@ -469,6 +470,10 @@ public sealed partial class NetworkStart : IDisposable
                 WrongPassword = true;
                 return;
             case LocalPasswordResult.Cancelled:
+                // The guest's last LockData may still include its own reservation.
+                // Wait for the host to release it before testing for an empty list.
+                ReleasingChoice = !host;
+                claimStart = Arithmetic.GameTicksFromMilliseconds(latestPoll);
                 lobby.RequestNation(selected, 0, true);
                 localCivilization = 0;
                 break;
@@ -541,6 +546,9 @@ public sealed partial class NetworkStart : IDisposable
         }
         switch (message.Header.Kind)
         {
+            case 42 when ReleasingChoice && (lobby.Claimed & (1 << selected)) == 0:
+                ReleasingChoice = false;
+                break;
             case 6:
                 lobby.GamePath = NetworkGamePath.Decode(message);
                 break;
@@ -616,6 +624,15 @@ public sealed partial class NetworkStart : IDisposable
         }
         if (leaving)
         { return; }
+        if (ReleasingChoice)
+        {
+            if (unchecked((int)(Arithmetic.GameTicksFromMilliseconds(now) - claimStart)) >= lobby.TimeoutSeconds * 60)
+            {
+                ReleasingChoice = false;
+                FailChoice("The host did not release the civilization.");
+            }
+            return;
+        }
         if (waiting)
         {
             CompleteChoice();

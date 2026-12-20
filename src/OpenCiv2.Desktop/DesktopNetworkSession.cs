@@ -187,6 +187,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         }
         if (Setup.ChoiceFailure is { } reason)
         { return reason; }
+        if (Setup.ReleasingChoice)
+        { return "Waiting for the host to release the civilization…"; }
         if (Setup.CheckingPassword)
         {
             return Setup.WrongPassword ? "Incorrect password. Try again." : "Enter the civilization password.";
