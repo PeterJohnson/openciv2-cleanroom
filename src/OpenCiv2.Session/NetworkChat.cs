@@ -67,10 +67,12 @@ public sealed class NetworkChat
     public bool SaveOnClose { get; set; }
 
     public void Configure(int size, Func<int, string>? read, Action<string> write,
-        Func<int, int, (string Text, int Next)?> macro)
+        Func<int, int, (string Text, int Next)?> macro, bool newGame = false, bool firstSession = false)
     {
         capacity = Math.Clamp(size, 8192, 57344);
-        History = read?.Invoke(capacity) ?? "";
+        var preferences = runtime.Process.MultiplayerPreferences;
+        bool clear = newGame && preferences.ClearChatNewGame || firstSession && preferences.ClearChatBoot;
+        History = clear ? "" : read?.Invoke(capacity) ?? "";
         log = write;
         readMacro = macro;
     }

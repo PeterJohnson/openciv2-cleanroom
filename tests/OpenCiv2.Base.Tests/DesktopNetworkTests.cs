@@ -1328,6 +1328,43 @@ public sealed class DesktopNetworkTests
             }
             if (turn == 2 && !transfer && opponents == 0 && !assets)
             {
+                Assert.True(remote.CanEditOptions);
+                Assert.False(remote.CanPropose);
+                var optionsFolder = Directory.CreateTempSubdirectory("m6-chat-options-");
+                try
+                {
+                    var options = remote.CurrentOptions;
+                    var storage = new ClassicStorage(optionsFolder.FullName);
+                    int votes = dispatched[106];
+                    Assert.True(remote.ProposeOptions(options with
+                    {
+                        ClearChatOnBoot = true,
+                        DoubleProduction = !options.DoubleProduction
+                    }, storage));
+                    Assert.False(remote.Voting);
+                    Assert.Equal(options.DoubleProduction, remote.CurrentOptions.DoubleProduction);
+                    Assert.Equal(votes, dispatched[106]);
+                    var loaded = new ProcessContext();
+                    Assert.Equal(PreferenceLoadStatus.Success, PreferenceFiles.Load(loaded, new(1024, true), storage));
+                    Assert.True(loaded.MultiplayerPreferences.ClearChatBoot);
+                    Assert.False(loaded.MultiplayerPreferences.ClearChatNewGame);
+                    string History(bool newGame, bool firstSession)
+                    {
+                        remote.Chat.Configure(8192, _ => "previous", _ => { }, (_, _) => null, newGame, firstSession);
+                        return remote.Chat.History;
+                    }
+                    Assert.Empty(History(false, true));
+                    Assert.Equal("previous", History(true, false));
+                    Assert.True(remote.ProposeOptions(options with { ClearChatOnNewGame = true }, storage));
+                    Assert.Empty(History(true, false));
+                    Assert.Equal("previous", History(false, true));
+                    Assert.Equal(PreferenceLoadStatus.Success, PreferenceFiles.Load(loaded, new(1024, true), storage));
+                    Assert.False(loaded.MultiplayerPreferences.ClearChatBoot);
+                    Assert.True(loaded.MultiplayerPreferences.ClearChatNewGame);
+                    Assert.False(local.CurrentOptions.ClearChatOnNewGame);
+                }
+                finally
+                { optionsFolder.Delete(true); }
                 Until(() => second.World.Multiplayer.Saved.Passwords[a.LocalCivilization] == "Example");
                 var folder = Directory.CreateTempSubdirectory("m6-guest-save-");
                 try

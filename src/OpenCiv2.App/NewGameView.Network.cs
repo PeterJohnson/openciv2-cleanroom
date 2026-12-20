@@ -23,6 +23,7 @@ public interface INetworkSetup : IDisposable
     bool CanTransfer { get; }
     bool ScheduleTransfer();
     bool CanPropose { get; }
+    bool CanEditOptions { get; }
     bool Voting { get; }
     int TimerSeconds { get; }
     MultiplayerOptionChoices CurrentOptions { get; }

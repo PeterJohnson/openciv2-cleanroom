@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
@@ -165,7 +166,7 @@ def main():
                 if turn == 1:
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
-                    if (args.chat or args.parley or args.vote) and role == 'host':
+                    if args.options or ((args.chat or args.parley or args.vote) and role == 'host'):
                         def child_window(index, peer):
                             deadline = time.monotonic() + 10
                             while time.monotonic() < deadline:
@@ -227,6 +228,21 @@ def main():
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     original = state['play']['Units']
                     positions = [u['Unit']['Position'] for u in original]
+                    if args.options and role == 'join':
+                        flag = 'ClearChatOnNewGame'
+                        initial = state['networkVote']['CurrentOptions'][flag]
+                        host_flag = read('host')['networkVote']['CurrentOptions'][flag]
+                        driver.activate(window)
+                        driver.play_command(window, wait, 'options.multiplayer')
+                        dialog = child_window(1, 'join')
+                        driver.activate(dialog)
+                        subprocess.run(['import', '-window', str(dialog), str(root / 'options.png')], check=True)
+                        driver.click(dialog, dict(enabled=True, x=22, y=28, width=10, height=10))
+                        driver.click(dialog, dict(enabled=True, x=24, y=136, width=30, height=16))
+                        changed = wait(lambda snapshot: snapshot['networkVote']['CurrentOptions'][flag] != initial)
+                        assert not changed['networkVote']['Voting']
+                        assert read('host')['networkVote']['CurrentOptions'][flag] == host_flag
+                        driver.activate(window)
                     if args.vote and role == 'host':
                         driver.play_command(window, wait, 'timer')
                         dialog = child_window(0, 'host')

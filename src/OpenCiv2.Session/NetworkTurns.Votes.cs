@@ -17,6 +17,7 @@ public sealed partial class NetworkTurns
     public NetworkQuestion? Question { get; private set; }
     public string? VoteNotice { get; private set; }
     public int TimerSeconds => World.Multiplayer.Saved.TurnTimeLimit / 1000;
+    public bool CanEditOptions => Host ? CanPropose : CanSave && Question == null;
     public bool CanPropose => Host && CanSave && !Voting && lobby.Players.All(p => p.Active == 0 || p.Civilization > 0);
     public MultiplayerOptionChoices CurrentOptions => new(runtime.Process.MultiplayerPreferences.ClearChatNewGame,
         runtime.Process.MultiplayerPreferences.ClearChatBoot, World.Multiplayer.Saved.DoubleProduction, World.Multiplayer.Saved.DoubleMovement);
@@ -91,7 +92,7 @@ public sealed partial class NetworkTurns
 
     public bool ProposeOptions(MultiplayerOptionChoices choices, IFileStorage preferences)
     {
-        if (!CanPropose)
+        if (!CanEditOptions)
         { return false; }
         VoteNotice = null;
         var channel = new Channel(this);

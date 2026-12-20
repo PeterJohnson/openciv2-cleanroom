@@ -24,11 +24,15 @@ internal sealed partial class SinglePlayerView
 
     private void EditNetworkSettings(INetworkSetup network, bool changeTime)
     {
-        if (!network.CanPropose || TopLevel.GetTopLevel(this) is not Window parent)
+        bool host = network.CanPropose;
+        bool Editable() => changeTime ? network.CanPropose : network.CanEditOptions && network.CanPropose == host;
+        if (!Editable() || TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
         var body = new StackPanel { Spacing = 10, Margin = new Thickness(18) };
         var options = network.CurrentOptions;
         var seconds = new TextBox { Text = network.TimerSeconds.ToString(), MaxLength = 4 };
+        var fresh = new CheckBox { Content = "Clear chat for a new game", IsChecked = options.ClearChatOnNewGame };
+        var restart = new CheckBox { Content = "Clear chat when starting the application", IsChecked = options.ClearChatOnBoot };
         var movement = new CheckBox { Content = "Double land movement", IsChecked = options.DoubleMovement };
         var production = new CheckBox { Content = "Double production", IsChecked = options.DoubleProduction };
         var message = new TextBlock { TextWrapping = TextWrapping.Wrap };
@@ -39,11 +43,16 @@ internal sealed partial class SinglePlayerView
         }
         else
         {
-            body.Children.Add(movement);
-            body.Children.Add(production);
+            body.Children.Add(fresh);
+            body.Children.Add(restart);
+            if (host)
+            {
+                body.Children.Add(movement);
+                body.Children.Add(production);
+            }
         }
         body.Children.Add(message);
-        var submit = new Button { Content = "Propose", IsDefault = true };
+        var submit = new Button { Content = host ? "Propose" : "Save", IsDefault = true };
         var cancel = new Button { Content = "Cancel", IsCancel = true };
         body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { submit, cancel } });
         var dialog = VoteWindow(changeTime ? "Turn timer" : "Multiplayer options", body);
@@ -54,7 +63,7 @@ internal sealed partial class SinglePlayerView
         cancel.Click += (_, _) => dialog.Close();
         submit.Click += (_, _) =>
         {
-            if (!network.CanPropose)
+            if (!Editable())
             { dialog.Close(); return; }
             if (changeTime)
             {
@@ -68,6 +77,8 @@ internal sealed partial class SinglePlayerView
             {
                 network.ProposeOptions(options with
                 {
+                    ClearChatOnNewGame = fresh.IsChecked == true,
+                    ClearChatOnBoot = restart.IsChecked == true,
                     DoubleMovement = movement.IsChecked == true,
                     DoubleProduction = production.IsChecked == true
                 });

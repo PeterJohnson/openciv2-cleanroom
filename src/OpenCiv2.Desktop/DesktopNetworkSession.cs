@@ -27,6 +27,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     private readonly GameplayRandom random = new(unchecked((ulong)DateTime.UtcNow.Ticks), "network");
     private readonly string directory;
     private readonly string profileName;
+    private readonly HashSet<string> chatProfiles;
+    private readonly ClassicStorage preferences;
     private readonly Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask;
     private readonly ClassicFileState files = new();
     private SinglePlayerDesktopPresentation? view;
@@ -58,12 +60,15 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public void Leave() => connection.Leave();
     public NetworkStart Setup { get; }
 
-    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save,
+    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save, HashSet<string> chatProfiles,
         Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask)
     {
         this.attachTask = attachTask;
         this.directory = directory;
         profileName = name;
+        this.chatProfiles = chatProfiles;
+        Directory.CreateDirectory(directory);
+        preferences = new(directory);
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
         connection = new(address, name, game, remote, now,
@@ -71,6 +76,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         runtime = new(new(), new(1));
         try
         {
+            if (PreferenceFiles.Load(runtime.Process, new(1024, true), preferences) == PreferenceLoadStatus.Input)
+            { throw new IOException("Could not read multiplayer preferences."); }
             Setup = new(runtime, connection.Inbox, connection.Lobby, remote == null,
                 random, content);
             if (save != null)
@@ -125,6 +132,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public bool Resynchronize() => turns?.Resynchronize() == true;
     public bool CanTransfer => turns?.CanTransfer == true;
     public bool ScheduleTransfer() => turns?.ScheduleTransfer() == true;
+    public bool CanEditOptions => turns?.CanEditOptions == true;
     public bool CanPropose => turns?.CanPropose == true;
     public bool Voting => turns?.Voting == true;
     public int TimerSeconds => turns!.TimerSeconds;
@@ -132,7 +140,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkQuestion? Question => turns?.Question;
     public string? VoteNotice => turns?.VoteNotice;
     public bool ProposeTimer(int seconds) => turns!.ProposeTimer(seconds);
-    public bool ProposeOptions(MultiplayerOptionChoices choices) => turns!.ProposeOptions(choices, new ClassicStorage(directory));
+    public bool ProposeOptions(MultiplayerOptionChoices choices) => turns!.ProposeOptions(choices, preferences);
     public void CancelVote() => turns!.CancelVote();
     public bool ReplyVote(NetworkQuestion question, bool accepted) => turns!.ReplyVote(question, accepted);
     public NetworkParley? Parley => turns?.Parley;
@@ -224,7 +232,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
                 };
             }, Recipient,
             hall, connection.Inbox, connection.Lobby, Setup.Image);
-        turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro);
+        turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro,
+            newGame: !Setup.Restored, firstSession: chatProfiles.Add(chatFiles.DirectoryPath));
         turns.Draw += presentation.DrawRemote;
         turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
@@ -266,7 +275,11 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
 
     public void Dispose()
     {
-        turns?.Chat.LogSession();
+        if (turns != null)
+        {
+            PreferenceFiles.Save(runtime.Process, preferences);
+            turns.Chat.LogSession();
+        }
         turns?.Dispose();
         resources?.Dispose();
         Setup.Dispose();
