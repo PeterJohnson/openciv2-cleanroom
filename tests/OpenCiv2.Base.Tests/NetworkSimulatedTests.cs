@@ -90,11 +90,30 @@ public sealed partial class DesktopNetworkTests
         }
     }
 
+    [Fact]
+    public void ServerPathRetainsClassicTails()
+    {
+        var bytes = new NetworkGamePath(-1, "Campaign.NET", "Scenarios").Packet();
+        bytes[277] = 0xaa;
+        bytes[539] = 0x55;
+        var path = NetworkGamePath.Decode(Messages.Decode(bytes));
+        Assert.Equal(-1, path.Kind);
+        Assert.Equal("Campaign.NET", path.Filename);
+        Assert.Equal("Scenarios", path.Subdirectory);
+        Assert.Equal(bytes, path.Packet());
+        var renamed = path with { Filename = "A" };
+        Assert.Equal((byte)'m', renamed.Packet()[20]);
+        Assert.Throws<ArgumentException>(() => (path with { Filename = new string('a', 260) }).Packet());
+        bytes.AsSpan(278).Fill(1);
+        Assert.Throws<OpenCiv2.IO.DecodeException>(() => NetworkGamePath.Decode(Messages.Decode(bytes)));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     [InlineData(false, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false)
+    [InlineData(false, false, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -139,7 +158,17 @@ public sealed partial class DesktopNetworkTests
 
         Until(() => guest.Lobby.Answer != null);
         Assert.True(a.CanStart);
+        if (missingScenario)
+        { host.Lobby.GamePath = new(2, "Campaign.SCN", "Missing"); }
         a.Start(simultaneous, chatFromStart: true);
+        if (missingScenario)
+        {
+            Until(() => b.ChoiceFailure != null && !b.Canceling && host.Lobby.Count == 1);
+            Assert.Contains("Missing", b.ChoiceFailure);
+            Assert.False(b.Choosing);
+            Assert.Equal(0, host.Lobby.Claimed);
+            return;
+        }
         Until(() => b.Choosing);
         int shared = a.Choices().First().Leader;
         a.Choose(shared, "Ada");

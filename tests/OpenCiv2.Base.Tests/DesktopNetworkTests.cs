@@ -2283,6 +2283,9 @@ public sealed partial class DesktopNetworkTests
         a.Start();
         Until(() => b.Choosing);
         Assert.True(b.Restored);
+        Assert.Equal(1, guest.Lobby.GamePath.Kind);
+        Assert.Equal("network.NET", guest.Lobby.GamePath.Filename);
+        Assert.Empty(guest.Lobby.GamePath.Subdirectory);
         a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
         if (!guestFile)
         {

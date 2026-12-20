@@ -27,7 +27,10 @@ try
                 encoded.Write(Wire.EncodeFrame(frame.Tag, frame.Payload, frame.Padding)); ++frames;
                 if (frame.Payload.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(frame.Payload) == Messages.Magic)
                 {
-                    if (!Messages.Encode(Messages.Decode(frame.Payload)).AsSpan().SequenceEqual(frame.Payload))
+                    var packet = Messages.Decode(frame.Payload);
+                    if (packet.Header.Kind == 6 && !NetworkGamePath.Decode(packet).Packet().AsSpan(16).SequenceEqual(frame.Payload[16..]))
+                        throw new InvalidOperationException("ServerPath bytes differ");
+                    if (!Messages.Encode(packet).AsSpan().SequenceEqual(frame.Payload))
                         throw new InvalidOperationException("Application message bytes differ");
                     ++messages;
                 }

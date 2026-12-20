@@ -30,7 +30,7 @@ public sealed partial class NetworkTurns
         { return; }
         inbox.Send(sender, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0));
         lobby.PublishList();
-        NetworkStart.SendProfile(runtime, inbox, image, events, sender);
+        NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender);
     }
 
     private void QueueJoin(ushort sender, NetworkPlayerInfo info)

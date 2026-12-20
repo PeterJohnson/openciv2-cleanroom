@@ -383,7 +383,7 @@ internal sealed partial class NewGameView
                                 controls["network-reject"].IsEnabled = !connection.Rejecting;
                                 controls["network-start"].IsEnabled = setup.CanStart && !connection.Rejecting;
                             }
-                            if (!reviewed)
+                            if (!reviewed && setup.ChoiceFailure == null)
                             {
                                 if (setup.JoiningProfile() is not { } summary)
                                 { return; }

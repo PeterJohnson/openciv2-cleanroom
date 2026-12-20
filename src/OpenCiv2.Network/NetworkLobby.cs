@@ -55,6 +55,7 @@ public sealed partial class NetworkLobby
     public bool Handoff { get; set; }
     public ushort Claimed { get; private set; }
     public byte Humans { get; set; }
+    public NetworkGamePath GamePath { get; set; } = new(0, "", "");
     public GameAdvertisement? Answer { get; private set; }
     public Func<GameAdvertisement>? Information { get; init; }
 

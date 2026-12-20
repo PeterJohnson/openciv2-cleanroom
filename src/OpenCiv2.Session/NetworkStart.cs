@@ -107,6 +107,9 @@ public sealed class NetworkStart : IDisposable
         {
             throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations.");
         }
+        var pathInfo = new NetworkGamePath(1, files.LoadedFilename, files.RememberedSubdirectory);
+        _ = pathInfo.Packet();
+        lobby.GamePath = pathInfo;
         NetworkEvents.Capture(world.Events, events);
         world.Globals.Multiplayer = GameMode.Tcp;
         world.Globals.HumanPlayers = default;
@@ -188,16 +191,14 @@ public sealed class NetworkStart : IDisposable
         Phase = 1;
         Send(40, 1);
         inbox.ResetCounts();
-        SendProfile(runtime, inbox, image, events, 255);
+        SendProfile(runtime, inbox, image, events, lobby.GamePath, 255);
         choosing = true;
     }
 
     internal static void SendProfile(SessionRuntime runtime, MessageInbox inbox, NetworkWorldImage image,
-        byte[] events, ushort destination)
+        byte[] events, NetworkGamePath path, ushort destination)
     {
-        byte[] path = new byte[540];
-        Messages.InitializeHeader(path, 6, 540);
-        inbox.Send(destination, path);
+        inbox.Send(destination, path.Packet());
         image.CaptureJoin(runtime, events);
         inbox.Send(destination, image.Packet(ImageKind.Join));
     }
@@ -354,6 +355,9 @@ public sealed class NetworkStart : IDisposable
         }
         switch (message.Header.Kind)
         {
+            case 6:
+                lobby.GamePath = NetworkGamePath.Decode(message);
+                break;
             case >= 23 and <= 30 or >= 33 and <= 36 or 51:
                 image.ReceiveRules(runtime, message);
                 break;
@@ -374,6 +378,12 @@ public sealed class NetworkStart : IDisposable
                 }
                 if (message.Header.Kind == 9)
                 {
+                    // Never resolve a peer-supplied directory against the local filesystem.
+                    if (lobby.GamePath is { Kind: > 0, Subdirectory.Length: > 0 } path)
+                    {
+                        FailChoice($"Scenario data unavailable for {path.Subdirectory}.");
+                        return;
+                    }
                     Restored = runtime.World.Multiplayer.Saved.ResumeCiv != 0 || Phase >= 2;
                     if (Restored)
                     {
