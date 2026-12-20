@@ -22,7 +22,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     {
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
-        connection = new(address, name, game, remote, now);
+        connection = new(address, name, game, remote, now,
+            captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE"));
         runtime = new(new(), new(1));
         try
         {

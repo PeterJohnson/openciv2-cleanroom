@@ -9,11 +9,15 @@ namespace OpenCiv2.Platform.Native;
 /// <summary>N05 §§2–7. Single-dispatcher IPv4 provider. Pump during modal UI as well as ordinary play.</summary>
 public sealed class DesktopNetwork : IDisposable
 {
-    private sealed class Writer(Socket socket) : ISocketTransport
+    private sealed class Writer(Socket socket, string? prefix) : ISocketTransport
     {
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
         {
             var sent = socket.Send(bytes, SocketFlags.None, out var error);
+            if (sent > 0 && prefix != null)
+            {
+                File.AppendAllBytes(prefix + "-tx.bin", bytes[..sent]);
+            }
             return new(sent, error switch
             {
                 Error.Success => SendError.None,
@@ -24,6 +28,28 @@ public sealed class DesktopNetwork : IDisposable
                 Error.IsConnected => SendError.IsConnected,
                 _ => SendError.Fatal
             });
+        }
+    }
+
+    private readonly string? captureDirectory;
+    private readonly Dictionary<Socket, string> captures = new();
+
+    private Writer CreateWriter(Socket socket)
+    {
+        if (captureDirectory == null)
+        {
+            return new(socket, null);
+        }
+        string prefix = Path.Combine(captureDirectory, $"tcp-{Guid.NewGuid():N}");
+        captures.Add(socket, prefix);
+        return new(socket, prefix);
+    }
+
+    private void RecordDatagram(string direction, ReadOnlySpan<byte> bytes)
+    {
+        if (captureDirectory != null)
+        {
+            File.WriteAllBytes(Path.Combine(captureDirectory, $"udp-{Guid.NewGuid():N}-{direction}.bin"), bytes);
         }
     }
 
@@ -44,8 +70,9 @@ public sealed class DesktopNetwork : IDisposable
         NoDelay = true
     };
 
-    public DesktopNetwork(bool host, int port = 4993, int discoveryPort = 4994)
+    public DesktopNetwork(bool host, int port = 4993, int discoveryPort = 4994, string? captureDirectory = null)
     {
+        this.captureDirectory = captureDirectory;
         Peers = new(host);
         Peers.Retired += Retire;
         try
@@ -85,11 +112,12 @@ public sealed class DesktopNetwork : IDisposable
             {
                 connecting = true;
             }
-            Peers.Connect(new Writer(socket), now, timeout);
+            Peers.Connect(CreateWriter(socket), now, timeout);
             sockets[0] = socket;
         }
         catch
         {
+            captures.Remove(socket);
             socket.Dispose();
             throw;
         }
@@ -99,7 +127,11 @@ public sealed class DesktopNetwork : IDisposable
     {
         var bytes = Wire.EncodeDatagram(header, (uint)payload.Length, payload, new byte[516]);
         try
-        { return udp.SendTo(bytes, destination ?? new IPEndPoint(IPAddress.Broadcast, DiscoveryPort)); }
+        {
+            int sent = udp.SendTo(bytes, destination ?? new IPEndPoint(IPAddress.Broadcast, DiscoveryPort));
+            RecordDatagram("tx", bytes.AsSpan(0, sent));
+            return sent;
+        }
         catch (SocketException) { return -1; }
     }
 
@@ -110,6 +142,7 @@ public sealed class DesktopNetwork : IDisposable
         try
         { count = udp.ReceiveFrom(buffer, ref sender); }
         catch (SocketException) { return; }
+        RecordDatagram("rx", buffer.AsSpan(0, count));
         if (count is >= 4 and <= 516)
         {
             BroadcastReceived?.Invoke((IPEndPoint)sender, Wire.DecodeDatagram(buffer.AsSpan(0, count)));
@@ -126,9 +159,10 @@ public sealed class DesktopNetwork : IDisposable
         {
             socket.Blocking = false;
             socket.NoDelay = true;
-            int id = Peers.BeginAccept(new Writer(socket), now);
+            int id = Peers.BeginAccept(CreateWriter(socket), now);
             if (id < 0)
             {
+                captures.Remove(socket);
                 socket.Dispose();
             }
             else
@@ -138,6 +172,7 @@ public sealed class DesktopNetwork : IDisposable
         }
         catch
         {
+            captures.Remove(socket);
             socket.Dispose();
             throw;
         }
@@ -225,6 +260,10 @@ public sealed class DesktopNetwork : IDisposable
                     }
                     else
                     {
+                        if (captures.TryGetValue(socket, out string? prefix))
+                        {
+                            File.AppendAllBytes(prefix + "-rx.bin", buffer.AsSpan(0, count));
+                        }
                         Peers.Receive(id, buffer.AsSpan(0, count), now);
                     }
                 }
@@ -241,7 +280,11 @@ public sealed class DesktopNetwork : IDisposable
             connecting = false;
         }
 
-        sockets[id]?.Dispose();
+        if (sockets[id] is { } socket)
+        {
+            captures.Remove(socket);
+            socket.Dispose();
+        }
         sockets[id] = null;
     }
 

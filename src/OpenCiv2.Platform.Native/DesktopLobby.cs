@@ -18,11 +18,11 @@ public sealed class DesktopLobby : IDisposable
     private uint queryStart;
 
     public DesktopLobby(string localAddress, string player, string game, string? remote, uint now,
-        int port = 4993, int discoveryPort = 4994)
+        int port = 4993, int discoveryPort = 4994, string? captureDirectory = null)
     {
         address = IPAddress.Parse(localAddress).ToString();
         host = remote == null;
-        network = new(host, port, discoveryPort);
+        network = new(host, port, discoveryPort, captureDirectory);
         try
         {
             inbox = new(network.Peers, new());
