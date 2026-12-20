@@ -64,8 +64,15 @@ public sealed partial class NetworkTurns
     {
         if (Host || !ReferenceEquals(Question, question))
         { return false; }
+        if (!inbox.Send(0, Messages.EncodeArguments(question.Kind == 64 ? 86u : 87u, [accept ? 1 : 2, 0, 0, 0, 0, 0], [], 0)))
+        {
+            VoteNotice = "Could not send your vote. Please try again.";
+            return false;
+        }
+        // An accepted queue entry counts as a reply. N03 counts duplicates.
         Question = null;
-        return inbox.Send(0, Messages.EncodeArguments(question.Kind == 64 ? 86u : 87u, [accept ? 1 : 2, 0, 0, 0, 0, 0], [], 0));
+        VoteNotice = null;
+        return true;
     }
 
     private void CountVote(ArgumentMessage message)

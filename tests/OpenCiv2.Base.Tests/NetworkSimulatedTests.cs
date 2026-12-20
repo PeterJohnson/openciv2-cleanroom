@@ -425,10 +425,15 @@ public sealed partial class DesktopNetworkTests
     public void RejectTransferPacket(bool simultaneous, int kind) =>
         RunProvider(simultaneous, rejectTransfer: (uint)kind);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RetryRejectedVoteReply(bool simultaneous) => RunProvider(simultaneous, rejectReply: true);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
-        bool? rejectRelink = null, uint? rejectTransfer = null)
+        bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1272,6 +1277,40 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(simultaneous ? new uint[] { 139, 141, 142 } : [22], signals.Order());
         Assert.Equal(simultaneous, aborted == 0);
         Assert.True(guest.Output.Blocks > 0);
+        if (rejectReply)
+        {
+            guest.Output.Immediate = true;
+            foreach (bool timer in new[] { true, false })
+            {
+                uint reply = timer ? 86u : 87u;
+                int previous = host.Inbox.Received(reply);
+                Assert.True(timer ? local.ProposeTimer(60) :
+                    local.ProposeOptions(local.CurrentOptions with { DoubleMovement = true }, new BufferedHallStorage()));
+                Until(() => remote.Question != null);
+                var pending = remote.Question!;
+                guest.Output.RejectKind = reply;
+                Assert.False(remote.ReplyVote(pending, false));
+                Assert.Null(guest.Output.RejectKind);
+                Assert.Same(pending, remote.Question);
+                Assert.Contains("vote", remote.VoteNotice);
+                guest.Output.Immediate = timer;
+                guest.Output.Held = !timer;
+                Assert.True(remote.ReplyVote(pending, true));
+                Assert.Null(remote.Question);
+                Assert.Null(remote.VoteNotice);
+                Assert.False(remote.ReplyVote(pending, false));
+                guest.Output.Held = false;
+                Until(() =>
+                {
+                    local.PumpClock();
+                    return !local.Voting && remote.VoteNotice != null &&
+                        (timer ? remote.TimerSeconds == 60 : remote.CurrentOptions.DoubleMovement);
+                });
+                Assert.Equal(previous + 1, host.Inbox.Received(reply));
+                Assert.Contains("approved", remote.VoteNotice);
+            }
+            return;
+        }
         // A fragmented Units packet arrives on its own provider event, before
         // the priority option message can overtake it in the receive queue.
         byte standard = first.Process.Rules.Definitions.Units[0].Movement;
