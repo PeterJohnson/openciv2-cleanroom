@@ -26,6 +26,14 @@ public sealed partial class NetworkLobby
     public sealed record Roster(int Count, LobbyPlayer[] Players, int[] Mappings);
     public Roster Snapshot() => new(Count, players.ToArray(), mappings.ToArray());
 
+    public bool Rejoin(string server, uint now)
+    {
+        // Native open starts an asynchronous connect. The old connection ID
+        // cannot authorize resumed traffic before the new XDaemon greeting.
+        Connection = -1;
+        return Reopen?.Invoke(server, now) == true;
+    }
+
     public bool BecomeHost(uint now, Roster saved)
     {
         if (Reopen?.Invoke(null, now) != true)

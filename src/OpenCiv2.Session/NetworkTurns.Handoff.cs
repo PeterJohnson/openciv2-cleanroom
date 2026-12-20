@@ -5,7 +5,7 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
-    private enum Transfer { None, Acks, Drain, Quit, Start, List, Rejoin, Rebind, Publish }
+    private enum Transfer { None, Acks, Drain, Quit, Start, List, Rejoin, Greeting, Rebind, Publish }
     private Transfer transfer;
     private NetworkLobby.Roster? savedRoster;
     private PeerTransport.Flush? transferFlush;
@@ -179,12 +179,20 @@ public sealed partial class NetworkTurns
                 {
                     return;
                 }
-                if (lobby.Reopen?.Invoke(savedRoster!.Players[0].Address, now) != true)
+                if (!lobby.Rejoin(savedRoster!.Players[0].Address, now))
                 {
                     FailTransfer();
                     return;
                 }
-                FinishTransfer();
+                transfer = Transfer.Greeting;
+                goto case Transfer.Greeting;
+            case Transfer.Greeting:
+                if (lobby.Connection >= 0)
+                {
+                    // The retained PlayerList count from the old host suffices
+                    // under N01 §12. Do not require an extra list or query.
+                    FinishTransfer();
+                }
                 return;
             case Transfer.Rebind:
                 if (lobby.Awaited > 0 && !expired)

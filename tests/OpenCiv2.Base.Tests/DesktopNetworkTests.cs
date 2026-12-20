@@ -1461,12 +1461,49 @@ public sealed class DesktopNetworkTests
         Assert.True(c.Restored);
         var available = Assert.Single(c.Choices()).Leader;
         if (reconnect) { Assert.Equal(b.LocalCivilization, available); }
+        Action? privateReply = null;
+        Func<bool>? resolved = null;
+        if (!reconnect)
+        {
+            first.World.NetworkDecisions!.Rates(b.LocalCivilization, false);
+            Until(() => successor.Inbox.Received(157) == 1, "rate request");
+            var player = remote.Player!;
+            var decision = player.Submit(new(NetworkTurns.Advance, new([])));
+            Until(() =>
+            {
+                second.AdvanceOne();
+                decision = player.Result(decision.Correlation.Command)!;
+                return decision.Interaction != null;
+            }, "private rates");
+            var id = decision.Interaction!.Id;
+            privateReply = () =>
+            {
+                Assert.True(player.Reply(id, 1).Accepted);
+                second.AdvanceOne();
+                Assert.Equal(CommandStatus.Pending, player.Result(decision.Correlation.Command)!.Status);
+            };
+            resolved = () =>
+            {
+                second.AdvanceOne();
+                decision = player.Result(decision.Correlation.Command)!;
+                if (!decision.Status.Terminal()) { return false; }
+                Assert.Equal(CommandStatus.Completed, decision.Status);
+                Assert.False(player.Reply(id, 1).Accepted);
+                return true;
+            };
+        }
         c.Choose(available, reconnect ? "Lee" : "Pat");
         Until(() => reconnect ? local.Joining : remote.Joining, "hold");
         Assert.False(reconnect ? local.CanSave : remote.CanSave);
+        privateReply?.Invoke();
         Until(() => c.Ready && !remote.Joining && !local.Joining, "transfer");
         c.Dispose();
         using var late = Play(third, other, c, last, () => now);
+        if (resolved != null)
+        {
+            Until(resolved, "resolve retained rates");
+            Assert.Equal(0, other.Inbox.Received(157));
+        }
         playing.Add((third, late));
         Assert.Equal(first.World.Globals.Turn, third.World.Globals.Turn);
         Assert.Equal(first.World.Entities.Units.End, third.World.Entities.Units.End);
@@ -1488,8 +1525,10 @@ public sealed class DesktopNetworkTests
         Assert.True(late.Player!.ObserveSinglePlayer()!.CanAct);
     }
 
-    [Fact]
-    public void ThirdPeerReconnectsToPromotedHost()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer)
     {
         uint now = 0;
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
@@ -1585,8 +1624,35 @@ public sealed class DesktopNetworkTests
             Assert.Equal(CommandStatus.Completed, command.Status);
         }
         Run(first, original, NetworkTurns.Advance);
+        var deciding = promoteDecidingPlayer ? second : third;
+        var participant = (promoteDecidingPlayer ? promoted : remaining).Player!;
+        var destination = promoteDecidingPlayer ? successor : other;
+        var bystander = promoteDecidingPlayer ? other : successor;
+        int civ = deciding.World.Multiplayer.LocalHuman;
+        first.World.NetworkDecisions!.Government(civ, true);
+        Until(() => destination.Inbox.Received(159) == 1, "private decision");
+        var decision = participant.Submit(new(NetworkTurns.Advance, new([])));
+        Until(() =>
+        {
+            deciding.AdvanceOne();
+            decision = participant.Result(decision.Correlation.Command)!;
+            return decision.Interaction != null;
+        }, "government");
+        var pending = decision.Interaction!.Id;
+        Assert.Equal(0, bystander.Inbox.Received(159));
+        var priorGovernment = deciding.World.Civilizations[civ].Government;
+        Assert.NotEqual(2, (int)priorGovernment);
         Assert.True(original.ScheduleTransfer());
         Run(first, original, NetworkTurns.EndTurn);
+        Until(() => promoted.Transferring && remaining.Transferring, "handoff started");
+        Assert.True(participant.Reply(pending, 2).Accepted);
+        Assert.False(participant.Reply(pending, 3).Accepted);
+        for (int i = 0; i < 3; i++)
+        {
+            deciding.AdvanceOne();
+            Assert.Equal(priorGovernment, deciding.World.Civilizations[civ].Government);
+            Assert.Equal(CommandStatus.Pending, participant.Result(decision.Correlation.Command)!.Status);
+        }
         Until(() => original.Stopped && second.World.Multiplayer.NetworkHost &&
             !promoted.Transferring && !remaining.Transferring && other.Lobby.LocalSlot == 1, "reconnect");
         Assert.False(promoted.Stopped);
@@ -1594,6 +1660,26 @@ public sealed class DesktopNetworkTests
         Assert.Equal(2, successor.PlayerCount);
         Assert.Equal(1, successor.Lobby.Mappings[c.LocalCivilization]);
         Assert.Equal(0, other.Lobby.Mappings[b.LocalCivilization]);
+        Assert.True(other.Lobby.Connection > 0);
+        int ratePrompts = 0;
+        Until(() =>
+        {
+            deciding.AdvanceOne();
+            decision = participant.Result(decision.Correlation.Command)!;
+            if (decision.Interaction is { } rates)
+            {
+                ratePrompts++;
+                Assert.True(participant.Reply(rates.Id, 1).Accepted);
+            }
+            return decision.Status.Terminal();
+        }, "resume private decision");
+        Assert.Equal(CommandStatus.Completed, decision.Status);
+        Assert.Equal(1, ratePrompts);
+        Until(() => (int)second.World.Civilizations[civ].Government == 2 &&
+            (int)third.World.Civilizations[civ].Government == 2, "government replicated");
+        Assert.Equal(priorGovernment, first.World.Civilizations[civ].Government);
+        Assert.False(participant.Reply(pending, 2).Accepted);
+        Assert.Equal(0, bystander.Inbox.Received(159));
         Run(second, promoted, NetworkTurns.Advance);
         Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
         Run(second, promoted, NetworkTurns.EndTurn);

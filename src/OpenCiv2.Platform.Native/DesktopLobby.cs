@@ -79,7 +79,7 @@ public sealed class DesktopLobby : IDisposable
                     return;
                 }
                 lobby.Connected(id);
-                queryPending = true;
+                queryPending = !lobby.Handoff;
             };
             network.Peers.Lost += id =>
             {

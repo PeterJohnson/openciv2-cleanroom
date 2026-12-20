@@ -500,8 +500,21 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         private IContinuation? child;
         private bool remote;
+        private OperationInput? deferredReply;
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
+            // An off-turn decision belongs to this process and controller.
+            // A reply accepted during migration must use the replacement host.
+            if (remote && !owner.Stopped && (owner.Transferring || owner.Joining))
+            {
+                deferredReply ??= input;
+                return new(CommandStatus.Pending) { ReadyToContinue = true };
+            }
+            if (deferredReply != null)
+            {
+                input = deferredReply;
+                deferredReply = null;
+            }
             while (!owner.Stopped)
             {
                 if (child == null && owner.callbackPrompt != null)
