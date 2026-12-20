@@ -238,6 +238,7 @@ internal static class DesktopBundledContentChecks
                     Require(exitRequests == 1 && dialog.Model?.Identity == founding && dialog.TextEditor.Text == "Rome",
                         "Quit during a decision requests desktop confirmation without answering it");
                 }
+                Require(!Find(view, "single-player.advisors").IsEnabled, "advisor switches cannot interrupt founding");
                 Require(!owner.CanSave && !Find(view, "single-player.save").IsEnabled, "unsupported pending founding still rejects Save");
                 Click(dialog.Choices[0]); Tick();
                 while (dialog.IsVisible) { Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]); Tick(); }
@@ -382,6 +383,20 @@ internal static class DesktopBundledContentChecks
                 var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
                 Require(advisors.Report is not null, "prepared advisor opens after city management");
                 Snapshot("advisor");
+                foreach (var (code, kind) in new[] { ("502", AdvisorKind.Military), ("504", AdvisorKind.Attitudes),
+                    ("505", AdvisorKind.Trade), ("506", AdvisorKind.Science), ("508", AdvisorKind.Casualties), ("501", AdvisorKind.CityStatus) })
+                {
+                    ulong beforeSwitch = owner.Player.SubmissionCursor;
+                    AdvisorMenu(code);
+                    Require(advisors.Report?.Kind == kind && owner.Player.SubmissionCursor == beforeSwitch + 1 &&
+                        !Find(view, "single-player.end").IsEnabled, "direct advisor switch prepares only " + kind);
+                }
+                AdvisorMenu("500");
+                Require(!advisors.IsVisible && dialog.Council is not null, "the High Council replaces City Status");
+                AdvisorMenu("503");
+                Require(ForeignDisplay.Read(dialog.Model?.Spec) is not null, "the Foreign Minister replaces the High Council");
+                AdvisorMenu("505");
+                Require(advisors.Report?.Kind == AdvisorKind.Trade && !dialog.IsVisible, "Trade replaces the Foreign Minister");
                 Click(advisors.Controls["close"]); Tick();
                 MenuAction("encyclopedia"); Tick();
                 var book = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
@@ -696,6 +711,14 @@ internal static class DesktopBundledContentChecks
                 view.Width = 1100; view.Height = 900; view.Measure(new(1100, 900)); view.Arrange(new(0, 0, 1100, 900)); view.UpdateLayout(); Dispatcher.UIThread.RunJobs();
                 using var bitmap = new RenderTargetBitmap(new(1100, 900), new(96, 96)); bitmap.Render(window);
                 bitmap.Save(Path.Combine(output, mode + "-" + name + ".png"), PngBitmapEncoderOptions.Default);
+            }
+            void AdvisorMenu(string code)
+            {
+                var item = view.GetLogicalDescendants().OfType<MenuItem>().Single(m =>
+                    AutomationProperties.GetAutomationId(m) == "single-player.menu/classic.ADVISORS/" + code);
+                Require(item.IsEnabled, "advisor menu item " + code + " is enabled");
+                Click(item);
+                Tick();
             }
             void MenuAction(string control)
             {

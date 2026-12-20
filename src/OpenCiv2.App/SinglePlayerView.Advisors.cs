@@ -12,6 +12,27 @@ internal sealed partial class SinglePlayerView
     private (ClientIdentity? Observer, CommandId Id, AdvisorReport Report, AdvisorView.Bookmark Bookmark)? actionReturn;
     private bool searched;
     private CommandId? advisorCommand;
+    private (CommandCorrelation Closing, Action Open)? pendingAdvisor;
+    private static bool IsAdvisorCommand(string id) =>
+        id is "advisors" or SinglePlayerSession.Council or SinglePlayerSession.Foreign;
+
+    private bool CanSwitchAdvisor => pendingAdvisor is null && !encyclopedia.IsVisible &&
+        (advisors.IsVisible && AdvisorAccess && advisorCommand is null && panel.View.SinglePlayer?.CanAct == true ||
+         // A council invited during turn processing belongs to that turn.
+         panel.View.SinglePlayer?.InputRequired == true && dialog.IsVisible && dialog.AdvisorCloseChoice is not null &&
+         dialog.Model?.Identity.Interaction == panel.View.Command?.Interaction?.Id);
+
+    private void ResumeAdvisorSwitch()
+    {
+        if (pendingAdvisor is not { } next)
+        { return; }
+        var command = panel.View.Command;
+        if (command?.Correlation == next.Closing && command.Status == CommandStatus.Pending)
+        { return; }
+        pendingAdvisor = null;
+        if (command?.Correlation == next.Closing && command.Status == CommandStatus.Completed)
+        { next.Open(); }
+    }
     private ClientIdentity? advisorObserver;
     private ulong? advisorRevision;
     private ulong? CurrentAdvisorRevision => panel.View.Map?.Revision ?? panel.View.Units?.Observation.Revision;
@@ -32,6 +53,12 @@ internal sealed partial class SinglePlayerView
         if (encyclopedia.IsVisible && encyclopediaInteraction is null && owner.Ready && !owner.Stopped && boundPlayer is not null
             && encyclopediaObserver == panel.View.Identity && encyclopediaRevision == CurrentAdvisorRevision)
         { return !owner.Busy; }
+        if (pendingAdvisor is { } next)
+        {
+            try
+            { return boundPlayer?.Result(next.Closing.Command)?.Status.Terminal() == true; }
+            catch (AccessException) { pendingAdvisor = null; return false; }
+        }
         if (actionReturn is { } search && search.Observer == panel.View.Identity)
         {
             try
@@ -53,6 +80,7 @@ internal sealed partial class SinglePlayerView
         returnToAdvisor = null;
         restoreReportRow = null;
         actionReturn = null;
+        pendingAdvisor = null;
         advisors.Conceal();
         advisorCommand = null;
         advisorObserver = null;

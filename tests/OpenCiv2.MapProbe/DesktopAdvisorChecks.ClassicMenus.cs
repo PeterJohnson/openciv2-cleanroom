@@ -441,6 +441,10 @@ internal static partial class DesktopAdvisorChecks
                 cursor = game.Player.SubmissionCursor;
                 Press(view, Key.R, "r");
                 Require(game.Player.SubmissionCursor == cursor, "report owns keyboard input");
+                Require(Press(report, Key.F2), "F2 handled in City Status");
+                for (int i = 0; i < 1000 && report.Report?.Kind != AdvisorKind.Military; ++i) view.Tick(false);
+                Require(report.Report?.Kind == AdvisorKind.Military && game.Player.SubmissionCursor == cursor + 1,
+                    "F2 switches directly to Military once");
                 Click((Button)report.Controls["close"]);
                 view.Tick(false);
                 ClickMenuItem(OpenClassicMenu(view, "VIEW", 0x302));

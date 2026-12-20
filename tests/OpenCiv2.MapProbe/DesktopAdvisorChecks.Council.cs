@@ -36,6 +36,8 @@ internal static partial class DesktopAdvisorChecks
             Click(dialog.Choices[0]);
             for (int i = 0; i < 100 && dialog.Council is null; i++) view.Tick(false);
             Require(dialog.Council is not null && dialog.Choices.Count == 6, "invited audience opens the retained council");
+            view.Tick(false);
+            Require(!Find(view, "single-player.advisors").IsEnabled, "an invited council stays with its turn until dismissed");
             Click(dialog.Choices[5]);
             for (int i = 0; i < 100 && dialog.Council is not null; i++) view.Tick(false);
             Require(dialog.Council is null, "dismissed meeting releases invited portraits");
@@ -114,6 +116,16 @@ internal static partial class DesktopAdvisorChecks
             Click(dialog.Choices[native ? 5 : 0]); view.Tick(false);
             Require(!dialog.IsVisible, "council closes through its normal reply");
             Require(game.Player.SubmissionCursor == cursor + 1, "category replies do not submit competing commands");
+            if (!native)
+            {
+                Click(Find(view, "single-player." + LocalGameplaySession.Council));
+                for (int i = 0; i < 100 && !dialog.IsVisible; ++i) view.Tick(false);
+                Require(dialog.Council is not null && dialog.Choices.Count == 1, "stock report has a single Continue choice");
+                Click(Find(view, "single-player.advisors"));
+                var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+                for (int i = 0; i < 100 && report.Report is null; ++i) view.Tick(false);
+                Require(!dialog.IsVisible && report.Report?.Kind == AdvisorKind.CityStatus, "stock council switches to City Status");
+            }
             if (native)
             {
                 runtime.World.Globals.GameOptions.CheatMode = true;

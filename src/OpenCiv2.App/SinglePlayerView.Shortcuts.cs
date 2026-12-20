@@ -63,14 +63,22 @@ internal sealed partial class SinglePlayerView
         }
         // Menu commands that can run with the map disabled still go through
         // dispatch so an overlay cannot bypass the current player's checks.
-        if (!e.Handled && e.Key == Key.Q && e.KeyModifiers == KeyModifiers.Control &&
-            playLayer.IsEffectivelyEnabled && !gameMenu.IsOpen && CanQuit &&
+        if (!e.Handled && playLayer.IsEffectivelyEnabled && !gameMenu.IsOpen &&
+            (e.Key == Key.Q && e.KeyModifiers == KeyModifiers.Control && CanQuit || CanSwitchAdvisor) &&
             (e.Source == sender || e.Source == this || e.Source is Control origin && this.IsVisualAncestorOf(origin)))
         {
-            e.Handled = true;
-            if (heldShortcuts.Add(e.Key))
-            { DispatchCommand(SinglePlayerSession.Quit, menuGeneration, null, null, CurrentMenuContext()); }
-            return;
+            int shortcut = ShortcutCommand(e);
+            if (PlayControl(shortcut) is { } target &&
+                (target == SinglePlayerSession.Quit || shortcut is >= 0x500 and < 0x600 && IsAdvisorCommand(target)))
+            {
+                e.Handled = true;
+                if (heldShortcuts.Add(e.Key))
+                {
+                    var action = CommandRoute(shortcut, target, e.KeyModifiers);
+                    DispatchCommand(target, menuGeneration, action.Route, action.Available, CurrentMenuContext(), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                }
+                return;
+            }
         }
         // A pending decision still allows its authorized Save Game command.
         if (!e.Handled && e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control &&

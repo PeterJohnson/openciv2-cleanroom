@@ -1643,6 +1643,7 @@ internal sealed partial class SinglePlayerView : UserControl
             owner.RetireCommand(completed.Correlation.Command);
             FinishStackDeletion(completed);
         }
+        ResumeAdvisorSwitch();
         if (!paused && !pauseForControl && editor?.IsVisible != true)
         { automation?.Tick(); }
         panel.Refresh();

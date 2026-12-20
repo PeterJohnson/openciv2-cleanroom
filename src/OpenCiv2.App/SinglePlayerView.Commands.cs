@@ -208,6 +208,7 @@ internal sealed partial class SinglePlayerView
         var seats = owner as HotseatDesktopGame;
         bool local = seats is { Stopped: false } && seats.Game.CanSave && boundPlayer is not null;
         bool ready = owner.Ready && !owner.Stopped && !pauseForControl;
+        bool switchAdvisor = ready && CanSwitchAdvisor;
         foreach (var (id, command) in gameCommands)
         {
             command.Visible = command.Group switch
@@ -247,6 +248,7 @@ internal sealed partial class SinglePlayerView
                 },
                 CommandGroup.Reports when id == "throne" => seats is null && ready && acting,
                 CommandGroup.Reports when id == SinglePlayerSession.Spaceship => ready && acting && options?.ShipsAllowed == true,
+                CommandGroup.Reports when IsAdvisorCommand(id) => ready && acting || switchAdvisor,
                 CommandGroup.Reports => ready && acting && (id != SinglePlayerSession.Revolution || play!.CanRevolt),
                 CommandGroup.Production => acting && presentation.SelectedCity is not null,
                 CommandGroup.Orders when id == "paradrop" => acting && canDrop && play!.ActiveUnit == unit && options?.MovementMode == MovementMode.MoveUnits,

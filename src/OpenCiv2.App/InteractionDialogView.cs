@@ -1059,7 +1059,24 @@ internal sealed partial class InteractionDialogView : UserControl
         }
     }
 
-    private void Respond(DialogIdentity identity, int? choice)
+    // The stock council has one Continue choice. A chapter-based council
+    // has a distinct Close choice because zero selects the military advisor.
+    internal int? AdvisorCloseChoice
+    {
+        get
+        {
+            if (Model is not { Submitted: false } current)
+            { return null; }
+            if (Council is not null)
+            { return current.Spec.Choices is [0] ? 0 : current.Spec.Choices.Contains(5) ? 5 : null; }
+            return ForeignDisplay.Read(current.Spec) is { Veto: false } && current.Spec.Choices.Contains(-1) ? -1 : null;
+        }
+    }
+
+    internal bool CloseAdvisor()
+        => AdvisorCloseChoice is { } close && Respond(Model!.Identity, close);
+
+    private bool Respond(DialogIdentity identity, int? choice)
     {
         string? text = model.View is { } view && view.Identity == identity && view.Spec.TextInput?.SubmitChoice == choice
             ? textInput.Text ?? "" : null;
@@ -1067,7 +1084,7 @@ internal sealed partial class InteractionDialogView : UserControl
         {
             lastParty = (identity, choice.Value);
         }
-        model.Respond(session, identity, choice, text);
+        bool accepted = model.Respond(session, identity, choice, text);
         if (model.View is null or { Submitted: true })
         {
             video.Show(null, null);
@@ -1077,6 +1094,7 @@ internal sealed partial class InteractionDialogView : UserControl
         }
 
         Responded?.Invoke();
+        return accepted;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

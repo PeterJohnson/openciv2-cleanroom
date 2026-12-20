@@ -16,7 +16,7 @@ namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
 {
-    private sealed record MenuContext(ClientIdentity Client, UnitTarget? Unit, CityTarget? City, MapPoint Cursor);
+    private sealed record MenuContext(ClientIdentity Client, UnitTarget? Unit, CityTarget? City, MapPoint Cursor, InteractionId? Interaction);
     private sealed class MenuLeaf(string control, MenuItem item, int command, string caption, Func<bool>? available)
     {
         public string Control { get; } = control;
@@ -150,7 +150,7 @@ internal sealed partial class SinglePlayerView
     }
 
     private MenuContext? CurrentMenuContext() => boundPlayer is not null && ReferenceEquals(owner.Player, boundPlayer)
-        ? new(boundPlayer.Identity, unit, presentation.SelectedCity, presentation.Cursor) : null;
+        ? new(boundPlayer.Identity, unit, presentation.SelectedCity, presentation.Cursor, panel.View.Command?.Interaction?.Id) : null;
 
     private TextBlock? cityMenuHeading;
     private string? SelectedCityLabel() => presentation.SelectedCity is { } target &&
@@ -402,6 +402,9 @@ internal sealed partial class SinglePlayerView
 
     private bool MenuEnabled(int id)
     {
+        // World reports share the advisor control, including its Shift previews.
+        if (id >= 0x600 && DesktopMenuActions.ClassicAdvisor(id) is not null && !main.IsEnabled)
+        { return false; }
         if (!MenuVisible(id))
         {
             return false;
@@ -739,6 +742,18 @@ internal sealed partial class SinglePlayerView
             CloseDesk();
         }
 
+        if (IsAdvisorCommand(control) && acceptedContext.Interaction is not null)
+        {
+            // The Council and Foreign Minister occupy the command channel.
+            // Finish their actual Close choice before dispatching the new report.
+            if (panel.View.Command is { } current && dialog.CloseAdvisor())
+            {
+                pendingAdvisor = (current.Correlation, () => DispatchCommand(control, generation, route, available,
+                    acceptedContext with { Interaction = null }, shifted));
+            }
+            Refresh();
+            return;
+        }
         bool preview = control == LocalGameplaySession.Council && owner is SinglePlayerDesktopGame local && local.Editor.Status.Enabled && shifted;
         var before = panel.View.Command?.Correlation.Command;
         (route ?? command.Execute)();
