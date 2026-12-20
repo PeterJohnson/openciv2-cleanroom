@@ -167,7 +167,22 @@ public sealed partial class CaravanTrade(GameState world, RuleState ruleState, G
             var notice = new CaravanDeliveryNotice(world.Multiplayer.LocalHuman, new(unit, Unit(unit).Token), payment,
                 Name(cargo, true), City(payment.Home).Name, City(destination).Name);
             operation.Present(() => effects.Sound(sound));
-            effects.Delivery(notice);
+            if (world.NetworkDecisions is { } peers)
+            {
+                DeliverTo(owner);
+                if (owner != victim)
+                { DeliverTo(victim); }
+
+                void DeliverTo(int viewer)
+                {
+                    if (viewer == world.Multiplayer.LocalHuman)
+                    { effects.Delivery(notice with { Recipient = viewer }); }
+                    else if (Human(viewer))
+                    { peers.Delivery(notice with { Recipient = viewer }); }
+                }
+            }
+            else
+            { effects.Delivery(notice); }
         }
         DiplomaticAttitudes.Adjust(world, victim, owner, -10);
         DiplomaticAttitudes.Adjust(world, owner, victim, -10);
@@ -211,13 +226,25 @@ public sealed partial class CaravanTrade(GameState world, RuleState ruleState, G
             }
             operation.SetReturnCargo(bestCargo);
             TradeRoutes.Add(world, rules, destination, payment.Home.Value, bestCargo);
-            if (Human(victim) && owner != victim)
+            if (Human(victim) && (owner != victim || world.NetworkDecisions != null))
             {
                 operation.Present(() => effects.Sound(sound));
                 var notice = new CaravanReciprocalNotice(world.Multiplayer.LocalHuman, type, owner, victim, cargo, bestCargo,
                     CivilizationText.Adjective(world, ruleState, owner), Name(cargo), City(payment.Home).Name, City(destination).Name, Name(bestCargo));
                 if (world.Multiplayer.LocalHuman == victim)
-                { effects.Reciprocal(notice); }
+                {
+                    if (owner != victim)
+                    { effects.Reciprocal(notice); }
+                }
+                else
+                { world.NetworkDecisions?.Reciprocal(notice with { Recipient = victim }); }
+                if (owner != victim && world.NetworkDecisions is { } peers)
+                {
+                    if (world.Multiplayer.LocalHuman == owner)
+                    { effects.Reciprocal(notice with { Recipient = owner }); }
+                    else if (Human(owner))
+                    { peers.Reciprocal(notice with { Recipient = owner }); }
+                }
             }
         }
     }

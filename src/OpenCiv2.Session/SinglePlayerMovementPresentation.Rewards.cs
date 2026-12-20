@@ -8,9 +8,13 @@ namespace OpenCiv2.Session;
 public sealed partial class SinglePlayerMovementPresentation
 {
     public void Delivery(CaravanDeliveryNotice notice) => Tell(notice.Recipient,
-        notice.Delivery.Cargo < 0 ? MovementText.Read(Current, MovementTextKind.FoodDelivery, $"{notice.CargoName} delivery from {notice.HomeName} to {notice.DestinationName}. Food shipment.", new(Cargo: notice.CargoName, Home: notice.HomeName, City: notice.DestinationName)) : MovementText.Read(Current, MovementTextKind.TradeDelivery, $"{notice.CargoName} delivery from {notice.HomeName} to {notice.DestinationName}. Payment: {notice.Delivery.Payment} gold and {notice.Delivery.Payment} research.", new(Cargo: notice.CargoName, Home: notice.HomeName, City: notice.DestinationName, Number: MovementText.Number(notice.Delivery.Payment))));
+        DeliveryText(Current, notice.Delivery.Cargo < 0, notice.CargoName, notice.HomeName, notice.DestinationName, notice.Delivery.Payment));
+    internal static string DeliveryText(OperationContext context, bool food, string cargo, string home, string destination, int payment) =>
+        food ? MovementText.Read(context, MovementTextKind.FoodDelivery, $"{cargo} delivery from {home} to {destination}. Food shipment.", new(Cargo: cargo, Home: home, City: destination)) : MovementText.Read(context, MovementTextKind.TradeDelivery, $"{cargo} delivery from {home} to {destination}. Payment: {payment} gold and {payment} research.", new(Cargo: cargo, Home: home, City: destination, Number: MovementText.Number(payment)));
     public void Reciprocal(CaravanReciprocalNotice notice) => Tell(notice.Recipient,
-        MovementText.Read(Current, MovementTextKind.Reciprocal, $"{notice.Adjective} trade from {notice.HomeName} delivered {notice.CargoName} to {notice.DestinationName}. Return cargo from {notice.DestinationName} to {notice.HomeName}: {notice.ReturnName}.", new(Adjective: notice.Adjective, Home: notice.HomeName, Cargo: notice.CargoName, City: notice.DestinationName, Return: notice.ReturnName)));
+        ReciprocalText(Current, notice.Adjective, notice.CargoName, notice.HomeName, notice.DestinationName, notice.ReturnName));
+    internal static string ReciprocalText(OperationContext context, string adjective, string cargo, string home, string destination, string returnName) =>
+        MovementText.Read(context, MovementTextKind.Reciprocal, $"{adjective} trade from {home} delivered {cargo} to {destination}. Return cargo from {destination} to {home}: {returnName}.", new(Adjective: adjective, Home: home, Cargo: cargo, City: destination, Return: returnName));
     public void Donation(CaravanDonationNotice notice) => Tell(notice.Recipient,
         MovementText.Read(Current, MovementTextKind.Donation, $"{notice.CityName} received {notice.Shields} shields toward its wonder. {notice.Remaining} shields remain to be produced.", new(City: notice.CityName, Number: MovementText.Number(notice.Shields), Remaining: MovementText.Number(notice.Remaining))));
     public void Notice(HutNotice notice)

@@ -325,6 +325,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro,
             newGame: !Setup.Restored || Setup.ScenarioSetup, firstSession: chatProfiles.Add(chatFiles.DirectoryPath));
         turns.Draw += presentation.DrawRemote;
+        turns.TradeSound += freight => presentation.PlayTrade(Setup.LocalCivilization, freight);
         turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
         turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);

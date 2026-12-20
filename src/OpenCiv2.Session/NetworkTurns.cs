@@ -249,6 +249,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { SpyReport(popup); }
                 else if (popup.Arguments[0] == 5 && sender == 0 && !Host && ReadText(popup, 0, false, out _, out _))
                 { QueuePopup(() => new RemoteHistory(this)); }
+                else if (popup.Arguments[0] is 15 or 16 or 17)
+                { ReceiveDelivery(popup); }
                 else if (popup.Arguments[0] == 21 && ReadText(popup, 3, false, out var drop, out _))
                 {
                     QueuePopup(() => new EventText(new(Local,

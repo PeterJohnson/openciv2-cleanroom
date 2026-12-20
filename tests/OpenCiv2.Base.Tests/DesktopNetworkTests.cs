@@ -519,6 +519,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 83)]
+    [InlineData(false, 0, false, false, 83)]
+    [InlineData(true, 0, false, false, 84)]
+    [InlineData(false, 0, false, false, 84)]
+    [InlineData(true, 0, false, false, 85)]
+    [InlineData(false, 0, false, false, 85)]
+    [InlineData(true, 0, false, false, 86)]
+    [InlineData(false, 0, false, false, 86)]
     [InlineData(true, 0, false, false, 77)]
     [InlineData(false, 0, false, false, 77)]
     [InlineData(true, 0, false, false, 78)]
@@ -1068,6 +1076,70 @@ public sealed partial class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
+            if (attack is >= 83 and <= 86)
+            {
+                bool food = attack >= 85;
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    var definitions = side.Process.Rules.Definitions;
+                    ref var trader = ref state.Entities.Units.At(unit.Slot);
+                    state.Calculation.FoodRows = 7;
+                    if (food)
+                    { trader.Type = new(UnitTypeIds.Freight); }
+                    int tradeType = trader.Type.Value;
+                    definitions.Units[tradeType] = definitions.Units[tradeType] with { Role = RuleRole.Trade };
+                    trader.Home = new(0);
+                    trader.Counter = food ? byte.MaxValue : (byte)0;
+                    state.Globals.CityEnd = 2;
+                    state.Entities.Cities.SetEnd(2);
+                    for (ushort index = 0; index < 2; index++)
+                    {
+                        int owner = index == 0 ? attacker : defender;
+                        state.Civilizations[owner].CityCount = 1;
+                        ref var market = ref state.Entities.Cities.Storage[index];
+                        market.Token = new((uint)(100 + index));
+                        market.Position = index == 0 ? from : target;
+                        market.Owner = market.Founder = new((byte)owner);
+                        market.Size = 3;
+                        market.Name = index == 0 ? "Home" : "Haven";
+                        market.BaseTrade = 24;
+                        for (int i = 0; i < 3; i++)
+                        { market.Supplies[i] = (sbyte)(i + 1); market.Demands[i] = -1; }
+                        state.Map.TileAt(market.Position).Features |= MapFeatures.CitySite;
+                        state.Map.TileAt(market.Position).Owner = (byte)owner;
+                    }
+                }
+                var observer = byHost ? guestRandom : hostRandom;
+                var draws = byHost ? hostRandom : guestRandom;
+                draws.RecordChoices(512);
+                List<bool> cues = [];
+                (byHost ? remote : local).TradeSound += cues.Add;
+                ulong prior = observer.Draws;
+                var destination = byHost ? second : first;
+                List<int> sent = [];
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    { sent.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+                int gold = world.Civilizations[attacker].Gold;
+                Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction)));
+                Assert.False(machine.World.Entities.Units.Live(unit.Slot));
+                Until(() => !destination.World.Entities.Units.Live(unit.Slot) && sent.Count >= (food ? 1 : 2)
+                    && destination.World.Entities.Cities.Storage[0].RouteCount == 1);
+                Assert.Equal(food ? new[] { 16 } : [15, 17], sent);
+                Assert.Equal(prior, observer.Draws);
+                Assert.Equal(food ? 0 : 3, draws.Capture().Trace!.Events.Count(c => c.Key.Site == "C07.delivery-return"));
+                Assert.Equal(machine.World.Civilizations[attacker].Gold, destination.World.Civilizations[attacker].Gold);
+                Assert.Equal(!food, world.Civilizations[attacker].Gold > gold);
+                Assert.Equal(food ? 0 : 1, destination.World.Entities.Cities.Storage[1].RouteCount);
+                Assert.Equal(food ? 14 : 0, destination.World.Entities.Cities.Storage[1].FoodBox);
+                CheckAlerts(byHost, food ? ["Haven"] : ["Haven", "Home"]);
+                Assert.Equal(food, Assert.Single(cues));
+                return;
+            }
             if (attack is >= 77 and <= 82)
             {
                 bool risk = attack >= 79, down = attack is 79 or 80;

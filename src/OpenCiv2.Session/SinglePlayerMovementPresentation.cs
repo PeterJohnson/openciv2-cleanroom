@@ -67,7 +67,8 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public void CannotBoard(UnitSlot mover, MapPoint target) => Blocked(mover, target, "No friendly transport with room to board.");
     public void Exhausted(UnitSlot mover, MapPoint target) => Blocked(mover, target, "Not enough movement left this turn.");
     public void Sound(LandEntrySound sound) { }
-    public void Sound(CaravanSound sound) { }
+    public void Sound(CaravanSound sound) =>
+        Current.World.NetworkDecisions?.TradeSound(sound);
     public void Sound(MovementLossSound sound) { }
     public void PrepareEntry(LandEntryAnimation animation) => Publish();
     public void AnimateEntry(LandEntryAnimation animation) => Publish();
