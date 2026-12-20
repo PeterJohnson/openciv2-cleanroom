@@ -223,6 +223,39 @@ class X11:
         horizontal = prompt['Id'] == 'style' or prompt['Id'].startswith('parameter.')
         for _ in range(index): self.key('Right' if horizontal else 'Down')
 
+    def activate(self, window):
+        # A managed Xwayland display needs a window-manager activation request;
+        # raising an obscured client alone can leave the next click on its peer.
+        atom = self.x.XInternAtom(self.display, b'_NET_ACTIVE_WINDOW', 0)
+
+        def active():
+            kind, count, after, fmt = C.c_ulong(), C.c_ulong(), C.c_ulong(), C.c_int()
+            data = C.POINTER(C.c_ubyte)()
+            self.x.XGetWindowProperty(self.display, self.root, atom, 0, 1, 0, 33,
+                                     C.byref(kind), C.byref(fmt), C.byref(count), C.byref(after), C.byref(data))
+            try:
+                return C.cast(data, C.POINTER(C.c_ulong))[0] if count.value == 1 and fmt.value == 32 else None
+            finally:
+                if data:
+                    self.x.XFree(data)
+
+        current = active()
+        if current is not None and current != window:
+            event = Event()
+            event.message.type = 33
+            event.message.display = self.display
+            event.message.window = window
+            event.message.message_type = atom
+            event.message.format = 32
+            event.message.data[0] = 2  # Pager/tool activation of this owned client.
+            self.x.XSendEvent(self.display, self.root, 0, (1 << 19) | (1 << 20), C.byref(event))
+            self.x.XFlush(self.display)
+            deadline = time.monotonic() + 3
+            while active() != window:
+                if time.monotonic() >= deadline:
+                    raise RuntimeError('Window manager did not activate the owned test window')
+                time.sleep(.005)
+
     def click(self, window, box):
         if not box['enabled']: raise RuntimeError('Control is disabled')
         self.x.XRaiseWindow(self.display, window)

@@ -1270,6 +1270,42 @@ public sealed class DesktopNetworkTests
                         Assert.Equal(prior - 1, state.UnitTotals[donor]);
                         Assert.Equal(guestPrior + 1, state.UnitTotals[receiver]);
                     }
+                    foreach (var state in new[] { world, second.World })
+                    { state.Entities.Units.At(slot).Visibility = state.Globals.HumanPlayers; }
+                    string UnitLabel(bool byHome = false) => local.Parley.Choices(OfferKind.Units, true, byHome: byHome)
+                        .Single(row => row.Id == token).Name;
+                    Assert.DoesNotContain("New Town", UnitLabel(true));
+                    local.Parley.Ask(OfferKind.Units);
+                    Until(() => remote.Parley.DisclosureQuestion == OfferKind.Units);
+                    remote.Parley.AnswerDisclosure(false);
+                    Assert.Null(remote.Parley.DisclosureQuestion);
+                    Assert.Equal(0, host.Inbox.Received(167));
+                    local.Parley.Ask(OfferKind.Units);
+                    Until(() => remote.Parley.DisclosureQuestion == OfferKind.Units);
+                    remote.Parley.AnswerDisclosure(true);
+                    Until(() => local.Parley.Disclosed(OfferKind.Units, true));
+                    Assert.Contains("New Town", UnitLabel());
+                    Assert.StartsWith("New Town", UnitLabel(true));
+                    Assert.False(local.Parley.Disclosed(OfferKind.Cities, true));
+                    local.Parley.Ask(OfferKind.Cities);
+                    Until(() => remote.Parley.DisclosureQuestion == OfferKind.Cities);
+                    remote.Parley.AnswerDisclosure(true);
+                    Until(() => local.Parley.Disclosed(OfferKind.Cities, true));
+                    var order = new List<uint>();
+                    void ObserveDisclosure(ushort sender, Message packet)
+                    {
+                        if (packet.Header.Kind is >= 165 and <= 168)
+                        { order.Add(packet.Header.Kind); }
+                    }
+                    host.Inbox.Dispatch += ObserveDisclosure;
+                    remote.Parley.ShareAll(false);
+                    Until(() => order.Count == 2);
+                    Assert.Equal(new uint[] { 166, 168 }, order);
+                    Assert.DoesNotContain("New Town", UnitLabel(true));
+                    remote.Parley.ShareAll(true);
+                    Until(() => order.Count == 4);
+                    Assert.Equal(new uint[] { 166, 168, 165, 167 }, order);
+                    host.Inbox.Dispatch -= ObserveDisclosure;
                     // Keep one independent unit. Cession removes the field unit homed to New Town.
                     var spare = AddUnit(receiver, point);
                     local.Synchronize();
@@ -1295,6 +1331,8 @@ public sealed class DesktopNetworkTests
                     }
                     local.Parley.Close();
                     Until(() => !remote.Parley.Active);
+                    Assert.False(local.Parley.Disclosed(OfferKind.Cities, true));
+                    Assert.False(remote.Parley.Disclosed(OfferKind.Units, false));
                     using var retire = life.Civilizations.Begin(receiver, 1, 1, "retire");
                     Request(() => { Assert.Null(retire.Resume()); return retire.Completed ? 1 : null; });
                     Assert.Equal(1, guest.Inbox.Received(53));
@@ -1594,6 +1632,15 @@ public sealed class DesktopNetworkTests
         remaining.Parley.Answer(true);
         Until(() => promoted.Parley.Stage == Meeting.Accepted, "audience");
         promoted.Parley.Compose();
+        ushort peer = (ushort)successor.Lobby.Connection;
+        Assert.True(host.Inbox.Send(peer, Messages.EncodeArguments(165, [c.LocalCivilization, 1, 0, 0, 0, 0], [], 0)));
+        Assert.True(other.Inbox.Send(peer, Messages.EncodeArguments(165, [a.LocalCivilization, 1, 0, 0, 0, 0], [], 0)));
+        Until(() => successor.Inbox.Received(165) == 2, "mismatched disclosure");
+        Assert.False(promoted.Parley.Disclosed(OfferKind.Cities, true));
+        remaining.Parley.ShareAll(true);
+        Until(() => promoted.Parley.Disclosed(OfferKind.Units, true), "private detail flags");
+        Assert.True(promoted.Parley.Disclosed(OfferKind.Cities, true));
+        Assert.Equal(0, host.Inbox.Received(167));
         var gift = new ParleyOffer(OfferMode.Gold, b.LocalCivilization, c.LocalCivilization, 9, new(OfferKind.Gold, 12));
         Assert.True(promoted.Parley.Offer(gift.Mode, gift.Right));
         Until(() => remaining.Parley.Reviewing != null, "review");

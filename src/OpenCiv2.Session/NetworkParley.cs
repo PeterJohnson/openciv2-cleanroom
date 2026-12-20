@@ -10,7 +10,7 @@ namespace OpenCiv2.Session;
 public enum Meeting { Closed, Requesting, Invited, Accepted, Compose, AwaitOffer, Review, AwaitResponse }
 
 /// <summary>V05 §7. A proposal stays private to the parties until accepted.</summary>
-public sealed class NetworkParley
+public sealed partial class NetworkParley
 {
     private readonly ParleyTransfers transfers;
     private readonly StackOperations stacks;
@@ -119,10 +119,16 @@ public sealed class NetworkParley
         { Stage = Meeting.Compose; }
     }
 
-    private IEnumerable<(int Id, string Name, int Count)> Assets(OfferKind kind, int owner, bool visible)
+    private sealed record Asset(int Id, string Name, int Count, bool Palace = false, string? Home = null);
+
+    private IEnumerable<(int Id, string Name, int Count)> Assets(OfferKind kind, int owner, bool visible, bool gift = false, bool byHome = false)
     {
         var world = runtime.World;
-        if (kind == OfferKind.Units)
+        bool details = gift || Disclosed(kind, visible);
+        bool units = kind == OfferKind.Units;
+        byHome &= units && details;
+        var rows = new List<Asset>();
+        if (units)
         {
             for (int i = 0; i < world.Entities.Units.End; i++)
             {
@@ -130,7 +136,9 @@ public sealed class NetworkParley
                 if (!unit.Token.Occupied || unit.Owner.Value != owner || visible && !unit.Visibility.Contains(Local) || !transfers.Eligible(i))
                 { continue; }
                 string name = runtime.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name;
-                yield return (unchecked((int)unit.Token.Value), $"{name} ({unit.Position.X}, {unit.Position.Y})", 0);
+                string? home = details && unit.Home is { } slot && world.Entities.Cities.Live(slot)
+                    ? world.Entities.Cities.At(slot).Name : null;
+                rows.Add(new(unchecked((int)unit.Token.Value), name, 0, Home: home));
             }
         }
         else
@@ -142,12 +150,35 @@ public sealed class NetworkParley
                 { continue; }
                 int first = stacks.FirstAt(city.Position);
                 int count = first < 0 ? 0 : stacks.Count(first);
-                yield return (unchecked((int)city.Token.Value), $"{city.Name} ({count} units)", count);
+                rows.Add(new(unchecked((int)city.Token.Value), city.Name, count,
+                    BuildingQueries.HasBuilding(world, new((ushort)i), BuildingIds.Palace)));
             }
+        }
+
+        // P07 §23 exchanges nonadjacent rows, including IDs and packed counts.
+        for (int i = 0; i < rows.Count; i++)
+        {
+            for (int j = i + 1; j < rows.Count; j++)
+            {
+                var left = rows[i];
+                var right = rows[j];
+                if (byHome ? string.CompareOrdinal(left.Home, right.Home) > 0 :
+                    right.Palace || !left.Palace && string.CompareOrdinal(left.Name, right.Name) > 0)
+                { (rows[i], rows[j]) = (right, left); }
+            }
+            var row = rows[i];
+            string label = row.Name;
+            if (row.Palace)
+            { label += " (Palace)"; }
+            else if (details && !units)
+            { label += $" ({row.Count} units)"; }
+            else if (details)
+            { label = byHome ? $"{row.Home ?? "None"} · {row.Name}" : $"{row.Name} ({row.Home ?? "None"})"; }
+            yield return (row.Id, label, row.Count);
         }
     }
 
-    public IEnumerable<(int Id, string Name, int Count)> Choices(OfferKind kind, bool receiving)
+    public IEnumerable<(int Id, string Name, int Count)> Choices(OfferKind kind, bool receiving, bool gift = false, bool byHome = false)
     {
         var world = runtime.World;
         var rules = runtime.Process.Rules.Definitions;
@@ -155,7 +186,7 @@ public sealed class NetworkParley
         bool reveal = world.Globals.RevealMap != 0 || BuildingQueries.HasWonder(world, rules, Local, WonderIds.MarcoPolo);
         if (kind is OfferKind.Units or OfferKind.Cities)
         {
-            foreach (var row in Assets(kind, receiving ? Other : Local, receiving))
+            foreach (var row in Assets(kind, receiving ? Other : Local, receiving, gift && !receiving, byHome))
             { yield return row; }
         }
         else if (kind == OfferKind.War)
@@ -405,6 +436,7 @@ public sealed class NetworkParley
 
     private void Finish(string? notice)
     {
+        Conceal();
         Stage = Meeting.Closed;
         outgoing = received = null;
         Other = -1;

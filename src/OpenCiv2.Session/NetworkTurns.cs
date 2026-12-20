@@ -178,6 +178,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 45 when Host:
                 QuitPlayer(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
                 break;
+            case >= 165 and <= 168:
+                Parley.Disclosure(sender, Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
             case >= 128 and <= 134:
                 Parley.Receive(sender, packet);
                 break;
@@ -193,6 +196,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 var popup = Messages.DecodeArguments(Messages.Encode(packet));
                 if (popup.Arguments[0] == 61)
                 { Parley.Request(sender, popup.Arguments[3]); }
+                else if (popup.Arguments[0] is 100 or 101)
+                { Parley.Disclosure(sender, popup); }
                 else if (popup.Arguments[0] == 79)
                 { ReceiveLines(popup); }
                 else if (Host || sender != 0)

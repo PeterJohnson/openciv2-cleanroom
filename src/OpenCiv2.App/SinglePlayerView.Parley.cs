@@ -12,6 +12,8 @@ internal sealed partial class SinglePlayerView
     private Window? parleyWindow;
     private Meeting shownMeeting;
     private string? parleyMessage;
+    private int shownDisclosure;
+    private Action? refreshDisclosure;
 
     private void RefreshParley()
     {
@@ -22,9 +24,21 @@ internal sealed partial class SinglePlayerView
             parleyWindow?.Close();
             return;
         }
-        if (TopLevel.GetTopLevel(this) is not Window parent ||
-            parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice)
+        if (TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
+        if (parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice)
+        {
+            if (shownDisclosure == meeting.DisclosureRevision)
+            { return; }
+            if (meeting.Stage == Meeting.Compose)
+            {
+                shownDisclosure = meeting.DisclosureRevision;
+                refreshDisclosure?.Invoke();
+                return;
+            }
+        }
+        shownDisclosure = meeting.DisclosureRevision;
+        refreshDisclosure = null;
         var body = new StackPanel { Margin = new Thickness(16), Spacing = 10 };
         void Label(string text) => body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
         var actions = new WrapPanel();
@@ -34,6 +48,30 @@ internal sealed partial class SinglePlayerView
             button.Click += (_, _) => action();
             actions.Children.Add(button);
         }
+        var requests = new WrapPanel();
+        body.Children.Add(requests);
+        var refreshers = new List<Action>();
+        void UpdateRequests()
+        {
+            requests.Children.Clear();
+            requests.IsVisible = meeting.DisclosureQuestion != null;
+            if (meeting.DisclosureQuestion is not { } kind)
+            { return; }
+            requests.Children.Add(new TextBlock { Text = kind == OfferKind.Units ? "Share unit home cities?" : "Share city garrison counts?" });
+            var yes = new Button { Content = "Share" };
+            var no = new Button { Content = "Keep private" };
+            yes.Click += (_, _) => meeting.AnswerDisclosure(true);
+            no.Click += (_, _) => meeting.AnswerDisclosure(false);
+            requests.Children.Add(yes);
+            requests.Children.Add(no);
+        }
+        UpdateRequests();
+        refreshDisclosure = () =>
+        {
+            UpdateRequests();
+            foreach (var refresh in refreshers)
+            { refresh(); }
+        };
         shownMeeting = meeting.Stage;
         parleyMessage = meeting.Notice;
         if (meeting.Notice != null)
@@ -65,9 +103,10 @@ internal sealed partial class SinglePlayerView
                 {
                     error.Text = "";
                     panes.Children.Clear();
-                    left = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null) : null;
+                    refreshers.Clear();
+                    left = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null, false, refreshers) : null;
                     right = ItemPane(meeting, panes, mode.SelectedIndex is 1 or 2,
-                        mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null });
+                        mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null }, mode.SelectedIndex == 0, refreshers);
                 }
                 mode.SelectionChanged += (_, _) => Rebuild();
                 Rebuild();
@@ -113,15 +152,20 @@ internal sealed partial class SinglePlayerView
                 break;
         }
         Choice("Leave", meeting.Close);
+        if (meeting.Stage == Meeting.AwaitOffer)
+        {
+            bool share = !meeting.Disclosed(OfferKind.Cities, false) && !meeting.Disclosed(OfferKind.Units, false);
+            Choice(share ? "Share all details" : "Hide all details", () => meeting.ShareAll(share));
+        }
         body.Children.Add(actions);
         if (parleyWindow != null)
         { parleyWindow.Content = body; return; }
         parleyWindow = VoteWindow("Negotiations with " + meeting.Name, body);
-        parleyWindow.Closed += (_, _) => { parleyWindow = null; if (meeting.Active && !owner.Stopped) { meeting.Close(); } };
+        parleyWindow.Closed += (_, _) => { parleyWindow = null; refreshDisclosure = null; if (meeting.Active && !owner.Stopped) { meeting.Close(); } };
         parleyWindow.Show(parent);
     }
 
-    private static Func<OfferItem?> ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only)
+    private static Func<OfferItem?> ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only, bool gift, List<Action> refreshers)
     {
         if (only == null)
         { panes.Children.Add(new TextBlock { Text = receiving ? "You request" : "You offer" }); }
@@ -131,8 +175,12 @@ internal sealed partial class SinglePlayerView
         var host = new ContentControl();
         panes.Children.Add(host);
         Func<OfferItem?> read = () => null;
-        void Select()
+        bool byHome = false;
+        Func<HashSet<int>> selection = () => [];
+        void Select(bool preserve = false)
         {
+            var selectedIds = preserve ? selection() : [];
+            selection = () => [];
             OfferKind selected = kinds[selector.SelectedIndex];
             if (selected == OfferKind.Gold)
             {
@@ -154,7 +202,34 @@ internal sealed partial class SinglePlayerView
             else
             {
                 var list = new StackPanel();
-                var choices = meeting.Choices(selected, receiving).Select(row => (row.Id, row.Count, Box: new CheckBox { Content = row.Name })).ToList();
+                bool details = gift || meeting.Disclosed(selected, receiving);
+                byHome &= details && preserve;
+                if (selected is OfferKind.Units or OfferKind.Cities)
+                {
+                    var buttons = new WrapPanel();
+                    if (!gift && (!receiving || !details))
+                    {
+                        var button = new Button { Content = receiving ? "Ask for details" : details ? "Hide details" : "Share details" };
+                        button.Click += (_, _) =>
+                        {
+                            if (receiving)
+                            { meeting.Ask(selected); }
+                            else
+                            { meeting.Share(selected, !details); }
+                        };
+                        buttons.Children.Add(button);
+                    }
+                    if (selected == OfferKind.Units && details)
+                    {
+                        var sort = new Button { Content = byHome ? "Sort by type" : "Sort by home" };
+                        sort.Click += (_, _) => { byHome = !byHome; Select(true); };
+                        buttons.Children.Add(sort);
+                    }
+                    list.Children.Add(buttons);
+                }
+                var choices = meeting.Choices(selected, receiving, gift, byHome).Select(row =>
+                    (row.Id, row.Count, Box: new CheckBox { Content = row.Name, IsChecked = selectedIds.Contains(row.Id) })).ToList();
+                selection = () => choices.Where(row => row.Box.IsChecked == true).Select(row => row.Id).ToHashSet();
                 foreach (var row in choices)
                 { list.Children.Add(row.Box); }
                 if (choices.Count == 0)
@@ -167,6 +242,11 @@ internal sealed partial class SinglePlayerView
                 };
             }
         }
+        refreshers.Add(() =>
+        {
+            if (kinds[selector.SelectedIndex] is OfferKind.Cities or OfferKind.Units)
+            { Select(true); }
+        });
         selector.SelectionChanged += (_, _) => Select();
         Select();
         return () => read();

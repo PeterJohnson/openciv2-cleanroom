@@ -181,6 +181,7 @@ def main():
                         first = 'join' if read('join')['chat']['Open'] else 'host'
                         second = 'join' if first == 'host' else 'host'
                         sender = child_window(int(first == 'join'), first)
+                        driver.activate(sender)
                         if args.parley:
                             def action(peer, stage, x=32, bottom=35):
                                 deadline = time.monotonic() + 10
@@ -189,8 +190,7 @@ def main():
                                         raise TimeoutError(f'{peer} waiting for {stage}, got {read(peer)["meeting"]}')
                                     time.sleep(.1)
                                 panel = child_window(int(peer == 'join'), peer)
-                                driver.x.XRaiseWindow(driver.display, panel)
-                                driver.x.XSetInputFocus(driver.display, panel, 1, 0)
+                                driver.activate(panel)
                                 attrs = WindowAttributes()
                                 driver.x.XGetWindowAttributes(driver.display, panel, ctypes.byref(attrs))
                                 subprocess.run(['import', '-window', str(panel), str(root / (stage + '.png'))], check=True)
