@@ -235,6 +235,11 @@ internal sealed partial class SinglePlayerView : UserControl
         throne = new(CloseThrone, icons);
         credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction, LocateAdvisorCasualty);
+        if (owner is INetworkSetup)
+        {
+            presentation.DisplayedAdvisor = () => advisors.IsVisible ? advisors.Kind : null;
+            presentation.RefreshAdvisor = () => networkAdvisorUpdates++;
+        }
         DetachedFromVisualTree += (_, _) => { chatWindow?.Close(); StopSound(); ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
@@ -769,6 +774,15 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         if (panel.View.SinglePlayer?.CanAct == true && network.TakeCasualtyReview())
         { OpenAdvisor(AdvisorKind.Casualties); }
+        else if (networkAdvisorUpdates > 0 && advisors.IsVisible && AdvisorAccess &&
+            advisorCommand == null && panel.View.SinglePlayer?.CanAct == true)
+        {
+            // Prepare through the player command lane. P07 calculation may
+            // mutate gameplay, so consume each requested update only once.
+            networkAdvisorUpdates--;
+            restoreReportRow = advisors.SavePosition();
+            OpenAdvisor(advisors.Kind);
+        }
     }
     internal void CloseCityForTimer()
     { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.ZoomCity = presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }

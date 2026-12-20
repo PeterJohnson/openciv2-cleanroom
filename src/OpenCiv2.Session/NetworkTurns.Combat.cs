@@ -140,8 +140,11 @@ public sealed partial class NetworkTurns
         QueuePopup(() => new EventText(new(Local, new([line])), recipient));
     }
 
-    void INetworkDecisions.CombatReports() =>
+    void INetworkDecisions.CombatReports()
+    {
+        RefreshReport(2);
         inbox.Send(255, Messages.EncodeArguments(127, [2, 0, 0, 0, 0, 0], [], 0));
+    }
 
     void INetworkDecisions.EndCombat(int viewer, MapPoint origin)
     {

@@ -228,8 +228,13 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 126:
                 ReceiveAllyHelp(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
-            case 120 or 121 or 127:
-                break;
+            case 127:
+                RefreshReport(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
+                return;
+            case 120 or 121:
+                // The desktop reads live status on each pump. A redraw alone
+                // does not invalidate unrelated prepared city or advisor data.
+                return;
             case 107 when !Host && sender == 0:
                 ReceiveOutcome(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;

@@ -106,6 +106,8 @@ public sealed class SinglePlayerDesktopPresentation
     public bool SuppressWonders { get; private set; }
     public UnitTarget? SelectedUnit { get; set; }
     public bool CityOpen { get; set; }
+    internal Func<AdvisorKind?>? DisplayedAdvisor { get; set; }
+    internal Action? RefreshAdvisor { get; set; }
     public bool CityDirty { get; set; }
     public bool Restored { get; private set; }
 
@@ -223,6 +225,12 @@ public sealed class SinglePlayerDesktopPresentation
             effects.Turns.Rounds(() => { }, _ => { },
                 _ => { }, () => { }, _ => { }, () => { }),
             () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut)
-        { CityWindowOpen = () => CityOpen, InvalidateCity = _ => CityDirty = true, InitializeShip = ShipArt.Initialize };
+        {
+            CityWindowOpen = () => CityOpen,
+            InvalidateCity = _ => CityDirty = true,
+            InitializeShip = ShipArt.Initialize,
+            DisplayedAdvisor = () => DisplayedAdvisor?.Invoke(),
+            RefreshAdvisor = () => RefreshAdvisor?.Invoke()
+        };
     }
 }

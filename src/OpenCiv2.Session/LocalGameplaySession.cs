@@ -23,6 +23,8 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
     public Func<bool> UnrestrictedReports { get; init; } = () => false;
     public Func<bool>? InitializeShip { get; init; }
     public Func<bool> CityWindowOpen { get; init; } = () => false;
+    public Func<AdvisorKind?> DisplayedAdvisor { get; init; } = () => null;
+    public Action RefreshAdvisor { get; init; } = () => { };
     public Action<CitySlot> InvalidateCity { get; init; } = _ => { };
 }
 

@@ -533,6 +533,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 106)]
+    [InlineData(false, 0, false, false, 106)]
     [InlineData(true, 0, false, false, 105)]
     [InlineData(true, 0, false, false, 104)]
     [InlineData(false, 0, false, false, 104)]
@@ -732,9 +734,43 @@ public sealed partial class DesktopNetworkTests
         uint now = 0;
         using var local = Play(first, host, a, hostRandom, () => now);
         CitySlot? openCity = null;
-        int windowRefreshes = 0;
+        int windowRefreshes = 0, reportUpdates = 0;
+        AdvisorKind? advisor = null;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
-            city => { Assert.Equal(openCity, city); windowRefreshes++; });
+            city => { Assert.Equal(openCity, city); windowRefreshes++; }, () => advisor, () => reportUpdates++);
+        if (attack == 106)
+        {
+            int packets = 0;
+            void Refresh(int selection)
+            {
+                Assert.True(host.Inbox.Send(1, Messages.EncodeArguments(127, [selection, 0, 0, 0, 0, 0], [], 0)));
+                packets++;
+                Until(() => guest.Inbox.Received(127) == packets);
+            }
+            Refresh(2);
+            Assert.Equal(0, reportUpdates);
+            int expected = 0;
+            foreach (var (kind, selection) in new[] {
+                (AdvisorKind.CityStatus, 1), (AdvisorKind.Military, 2), (AdvisorKind.MilitaryLosses, 2),
+                (AdvisorKind.Attitudes, 4), (AdvisorKind.Trade, 5), (AdvisorKind.Science, 6),
+                (AdvisorKind.Wonders, 7), (AdvisorKind.TopCities, 8), (AdvisorKind.Demographics, 9),
+                (AdvisorKind.Casualties, 12) })
+            {
+                advisor = kind;
+                Refresh(selection == 12 ? 2 : 12);
+                Assert.Equal(expected, reportUpdates);
+                Refresh(selection);
+                Assert.Equal(++expected, reportUpdates);
+            }
+            advisor = AdvisorKind.MilitaryLosses;
+            first.World.NetworkDecisions!.CombatReports();
+            packets++;
+            Until(() => guest.Inbox.Received(127) == packets);
+            Assert.Equal(++expected, reportUpdates);
+            second.World.NetworkDecisions!.CombatReports();
+            Assert.Equal(++expected, reportUpdates);
+            return;
+        }
         if (attack == 105)
         {
             // No valid site. An AI exhausts F05 at candidate 2001.
@@ -4770,7 +4806,8 @@ public sealed partial class DesktopNetworkTests
         Play(runtime, lobby.Inbox, lobby.Lobby, setup, random, clock);
 
     private static NetworkTurns Play(SessionRuntime runtime, MessageInbox inbox, NetworkLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock,
-        Func<CitySlot?>? selected = null, Action<CitySlot>? invalidate = null)
+        Func<CitySlot?>? selected = null, Action<CitySlot>? invalidate = null,
+        Func<AdvisorKind?>? displayed = null, Action? refresh = null)
     {
         var pack = ClassicContent.Builtin.Load();
         runtime.World.Globals.GameOptions.Tutorial = false;
@@ -4788,7 +4825,13 @@ public sealed partial class DesktopNetworkTests
                 () => new(new(0, 0), null), windows.Espionage, windows.Emissary,
                 visit => new("City " + visit.Name, new(1), new CommandValue.City(visit.City), new([0])),
                 _ => throw new InvalidOperationException())
-            { InitializeShip = () => true, CityWindowOpen = () => selected?.Invoke() != null, InvalidateCity = city => invalidate?.Invoke(city) };
+            {
+                InitializeShip = () => true,
+                CityWindowOpen = () => selected?.Invoke() != null,
+                InvalidateCity = city => invalidate?.Invoke(city),
+                DisplayedAdvisor = () => displayed?.Invoke(),
+                RefreshAdvisor = () => refresh?.Invoke()
+            };
         }
         owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),

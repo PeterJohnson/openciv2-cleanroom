@@ -7,6 +7,7 @@ namespace OpenCiv2.App;
 internal sealed partial class SinglePlayerView
 {
     private readonly AdvisorView advisors;
+    private int networkAdvisorUpdates;
     private (ClientIdentity? Observer, AdvisorView.Bookmark Position)? returnToAdvisor;
     private AdvisorView.Bookmark? restoreReportRow;
     private (ClientIdentity? Observer, CommandId Id, AdvisorReport Report, AdvisorView.Bookmark Bookmark)? actionReturn;
@@ -77,6 +78,7 @@ internal sealed partial class SinglePlayerView
 
     private void ConcealAdvisors()
     {
+        networkAdvisorUpdates = 0;
         returnToAdvisor = null;
         restoreReportRow = null;
         actionReturn = null;
@@ -105,6 +107,8 @@ internal sealed partial class SinglePlayerView
         {
             restoreReportRow = advisors.SavePosition() with { Kind = kind };
         }
+        if (kind != advisors.Kind)
+        { networkAdvisorUpdates = 0; }
         advisors.Pending(kind);
         advisorObserver = panel.View.Identity;
         advisorRevision = null;

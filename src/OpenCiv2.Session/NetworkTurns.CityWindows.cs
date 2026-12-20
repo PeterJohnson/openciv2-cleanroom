@@ -6,6 +6,27 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
+    // P07 selection IDs are independent of AdvisorKind ordinals. Both Defense
+    // modes share one selection. The casualty timeline has its own window.
+    private void RefreshReport(int selection)
+    {
+        int? open = presentation.DisplayedAdvisor() switch
+        {
+            AdvisorKind.CityStatus => 1,
+            AdvisorKind.Military or AdvisorKind.MilitaryLosses => 2,
+            AdvisorKind.Attitudes => 4,
+            AdvisorKind.Trade => 5,
+            AdvisorKind.Science => 6,
+            AdvisorKind.Wonders => 7,
+            AdvisorKind.TopCities => 8,
+            AdvisorKind.Demographics => 9,
+            AdvisorKind.Casualties => 12,
+            _ => null
+        };
+        if (open == selection)
+        { presentation.RefreshAdvisor(); }
+    }
+
     // P06. Only invalidate the current window here. The desktop prepares
     // a new report on the player command lane once input can resume.
     private void RefreshCityWindow(Message? packet = null)
