@@ -37,6 +37,8 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     }
 
     public int Priority => priority.Count;
+    public bool PendingCancellation(ushort sender) =>
+        priority.Any(entry => entry.Sender == sender && entry.Packet.Header.Kind == 50);
     public int Ordinary => ordinary.Count;
     public int PriorityPeak { get; private set; }
     public int OrdinaryPeak { get; private set; }

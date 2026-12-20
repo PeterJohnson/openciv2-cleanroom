@@ -2236,6 +2236,55 @@ public sealed partial class DesktopNetworkTests
             Until(() => host.PlayerCount == 2, "abandoned chooser");
             Assert.Equal(0, host.Lobby.Claimed & (1 << claim));
         }
+        // An abandoned running join must not leak its claim, admit the
+        // departed player or leave the existing players' clocks on hold.
+        using (var pending = new DesktopLobby("127.0.0.5", "Pending", "", "127.0.0.1", now, host.Port, 0))
+        using (var candidate = new SessionRuntime(new(), new(30)))
+        using (var attempt = new NetworkStart(candidate, pending.Inbox, pending.Lobby, false, new(815, "pending"), new(rules)))
+        {
+            int previous = host.PlayerCount;
+            int count = successor.Inbox.Received(156);
+            peers.Add((pending, attempt));
+            Until(() => attempt.Choosing, "aborted join profile");
+            int seat = Assert.Single(attempt.Choices()).Leader;
+            attempt.Choose(seat, "Pending");
+            Until(() => local.Joining, "aborted join hold");
+            Assert.True(first.World.Globals.HumanPlayers.Contains(seat));
+            Assert.False(local.CanSave);
+            // Let the host queue MapStruct and the image before the
+            // disconnect. A successful map send does not finish admission.
+            local.PumpClock();
+            local.PumpClock();
+            Assert.True(local.Joining);
+            if (simultaneous)
+            {
+                attempt.Leave(now);
+                // Deliver cancellation before the next transfer step. Once
+                // ReadyToStart is already on the wire it cannot be retracted.
+                var wait = Stopwatch.StartNew();
+                while (attempt.Canceling || !host.Inbox.PendingCancellation((ushort)pending.Lobby.Connection))
+                {
+                    Assert.True(wait.ElapsedMilliseconds < 5000);
+                    pending.Pump(now);
+                    attempt.Poll(now);
+                    host.Pump(now++);
+                    Thread.Yield();
+                }
+                Until(() => host.PlayerCount == previous, "flush cancellation");
+            }
+            peers.RemoveAt(peers.Count - 1);
+            pending.Dispose();
+            Until(() => !local.Joining && host.PlayerCount == previous && local.CanSave &&
+                (reconnect || !remote.Joining && successor.Inbox.Received(102) > 0), "recover interrupted transfer");
+            Assert.False(first.World.Globals.HumanPlayers.Contains(seat));
+            Assert.Equal(0, host.Lobby.Claimed & (1 << seat));
+            Assert.Equal(previous, first.World.Multiplayer.PlayerCount);
+            if (!reconnect)
+            {
+                Assert.Equal(count, successor.Inbox.Received(156));
+                Until(() => !second.World.Globals.HumanPlayers.Contains(seat), "restore computer control");
+            }
+        }
         using var other = new DesktopLobby(reconnect ? "127.0.0.2" : "127.0.0.3", reconnect ? "Lee" : "Pat", "", "127.0.0.1", now, host.Port, 0);
         using var c = new NetworkStart(third, other.Inbox, other.Lobby, false, last, new(rules));
         peers.Add((other, c));

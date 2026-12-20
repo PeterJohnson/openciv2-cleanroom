@@ -6,9 +6,10 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     private enum JoinStage { Roster, Changes, Image, Rules, Ready }
-    private readonly Queue<(ushort Sender, NetworkPlayerInfo Info)> admissions = new();
+    private readonly Queue<(LobbyPlayer Registration, NetworkPlayerInfo Info)> admissions = new();
     private JoinStage joinStage;
     private ushort joiningPlayer;
+    private LobbyPlayer? joiningSeat;
     private int joinStart;
     private PeerTransport.Flush? joinFlush;
     public bool Joining { get; private set; }
@@ -40,7 +41,10 @@ public sealed partial class NetworkTurns
             inbox.Header(sender, 11);
             return;
         }
-        admissions.Enqueue((sender, info));
+        var registration = lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Connection == sender && p.Civilization == -1);
+        if (registration == null)
+        { inbox.Header(sender, 12); return; }
+        admissions.Enqueue((registration, info));
     }
 
     private void Hold()
@@ -62,10 +66,13 @@ public sealed partial class NetworkTurns
     // N01 §10. Defer changing control until a running operation has yielded.
     private void BeginJoin()
     {
-        var (sender, info) = admissions.Dequeue();
+        var (registration, info) = admissions.Dequeue();
+        // A later registration can reuse the same connection and player name.
+        if (!lobby.Players.Any(p => ReferenceEquals(p, registration)))
+        { return; }
+        ushort sender = checked((ushort)registration.Connection);
         int civ = info.Civilization;
         if (!World.Globals.CivsAlive.Contains(civ) || World.Globals.HumanPlayers.Contains(civ) ||
-            !lobby.Players.Any(p => p.Active == 1 && p.Connection == sender && p.Civilization == -1) ||
             !lobby.Assign(sender, civ))
         {
             inbox.Header(sender, 12);
@@ -76,6 +83,7 @@ public sealed partial class NetworkTurns
         World.Multiplayer.PlayerCount = lobby.Count;
         inbox.Increment(48);
         joiningPlayer = sender;
+        joiningSeat = lobby.Players.First(p => p.Connection == sender && p.Civilization == civ);
         inbox.Header(255, 101);
         Hold();
         NetworkWorldImage.SendOptions(runtime, inbox, sender);
@@ -84,10 +92,37 @@ public sealed partial class NetworkTurns
         joinFlush = inbox.BeginFlush(milliseconds(), 5000);
     }
 
+    private bool SeatPresent => lobby.Players.Any(p => ReferenceEquals(p, joiningSeat));
+
+    private void AbortJoin()
+    {
+        joinFlush?.Dispose();
+        joinFlush = null;
+        if (SeatPresent && lost[joiningPlayer] == 0)
+        {
+            inbox.Header(joiningPlayer, 11);
+            lobby.Remove(joiningPlayer);
+        }
+        joiningSeat = null;
+        CheckPlayers();
+        inbox.Header(255, 102);
+        Continue();
+    }
+
     private void AdvanceJoin()
     {
+        if (!SeatPresent || lost[joiningPlayer] != 0)
+        {
+            AbortJoin();
+            return;
+        }
         uint now = milliseconds();
         if (joinFlush!.Poll(now) is not int remaining)
+        { return; }
+        // The provider may have queued ClientCanceledStart while N05's
+        // flush guard suppressed N02 dispatch. Yield to the ordered poller
+        // before committing another stage or announcing readiness.
+        if (inbox.PendingCancellation(joiningPlayer))
         { return; }
         switch (joinStage)
         {
@@ -100,10 +135,7 @@ public sealed partial class NetworkTurns
                 image.Capture(runtime, events);
                 if (!inbox.Send(joiningPlayer, image.Packet(ImageKind.MapHeader)) || !image.SendFull(inbox, joiningPlayer))
                 {
-                    inbox.Header(joiningPlayer, 11);
-                    joinFlush = null;
-                    inbox.Header(255, 102);
-                    Continue();
+                    AbortJoin();
                     return;
                 }
                 joinStage = JoinStage.Image;
@@ -114,8 +146,12 @@ public sealed partial class NetworkTurns
                 joinStage = JoinStage.Rules;
                 break;
             case JoinStage.Rules:
-                inbox.Send(joiningPlayer, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0));
-                inbox.Header(joiningPlayer, 22);
+                if (!inbox.Send(joiningPlayer, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0)) ||
+                    !inbox.Header(joiningPlayer, 22))
+                {
+                    AbortJoin();
+                    return;
+                }
                 inbox.Header(255, 156);
                 joinStart = GameTicks;
                 joinStage = JoinStage.Ready;
@@ -125,13 +161,19 @@ public sealed partial class NetworkTurns
                 if (remaining != 0)
                 {
                     lobby.PollMessages?.Invoke(100);
+                    if (!SeatPresent || lost[joiningPlayer] != 0)
+                    {
+                        AbortJoin();
+                        return;
+                    }
                     if (unchecked(GameTicks - joinStart) > 17999)
                     { break; }
                 }
                 joinFlush = null;
                 inbox.Header(255, 102);
                 // The AI has already moved this round. Admit at the next production barrier.
-                var player = lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Connection == joiningPlayer);
+                var player = joiningSeat;
+                joiningSeat = null;
                 if (simultaneous && player?.Civilization is >= 1 and <= 7)
                 {
                     phaseDone[player.Civilization] = 1;
