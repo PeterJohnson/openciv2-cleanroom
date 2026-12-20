@@ -86,7 +86,7 @@ public sealed partial class NetworkTurns
     }
 
     private sealed class EventText(ScenarioText text, Func<int, ParticipantId> recipient,
-        RuleIllustration? illustration = null) : IContinuation
+        RuleIllustration? illustration = null, CaptureDisplay? capture = null) : IContinuation
     {
         private InteractionSpec? window;
         public OperationStep Resume(OperationContext context, OperationInput input)
@@ -96,6 +96,7 @@ public sealed partial class NetworkTurns
             var prompt = LifecycleInteraction.Prompt(context, text, recipient, ref window);
             if (illustration != null)
             { prompt = prompt with { Options = new([prompt.Options[0] with { Illustration = illustration }]) }; }
+            capture?.Attach(prompt);
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
         }
         public void Dispose() { }

@@ -38,16 +38,24 @@ internal sealed partial class InteractionDialogView : UserControl
     {
         settlement.Child = null;
         settlement.IsVisible = false;
-        if (FoundingDisplay.Read(spec) is not { } display ||
-            session.View.SinglePlayer is not { } play || display.Observer != play.Observation.Observer)
+        var capture = CaptureDisplay.Read(spec);
+        var display = FoundingDisplay.Read(spec);
+        if (session.View.SinglePlayer is not { } play ||
+            (capture?.Observer ?? display?.Observer) != play.Observation.Observer)
         {
             return;
         }
 
         var canvas = new Canvas { Width = 1170, Height = 455, ClipToBounds = true };
-        canvas.Children.Add(new CityPanorama.Landscape(spec.CityReport is null ? 0 : 1) { Width = 1170, Height = 455 });
+        canvas.Children.Add(new CityPanorama.Landscape(capture is null && spec.CityReport is null ? 0 : 1) { Width = 1170, Height = 455 });
         var art = new RuleIconControl { Width = 342, Height = 250 };
-        if (spec.CityReport is { } report && report.Owner == display.Observer)
+        if (capture != null)
+        {
+            var city = fallback is Map.MapControl { Scene: { } observed } ? capture.Appearance(observed.Map) : null;
+            art.Show(city is { } known ? icons?.City(known) : icons?.City(0), capture.Name);
+            title.Text = $"City captured  ·  {capture.Name}";
+        }
+        else if (spec.CityReport is { } report && report.Owner == display?.Observer)
         {
             if (fallback is Map.MapControl { Scene: { } scene } && scene.Contains(report.Position) &&
                 scene.Objects(report.Position).City?.Details?.Appearance.Value is { } appearance)
@@ -57,7 +65,7 @@ internal sealed partial class InteractionDialogView : UserControl
 
             title.Text = $"{report.Name} founded  ·  {CalendarDate?.Invoke(play.Year) ?? play.Year.ToString()}";
         }
-        else if (display.Settler is { } worker)
+        else if (display?.Settler is { } worker)
         {
             art.Show(icons?.Unit(worker.Type.Value), worker.Name);
             title.Text = $"Build a city  ·  {worker.Name} ({worker.Position.X}, {worker.Position.Y})";

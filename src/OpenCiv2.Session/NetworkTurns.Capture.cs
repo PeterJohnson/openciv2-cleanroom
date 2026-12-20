@@ -192,6 +192,17 @@ public sealed partial class NetworkTurns
             notice = new(type, null, -1, -1, Local, text[0], "", built ? "" : text[1], kind == 75 ? 1 : 0,
                 false, a[3], built ? text[1] : text[2], built && text[2].Length > 0);
         }
+        if (kind is 28 or 29 or 30)
+        {
+            QueuePopup(() =>
+            {
+                BarracksSound?.Invoke();
+                string line = SinglePlayerCombatPresentation.CaptureText(Current(), notice);
+                return new EventText(new(Local, new([line])), recipient,
+                    capture: new(new((byte)Local), notice.City, notice.CityName));
+            });
+            return;
+        }
         var previous = current;
         current = runtime.NetworkContext();
         try

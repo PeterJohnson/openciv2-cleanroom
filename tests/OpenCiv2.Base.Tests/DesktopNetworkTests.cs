@@ -741,10 +741,36 @@ public sealed partial class DesktopNetworkTests
     public void ConcurrentScenarioBindings(bool publishHostFirst) =>
         RunGeneratedWorld(true, 0, assets: true, publishHostFirst: publishHostFirst);
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ForeignConquests(bool simultaneous, bool hostReports) =>
+        RunGeneratedWorld(simultaneous, 0, foreignCaptures: hostReports);
+
+    [Fact]
+    public void ForeignConquestArtUsesTheObserversMap()
+    {
+        var report = new CaptureDisplay(new(2), new CitySlot(4), "Haven");
+        var known = new MapCityAppearance(2, 1, true);
+        var details = new MapCityDetails(new(3), CityKnowledge.Remembered, MapFact<MapCityAppearance>.Known(known),
+            default, default, default);
+        var city = new ObservedMapCity(new(2, 2), new(4), new(19), "Haven", 3, details);
+        var map = new MapObservation(new(new(1), new(1), new(1), new(1), new(2)), 1, 10, 10, true,
+            new([]), new([]), new([city]));
+        Assert.Equal(known, report.Appearance(map));
+        Assert.Null(report.Appearance(map with { Identity = map.Identity with { Observer = new(1) } }));
+        Assert.Null(report.Appearance(map with { Cities = new([city with { Details = null }]) }));
+        Assert.Null(report.Appearance(map with { Cities = new([city with { Name = "Refuge" }]) }));
+        Assert.Null(report.Appearance(map with { Cities = new([city with { Slot = new(5) }]) }));
+        Assert.Null(report.Appearance(map with { Cities = new([]) }));
+    }
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1347,6 +1373,12 @@ public sealed partial class DesktopNetworkTests
                     return command.Interaction != null;
                 });
                 Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                if (foreignCaptures.HasValue)
+                {
+                    Assert.Equal(new CaptureDisplay(new((byte)receiving.World.Multiplayer.LocalHuman), new CitySlot(4), phrase),
+                        CaptureDisplay.Read(command.Interaction.Spec));
+                    Assert.Null(command.Interaction.Spec.CityReport);
+                }
                 if (phrase == "taken your knowledge")
                 { Assert.Equal(RuleIllustrationKind.Technology, command.Interaction.Spec.Options[0].Illustration!.Kind); }
                 if (phrase == "cannot be bribed")
@@ -2399,6 +2431,31 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal("", state.Events.Collection.At(1).Strings[5].Value);
                     Assert.Equal("Treasurer", state.Events.Collection.At(1).Strings[33].Value);
                 }
+            }
+            if (foreignCaptures is bool hostReports)
+            {
+                var sender = hostReports ? local : remote;
+                var receiver = hostReports ? remote : local;
+                var destination = hostReports ? guest : host;
+                var viewer = hostReports ? second : first;
+                int sounds = 0;
+                receiver.BarracksSound += () => sounds++;
+                int previous = destination.Inbox.Received(106);
+                int observer = viewer.World.Multiplayer.LocalHuman;
+                var reports = new[] { CaptureNoticeKind.WinnerAlly, CaptureNoticeKind.LoserAlly, CaptureNoticeKind.General };
+                foreach (var report in reports)
+                {
+                    ((INetworkDecisions)sender).CaptureNotice(new(report, new CitySlot(4), 3, 4, observer,
+                        report.ToString(), "Winners", "Losers", 0, false), new(10, 10));
+                }
+                Until(() => destination.Inbox.Received(106) >= previous + reports.Length);
+                Assert.Equal(0, sounds);
+                for (int i = 0; i < reports.Length; i++)
+                {
+                    CheckAlerts(hostReports, reports[i].ToString());
+                    Assert.Equal(i + 1, sounds);
+                }
+                return;
             }
             if (publishHostFirst is bool sendHostFirst)
             {

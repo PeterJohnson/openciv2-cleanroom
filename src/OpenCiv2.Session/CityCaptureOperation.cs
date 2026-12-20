@@ -7,6 +7,18 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+/// <summary>A foreign report names a city without granting access to its records.</summary>
+public sealed record CaptureDisplay(CivilizationSlot Observer, CitySlot? Slot, string Name)
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InteractionSpec, CaptureDisplay> entries = new();
+    internal void Attach(InteractionSpec prompt) => entries.Add(prompt, this);
+    public static CaptureDisplay? Read(InteractionSpec prompt) => entries.TryGetValue(prompt, out var value) ? value : null;
+
+    public MapCityAppearance? Appearance(MapObservation map) => Observer == map.Identity.Observer
+        ? map.Cities.FirstOrDefault(city => city.Slot == Slot && city.Name == Name)?.Details?.Appearance.Value
+        : null;
+}
+
 /// <summary>Private, presentation-only context for the affected ruler's decision.</summary>
 public sealed record PalaceDisplay(string Adjective, int Gold)
 {
