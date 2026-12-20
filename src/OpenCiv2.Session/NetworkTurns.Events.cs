@@ -77,7 +77,11 @@ public sealed partial class NetworkTurns
         if (!events.AsSpan().SequenceEqual(image.Data[23].Backing))
         {
             image.Capture(runtime, events);
-            inbox.Send(255, image.Packet(ImageKind.Full));
+            if (!image.SendFull(inbox, 255))
+            {
+                RequestStop();
+                return null;
+            }
             SendEvents(255);
         }
         return null;

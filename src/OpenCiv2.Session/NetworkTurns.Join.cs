@@ -98,8 +98,14 @@ public sealed partial class NetworkTurns
             case JoinStage.Changes:
                 NetworkEvents.Capture(World.Events, events);
                 image.Capture(runtime, events);
-                inbox.Send(joiningPlayer, image.Packet(ImageKind.MapHeader));
-                inbox.Send(joiningPlayer, image.Packet(ImageKind.Full));
+                if (!inbox.Send(joiningPlayer, image.Packet(ImageKind.MapHeader)) || !image.SendFull(inbox, joiningPlayer))
+                {
+                    inbox.Header(joiningPlayer, 11);
+                    joinFlush = null;
+                    inbox.Header(255, 102);
+                    Continue();
+                    return;
+                }
                 joinStage = JoinStage.Image;
                 break;
             case JoinStage.Image:

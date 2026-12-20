@@ -27,7 +27,7 @@ public sealed partial class NetworkTurns
     {
         NetworkEvents.Capture(World.Events, events);
         image.Capture(runtime, events);
-        if (!inbox.Send(255, image.Packet(ImageKind.Full)))
+        if (!image.SendFull(inbox, 255))
         { return false; }
         if (World.Events.Loaded)
         { SendEvents(255); }

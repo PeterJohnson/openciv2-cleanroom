@@ -113,7 +113,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true)]
     [InlineData(false, true)]
     [InlineData(false, false, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false)
+    [InlineData(false, false, false, WorldSize.Normal)]
+    [InlineData(true, false, false, WorldSize.Large)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -126,6 +128,17 @@ public sealed partial class DesktopNetworkTests
             new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
         using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, guestRandom,
             new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
+        int mapUpdates = 0;
+        guest.Inbox.Dispatch += (_, message) =>
+        {
+            if (message.Header.Kind == 21)
+            { mapUpdates++; }
+        };
+        if (preset.HasValue)
+        {
+            Assert.Throws<InvalidOperationException>(() => b.ConfigureWorld(preset.Value, Difficulty.Prince, 2, true, true));
+            a.ConfigureWorld(preset.Value, Difficulty.Prince, 2, true, true);
+        }
         uint tick = 0;
         guest.Transport.Connect(guest.Output, tick, 60000);
         Assert.Equal(1, host.Transport.BeginAccept(host.Output, tick));
@@ -149,7 +162,7 @@ public sealed partial class DesktopNetworkTests
             var start = tick;
             while (!done())
             {
-                Assert.True(tick - start < 10000, $"Stalled at tick {tick}, phases {a.Phase}/{b.Phase}");
+                Assert.True(tick - start < 10000, $"Stalled at tick {tick}, phases {a.Phase}/{b.Phase}, ready {a.Ready}/{b.Ready}, map {guest.Inbox.Received(10)}, full {guest.Inbox.Received(7)}, start {guest.Inbox.Received(22)}, ready {guest.Inbox.Received(156)}, partial {host.Output.Partial}");
                 Pump();
                 if (!a.Ready) { a.Poll(tick); }
                 if (!b.Ready) { b.Poll(tick); }
@@ -170,6 +183,14 @@ public sealed partial class DesktopNetworkTests
             return;
         }
         Until(() => b.Choosing);
+        if (preset.HasValue)
+        {
+            Assert.Throws<InvalidOperationException>(() => a.ConfigureWorld(WorldSize.Small, Difficulty.King, 0, false, false));
+            var summary = b.JoiningProfile();
+            Assert.Contains("Prince", summary);
+            Assert.Contains("Flat · Barbarian activity 2", summary);
+            Assert.Contains(simultaneous ? "Map 75 × 120" : "Map 50 × 80", summary);
+        }
         int shared = a.Choices().First().Leader;
         a.Choose(shared, "Ada");
         b.Choose(shared, "Lee");
@@ -193,6 +214,18 @@ public sealed partial class DesktopNetworkTests
         Assert.True(host.Output.Partial > 0);
         Assert.True(host.Output.Blocks > 0);
         Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);
+        if (preset.HasValue)
+        {
+            Assert.Equal(simultaneous ? 9000 : 4000, second.World.Map.Geometry.Area);
+            Assert.Equal(simultaneous, second.World.Globals.Status.LargeMap);
+            Assert.True(second.World.Globals.Rules.FlatWorld);
+            Assert.Equal(Difficulty.Prince, second.World.Globals.Difficulty);
+            if (preset == WorldSize.Large)
+            { Assert.True(mapUpdates > 0); }
+            for (int id = 15; id <= 22; id++)
+            { Assert.Equal(a.Image.Data[id].Backing, b.Image.Data[id].Backing); }
+            return;
+        }
         a.Dispose();
         b.Dispose();
         uint releaseAt = 0;

@@ -82,25 +82,53 @@ internal sealed partial class NewGameView
     {
         CloseLobby();
         Reset("TCP/IP Multiplayer", "Host or join a new game over IPv4. Use 127.0.0.1 for two windows on this computer.");
-        TextBox Input(string id, string label, string value)
+        var identities = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        var addresses = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        body.Children.Add(identities);
+        body.Children.Add(addresses);
+        TextBox Input(StackPanel row, string id, string label, string value)
         {
             var field = new TextBox { Text = value, MaxLength = 31 };
             AutomationProperties.SetAutomationId(field, "setup." + id);
             controls.Add(id, field);
-            body.Children.Add(new TextBlock { Text = label, Foreground = DesktopTheme.Ink });
-            body.Children.Add(field);
+            row.Children.Add(new StackPanel
+            {
+                Width = 265,
+                Children = {
+                new TextBlock { Text = label, Foreground = DesktopTheme.Ink }, field }
+            });
             return field;
         }
-        var name = Input("player-name", "Player name", "Player");
+        var name = Input(identities, "player-name", "Player name", "Player");
         name.MaxLength = 23;
-        var address = Input("local-address", "Your IPv4 address", "127.0.0.1");
-        var game = Input("game-name", "Game name for hosting", "OpenCiv2");
-        var target = Input("host-address", "Host IPv4 address for joining", "127.0.0.1");
+        var address = Input(addresses, "local-address", "Your IPv4 address", "127.0.0.1");
+        var game = Input(identities, "game-name", "Game name for hosting", "OpenCiv2");
+        var target = Input(addresses, "host-address", "Host IPv4 address for joining", "127.0.0.1");
         var status = new TextBlock { Foreground = DesktopTheme.Ink, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         body.Children.Add(status);
         var lan = new CheckBox { Content = "Advertise this host on the LAN", Foreground = DesktopTheme.Ink };
         controls.Add("network-lan", lan);
-        body.Children.Add(lan);
+        var parameters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        body.Children.Add(parameters);
+        ComboBox Option(string id, string label, string[] choices)
+        {
+            var field = new ComboBox { ItemsSource = choices, SelectedIndex = 0, MinWidth = 156 };
+            controls.Add(id, field);
+            parameters.Children.Add(new StackPanel
+            {
+                Children = {
+                new TextBlock { Text = label, Foreground = DesktopTheme.Ink }, field }
+            });
+            return field;
+        }
+        var size = Option("network-size", "New world", ["Small 40 × 50", "Normal 50 × 80", "Large 75 × 120"]);
+        var difficulty = Option("network-difficulty", "Difficulty", Enum.GetNames<Difficulty>());
+        var barbarians = Option("network-barbarians", "Barbarian activity", ["Villages only", "Roving bands", "Restless tribes", "Raging hordes"]);
+        var flat = new CheckBox { Content = "Flat world", Foreground = DesktopTheme.Ink };
+        var terrain = new CheckBox { Content = "Random terrain", IsChecked = true, Foreground = DesktopTheme.Ink };
+        controls.Add("network-flat", flat);
+        controls.Add("network-terrain", terrain);
+        body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { lan, flat, terrain } });
         Button("network-host", "Host", () => Enter(true, lan.IsChecked == true));
         Button("network-load", "Host saved game…", async () =>
         {
@@ -216,6 +244,11 @@ internal sealed partial class NewGameView
                 var connection = SeamApp.OpenLobby!(address.Text?.Trim() ?? "", player, title,
                     host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount), localNetwork, save);
                 lobbyOwner = connection;
+                if (host && save == null)
+                {
+                    connection.Setup.ConfigureWorld((WorldSize)size.SelectedIndex, (Difficulty)difficulty.SelectedIndex,
+                        barbarians.SelectedIndex, terrain.IsChecked == true, flat.IsChecked == true);
+                }
                 body.Children.Remove(status);
                 Reset(host ? title : "Joining game", localNetwork ? "TCP/IP · LAN" : "TCP/IP · Internet");
                 status.Text = "Opening connection…";
@@ -264,7 +297,8 @@ internal sealed partial class NewGameView
                 }
                 if (!host && !localNetwork)
                 {
-                    target.IsVisible = false;
+                    target = new TextBox { Text = target.Text, IsVisible = false, MaxLength = 31 };
+                    AutomationProperties.SetAutomationId(target, "setup.host-address");
                     controls.Add("host-address", target);
                     body.Children.Add(target);
                     Button("network-retry", "Retry host address", () =>

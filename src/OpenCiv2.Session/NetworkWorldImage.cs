@@ -106,16 +106,58 @@ public sealed partial class NetworkWorldImage
         Store(10, ClassicRecords.Encode(StateConversion.ToStored(world.Eliminations)));
     }
 
-    public byte[] Packet(ImageKind kind)
+    private byte[] Raw(ImageKind kind)
     {
         var globals = ClassicRecords.DecodeStoredGlobals(Data[1].Backing.AsSpan(0, 330));
-        var bytes = Sections.BuildRawImage(Data, kind, globals.UnitEnd, globals.CityEnd);
+        return Sections.BuildRawImage(Data, kind, globals.UnitEnd, globals.CityEnd);
+    }
+
+    public byte[] Packet(ImageKind kind) => EncodePacket(kind, Raw(kind));
+
+    // N05 tests the rounded frame, including its 12-byte header, on receipt.
+    // For oversized maps send the non-spatial image and then every map word
+    // as N02 differences. Keep the normal incremental scan and checksums intact.
+    internal bool SendFull(MessageInbox inbox, ushort destination)
+    {
+        const int capacity = ((50000 - 12) & ~63) - 12;
+        var raw = Raw(ImageKind.Full);
+        var packet = EncodePacket(ImageKind.Full, raw);
+        if (packet.Length <= capacity)
+        { return inbox.Send(destination, packet); }
+
+        using var reduced = new MemoryStream();
+        for (int offset = 0; offset < raw.Length;)
+        {
+            var descriptor = Sections.DecodeDescriptor(raw.AsSpan(offset, Sections.PrefixSize));
+            int length = Sections.PrefixSize + descriptor.Size;
+            if (descriptor.Id is < 15 or > 22)
+            { reduced.Write(raw, offset, length); }
+            offset += length;
+        }
+        packet = EncodePacket(ImageKind.Full, reduced.ToArray());
+        if (packet.Length > capacity || !inbox.Send(destination, packet))
+        { return false; }
+
+        var baseline = new StateMirror();
+        Sections.AllocateMirror(baseline, Data, true);
+        for (int i = Data[15].Descriptor.MirrorOffset; i < baseline.ScanEnd; i++)
+        { baseline.Bytes[i] ^= 0xff; }
+        bool accepted = true;
+        new Differences(Data, baseline).Send(1, true, false, 0, 0, () => 0,
+            bytes => accepted = accepted && inbox.Send(destination, bytes), _ => { });
+        return accepted;
+    }
+
+    private static byte[] EncodePacket(ImageKind kind, byte[] bytes)
+    {
         CodecResult result;
         if (kind == ImageKind.Full)
         {
             // N02 §6 retains the encoded prefix in the original allocation on failure.
             int length = 0;
-            result = Compression.EncodeRuns(RunCode.Word, bytes.ToArray(), bytes, ref length);
+            var raw = bytes;
+            bytes = raw.ToArray();
+            result = Compression.EncodeRuns(RunCode.Word, raw, bytes, ref length);
             if (result.Complete)
             {
                 Array.Resize(ref bytes, length);

@@ -82,6 +82,37 @@ public sealed class NetworkStart : IDisposable
         inbox.Dispatch += Dispatch;
     }
 
+    private sealed class PresetSize(WorldSize size) : IWorldSizeInteraction
+    {
+        public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset) => new WorldSizeChoice.Preset((int)size);
+        public CustomSizeResponse ChooseCustom(string widthDefault, string heightDefault) => throw new InvalidOperationException();
+    }
+
+    /// <summary>F05. Commit the options before the first query or discovery response.</summary>
+    public void ConfigureWorld(WorldSize size, Difficulty difficulty, int barbarians, bool randomTerrain, bool flat)
+    {
+        if (!host || Restored || Phase != 0 || lobby.Count != 1)
+        { throw new InvalidOperationException("Configure a new world before admitting players."); }
+        if (!Enum.IsDefined(size))
+        { throw new ArgumentOutOfRangeException(nameof(size)); }
+        if (!Enum.IsDefined(difficulty))
+        { throw new ArgumentOutOfRangeException(nameof(difficulty)); }
+        if (barbarians is < 0 or > 3)
+        { throw new ArgumentOutOfRangeException(nameof(barbarians)); }
+        WorldSetupOperations.SelectSize(runtime, new PresetSize(size));
+        var world = runtime.World;
+        world.Globals.Difficulty = difficulty;
+        world.Globals.BarbarianActivity = (byte)barbarians;
+        world.Globals.Rules = GameRules.Normal with { FlatWorld = flat };
+        if (randomTerrain)
+        { WorldSetupOperations.RandomizeParameters(runtime, random, "network/world"); }
+        else
+        {
+            for (int i = 0; i < 5; i++)
+            { world.WorldSetup.Parameters[i] = 1; }
+        }
+    }
+
     public void Load(string path, ClassicFileState files, CoreLoadServices services)
     {
         if (!host || Phase != 0 || lobby.Count != 1 || runtime.Active)
@@ -400,6 +431,9 @@ public sealed class NetworkStart : IDisposable
                 image = image.ReceiveMap(Messages.DecodeArguments(Messages.Encode(message)), runtime);
                 mapReceived = true;
                 break;
+            case 21 or 92 when mapReceived && fullReceived:
+                image.ReceiveDifferences(runtime, message, () => { });
+                break;
             case 22 when mapReceived && fullReceived && localCivilization > 0:
                 runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
                 runtime.World.Multiplayer.LocalHuman = localCivilization;
@@ -489,8 +523,8 @@ public sealed class NetworkStart : IDisposable
     {
         NetworkEvents.Capture(runtime.World.Events, events);
         image.Capture(runtime, events);
-        inbox.Send(255, image.Packet(ImageKind.MapHeader));
-        inbox.Send(255, image.Packet(ImageKind.Full));
+        if (!inbox.Send(255, image.Packet(ImageKind.MapHeader)) || !image.SendFull(inbox, 255))
+        { throw new IOException("Could not send the world within the classic transport limits."); }
         sent = Sent.World;
         flush = inbox.BeginFlush(now, 5000);
     }

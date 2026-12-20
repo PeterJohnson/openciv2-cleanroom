@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--profile', action='store_true')
+    parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
+    parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
     parser.add_argument('--lose-host', action='store_true', help='Stop the host with the timer question open')
@@ -30,6 +32,10 @@ def main():
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.large:
+        args.world = True
+    if args.world:
+        args.profile = True
     if args.expire:
         args.lan = True
     if args.retry and args.lan:
@@ -85,6 +91,19 @@ def main():
         if args.expire and role == 'join':
             steps = ('network', 'network-find')
         for name in steps:
+            if args.world and name == 'network-host':
+                driver.activate(window)
+                for field, row in [('size', 2 if args.large else 1), ('difficulty', 2), ('barbarians', 2)]:
+                    driver.click(window, control('network-' + field))
+                    time.sleep(.3)
+                    driver.key('Home')
+                    for _ in range(row):
+                        driver.key('Down')
+                    driver.key('Return')
+                    time.sleep(.3)
+                driver.click(window, control('network-flat'))
+                time.sleep(.3)
+                subprocess.run(['import', '-window', str(window), str(root / 'world.png')], check=True)
             control(name)
             time.sleep(.3)
             driver.click(window, control(name))
