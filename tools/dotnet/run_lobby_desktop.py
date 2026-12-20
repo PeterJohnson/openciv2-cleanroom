@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--drag', action='store_true', help='Hold each map drag past the N03 watchdog deadline and check capture release')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
     parser.add_argument('--scenario-reward', action='store_true', help='Exercise an every-turn JustOnce gift to the second civilization')
@@ -840,6 +841,39 @@ def main():
                         if predicate(snapshot):
                             return snapshot
                     raise TimeoutError(f'{role} move menu')
+                if args.drag and turn == 1:
+                    driver.activate(window)
+                    area = state['worldMap']
+                    x = area['x'] + area['width'] // 2
+                    y = area['y'] + area['height'] // 2
+                    driver.move(window, x, y)
+                    before = read(role)['camera']
+                    driver.button(1, True)
+                    try:
+                        driver.move(window, x + 48, y)
+                        first = wait(lambda s: s['camera'] != before)['camera']
+                        started = time.monotonic()
+                        time.sleep(8)
+                        driver.move(window, x + 96, y)
+                        held = wait(lambda s: s['camera'] != first)['camera']
+                        time.sleep(4)
+                        driver.move(window, x + 144, y)
+                        time.sleep(.6)
+                        released = read(role)['camera']
+                        result = dict(before=before, first=first, held=held, released=released,
+                                      elapsed=time.monotonic() - started)
+                        (root / f'{role}-drag.json').write_text(json.dumps(result))
+                        assert held == released, result
+                    finally:
+                        driver.button(1, False)
+                    # A fresh gesture must capture again after the forced release.
+                    time.sleep(.5)
+                    driver.button(1, True)
+                    try:
+                        driver.move(window, x + 48, y)
+                        wait(lambda s: s['camera'] != held)
+                    finally:
+                        driver.button(1, False)
                 if args.reconnect and turn == 2 and role == 'host':
                     before_loss = read('join')
                     (root / 'before-loss.json').write_text(json.dumps(before_loss))
