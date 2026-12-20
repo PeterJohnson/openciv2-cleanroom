@@ -1687,8 +1687,20 @@ public sealed class DesktopNetworkTests
         playing.Add((first, local));
         playing.Add((second, remote));
         Until(() => local.CanSave && (!simultaneous || remote.CanSave), "first input", true);
+        var pendingOffer = new ParleyOffer(OfferMode.Gold, b.LocalCivilization, a.LocalCivilization, 9, new(OfferKind.Gold, 3));
         if (reconnect)
         {
+            first.World.Civilizations[b.LocalCivilization].Gold = 50;
+            local.Synchronize();
+            Assert.True(remote.Parley.Invite(a.LocalCivilization));
+            Until(() => local.Parley.Stage == Meeting.Invited, "guest invitation");
+            local.Parley.Answer(true);
+            Until(() => remote.Parley.Stage == Meeting.Accepted, "guest audience");
+            remote.Parley.Compose();
+            Assert.True(remote.Parley.Offer(pendingOffer.Mode, pendingOffer.Right));
+            Until(() => local.Parley.Reviewing != null, "host review");
+            local.Parley.Accept();
+            // Disconnect before the guest can send Execute.
             playing.RemoveAt(1);
             peers.RemoveAt(1);
             successor.Dispose();
@@ -1771,6 +1783,15 @@ public sealed class DesktopNetworkTests
         Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, third.Process.Rules.Definitions.Units[0].Movement);
         Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, second.Process.Rules.Definitions.Units[0].Movement);
         Assert.False(host.Lobby.Describe().Selectable());
+        if (reconnect)
+        {
+            Assert.False(local.Parley.Active);
+            int balance = first.World.Civilizations[b.LocalCivilization].Gold;
+            Assert.Equal(50, balance);
+            Assert.True(other.Inbox.Send(0, pendingOffer.Packet(true)));
+            Until(() => host.Inbox.Received(134) == 1, "old approval");
+            Assert.Equal(balance, first.World.Civilizations[b.LocalCivilization].Gold);
+        }
         local.Player!.Submit(new(NetworkTurns.EndTurn, new([])));
         if (!reconnect)
         {
@@ -1872,6 +1893,25 @@ public sealed class DesktopNetworkTests
         Assert.True(successor.Inbox.Send(0, gift.Packet(true)));
         Until(() => host.Inbox.Received(134) == 3, "duplicate execution");
         Assert.Equal(88, first.World.Civilizations[b.LocalCivilization].Gold);
+        int buyer = b.LocalCivilization, seller = c.LocalCivilization, target = a.LocalCivilization;
+        third.World.Civilizations[seller].Treaties[target].Contact = true;
+        Assert.Contains(remaining.Parley.Choices(OfferKind.War, true), row => row.Id == target);
+        Assert.False(remaining.Parley.TreatyOptions(true).Enabled[3]);
+        Assert.True(remaining.Parley.Offer(OfferMode.Barter,
+            new(OfferKind.War, 1, new([target])), new(OfferKind.Treaty, 1)));
+        Until(() => promoted.Parley.Reviewing != null, "treaty for war");
+        promoted.Parley.Accept();
+        Until(() => second.World.Civilizations[buyer].Treaties[target].War &&
+            third.World.Civilizations[seller].Treaties[buyer].Peace, "mixed barter");
+        Assert.False(first.World.Civilizations[seller].Treaties[target].War);
+        Assert.False(promoted.Parley.TreatyOptions(true).Enabled[1]);
+        Assert.True(promoted.Parley.TreatyOptions(true).Enabled[3]);
+        Assert.False(promoted.Parley.TreatyOptions(false).Enabled[3]);
+        Assert.True(promoted.Parley.Offer(OfferMode.Demand, new(OfferKind.TreatyChoice, 0)));
+        Until(() => remaining.Parley.Reviewing != null, "ceasefire demand");
+        remaining.Parley.Accept();
+        Until(() => second.World.Civilizations[buyer].Treaties[seller].Ceasefire, "ceasefire");
+        Assert.Equal(2, promoted.Parley.TreatyOptions(false).Selected);
         promoted.Parley.Close();
         Until(() => !remaining.Parley.Active, "close");
         Assert.True(promoted.Chat.Show());
@@ -1909,8 +1949,12 @@ public sealed class DesktopNetworkTests
         var priorGovernment = deciding.World.Civilizations[civ].Government;
         Assert.NotEqual(2, (int)priorGovernment);
         Assert.True(original.ScheduleTransfer());
+        Assert.True(promoted.Parley.Invite(c.LocalCivilization));
+        Until(() => remaining.Parley.Stage == Meeting.Invited, "unanswered invitation");
         Run(first, original, NetworkTurns.EndTurn);
         Until(() => promoted.Transferring && remaining.Transferring, "handoff started");
+        Assert.False(remaining.Parley.Active);
+        Assert.Equal("Player is busy.", remaining.Parley.Notice);
         Assert.True(participant.Reply(pending, 2).Accepted);
         Assert.False(participant.Reply(pending, 3).Accepted);
         for (int i = 0; i < 3; i++)

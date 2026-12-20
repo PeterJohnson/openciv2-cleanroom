@@ -104,9 +104,17 @@ internal sealed partial class SinglePlayerView
                     error.Text = "";
                     panes.Children.Clear();
                     refreshers.Clear();
-                    left = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null, false, refreshers) : null;
-                    right = ItemPane(meeting, panes, mode.SelectedIndex is 1 or 2,
+                    var giving = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null, false, refreshers) : null;
+                    var requested = ItemPane(meeting, panes, mode.SelectedIndex is 1 or 2,
                         mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null }, mode.SelectedIndex == 0, refreshers);
+                    left = giving?.Read;
+                    right = requested.Read;
+                    if (giving != null)
+                    {
+                        giving.Selector.SelectionChanged += (_, _) => requested.Exclude(giving.Selected);
+                        requested.Selector.SelectionChanged += (_, _) => giving.Exclude(requested.Selected);
+                        requested.Exclude(giving.Selected);
+                    }
                 }
                 mode.SelectionChanged += (_, _) => Rebuild();
                 Rebuild();
@@ -165,12 +173,30 @@ internal sealed partial class SinglePlayerView
         parleyWindow.Show(parent);
     }
 
-    private static Func<OfferItem?> ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only, bool gift, List<Action> refreshers)
+    private sealed record OfferPane(ComboBox Selector, OfferKind[] Kinds, ComboBoxItem[] Rows, Func<OfferItem?> Read)
+    {
+        public OfferKind Selected => Kinds[Selector.SelectedIndex];
+
+        public void Exclude(OfferKind opposite)
+        {
+            for (int i = 0; i < Rows.Length; ++i)
+            {
+                Rows[i].IsEnabled = Kinds[i] != opposite || opposite is not (OfferKind.Gold or OfferKind.Treaty);
+            }
+            if (!Rows[Selector.SelectedIndex].IsEnabled)
+            { Selector.SelectedIndex = Array.IndexOf(Kinds, opposite == OfferKind.Gold ? OfferKind.Advances : OfferKind.Gold); }
+        }
+    }
+
+    private static OfferPane ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only, bool gift, List<Action> refreshers)
     {
         if (only == null)
         { panes.Children.Add(new TextBlock { Text = receiving ? "You request" : "You offer" }); }
-        OfferKind[] kinds = only is { } kind ? [kind] : [OfferKind.Gold, OfferKind.Maps, OfferKind.Advances, OfferKind.Units, OfferKind.Cities];
-        var selector = new ComboBox { ItemsSource = kinds, SelectedIndex = 0, IsVisible = only == null };
+        OfferKind[] kinds = only is { } kind ? [kind] : gift
+            ? [OfferKind.Advances, OfferKind.Gold, OfferKind.Units, OfferKind.Cities, OfferKind.Maps]
+            : [OfferKind.Gold, OfferKind.Advances, OfferKind.Units, OfferKind.Cities, OfferKind.Maps, OfferKind.War, OfferKind.Treaty];
+        var rows = kinds.Select(k => new ComboBoxItem { Content = k == OfferKind.War ? "War targets" : k.ToString() }).ToArray();
+        var selector = new ComboBox { ItemsSource = rows, SelectedIndex = gift ? 1 : 0, IsVisible = only == null };
         panes.Children.Add(selector);
         var host = new ContentControl();
         panes.Children.Add(host);
@@ -190,12 +216,21 @@ internal sealed partial class SinglePlayerView
             }
             else if (selected is OfferKind.Maps or OfferKind.Treaty)
             {
-                var choice = new ComboBox
+                var choice = new ComboBox();
+                if (selected == OfferKind.Maps)
                 {
-                    ItemsSource = selected == OfferKind.Maps ? new[] { "Full maps", "Cities and terrain", "Terrain" } :
-                    new[] { "Ceasefire", "Peace", "Alliance", "Cancel treaty" },
-                    SelectedIndex = 0
-                };
+                    choice.ItemsSource = new[] { "Full maps", "Cities and terrain", "Terrain" };
+                    choice.SelectedIndex = 0;
+                }
+                else
+                {
+                    bool standalone = only == OfferKind.Treaty;
+                    var options = meeting.TreatyOptions(standalone);
+                    string[] labels = ["Ceasefire", "Peace", "Alliance", "Cancel treaty"];
+                    choice.ItemsSource = labels.Take(standalone ? 4 : 3).Select((label, index) =>
+                        new ComboBoxItem { Content = label, IsEnabled = options.Enabled[index] }).ToArray();
+                    choice.SelectedIndex = options.Selected;
+                }
                 host.Content = choice;
                 read = () => new(selected, choice.SelectedIndex);
             }
@@ -249,6 +284,6 @@ internal sealed partial class SinglePlayerView
         });
         selector.SelectionChanged += (_, _) => Select();
         Select();
-        return () => read();
+        return new(selector, kinds, rows, () => read());
     }
 }

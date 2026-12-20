@@ -91,7 +91,7 @@ public sealed partial class NetworkParley
         { return; }
         world.Civilizations[requester].LastContactTurn[Local] = world.Globals.Turn;
         world.Civilizations[Local].LastContactTurn[requester] = world.Globals.Turn;
-        if (Active || !world.Globals.HumanPlayers.Contains(Local))
+        if (Active || lobby.Handoff || !world.Globals.HumanPlayers.Contains(Local))
         {
             Reply(sender, 2);
             return;
@@ -106,11 +106,38 @@ public sealed partial class NetworkParley
     {
         if (Stage != Meeting.Invited || Connection(Other) is not { } id)
         { return; }
+        if (lobby.Handoff)
+        {
+            Reply(id, 2);
+            Finish("Player is busy.");
+            return;
+        }
+        if (inbox.Received(129) != 0)
+        {
+            inbox.ResetCount(129);
+            Finish("Negotiation cancelled.");
+            return;
+        }
         Reply(id, accept ? 1 : 0);
         if (accept)
         { Stage = Meeting.AwaitOffer; }
         else
         { Finish(null); }
+    }
+
+    public (bool[] Enabled, int Selected) TreatyOptions(bool standalone)
+    {
+        var relation = runtime.World.Civilizations[Local].Treaties[Other];
+        bool[] enabled = [!relation.Ceasefire, !relation.Peace, !relation.Alliance,
+            standalone && (relation.Ceasefire || relation.Peace || relation.Alliance)];
+        int selected = 0;
+        if (!enabled[0])
+        { selected = 1; }
+        if (selected == 1 && !enabled[1])
+        { selected = 2; }
+        if (selected == 2 && !enabled[2])
+        { selected = standalone ? 3 : 0; }
+        return (enabled, selected);
     }
 
     public void Compose()
@@ -283,6 +310,20 @@ public sealed partial class NetworkParley
     // Guest-to-guest proposals pass through the host. Observe acceptance there without
     // dispatching a private transaction to the host's own parley window or counters.
     private readonly Dictionary<(ushort, ushort), ParleyOffer> relayed = new(), approved = new();
+    internal void PlayerRemoved(int civilization)
+    {
+        bool Involves(ParleyOffer offer) => offer.Proposer == civilization || offer.Counterpart == civilization;
+        if (authorized != null && Involves(authorized))
+        { authorized = null; }
+        foreach (var offers in new[] { relayed, approved })
+        {
+            foreach (var key in offers.Where(pair => Involves(pair.Value)).Select(pair => pair.Key).ToArray())
+            { offers.Remove(key); }
+        }
+        if (Other == civilization)
+        { Finish("Player unavailable."); }
+    }
+
     internal void Observe(FrameView frame)
     {
         if (!Host || frame.Payload.Length < Messages.HeaderSize)
@@ -405,7 +446,13 @@ public sealed partial class NetworkParley
         if (!Active)
         { return; }
         int elapsed = unchecked(ticks() - started);
-        if (Stage == Meeting.Requesting && inbox.Received(129) != 0)
+        if (lobby.Handoff && Stage == Meeting.Invited)
+        {
+            if (Connection(Other) is { } id)
+            { Reply(id, 2); }
+            Finish("Player is busy.");
+        }
+        else if (Stage == Meeting.Requesting && inbox.Received(129) != 0)
         {
             inbox.ResetCount(129);
             Finish("Negotiation cancelled.");

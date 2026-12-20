@@ -81,6 +81,7 @@ public sealed partial class NetworkTurns
         {
             finished = true;
         }
+        Parley.PlayerRemoved(civilization);
         locks.Release(civilization);
     }
 

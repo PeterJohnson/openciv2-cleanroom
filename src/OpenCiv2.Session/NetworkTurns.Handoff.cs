@@ -52,6 +52,7 @@ public sealed partial class NetworkTurns
         inbox.ResetCount(15);
         inbox.ResetCount(22);
         inbox.ResetCount(4);
+        Parley.Poll();
         inbox.Header(0, 16);
     }
 
