@@ -4917,12 +4917,38 @@ public sealed partial class DesktopNetworkTests
     public void PoliticalPlacementDuringTransfer(bool promoteResponder, bool simultaneous) =>
         ThreePeers(TransferCase.PoliticalPlacement, promoteResponder, simultaneous);
 
-    private enum TransferCase { GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void BribeQuoteDuringTransfer(bool promoteResponder, bool simultaneous) =>
+        ThreePeers(TransferCase.Bribe, promoteResponder, simultaneous);
+
+    // This remote quote has neither actor nor victim local to its requester.
+    private sealed class RemoteQuotePresentation : IUnitEspionageEffects
+    {
+        public int Publications { get; private set; }
+        public int Redraws { get; private set; }
+        public void Publish() => Publications++;
+        public void Redraw(MapPoint position) => Redraws++;
+        public void Incorruptible(UnitMissionSubject target, int actor) => Assert.Fail();
+        public void Sound(UnitEspionageSound sound) => Assert.Fail();
+        public void RefreshStatus(int civilization) => Assert.Fail();
+        public void EnsureVisible(MapPoint position) => Assert.Fail();
+        public void Deserted(UnitMissionSubject target, string newOwnerPlural) => Assert.Fail();
+        public void Delay(int ticks) => Assert.Fail();
+        public void Sabotaged(UnitMissionSubject actor, UnitMissionSubject target) => Assert.Fail();
+        public void Explosion(MapPoint position) => Assert.Fail();
+    }
+
+    private enum TransferCase { Bribe, GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
 
     private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous)
     {
         bool governmentNotices = scenario == TransferCase.GovernmentNotices;
-        bool paidHelp = scenario is not (TransferCase.Government or TransferCase.GovernmentNotices);
+        bool bribe = scenario == TransferCase.Bribe;
+        bool paidHelp = scenario is not (TransferCase.Government or TransferCase.GovernmentNotices or TransferCase.Bribe);
         bool refuse = scenario is TransferCase.RefuseAid or TransferCase.AfterLift;
         bool afterLift = scenario is TransferCase.AfterLift or TransferCase.PoliticalPlacement;
         bool political = scenario is TransferCase.PoliticalOffer or TransferCase.PoliticalPlacement;
@@ -4969,7 +4995,7 @@ public sealed partial class DesktopNetworkTests
             }
         }
         Until(() => successor.Answer != null && other.Answer != null, "register");
-        a.Start(simultaneous, computerPlayers: paidHelp ? 2 : governmentNotices ? 1 : 0, chatFromStart: true);
+        a.Start(simultaneous, computerPlayers: paidHelp || bribe ? 2 : governmentNotices ? 1 : 0, chatFromStart: true);
         Until(() => b.Choosing && c.Choosing, "profile");
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => successor.Lobby.Claimed != 0, "claim one");
@@ -5164,10 +5190,37 @@ public sealed partial class DesktopNetworkTests
         var bystander = promoteDecidingPlayer ? other : successor;
         int civ = deciding.World.Multiplayer.LocalHuman;
         int ally = 0, enemy = a.LocalCivilization;
+        UnitSlot subject = default;
+        if (bribe)
+        {
+            int victim = Enumerable.Range(1, 7).First(civilization => first.World.Globals.CivsAlive.Contains(civilization) &&
+                !first.World.Globals.HumanPlayers.Contains(civilization));
+            var source = first.World;
+            var point = Enumerable.Range(0, source.Map.Geometry.Area).Select(source.Map.Geometry.Coordinates)
+                .First(p => !source.Map.TileAt(p).Ocean && source.Map.CityOrUnitOwner(p) == null);
+            subject = PlaceWarrior(first, original, victim, point);
+            source.Civilizations[civ].Gold = 20000;
+            original.Synchronize();
+            Until(() => second.World.Entities.Units.Live(subject) && third.World.Entities.Units.Live(subject), "bribe target");
+        }
         int treasury = deciding.World.Civilizations[civ].Gold;
-        uint kind = political ? 161u : paidHelp ? 126u : 159u;
+        int subversions = deciding.World.Civilizations[civ].SubversionCount;
+        int quote = 0;
+        var requester = promoteDecidingPlayer ? remaining : promoted;
+        var quoting = promoteDecidingPlayer ? third : second;
+        var view = new RemoteQuotePresentation();
+        using var mission = bribe ? new UnitEspionage(quoting.World, quoting.Process.Rules, requester.Gameplay.Stacks,
+            requester.Gameplay.Lifecycle.Elimination, requester.Gameplay.Lifecycle.Incidents, view)
+            .Bribe(subject.Value, civ, "transfer/quote") : null;
+        int responses = bystander.Inbox.Received(123);
+        uint kind = bribe ? 106u : political ? 161u : paidHelp ? 126u : 159u;
         int priorRequests = destination.Inbox.Received(kind), otherRequests = bystander.Inbox.Received(kind);
-        if (paidHelp)
+        if (bribe)
+        {
+            Assert.Null(mission!.Resume());
+            Assert.Null(mission.Result);
+        }
+        else if (paidHelp)
         {
             var rivals = Enumerable.Range(1, 7).Where(id => first.World.Globals.CivsAlive.Contains(id) && !first.World.Globals.HumanPlayers.Contains(id)).ToArray();
             ally = rivals[0];
@@ -5217,6 +5270,11 @@ public sealed partial class DesktopNetworkTests
             }, label);
         }
         AwaitPrompt("private request");
+        if (bribe)
+        {
+            quote = MissionDisplay.Read(decision.Interaction!.Spec)!.Price!.Value;
+            Assert.InRange(quote, 1, treasury);
+        }
         if (paidHelp)
         {
             Assert.Contains("emissary", decision.Interaction!.Spec.Prompt);
@@ -5304,12 +5362,13 @@ public sealed partial class DesktopNetworkTests
         Until(() => promoted.Transferring && remaining.Transferring, "handoff started");
         Assert.False(remaining.Parley.Active);
         Assert.Equal("Player is busy.", remaining.Parley.Notice);
-        int answer = refuse ? 0 : paidHelp ? 1 : 2;
+        int answer = refuse ? 0 : paidHelp || bribe ? 1 : 2;
         Assert.Equal(!afterLift, participant.Reply(pending, answer).Accepted);
         Assert.False(participant.Reply(pending, refuse ? 1 : paidHelp ? 0 : 3).Accepted);
         for (int i = 0; i < 3; i++)
         {
             deciding.AdvanceOne();
+            Assert.Null(mission?.Result);
             Assert.Equal(treasury, deciding.World.Civilizations[civ].Gold);
             Assert.Equal(priorGovernment, deciding.World.Civilizations[civ].Government);
             Assert.Equal(political && afterLift ? CommandStatus.Completed : CommandStatus.Pending,
@@ -5336,7 +5395,7 @@ public sealed partial class DesktopNetworkTests
             return decision.Status.Terminal();
         }, "resume private decision");
         Assert.Equal(CommandStatus.Completed, decision.Status);
-        Assert.Equal(paidHelp ? 0 : 1, ratePrompts);
+        Assert.Equal(paidHelp || bribe ? 0 : 1, ratePrompts);
         if (refuse || afterLift)
         {
             bool Returned(GameState world) => world.Entities.Units.At(intruder).Position == home &&
@@ -5360,7 +5419,46 @@ public sealed partial class DesktopNetworkTests
                 Assert.False(world.Civilizations[civ].Treaties[enemy].War);
             }
         }
-        if (paidHelp && !refuse)
+        if (bribe)
+        {
+            Until(() => bystander.Inbox.Received(123) > responses, "bribe reply");
+            int transfers = successor.Inbox.Received(99);
+            void Replay(int price)
+            {
+                int previous = successor.Inbox.Received(99);
+                Assert.True(other.Inbox.Send(0, Messages.EncodeArguments(99, [subject.Value, civ, price, 0, 0, 0], [], 0)));
+                Until(() => successor.Inbox.Received(99) > previous, "replayed bribe");
+            }
+            if (promoteDecidingPlayer)
+            {
+                Replay(quote + 1);
+                Assert.Equal(treasury, deciding.World.Civilizations[civ].Gold);
+                Assert.NotEqual(civ, deciding.World.Entities.Units.At(subject).Owner.Value);
+            }
+            Until(() =>
+            {
+                Assert.Null(mission!.Resume());
+                return mission.Result != null;
+            }, "bribe transfer");
+            Assert.Equal(0, mission!.Result);
+            Assert.False(requester.Stopped, requester.ConnectionFailure);
+            Assert.Null(mission.Resume());
+            Assert.Equal(1, view.Publications);
+            Assert.Equal(1, view.Redraws);
+            Assert.Equal(responses + 1, bystander.Inbox.Received(123));
+            Assert.Equal(0, host.Inbox.Received(123));
+            Assert.Equal(transfers + (promoteDecidingPlayer ? 2 : 0), successor.Inbox.Received(99));
+            if (promoteDecidingPlayer)
+            { Replay(quote); }
+            Until(() => deciding.World.Entities.Units.At(subject).Owner.Value == civ, "transferred target");
+            foreach (var state in new[] { second.World, third.World })
+            {
+                Assert.Equal(treasury - quote, state.Civilizations[civ].Gold);
+                Assert.Equal(subversions + 1, state.Civilizations[civ].SubversionCount);
+                Assert.Equal(civ, state.Entities.Units.At(subject).Owner.Value);
+            }
+        }
+        else if (paidHelp && !refuse)
         {
             bool Settled(GameState world) => world.Civilizations[ally].Gold == 200 &&
                 world.Civilizations[civ].Gold == treasury + 100 && world.Civilizations[civ].Treaties[enemy].War;
@@ -5381,7 +5479,8 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(priorGovernment, first.World.Civilizations[civ].Government);
         }
         Assert.False(participant.Reply(pending, answer).Accepted);
-        Assert.Equal(otherRequests, bystander.Inbox.Received(kind));
+        if (!bribe)
+        { Assert.Equal(otherRequests, bystander.Inbox.Received(kind)); }
         StartRound(second, promoted, (third, remaining));
         ApproveMovement(promoted, false, remaining);
         Assert.Equal(initialMovement, second.Process.Rules.Definitions.Units[0].Movement);

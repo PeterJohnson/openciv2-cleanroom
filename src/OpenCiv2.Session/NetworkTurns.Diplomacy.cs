@@ -94,17 +94,16 @@ public sealed partial class NetworkTurns : INetworkDecisions
     void INetworkDecisions.Rates(int owner, bool check) => SendDecision(owner, check ? 158u : 157u, null);
     void INetworkDecisions.Government(int owner, bool all) => SendDecision(owner, 159, [all ? 1 : 0, 0, 0, 0, 0, 0]);
 
-    private void SendDecision(int human, uint kind, int[]? arguments)
+    private bool SendDecision(int human, uint kind, int[]? arguments)
     {
         int slot = lobby.Mappings[human];
         if (slot >= 0 && slot < lobby.Players.Count && lobby.Players[slot] is { Active: 1 } player && player.Civilization == human)
         {
             ushort destination = checked((ushort)player.Connection);
-            if (arguments == null)
-            { inbox.Header(destination, kind); }
-            else
-            { inbox.Send(destination, Messages.EncodeArguments(kind, arguments, [], 0)); }
+            return arguments == null ? inbox.Header(destination, kind)
+                : inbox.Send(destination, Messages.EncodeArguments(kind, arguments, [], 0));
         }
+        return false;
     }
 
     private void ReceiveDecision(ushort sender, Message message)

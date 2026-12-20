@@ -9,6 +9,7 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     private int bribeAnswer;
+    private readonly Dictionary<int, (UnitBribeOffer Quote, int Tick)> acceptedBribes = new();
 
     void INetworkDecisions.PlantedDevice(PlantedNuclearNotice notice) =>
         SendText(notice.Victim, notice.Identified ? 93 : 92, 0, 0,
@@ -124,7 +125,10 @@ public sealed partial class NetworkTurns
                 var prompt = UnitMissionInteraction.Prompt(context, offer, session.recipient, ref display);
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
-            session.SendDecision(requester, 123, [reply.Selected, 0, 0, 0, 0, 0]);
+            session.acceptedBribes.Remove(requester);
+            if (session.SendDecision(requester, 123, [reply.Selected, 0, 0, 0, 0, 0]) &&
+                session.Host && reply.Selected == 1)
+            { session.acceptedBribes[requester] = (offer.Offer, session.GameTicks); }
             return new();
         }
         public void Dispose() { }
@@ -157,10 +161,24 @@ public sealed partial class NetworkTurns
         var fields = request.Arguments;
         int slot = fields[0], actor = fields[1];
         var units = World.Entities.Units;
-        if (!Owns(sender, actor) || (uint)slot >= units.End || !units.Scanned[slot].Token.Occupied)
+        if ((uint)slot >= units.End || !units.Scanned[slot].Token.Occupied)
         { return; }
         int victim = units.Scanned[slot].Owner.Value;
         if (victim == actor || victim > 7)
+        { return; }
+        if (actor == Local)
+        {
+            // After promotion the payer may be host while the peer that
+            // quoted the price still owns the retained V06 operation.
+            int requester = lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Connection == sender)?.Civilization ?? -1;
+            if (!acceptedBribes.TryGetValue(requester, out var accepted) ||
+                unchecked(GameTicks - accepted.Tick) >= 3600 || accepted.Quote.Actor != actor ||
+                accepted.Quote.Price != fields[2] || accepted.Quote.Target.Owner != victim ||
+                accepted.Quote.Target.Unit != new UnitTarget(new((ushort)slot), units.Scanned[slot].Token))
+            { return; }
+            acceptedBribes.Remove(requester);
+        }
+        else if (!AuthorizedSender(sender) || !Owns(sender, actor))
         { return; }
         Gameplay.Missions.Units.ApplyBribe(slot, actor, victim, fields[2]);
         Synchronize(true);

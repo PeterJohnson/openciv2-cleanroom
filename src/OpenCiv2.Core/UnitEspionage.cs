@@ -95,7 +95,7 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
         if (city is { } home && w.Entities.Cities.At(home).Owner.Value == actor)
         { unit.Home = home; }
         unit.Visibility = unit.Visibility.With(victim);
-        w.Map.Mutate(new TileChange.Owner(unit.Position, unchecked((byte)actor)));
+        MapKnowledge.ChangeOwner(w, unit.Position, actor);
     }
 
     public sealed partial class Operation : IDisposable

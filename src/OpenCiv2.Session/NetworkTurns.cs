@@ -341,7 +341,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 123:
                 bribeAnswer = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
                 break;
-            case 99 when Host && AuthorizedSender(sender):
+            case 99 when Host:
                 Bribe(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 100:

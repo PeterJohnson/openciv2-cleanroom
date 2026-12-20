@@ -86,6 +86,7 @@ public sealed partial class NetworkTurns
             EndRemoteTurn(civilization);
         }
         Parley.PlayerRemoved(civilization);
+        acceptedBribes.Remove(civilization);
         locks.Release(civilization);
     }
 
