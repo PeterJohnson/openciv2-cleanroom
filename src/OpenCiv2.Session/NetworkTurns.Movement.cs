@@ -120,6 +120,26 @@ public sealed partial class NetworkTurns
         }
     }
 
+    void INetworkDecisions.RequestApollo() => inbox.Header(0, 88);
+
+    void INetworkDecisions.PublishApollo()
+    {
+        FlushTiles();
+        inbox.Header(255, 116);
+        if (!World.Multiplayer.Saved.AutoplayActive)
+        { inbox.Send(255, Messages.EncodeArguments(106, [73, 0, 0, 0, 0, 0], [], 0)); }
+    }
+
+    private IEnumerable<IContinuation?> Apollo(bool announceOnly)
+    {
+        var cities = presentation.Cities;
+        if (announceOnly)
+        { cities.Astronauts(); }
+        else
+        { ApolloRevelation.Run(World, cities.RedrawMaps, cities.Astronauts); }
+        yield break;
+    }
+
     private void FlushTiles()
     {
         if (Host)

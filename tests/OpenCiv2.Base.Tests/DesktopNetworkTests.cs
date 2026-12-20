@@ -500,7 +500,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 0, false, false, false, true)]
     [InlineData(false, 0, false, false, 0, false, false, false, false)]
     [InlineData(true, 0, false, false, 0, false, false, false, false)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null)
+    [InlineData(false, 0, false, false, 0, false, false, false, null, true)]
+    [InlineData(true, 0, false, false, 0, false, false, false, null, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null, bool apollo = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1923,6 +1925,41 @@ public sealed partial class DesktopNetworkTests
             Assert.True(two.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(turn, second.World.Globals.Turn);
+            if (apollo)
+            {
+                int hidden = Array.FindIndex(second.World.Map.Tiles.ToArray(), tile => !tile.RevealedTo.Contains(0));
+                Assert.True(hidden >= 0);
+                var prior = second.World.Map.Tiles[hidden].RevealedTo;
+                var visibility = second.World.Entities.Units.Storage[0].Visibility;
+                int hostNotices = one.ObserveNotices()!.Items.Count;
+                int guestNotices = two.ObserveNotices()!.Items.Count;
+                int redraws = dispatched[116];
+                int callbacks = 0;
+                ApolloRevelation.Run(second.World, () => callbacks++, () => callbacks++);
+                Assert.Equal(0, callbacks);
+                Assert.Equal(prior, second.World.Map.Tiles[hidden].RevealedTo);
+                Assert.Equal(guestNotices, two.ObserveNotices()!.Items.Count);
+                Until(() => two.ObserveNotices()!.Items.Count > guestNotices);
+                Assert.Equal(1, dispatched[88]);
+                Assert.Equal(redraws + 1, dispatched[116]);
+                Assert.Equal(hostNotices + 1, one.ObserveNotices()!.Items.Count);
+                Assert.Equal(guestNotices + 1, two.ObserveNotices()!.Items.Count);
+                Assert.Equal(one.ObserveNotices()!.Items.Last().Text, two.ObserveNotices()!.Items.Last().Text);
+                Assert.Equal(visibility, second.World.Entities.Units.Storage[0].Visibility);
+                foreach (var world in new[] { first.World, second.World })
+                {
+                    foreach (var tile in world.Map.Tiles)
+                    { Assert.Equal(8, tile.RevealedTo.Count); }
+                    for (int c = 1; c <= 7; ++c)
+                    { Assert.Equal(world.Map.Tiles[hidden].Features, world.Map.RememberedLayer(c)[hidden]); }
+                }
+                first.World.Multiplayer.Saved.AutoplayActive = true;
+                ApolloRevelation.Run(first.World, () => callbacks++, () => Assert.Fail("Autoplay announced Apollo"));
+                Assert.Equal(1, callbacks);
+                Until(() => dispatched[116] == redraws + 2);
+                Assert.Equal(guestNotices + 1, two.ObserveNotices()!.Items.Count);
+                return;
+            }
             if (turn == 1 && assets)
             {
                 int before = second.World.Civilizations[a.LocalCivilization].Gold;

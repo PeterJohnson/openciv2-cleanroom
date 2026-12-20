@@ -247,6 +247,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { break; }
                 else if (popup.Arguments[0] is >= 7 and <= 10)
                 { ReceiveRetirement(popup.Arguments[0]); }
+                else if (popup.Arguments[0] == 73)
+                { DispatchOperations(Apollo(announceOnly: true)); }
                 else if (popup.Arguments[0] == 63)
                 { ReceiveNewPlayer(popup); }
                 else if (popup.Arguments[0] == 83)
@@ -289,6 +291,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 91 when !Host && sender == 0:
                 pendingStack = false;
+                break;
+            case 88 when Host && AuthorizedSender(sender):
+                DispatchOperations(Apollo(announceOnly: false));
                 break;
             case 89 when Host && AuthorizedSender(sender):
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
