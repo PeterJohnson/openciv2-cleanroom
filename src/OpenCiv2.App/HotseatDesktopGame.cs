@@ -14,6 +14,7 @@ namespace OpenCiv2.App;
 public sealed class HotseatDesktopGame : IDesktopGame
 {
     private Func<ClassicAssetArchive>? graphics;
+    public ISessionContent? SessionContent { get; set; }
     public MapArtSelection? BaselineArt { get; private set; }
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public ThronePresentation? ReadThrone() => disposed || stopped || concealed || restoring || suspendedTimer ? null : Game.ReadThrone();
@@ -23,7 +24,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         ? null : Game.ReadCouncil(command, interaction);
     private Func<HeraldPresentation, HeraldMovieMedia?>? heraldMovie;
     public HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => disposed || stopped || concealed || restoring || suspendedTimer || heraldMovie is null
-        ? null : Game.ReadHerald(command, interaction) is { } audience ? heraldMovie(audience) : null;
+        ? null : Game.ReadHerald(command, interaction, alwaysAnimate: true) is { } audience ? heraldMovie(audience) : null;
     public void ConfigureHeraldMovies(Func<HeraldPresentation, HeraldMovieMedia?> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -86,8 +87,6 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public string ContentSummary => disposed || stopped || concealed || restoring || suspendedTimer ? "" : (DescribeContent?.Invoke() ?? "") + DescribeEvents?.Invoke();
     public Func<bool>? HasExternalContent { private get; set; }
     public bool ExternalContent => !disposed && HasExternalContent?.Invoke() == true;
-    public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }
-    public OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => disposed ? null : HeraldWarning?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

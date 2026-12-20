@@ -85,9 +85,14 @@ any original installation.
 
 For a classic `.SAV`, choose **Load a Saved Game**. For a `.HOT`, choose
 **Hotseat → Load a Saved Game**. Leave the data folder blank for Modern
-defaults. Files beside the save take priority. If the game used modified
-rules, keep its scenario files beside the save or select the matching data
-folder. See [loading classic saves](docs/content/desktop-options.md#loading-classic-saves)
+defaults. In **Game content**, choose whether artwork, sound effects,
+Civilopedia and rules beside the save take priority. For a modified game,
+keep its companion files together or select the matching data folder.
+
+During play, press **Ctrl+P** and expand **Game content for this session**
+to change artwork, sound effects, music or Civilopedia. Choose **As loaded**
+to undo a change. Rules can only be selected when loading.
+See [loading classic saves](docs/content/desktop-options.md#loading-classic-saves)
 and [remaining content gaps](docs/content/desktop-options.md#modern-content-coverage).
 
 ## Development

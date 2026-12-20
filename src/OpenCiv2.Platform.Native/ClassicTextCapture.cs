@@ -50,6 +50,12 @@ public sealed class ClassicTextCapture(ClassicStorage storage)
     private long retainedBytes;
     public bool Valid { get; private set; } = true;
     public string? Failure { get; private set; }
+    internal OpenedText Omit(string directory, string name)
+    {
+        resources.TryAdd((storage.Working, directory, name), new(storage.Working, directory, name, "", null));
+        return new();
+    }
+
     public OpenedText Open(string directory, string name)
     {
         var key = (storage.Working, directory, name);

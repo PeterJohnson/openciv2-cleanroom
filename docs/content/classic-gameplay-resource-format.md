@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01–10
+# Classic gameplay continuation resources: OC2GRC01–11
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -296,5 +296,21 @@ import. Local WAV overrides are retained in the version 9 override list.
 Local Civilopedia files precede the selected article base. Captured local
 city lists precede the archived stock lists. The desktop uses the same
 inputs on native restoration and ordinary replay without reopening the
-original directory. Imports with an explicit data folder keep version 9.
-Older readers reject version 10. Classic SAV and HOT layouts are unchanged.
+original directory. With default priorities, imports with an explicit
+data folder keep version 9. Older readers reject version 10. Classic SAV
+and HOT layouts are unchanged.
+
+### OC2GRC11 Classic save category choices
+
+Use version 11 only when a classic import ignores one or more local
+categories. Follow version 9 through the desktop selection block. Write
+one I32 mask before the integrity trailer. Bits 0–3 respectively skip local
+artwork, ordinary sound effects, Civilopedia files and `RULES.TXT`. At least
+one must be set. Bit 4 indicates that the version 10 byte count and Modern
+archive follow the mask. Reject all other bits. The archive size limit and
+validation are unchanged.
+
+Selection takes place at load time. Ignoring ordinary effects never removes
+waves required by scenario events. The rules bit also controls startup
+during ordinary replay. In-game presentation changes are temporary and do
+not rewrite the captured inputs. Versions 1–10 retain their old behavior.

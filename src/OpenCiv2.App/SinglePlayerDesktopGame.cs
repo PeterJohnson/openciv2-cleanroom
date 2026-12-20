@@ -35,8 +35,6 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public string ContentSummary => disposed ? "" : (DescribeContent?.Invoke() ?? "") + DescribeEvents?.Invoke();
     public Func<bool>? HasExternalContent { private get; set; }
     public bool ExternalContent => !disposed && HasExternalContent?.Invoke() == true;
-    public Func<OpenCiv2.Formats.Classic.ClassicDialogContent?>? HeraldWarning { private get; set; }
-    public OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => disposed ? null : HeraldWarning?.Invoke();
     public void ConfigureClassicMenus(Func<OpenCiv2.Formats.Classic.ClassicMenuDocument> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -47,6 +45,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     }
     public OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => disposed ? null : Game.ReadMenuContent();
     private Func<ClassicAssetArchive>? graphics;
+    public ISessionContent? SessionContent { get; set; }
     public MapArtSelection? BaselineArt { get; private set; }
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public ThronePresentation? ReadThrone() => disposed ? null : Game.ReadThrone();
@@ -54,7 +53,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed ? null : Game.ReadCouncil(command, interaction);
     private Func<HeraldPresentation, HeraldMovieMedia?>? heraldMovie;
     public HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => disposed || heraldMovie is null
-        ? null : Game.ReadHerald(command, interaction) is { } audience ? heraldMovie(audience) : null;
+        ? null : Game.ReadHerald(command, interaction, alwaysAnimate: true) is { } audience ? heraldMovie(audience) : null;
     public void ConfigureHeraldMovies(Func<HeraldPresentation, HeraldMovieMedia?> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

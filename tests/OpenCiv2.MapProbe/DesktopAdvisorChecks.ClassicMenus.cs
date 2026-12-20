@@ -171,9 +171,9 @@ internal static partial class DesktopAdvisorChecks
                     else ClickMenuItem(item);
                     if (command == 0x102)
                     {
-                        Require(Option("field.2") is CheckBox { Content: string caption } && caption.Contains("Avec animation", StringComparison.Ordinal)
-                            && view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
-                            "captured localized herald notice and choices survive source removal");
+                        Require(!view.GetLogicalDescendants().OfType<CheckBox>().Any(c => AutomationProperties.GetAutomationId(c) == "options.field.2")
+                            && !view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
+                            "legacy herald toggle and advisory stay hidden");
                     }
                     var box = (CheckBox)Option("field.0");
                     box.IsChecked = !box.IsChecked;
@@ -205,9 +205,9 @@ internal static partial class DesktopAdvisorChecks
                     ClickMenuItem(OpenClassicMenu(view, "GAME", command));
                     if (command == 0x102)
                     {
-                        Require(Option("field.2") is CheckBox { Content: string caption } && caption.Contains("Avec animation", StringComparison.Ordinal)
-                            && view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
-                            "captured localized herald notice and choices survive source removal");
+                        Require(!view.GetLogicalDescendants().OfType<CheckBox>().Any(c => AutomationProperties.GetAutomationId(c) == "options.field.2")
+                            && !view.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains("Avis personnalisé", StringComparison.Ordinal) == true),
+                            "legacy herald toggle and advisory stay hidden");
                     }
                     var box = (CheckBox)Option("field.0");
                     box.IsChecked = !box.IsChecked;

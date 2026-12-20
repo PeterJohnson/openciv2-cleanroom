@@ -31,9 +31,10 @@ public sealed class ClassicEncyclopediaResources
         bool? Present(string directory, string name) => Find(directory, name) is { } source ? source.Bytes is not null : null;
         IsCaptured = new[] { resources.Context.Search, resources.Context.Home, resources.ScenarioDirectory }
             .Distinct(StringComparer.Ordinal).All(d => Find(d, describe) is not null && Find(d, pedia) is not null);
-        ScenarioDescribePresent = Present(resources.ScenarioDirectory, describe);
-        ScenarioPediaPresent = Present(resources.ScenarioDirectory, pedia);
-        SeparateScenarioDirectory = !string.Equals(resources.ScenarioDirectory, resources.Context.Home, StringComparison.Ordinal);
+        bool local = resources.Context.UsesLocal(ClassicSaveExclusions.Articles);
+        ScenarioDescribePresent = local ? Present(resources.ScenarioDirectory, describe) : false;
+        ScenarioPediaPresent = local ? Present(resources.ScenarioDirectory, pedia) : false;
+        SeparateScenarioDirectory = local && !string.Equals(resources.ScenarioDirectory, resources.Context.Home, StringComparison.Ordinal);
     }
 
     private void RequireCaptured()
@@ -67,7 +68,7 @@ public sealed class ClassicEncyclopediaResources
         if (!Enum.IsDefined(kind))
         { throw new ArgumentOutOfRangeException(nameof(kind)); }
         RequireCaptured();
-        bool scenario = SeparateScenarioDirectory || resources.Context.ModernBase is not null && (scenarioMode || ScenarioPediaPresent == true);
+        bool scenario = SeparateScenarioDirectory || resources.Context.UsesLocal(ClassicSaveExclusions.Articles) && resources.Context.ModernBase is not null && (scenarioMode || ScenarioPediaPresent == true);
         bool absent = scenario && ScenarioDescribePresent == false;
         return new(!scenarioMode || kind == EncyclopediaKind.Concept || !absent,
             !absent, !scenario || ScenarioPediaPresent == false);

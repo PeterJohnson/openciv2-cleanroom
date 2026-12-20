@@ -23,7 +23,7 @@ public interface IGraphicsPreferences
 
 internal sealed partial class NewGameView
 {
-    private void ArtworkPage(IGraphicsPreferences preferences)
+    private void ArtworkPage(IGraphicsPreferences preferences, Action? backToLoad = null)
     {
         Reset("Game content", "Choose a base for each category. Scenarios and packages keep their own overrides.");
         var folder = new TextBox { Text = preferences.Artwork.Installation, PlaceholderText = "Optional • Folder containing RULES.TXT" };
@@ -68,10 +68,35 @@ internal sealed partial class NewGameView
         var articles = Choice("article-mode", "Civilopedia", initial.Articles == ContentMode.Classic);
         var game = Choice("game-mode", "Other game content • New world rules and text", initial.Game == ContentMode.Classic);
         Choice("style-mode", "Style • Classic dialogs are unavailable", false);
+        var local = new WrapPanel();
+        CheckBox Priority(string key, string caption, bool enabled)
+        {
+            var field = new CheckBox { Content = caption, IsChecked = enabled, Margin = new(0, 0, 14, 0) };
+            Register(key, field);
+            local.Children.Add(field);
+            return field;
+        }
+        var localArt = Priority("save-artwork", "Artwork", initial.SaveArtwork);
+        var localSound = Priority("save-sound", "Sound effects", initial.SaveSound);
+        var localArticles = Priority("save-articles", "Civilopedia", initial.SaveArticles);
+        var localRules = Priority("save-rules", "Rules (RULES.TXT)", initial.SaveRules);
+        body.Children.Add(new TextBlock { Text = "Prefer files beside classic saves (.SAV and .HOT)", FontWeight = FontWeight.Bold });
+        body.Children.Add(local);
+        body.Children.Add(new TextBlock
+        {
+            Text = "Clear a box to use the selected base. Clearing Rules uses the data folder or Modern if blank. A mismatch can change what units and advances mean.",
+            TextWrapping = TextWrapping.Wrap
+        });
         ComboBox[] options = [mode, sound, music, articles, game];
         static ContentMode Source(ComboBox selector) => selector.SelectedIndex == 1 ? ContentMode.Classic : ContentMode.OpenCiv2;
         ArtworkPreferences Draft() => new(mode.SelectedIndex == 1 ? ArtworkMode.Classic : ArtworkMode.HD,
-            folder.Text?.Trim() ?? "", Source(sound), Source(articles), Source(music), Source(game));
+            folder.Text?.Trim() ?? "", Source(sound), Source(articles), Source(music), Source(game))
+        {
+            SaveArtwork = localArt.IsChecked == true,
+            SaveSound = localSound.IsChecked == true,
+            SaveArticles = localArticles.IsChecked == true,
+            SaveRules = localRules.IsChecked == true
+        };
 
         int revision = 0;
         Button("verify-installation", "Verify", async () =>
@@ -96,7 +121,10 @@ internal sealed partial class NewGameView
         {
             message.Text = await preferences.SelectArtwork(new(), true);
             if (preferences.Artwork.Installation.Length == 0)
-            { folder.Text = ""; }
+            {
+                folder.Text = "";
+                localArt.IsChecked = localSound.IsChecked = localArticles.IsChecked = localRules.IsChecked = true;
+            }
         });
         Join("browse-installation", "verify-installation", "forget-installation");
         message.Text = preferences.ArtworkDiagnostic + preferences.LaunchArtwork;
@@ -108,7 +136,7 @@ internal sealed partial class NewGameView
         Button("apply-art", "Use for this game", async () => await Apply(false));
         Button("save-art", "Save defaults", async () => await Apply(true));
         Join("apply-art", "save-art");
-        Button("home", "Back", SettingsPage);
+        Button("home", backToLoad is null ? "Back" : "Back to load", backToLoad ?? SettingsPage);
 
         async Task ValidateFolder()
         {

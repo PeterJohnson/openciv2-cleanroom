@@ -295,6 +295,10 @@ internal static class DesktopMusicChecks
         Pump(() => preferences.Artwork.Game == ContentMode.Classic);
         using var modern = new DesktopMusicPlayback();
         require(modern.Tracks.Count == 11 && classic.Tracks.Count == 2, "new playlist selection leaves the previous owner intact");
+        modern.ChangeSource(new DesktopMusicSource(new(ContentMode.Classic, home)));
+        require(modern.Tracks.Count == 2 && classic.Tracks.Count == 2, "switch the current playlist to Classic");
+        modern.ChangeSource(null);
+        require(modern.Tracks.Count == 11 && classic.Tracks.Count == 2, "as loaded restores the original playlist");
         Press("home");
         Press("home");
         Press("start");

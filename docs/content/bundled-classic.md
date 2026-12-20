@@ -88,7 +88,9 @@ submits the form. Apply validates against the live seat and current operation.
   on password input. N04 retains the accepted name if a later step is cancelled.
 - `options.graphics` uses matching Boolean parameters and checkbox inputs for
   `throne`, `diplomacy`, `heralds`, `advances`, `council` and `wonders`.
-  These are F03 preferences. Cancel discards the unsubmitted draft.
+  The six bindings remain compatible with older packages. The desktop
+  supplies true for `heralds` and shows only the five editable choices.
+  Cancel discards the unsubmitted draft.
 - Event help uses interaction subjects `events.events` for the overview and
   `events.<word>` for each S03 trigger and editable action, with its output word
   in lowercase. These topics take no parameters. Consumed is a status.
@@ -97,5 +99,5 @@ submits the form. Apply validates against the live seat and current operation.
 
 The complete bundled profile requires both forms and all topics. Earlier
 archives and partial packages without the forms use local controls. Captured
-classic HELP sections and the HERALDWARNING advisory are read from saved
-resources. A legacy snapshot cannot acquire them from newly installed files.
+classic HELP sections come from saved resources. The desktop no longer
+displays the old HERALDWARNING prompt or the animation switch.

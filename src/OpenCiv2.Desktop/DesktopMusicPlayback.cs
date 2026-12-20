@@ -5,8 +5,9 @@ using OpenCiv2.Base;
 /// Explicit scenario tracks replace stock selection; unavailable requests never substitute another track.</summary>
 internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
 {
-    private readonly (int Track, string Title)[] tracks;
-    private readonly Func<int, CancellationToken, Task<MediaResult>> play;
+    private readonly DesktopMusicSource? original;
+    private (int Track, string Title)[] tracks;
+    private Func<int, CancellationToken, Task<MediaResult>> play;
     private Func<bool> permitted = () => true;
     private readonly object sync = new();
     private CancellationTokenSource? cancellation;
@@ -22,7 +23,25 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
 
     private DesktopMusicPlayback(DesktopMusicSource source) : this(source.Tracks,
         (track, token) => source.Play(track, new OpenCiv2.Platform.Native.NativeAudio(), token))
-    { }
+    { original = source; }
+
+    internal void ChangeSource(DesktopMusicSource? source)
+    {
+        lock (sync)
+        {
+            source ??= original;
+            if (disposed || source is null)
+            { return; }
+            Stop();
+            tracks = source.Tracks;
+            Tracks = Array.AsReadOnly(tracks);
+            play = (track, token) => source.Play(track, new OpenCiv2.Platform.Native.NativeAudio(), token);
+            if (selected != requested && !tracks.Any(t => t.Track == selected))
+            { selected = tracks.Length == 0 ? -1 : tracks[0].Track; }
+            completed = failed = false;
+            Refresh(active);
+        }
+    }
 
     internal DesktopMusicPlayback((int Track, string Title)[] tracks,
         Func<int, CancellationToken, Task<MediaResult>> play)
@@ -80,7 +99,7 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
             Refresh(active);
         }
     }
-    public IReadOnlyList<(int Number, string Title)> Tracks { get; }
+    public IReadOnlyList<(int Number, string Title)> Tracks { get; private set; }
     public int SelectedTrack { get { lock (sync) { return selected; } } }
     private int? requested;
     public int? ScenarioTrack { get { lock (sync) { return requested; } } }
@@ -131,9 +150,9 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
         var lifetime = cancellation = new CancellationTokenSource();
         running = true;
         status = "Playing “" + tracks.First(t => t.Track == selected).Title + "”…";
-        playing = Replace(playing, selected, generation, lifetime);
+        playing = Replace(playing, selected, generation, lifetime, play);
     }
-    private async Task Replace(Task previous, int track, int expected, CancellationTokenSource lifetime)
+    private async Task Replace(Task previous, int track, int expected, CancellationTokenSource lifetime, Func<int, CancellationToken, Task<MediaResult>> start)
     {
         MediaResult result = MediaResult.Cancelled;
         string? diagnostic = null;
@@ -141,7 +160,7 @@ internal sealed class DesktopMusicPlayback : IDesktopMusic, IDisposable
         {
             await previous.ConfigureAwait(false);
             lifetime.Token.ThrowIfCancellationRequested();
-            result = await play(track, lifetime.Token).ConfigureAwait(false);
+            result = await start(track, lifetime.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) { }
         catch (Exception error) { diagnostic = "Music unavailable: " + error.Message; }

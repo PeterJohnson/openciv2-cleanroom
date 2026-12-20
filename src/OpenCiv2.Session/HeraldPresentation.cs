@@ -11,12 +11,12 @@ public sealed record HeraldPresentation(ClientIdentity Observer, CommandCorrelat
 
 public sealed partial class SessionRuntime
 {
-    internal HeraldPresentation? ReadHerald(IPlayerClient player, CommandId command, InteractionId interaction)
+    internal HeraldPresentation? ReadHerald(IPlayerClient player, CommandId command, InteractionId interaction, bool alwaysAnimate = false)
     {
         var identity = player.Identity;
         var meeting = World.Diplomacy;
         if (ContentEditing || identity.Observer.Value != World.Multiplayer.LocalHuman
-            || !World.Globals.GameOptions.Diplomacy || !World.Globals.GameOptions.Heralds
+            || !World.Globals.GameOptions.Diplomacy || !alwaysAnimate && !World.Globals.GameOptions.Heralds
             || !meeting.AiMeetingActive || !meeting.MeetingActive || meeting.SelectedPair is not { } pair
             || pair.To != identity.Observer.Value || pair.From is < 0 or >= EntityLimits.Civilizations
             || pair.From == pair.To || !World.Globals.CivsAlive.Contains(pair.From)
@@ -39,19 +39,19 @@ public sealed partial class SessionRuntime
 }
 public sealed partial class SinglePlayerGame
 {
-    public HeraldPresentation? ReadHerald(CommandId command, InteractionId interaction)
+    public HeraldPresentation? ReadHerald(CommandId command, InteractionId interaction, bool alwaysAnimate = false)
     {
         CheckAlive();
-        return !session.Initialized || session.Stopped ? null : runtime.ReadHerald(Player, command, interaction);
+        return !session.Initialized || session.Stopped ? null : runtime.ReadHerald(Player, command, interaction, alwaysAnimate);
     }
 }
 public sealed partial class HotseatGame
 {
-    public HeraldPresentation? ReadHerald(CommandId command, InteractionId interaction)
+    public HeraldPresentation? ReadHerald(CommandId command, InteractionId interaction, bool alwaysAnimate = false)
     {
         CheckAlive();
         return closed || !session.Initialized || session.Stopped || Player is null || temporaryAccess
             || PendingAccess is not null || PendingHandoff is not null || passwordChange is not null
-            ? null : runtime.ReadHerald(Player, command, interaction);
+            ? null : runtime.ReadHerald(Player, command, interaction, alwaysAnimate);
     }
 }

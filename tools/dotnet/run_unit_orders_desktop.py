@@ -2002,15 +2002,15 @@ def check_order(driver, window, wait, read, capture, checks, variant, pid, root)
                 driver.key("Return")
             else:
                 driver.chord("Control_L", "p")
-            opened = wait(lambda s: "options.field.2" in (s.get("optionFields") or {}))
-            field = opened["optionFields"]["options.field.2"]
+            opened = wait(lambda s: "options.field.4" in (s.get("optionFields") or {}))
+            field = opened["optionFields"]["options.field.4"]
             if original is None:
                 original = field["value"]
             assert field["value"] == (not original if step == "check" else original)
             capture("translated-" + step)
             if step != "check":
                 driver.click(window, field["box"])
-                wait(lambda s: s["optionFields"]["options.field.2"]["value"] != original)
+                wait(lambda s: s["optionFields"]["options.field.4"]["value"] != original)
             if step == "apply":
                 driver.click(window, opened["optionFields"]["options.apply"]["box"])
             else:

@@ -89,6 +89,8 @@ internal static class LoadedGame
         }
         var artwork = native is not null && capsule is null ? DesktopStockMedia.SelectArtwork() : null;
         var modern = replayStartup?.ModernBase;
+        var exclusions = replayStartup?.Exclusions ?? (capsule is null && native is null && scenario is null
+            ? DesktopBases.SaveExclusions(selectedPath) : ClassicSaveExclusions.None);
         if (capsule is null && native is null && scenario is null && replayStartup is null)
         { (contentDirectory, modern) = DesktopRuleSelection.SaveSources(contentDirectory, selectedPath); }
         bool standalone = string.IsNullOrWhiteSpace(contentDirectory) && DesktopRuleSelection.HasPackageRules(native, capsule);
@@ -135,7 +137,8 @@ internal static class LoadedGame
                 var core = new CoreLoadServices((IFileStorage?)replayStartup ?? data, () => { }, changeDirectory, exists, ClassicStorage.PathEqual, () =>
                 {
                     using var rules = new ClassicRuleContext(selected, workspace, text, exists, TextCase.Ascii);
-                    return rules.Load(modern is null ? null : NativeRules.Load(modern.Load()).Input);
+                    return rules.Load(modern is null ? null : NativeRules.Load(modern.Load()).Input,
+                        (exclusions & ClassicSaveExclusions.Rules) == 0);
                 });
                 return new(core, TextCase.Ascii.UppercasePath, _ => { }, (directory, _) => replayStartup is not null
                     ? throw new InvalidDataException("Ordinary replay does not capture scenario alternatives") : new(
@@ -180,7 +183,7 @@ internal static class LoadedGame
                             data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                             : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                             runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack,
-                            deferEffects: capsule is null && native is null && replayStartup is null, modernBase: modern), native?.Pack, artwork), restored: capsule is not null);
+                            deferEffects: capsule is null && native is null && replayStartup is null, modernBase: modern, exclusions: exclusions), native?.Pack, artwork), restored: capsule is not null);
                     if (scenario is not null)
                     {
                         scenario.Artwork = captured.Resources.Artwork?.Selection;

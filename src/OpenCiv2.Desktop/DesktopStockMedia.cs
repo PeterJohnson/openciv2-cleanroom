@@ -36,12 +36,14 @@ internal static class DesktopStockMedia
     }
 
     internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null, bool fresh = true, ResolvedPack? package = null, bool deferEffects = false, ContentArchive? modernBase = null)
+        string mission, EventCollection events, string scenario, string home, bool selectedFile = false, bool scenarioEntry = false, ClassicArtwork? generated = null, bool fresh = true, ResolvedPack? package = null, bool deferEffects = false, ContentArchive? modernBase = null,
+        ClassicSaveExclusions exclusions = ClassicSaveExclusions.None)
     {
-        var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home, tolerateWaveFailures: true, modernBase: modernBase));
+        var captured = AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home, tolerateWaveFailures: true, modernBase: modernBase, exclusions: exclusions));
         if (!deferEffects)
         { captured = captured.CaptureOrdinaryEffects(storage); }
-        var art = selectedFile ? SelectArtwork(modernBase is null && !scenarioEntry && scenario == home ? null : scenario.Replace('\\', Path.DirectorySeparatorChar)) : generated;
+        bool skipLocal = !captured.Context.UsesLocal(ClassicSaveExclusions.Artwork) || modernBase is null && !scenarioEntry && scenario == home;
+        var art = selectedFile ? SelectArtwork(skipLocal ? null : scenario.Replace('\\', Path.DirectorySeparatorChar)) : generated;
         if (art is not null)
         { captured = captured.WithArtwork(art); }
         return fresh ? DesktopBases.Install(captured, package) : captured;

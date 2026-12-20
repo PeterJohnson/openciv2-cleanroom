@@ -115,7 +115,7 @@ internal sealed partial class SinglePlayerView
         { ApplyOptions(player, OptionGroup.Grid, options, options with { Grid = !options.Grid }); }
     }
 
-    private void ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions before, LocalOptions after)
+    private void ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions before, LocalOptions after, bool sessionChanged = false)
     {
         try
         {
@@ -126,7 +126,8 @@ internal sealed partial class SinglePlayerView
                 if (!after.Game.Sound)
                 { StopSound(); }
             }
-            feedback = saved ? "Options saved." : "Options applied. Could not save preferences. Check the storage directory.";
+            feedback = saved ? (sessionChanged ? "Options saved. Content changes apply to this session." : "Options saved.")
+                : "Options applied. Could not save preferences. Check the storage directory.";
             CloseOptions();
         }
         catch (InvalidOperationException error) { feedback = error.Message; }
@@ -148,7 +149,7 @@ internal sealed partial class SinglePlayerView
                 ("Show enemy moves", g.EnemyMoves), ("Skip enemy move pauses", g.SkipEnemyPauses), ("Fast slide", g.FastSlide),
                 ("Instant advice", g.Advice), ("Tutorial", g.Tutorial), ("Mouse go-to", g.MouseGoTo), ("Enter closes city", g.EnterClosesCity)],
             OptionGroup.Graphics => [
-                ("Throne room", a.Throne), ("Diplomacy screens", a.Diplomacy), ("Animated heralds", a.Heralds),
+                ("Throne room", a.Throne), ("Diplomacy screens", a.Diplomacy),
                 ("Show advances in Civilopedia", a.AdvanceCivilopedia), ("Animated council", a.Council), ("Wonder movies", a.WonderMovies)],
             OptionGroup.Multiplayer when options.Multiplayer is { } mp => [
                 ("Clear chat on new game", mp.ClearChatOnNewGame), ("Clear chat at startup", mp.ClearChatOnBoot),
@@ -167,24 +168,18 @@ internal sealed partial class SinglePlayerView
             {
                 form = owner switch
                 {
-                    SinglePlayerDesktopGame single => single.Game.GraphicsForm(a),
-                    HotseatDesktopGame local => local.Game.GraphicsForm(a),
+                    SinglePlayerDesktopGame single => single.Game.GraphicsForm(a with { Heralds = true }),
+                    HotseatDesktopGame local => local.Game.GraphicsForm(a with { Heralds = true }),
                     _ => null
                 };
                 if (form is not null)
                 {
-                    fields = form.Fields.Select(field => (field.Label, field.Checked)).ToArray();
+                    // Legacy content still supplies all six bindings. Desktop always animates heralds.
+                    fields = form.Fields.Where(field => field.Id != "heralds").Select(field => (field.Label, field.Checked)).ToArray();
                     if (!string.IsNullOrWhiteSpace(form.Body))
                     {
                         optionPanel.Children.Add(new TextBlock { Text = form.Body, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
                     }
-                }
-                else if (owner.ReadHeraldWarning() is { } warning)
-                {
-                    string text = string.Join("\n", warning.Text);
-                    optionPanel.Children.Add(new TextBlock { Text = warning.Title + "\n" + text, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
-                    if (warning.Options.Count == 2)
-                    { fields[2].Label += $" (off: {warning.Options[0].Text}, on: {warning.Options[1].Text})"; }
                 }
             }
             catch (Exception error) when (error is ContentException or OpenCiv2.Formats.Classic.TextException or InvalidDataException or IOException)
@@ -193,7 +188,8 @@ internal sealed partial class SinglePlayerView
         var checks = fields.Select(f => new CheckBox { Content = f.Label, IsChecked = f.Value }).ToArray();
         for (int i = 0; i < checks.Length; ++i)
         {
-            AutomationProperties.SetAutomationId(checks[i], "options.field." + i);
+            int id = group == OptionGroup.Graphics && i >= 2 ? i + 1 : i;
+            AutomationProperties.SetAutomationId(checks[i], "options.field." + id);
         }
 
         void Group(StackPanel container, string heading, params int[] indices)
@@ -219,8 +215,8 @@ internal sealed partial class SinglePlayerView
             }
             else if (group == OptionGroup.Graphics)
             {
-                Group(left, "Screens and reports", 0, 1, 3);
-                Group(right, "Animation and movies", 2, 4, 5);
+                Group(left, "Screens and reports", 0, 1, 2);
+                Group(right, "Animation and movies", 3, 4);
             }
             else
             {
@@ -247,6 +243,7 @@ internal sealed partial class SinglePlayerView
             }
         }
 
+        SessionContentOptions? content = null;
         CheckBox? motion = null, radius = null, ownership = null, ownFollow = null, foreign = null;
         if (group == OptionGroup.Graphics)
         {
@@ -263,13 +260,32 @@ internal sealed partial class SinglePlayerView
             AutomationProperties.SetAutomationId(foreign, "options.follow-foreign");
             optionPanel.Children.Add(new WrapPanel { Children = { ownFollow, foreign } });
             optionPanel.Children.Add(motion);
+            if (owner.SessionContent is { } live)
+            {
+                content = new(live);
+                var panel = new Expander
+                {
+                    Header = "Game content for this session",
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                    Content = content
+                };
+                AutomationProperties.SetAutomationId(panel, "options.content");
+                optionPanel.Children.Add(panel);
+            }
             var details = new TextBlock
             {
                 Text = DesktopArtwork.Summary(selectedArt, icons.HasAtlas, details: true) + "\n" + owner.ContentSummary,
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap
             };
             AutomationProperties.SetAutomationId(details, "options.artwork");
-            optionPanel.Children.Add(details);
+            optionPanel.Children.Add(new Expander
+            {
+                Header = "Active artwork and content sources",
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+                Content = details
+            });
         }
         var apply = new Button { Content = form?.Accept ?? "Apply", IsDefault = form?.Default == "accept" };
         var cancel = new Button { Content = form?.Cancel ?? "Cancel", IsDefault = form?.Default == "cancel" };
@@ -299,7 +315,7 @@ internal sealed partial class SinglePlayerView
         }, Avalonia.Threading.DispatcherPriority.Input);
         bool Current() => ReferenceEquals(boundPlayer, player) && optionPanel.Children.Contains(actions);
         cancel.Click += (_, _) => { if (Current()) { CloseOptions(); } };
-        apply.Click += (_, _) =>
+        apply.Click += async (_, _) =>
         {
             if (!Current())
             { return; }
@@ -307,15 +323,33 @@ internal sealed partial class SinglePlayerView
             var changed = group switch
             {
                 OptionGroup.Game => options with { Game = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) },
-                OptionGroup.Graphics => options with { Graphics = new(v[0], v[1], v[2], v[3], v[4], v[5]) },
+                OptionGroup.Graphics => options with { Graphics = new(v[0], v[1], true, v[2], v[3], v[4]) },
                 OptionGroup.Multiplayer => options with { Multiplayer = new(v[0], v[1], v[2], v[3]) },
                 _ => options with { Messages = new(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10]) }
             };
             bool reduce = motion?.IsChecked == true;
             bool showRadius = radius?.IsChecked == true, showOwnership = ownership?.IsChecked == true;
-            ApplyOptions(player, group, options, changed);
+            Action? publish = null;
+            if (content is not null)
+            {
+                apply.IsEnabled = false;
+                try
+                { publish = await content.Prepare(); }
+                catch (InvalidOperationException)
+                { return; } // The content panel displays the error. Keep the current game unchanged.
+                finally { apply.IsEnabled = true; }
+                if (!Current() || !ReferenceEquals(owner.Player, player) || !optionPanel.IsEffectivelyVisible)
+                { return; }
+            }
+            ApplyOptions(player, group, options, changed, publish is not null);
             if (motion is not null && !optionPanel.IsVisible && ReferenceEquals(player, boundPlayer))
             {
+                if (publish is not null)
+                {
+                    StopSound();
+                    publish();
+                    RefreshGraphics(force: true);
+                }
                 followPreferences[player.Identity.Observer.Value] = (ownFollow!.IsChecked == true, foreign!.IsChecked == true);
                 map.Display = map.Display with { ReducedMotion = reduce, CityRadius = showRadius, Ownership = showOwnership };
             }

@@ -19,6 +19,16 @@ internal sealed record DesktopBase(ContentMode Mode, string Directory)
 internal static class DesktopBases
 {
     internal static DesktopBase? Sound, Articles, Music;
+
+    internal static ClassicSaveExclusions SaveExclusions(string path)
+    {
+        if (!DesktopRuleSelection.IsClassicSave(path) || SeamApp.GraphicsPreferences?.Artwork is not { } value)
+        { return ClassicSaveExclusions.None; }
+        return (value.SaveArtwork ? 0 : ClassicSaveExclusions.Artwork) |
+            (value.SaveSound ? 0 : ClassicSaveExclusions.Sound) |
+            (value.SaveArticles ? 0 : ClassicSaveExclusions.Articles) |
+            (value.SaveRules ? 0 : ClassicSaveExclusions.Rules);
+    }
     internal static DesktopBase MusicSource(ArtworkPreferences value, bool launch) =>
         launch && Music is not null ? Music : new(value.Music, value.Installation);
     private static (DesktopBase Sound, DesktopBase Articles) Resolve(ArtworkPreferences preferences, bool launch) =>
@@ -31,7 +41,7 @@ internal static class DesktopBases
         var articles = package is not null && !DesktopEncyclopedia.Bundled(package.Manifests.Last().Pack)
             ? new DesktopBase(ContentMode.GameDefault, "") : choice.Articles;
         var bases = Capture(choice.Sound, articles, game.Context.Extension);
-        if (game.Context.ModernBase is not null)
+        if (game.Context.ModernBase is not null && game.Context.UsesLocal(ClassicSaveExclusions.Sound))
         {
             // A loose save has a single physical directory. Its local WAVs still
             // precede the selected base, even when they share the home identity.
@@ -86,7 +96,7 @@ internal static class DesktopBases
     {
         var bases = game.Bases;
         var present = Lookup(game, scenario, leaf);
-        if (present is not null && (scenario != game.MediaHome || bases?.Overrides.Contains(leaf) == true))
+        if (game.Context.UsesLocal(ClassicSaveExclusions.Sound) && present is not null && (scenario != game.MediaHome || bases?.Overrides.Contains(leaf) == true))
         { return present; }
         if (bases?.Sound == ClassicBase.OpenCiv2)
         { return null; }
@@ -95,7 +105,7 @@ internal static class DesktopBases
             var file = bases.Files.Single(f => f.Key == leaf);
             return file.Failed ? new([]) : file.Bytes;
         }
-        return present ?? Lookup(game, game.MediaHome, leaf);
+        return game.Context.UsesLocal(ClassicSaveExclusions.Sound) ? present ?? Lookup(game, game.MediaHome, leaf) : null;
     }
 
     internal static OwnedList<byte>? Lookup(ClassicGameplayResources game, string directory, string leaf)
@@ -146,14 +156,19 @@ internal static class DesktopBases
         if (saveBase is not null)
         {
             bool LocalRules(string path) => Directory.Exists(path) && new ClassicStorage(path).Exists("", "RULES.TXT");
-            string rules = scenario is not null && LocalRules(scenario) ? "RULES.TXT beside the save" :
+            string rules = value.SaveRules && scenario is not null && LocalRules(scenario) ? "RULES.TXT beside the save" :
                 string.IsNullOrWhiteSpace(saveBase) ? "Modern" :
                 LocalRules(saveBase) ? "Selected data folder" : "Missing RULES.TXT in the selected data folder";
+            var ignored = new[] { value.SaveArtwork ? null : "artwork", value.SaveSound ? null : "sound effects",
+                value.SaveArticles ? null : "Civilopedia", value.SaveRules ? null : "rules" }.OfType<string>().ToArray();
+            if (ignored.Length > 0)
+            { report += "\nIgnoring files beside the save · " + string.Join(", ", ignored); }
             report = $"Rules · {rules}\nClassic saves cannot verify which rules were used.\n" + report;
         }
         if (scenario is null)
         { return saveBase is not null ? report : report + "\nNew world rules and text · " + (value.Game == ContentMode.Classic ? "Classic" : "Modern"); }
-        var local = Capture(new(ContentMode.Classic, scenario), new(ContentMode.Classic, scenario), "TXT");
+        var local = Capture(new(saveBase is null || value.SaveSound ? ContentMode.Classic : ContentMode.OpenCiv2, scenario),
+            new(saveBase is null || value.SaveArticles ? ContentMode.Classic : ContentMode.OpenCiv2, scenario), "TXT");
         var present = local.Files.Where(f => f.Bytes != null || f.Failed).Select(f => f.Key + " " + Status(f));
         return report + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found")) + "\nEvent sounds are checked at scenario setup.";
     }
@@ -205,7 +220,7 @@ internal static class DesktopBases
             if (data is null)
             { continue; }
             count++;
-            string layer = game.Bases?.Overrides.Contains(key) == true
+            string layer = !game.Context.UsesLocal(ClassicSaveExclusions.Sound) ? "Installation" : game.Bases?.Overrides.Contains(key) == true
                 ? (game.Context.ModernBase is not null ? "Save folder or editor" : "Package or editor") :
                 game.ScenarioDirectory != game.MediaHome && Lookup(game, game.ScenarioDirectory, key) != null ? "Scenario" :
                 game.Bases?.Sound == ClassicBase.Classic ? "Installation" : "Game";
@@ -227,7 +242,8 @@ internal static class DesktopBases
             { notes.Add("Scenario PEDIA · standard advance facts suppressed"); }
         }
         notes.AddRange(sources.Select(pair => pair.Key + " · " + string.Join(", ", pair.Value)));
-        return (game.Context.ModernBase is null ? "" : "Modern base · Files beside the save take priority\n") + Describe(game.Bases) + "\n" + count + " WAV selections · other cues use matching free effects where available. " + string.Join(", ", notes);
+        string skipped = game.Context.Exclusions == ClassicSaveExclusions.None ? "" : $"Base only · {game.Context.Exclusions}\n";
+        return (game.Context.ModernBase is null ? "" : "Modern game data\n") + skipped + Describe(game.Bases) + "\n" + count + " WAV selections · other cues use matching free effects where available. " + string.Join(", ", notes);
     }
 
     private static string Describe(ClassicBases? bases)

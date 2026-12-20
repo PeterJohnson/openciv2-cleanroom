@@ -56,7 +56,7 @@ prose in a standalone pack, while selected imported resources retain their text.
 | `FCREDITS.TXT` | runtime conditional | `documents` | CREDITS section, About mode 2 / native fantastic-worlds. Owner: P10; P05. |
 | `GAME.TXT` | runtime core | `text` | Named game/network/dialog resources and live substitutions, choices, controls and ordered fragments. Owner: F03; P04 and callers. |
 | `HELP.TXT` | runtime conditional | `text` | Editor/rule/event help topics; help is runtime information, not a README. Owner: P04; S03; S04. |
-| `HERALD.TXT` | runtime conditional | `text` | HERALDWARNING prompt and enable/disable choices. New UI may replace obsolete hardware wording under X01; selected authored content still has a mapping. Owner: P04; P10. |
+| `HERALD.TXT` | runtime conditional | `text` | Legacy HERALDWARNING prompt and choices retained for compatibility. Desktop animates available heralds automatically. Owner: P04; P10. |
 | `LABELS.TXT` | runtime core | `text` | Indexed LABELS and POPUPS; native bindings retain identities. STRINGHEAP is classic allocation metadata, not required native prose. Owner: P04. |
 | `LEADERS.TXT` | legacy unconfirmed | `None required` | Separate unsectioned leader table. No runtime consumer established here; F03 reads RULES/LEADERS. Do not treat this as an automatic override or assume identical data. Owner: F03. |
 | `MAPMENU.TXT` | companion tool | `menus` | Menu groups for the separate map-editor executable. Native tree covers labels/grouping; its distinct command registry is additional tool work. Owner: P05 format boundary; companion actions unregistered. |

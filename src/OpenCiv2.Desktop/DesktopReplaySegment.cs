@@ -12,6 +12,7 @@ using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 /// <summary>Native generated-preset and ordinary loaded-game replay capsule. Only declared classic data is captured;
@@ -70,9 +71,10 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             : relative != ".." && !relative.StartsWith("../", StringComparison.Ordinal) && !Path.IsPathRooted(relative)
                 ? "home/" + relative : "outside";
         LoadLocation(location);
-        var (storage, parameters) = Initialize(home.Working, saveDirectory, seed);
+        bool skipRules = (DesktopBases.SaveExclusions(selectedPath) & ClassicSaveExclusions.Rules) != 0;
+        var (storage, parameters) = Initialize(home.Working, saveDirectory, seed, skipRules && sources.Base is not null);
         if (location != "home")
-        { SnapshotText(source, "scenario/"); }
+        { SnapshotText(source, "scenario/", skipRules); }
         using (var stream = source.OpenReadStream(source.Working, name, out _)
             ?? throw new IOException("Could not snapshot the selected replay save."))
         { AddInput("save/source", Read(stream, ReplayGameStorage.MaximumFileBytes)); }
@@ -209,13 +211,13 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         parameters.Add(new("captured-rules", new CommandValue.Boolean(inputs.ContainsKey("gameplay/manifest"))));
     }
 
-    private (ReplayGameStorage Storage, List<NamedValue> Parameters) Initialize(string contentDirectory, string saveDirectory, ulong seed)
+    private (ReplayGameStorage Storage, List<NamedValue> Parameters) Initialize(string contentDirectory, string saveDirectory, ulong seed, bool skipRules = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (started)
         { throw new InvalidOperationException("This recording already owns a game."); }
         started = true;
-        SnapshotText(new ClassicStorage(contentDirectory), "content/");
+        SnapshotText(new ClassicStorage(contentDirectory), "content/", skipRules);
         Directory.CreateDirectory(saveDirectory);
         var native = new ClassicStorage(saveDirectory);
         var initialStorage = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -259,10 +261,12 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         }
     }
 
-    private void SnapshotText(ClassicStorage content, string prefix)
+    private void SnapshotText(ClassicStorage content, string prefix, bool skipRules)
     {
         foreach (string name in ContentNames)
         {
+            if (skipRules && name == "RULES.TXT")
+            { continue; }
             using var stream = content.OpenReadStream(content.Working, name, out _);
             if (stream is not null)
             { AddInput(prefix + name, Read(stream, 4 * 1024 * 1024)); }

@@ -41,6 +41,7 @@ internal sealed partial class SinglePlayerView : UserControl
     private readonly MapControl map;
     private readonly MapArtSelection? baselineArt;
     private ClassicAssetArchive? appliedGraphics;
+    private MapArtSelection? appliedBaseline;
     private MapArtSelection? selectedArt;
     private readonly RuleIconSource icons;
     private readonly InteractionDialogView dialog;
@@ -776,12 +777,15 @@ internal sealed partial class SinglePlayerView : UserControl
     private void RefreshGraphics(bool force = false)
     {
         var archive = owner.Graphics;
-        if (archive is null && baselineArt is null)
+        var baseline = owner.SessionContent is { Selection.Art: not ContentMode.GameDefault } content
+            ? content.Artwork : baselineArt;
+        if (archive is null && baseline is null && appliedBaseline is null)
         { return; }
         archive ??= ClassicAssetArchive.Empty;
-        if (!ReferenceEquals(appliedGraphics, archive))
+        if (!ReferenceEquals(appliedGraphics, archive) || !ReferenceEquals(appliedBaseline, baseline))
         {
-            selectedArt = MapArtSelection.ApplyAccepted(baselineArt, archive);
+            selectedArt = MapArtSelection.ApplyAccepted(baseline, archive);
+            appliedBaseline = baseline;
             icons.Select(selectedArt);
             encyclopedia.RefreshArt();
             advisors.RefreshArt();

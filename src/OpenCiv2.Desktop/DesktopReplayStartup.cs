@@ -12,6 +12,7 @@ using OpenCiv2.Platform.Native;
 internal sealed class DesktopReplayStartup : IFileStorage
 {
     internal ContentArchive? ModernBase { get; init; }
+    internal ClassicSaveExclusions Exclusions { get; }
     internal string Home { get; }
     internal string Source { get; }
     internal string? SelectedPath { get; }
@@ -41,6 +42,8 @@ internal sealed class DesktopReplayStartup : IFileStorage
         SelectedBytes = selectedName is null ? null : inputs["save/source"].ToArray();
         this.replay = replay;
         ModernBase = replay?.Resources.Context.ModernBase;
+        Exclusions = replay?.Resources.Context.Exclusions ?? (selectedName is null
+            ? ClassicSaveExclusions.None : DesktopBases.SaveExclusions(selectedName));
         var resources = new List<ClassicTextResource>();
         foreach (var (key, bytes) in inputs)
         {
@@ -108,7 +111,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
         { throw new InvalidOperationException("Ordinary replay media already composed"); }
         bool selected = scenario != home || ModernBase is not null;
         initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home,
-            selectedFile: selected, generated: selected ? null : DesktopStockMedia.SelectArtwork(), modernBase: ModernBase);
+            selectedFile: selected, generated: selected ? null : DesktopStockMedia.SelectArtwork(), modernBase: ModernBase, exclusions: Exclusions);
         if (replay is not null)
         {
             if (initial.ScenarioDirectory != scenario || initial.MediaHome != home)

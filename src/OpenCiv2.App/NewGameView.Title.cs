@@ -246,7 +246,7 @@ internal sealed partial class NewGameView
         {
             "map" => ("Premade World", "Choose a .MP map and the classic data folder it uses."),
             "scenario" => ("Play a Scenario", "Choose a native .oc2pack package or a classic .SCN or .SAV scenario."),
-            _ => ("Load a Saved Game", "Classic saves use Modern content plus files beside the save. If the game used modified rules, choose the matching data folder.")
+            _ => ("Load a Saved Game", "Use Game content to choose which files beside a classic save take priority. For modified rules, select the matching data folder.")
         };
         Reset(seats ? "Hotseat · " + title : title, hint);
         Add("load-path", "Game file", loadPath);
@@ -263,7 +263,7 @@ internal sealed partial class NewGameView
                 try
                 {
                     var home = FileDirectory(mode == "save");
-                    var selection = await settings.InspectArtwork(null, path, home, mode == "scenario");
+                    var selection = await settings.InspectArtwork(null, mode == "save" && !settings.Artwork.SaveArtwork ? null : path, home, mode == "scenario");
                     string? source = Path.GetDirectoryName(Path.GetFullPath(path));
                     if (mode != "scenario" && !string.IsNullOrWhiteSpace(home) && Path.GetFullPath(home) == source)
                     { source = null; }
@@ -274,7 +274,17 @@ internal sealed partial class NewGameView
                 catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
                 { message.Text = "Check the selected file path."; }
             });
-            Join("browse-save", "inspect-art");
+            if (mode == "save")
+            {
+                Button("game-content", "Game content…", () =>
+                {
+                    var home = directory.Text;
+                    ArtworkPage(settings, () => { FilePage(mode, seats); directory.Text = home; });
+                });
+                Join("browse-save", "inspect-art", "game-content");
+            }
+            else
+            { Join("browse-save", "inspect-art"); }
         }
         directory.PlaceholderText = mode == "save" ? "Optional • Leave empty for Modern" : string.IsNullOrEmpty(SeamApp.GraphicsPreferences?.Artwork.Installation)
             ? "Required for classic files" : "Use the original game folder for classic files";

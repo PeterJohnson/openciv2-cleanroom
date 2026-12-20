@@ -17,11 +17,11 @@ internal static class DesktopEncyclopedia
 
     internal static void Attach(SinglePlayerDesktopGame owner, Func<ClassicGameplayResources> resources)
     {
-        owner.ConfigureEncyclopedia(context => Select(context, resources));
-        owner.DescribeContent = () => DesktopBases.Summary(resources());
+        ClassicGameplayResources Presentation() => (owner.SessionContent as DesktopSessionContent)?.Present(resources()) ?? resources();
+        owner.ConfigureEncyclopedia(context => Select(context, Presentation));
+        owner.DescribeContent = () => DesktopBases.Summary(Presentation());
         owner.HasExternalContent = () => External(resources());
         owner.ConfigureCredits(context => Credits(context, resources));
-        owner.HeraldWarning = () => resources().Menus.HeraldWarning();
         owner.ConfigureClassicMenus(() => resources().Menus.Read());
         owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
             ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));
@@ -32,11 +32,11 @@ internal static class DesktopEncyclopedia
     }
     internal static void Attach(HotseatDesktopGame owner, Func<ClassicGameplayResources> resources)
     {
-        owner.ConfigureEncyclopedia(context => Select(context, resources));
-        owner.DescribeContent = () => DesktopBases.Summary(resources());
+        ClassicGameplayResources Presentation() => (owner.SessionContent as DesktopSessionContent)?.Present(resources()) ?? resources();
+        owner.ConfigureEncyclopedia(context => Select(context, Presentation));
+        owner.DescribeContent = () => DesktopBases.Summary(Presentation());
         owner.HasExternalContent = () => External(resources());
         owner.ConfigureCredits(context => Credits(context, resources));
-        owner.HeraldWarning = () => resources().Menus.HeraldWarning();
         owner.ConfigureClassicMenus(() => resources().Menus.Read());
         owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
             ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));

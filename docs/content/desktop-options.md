@@ -106,23 +106,56 @@ effects or articles in Settings does not change that choice.
 loads. If **Other game content** is set to **Classic**, that field starts
 with the installation path. Clear it to load a save with Modern defaults.
 
-The desktop looks beside the save for local files. A local `RULES.TXT` supplies
-the complete rules table. Invalid rules stop loading. Local city lists precede
-the bundled lists, and supported scenario messages, event files, graphics,
-sounds and Civilopedia sections keep their existing roles. Keep the scenario
-files together when moving a save.
+Choose **Game content** from the load screen or Settings. Under **Prefer
+files beside classic saves**, each checked category gives nearby files
+priority. All four start checked. Choose **Use for this game** or **Save
+defaults**, then **Back to load**. The file and data folder stay selected.
+
+| Clear this box | Result when loading a classic save |
+| --- | --- |
+| Artwork | Use the selected artwork base and skip nearby sheets. |
+| Sound effects | Use the selected base for ordinary effects. Named scenario event sounds still follow their events. |
+| Civilopedia | Ignore local `PEDIA` and `DESCRIBE` files and use the selected article base. |
+| Rules | Ignore local `RULES.TXT`. Use the explicit data folder or bundled Modern rules if the folder is blank. |
+
+Music already uses the selected playlist. The Rules checkbox controls only
+the rules table. Local names, messages and scenario events keep their own
+lookups. A selected rules file must be complete. Invalid selected rules
+stop loading. Keep the scenario files together when moving a save.
 
 Use **Check content** to see which rules source the desktop found.
 Classic saves record numeric types without a complete copy of the rules.
 OpenCiv2 cannot tell whether missing custom rules once changed those types.
 For a modified game, choose its **Data folder for modified classic games**
 or pass `--classic-content PATH` on a direct single-player load. That folder
-supplies the base instead of Modern. Files beside the save still take priority.
+supplies the base instead of Modern. To use its rules despite a conflicting
+file beside the save, clear **Rules**. A mismatched table can change what a
+saved unit or technology represents.
 Use **Save native game** to keep the imported rules and captured resources
 together. A classic quick save can still need its companion files.
 
 **Play a Scenario** starts a new scenario, including from a `.SAV` used as
 a scenario template. That setup and premade map setup still use classic data.
+
+### Changing content during play
+
+Open **Graphics options** with **Ctrl+P**. Expand **Game content for this
+session** and choose **Modern**, **Classic** or **As loaded** independently
+for artwork, ordinary effects, music and Civilopedia. Browse to a folder
+containing `RULES.TXT` to enable Classic. **Apply** switches the active
+presentation. **Cancel** discards the draft. **As loaded** returns a category
+to its original selection, including any captured scenario files.
+
+These changes last for this game session, shared by the local hotseat
+players. Native saves keep the content selected at load time. Change that
+selection on the load screen for a lasting change. Named event sounds,
+accepted editor graphics and package-specific Civilopedia catalogs retain
+their own behavior. The content selectors cannot replace live rules.
+**Active artwork and content sources** lists the current selections.
+
+Animated heralds play automatically when diplomacy screens are enabled
+and the appropriate movie is available. An older save's herald preference
+does not disable them. Skip and replay remain available.
 
 ### Modern content coverage
 

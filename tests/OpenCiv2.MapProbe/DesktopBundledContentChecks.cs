@@ -553,7 +553,8 @@ internal static class DesktopBundledContentChecks
                         && returnedTask.TakeCityProductionEvents() == CityProductionEvents.Empty, "return requires a fresh authorized subscription");
                     Click(Find(view, "single-player.options.graphics")); Tick();
                     Require(Find(view, "options.apply") is Button { Content: "Save graphics", IsDefault: true }
-                        && Find(view, "options.field.2") is CheckBox { Content: "Play herald animations" },
+                        && Find(view, "options.field.3") is CheckBox
+                        && !view.GetLogicalDescendants().OfType<CheckBox>().Any(c => c.Content as string == "Play herald animations"),
                         "selected native graphics form binds actions and fields without submitting");
                     Click(Find(view, "options.cancel")); Tick();
                     Click(Find(view, "single-player.options.multiplayer")); Tick();

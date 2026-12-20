@@ -14,8 +14,10 @@ and game text separately.
 | Modern | Available native theme and HD | Skip installation graphics |
 | Classic | Try the selected installation first | Try the selected installation first |
 
-In every column the chosen scenario's sheets win. With the Modern save
-default, local sheets beside the SAV or HOT take priority. With an explicit
+Scenario sheets take priority at setup. For a SAV or HOT, clear **Artwork**
+under **Prefer files beside classic saves** to skip local sheets and use the
+selected base. During play, **Ctrl+P → Game content for this session**
+can temporarily switch artwork or restore the loaded sheets. With an explicit
 data folder, a save in that same folder uses the normal artwork preference. Use
 **Play a Scenario** for SCN entry, including a scenario inside the home
 directory. This works with and without scenario rules. A native package

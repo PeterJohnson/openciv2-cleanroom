@@ -16,11 +16,11 @@ public interface IDesktopGame : IDisposable
     bool Stopped { get; }
     bool CanSave { get; }
     IDesktopMusic? Music => null;
+    ISessionContent? SessionContent => null;
     OpenCiv2.Formats.Content.NativeMenuContent? ReadMenuContent() => null;
     Action<bool>? SetEventSound => null;
     string ContentSummary => "";
     bool ExternalContent => false;
-    OpenCiv2.Formats.Classic.ClassicDialogContent? ReadHeraldWarning() => null;
     OpenCiv2.Formats.Classic.ClassicMenuDocument? ReadClassicMenuContent() => null;
     IWorldEditor? Editor => null;
     MapArtSelection? BaselineArt => null;

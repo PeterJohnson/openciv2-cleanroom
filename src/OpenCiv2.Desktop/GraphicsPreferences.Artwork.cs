@@ -67,7 +67,14 @@ internal sealed partial class GraphicsPreferences
             if ((value.RequiresInstallation() || value.Installation.Length > 0) && !IsInstallation(value.Installation))
             {
                 ArtworkDiagnostic = "The saved folder has moved or lacks RULES.TXT. Using Modern until you choose the original game folder.";
-                value = new(Installation: value.Installation);
+                value = value with
+                {
+                    Mode = ArtworkMode.HD,
+                    Sound = ContentMode.OpenCiv2,
+                    Articles = ContentMode.OpenCiv2,
+                    Music = ContentMode.OpenCiv2,
+                    Game = ContentMode.OpenCiv2
+                };
             }
             Artwork = remembered = value;
         }

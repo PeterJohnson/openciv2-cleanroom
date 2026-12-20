@@ -9,11 +9,23 @@ using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 namespace OpenCiv2.Platform.Native;
 
+[Flags]
+public enum ClassicSaveExclusions
+{
+    None = 0,
+    Artwork = 1,
+    Sound = 2,
+    Articles = 4,
+    Rules = 8
+}
+
 public sealed record ClassicGameplayTextContext(string Working, string Search, string Home,
     string Extension, string MissionFilename)
 {
     /// <summary>Stock data layered under a classic save. Never grants scenario or script authority.</summary>
     public ContentArchive? ModernBase { get; init; }
+    public ClassicSaveExclusions Exclusions { get; init; }
+    public bool UsesLocal(ClassicSaveExclusions category) => (Exclusions & category) == 0;
     public TextDirectories Directories() => new(Working, Search, Home, Extension);
 }
 public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes)
@@ -81,8 +93,8 @@ public sealed class ClassicGameplayResources
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
     public ClassicGameplayResources WithArtwork(ClassicArtwork artwork) =>
         new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, artwork, Bases);
-    public ClassicGameplayResources WithBases(ClassicBases bases) =>
-        new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, bases);
+    public ClassicGameplayResources WithBases(ClassicBases bases, ClassicSaveExclusions? exclusions = null) =>
+        new(Working, exclusions is null ? Context : Context with { Exclusions = exclusions.Value }, ScenarioDirectory, MediaHome, Text, Waves, Graphics, CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, bases);
 
     public ClassicGameplayResources WithGraphics(ClassicAssetArchive graphics)
     {
@@ -101,16 +113,17 @@ public sealed class ClassicGameplayResources
     /// <summary>Capture before composing gameplay. Native resolution selects actual bytes;
     /// restored lookup identities never authorize filesystem access. No wave is decoded or played.</summary>
     public static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string missionFilename, EventCollection events, string scenarioDirectory, string mediaHome, bool tolerateWaveFailures = false, ContentArchive? modernBase = null)
+        string missionFilename, EventCollection events, string scenarioDirectory, string mediaHome, bool tolerateWaveFailures = false, ContentArchive? modernBase = null,
+        ClassicSaveExclusions exclusions = ClassicSaveExclusions.None)
     {
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(directories);
         var context = new ClassicGameplayTextContext(directories.Working, directories.Search,
             directories.Home, directories.Extension, missionFilename)
-        { ModernBase = modernBase };
+        { ModernBase = modernBase, Exclusions = exclusions };
         var capture = new ClassicTextCapture(storage);
         VisitText(context, capture.Open);
-        VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
+        VisitEncyclopediaText(context, scenarioDirectory, context.UsesLocal(ClassicSaveExclusions.Articles) ? capture.Open : capture.Omit);
         VisitCouncilText(context, capture.Open);
         VisitCreditsText(context, capture.Open);
         VisitMenuText(context, capture.Open);
@@ -179,6 +192,8 @@ public sealed class ClassicGameplayResources
     // Do not spend two slots per optional effect when the scenario already wins.
     public ClassicGameplayResources CaptureOrdinaryEffects(ClassicStorage storage)
     {
+        if (!Context.UsesLocal(ClassicSaveExclusions.Sound))
+        { return this; }
         var paths = new List<string>();
         foreach (string leaf in ClassicBases.Effects)
         {
@@ -233,6 +248,11 @@ public sealed class ClassicGameplayResources
             // Resolve against the saved working identity even when its native directory
             // no longer exists. Captured relative paths never move to the fallback root.
             string requested = directory.Length == 0 ? name : directory.TrimEnd('/', '\\') + "\\" + name;
+            if (!Context.UsesLocal(ClassicSaveExclusions.Articles))
+            {
+                captured.Add(key, new(Working, directory, name, "", null));
+                return new();
+            }
             using var input = storage.OpenReadStream(Working, requested, out string path);
             string resolved = input is null ? "" : ClassicStorage.ClassicPath(path);
             ClassicTextSnapshotCodec.Path(resolved);

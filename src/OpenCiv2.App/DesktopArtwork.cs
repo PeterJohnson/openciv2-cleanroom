@@ -10,10 +10,34 @@ public sealed record ArtworkPreferences(
     ContentMode Sound = ContentMode.OpenCiv2, ContentMode Articles = ContentMode.OpenCiv2,
     ContentMode Music = ContentMode.OpenCiv2, ContentMode Game = ContentMode.OpenCiv2)
 {
+    // Defaults preserve the priority used by existing profiles.
+    public bool SaveArtwork { get; init; } = true;
+    public bool SaveSound { get; init; } = true;
+    public bool SaveArticles { get; init; } = true;
+    public bool SaveRules { get; init; } = true;
+
     public bool RequiresInstallation() => Mode == ArtworkMode.Classic || Sound == ContentMode.Classic ||
         Articles == ContentMode.Classic || Music == ContentMode.Classic || Game == ContentMode.Classic;
 
     internal string NewWorldDirectory => Game == ContentMode.Classic ? Installation : "";
+}
+
+/// <summary>Temporary presentation choices. GameDefault restores the owner's original
+/// selection, including any captured scenario files. Rules are never changed in play.</summary>
+public sealed record SessionContentSelection(string Installation, ContentMode Art = ContentMode.GameDefault,
+    ContentMode Sound = ContentMode.GameDefault, ContentMode Music = ContentMode.GameDefault,
+    ContentMode Articles = ContentMode.GameDefault)
+{
+    public bool RequiresInstallation => Art == ContentMode.Classic || Sound == ContentMode.Classic ||
+        Music == ContentMode.Classic || Articles == ContentMode.Classic;
+}
+
+public interface ISessionContent
+{
+    SessionContentSelection Selection { get; }
+    MapArtSelection? Artwork { get; }
+    // Prepare off the UI thread. Only the still-active player can publish the result.
+    Task<Action> Prepare(SessionContentSelection selection);
 }
 
 internal static class DesktopArtwork

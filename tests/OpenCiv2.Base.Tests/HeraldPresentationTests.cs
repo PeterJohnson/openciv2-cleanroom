@@ -34,7 +34,9 @@ public sealed class HeraldPresentationTests
                 FoundationSuite.WithRestoredNativeOwnerState(NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner())),
                     (restored, _) => Assert.Equal(shown, restored.Game.ReadHerald(command, question.Id)));
             runtime.World.Globals.GameOptions.Heralds = false; Assert.Null(game.ReadHerald(command, question.Id));
+            Assert.Equal(shown, game.ReadHerald(command, question.Id, alwaysAnimate: true));
             runtime.World.Globals.GameOptions.Heralds = true; runtime.World.Globals.GameOptions.Diplomacy = false;
+            Assert.Null(game.ReadHerald(command, question.Id, alwaysAnimate: true));
             Assert.Null(game.ReadHerald(command, question.Id)); runtime.World.Globals.GameOptions.Diplomacy = true;
             Assert.True(game.Player.Reply(question.Id, 0).Accepted); game.AdvanceOne();
             Assert.Null(game.ReadHerald(command, question.Id));

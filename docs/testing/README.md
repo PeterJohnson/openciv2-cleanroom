@@ -4302,8 +4302,11 @@ python3 -B tools/dotnet/run_xwayland_virtual.py --screen 1400x1100 \
 The fixture creates SAV and HOT files with the repository's own writers.
 It checks player input, the rules preview, explicit data folders, local
 overrides, malformed rules, scenario event sounds, Civilopedia text and
-the OC2GRC10 archive. After moving the source directory it reopens both
-manual native saves and compares ordinary replay output byte for byte.
+the OC2GRC10 archive. It also exercises the file picker's per-category
+choices, OC2GRC11 validation, oversized ignored files, Graphics options,
+cancel and reset, and captures both content panels. After moving the
+source directory it reopens manual native saves and compares ordinary
+replay output byte for byte with and without a local rules override.
 This exercise provides no independent evidence of original-game behavior.
 
 ### Graphical hotseat new worlds

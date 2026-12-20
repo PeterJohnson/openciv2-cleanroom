@@ -37,8 +37,10 @@ internal static class LoadedHotseatGame
         bool nativeEvents = native is not null || capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule);
         var artwork = native is not null && capsule is null ? DesktopStockMedia.SelectArtwork() : null;
         ContentArchive? modern = null;
+        var exclusions = ClassicSaveExclusions.None;
         if (capsule is null && native is null && request.ScenarioPath is null)
         {
+            exclusions = DesktopBases.SaveExclusions(selectedPath);
             var sources = DesktopRuleSelection.SaveSources(request.Directory, selectedPath);
             modern = sources.Base;
             request = request with { Directory = sources.Directory };
@@ -79,7 +81,8 @@ internal static class LoadedHotseatGame
                 standalone ? (_, _) => false : data.Exists, ClassicStorage.PathEqual, () =>
             {
                 using var rules = new ClassicRuleContext(selected, workspace, text, data.Exists, TextCase.Ascii);
-                return rules.Load(modern is null ? null : NativeRules.Load(modern.Load()).Input);
+                return rules.Load(modern is null ? null : NativeRules.Load(modern.Load()).Input,
+                    (exclusions & ClassicSaveExclusions.Rules) == 0);
             }), TextCase.Ascii.UppercasePath, _ => { }, (directory, _) => new(
                 Directory.EnumerateFiles(directory.Replace('\\', Path.DirectorySeparatorChar))
                     .Where(path => Path.GetExtension(path).Equals(".ALT", StringComparison.OrdinalIgnoreCase))
@@ -114,7 +117,7 @@ internal static class LoadedHotseatGame
                 data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home), native?.Pack, fresh: capsule is null), native?.Pack ?? (capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack : null), artwork)
                 : DesktopPackageMedia.Install(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                 nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home, selectedFile: capsule is null && native is null, scenarioEntry: scenario is not null, fresh: capsule is null, package: native?.Pack,
-                deferEffects: capsule is null && native is null, modernBase: modern), native?.Pack, artwork));
+                deferEffects: capsule is null && native is null, modernBase: modern, exclusions: exclusions), native?.Pack, artwork));
             if (scenario is not null)
             {
                 scenario.Artwork = gameplay.Resources.Artwork?.Selection;

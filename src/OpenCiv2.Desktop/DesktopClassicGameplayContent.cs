@@ -37,6 +37,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly NativeAudio audio = new();
     private readonly DesktopMusicPlayback music = new();
     internal DesktopMusicPlayback Music => music;
+    private DesktopSessionContent? sessionContent;
     internal bool Restored => restored || replayMedia is not null;
     // S01 can run ScenarioLoaded before the player accepts the briefing.
     // Keep the device closed until the candidate owns the visible desktop.
@@ -45,12 +46,14 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     internal string EventSummary => DesktopBases.EventSummary(resources, events, Restored);
     internal void AttachEffects(SinglePlayerDesktopGame owner)
     {
+        owner.SessionContent = sessionContent = new(music, resources.Context.Extension);
         owner.DescribeEvents = () => EventSummary;
         owner.SetEventSound = SetEventSound;
         owner.Installed += ActivateEffects;
     }
     internal void AttachEffects(HotseatDesktopGame owner)
     {
+        owner.SessionContent = sessionContent = new(music, resources.Context.Extension);
         owner.DescribeEvents = () => EventSummary;
         owner.SetEventSound = SetEventSound;
         owner.StopEffects = StopEffects;
@@ -178,7 +181,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         };
     }
 
-    private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf) => DesktopBases.Effect(resources, ScenarioDirectory, leaf);
+    private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf) => DesktopBases.Effect(sessionContent?.Present(resources) ?? resources, ScenarioDirectory, leaf);
     private ClassicCouncilResources? councilSource;
     private NativeCouncilCatalog? council;
     private NativeCouncilCatalog? PrepareCouncil()

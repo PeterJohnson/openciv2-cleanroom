@@ -424,7 +424,8 @@ generated game pauses it during setup, with **Return to game** available after
 cancellation. A successful candidate replaces the previous game. The same screen's
 **Load game** action accepts a classic save. Leave the data folder empty for
 the Modern base or choose the matching folder for a modified game. Files
-beside the save take priority in either case. See [loading classic saves](content/desktop-options.md#loading-classic-saves).
+beside the save take priority by default. Use **Game content** to override
+that choice per category. See [loading classic saves](content/desktop-options.md#loading-classic-saves).
 For a direct single-player load, use the first command for Modern defaults or the second for modified data.
 
 ```sh
