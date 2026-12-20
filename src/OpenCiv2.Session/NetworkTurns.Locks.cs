@@ -33,7 +33,7 @@ public sealed partial class NetworkTurns
         acquiring = false;
         if (result == 0)
         {
-            RequestStop();
+            ServerTimeout();
         }
         return unlockPending = result == 1;
     }
@@ -105,7 +105,7 @@ public sealed partial class NetworkTurns
                 {
                     return true;
                 }
-                RequestStop();
+                ServerTimeout();
             }
             releasing = false;
             return false;

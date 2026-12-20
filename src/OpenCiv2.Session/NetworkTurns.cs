@@ -198,6 +198,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { Parley.Request(sender, popup.Arguments[3]); }
                 else if (popup.Arguments[0] is 100 or 101)
                 { Parley.Disclosure(sender, popup); }
+                else if (popup.Arguments[0] is 35 or 36)
+                { ReceiveBribeQuestion(sender, popup); }
+                else if (popup.Arguments[0] == 34)
+                { Deserted(popup); }
                 else if (popup.Arguments[0] == 79)
                 { ReceiveLines(popup); }
                 else if (Host || sender != 0)
@@ -214,6 +218,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 152 or 153 or 155 or 157 or 158 or 159 or 160 or 161 or 164:
                 ReceiveDecision(sender, packet);
+                break;
+            case 123:
+                bribeAnswer = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+                break;
+            case 99 when Host && AuthorizedSender(sender):
+                Bribe(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 100:
                 ReceiveCasualty(Messages.DecodeArguments(Messages.Encode(packet)));
@@ -579,6 +589,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 new("session_stopped", new CommandValue.Boolean(owner.Stopped))]));
         }
         public void Dispose() => child?.Dispose();
+    }
+
+    public string? ConnectionFailure { get; private set; }
+
+    private void ServerTimeout()
+    {
+        ConnectionFailure = "Timed out waiting for the server.";
+        RequestStop();
     }
 
     public override void RequestStop()

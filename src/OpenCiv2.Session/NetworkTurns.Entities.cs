@@ -61,7 +61,7 @@ public sealed partial class NetworkTurns : INetworkEntities
             }
             if (kind == 71)
             { requested = 0; return 0; }
-            RequestStop();
+            ServerTimeout();
         }
         if (inbox.Priority != 0 || inbox.Ordinary != 0)
         {

@@ -24,6 +24,8 @@ public sealed class SinglePlayerDesktopPresentation
         { remote.Enqueue(draw); }
     }
     internal bool NextRemote(out NetworkDrawing? draw) => remote.TryDequeue(out draw);
+    public void PlaySpy(int observer) => SpySound = observer;
+    internal int? SpySound { get; set; }
     public void AnnounceTurn(int observer) => TurnSound = observer;
     internal int? TurnSound { get; set; }
     internal (int Observer, UnitSoundEffect Effect)? Sound { get; set; }
@@ -82,6 +84,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearSlide();
         Interruption = null;
         Sound = null;
+        SpySound = null;
         TurnSound = null;
         battles.Clear();
         pendingPause = activePause = null;

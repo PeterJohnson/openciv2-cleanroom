@@ -138,7 +138,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkTurns.DragWatchdog? Drag => turns?.Drag;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => connection.Error ?? turns?.TransferMessage ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
+    public string? NetworkStatus => connection.Error ?? turns?.ConnectionFailure ?? turns?.TransferMessage ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
         turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
     public ILocalOptions? Options => turns;
     public IPlayerClient? Player => turns?.Player;
@@ -225,6 +225,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             hall, connection.Inbox, connection.Lobby, Setup.Image);
         turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro);
         turns.Draw += presentation.DrawRemote;
+        turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;
         seat = runtime.AddParticipant(new((byte)Setup.LocalCivilization));

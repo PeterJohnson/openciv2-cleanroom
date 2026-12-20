@@ -35,7 +35,7 @@ public sealed partial class NetworkTurns
         {
             if (pendingStack && unchecked(GameTicks - stackStart) >= 3600)
             {
-                RequestStop();
+                ServerTimeout();
                 pendingStack = false;
             }
             draining = draining && (pendingStack || inbox.Priority != 0 || inbox.Ordinary != 0);

@@ -62,7 +62,7 @@ public sealed partial class UnitEspionage
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && phase != Phase.BribeStart
+        public bool CanCapture => !disposed && !faulted && !advancing && phase is not (Phase.BribeStart or Phase.RemoteReply or Phase.Transfer)
             && actorUnit is not (< 0 or >= EntityLimits.Units) && target is >= 0 and < EntityLimits.Units
             && actor is >= 0 and < EntityLimits.Civilizations && !string.IsNullOrEmpty(call) && (escape?.CanCapture ?? true);
         public UnitEspionageState Capture()

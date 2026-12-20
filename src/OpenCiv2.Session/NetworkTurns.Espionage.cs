@@ -1,0 +1,121 @@
+using System.Buffers.Binary;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Formats;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class NetworkTurns
+{
+    private int bribeAnswer;
+
+    Func<int?> INetworkDecisions.AskBribe(int actor, int target, int price, bool affordable)
+    {
+        byte[] gold = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(gold, price);
+        CombatPacket(actor, 106, [affordable ? 36 : 35, 0, 1, Local, target, 0], gold);
+        bribeAnswer = -1;
+        int start = GameTicks;
+        return () => bribeAnswer == -1 && unchecked(GameTicks - start) < lobby.TimeoutSeconds * 60
+            ? null : bribeAnswer;
+    }
+
+    private void ReceiveBribeQuestion(ushort sender, ArgumentMessage message)
+    {
+        var args = message.Arguments;
+        int requester = args[3], target = args[4];
+        if (!Owns(sender, requester) || args[1] != 0 || args[2] != 1 || message.Payload.Count != 4 ||
+            (uint)target >= World.Entities.Units.End || !World.Entities.Units.Scanned[target].Token.Occupied)
+        { return; }
+        int price = BinaryPrimitives.ReadInt32LittleEndian(message.Payload.ToArray());
+        decisions.Enqueue(() => new BribeQuestion(this, requester,
+            Gameplay.Missions.Units.BribePrompt(target, Local, price, args[0] == 36)));
+    }
+
+    private sealed class BribeQuestion(NetworkTurns session, int requester, UnitMissionDecision.Bribe offer) : IContinuation
+    {
+        private InteractionSpec? display;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (UnitMissionInteraction.Reply(offer, input) is not { } reply)
+            {
+                var prompt = UnitMissionInteraction.Prompt(context, offer, session.recipient, ref display);
+                return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+            }
+            session.SendDecision(requester, 123, [reply.Selected, 0, 0, 0, 0, 0]);
+            return new();
+        }
+        public void Dispose() { }
+    }
+
+    // Ownership in the priority diff is the acknowledgement. Do not retry
+    // with a recalculated price or charge the requesting player locally.
+    Func<bool> INetworkDecisions.RequestBribe(int target, int actor, int price)
+    {
+        inbox.Send(0, Messages.EncodeArguments(99, [target, actor, price, 0, 0, 0], [], 0));
+        int start = GameTicks;
+        return () =>
+        {
+            if (World.Entities.Units.Storage[target].Owner.Value == actor)
+            { return true; }
+            if (unchecked(GameTicks - start) < 3600)
+            { return false; }
+            ServerTimeout();
+            return true;
+        };
+    }
+
+    void INetworkDecisions.PublishBribe() => Synchronize(true);
+
+    private void Bribe(ushort sender, ArgumentMessage request)
+    {
+        var fields = request.Arguments;
+        int slot = fields[0], actor = fields[1];
+        var units = World.Entities.Units;
+        if (!Owns(sender, actor) || (uint)slot >= units.End || !units.Scanned[slot].Token.Occupied)
+        { return; }
+        int victim = units.Scanned[slot].Owner.Value;
+        if (victim == actor || victim > 7)
+        { return; }
+        Gameplay.Missions.Units.ApplyBribe(slot, actor, victim, fields[2]);
+        Synchronize(true);
+    }
+
+    void INetworkDecisions.BribeNotices(int target, int actor, int victim)
+    {
+        var point = World.Entities.Units.Storage[target].Position;
+        if (actor == Local || victim == Local)
+        { SpySound?.Invoke(); }
+        if (actor != Local && World.Globals.HumanPlayers.Contains(actor))
+        {
+            Synchronize();
+            CombatPacket(actor, 122, [68, 0, 0, 0, 0, 0]);
+            SendDecision(actor, 120, null);
+        }
+        if (victim != Local && World.Globals.HumanPlayers.Contains(victim) && !World.Multiplayer.Saved.AutoplayActive)
+        {
+            Synchronize();
+            CombatPacket(victim, 113, [point.X, point.Y, victim, 0, 0, 0]);
+            var name = ClassicText.EncodeField(CivilizationText.Plural(World, runtime.Process.Rules, actor));
+            CombatPacket(victim, 106, [34, 1, 0, target, 0, 0], [.. name, 0]);
+        }
+        Synchronize();
+        inbox.Send(255, Messages.EncodeArguments(114, [point.X, point.Y, 0, 0, 0, 0], [], 0));
+    }
+
+    private void Deserted(ArgumentMessage message)
+    {
+        int slot = message.Arguments[3];
+        if ((uint)slot >= World.Entities.Units.End || message.Arguments[1] != 1 || message.Arguments[2] != 0)
+        { return; }
+        var unit = World.Entities.Units.Scanned[slot];
+        var text = message.Payload.ToArray();
+        int length = Array.IndexOf(text, (byte)0);
+        if (!unit.Token.Occupied || length is < 0 or >= 260)
+        { return; }
+        string name = runtime.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name;
+        string owner = ClassicText.DecodeField(text.AsSpan(0, length));
+        decisions.Enqueue(() => new EventText(new(Local, new([$"Your {name} deserted to the {owner}."])), recipient));
+    }
+}

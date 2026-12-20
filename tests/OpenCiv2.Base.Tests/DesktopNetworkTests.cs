@@ -313,6 +313,10 @@ public sealed class DesktopNetworkTests
     [InlineData(false, 0, false, false, 4)]
     [InlineData(true, 0, false, false, 3)]
     [InlineData(true, 0, false, false, 4)]
+    [InlineData(false, 0, false, false, 5)]
+    [InlineData(false, 0, false, false, 6)]
+    [InlineData(true, 0, false, false, 5)]
+    [InlineData(true, 0, false, false, 6)]
     [InlineData(false, 0, false, false, 0, true)]
     [InlineData(true, 0, false, false, 0, true)]
     [InlineData(false, 1, false, false, 0, false, true)]
@@ -679,7 +683,8 @@ public sealed class DesktopNetworkTests
         void Attack()
         {
             bool byHost = attack % 2 == 1;
-            bool loses = attack > 2;
+            bool bribe = attack >= 5;
+            bool loses = attack is 3 or 4;
             var acting = byHost ? local : remote;
             var machine = byHost ? first : second;
             var world = first.World;
@@ -704,6 +709,11 @@ public sealed class DesktopNetworkTests
             {
                 var rules = side.Process.Rules.Definitions.Units;
                 rules[type] = rules[type] with { Attack = (byte)(loses ? 1 : 90), Firepower = (byte)(loses ? 1 : 10), Role = RuleRole.Attack };
+                if (bribe)
+                {
+                    rules[type] = rules[type] with { Attack = 0, Role = RuleRole.Diplomacy };
+                    side.World.Civilizations[attacker].Gold = 1000;
+                }
                 if (loses) { rules[2] = rules[2] with { Defense = 90, Firepower = 10 }; }
                 side.World.Civilizations[attacker].LastContactTurn[defender] = world.Globals.Turn;
                 side.World.Civilizations[defender].LastContactTurn[attacker] = world.Globals.Turn;
@@ -717,9 +727,55 @@ public sealed class DesktopNetworkTests
             var observerRandom = byHost ? guestRandom : hostRandom;
             var attackerRandom = byHost ? hostRandom : guestRandom;
             ulong before = observerRandom.Draws, attackStart = attackerRandom.Draws;
+            if (bribe && byHost)
+            {
+                int prior = world.Civilizations[defender].Gold;
+                foreach (bool affordable in new[] { false, true })
+                {
+                    int noticesBefore = guest.Inbox.Received(106);
+                    var answer = world.NetworkDecisions!.AskBribe(defender, unit.Slot.Value, affordable ? 1 : 30000, affordable);
+                    Assert.Null(answer());
+                    Until(() => guest.Inbox.Received(106) > noticesBefore);
+                    choices.Enqueue(affordable ? 1 : 0);
+                    Run(second, remote, NetworkTurns.Advance);
+                    Until(() => answer() != null);
+                    Assert.Equal(affordable ? 1 : 0, answer());
+                    Assert.Equal(prior, second.World.Civilizations[defender].Gold);
+                    Assert.Equal(attacker, world.Entities.Units.At(unit.Slot).Owner.Value);
+                }
+            }
+            int popups = dispatched[106];
+            int subversions = world.Civilizations[attacker].SubversionCount;
+            int active = world.Civilizations[attacker].UnitsActive[2];
+            if (bribe) { choices.Enqueue(1); }
             Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
                 new("direction", new CommandValue.Integer(direction)));
             Assert.Equal(before, observerRandom.Draws);
+            if (bribe)
+            {
+                Assert.Empty(choices);
+                Until(() => first.World.Entities.Units.At(slot).Owner.Value == attacker &&
+                    second.World.Entities.Units.At(slot).Owner.Value == attacker && dispatched[106] > popups);
+                Assert.Equal(byHost ? 0 : 1, host.Inbox.Received(99));
+                int remaining = first.World.Civilizations[attacker].Gold;
+                Assert.InRange(remaining, 0, 999);
+                if (!byHost)
+                {
+                    Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(99, [slot.Value, attacker, 5, 0, 0, 0], [], 0)));
+                    Until(() => host.Inbox.Received(99) == 2);
+                }
+                foreach (var side in new[] { first, second })
+                {
+                    Assert.Equal(remaining, side.World.Civilizations[attacker].Gold);
+                    Assert.Equal(active + 1, side.World.Civilizations[attacker].UnitsActive[2]);
+                    Assert.Equal(subversions + 1, side.World.Civilizations[attacker].SubversionCount);
+                    Assert.True(side.World.Entities.Units.At(slot).Visibility.Contains(defender));
+                    Assert.Null(side.World.Entities.Units.At(slot).Home);
+                    Assert.Equal(UnitOrder.None, side.World.Entities.Units.At(slot).Orders);
+                    Assert.Equal((byte?)attacker, side.World.Map.UnitOwner(target));
+                }
+                return;
+            }
             Assert.True(attackerRandom.Draws > attackStart);
             if (loses)
             {

@@ -52,7 +52,7 @@ public interface IUnitEspionageEffects
     void Explosion(MapPoint position);
 }
 
-/// <summary>V06 §9 local bribery and the full unit-mission dispatcher. Owning movement/event callers admit
+/// <summary>V06 §9 bribery and the full unit-mission dispatcher. Owning movement/event callers admit
 /// participants and targets; the human Spy menu is not a universal helper eligibility rule.</summary>
 public sealed partial class UnitEspionage(GameState world, RuleState ruleState, StackOperations stacks,
     CivilizationElimination lifecycle, EspionageIncidents incidents, IUnitEspionageEffects effects)
@@ -60,6 +60,8 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
     private RuleTables rules => ruleState.Definitions;
     public Operation Mission(int actorUnit, int targetUnit, int actor, string call) => new(this, actorUnit, targetUnit, actor, call);
     public Operation Bribe(int targetUnit, int actor, string call) => new(this, null, targetUnit, actor, call);
+    public UnitMissionDecision.Bribe BribePrompt(int slot, int actor, int price, bool affordable) =>
+        new(new(Subject(slot), actor, price, affordable));
     private string Plural(int owner) => CivilizationText.Plural(world, ruleState, owner);
     private GameState World => world;
     private RuleTables Rules => rules;
@@ -75,11 +77,32 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
         return new(new(new((ushort)slot), unit.Token), unit.Type, c, CivilizationText.Adjective(world, ruleState, c), rules.Units[unit.Type.Value].Identity.Name);
     }
 
+    /// <summary>V06 §9 and N02 kind 99 share one ownership mutation. No pricing or presentation here.</summary>
+    public void ApplyBribe(int target, int actor, int victim, int price)
+    {
+        var w = World;
+        ref var unit = ref w.Entities.Units.Storage[target];
+        w.Civilizations[actor].Gold = unchecked(w.Civilizations[actor].Gold - price);
+        int type = unit.Type.Value;
+        w.Civilizations[victim].UnitsActive[type] = unchecked((byte)(w.Civilizations[victim].UnitsActive[type] - 1));
+        w.Civilizations[actor].UnitsActive[type] = unchecked((byte)(w.Civilizations[actor].UnitsActive[type] + 1));
+        w.Civilizations[actor].SubversionCount = unchecked((short)(w.Civilizations[actor].SubversionCount + 1));
+        unit.Owner = new((byte)actor);
+        unit.Home = null;
+        unit.MovesUsed = 0;
+        unit.Orders = UnitOrder.None;
+        var city = CityQueries.Nearest(w, unit.Position).Slot;
+        if (city is { } home && w.Entities.Cities.At(home).Owner.Value == actor)
+        { unit.Home = home; }
+        unit.Visibility = unit.Visibility.With(victim);
+        w.Map.Mutate(new TileChange.Owner(unit.Position, unchecked((byte)actor)));
+    }
+
     public sealed partial class Operation : IDisposable
     {
         private readonly List<Exception> presentationFailures = [];
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        private enum Phase { Start, Menu, BribeStart, BribeReply, Escape, Done }
+        private enum Phase { Start, Menu, BribeStart, BribeReply, RemoteReply, Transfer, Escape, Done }
         private readonly UnitEspionage parent;
         private readonly int? actorUnit;
         private readonly int target, actor;
@@ -88,6 +111,8 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
         private UnitMissionDecision? pending;
         private CivilizationElimination.Operation? escape;
         private int victim, price;
+        private Func<bool>? confirmed;
+        private Func<int?>? answer;
         private bool faulted, disposed, advancing;
         public int? Result { get; private set; }
         public UnitMissionDecision? Pending => pending;
@@ -177,18 +202,43 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
                             if (actor == w.Multiplayer.LocalHuman)
                             {
                                 phase = Phase.BribeReply;
-                                return pending = new UnitMissionDecision.Bribe(new(parent.Subject(target, victim), actor, price, price <= w.Civilizations[actor].Gold));
+                                return pending = parent.BribePrompt(target, actor, price, price <= w.Civilizations[actor].Gold);
+                            }
+                            if (w.NetworkDecisions != null)
+                            {
+                                answer = w.NetworkDecisions.AskBribe(actor, target, price, price <= w.Civilizations[actor].Gold);
+                                phase = Phase.RemoteReply;
+                                break;
                             }
                         }
                         else if (w.Civilizations[actor].Gold / 2 < price)
                         { return Finish(0); }
-                        Transfer();
-                        return Finish(0);
+                        phase = Phase.Transfer;
+                        break;
+                    case Phase.RemoteReply:
+                        reply = answer!();
+                        goto case Phase.BribeReply;
                     case Phase.BribeReply:
                         if (reply is null)
                         { return pending; }
-                        if (reply == 1)
-                        { Transfer(); }
+                        if (reply != 1)
+                        { return Finish(0); }
+                        pending = null;
+                        phase = Phase.Transfer;
+                        break;
+                    case Phase.Transfer:
+                        if (w.NetworkDecisions is { } network && !w.Multiplayer.NetworkHost)
+                        {
+                            confirmed ??= network.RequestBribe(target, actor, price);
+                            if (!confirmed())
+                            { return null; }
+                        }
+                        else
+                        {
+                            parent.ApplyBribe(target, actor, victim, price);
+                            w.NetworkDecisions?.PublishBribe();
+                        }
+                        Notices();
                         return Finish(0);
                     case Phase.Escape:
                         var pretext = escape!.ResumeDecision(pending is UnitMissionDecision.Lifecycle ? fullReply : null);
@@ -205,24 +255,10 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
             }
         }
 
-        private void Transfer()
+        private void Notices()
         {
             var w = parent.World;
             ref var unit = ref w.Entities.Units.Storage[target];
-            w.Civilizations[actor].Gold = unchecked(w.Civilizations[actor].Gold - price);
-            int type = unit.Type.Value;
-            w.Civilizations[victim].UnitsActive[type] = unchecked((byte)(w.Civilizations[victim].UnitsActive[type] - 1));
-            w.Civilizations[actor].UnitsActive[type] = unchecked((byte)(w.Civilizations[actor].UnitsActive[type] + 1));
-            w.Civilizations[actor].SubversionCount = unchecked((short)(w.Civilizations[actor].SubversionCount + 1));
-            unit.Owner = new((byte)actor);
-            unit.Home = null;
-            unit.MovesUsed = 0;
-            unit.Orders = UnitOrder.None;
-            var city = CityQueries.Nearest(w, unit.Position).Slot;
-            if (city is { } home && w.Entities.Cities.At(home).Owner.Value == actor)
-            { unit.Home = home; }
-            unit.Visibility = unit.Visibility.With(victim);
-            w.Map.Mutate(new TileChange.Owner(unit.Position, unchecked((byte)actor)));
             parent.Effects.Publish();
             if (w.Multiplayer.LocalHuman == actor || w.Multiplayer.LocalHuman == victim)
             { parent.Effects.Sound(UnitEspionageSound.Spy); }
@@ -239,6 +275,7 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
                 parent.Effects.EnsureVisible(unit.Position);
                 parent.Effects.Deserted(parent.Subject(target), parent.Plural(actor));
             }
+            w.NetworkDecisions?.BribeNotices(target, actor, victim);
             parent.Effects.Redraw(unit.Position);
             if (parent.Human(victim) && w.Multiplayer.LocalHuman == victim)
             { parent.Effects.Delay(30); }
