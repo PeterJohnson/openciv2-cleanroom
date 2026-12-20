@@ -678,7 +678,7 @@ Projects live in `src/`; case libraries and executable hosts live in `tests/`.
 | `OpenCiv2.Core` | Live state, map geometry/storage, rules and implemented gameplay leaves | `State/GameState.cs`, `MapStorage.cs`, `Rules/RuleInstaller.cs` |
 | `OpenCiv2.Formats` | Classic codecs, content decoding/conversion, portable graphics readers and versioned checkpoints | `ClassicFiles.cs`, `Content/ContentPack.cs`, `LocalCheckpointCodec.cs` |
 | `OpenCiv2.Session` | Authority, clients, continuations, setup/load/save and checkpoint ownership | `SessionRuntime.cs`, `CommandRuntime.cs`, `Checkpoint.cs` |
-| `OpenCiv2.Network` | Messages, framing, queues, compression and state images | `Stream.cs`, `SendQueue.cs`, `Sections.cs` |
+| `OpenCiv2.Network` | Messages, framing, queues, discovery, lobby, compression and state images | `PeerTransport.cs`, `MessageInbox.cs`, `NetworkLobby.cs`, `Discovery.cs`, `Sections.cs` |
 | `OpenCiv2.Query` | Stored inspection/diffs, observer-filtered live values and static rule facts | `StoredInspection.cs`, `LiveProjection.cs`, `EncyclopediaRuleFacts.cs` |
 | `OpenCiv2.IO.Native`, `OpenCiv2.Platform.Native` | Native filesystem, classic text and audio output adapters | `NativeFiles.cs`, `ClassicStorage.cs`, `NativeByteStore.cs`, `ClassicTextFiles.cs`, `NativeAudio.cs` |
 | `OpenCiv2.Cli`, `OpenCiv2.Export.Sqlite`, `OpenCiv2.Cli.Sqlite` | CLI composition and optional native export | `Program.cs`, `SqliteSnapshot.cs` |

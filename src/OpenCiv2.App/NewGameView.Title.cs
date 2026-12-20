@@ -83,6 +83,10 @@ internal sealed partial class NewGameView
         Row("play-scenario", "Play a Scenario", () => FilePage("scenario"));
         Row("load-game", "Load a Saved Game", () => FilePage("save"));
         Row("local", "Hotseat", HotseatPage);
+        if (SeamApp.OpenLobby != null)
+        {
+            Row("network", "TCP/IP Multiplayer", NetworkPage);
+        }
         if (back is not null)
         {
             Row("return", "Return to Game", back);
@@ -190,7 +194,7 @@ internal sealed partial class NewGameView
 
     private void HotseatPage()
     {
-        Reset("Local multiplayer", "Hotseat players take private turns on this computer. Network play is unavailable.");
+        Reset("Local multiplayer", "Hotseat players take private turns on this computer.");
         Button("hotseat-new", "Start a New Game", () => NewWorld(false, true));
         Button("hotseat-custom", "Customize World", () => NewWorld(true, true));
         Button("hotseat-map", "Premade World", () => FilePage("map", true));

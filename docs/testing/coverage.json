@@ -1061,12 +1061,17 @@
       "publicSurface": "FrameReceiver and SendQueue admission/feed/poll/cancel/drain",
       "review": "Every fragmentation boundary, coalescing, alignment/padding, impossible frames, backpressure/short accepted prefixes, partial transport failures and cancellation.",
       "sharedGroups": [
+        "N01.discovery-exchange",
+        "N01.lobby-registration",
         "N02.argument-envelope-bytes",
         "N02.message-broadcast-live-size",
         "N02.message-envelope-admission",
         "N02.message-envelope-bytes",
         "N02.message-send-sequencing",
+        "N02.poll-order",
         "N05.datagram-bytes-and-retention",
+        "N05.peer-handshake-failures",
+        "N05.peer-routing",
         "N05.stream-callback-boundaries",
         "N05.stream-fragmentation",
         "N05.stream-frame-bytes",
@@ -1079,11 +1084,18 @@
       ],
       "status": "implemented",
       "sources": [
+        "src/OpenCiv2.Network/Discovery.cs",
+        "src/OpenCiv2.Network/MessageInbox.cs",
+        "src/OpenCiv2.Network/NetworkLobby.cs",
+        "src/OpenCiv2.Network/PeerTransport.cs",
         "src/OpenCiv2.Network/SendQueue.cs",
         "src/OpenCiv2.Network/Stream.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/NetworkCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiscoveryCases.cs",
+        "tests/OpenCiv2.FoundationCases/NetworkCases.cs",
+        "tests/OpenCiv2.FoundationCases/NetworkLobbyCases.cs",
+        "tests/OpenCiv2.FoundationCases/PeerTransportCases.cs"
       ]
     },
     {

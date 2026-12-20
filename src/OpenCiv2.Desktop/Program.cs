@@ -350,6 +350,11 @@ public static class DesktopHost
                         };
                     }
                 }
+                SeamApp.ConfigureNetwork((address, name, game, remote, now) =>
+                {
+                    var lobby = new DesktopLobby(address, name, game, remote, now);
+                    return (lobby.Pump, lobby);
+                });
                 SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {

@@ -45,6 +45,13 @@
           "OpenCiv2.IO": "[1.0.0, )"
         }
       },
+      "openciv2.network": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCiv2.Core": "[1.0.0, )",
+          "OpenCiv2.IO": "[1.0.0, )"
+        }
+      },
       "RandN.Pcg32": {
         "type": "CentralTransitive",
         "requested": "[0.5.0, )",

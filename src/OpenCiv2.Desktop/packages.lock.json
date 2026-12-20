@@ -180,7 +180,8 @@
         "type": "Project",
         "dependencies": {
           "OpenCiv2.Formats": "[1.0.0, )",
-          "OpenCiv2.IO.Native": "[1.0.0, )"
+          "OpenCiv2.IO.Native": "[1.0.0, )",
+          "OpenCiv2.Network": "[1.0.0, )"
         }
       },
       "openciv2.query": {

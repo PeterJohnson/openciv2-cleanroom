@@ -1,0 +1,134 @@
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Network;
+
+/// <summary>N02 §§2–3. Per-process TCP/IP queues. Heartbeats bypass setup and both queue limits.</summary>
+public sealed class MessageInbox(PeerTransport transport, MessageSendState sequence)
+{
+    private readonly Queue<(ushort Sender, Message Packet)> priority = new(), ordinary = new();
+    private readonly int[] counts = new int[169];
+    public int Priority => priority.Count;
+    public int Ordinary => ordinary.Count;
+    public int PriorityPeak { get; private set; }
+    public int OrdinaryPeak { get; private set; }
+    public int Depth { get; private set; }
+    public int PeakDepth { get; private set; }
+    public bool SetupComplete { get; set; }
+    public bool Congested => Priority >= 34 || Ordinary >= 301;
+    public event Action<ushort, Message>? Dispatch;
+    public event Action? ReleaseDrag;
+    public int Received(uint kind) => counts[kind];
+    public void Increment(uint kind) => counts[kind] = unchecked(counts[kind] + 1);
+    public void ResetCounts() => Array.Clear(counts);
+    public void Clear()
+    {
+        ordinary.Clear();
+        priority.Clear();
+    }
+
+    public bool Send(ushort destination, byte[] packet) =>
+        Messages.SendDirected(packet, destination, sequence, (recipient, bytes, _) => transport.Send(recipient, bytes));
+
+    public bool Header(ushort destination, uint kind) =>
+        Send(destination, Messages.Encode(new(new(kind), new([]))));
+
+    public void Secure(FrameView frame)
+    {
+        try
+        {
+            Enqueue((ushort)(frame.Tag >> 24), frame.Payload);
+        }
+        finally
+        {
+            if (Congested)
+            {
+                ReleaseDrag?.Invoke();
+            }
+        }
+    }
+
+    public bool Enqueue(ushort sender, ReadOnlySpan<byte> bytes)
+    {
+        MessageHeader header;
+        try
+        {
+            header = Messages.DecodeHeader(bytes);
+        }
+        catch (DecodeException)
+        {
+            return false;
+        }
+        if (header.Kind >= counts.Length || header.Size != bytes.Length || sender > 7)
+        {
+            return false;
+        }
+        if (header.Kind is 43 or 44)
+        {
+            Increment(header.Kind);
+            if (header.Kind == 43)
+            {
+                Header(sender, 44);
+            }
+            return true;
+        }
+        bool urgent = header.Kind is >= 42 and <= 102;
+        var queue = urgent ? priority : ordinary;
+        if (queue.Count == (urgent ? 400 : 1600))
+        {
+            return false;
+        }
+        queue.Enqueue((sender, Messages.Decode(bytes)));
+        PriorityPeak = Math.Max(PriorityPeak, Priority);
+        OrdinaryPeak = Math.Max(OrdinaryPeak, Ordinary);
+        return true;
+    }
+
+    /// <summary>Caller supplies live guards, native input, drawing and deferred interaction services.</summary>
+    public void Poll(int budget, bool priorityOnly, PollServices services)
+    {
+        if (services.Mutating() || services.Flushing())
+        {
+            return;
+        }
+        if (services.DeferredReady() && !services.Flushing())
+        {
+            services.DeferredInput();
+        }
+        PeakDepth = Math.Max(PeakDepth, ++Depth);
+        try
+        {
+            while (budget > 0)
+            {
+                services.Draw();
+                if (!Congested)
+                {
+                    services.Pump();
+                    budget--;
+                }
+                if (!priority.TryDequeue(out var entry) && (priorityOnly || !ordinary.TryDequeue(out entry)))
+                {
+                    break;
+                }
+                uint kind = entry.Packet.Header.Kind;
+                Increment(kind);
+                if (kind > 53 && !SetupComplete)
+                {
+                    break;
+                }
+                Dispatch?.Invoke(entry.Sender, entry.Packet);
+            }
+            if (!priorityOnly)
+            {
+                services.RefreshDiscovery();
+                services.Popup();
+            }
+        }
+        finally
+        {
+            Depth--;
+        }
+    }
+}
+
+public sealed record PollServices(Func<bool> Mutating, Func<bool> Flushing, Func<bool> DeferredReady,
+    Action DeferredInput, Action Draw, Action Pump, Action RefreshDiscovery, Action Popup);

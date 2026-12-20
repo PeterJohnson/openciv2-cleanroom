@@ -122,7 +122,7 @@ x64, macOS ARM64 and Windows x64. Browser tests execute in Chromium WebAssembly.
 Bounded Windows/macOS desktop checks are recorded in the validation guide; full
 platform and target-hardware performance acceptance remain open. Desktop
 UI, content and hotseat are qualified on Linux within the M5 limits above.
-Original-peer networking remains planned for M6.
+[Desktop multiplayer](docs/m6.md) supports initial TCP/IP lobby registration. Game start and original-peer qualification remain open.
 
 Implement gameplay from this repository's specifications. Do not consult or
 translate OpenCiv2 or Civ2 reconstruction/decompilation source. External source

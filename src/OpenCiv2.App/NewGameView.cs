@@ -707,7 +707,7 @@ internal sealed partial class NewGameView : UserControl
         foreach (var field in controls.Values.OfType<TextBox>())
         { if (field.PasswordChar != '\0') { field.Clear(); } }
     }
-    public void Close() { packageEditor?.Clear(); closed = true; ClearSecrets(); cancellation?.Cancel(); }
+    public void Close() { CloseLobby(); packageEditor?.Clear(); closed = true; ClearSecrets(); cancellation?.Cancel(); }
     public void ReturnFromCandidate(string text)
     {
         feedback = text;
