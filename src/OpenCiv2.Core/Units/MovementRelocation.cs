@@ -39,6 +39,7 @@ public interface INetworkMovement
     void RequestStack(UnitSlot unit, MovementStep step, Action present);
     bool WaitingForStack { get; }
     void ChangeFeatures(TileChange.Features change);
+    void ChangeOwner(MapPoint point, int owner);
     void ChangeTerrain(MapPoint point, TerrainResult result);
     void Remember(MapPoint point, int observer, MapFeatures features, bool immediate = false);
     void Explore(MapPoint point, int observer);

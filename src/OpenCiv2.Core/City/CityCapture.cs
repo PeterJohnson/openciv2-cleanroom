@@ -176,11 +176,14 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
     private bool ReducePopulation(Operation op, CitySlot city, int mode) => mode == 0 && !op.Restored || City(city).Size > 1;
     private void PrepareAnnouncement(int n, int o, MapPoint center)
     {
-        world.Map.TileAt(center).Owner = (byte)n;
+        if (world.NetworkMovement is { } network)
+        { network.ChangeOwner(center, n); }
+        else
+        { world.Map.TileAt(center).Owner = (byte)n; }
         if (Local == n || Local == o)
         { effects.BarracksSound(); world.NetworkDecisions?.BarracksSound(); }
-        MapKnowledge.Remember(world, n, center);
-        MapKnowledge.Remember(world, o, center);
+        MapKnowledge.Remember(world, n, center, immediate: true);
+        MapKnowledge.Remember(world, o, center, immediate: true);
     }
     private bool ConquestTechnology => !(world.Globals.Status.HasScenario && world.Scenario.Flags.NoConquestTechnology);
     private bool SpawnPartisans(Operation op, int o) => op.RemainingCity is not null && !op.Restored
@@ -217,19 +220,28 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
             }
         }
     }
-    private void Takeover(CitySlot city, int n, int o, MapPoint center)
+    private Func<bool>? BeginTakeover(int n, MapPoint center)
     {
         world.Civilizations[n].LastCityTurn = world.Globals.Turn;
         services.Goals.ClearStandingNear(n, (int)RuleRole.Settle, center, 4);
+        world.NetworkDecisions?.BeginTileBatch();
         foreach (var offset in MapNeighborhoods.City)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, center, offset, world.Globals.Rules.FlatWorld);
             if (!world.Map.Geometry.InBounds(point))
             { continue; }
-            world.Map.TileAt(point).Claimant = (byte)n;
+            if (world.Map.TileAt(point).Claimant != n)
+            {
+                world.Map.TileAt(point).Claimant = (byte)n;
+                world.NetworkDecisions?.BatchClaim(point, n);
+            }
             if (n == 0)
             { MapKnowledge.Explore(world, 0, point); }
         }
+        return world.NetworkDecisions?.EndTileBatch();
+    }
+    private void FinishTakeover(CitySlot city, int n, int o)
+    {
         City(city).Owner = new((byte)n);
         MapKnowledge.RevealCity(world, o, city);
     }

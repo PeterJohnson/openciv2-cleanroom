@@ -112,6 +112,9 @@ public sealed partial class NetworkTurns
         ApplyDirectChange(new(ClassicTileField.Features, change.Position,
             StateConversion.EncodeMapFeatures(change.Components), change.Set ? 1 : 0, true));
 
+    void INetworkMovement.ChangeOwner(MapPoint point, int owner) =>
+        ApplyDirectChange(new(ClassicTileField.Owner, point, owner, Synchronize: true));
+
     void INetworkMovement.ChangeTerrain(MapPoint point, TerrainResult result) =>
         ApplyDirectChange(new(ClassicTileField.Terrain, point, (int)result, Synchronize: true));
 
@@ -125,7 +128,7 @@ public sealed partial class NetworkTurns
             var point = mutation.Position;
             int request = effect.Route == TileSyncRoute.RequestHost ? 1 : 0;
             bool feature = mutation.Field == ClassicTileField.Features;
-            inbox.Send(request == 1 ? (ushort)0 : (ushort)255, Messages.EncodeArguments(feature ? 144u : 145u,
+            inbox.Send(request == 1 ? (ushort)0 : (ushort)255, Messages.EncodeArguments(144u + (uint)mutation.Field,
                 [point.X, point.Y, mutation.Operand, feature ? mutation.Set : request, feature ? request : 0, 0], [], 0));
         }, NetworkWorldImage.TileBytes(runtime));
     }
@@ -145,17 +148,20 @@ public sealed partial class NetworkTurns
     void INetworkMovement.Explore(MapPoint point, int observer) =>
         Append([2, point.X, point.Y, 1 << observer, 1]);
 
-    void INetworkDecisions.BeginBlast()
+    void INetworkDecisions.BeginTileBatch()
     {
         Array.Clear(tiles);
         used = 1;
         records = 0;
     }
 
+    void INetworkDecisions.BatchClaim(MapPoint point, int owner) =>
+        Append([6, point.X, point.Y, owner]);
+
     void INetworkDecisions.BlastFeature(MapPoint point, MapFeatures feature, bool set) =>
         Append([0, point.X, point.Y, StateConversion.EncodeMapFeatures(feature), set ? 1 : 0]);
 
-    Func<bool>? INetworkDecisions.EndBlast()
+    Func<bool>? INetworkDecisions.EndTileBatch()
     {
         FlushTiles();
         return inbox.WaitingForFlush ? () => !inbox.WaitingForFlush : null;

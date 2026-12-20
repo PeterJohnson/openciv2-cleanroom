@@ -39,9 +39,10 @@ public interface INetworkDecisions
     void NuclearNotice(NuclearNotice notice);
     void TakenTechnology(TakenTechnologyNotice notice);
     void PlantedDevice(PlantedNuclearNotice notice);
-    void BeginBlast();
+    void BeginTileBatch();
+    void BatchClaim(MapPoint point, int owner);
     void BlastFeature(MapPoint point, MapFeatures feature, bool set);
-    Func<bool>? EndBlast();
+    Func<bool>? EndTileBatch();
     void ShowNuke(int viewer, MapPoint target);
     void CombatOpening(int viewer, Units.CombatOpeningNotice notice);
     void Promotion(Units.CombatPromotionNotice notice);

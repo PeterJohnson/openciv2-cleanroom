@@ -167,7 +167,11 @@ public sealed partial class CityCapture
                         case Stage.Takeover:
                             if (RemainingCity is { } surviving)
                             {
-                                parent.Takeover(surviving, newOwner, oldOwner, center);
+                                publishing ??= parent.BeginTakeover(newOwner, center);
+                                if (publishing?.Invoke() == false)
+                                { return null; }
+                                publishing = null;
+                                parent.FinishTakeover(surviving, newOwner, oldOwner);
                                 if (parent.World.Events.Loaded)
                                 {
                                     if (parent.retainedEvents is null)

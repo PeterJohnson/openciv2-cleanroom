@@ -53,7 +53,7 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
         ArgumentException.ThrowIfNullOrEmpty(call);
         if (!world.Map.Geometry.InBounds(center))
         { return null; }
-        world.NetworkDecisions?.BeginBlast();
+        world.NetworkDecisions?.BeginTileBatch();
         for (int index = 0; index <= 8; ++index)
         {
             var point = Neighbor(center, index);
@@ -84,7 +84,7 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
             { PollutionPlacement.Place(world, point, world.NetworkDecisions); }
             Present(() => effects.Redraw(point), failures);
         }
-        return world.NetworkDecisions?.EndBlast();
+        return world.NetworkDecisions?.EndTileBatch();
 
         int Draw(string site, int index, int bound) => random.PrimaryModulo(new ChoiceKey("U07.blast." + site, call, index), bound);
     }

@@ -3334,6 +3334,47 @@ public sealed partial class DesktopNetworkTests
                         { partisanSlot = fields[3]; }
                     }
                 };
+                var captured = destinations[direction];
+                var radius = Enumerable.Range(0, 21).Select(i => LocalCityEconomy.Position(first.World, captured, i))
+                    .Where(first.World.Map.Geometry.InBounds).ToArray();
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    foreach (var tile in radius)
+                    { state.Map.TileAt(tile).Claimant = (byte)loser; }
+                    state.Map.TileAt(radius[0]).Claimant = (byte)winner;
+                    state.Map.Remembered(winner, captured) = MapFeatures.Road;
+                    state.Map.Remembered(loser, captured) = MapFeatures.Road;
+                }
+                var claims = new OpenCiv2.IO.ByteWriter();
+                claims.I32(radius.Length - 1);
+                foreach (var tile in radius.Skip(1))
+                {
+                    claims.I32(6);
+                    claims.I32(tile.X);
+                    claims.I32(tile.Y);
+                    claims.I32(winner);
+                }
+                int batches = 0;
+                // Establish the fixture on both mirrors before a priority
+                // movement diff can overtake an ordinary setup publication.
+                int markers = guest.Inbox.Received(121);
+                local.Synchronize();
+                Assert.True(host.Inbox.Header(1, 121));
+                Until(() => guest.Inbox.Received(121) > markers);
+                var centerUpdates = new List<ArgumentMessage>();
+                receiver.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is not (89 or 148 or 151))
+                    { return; }
+                    var update = Messages.DecodeArguments(Messages.Encode(packet));
+                    if (packet.Header.Kind == 89)
+                    {
+                        if (update.Payload.SequenceEqual(claims.ToArray()))
+                        { batches++; }
+                    }
+                    else if (update.Arguments[0] == captured.X && update.Arguments[1] == captured.Y)
+                    { centerUpdates.Add(update); }
+                };
                 var move = acting.Player!.Submit(new(PlayerMovementCommands.Move, new([new("unit", new CommandValue.Unit(unit)),
                     new("direction", new CommandValue.Integer(direction))])));
                 Assert.NotEqual(CommandStatus.Rejected, move.Status);
@@ -3357,6 +3398,13 @@ public sealed partial class DesktopNetworkTests
                     now += 59999;
                     Step();
                     Assert.Equal(2000, first.World.Civilizations[loser].Gold);
+                    // Movement already set the center owner. Change it during
+                    // the palace pause to require a second, distinct W01 write.
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        Assert.Equal((byte)winner, state.Map.TileAt(captured).Owner);
+                        state.Map.TileAt(captured).Owner = (byte)loser;
+                    }
                     now++;
                 }
                 else
@@ -3370,6 +3418,16 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(CommandStatus.Completed, move.Status);
                 acting.Synchronize();
                 Until(() => passiveRuntime.World.Entities.Cities.Storage[0].Owner.Value == winner && packets.Count(k => k == 120) >= 2);
+                Assert.Equal(byHost ? 0 : 1, batches);
+                Assert.Equal(timeout ? new uint[] { 148, 151, 151 } : [151u, 151u], centerUpdates.Select(packet => packet.Header.Kind));
+                if (timeout)
+                { Assert.Equal([captured.X, captured.Y, winner, byHost ? 0 : 1, 0, 0], centerUpdates[0].Arguments); }
+                Assert.Equal(new[] { winner, loser }, centerUpdates.TakeLast(2).Select(packet => packet.Arguments[3]));
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    Assert.All(radius, point => Assert.Equal(winner, state.Map.TileAt(point).Claimant));
+                    Assert.Equal((byte)winner, state.Map.TileAt(captured).Owner);
+                }
                 foreach (var state in new[] { first.World, second.World })
                 { Assert.Equal(timeout, BuildingQueries.HasBuilding(state, new(1), BuildingIds.Palace)); }
                 if (timeout)
