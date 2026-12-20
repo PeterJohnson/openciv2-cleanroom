@@ -537,10 +537,17 @@ internal sealed partial class NewGameView
                                 {
                                     int old = selection.SelectedIndex;
                                     int previous = old >= 0 && old < choices.Length ? choices[old].Leader : -1;
+                                    bool initial = choices.Length == 0;
                                     choices = available;
                                     selection.ItemsSource = choices.Select(c => c.Name).ToArray();
-                                    selection.SelectedIndex = Math.Max(0, Array.FindIndex(choices, c => c.Leader == previous));
+                                    // A claim can arrive between pressing Confirm and releasing it.
+                                    // Never replace the player's choice with an unrelated leader.
+                                    selection.SelectedIndex = initial ? 0 : Array.FindIndex(choices, c => c.Leader == previous);
                                 }
+                                bool selected = selection.SelectedIndex >= 0 && selection.SelectedIndex < choices.Length;
+                                controls["network-confirm"].IsEnabled = selected;
+                                if (!selected)
+                                { status.Text = message.Text = "That civilization was already chosen. Select another."; }
                             }
                             ruler.Select(setup.Choosing && selection.SelectedIndex is int row && row >= 0 && row < choices.Length ? choices[row].Leader : -1);
                         }

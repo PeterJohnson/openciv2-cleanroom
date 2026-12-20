@@ -2178,7 +2178,15 @@ internal sealed partial class SinglePlayerView : UserControl
         resynchronizationPending = owner is INetworkSetup { ResynchronizationPending: true },
         networkVote = owner is INetworkSetup votes ? new { votes.TimerSeconds, votes.Voting, votes.VoteNotice, votes.CurrentOptions } : null,
         turnTimer = boundPlayer is null ? null : TimerText,
-        meeting = owner is INetworkSetup { Parley: { } parley } ? new { stage = parley.Stage.ToString(), parley.Balance, parley.Notice } : null,
+        meeting = owner is INetworkSetup { Parley: { } parley } ? new
+        {
+            stage = parley.Stage.ToString(),
+            parley.Balance,
+            parley.Notice,
+            draft = !string.IsNullOrEmpty(parleyInput?.Text),
+            units = parley.Disclosed(OpenCiv2.Network.OfferKind.Units, true),
+            cities = parley.Disclosed(OpenCiv2.Network.OfferKind.Cities, true)
+        } : null,
         chat = owner is INetworkSetup { Chat: { } chat } ? new { chat.Open, chat.Unread, contacts = chat.Contacts().Count() } : null,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,

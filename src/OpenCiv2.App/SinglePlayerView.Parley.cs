@@ -31,7 +31,7 @@ internal sealed partial class SinglePlayerView
         {
             if (shownDisclosure == meeting.DisclosureRevision)
             { return; }
-            if (meeting.Stage == Meeting.Compose)
+            if (meeting.InDialogue)
             {
                 shownDisclosure = meeting.DisclosureRevision;
                 refreshDisclosure?.Invoke();
@@ -43,11 +43,12 @@ internal sealed partial class SinglePlayerView
         var body = new StackPanel { Margin = new Thickness(16), Spacing = 10 };
         void Label(string text) => body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
         var actions = new WrapPanel();
-        void Choice(string name, Action action)
+        Button Choice(string name, Action action)
         {
             var button = new Button { Content = name, Margin = new Thickness(2) };
             button.Click += (_, _) => action();
             actions.Children.Add(button);
+            return button;
         }
         var requests = new WrapPanel();
         body.Children.Add(requests);
@@ -189,8 +190,11 @@ internal sealed partial class SinglePlayerView
         Choice("Leave", meeting.Close);
         if (meeting.Stage == Meeting.AwaitOffer)
         {
-            bool share = !meeting.Disclosed(OfferKind.Cities, false) && !meeting.Disclosed(OfferKind.Units, false);
-            Choice(share ? "Share all details" : "Hide all details", () => meeting.ShareAll(share));
+            bool Private() => !meeting.Disclosed(OfferKind.Cities, false) && !meeting.Disclosed(OfferKind.Units, false);
+            var toggle = Choice("", () => meeting.ShareAll(Private()));
+            void UpdateToggle() => toggle.Content = Private() ? "Share all details" : "Hide all details";
+            UpdateToggle();
+            refreshers.Add(UpdateToggle);
         }
         body.Children.Add(actions);
         string title = $"Negotiations with the {meeting.Peer} ({meeting.Attitude})";

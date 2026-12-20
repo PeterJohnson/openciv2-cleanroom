@@ -37,6 +37,9 @@ def main():
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
+    negotiation = parser.add_mutually_exclusive_group()
+    negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--disclosure', action='store_true', help='Share and hide details with an offer and chat draft open')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
@@ -48,8 +51,11 @@ def main():
     parser.add_argument('--ruler', action='store_true', help='Edit the joining ruler, civilization and government title')
     parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
     parser.add_argument('--reject', action='store_true', help='Reject the first registration and admit the second')
+    parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.withdraw or args.disclosure:
+        args.parley = True
     if args.chat_files:
         args.chat = True
     if args.large:
@@ -337,12 +343,32 @@ def main():
             for key in ('1', '8', '0'):
                 driver.key(key)
         click('host', 'network-start')
-        click('host', 'network-confirm')
-        time.sleep(1)
+        if not args.claim_conflict:
+            click('host', 'network-confirm')
+            time.sleep(1)
         if args.profile:
             controls['join']('network-profile')
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'joining.png')], check=True)
         click('join', 'network-profile')
+        if args.claim_conflict:
+            controls['join']('network-confirm')
+            click('host', 'network-confirm')
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                time.sleep(.1)
+                snapshot = json.loads((root / 'join.json').read_text())
+                if 'already chosen' in snapshot.get('message', ''):
+                    if snapshot['controls']['network-confirm']['enabled']:
+                        raise RuntimeError('Confirm remained enabled after a conflicting claim')
+                    (root / 'conflict.json').write_text(json.dumps(snapshot))
+                    subprocess.run(['import', '-window', str(windows['join']), str(root / 'conflict.png')], check=True)
+                    break
+            else:
+                raise TimeoutError('No visible civilization conflict')
+            driver.activate(windows['join'])
+            click('join', 'network-tribes')
+            driver.key('Home')
+            controls['join']('network-confirm')
         if args.ruler:
             driver.activate(windows['join'])
             click('join', 'network-custom-names')
@@ -548,29 +574,60 @@ def main():
                                 return panel
                             before = {peer: read(peer)['meeting']['Balance'] for peer in windows}
                             driver.click(sender, dict(enabled=True, x=470, y=62, width=4, height=4))
-                            action(second, 'Invited')
-                            action(first, 'Accepted')
-                            panel = action(first, 'Compose', 50, 103)
-                            driver.click(panel, dict(enabled=True, x=55, y=116, width=4, height=4))
-                            for key in ('h', 'i', 'Return'):
-                                driver.key(key)
-                            deadline = time.monotonic() + 10
-                            while read(second)['chat']['Unread'] == 0:
-                                if time.monotonic() >= deadline:
-                                    raise TimeoutError('No message in negotiation history')
-                                time.sleep(.1)
-                            assert not read(second)['chat']['Open']
-                            action(first, 'Compose', 50, 103)
-                            time.sleep(.5)
-                            driver.key('1')
-                            action(first, 'Compose')
-                            action(second, 'Review')
-                            action(first, 'AwaitOffer')
-                            time.sleep(.8)
-                            gift = min(1, before[first])
-                            assert read(first)['meeting']['Balance'] == before[first] - gift
-                            assert read(second)['meeting']['Balance'] == before[second] + gift
-                            assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                            if args.withdraw:
+                                deadline = time.monotonic() + 10
+                                while read(second)['meeting']['stage'] != 'Invited':
+                                    if time.monotonic() >= deadline:
+                                        raise TimeoutError('No invitation to withdraw')
+                                    time.sleep(.1)
+                                action(first, 'Requesting')
+                                while any(read(peer)['meeting']['stage'] != 'Closed' for peer in windows):
+                                    if time.monotonic() >= deadline:
+                                        raise TimeoutError('Meeting remained open after withdrawal')
+                                    time.sleep(.1)
+                                assert read(second)['meeting']['Notice'] == 'Negotiation cancelled.'
+                                assert before == {peer: read(peer)['meeting']['Balance'] for peer in windows}
+                            else:
+                                action(second, 'Invited')
+                                action(first, 'Accepted')
+                                panel = action(first, 'Compose', 50, 103)
+                                driver.click(panel, dict(enabled=True, x=55, y=116, width=4, height=4))
+                                for key in ('h', 'i', 'Return'):
+                                    driver.key(key)
+                                deadline = time.monotonic() + 10
+                                while read(second)['chat']['Unread'] == 0:
+                                    if time.monotonic() >= deadline:
+                                        raise TimeoutError('No message in negotiation history')
+                                    time.sleep(.1)
+                                assert not read(second)['chat']['Open']
+                                action(first, 'Compose', 50, 103)
+                                time.sleep(.5)
+                                driver.key('1')
+                                if args.disclosure:
+                                    panel = child_window(int(second == 'join'), second)
+                                    driver.activate(panel)
+                                    driver.click(panel, dict(enabled=True, x=55, y=116, width=4, height=4))
+                                    driver.key('x')
+                                    for reveal in (True, False):
+                                        action(second, 'AwaitOffer', 115)
+                                        deadline = time.monotonic() + 10
+                                        while time.monotonic() < deadline:
+                                            time.sleep(.1)
+                                            meeting = read(first)['meeting']
+                                            if meeting['cities'] == meeting['units'] == reveal:
+                                                assert read(second)['meeting']['draft']
+                                                (root / ('shared.json' if reveal else 'hidden.json')).write_text(json.dumps(meeting))
+                                                break
+                                        else:
+                                            raise TimeoutError(f'Disclosure stalled at {meeting}')
+                                action(first, 'Compose')
+                                action(second, 'Review')
+                                action(first, 'AwaitOffer')
+                                time.sleep(.8)
+                                gift = min(1, before[first])
+                                assert read(first)['meeting']['Balance'] == before[first] - gift
+                                assert read(second)['meeting']['Balance'] == before[second] + gift
+                                assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
                         else:
                             for y in (28, 510):
                                 driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
