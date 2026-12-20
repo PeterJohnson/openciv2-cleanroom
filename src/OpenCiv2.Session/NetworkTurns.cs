@@ -415,7 +415,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         var packet = new byte[20];
         Messages.InitializeHeader(packet, 105, 20);
         BinaryPrimitives.WriteInt32LittleEndian(packet.AsSpan(16), actor);
-        inbox.Send(255, packet);
+        inbox.BroadcastControl(packet);
     }
 
     private void Exhaust(int civilization, bool cities)
@@ -583,7 +583,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     turnEnded[actor] = 0;
                     stage = Stage.Wait;
                     Announce();
-                    inbox.Header(checked((ushort)lobby.Players[slot].Connection), 22);
+                    inbox.ControlHeader(checked((ushort)lobby.Players[slot].Connection), 22);
                     AnnounceNewPlayer();
                     return null;
                 }
@@ -668,7 +668,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     goto case Stage.Scan;
                 }
                 Synchronize();
-                inbox.Send(0, Messages.EncodeArguments(162, [Local, 0, 0, 0, 0, 0], [], 0));
+                inbox.SendControl(0, Messages.EncodeArguments(162, [Local, 0, 0, 0, 0, 0], [], 0));
                 return Barrier(Stage.SentTurn);
             case Stage.SentTurn:
                 ClearResume();

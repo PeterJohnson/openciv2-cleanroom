@@ -153,7 +153,7 @@ public sealed partial class NetworkTurns
             case Stage.BeginProduction:
                 inbox.ResetCounts();
                 Array.Clear(phaseDone);
-                inbox.Header(255, 139);
+                inbox.ControlHeader(255, 139);
                 goto case Stage.ProductionBegin;
             case Stage.ProductionBegin:
                 if (!Host)
@@ -190,7 +190,7 @@ public sealed partial class NetworkTurns
                 stage = Stage.ReportProduction;
                 return StartNotices();
             case Stage.ReportProduction:
-                inbox.Send(0, Messages.EncodeArguments(140, [Local, 0, 0, 0, 0, 0], [], 0));
+                inbox.SendControl(0, Messages.EncodeArguments(140, [Local, 0, 0, 0, 0, 0], [], 0));
                 stage = Stage.WaitAI;
                 return null;
             case Stage.WaitProduction:
@@ -203,7 +203,7 @@ public sealed partial class NetworkTurns
                 Synchronize();
                 return Barrier(Stage.BeginAI);
             case Stage.BeginAI:
-                inbox.Header(255, 141);
+                inbox.ControlHeader(255, 141);
                 next = 0;
                 stage = Stage.AIMovement;
                 if (resume != 0)
@@ -222,7 +222,7 @@ public sealed partial class NetworkTurns
                 Array.Clear(newPlayer);
                 completionIndex = 8;
                 Synchronize();
-                inbox.Header(255, 142);
+                inbox.ControlHeader(255, 142);
                 return Barrier(Stage.BeginHuman);
             case Stage.BeginHuman:
                 StartActor(Local);
@@ -260,7 +260,7 @@ public sealed partial class NetworkTurns
                 }
                 else
                 {
-                    inbox.Send(0, Messages.EncodeArguments(143, [Local, 0, 0, 0, 0, 0], [], 0));
+                    inbox.SendControl(0, Messages.EncodeArguments(143, [Local, 0, 0, 0, 0, 0], [], 0));
                 }
                 return Barrier(Stage.SentMovement);
             case Stage.SentMovement:

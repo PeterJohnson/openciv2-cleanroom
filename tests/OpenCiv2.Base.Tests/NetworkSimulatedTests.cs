@@ -26,6 +26,7 @@ public sealed partial class DesktopNetworkTests
         public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
         public uint? RejectKind { get; set; }
+        public int? RejectActor { get; set; }
         public int Refusals { get; set; } = 1;
         public bool Immediate { get; set; }
 
@@ -33,7 +34,8 @@ public sealed partial class DesktopNetworkTests
         {
             if (RejectKind is { } kind && bytes.Length >= 28 &&
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == kind)
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == kind &&
+                (RejectActor == null || bytes.Length >= 32 && BinaryPrimitives.ReadInt32LittleEndian(bytes[28..]) == RejectActor))
             {
                 if (Refusals > 1)
                 { --Refusals; }
@@ -51,7 +53,7 @@ public sealed partial class DesktopNetworkTests
             }
             if (Broken)
             { return new(0, SocketError.Fatal); }
-            if (Immediate)
+            if (Immediate && !Held)
             {
                 accepted.Enqueue(bytes.ToArray());
                 return new(bytes.Length);
@@ -481,10 +483,23 @@ public sealed partial class DesktopNetworkTests
     public void RefusedVotePublication(bool simultaneous, int kind) =>
         RunProvider(simultaneous, rejectPublication: (uint)kind);
 
+    [Theory]
+    [InlineData(false, 22)]
+    [InlineData(false, 105)]
+    [InlineData(false, 162)]
+    [InlineData(true, 139)]
+    [InlineData(true, 140)]
+    [InlineData(true, 141)]
+    [InlineData(true, 142)]
+    [InlineData(true, 143)]
+    public void RefusedTurnSignal(bool simultaneous, int kind) =>
+        RunProvider(simultaneous, rejectSignal: (uint)kind);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
-        bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null)
+        bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
+        uint? rejectSignal = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1292,6 +1307,23 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(humans, second.World.Globals.HumanPlayers);
             return;
         }
+        int deliveries = 0;
+        bool returning = rejectSignal is 140 or 143 or 162;
+        var source = returning ? guest : host;
+        var target = returning ? host : guest;
+        if (rejectSignal.HasValue)
+        {
+            source.Output.Immediate = true;
+            source.Output.RejectKind = rejectSignal;
+            if (rejectSignal == 105)
+            { source.Output.RejectActor = b.LocalCivilization; }
+            target.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == rejectSignal &&
+                    (rejectSignal != 105 || packet.Body[0] == b.LocalCivilization))
+                { deliveries++; }
+            };
+        }
         var ended = new int[2];
         Until(() =>
         {
@@ -1335,6 +1367,12 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(simultaneous ? new uint[] { 139, 141, 142 } : [22], signals.Order());
         Assert.Equal(simultaneous, aborted == 0);
         Assert.True(guest.Output.Blocks > 0);
+        if (rejectSignal.HasValue)
+        {
+            Assert.Null(source.Output.RejectKind);
+            Assert.Equal(rejectSignal is 139 or 140 or 141 or 142 ? 3 : 2, deliveries);
+            return;
+        }
         if (rejectPublication is { } publication)
         {
             host.Output.Immediate = true;

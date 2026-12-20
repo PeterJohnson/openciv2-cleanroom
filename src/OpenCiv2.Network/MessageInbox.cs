@@ -100,6 +100,17 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
         }
     }
 
+    public void SendControl(ushort destination, byte[] packet)
+    {
+        if (destination == 255)
+        { BroadcastControl(packet); }
+        else if (!Send(destination, packet) && sequence.LastResult == -3 && !Send(destination, packet))
+        { transport.Disconnect(destination); }
+    }
+
+    public void ControlHeader(ushort destination, uint kind) =>
+        SendControl(destination, Messages.Encode(new(new(kind), new([]))));
+
     public void Secure(FrameView frame)
     {
         try
