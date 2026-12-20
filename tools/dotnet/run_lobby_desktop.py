@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
+    parser.add_argument('--scenario-play', action='store_true', help='Use a turn-one scenario and continue through multiple rounds')
     parser.add_argument('--scenario-rules', action='store_true', help='Install the independent F03 fixture in both scenario folders')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
@@ -48,6 +49,7 @@ def main():
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
     parser.add_argument('--restart', action='store_true', help='Recover from a busy host port, then cancel and reopen LAN discovery')
+    parser.add_argument('--bad-guest-rules', action='store_true', help='Reject malformed local scenario rules on the guest and retry in both existing windows')
     parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
@@ -77,16 +79,44 @@ def main():
         parser.error('--retry requires a direct Internet join')
     if args.lose_host or args.lose_guest or args.vote_timeout:
         args.vote = True
-    if args.bad_rules:
+    if args.bad_rules or args.bad_guest_rules:
         args.scenario_rules = True
+    if args.scenario_play and not args.scenario_from:
+        parser.error("--scenario-play requires --scenario-from")
     if args.scenario_rules and not args.scenario_from:
         parser.error('--scenario-rules requires --scenario-from')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    campaign = Path('scenarios/rivers')
+    resuming_campaign = args.resume_from and (args.resume_from / 'host' / campaign).is_dir()
+    previous_seats = {}
+    turn_offset = 0
     if args.resume_from:
-        source, = (args.resume_from / 'host').glob('*.NET')
-        restored = root / 'resume.net'
+        if args.scenario_from:
+            parser.error('Choose either --resume-from or --scenario-from')
+        if resuming_campaign:
+            # Keep the original F03 context and independent briefing texts.
+            # Only the host loads the NET. Events resume from stored state.
+            for role in ('host', 'join'):
+                destination = root / role / campaign
+                destination.mkdir(parents=True)
+                for filename in ('RULES.TXT', 'campaign.txt'):
+                    item = args.resume_from / role / campaign / filename
+                    if item.is_file():
+                        (destination / filename).write_bytes(item.read_bytes())
+            source, = (args.resume_from / 'host' / campaign).glob('*.NET')
+            restored = root / 'host' / campaign / 'resume.net'
+        else:
+            source, = (args.resume_from / 'host').glob('*.NET')
+            restored = root / 'resume.net'
         restored.write_bytes(source.read_bytes())
+        for role in ('host', 'join'):
+            snapshot = args.resume_from / f'{role}-save.json'
+            if not snapshot.exists():
+                saved_round = 2 if resuming_campaign and args.simultaneous else 1
+                snapshot = args.resume_from / f'{role}-{saved_round}.json'
+            previous_seats[role] = json.loads(snapshot.read_text())
+        turn_offset = previous_seats['host']['play']['Turn'] - 1
     if args.chat_files:
         # The default lobby uses Player in seats 1 and 2. Seed separate
         # histories before either process starts, including a Latin-1 name.
@@ -113,6 +143,7 @@ def main():
     driver = X11()
     driver.x.XMoveWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int]
     processes = []
+    pickers = {}
     active = {}
     windows = {}
     controls = {}
@@ -207,6 +238,7 @@ def main():
             driver.key('Return')
             time.sleep(2)
 
+        pickers[role] = choose_file
         for name in steps:
             if args.restart and name == 'network-host':
                 with socket.socket() as occupied:
@@ -369,6 +401,34 @@ def main():
                 raise TimeoutError('Player remained in the lobby after cancellation')
             click('join', 'network-join')
             controls['host']('network-start')
+        if args.bad_guest_rules:
+            guest_rules = guest / 'RULES.TXT'
+            valid = guest_rules.read_bytes()
+            guest_rules.write_text('@COSMIC\n3\n')
+            click('host', 'network-start')
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                result = json.loads((root / 'join.json').read_text())
+                if result.get('message', '').startswith('Cannot prepare scenario rivers.'):
+                    (root / 'guest-error.json').write_text(json.dumps(result))
+                    assert not (result['controls'].get('network-confirm') or {}).get('height')
+                    subprocess.run(['import', '-window', str(windows['join']), str(root / 'guest-error.png')], check=True)
+                    break
+            else:
+                raise TimeoutError(f"Guest scenario error was {result.get('message')}")
+            click('join', 'back')
+            controls['join']('network-join')
+            click('host', 'back')
+            controls['host']('network-load')
+            guest_rules.write_bytes(valid)
+            if args.lan:
+                click('host', 'network-lan')
+            pickers['host'](scenario)
+            controls['host']('network-scenario-level')
+            click('join', 'network-join')
+            controls['host']('network-start')
+
         if args.registration:
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
@@ -480,7 +540,7 @@ def main():
                 play = state['play']
                 if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
-                if play['CanAct'] and play['Turn'] == turn:
+                if play['CanAct'] and play['Turn'] == turn + turn_offset:
                     if args.ruler and role == 'join' and turn == 1:
                         assert (play['Ruler'], play['Civilization'], play['RulerTitle']) == ('linn', 'rangers', 'chief'), play
                     return state
@@ -551,7 +611,9 @@ def main():
                 state = ready(role, turn)
                 (root / (role + '-scenario.json')).write_text(json.dumps(state))
             print('Scenario input', turn, flush=True)
-            return
+            if not args.scenario_play:
+                return
+            assert turn == 1, 'Use a turn-one NET as the scenario source'
 
         if args.autoplay:
             guest_ended = False
@@ -594,12 +656,12 @@ def main():
                 print(role, turn, state['play']['ActiveUnit'], flush=True)
                 (root / f'{role}-{turn}.json').write_text(json.dumps(state))
                 if args.resume_from and turn == 1:
-                    previous = json.loads((args.resume_from / f'{role}-1.json').read_text())
+                    previous = previous_seats[role]
                     for key in ('Gold', 'Civilization', 'Turn', 'Year'):
                         assert state['play'][key] == previous['play'][key], (role, key)
                     assert positions_at(state) == positions_at(previous)
                     assert state['rules']['gameplay'] == previous['rules']['gameplay']
-                if args.save and args.simultaneous and turn == 2 and role == 'host':
+                if args.save and args.simultaneous and turn > 1 and role == 'host':
                     assert not state['resynchronizationPending']
                 if turn == 3:
                     break
@@ -662,7 +724,7 @@ def main():
                     return
                 # N03 §5 exhausts all units before production and skips the
                 # ordinary all-unit reset in the resumed simultaneous round.
-                exhausted = args.resume_from and args.simultaneous
+                exhausted = (args.resume_from or args.scenario_play) and args.simultaneous
                 if exhausted and turn == 1:
                     assert state['play']['ActiveUnit'] is None
                     assert all(unit['MovesLeft'] == 0 for unit in state['play']['Units'])
@@ -909,8 +971,12 @@ def main():
                         time.sleep(.5)
                         driver.activate(window)
                     if args.save:
+                        (root / f'{role}-save.json').write_text(json.dumps(read(role)))
                         driver.play_command(window, wait, 'save')
-                        wait(lambda s: any(p.stat().st_size > 0 for p in (root / role).glob('*.NET')))
+                        folder = root / role
+                        if args.scenario_from or resuming_campaign:
+                            folder /= campaign
+                        wait(lambda s: any(p.stat().st_size > 0 for p in folder.glob('Network-*.NET')))
                         if role == 'host':
                             driver.play_command(window, wait, 'network.sync')
                             if args.simultaneous:
@@ -920,11 +986,11 @@ def main():
                         if args.simultaneous:
                             wait(lambda s: not s['play']['CanAct'])
                             click('join', 'end')
-                        state = ready('join', 2 if args.simultaneous else 1)
+                        state = ready('join', turn + int(args.simultaneous))
                         assert state['play']['CanAct']
                         (root / 'promoted.json').write_text(json.dumps(state))
                         click('join', 'end')
-                        state = ready('join', 3 if args.simultaneous else 2)
+                        state = ready('join', turn + 1 + int(args.simultaneous))
                         (root / 'continued.json').write_text(json.dumps(state))
                         return
                     for key in [1, 5, 7, 3, 0, 2, 6, 4]:
@@ -939,7 +1005,7 @@ def main():
                         raise RuntimeError(f"{role} could not move: {current['message']}")
                     time.sleep(1)
                 state = read(role)
-                if state['play']['CanAct'] and state['play']['Turn'] == turn:
+                if state['play']['CanAct'] and state['play']['Turn'] == turn + turn_offset:
                     if args.console and turn == 2:
                         driver.activate(window)
                         prior = state['command']['Correlation']
