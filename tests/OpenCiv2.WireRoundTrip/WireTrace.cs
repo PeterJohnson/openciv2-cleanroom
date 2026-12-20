@@ -1,0 +1,92 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+using OpenCiv2.IO;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Network;
+
+// One direction only. Counters, queue order and gameplay state belong to the live peer.
+internal static class WireTrace
+{
+    public static int Write(byte[] bytes)
+    {
+        using var stream = StandardOutput.Open();
+        using var writer = new Utf8JsonWriter(stream);
+        writer.WriteStartObject();
+        writer.WriteStartArray("frames");
+        var receiver = new FrameReceiver();
+        int position = 0;
+        bool valid = true;
+        var result = receiver.Feed(bytes, frame =>
+        {
+            writer.WriteStartObject();
+            writer.WriteNumber("offset", position);
+            writer.WriteNumber("tag", frame.Tag);
+            writer.WriteNumber("size", frame.Wire.Length);
+            writer.WriteNumber("payload", frame.Payload.Length);
+            position += frame.Wire.Length;
+            if (frame.Payload.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(frame.Payload) == Messages.Magic)
+            {
+                try
+                {
+                    var header = Messages.Decode(frame.Payload).Header;
+                    writer.WriteNumber("kind", header.Kind);
+                    writer.WriteNumber("sequence", header.Sequence);
+                    if (header.Kind is >= 7 and <= 10)
+                    { Image(writer, Messages.DecodeArguments(frame.Payload)); }
+                    if (header.Kind == 6)
+                    { writer.WriteNumber("fileKind", NetworkGamePath.Decode(Messages.Decode(frame.Payload)).Kind); }
+                }
+                catch (DecodeException error)
+                {
+                    writer.WriteString("error", error.Message);
+                    valid = false;
+                }
+            }
+            writer.WriteEndObject();
+        });
+        writer.WriteEndArray();
+        writer.WriteString("stop", result.Stop.ToString());
+        writer.WriteNumber("unframed", bytes.Length - position);
+        writer.WriteEndObject();
+        writer.Flush();
+        return valid && position > 0 && result.Stop == ReceiveStop.Exhausted && position == bytes.Length ? 0 : 1;
+    }
+
+    private static void Image(Utf8JsonWriter writer, ArgumentMessage packet)
+    {
+        // Inspect the producer encoding. A stream alone cannot show whether the
+        // receiver reset its global full-image count before applying a delta.
+        var bytes = packet.Payload.ToArray();
+        bool full = packet.Header.Kind == 7;
+        bool compressed = packet.Arguments[0] != 0;
+        writer.WriteString("codec", full ? "word" : compressed ? "byte" : "raw");
+        var result = Compression.ExpandSharedImage(ref bytes, full ? 1u : 0u, compressed);
+        if (!result.Complete)
+        { throw new DecodeException(0, $"Image expansion failed ({result.Stop})"); }
+
+        writer.WriteStartArray("sections");
+        try
+        {
+            for (int offset = 0; offset < bytes.Length;)
+            {
+                if (bytes.Length - offset < Sections.PrefixSize)
+                { throw new DecodeException(offset, "Truncated descriptor"); }
+                var section = Sections.DecodeDescriptor(bytes.AsSpan(offset, Sections.PrefixSize));
+                offset += Sections.PrefixSize;
+                if (section.Id is < 0 or >= Sections.Count || section.Size < 0 || section.Size > bytes.Length - offset)
+                { throw new DecodeException(offset, "Invalid image section"); }
+                writer.WriteStartObject();
+                writer.WriteNumber("id", section.Id);
+                writer.WriteNumber("size", section.Size);
+                writer.WriteNumber("padded", section.PaddedSize);
+                writer.WriteNumber("mirror", section.MirrorOffset);
+                writer.WriteNumber("sent", section.Checksum);
+                writer.WriteNumber("computed", Sections.Checksum(bytes.AsSpan(offset, section.Size), section.Size));
+                writer.WriteEndObject();
+                offset += section.Size;
+            }
+        }
+        finally
+        { writer.WriteEndArray(); }
+    }
+}

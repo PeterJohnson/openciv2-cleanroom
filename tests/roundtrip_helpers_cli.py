@@ -75,6 +75,50 @@ class RoundTripHelpers(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), dict(frames=3, applicationMessages=1, bytes=len(data), oneByteAndCoalesced=True, byteEqual=True))
         self.assertEqual(self.source.read_bytes(), data)
 
+    def test_trace_reports_prior_and_current_checksum_and_partial_tail(self):
+        raw = struct.pack('<iiiIiI', 4, 4, 0, 17, 0, 44)
+        literal = struct.pack('<H', 32768 + len(raw)) + raw
+        packet = struct.pack('<11I', 0x66606660, 7, 44 + len(literal), 101, 1, 0, 0, 0, 0, 0, len(literal))
+        data = frame(b'private-name', 0xfa000000) + frame(packet + literal)
+        for tail in (b'', b'abc'):
+            self.source.write_bytes(data + tail)
+            run = self.run_helper(WIRE, '--trace', self.source)
+            self.assertEqual(run.returncode, int(bool(tail)), run.stderr)
+            self.assertNotIn('private-name', run.stdout)
+            trace = json.loads(run.stdout)
+            self.assertEqual(trace['unframed'], len(tail))
+            full = trace['frames'][1]
+            self.assertEqual((full['offset'], full['kind'], full['sequence'], full['codec']), (64, 7, 101, 'word'))
+            self.assertEqual(full['sections'], [dict(id=0, size=4, padded=4, mirror=0, sent=17, computed=44)])
+
+    def test_trace_preserves_preceding_frames_on_bad_section(self):
+        raw = struct.pack('<iiiIi', 44, 44, 7, 0, 0)
+        packet = struct.pack('<11I', 0x66606660, 9, 44 + len(raw), 3, 0, 0, 0, 0, 0, 0, len(raw))
+        self.source.write_bytes(frame(message()) + frame(packet + raw))
+        run = self.run_helper(WIRE, '--trace', self.source)
+        self.assertEqual(run.returncode, 1)
+        frames = json.loads(run.stdout)['frames']
+        self.assertEqual(frames[0]['sequence'], 0xffffffff)
+        self.assertIn('Invalid image section', frames[1]['error'])
+
+    def test_trace_baseline_detects_changed_decoding(self):
+        for direction in ('tx', 'rx'):
+            (self.root / f'tcp-example-{direction}.bin').write_bytes(frame(message()))
+        recorder = Path(__file__).resolve().parents[1] / "tools" / "record_peer.py"
+        def check(*args):
+            return self.run_helper(sys.executable, recorder, self.root, '--checker', WIRE, *args)
+        initial = check('--trace')
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        baseline = self.root / 'report.json'
+        baseline.write_text(initial.stdout, encoding='utf-8-sig')
+        self.assertEqual(check('--expect', baseline).returncode, 0)
+        edited = json.loads(initial.stdout)
+        edited['streams'][0]['trace']['frames'][0]['kind'] += 1
+        baseline.write_text(json.dumps(edited), encoding='utf-8')
+        replay = check('--expect', baseline)
+        self.assertEqual(replay.returncode, 1)
+        self.assertEqual(json.loads(replay.stdout)['changed'], ['tcp-example-rx.bin'])
+
     def test_stream_rejects_empty_partial_and_malformed(self):
         good = frame(message())
         malformed_message = message()[:8] + struct.pack('<I', 16) + message()[12:]

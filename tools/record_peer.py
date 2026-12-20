@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 
-def replay(directory, checker):
+def replay(directory, checker, trace=False, expected=None):
     streams = sorted(directory.glob("*.bin"))
     results = []
     failed = not streams
@@ -24,6 +24,11 @@ def replay(directory, checker):
         results.append(dict(file=path.name, sha256=digest, status=result.returncode,
                             output=result.stdout.strip(), error=result.stderr.strip()))
         failed |= result.returncode != 0
+        if trace and path.name.startswith("tcp-"):
+            report = subprocess.run([str(checker), "--trace", str(path)], capture_output=True, text=True)
+            results[-1]["traceStatus"] = report.returncode
+            results[-1]["trace"] = json.loads(report.stdout) if report.stdout else {"error": report.stderr.strip()}
+            failed |= report.returncode != 0
     names = {p.name for p in streams}
     missing = []
     for path in streams:
@@ -32,7 +37,16 @@ def replay(directory, checker):
             other = prefix + ("-rx.bin" if direction == "tx" else "-tx.bin")
             if other not in names:
                 missing.append(other)
-    print(json.dumps(dict(streams=results, missing=missing), indent=2))
+    report = dict(streams=results, missing=missing)
+    if expected is not None:
+        # Compare decoded records as well as raw hashes. A changed decoder can
+        # preserve all bytes while interpreting the wrong field boundaries.
+        previous = {row["file"]: row for row in expected["streams"]}
+        current = {row["file"]: row for row in results}
+        changes = [name for name in sorted(previous.keys() | current.keys()) if previous.get(name) != current.get(name)]
+        report["changed"] = changes
+        failed |= bool(changes)
+    print(json.dumps(report, indent=2))
     return int(failed or bool(missing) or not any(n.startswith("tcp-") for n in names))
 
 
@@ -43,7 +57,15 @@ def main():
     parser.add_argument("--desktop", type=Path)
     parser.add_argument("--content", type=Path, default=Path("build/desktop/content"))
     parser.add_argument("--host", choices=["original", "cleanroom"])
+    parser.add_argument("--trace", action="store_true", help="Include TCP frame offsets and image section checksums")
+    parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
+    expected = None
+    if args.expect:
+        if args.desktop:
+            parser.error("--expect applies to replay only")
+        expected = json.loads(args.expect.read_text(encoding="utf-8-sig"))
+        args.trace |= any("trace" in row for row in expected["streams"])
     directory = args.directory.resolve()
     if not args.checker.is_file():
         parser.error("Build WireRoundTrip first")
@@ -62,7 +84,7 @@ def main():
         metadata["exit"] = subprocess.call(
             command, env=dict(os.environ, OPENCIV2_NETWORK_CAPTURE=str(directory)))
         (directory / "run.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    status = replay(directory, args.checker.resolve())
+    status = replay(directory, args.checker.resolve(), args.trace, expected)
     return status or int(bool(args.desktop and metadata["exit"]))
 
 
