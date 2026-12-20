@@ -61,11 +61,7 @@ public sealed class SinglePlayerIntelligence(DiplomaticReports reports, Func<int
             lines.Add(Read(ForeignTextKind.Relation, $"{relationship} with {relation.Title} {relation.Leader} of the {relation.Name}.",
                 new(Treaty: relationship, Title: relation.Title, Leader: relation.Leader, Name: relation.Name)));
         }
-        string cities = string.Join(", ", report.Cities.Select(city =>
-        {
-            string name = city.Capital ? Read(ForeignTextKind.CapitalCity, city.Name + " (capital)", new(Name: city.Name)) : city.Name;
-            return city.WonderProduction is { } wonder ? Read(ForeignTextKind.BuildingWonder, $"{name} (building {wonder})", new(Name: name, Wonder: wonder)) : name;
-        }));
+        string cities = string.Join(", ", report.Cities.Select(city => CityName(city, reader)));
         lines.Add(Read(ForeignTextKind.Cities, "Cities: " + cities + ".", new(Items: cities)));
         string advances = string.Join(", ", report.Advances.Select(advance =>
         {
@@ -77,5 +73,12 @@ public sealed class SinglePlayerIntelligence(DiplomaticReports reports, Func<int
         lines.Add(Read(ForeignTextKind.Advances, "Advances: " + advances + ".", new(Items: advances)));
         string result = string.Join('\n', lines);
         return reader is null ? result : ForeignText.Bound(result);
+    }
+
+    internal static string CityName(IntelligenceCity city, Func<ForeignTextKind, ForeignTextValues, string>? reader)
+    {
+        string name = city.Capital ? ForeignText.Read(reader, ForeignTextKind.CapitalCity, city.Name + " (capital)", new(Name: city.Name)) : city.Name;
+        return city.WonderProduction is { } wonder
+            ? ForeignText.Read(reader, ForeignTextKind.BuildingWonder, $"{name} (building {wonder})", new(Name: name, Wonder: wonder)) : name;
     }
 }

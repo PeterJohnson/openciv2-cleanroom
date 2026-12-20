@@ -80,14 +80,10 @@ public sealed class DiplomaticReports(GameState world, RuleState rules, Diplomat
             Treaty(world.Civilizations[actor].Treaties[target]));
     }
 
-    public EmbassyReport PrepareEmbassy(int actor, int target, string call)
+    // P07 §9. The Cities choice scans again without a second contact appraisal.
+    public OwnedList<IntelligenceCity> IntelligenceCities(int target)
     {
-        var contact = PrepareContact(actor, target, call);
-        var leader = rules.Leaders[world.Civilizations[target].Tribe];
-        var government = world.Civilizations[target].Government;
-        string governmentName = RuleText.Display(rules.Definitions.Governments[(int)government].Identity.Name);
         List<IntelligenceCity> cities = [];
-        string? capital = null;
         for (int i = 0; i < world.Entities.Cities.End; ++i)
         {
             var slot = new CitySlot((ushort)i);
@@ -95,11 +91,20 @@ public sealed class DiplomaticReports(GameState world, RuleState rules, Diplomat
             if (!city.Token.Occupied || city.Owner.Value != target)
             { continue; }
             bool palace = BuildingQueries.HasBuilding(world, slot, BuildingIds.Palace);
-            if (palace && capital is null)
-            { capital = city.Name; }
             cities.Add(new(new(slot, city.Token), city.Name, palace, city.Production <= -39
                 ? RuleText.Display(rules.Definitions.Improvements[-city.Production].Identity.Name) : null));
         }
+        return new(cities);
+    }
+
+    public EmbassyReport PrepareEmbassy(int actor, int target, string call)
+    {
+        var contact = PrepareContact(actor, target, call);
+        var leader = rules.Leaders[world.Civilizations[target].Tribe];
+        var government = world.Civilizations[target].Government;
+        string governmentName = RuleText.Display(rules.Definitions.Governments[(int)government].Identity.Name);
+        var cities = IntelligenceCities(target);
+        string? capital = cities.FirstOrDefault(city => city.Capital)?.Name;
         int gold = world.Civilizations[target].Gold;
         int? military = world.Globals.Difficulty < Difficulty.Prince ? world.Civilizations[target].MilitaryCount : null;
         int research = world.Civilizations[target].Researching;
@@ -123,7 +128,7 @@ public sealed class DiplomaticReports(GameState world, RuleState rules, Diplomat
                 !CivilizationKnowledge.KnowsAdvance(world.Civilizations, world.Multiplayer.LocalHuman, advance)));
         }
         return new(actor, contact, government, governmentName, leader.Attack, leader.Civilize, leader.Expand,
-            capital, gold, military, research < 0 ? null : research, researchName, new(relations), new(advances), new(cities));
+            capital, gold, military, research < 0 ? null : research, researchName, new(relations), new(advances), cities);
     }
 
     private static ReportTreaty Treaty(Relationship relation) => relation.War ? ReportTreaty.War

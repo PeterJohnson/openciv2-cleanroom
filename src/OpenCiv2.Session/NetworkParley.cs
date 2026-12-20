@@ -486,7 +486,7 @@ public sealed partial class NetworkParley
     {
         if (!Active)
         { return; }
-        if (Intelligence != null && unchecked(ticks() - intelligenceStart) > 1200)
+        if (Intelligence != null && !browsing && unchecked(ticks() - intelligenceStart) > 1200)
         { CloseIntelligence(); }
         int elapsed = unchecked(ticks() - started);
         if (lobby.Handoff && Stage == Meeting.Invited)

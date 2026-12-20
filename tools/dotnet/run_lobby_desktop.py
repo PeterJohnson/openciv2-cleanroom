@@ -44,6 +44,7 @@ def main():
     negotiation = parser.add_mutually_exclusive_group()
     negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--embassy', action='store_true', help='Found a city and visit peer cities and help in an embassy scenario from --scenario-from')
     negotiation.add_argument('--intelligence', action='store_true', help='Open the Civilopedia and check a denied peer intelligence visit during negotiations')
     negotiation.add_argument('--gold-edit', action='store_true', help='Type 5x9 with a 50-gold treasury and settle the corrected five-gold offer')
     negotiation.add_argument('--city-offer', action='store_true', help='Found a city, retain its selection during disclosure, decline it and accept gold')
@@ -68,6 +69,9 @@ def main():
     args = parser.parse_args()
     if args.test_password and not (args.save or args.resume_from or args.reconnect):
         parser.error('--test-password requires --save, --resume-from or --reconnect')
+    if args.embassy:
+        args.scenario_play = True
+        args.parley = True
     if args.unit_offer or args.city_offer:
         args.disclosure = True
     if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit or args.intelligence:
@@ -147,7 +151,7 @@ def main():
             subprocess.run(['dotnet', str(probe), '--desktop-artwork', str(fixture)], check=True)
             for folder in (scenario.parent, guest):
                 (folder / 'RULES.TXT').write_bytes((fixture / 'RULES.TXT').read_bytes())
-        subprocess.run(['dotnet', str(probe), '--desktop-new-scenario', str(args.scenario_from), str(scenario)], check=True)
+        subprocess.run(['dotnet', str(probe), '--desktop-embassy-scenario' if args.embassy else '--desktop-new-scenario', str(args.scenario_from), str(scenario)], check=True)
         scenario.with_suffix('.txt').write_text('@SCENARIO\n^^Technology %NUMBER0/10\nHold both banks.\n\n@END\n')
         events = '@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n'
         if args.scenario_reward:
@@ -780,7 +784,7 @@ def main():
                         (root / 'encyclopedia.json').write_text(json.dumps(book['encyclopediaSelection']))
                         driver.key('Escape')
                         wait(lambda s: not s.get('encyclopediaOpen'))
-                    if args.city_offer and role == 'host':
+                    if (args.city_offer or args.embassy) and role == 'host':
                         driver.activate(window)
                         driver.key('b')
                         naming = wait(lambda s: s.get('textInput') and s.get('founding'))
@@ -806,8 +810,8 @@ def main():
                     if (args.chat or args.parley) and role == 'host':
                         driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
                         time.sleep(.5)
-                        if args.city_offer:
-                            driver.activate(window)
+                        if args.city_offer or args.embassy:
+                            driver.activate(windows['join'] if args.embassy else window)
                         driver.chord('Control_L', 'c')
                         time.sleep(.5)
                         first = 'join' if read('join')['chat']['Open'] else 'host'
@@ -910,6 +914,32 @@ def main():
                                                 break
                                         else:
                                             raise TimeoutError(f'Disclosure stalled at {meeting}')
+                                if args.embassy:
+                                    assert first == 'join'
+                                    driver.click(panel, dict(enabled=True, x=330, y=116, width=4, height=4))
+                                    time.sleep(.7)
+                                    visit = driver.window_for(active[first].pid, excluding=windows[first], visible=True, min_height=500)
+                                    assert visit, 'Embassy report not found'
+                                    driver.activate(visit)
+                                    def capture(name):
+                                        time.sleep(.4)
+                                        subprocess.run(['import', '-window', str(visit), str(root / (name + '.png'))], check=True, timeout=6)
+                                    capture('embassy')
+                                    driver.click(visit, dict(enabled=True, x=116, y=527, width=4, height=4))
+                                    capture('cities')
+                                    driver.click(visit, dict(enabled=True, x=51, y=58, width=4, height=4))
+                                    capture('returned')
+                                    driver.click(visit, dict(enabled=True, x=51, y=193, width=4, height=4))
+                                    capture('advance')
+                                    def pixels(name):
+                                        return subprocess.check_output(['convert', str(root / (name + '.png')), 'rgb:-'])
+                                    assert pixels('cities') != pixels('embassy')
+                                    assert pixels('advance') != pixels('returned')
+                                    driver.key('Escape')
+                                    capture('refreshed')
+                                    driver.key('Escape')
+                                    time.sleep(.4)
+                                    assert read(first)['meeting']['stage'] == 'Compose'
                                 if args.intelligence:
                                     driver.click(panel, dict(enabled=True, x=330, y=116, width=4, height=4))
                                     time.sleep(.6)
@@ -936,6 +966,8 @@ def main():
                                 assert read(first)['meeting']['Balance'] == before[first] - gift
                                 assert read(second)['meeting']['Balance'] == before[second] + gift
                                 assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                                if args.embassy:
+                                    return
                                 if args.city_offer:
                                     result = read(first)
                                     (root / 'retained.json').write_text(json.dumps(result))

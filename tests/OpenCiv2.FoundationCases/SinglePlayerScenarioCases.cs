@@ -20,6 +20,23 @@ public static partial class FoundationSuite
     }
 
     /// <summary>Independently authored S01 desktop input on an implementation-generated world.</summary>
+    public static byte[] DesktopEmbassyScenario(byte[] input)
+    {
+        var saved = ClassicFiles.DecodeStoredSave(DesktopScenarioEntry(input));
+        return ClassicFiles.EncodeStoredSave(saved with
+        {
+            Civilizations = new(saved.Civilizations.Select((stored, civ) =>
+            {
+                if (civ is not (1 or 2))
+                { return stored; }
+                var live = StateConversion.ToLive(stored);
+                live.Treaties[3 - civ].Embassy = true;
+                live.Advances = live.Advances.With(1);
+                return StateConversion.PreserveOpaque(StateConversion.ToStored(live), stored);
+            }))
+        });
+    }
+
     public static byte[] DesktopScenarioEntry(byte[] input)
     {
         var saved = ClassicFiles.DecodeStoredSave(LoadDesktopScenario(input));

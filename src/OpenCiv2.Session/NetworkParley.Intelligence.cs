@@ -37,5 +37,36 @@ public sealed partial class NetworkParley
         return Intelligence = new(SinglePlayerIntelligence.Text(report, context.ForeignText), report);
     }
 
-    public void CloseIntelligence() => Intelligence = null;
+    private bool browsing;
+    public bool BrowseIntelligence()
+    {
+        if (browsing || Intelligence?.Embassy == null || !InDialogue || Connection(Other) == null || lobby.Handoff)
+        { return false; }
+        browsing = true;
+        return true;
+    }
+
+    public IReadOnlyList<string>? BrowseCities()
+    {
+        if (!BrowseIntelligence())
+        { return null; }
+        var text = runtime.NetworkContext().ForeignText;
+        return reports.IntelligenceCities(Other).Select(city => SinglePlayerIntelligence.CityName(city, text)).ToArray();
+    }
+
+    // Cities discards its result. Both child views request one new preparation
+    // on return, including an access check against the current relationship.
+    public PeerReport? ReturnToIntelligence()
+    {
+        if (!browsing)
+        { return Intelligence; }
+        CloseIntelligence();
+        return OpenIntelligence();
+    }
+
+    public void CloseIntelligence()
+    {
+        browsing = false;
+        Intelligence = null;
+    }
 }

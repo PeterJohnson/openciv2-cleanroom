@@ -136,6 +136,12 @@ if (args is ["--desktop-grant-scenario", string grantSave, string grantScenario,
     output.Write(FoundationSuite.DesktopScenarioGrantEntry(File.ReadAllBytes(grantSave), File.ReadAllText(grantRules, System.Text.Encoding.Latin1)));
     return 0;
 }
+if (args is ["--desktop-embassy-scenario", string embassySave, string embassyScenario])
+{
+    using var output = new FileStream(embassyScenario, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopEmbassyScenario(File.ReadAllBytes(embassySave)));
+    return 0;
+}
 if (args is ["--desktop-new-scenario", string entrySave, string entryScenario])
 {
     using var output = new FileStream(entryScenario, FileMode.CreateNew);

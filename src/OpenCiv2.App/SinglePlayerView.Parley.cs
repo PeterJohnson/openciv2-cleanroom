@@ -237,39 +237,78 @@ internal sealed partial class SinglePlayerView
             Height = report.Embassy == null ? 180 : 560,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
-        var body = new StackPanel { Spacing = 10 };
-        var close = new Button { Content = "Close", IsCancel = true };
-        close.Click += (_, _) => window.Close();
-        DockPanel.SetDock(close, Dock.Bottom);
-        var summary = new DockPanel
+        void Return()
         {
-            Margin = new Thickness(16),
-            Children = { close, new ScrollViewer { Content = body } }
-        };
-        body.Children.Add(new TextBlock { Text = report.Text, TextWrapping = TextWrapping.Wrap });
-        if (report.Embassy is { } embassy)
+            if (meeting.ReturnToIntelligence() is { } refreshed)
+            { Show(refreshed); }
+            else
+            { window.Close(); }
+        }
+
+        void Display(StackPanel body, Action done, Button? cities = null)
         {
+            var close = new Button { Content = "Close", IsCancel = true };
+            close.Click += (_, _) => done();
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { close } };
+            if (cities != null)
+            { buttons.Children.Add(cities); }
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            window.Content = new DockPanel
+            {
+                Margin = new Thickness(16),
+                Children = { buttons, new ScrollViewer { Content = body } }
+            };
+        }
+
+        void Show(NetworkParley.PeerReport current)
+        {
+            var body = new StackPanel { Spacing = 10 };
+            body.Children.Add(new TextBlock { Text = current.Text, TextWrapping = TextWrapping.Wrap });
+            if (current.Embassy is not { } embassy)
+            { Display(body, () => window.Close()); return; }
+
+            var cities = new Button { Content = "Cities" };
+            cities.Click += (_, _) =>
+            {
+                if (meeting.BrowseCities() is not { } names)
+                { return; }
+                var list = new StackPanel { Spacing = 6 };
+                list.Children.Add(new TextBlock { Text = $"Cities of the {meeting.Peer}" });
+                foreach (var name in names)
+                {
+                    var row = new Button { Content = name };
+                    row.Click += (_, _) => Return();
+                    list.Children.Add(row);
+                }
+                Display(list, Return);
+            };
             var topics = new WrapPanel();
             foreach (var advance in embassy.Advances)
             {
                 var topic = new Button { Content = advance.Name, Margin = new Thickness(2) };
                 topic.Click += (_, _) =>
                 {
-                    void Open()
+                    if (owner.PrepareEncyclopediaPages() is not { } pages || !meeting.BrowseIntelligence())
+                    { return; }
+                    void Open(EncyclopediaPages index)
                     {
-                        if (owner.PrepareEncyclopediaPages() is not { } pages)
-                        { return; }
-                        var book = new EncyclopediaView(Open, () => window.Content = summary, icons);
+                        var book = new EncyclopediaView(() =>
+                        {
+                            if (owner.PrepareEncyclopediaPages() is { } updated)
+                            { Open(updated); }
+                        }, Return, icons);
                         window.Content = book;
-                        book.Open(pages, pages.Link(EncyclopediaKind.Advance, advance.Advance).TopicId);
+                        book.Open(index, index.Link(EncyclopediaKind.Advance, advance.Advance).TopicId);
                     }
-                    Open();
+                    Open(pages);
                 };
                 topics.Children.Add(topic);
             }
             body.Children.Add(topics);
+            Display(body, () => window.Close(), cities);
         }
-        window.Content = summary;
+
+        Show(report);
         window.Closed += (_, _) =>
         {
             parleyIntelligence = null;
