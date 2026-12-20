@@ -63,8 +63,9 @@ internal sealed partial class SinglePlayerView
             (SinglePlayerSession.History, "History"), (SinglePlayerSession.Hall, "Hall of Fame"),
             (SinglePlayerSession.Foreign, "Foreign Minister"), (SinglePlayerSession.Council, "High Council"),
             (SinglePlayerSession.Spaceship, "Spaceship"), (SinglePlayerSession.Commodities, "Commodities"),
-            (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
+            (SinglePlayerSession.Retire, "Retire") })
         { Register(CommandGroup.Reports, name, title, () => Submit(name)); }
+        Register(CommandGroup.Session, SinglePlayerSession.Quit, "Quit game", QuitGame);
         Register(CommandGroup.Reports, "throne", "Throne room…", OpenThrone);
         Register(CommandGroup.Reports, "music.pick", "Pick music…", PickMusic);
         if (SeamApp.StockMedia is not null)
@@ -221,6 +222,7 @@ internal sealed partial class SinglePlayerView
             {
                 CommandGroup.Session => id switch
                 {
+                    SinglePlayerSession.Quit => CanQuit,
                     "save-as" => (owner.CanSave || owner.CanSaveNative) && editor?.ContentSessionOpen != true,
                     "save" => owner.CanSave && editor?.ContentSessionOpen != true,
                     "save-native" => owner.CanSaveNative && editor?.ContentSessionOpen != true,

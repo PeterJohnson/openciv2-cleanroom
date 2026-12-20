@@ -61,8 +61,18 @@ internal sealed partial class SinglePlayerView
         {
             return;
         }
-        // A pending decision owns input even while the normal turn surface
-        // is disabled. Only its authorized Save Game command may pass through.
+        // Menu commands that can run with the map disabled still go through
+        // dispatch so an overlay cannot bypass the current player's checks.
+        if (!e.Handled && e.Key == Key.Q && e.KeyModifiers == KeyModifiers.Control &&
+            playLayer.IsEffectivelyEnabled && !gameMenu.IsOpen && CanQuit &&
+            (e.Source == sender || e.Source == this || e.Source is Control origin && this.IsVisualAncestorOf(origin)))
+        {
+            e.Handled = true;
+            if (heldShortcuts.Add(e.Key))
+            { DispatchCommand(SinglePlayerSession.Quit, menuGeneration, null, null, CurrentMenuContext()); }
+            return;
+        }
+        // A pending decision still allows its authorized Save Game command.
         if (!e.Handled && e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control &&
             dialog.IsEffectivelyVisible && playLayer.IsEffectivelyEnabled && !gameMenu.IsOpen &&
             hotseatGate?.IsVisible != true && !pauseForControl && owner.Ready && !owner.Stopped &&

@@ -107,7 +107,10 @@ internal static class DesktopBundledContentChecks
             { Require(owner.BaselineArt?.Sources.Count > 0, "explicit artwork reaches the generated owner"); }
             Require(resume || questions.Contains("size") && !questions.Contains("native-scenario"), "default bundled startup runs the actual world wizard");
             using var painter = new MapPainter(atlas, fonts);
-            var view = new SinglePlayerView(owner, display!, painter, false, saveExists: File.Exists); window.Content = view;
+            int exitRequests = 0;
+            var view = new SinglePlayerView(owner, display!, painter, false, saveExists: File.Exists)
+            { ConfirmApplicationExit = () => ++exitRequests };
+            window.Content = view;
             Dispatcher.UIThread.RunJobs();
             bool attached = owner.Ready;
             if (attached) view.AttachAutomation(null);
@@ -228,6 +231,13 @@ internal static class DesktopBundledContentChecks
                     && !Find(view, "single-player.city.prepare").IsEffectivelyEnabled, "before founding only the unit has a target");
                 MenuAction(SinglePlayerSession.Found); Tick();
                 Require(dialog.IsVisible && dialog.TextEditor.Text == "Rome", "bundled founding offers the stock Roman city name");
+                if (!hotseat)
+                {
+                    var founding = dialog.Model!.Identity;
+                    MenuAction(SinglePlayerSession.Quit); Tick();
+                    Require(exitRequests == 1 && dialog.Model?.Identity == founding && dialog.TextEditor.Text == "Rome",
+                        "Quit during a decision requests desktop confirmation without answering it");
+                }
                 Require(!owner.CanSave && !Find(view, "single-player.save").IsEnabled, "unsupported pending founding still rejects Save");
                 Click(dialog.Choices[0]); Tick();
                 while (dialog.IsVisible) { Click(dialog.Choices[dialog.Model!.Spec.DefaultChoice ?? dialog.Model.Spec.Choices[0]]); Tick(); }
@@ -249,6 +259,12 @@ internal static class DesktopBundledContentChecks
                 Require(Find(view, "city-management.close").IsEffectivelyVisible, "newly founded city opens through the selected city control");
                 Snapshot("city");
                 var cityPanel = view.GetLogicalDescendants().OfType<CityManagementView>().Single();
+                MenuAction(SinglePlayerSession.Quit); Tick();
+                Require(dialog.IsVisible && dialog.Prompt == "Quit this game?" && !Find(view, "single-player.game.quit").IsEnabled,
+                    "the city menu offers local Quit once while map commands stay disabled");
+                Click(dialog.Choices[0]); Tick(true);
+                Require(cityPanel.IsVisible && !dialog.IsVisible && owner.Player.OwnCities().Records.Single().Name == "Rome",
+                    "Keep playing returns to the same city");
                 var worked = cityPanel.Controls.Single(pair => pair.Key.StartsWith("tile.", StringComparison.Ordinal)
                     && pair.Value is Button button && button.Content is string label && label.StartsWith('✓'));
                 worked.Value.Focus();
@@ -374,7 +390,10 @@ internal static class DesktopBundledContentChecks
                 ((ListBox)book.Controls["topics"]).SelectedIndex = 0; Tick();
                 if (Selection?[2] == 'c') { Require(book.Page?.Description?.Contains("copper compass", StringComparison.Ordinal) == true, "Help opens the installed article"); }
                 Require(book.Page is not null, "actual Civilopedia page renders owned prose and live facts"); Snapshot("encyclopedia");
-                Click(book.Controls["close"]); Tick();
+                MenuAction(SinglePlayerSession.Quit); Tick();
+                Require(dialog.IsVisible && dialog.Prompt == "Quit this game?" && !book.IsVisible,
+                    "the quit prompt takes precedence over the Civilopedia");
+                Click(dialog.Choices[0]); Tick();
                 MenuAction("credits"); Tick();
                 var credits = view.GetLogicalDescendants().OfType<CreditsView>().Single();
                 foreach (string id in NativeCreditsContent.StandardIds)

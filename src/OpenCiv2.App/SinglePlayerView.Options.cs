@@ -27,22 +27,44 @@ internal sealed partial class SinglePlayerView
     }
 
     internal bool ExitConfirmed { get; private set; }
+    internal Action? ConfirmApplicationExit { get; init; }
+    private CommandCorrelation? quitCommand;
+
+    // A city or report disables map input, but the current player can still quit.
+    // A live decision owns the command channel. The desktop can offer its normal
+    // exit confirmation without answering it or quitting on another seat's behalf.
+    private bool CanSubmitQuit => !owner.Busy && !pauseForControl && editor?.IsVisible != true &&
+        !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp &&
+        panel.View.Command?.Interaction is null && panel.View.SinglePlayer is { CanAct: true };
+
+    private bool CanQuit => owner.Ready && !owner.Stopped && boundPlayer is not null &&
+        ReferenceEquals(boundPlayer, owner.Player) && hotseatGate?.IsVisible != true &&
+        !saveLayer.IsVisible && !terrainLayer.IsVisible &&
+        !(panel.View.Command is { } pending && pending.Correlation == quitCommand && !pending.Status.Terminal()) &&
+        (CanSubmitQuit || owner is SinglePlayerDesktopGame && ConfirmApplicationExit is not null);
+
+    private void QuitGame()
+    {
+        if (!CanQuit)
+        { return; }
+        if (!CanSubmitQuit)
+        {
+            ConfirmApplicationExit?.Invoke();
+            return;
+        }
+        map.CancelGesture();
+        Submit(SinglePlayerSession.Quit);
+        quitCommand = panel.View.Command?.Correlation;
+    }
 
     // N04 §7. A main-frame close belongs to the same local player as Game → Quit.
     // Never answer a pending interaction or issue a command behind a private screen.
     internal bool RequestLocalQuit()
     {
-        if (!main.IsEffectivelyVisible || !main.IsEffectivelyEnabled || boundPlayer is null ||
-            !owner.Ready || owner.Stopped || owner.Busy || pauseForControl ||
-            gameMenu.IsOpen || desk.IsVisible || finder.IsVisible || optionPanel.IsVisible ||
-            dialog.IsVisible || hotseatGate?.IsVisible == true || saveLayer.IsVisible ||
-            editor?.IsVisible == true || cityOpen || advisors.IsVisible || encyclopedia.IsVisible ||
-            wonderMovie.IsVisible || credits.IsVisible || terrainLayer.IsEffectivelyVisible ||
-            panel.View.SinglePlayer is not { CanAct: true } ||
-            gameCommands[SinglePlayerSession.Quit] is not { Visible: true, Enabled: true } quit)
+        if (!main.IsEffectivelyVisible || gameMenu.IsOpen || desk.IsVisible || dialog.IsVisible ||
+            !CanQuit || !CanSubmitQuit)
         { return false; }
-        map.CancelGesture();
-        quit.Execute();
+        QuitGame();
         return true;
     }
 

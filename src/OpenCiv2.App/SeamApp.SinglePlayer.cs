@@ -42,6 +42,8 @@ public sealed partial class SeamApp
         baselineArt ??= MapArtSelection.Load();
         SinglePlayerView? gameView = null;
         SinglePlayerView? pendingView = null;
+        Window? exitPrompt = null;
+        bool confirmed = false;
         var window = new Window { Title = "OpenCiv2", Width = 1200, Height = 850, MinWidth = 800, MinHeight = 600 };
         desktop.MainWindow = window;
         void Finish(IDesktopGame candidate, SinglePlayerView next)
@@ -94,7 +96,8 @@ public sealed partial class SeamApp
                 packageWorkspace: packageWorkspace,
                 saveExists: saveExists,
                 loadGame: newGameFactory is not null && allowReplacement && candidate is SinglePlayerDesktopGame
-                    ? () => ShowLoad(gameView?.LastManualSave ?? candidate.SavePath) : null);
+                    ? () => ShowLoad(gameView?.LastManualSave ?? candidate.SavePath) : null)
+            { ConfirmApplicationExit = AskToExit };
             if (candidate.Ready)
             { Finish(candidate, next); }
             else
@@ -154,8 +157,6 @@ public sealed partial class SeamApp
         };
         // A suspended game, unfinished choice or concealed handoff has no
         // available player command. Ask before discarding the whole session.
-        Window? exitPrompt = null;
-        bool confirmed = false;
         window.Closing += (_, args) =>
         {
             if (confirmed || gameView is null or { ExitConfirmed: true } or { GameClosed: true })
@@ -182,6 +183,8 @@ public sealed partial class SeamApp
 
         void AskToExit()
         {
+            if (exitPrompt is not null)
+            { exitPrompt.Activate(); return; }
             var keep = new Button { Content = "Keep playing", IsCancel = true };
             var exit = new Button { Content = "Exit OpenCiv2" };
             var prompt = new Window
