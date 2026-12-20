@@ -18,6 +18,7 @@ public sealed record CityMissionMenu(int Actor, CityTarget City, string ActorAdj
 }
 public abstract record CityMissionDecision
 {
+    public sealed record Interception(int Actor, string CityName, byte Turns) : CityMissionDecision;
     public sealed record Menu(CityMissionMenu Request) : CityMissionDecision;
     public sealed record Mission(CityEspionageDecision Decision) : CityMissionDecision;
     public sealed record Revolt(RevoltDecision Decision) : CityMissionDecision;
@@ -25,8 +26,7 @@ public abstract record CityMissionDecision
 public sealed record CityMissionServices(CityEspionageVisits Visits, CityTechnologyTheft Theft,
     CityEspionageDamage Damage, PlantedNuclearDevice Device, CityIncitement Incitement);
 
-/// <summary>V06 §3 local city entry and fallback loop. U02 owns movement admission.
-/// All ordinary mission bodies are real services; network chat interception is outside this local entry.</summary>
+/// <summary>V06 §§3, 10 city entry and fallback loop. U02 owns movement admission.</summary>
 public sealed class CityMissions(GameState world, RuleState ruleState, GameplayRandom random,
     CityMissionServices services, Func<CityMissionText?> readOptions, Action stopBlinking)
 {
@@ -73,9 +73,34 @@ public sealed class CityMissions(GameState world, RuleState ruleState, GameplayR
         { options.Add(new(CityMission.PlantNuclear, text.PlantNuclear)); }
         if (!BuildingQueries.HasBuilding(world, m.City, BuildingIds.Palace))
         { options.Add(new(CityMission.Incite, text.Incite)); }
+        else if (world.Globals.Multiplayer >= GameMode.Tcp && world.Globals.HumanPlayers.Contains(m.Victim)
+            && !world.Civilizations[m.Actor].Treaties[m.Victim].SpyChat)
+        { options.Add(new(CityMission.Chat, "Intercept communications")); }
         return new(m.Actor, new(m.City, city.Token), CivilizationText.Adjective(world, ruleState, m.Actor),
             rules.Units[world.Entities.Units.Storage[m.Unit].Type.Value].Identity.Name, city.Name, new(options))
         { Agent = world.Entities.Units.Storage[m.Unit].Type };
+    }
+
+    private CityMissionDecision.Interception Intercept(CityMissionContext mission, string call)
+    {
+        if (world.Multiplayer.LocalHuman == mission.Actor || world.Multiplayer.LocalHuman == mission.Victim)
+        { world.NetworkDecisions?.ChatSpySound(); }
+        ReadOnlySpan<int> penalties = [0, 0, 0, 0, 1, 2, 2, 3, 4, 5, 4, 3, 2, 1, 0];
+        ref var agent = ref world.Entities.Units.Storage[mission.Unit];
+        int turns = (mission.IsSpy ? 10 : 5) + penalties[9 + (int)world.Globals.Difficulty];
+        if (agent.Flags.Veteran)
+        { turns += 2; }
+        int attitude = world.Civilizations[mission.Victim].Attitude[mission.Actor];
+        // V06 §10 BF-289 repair. No inferred values beyond the initialized table.
+        if (attitude < penalties.Length)
+        { turns -= penalties[attitude]; }
+        byte captured = agent.AuxiliaryTimer = unchecked((byte)turns);
+        int draw = random.PrimaryModulo(new ChoiceKey("V06.chat.duration", call), 6);
+        agent.AuxiliaryTimer = unchecked((byte)(captured + draw));
+        agent.Counter = (byte)mission.Victim;
+        agent.Flags.SpyMission = true;
+        world.Civilizations[mission.Actor].Treaties[mission.Victim].SpyChat = true;
+        return new(mission.Actor, world.Entities.Cities.At(mission.City).Name, agent.AuxiliaryTimer);
     }
 
     public sealed class Operation : IDisposable
@@ -221,7 +246,10 @@ public sealed class CityMissions(GameState world, RuleState ruleState, GameplayR
                     }
                     break;
                 case CityMission.Chat:
-                    throw new NotSupportedException("Chat interception requires the deferred network mission service");
+                    if (world.Globals.Multiplayer < GameMode.Tcp)
+                    { throw new NotSupportedException("Chat interception requires a network game."); }
+                    yield return Intercept(m, childCall);
+                    break;
             }
             if (fallback is null)
             { yield break; }

@@ -71,6 +71,11 @@ internal static class CityMissionInteraction
         InteractionSpec prompt;
         switch (decision)
         {
+            case CityMissionDecision.Interception started:
+                prompt = new($"Intercepting communications in {started.CityName} for {started.Turns} turns.",
+                    recipient(started.Actor), null, new([0]))
+                { Options = new([new(0, "Close")]) };
+                break;
             case CityMissionDecision.Menu menu:
                 var request = menu.Request;
                 var options = new OwnedList<InteractionOption>(request.Options.Select(o => new InteractionOption((int)o.Mission, o.Text)));

@@ -95,6 +95,62 @@ public static partial class FoundationSuite
         Throws<InvalidOperationException>(() => shortFile.Resume()); Equal(null, f.World.Espionage.LastMission);
     }
 
+    private static void CityChatInterception()
+    {
+        static void Prepare(CityMissionFixture fixture)
+        {
+            var world = fixture.World;
+            world.Globals.Multiplayer = GameMode.Tcp;
+            world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(2, true);
+            world.FlushTileBatch = () => { };
+            BuildingQueries.SetBuilding(world, new(0), BuildingIds.Palace, true);
+        }
+        foreach (var (type, veteran, difficulty, attitude, roll, expected) in new[]
+        {
+            (UnitTypeIds.Spy, false, Difficulty.Chieftain, 9, 5, 15),
+            (UnitTypeIds.Diplomat, true, Difficulty.Deity, 8, 2, 5),
+            (UnitTypeIds.Spy, true, Difficulty.King, 15, 0, 14),
+            (UnitTypeIds.Diplomat, false, Difficulty.Deity, 100, 4, 9)
+        })
+        {
+            var f = new CityMissionFixture([MissionDraw("V06.chat.duration", CityMission.Chat, 6, roll)]);
+            Prepare(f);
+            var w = f.World;
+            w.Globals.Difficulty = difficulty;
+            w.Civilizations[2].Attitude[1] = (byte)attitude;
+            ref var agent = ref f.Data.Unit(0);
+            agent.Type = new((byte)type);
+            agent.Flags.Veteran = veteran;
+            var before = agent;
+            using var op = f.Begin();
+            Equal(CityMission.Chat, f.Menu(op).Options.Last().Mission);
+            var notice = op.Resume(new((int)CityMission.Chat));
+            Equal(new CityMissionDecision.Interception(1, "Birch", (byte)expected), notice);
+            Equal(notice, op.Resume());
+            op.Resume(new(0));
+            f.Complete(op);
+            Equal(before.MovesUsed, agent.MovesUsed);
+            Equal(before.Token, agent.Token);
+            Equal(true, agent.Flags.SpyMission);
+            Equal((byte)expected, agent.AuxiliaryTimer);
+            Equal((byte)2, agent.Counter);
+            Equal(true, w.Civilizations[1].Treaties[2].SpyChat);
+            Equal(false, w.Civilizations[2].Treaties[1].SpyChat);
+            using var repeated = f.Begin();
+            Equal(false, f.Menu(repeated).Options.Any(o => o.Mission == CityMission.Chat));
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            var f = new CityMissionFixture();
+            Prepare(f);
+            if (i == 0) f.World.Globals.Multiplayer = GameMode.Hotseat;
+            if (i == 1) f.World.Globals.HumanPlayers = f.World.Globals.HumanPlayers.With(2, false);
+            if (i == 2) BuildingQueries.SetBuilding(f.World, new(0), BuildingIds.Palace, false);
+            using var op = f.Begin();
+            Equal(false, f.Menu(op).Options.Any(o => o.Mission == CityMission.Chat));
+        }
+    }
+
     private static void CityMissionFallbackSelection()
     {
         // Vendetta consumes its choice even for a non-Spy, before Peace/Alliance overrides.

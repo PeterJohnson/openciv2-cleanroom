@@ -13,6 +13,7 @@ public interface INetworkDecisions
     void PalaceMoved(string capital, City.PalaceEscapeChoice offer);
     Func<int?> AskBribe(int actor, int target, int price, bool affordable);
     Func<bool> RequestBribe(int target, int actor, int price);
+    void ChatSpySound();
     void PublishBribe();
     void BribeNotices(int target, int actor, int victim);
     void Defeat(int civilization);

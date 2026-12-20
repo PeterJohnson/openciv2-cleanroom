@@ -326,6 +326,10 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 0, false, false, 9)]
     [InlineData(false, 0, false, false, 10)]
     [InlineData(true, 0, false, false, 10)]
+    [InlineData(false, 0, false, false, 11)]
+    [InlineData(true, 0, false, false, 11)]
+    [InlineData(false, 0, false, false, 12)]
+    [InlineData(true, 0, false, false, 12)]
     [InlineData(false, 0, false, false, 0, true)]
     [InlineData(true, 0, false, false, 0, true)]
     [InlineData(false, 1, false, false, 0, false, true)]
@@ -1010,9 +1014,10 @@ public sealed class DesktopNetworkTests
                 Assert.Equal(before, hostRandom.Draws);
                 return;
             }
-            if (attack is >= 7 and <= 10)
+            if (attack is >= 7 and <= 12)
             {
-                bool byHost = attack <= 8;
+                bool byHost = attack <= 8 || attack == 11;
+                bool intercept = attack >= 11;
                 if (!byHost && !simultaneous)
                 {
                     Run(first, local, NetworkTurns.EndTurn);
@@ -1038,7 +1043,10 @@ public sealed class DesktopNetworkTests
                 {
                     var units = machine.Process.Rules.Definitions.Units;
                     int type = machine.World.Entities.Units.At(unit.Slot).Type.Value;
-                    units[type] = units[type] with { Attack = 9, Role = RuleRole.Attack };
+                    if (intercept)
+                    { machine.World.Entities.Units.At(unit.Slot).Type = new(UnitTypeIds.Spy); }
+                    else
+                    { units[type] = units[type] with { Attack = 9, Role = RuleRole.Attack }; }
                 }
                 foreach (var state in new[] { first.World, second.World })
                 {
@@ -1066,6 +1074,35 @@ public sealed class DesktopNetworkTests
                     BuildingQueries.SetBuilding(state, new(0), BuildingIds.Palace, true);
                 }
                 acting.Synchronize();
+                if (intercept)
+                {
+                    var authority = byHost ? hostRandom : guestRandom;
+                    var observer = byHost ? guestRandom : hostRandom;
+                    var draws = authority.Draws;
+                    var watching = observer.Draws;
+                    int sounds = 0;
+                    acting.SpySound += () => sounds++;
+                    choices.Enqueue((int)CityMission.Chat);
+                    choices.Enqueue(0);
+                    Run(activeRuntime, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                        new("direction", new CommandValue.Integer(direction)));
+                    Assert.Empty(choices);
+                    Assert.Equal(1, sounds);
+                    Assert.Equal(byHost ? 0 : 1, host.Inbox.Received(75));
+                    Assert.Equal(byHost ? 0 : 1, host.Inbox.Received(69));
+                    Assert.Equal(draws + 1, authority.Draws);
+                    Assert.Equal(watching, observer.Draws);
+                    Until(() => passiveRuntime.World.Civilizations[winner].Treaties[loser].SpyChat);
+                    var mission = activeRuntime.World.Entities.Units.At(unit.Slot);
+                    Assert.Equal(from, mission.Position);
+                    Assert.True(mission.Flags.SpyMission);
+                    Assert.Equal(loser, mission.Counter);
+                    Assert.InRange(mission.AuxiliaryTimer, 10, 22);
+                    var mirrored = passiveRuntime.World.Entities.Units.At(unit.Slot);
+                    Assert.Equal(mission.AuxiliaryTimer, mirrored.AuxiliaryTimer);
+                    Assert.True(mirrored.Flags.SpyMission);
+                    return;
+                }
                 int winnerCues = 0, loserCues = 0;
                 acting.BarracksSound += () => ++winnerCues;
                 defending.BarracksSound += () => ++loserCues;
@@ -2230,7 +2267,7 @@ public sealed class DesktopNetworkTests
         var world = runtime.World;
         world.Globals.GameOptions.Tutorial = false;
         var content = new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
-            new(world.Map), new SilentMedia(), lines => lines, () => null, () => null, "Food");
+            new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
         SinglePlayerSessionPresentation Present(Func<OperationContext> current)
         {
             var view = new SinglePlayerGameplayPresentation(current, () => setup.LocalCivilization,

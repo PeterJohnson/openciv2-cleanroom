@@ -8,6 +8,8 @@ public sealed partial class NetworkTurns
 {
     private int bribeAnswer;
 
+    void INetworkDecisions.ChatSpySound() => SpySound?.Invoke();
+
     Func<int?> INetworkDecisions.AskBribe(int actor, int target, int price, bool affordable)
     {
         SendText(actor, affordable ? 36 : 35, Local, target, [], price);

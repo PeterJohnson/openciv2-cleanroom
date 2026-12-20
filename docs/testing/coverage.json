@@ -3895,9 +3895,9 @@
     {
       "id": "city-mission-dispatch",
       "status": "partial",
-      "contract": "V06 section3 local admission/menu, fallback selection and real ordinary mission dispatch; classic SpyOptions text",
+      "contract": "V06 sections 3 and 10 admission, fallback selection, ordinary missions, SpyOptions and network interception",
       "publicSurface": "CityMissions.Begin/SelectFallback/Operation; ClassicCityMissionOptions.Read; CityMissionOperation",
-      "review": "Bilateral Contact precedes the human menu or nonlocal/AI/autoplay selector. All seven authored options are read before publication; active UN, destroyed Manhattan, prerequisites, captured Spy and city flags govern only ordinary menu visibility. Accepted custom choices are not regated. Ordered Vendetta sampling, peaceful overrides and difficulty/subversion policy preserve last-mission publication before every real child and fallback. Children retain one actor/target/type context and relay nested visits, technology, incidents and C09 transfer decisions. Session routing preserves actor/victim privacy, independent cancellation semantics and required P06/P07 adapters. Local custom Chat is an explicit unsupported network operation. U02 movement admission, full content/dialog binding, desktop/generated-game integration and network chat remain open; browser/cross-platform work is deferred.",
+      "review": "Bilateral Contact precedes the human menu or nonlocal/AI/autoplay selector. All seven authored options are read before publication; active UN, destroyed Manhattan, prerequisites, captured Spy and city flags govern only ordinary menu visibility. Accepted custom choices are not regated. Ordered Vendetta sampling, peaceful overrides and difficulty/subversion policy preserve last-mission publication before every real child and fallback. Children retain one actor/target/type context and relay nested visits, technology, incidents and C09 transfer decisions. Session routing preserves actor/victim privacy, independent cancellation semantics and required P06/P07 adapters. Local custom Chat remains unsupported. Network capital entry supports interception by spies and diplomats with the declared BF-289 penalty repair. Original-peer mission delivery and full dialog binding remain open.",
       "sources": [
         "src/OpenCiv2.Core/CityMissions.cs",
         "src/OpenCiv2.Formats/Classic/CityMissionOptions.cs",
@@ -3908,6 +3908,7 @@
         "tests/OpenCiv2.FoundationCases/CityMissionCases.cs"
       ],
       "sharedGroups": [
+        "V06.chat-interception",
         "V06.city-fallback-chain",
         "V06.city-fallback-selection",
         "V06.city-menu-resources",

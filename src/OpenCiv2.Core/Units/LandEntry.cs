@@ -91,14 +91,25 @@ public sealed class LandEntry(GameState world, RuleState ruleState, StackOperati
         if (exhaustAutomated && Unit(original).Flags.Automated)
         { UnitMovement.Exhaust(world, rules, ref Unit(original)); }
     }
-    private void Enter(Operation operation, UnitSlot unit, MovementStep step, int ticks)
+    private IEnumerable<LandEntryDecision?> Enter(Operation operation, UnitSlot unit, MovementStep step, int ticks)
     {
         var animation = new LandEntryAnimation(new(unit, Unit(unit).Token), step.Owner, step.From, step.To, step.Direction, ticks);
         operation.Present(() => effects.PrepareEntry(animation));
-        cargo.Lift(unit.Value, true);
-        try
-        { operation.Present(() => effects.AnimateEntry(animation)); }
-        finally { stacks.Relocate(unit.Value, step.From, true); }
+        if (world.RemoteEntities is { } client)
+        {
+            while (!client.Lift(unit))
+            { yield return null; }
+            operation.Present(() => effects.AnimateEntry(animation));
+            while (!client.Relocate(unit, step.From))
+            { yield return null; }
+        }
+        else
+        {
+            cargo.Lift(unit.Value, true);
+            try
+            { operation.Present(() => effects.AnimateEntry(animation)); }
+            finally { stacks.Relocate(unit.Value, step.From, true); }
+        }
         operation.Present(() => effects.Redraw(step.To));
     }
     private IEnumerable<LandEntryDecision?> Execute(Operation operation, UnitSlot original, MovementContinuation movement,
@@ -126,7 +137,12 @@ public sealed class LandEntry(GameState world, RuleState ruleState, StackOperati
         if (Rule(movement.Unit).Role == RuleRole.Trade && step.City is { } tradeCity)
         {
             if (destinationOwner is { } traderHost && traderHost != owner && Human(traderHost))
-            { Enter(operation, movement.Unit, step, 10); }
+            {
+                foreach (var wait in Enter(operation, movement.Unit, step, 10))
+                {
+                    yield return wait;
+                }
+            }
             using var trade = services.Caravans.BeginEntry(movement.Unit, tradeCity, call + "/caravan");
             while (!trade.Completed)
             {
@@ -145,7 +161,12 @@ public sealed class LandEntry(GameState world, RuleState ruleState, StackOperati
             if (step.City is { } city)
             {
                 if (Human(victim))
-                { Enter(operation, movement.Unit, step, 20); }
+                {
+                    foreach (var wait in Enter(operation, movement.Unit, step, 20))
+                    {
+                        yield return wait;
+                    }
+                }
                 using var mission = services.Cities.Begin(movement.Unit.Value, city, argument, call + "/city");
                 while (!mission.Completed)
                 {

@@ -2102,6 +2102,7 @@ public static partial class FoundationSuite
         ("V06.incitement-ai-autoplay", IncitementAiAndAutoplay),
         ("V06.incitement-failure-nested", IncitementFailureAndNestedEscape),
         ("V06.incitement-session", IncitementSessionPrivacyAndClosure),
+        ("V06.chat-interception", CityChatInterception),
         ("V06.city-menu-resources", CityMissionMenuResourcesAndGates),
         ("V06.city-fallback-selection", CityMissionFallbackSelection),
         ("V06.city-retained-visits", CityMissionVisitsAndRetainedContext),
