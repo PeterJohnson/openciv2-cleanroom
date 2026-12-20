@@ -1,4 +1,4 @@
-"""N01/N03 direct TCP/IP startup, movement and sequential turns. Run on an isolated Xwayland display with two native processes."""
+"""N01/N03 direct TCP/IP startup, movement and sequential or simultaneous turns. Run on an isolated Xwayland display with two native processes."""
 import argparse
 import ctypes
 import json
@@ -149,6 +149,8 @@ def main():
                     assert not read(other)['play']['CanAct']
                 print(role, turn, state['play']['ActiveUnit'], flush=True)
                 (root / f'{role}-{turn}.json').write_text(json.dumps(state))
+                if args.save and args.simultaneous and turn == 2 and role == 'host':
+                    assert not state['resynchronizationPending']
                 if turn == 3:
                     break
                 window = windows[role]
@@ -247,8 +249,10 @@ def main():
                     if args.save:
                         driver.play_command(window, wait, 'save')
                         wait(lambda s: any(p.stat().st_size > 0 for p in (root / role).glob('*.NET')))
-                        if role == 'host' and not args.simultaneous:
+                        if role == 'host':
                             driver.play_command(window, wait, 'network.sync')
+                            if args.simultaneous:
+                                wait(lambda s: s['resynchronizationPending'])
                     if args.transfer and role == 'host':
                         driver.play_command(window, wait, 'network.transfer')
                         if args.simultaneous:

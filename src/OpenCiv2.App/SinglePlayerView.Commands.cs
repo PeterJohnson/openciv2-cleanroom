@@ -79,7 +79,9 @@ internal sealed partial class SinglePlayerView
             Register(CommandGroup.Session, "options.multiplayer", "Multiplayer options…", () => EditNetworkSettings(network, false));
             Register(CommandGroup.Session, "network.sync", "Resynchronize players", () =>
             {
-                feedback = network.Resynchronize() ? "Sent current world to players." : "Could not send the current world.";
+                feedback = !network.Resynchronize() ? "Could not send the current world."
+                    : network.ResynchronizationPending ? "Players will resynchronize when everyone finishes moving."
+                    : "Sent current world to players.";
                 Refresh();
             });
             Register(CommandGroup.Session, "network.transfer", "End turn, transfer host and leave", () =>

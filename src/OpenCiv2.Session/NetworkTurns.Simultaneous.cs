@@ -248,6 +248,15 @@ public sealed partial class NetworkTurns
                 inbox.ResetCount(143);
                 Complete(out completionIndex);
                 Exhaust(completionIndex, true);
+                if (ResynchronizationPending)
+                {
+                    ResynchronizationPending = false;
+                    if (lobby.Count > 1 && SendWorld())
+                    { return Barrier(Stage.FinishRound); }
+                    ResynchronizationFailure = "Could not send the world at the end of the turn.";
+                }
+                goto case Stage.FinishRound;
+            case Stage.FinishRound:
                 if (World.PendingEndReason != EndReason.None)
                 { return PublishOutcome(); }
                 rounds++;

@@ -19,7 +19,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
         LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
         ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
-        AIMovement, WaitAI, WaitMovement, WaitHuman
+        AIMovement, WaitAI, WaitMovement, WaitHuman, FinishRound
     }
     private Stage stage;
     private readonly MessageInbox inbox;

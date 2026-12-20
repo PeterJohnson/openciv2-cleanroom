@@ -2173,6 +2173,7 @@ internal sealed partial class SinglePlayerView : UserControl
         dialogCaption = dialog.IsVisible ? dialog.Caption : null,
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
+        resynchronizationPending = owner is INetworkSetup { ResynchronizationPending: true },
         networkVote = owner is INetworkSetup votes ? new { votes.TimerSeconds, votes.Voting, votes.VoteNotice, votes.CurrentOptions } : null,
         turnTimer = boundPlayer is null ? null : TimerText,
         meeting = owner is INetworkSetup { Parley: { } parley } ? new { stage = parley.Stage.ToString(), parley.Balance, parley.Notice } : null,

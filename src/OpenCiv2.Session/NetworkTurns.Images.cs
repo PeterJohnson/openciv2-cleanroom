@@ -4,10 +4,11 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
-    // Keep manual replacement at a host input boundary. A simultaneous player
-    // may still be editing its own records and the classic packet has no merge ID.
-    public bool CanResynchronize => Host && !Joining && !simultaneous && !Stopped && !Transferring &&
-        stage == Stage.Human && !runtime.HasPendingCommands && lobby.Count > 1;
+    // Simultaneous players can still be editing their own records. Publish at
+    // the next N03 human completion barrier after every movement diff arrives.
+    public bool ResynchronizationPending { get; private set; }
+    public string? ResynchronizationFailure { get; private set; }
+    public bool CanResynchronize => Host && !ResynchronizationPending && CanSave && lobby.Count > 1;
 
     public bool Resynchronize()
     {
@@ -15,6 +16,15 @@ public sealed partial class NetworkTurns
         {
             return false;
         }
+        ResynchronizationFailure = null;
+        if (!simultaneous)
+        { return SendWorld(); }
+        ResynchronizationPending = true;
+        return true;
+    }
+
+    private bool SendWorld()
+    {
         NetworkEvents.Capture(World.Events, events);
         image.Capture(runtime, events);
         if (!inbox.Send(255, image.Packet(ImageKind.Full)))

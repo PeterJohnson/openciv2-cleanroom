@@ -18,6 +18,7 @@ public interface INetworkSetup : IDisposable
     void Leave();
     LocalPasswordChange BeginPasswordChange();
     bool CanResynchronize { get; }
+    bool ResynchronizationPending { get; }
     bool Resynchronize();
     bool CanTransfer { get; }
     bool ScheduleTransfer();

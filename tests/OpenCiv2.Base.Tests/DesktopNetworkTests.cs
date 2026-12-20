@@ -1234,6 +1234,8 @@ public sealed class DesktopNetworkTests
                 }
                 else
                 {
+                    Assert.True(local.Resynchronize());
+                    Assert.True(local.ResynchronizationPending);
                     Assert.False(local.Resynchronize());
                 }
                 Move(first, local, second);
@@ -1323,6 +1325,23 @@ public sealed class DesktopNetworkTests
             if (turn == 1)
             {
                 Move(second, remote, first);
+            }
+            if (turn == 2 && !transfer && opponents == 0 && !assets)
+            {
+                Until(() => second.World.Multiplayer.Saved.Passwords[a.LocalCivilization] == "Example");
+                var folder = Directory.CreateTempSubdirectory("m6-guest-save-");
+                try
+                {
+                    var storage = new ClassicStorage(folder.FullName);
+                    Assert.Equal(CoreSaveStatus.Success, remote.SaveClassic("network.NET", storage, new(), new(6, 6)));
+                    var saved = ClassicFiles.DecodeStoredSave(File.ReadAllBytes(Path.Combine(folder.FullName, "network.NET")));
+                    Assert.Equal(b.LocalCivilization, saved.Multiplayer!.ResumeCiv);
+                    Reload(folder.FullName, saved, simultaneous, guestFile: true);
+                }
+                finally
+                {
+                    folder.Delete(true);
+                }
             }
             if (turn == 3 && opponents == 0)
             {
@@ -1528,9 +1547,27 @@ public sealed class DesktopNetworkTests
                 Assert.False(one.ObserveSinglePlayer()!.CanAdvance);
                 break;
             }
+            bool repair = local.ResynchronizationPending;
+            int full = dispatched[7];
+            if (repair)
+            {
+                Assert.Equal(1, turn);
+                second.World.Map.RememberedLayer(b.LocalCivilization)[0] ^= MapFeatures.Pollution;
+                second.World.Globals.GameOptions.Tutorial = true;
+            }
             Run(second, remote, NetworkTurns.EndTurn);
             Until(() => one.ObserveSinglePlayer()!.CanAdvance);
             Run(first, local, NetworkTurns.Advance);
+            if (repair)
+            {
+                Assert.False(local.ResynchronizationPending);
+                Assert.Null(local.ResynchronizationFailure);
+                Until(() => dispatched[7] > full);
+                Assert.Equal(full + 1, dispatched[7]);
+                Assert.Equal(first.World.Map.RememberedLayer(b.LocalCivilization)[0], second.World.Map.RememberedLayer(b.LocalCivilization)[0]);
+                Assert.True(second.World.Globals.GameOptions.Tutorial);
+                second.World.Globals.GameOptions.Tutorial = false;
+            }
             Assert.Equal(turn, local.CompletedRounds);
             Assert.Equal(turn, remote.CompletedRounds);
             if (prompts)
@@ -1919,7 +1956,7 @@ public sealed class DesktopNetworkTests
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
     }
 
-    private static void Reload(string directory, StoredSave saved, bool simultaneous)
+    private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Restored game", null, 0, 0, 0);
         using var first = new SessionRuntime(new(), new(19));
@@ -1955,18 +1992,27 @@ public sealed class DesktopNetworkTests
         a.Start();
         Until(() => b.Choosing);
         Assert.True(b.Restored);
-        a.Choose(saved.Multiplayer!.ResumeCiv, "Ada");
-        Until(() => a.CheckingPassword);
-        a.ReplyPassword("example");
-        Assert.True(a.WrongPassword);
-        a.ReplyPassword(null);
-        Assert.True(a.Choosing);
-        a.Choose(saved.Multiplayer!.ResumeCiv, "Ada");
-        Until(() => a.CheckingPassword);
-        a.ReplyPassword("Example");
-        Assert.False(a.CheckingPassword);
+        a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
+        if (!guestFile)
+        {
+            Until(() => a.CheckingPassword);
+            a.ReplyPassword("example");
+            Assert.True(a.WrongPassword);
+            a.ReplyPassword(null);
+            Assert.True(a.Choosing);
+            a.Choose(saved.Multiplayer!.ResumeCiv, "Ada");
+            Until(() => a.CheckingPassword);
+            a.ReplyPassword("Example");
+            Assert.False(a.CheckingPassword);
+        }
         Until(() => guest.Lobby.Claimed != 0);
-        b.Choose(b.Choices().First().Leader, "Lee");
+        b.Choose(b.Choices().First().Leader, guestFile ? "Ada" : "Lee");
+        if (guestFile)
+        {
+            Until(() => b.CheckingPassword);
+            b.ReplyPassword("Example");
+            Assert.False(b.CheckingPassword);
+        }
         Until(() => a.Ready && b.Ready);
         if (saved.Events != null)
         {
@@ -1983,10 +2029,10 @@ public sealed class DesktopNetworkTests
         b.Dispose();
         using var local = Play(first, host, a, random, () => now);
         using var remote = Play(second, guest, b, other, () => now);
-        void Advance(SessionRuntime runtime, NetworkTurns owner)
+        void Advance(SessionRuntime runtime, NetworkTurns owner, string command = NetworkTurns.Advance)
         {
             var player = owner.Player!;
-            var result = player.Submit(new(NetworkTurns.Advance, new([])));
+            var result = player.Submit(new(command, new([])));
             Until(() =>
             {
                 result = player.Result(result.Correlation.Command)!;
@@ -2007,6 +2053,31 @@ public sealed class DesktopNetworkTests
         }
         Assert.Equal(2, first.World.Globals.Turn);
         Assert.True(local.Player!.ObserveSinglePlayer()!.CanAct);
+        Assert.Equal(saved.Multiplayer.ResumeCiv, first.World.Multiplayer.LocalHuman);
+
+        // Resume both schedulers through the following round, including a
+        // saved guest acting as the new host with the later civilization ID.
+        Until(() =>
+        {
+            bool reached = true;
+            foreach (var (runtime, owner) in new[] { (first, local), (second, remote) })
+            {
+                var view = owner.Player!.ObserveSinglePlayer()!;
+                Assert.False(owner.Stopped);
+                if (view.CanAct && runtime.World.Globals.Turn == 3)
+                { continue; }
+                reached = false;
+                if (view.CanAct)
+                { Advance(runtime, owner, NetworkTurns.EndTurn); }
+                else if (view.CanAdvance)
+                { Advance(runtime, owner); }
+            }
+            return reached || !simultaneous && first.World.Globals.Turn == 3 &&
+                (local.CanSave || remote.CanSave);
+        });
+        Assert.Equal(3, first.World.Globals.Turn);
+        if (simultaneous)
+        { Assert.Equal(3, second.World.Globals.Turn); }
     }
 
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)
