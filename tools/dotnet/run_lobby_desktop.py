@@ -3,6 +3,7 @@ import argparse
 import ctypes
 import json
 from pathlib import Path
+import signal
 import socket
 import subprocess
 import time
@@ -66,9 +67,13 @@ def main():
     parser.add_argument('--reconnect', action='store_true', help='Stop the guest on turn two and reclaim its civilization from a fresh process')
     parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
     parser.add_argument('--reject', action='store_true', help='Reject the first registration and admit the second')
+    parser.add_argument('--cross-claims', action='store_true', help='Two guests claim one civilization before the host can reply. Use a 4000-pixel screen.')
+    parser.add_argument('--claim-timeout', action='store_true', help='Suspend the test host while the guest requests a civilization and verify timeout recovery')
     parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.cross_claims and (args.claim_timeout or args.claim_conflict):
+        parser.error('--cross-claims requires both guests to make their first request together')
     if args.test_password and not (args.save or args.resume_from or args.reconnect):
         parser.error('--test-password requires --save, --resume-from or --reconnect')
     if args.embassy:
@@ -202,14 +207,14 @@ def main():
         window = driver.window_for(process.pid)
         windows[role] = window
         driver.wait_placement(window)
-        driver.x.XMoveWindow(driver.display, window, 10 if role == "host" else 1300, 100)
+        driver.x.XMoveWindow(driver.display, window, {"host": 10, "join": 1300, "third": 2580}[role], 100)
         driver.x.XFlush(driver.display)
         driver.wait_placement(window)
         if args.retry and role == 'host':
             driver.click(window, control('network'))
             control('network-host')
             return
-        steps = ('network', 'network-' + role)
+        steps = ('network', 'network-host' if role == 'host' else 'network-join')
         if args.lan:
             steps = (('network', 'network-lan', 'network-host') if role == 'host'
                      else ('network', 'network-find', 'network-connect'))
@@ -260,6 +265,20 @@ def main():
 
         pickers[role] = choose_file
         for name in steps:
+            if args.cross_claims and name in ('network-join', 'network-find'):
+                # N01 promotion identifies the successor by its advertised address.
+                driver.activate(window)
+                driver.click(window, control('local-address'))
+                driver.chord('Control_L', 'a')
+                for char in ('127.0.0.2' if role == 'join' else '127.0.0.3'):
+                    driver.key('period' if char == '.' else char)
+                time.sleep(.3)
+            if role == 'third' and name in ('network-join', 'network-find'):
+                driver.activate(window)
+                driver.click(window, control('player-name'))
+                driver.chord('Control_L', 'a')
+                for letter in 'river':
+                    driver.key(letter)
             if args.restart and name == 'network-host':
                 with socket.socket() as occupied:
                     occupied.bind(('127.0.0.1', 4993))
@@ -339,6 +358,9 @@ def main():
         if args.reject_record:
             return
         launch('join')
+        if args.cross_claims:
+            controls['host']('network-start')
+            launch('third')
         time.sleep(2)
         def click(role, name):
             control = controls[role]
@@ -512,7 +534,68 @@ def main():
                 for char in text:
                     driver.key(char)
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'ruler.png')], check=True)
-        click('join', 'network-confirm')
+        if args.cross_claims:
+            click('third', 'network-profile')
+            for peer in ('join', 'third'):
+                controls[peer]('network-confirm')
+            # The host owns both requests. Leave both in its socket queues so
+            # the clients select against the same published lock mask.
+            host_process = active['host']
+            host_process.send_signal(signal.SIGSTOP)
+            try:
+                for peer in ('join', 'third'):
+                    click(peer, 'network-confirm')
+            finally:
+                host_process.send_signal(signal.SIGCONT)
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                requests = {peer: json.loads((root / (peer + '.json')).read_text())
+                            for peer in ('join', 'third')}
+                conflicts = [p for p, state in requests.items() if 'already chosen' in state.get('message', '')]
+                if conflicts:
+                    loser, = conflicts
+                    break
+            else:
+                raise TimeoutError('Neither guest reported a crossed claim')
+            (root / 'claims.json').write_text(json.dumps(requests))
+            assert not requests[loser]['controls']['network-confirm']['enabled']
+            driver.activate(windows[loser])
+            click(loser, 'network-tribes')
+            driver.key('Home')
+            click(loser, 'network-confirm')
+        if args.claim_timeout:
+            controls['join']('network-confirm')
+            limit = 15 if args.lan else 60
+            host_process = active['host']
+            host_process.send_signal(signal.SIGSTOP)
+            try:
+                started = time.monotonic()
+                click('join', 'network-confirm')
+                while time.monotonic() - started < limit + 10:
+                    time.sleep(.1)
+                    try:
+                        result = json.loads((root / 'join.json').read_text())
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        continue
+                    if result.get('message') != 'The host did not answer the civilization request.':
+                        continue
+                    elapsed = time.monotonic() - started
+                    assert limit <= elapsed < limit + 10, elapsed
+                    controls['join']('back')
+                    (root / 'claim-timeout.json').write_text(json.dumps(dict(elapsed=elapsed, guest=result)))
+                    subprocess.run(['import', '-window', str(windows['join']),
+                                    str(root / 'claim-timeout.png')], check=True, timeout=6)
+                    break
+                else:
+                    raise TimeoutError('The guest did not report an unanswered civilization request')
+            finally:
+                host_process.send_signal(signal.SIGCONT)
+            click('join', 'back')
+            controls['join']('network-host')
+            return
+        if not args.cross_claims:
+            click('join', 'network-confirm')
         if args.tutorial_loss:
             for role in windows:
                 controls[role]('network-continue')
@@ -565,6 +648,14 @@ def main():
         def read(role):
             return json.loads((root / (role + '.json')).read_text())
 
+        if args.cross_claims:
+            peers = {peer: read(peer)['play']['Civilization'] for peer in windows}
+            assert len(set(peers.values())) == 3, peers
+            assert all(not read(peer)['play']['Stopped'] for peer in windows)
+            (root / 'civilizations.json').write_text(json.dumps(peers))
+            if not args.transfer:
+                return
+
         def child_window(peer):
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
@@ -604,7 +695,7 @@ def main():
                         driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
 
-        if args.script_transfer or args.step_transfer:
+        if args.script_transfer or args.step_transfer or (args.cross_claims and args.transfer):
             def wait_for(role, predicate):
                 deadline = time.monotonic() + 20
                 while time.monotonic() < deadline:
@@ -622,6 +713,34 @@ def main():
                 driver.play_command(windows[role], lambda predicate: wait_for(role, predicate), command)
 
             ready('host', 1)
+            if args.cross_claims:
+                def seat(role):
+                    return read(role)['play']['Observation']['Observer']['Value']
+                guests = sorted(('join', 'third'), key=seat)
+                assert [seat(role) for role in guests] == [2, 3]
+                action('host', 'network.transfer')
+                if args.simultaneous:
+                    wait_for('host', lambda s: not s['play']['CanAct'])
+                    for peer in guests:
+                        ready(peer, 1)
+                        click(peer, 'end')
+                turn = 2 if args.simultaneous else 1
+                for peer in guests:
+                    state = ready(peer, turn)
+                    assert peers[peer] == state['play']['Civilization']
+                    assert not state['play']['Stopped']
+                    if peer == 'join':
+                        assert state['message'] == 'You are now hosting.', state['message']
+                    else:
+                        assert state['message'].startswith('New host · '), state['message']
+                    (root / f'{peer}-resumed.json').write_text(json.dumps(state))
+                    click(peer, 'end')
+                continued = ready(guests[0], turn + 1)
+                (root / 'continued.json').write_text(json.dumps(continued))
+                other = wait_for(guests[1], lambda s: s['play']['Turn'] == turn + 1)
+                assert not other['play']['Stopped']
+                (root / 'other-continued.json').write_text(json.dumps(other))
+                return
             if not args.simultaneous:
                 click('host', 'end')
             original = ready('join', 1)
