@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--drag', action='store_true', help='Hold each map drag past the N03 watchdog deadline and check capture release')
+    parser.add_argument('--turn-notice', action='store_true', help='Let the first local turn announcement expire on each desktop')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
     parser.add_argument('--scenario-reward', action='store_true', help='Exercise an every-turn JustOnce gift to the second civilization')
@@ -667,9 +668,11 @@ def main():
                     return chat
             raise TimeoutError(f'{peer} did not open its dialog')
 
+        notices = {}
         def ready(role, turn):
             deadline = time.monotonic() + 45
             answered = set()
+            placed = {}
             while time.monotonic() < deadline:
                 time.sleep(.15)
                 state = read(role)
@@ -677,6 +680,11 @@ def main():
                 if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
                 if play['CanAct'] and play['Turn'] == turn + turn_offset:
+                    if args.turn_notice and turn == 1:
+                        assert role in notices, (role, 'missing turn notice')
+                        assert notices[role]['elapsed'] >= 18, notices[role]
+                        notices[role].setdefault('closed', time.monotonic() - notices[role]['started'])
+                        (root / 'notices.json').write_text(json.dumps(notices))
                     if args.scenario_reward:
                         expected = 67 if role == 'join' else 50
                         assert play['Gold'] == expected, (role, play['Turn'], play['Civilization'], play['Gold'], expected)
@@ -686,11 +694,27 @@ def main():
                 for peer in windows:
                     observed = read(peer)
                     interaction = (observed.get('command') or {}).get('Interaction')
+                    if args.turn_notice and turn == 1:
+                        if 'it is your turn.' in (observed.get('visiblePrompt') or ''):
+                            if peer not in notices:
+                                notices[peer] = dict(started=time.monotonic(), elapsed=0)
+                                (root / f'{peer}-notice.json').write_text(json.dumps(observed))
+                            notice = notices[peer]
+                            notice['elapsed'] = time.monotonic() - notice['started']
+                            continue
+                        if peer in notices and 'closed' not in notices[peer]:
+                            notice = notices[peer]
+                            notice['closed'] = time.monotonic() - notice['started']
+                            (root / 'notices.json').write_text(json.dumps(notices))
                     if not interaction:
                         continue
                     key = (peer, interaction['Id']['Value'])
                     choices = observed.get('choices') or {}
                     if key not in answered and len(choices) == 1 and next(iter(choices.values())):
+                        if args.turn_notice and placed.get(key) != choices:
+                            # Expiry may replace a dialog before the next layout pass.
+                            placed[key] = choices
+                            continue
                         answered.add(key)
                         driver.activate(windows[peer])
                         driver.click(windows[peer], next(iter(choices.values())))
