@@ -28,6 +28,7 @@ def main():
     ballot.add_argument('--lose-guest', action='store_true', help='Stop the guest while the host awaits a timer vote')
     ballot.add_argument('--vote-timeout', action='store_true', help='Let both visible timer ballot windows expire')
     parser.add_argument('--double', action='store_true')
+    parser.add_argument('--reject-record', action='store_true', help='Check unsupported local replay recording before opening TCP/IP')
     parser.add_argument('--console', action='store_true', help='End turn two via the visible command console on both peers')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
@@ -87,6 +88,8 @@ def main():
     def launch(role):
         observation = root / (role + '.json')
         script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer or args.step_transfer else []
+        if args.reject_record:
+            script = ['--script', 'examples/automation/network-turn.lua', '--record', str(root / 'local.trace')]
         if args.script_transfer and role == 'join':
             script = ['--script', 'examples/automation/network-handoff.lua']
         if args.step_transfer and role == 'join':
@@ -138,7 +141,17 @@ def main():
                     return
             raise TimeoutError(f"Expected {prefix}, received {current['message']}")
 
-        def choose_scenario():
+        if args.reject_record:
+            driver.click(window, control('network'))
+            for side in ('host', 'join'):
+                driver.click(window, control('network-' + side))
+                expect_failure('Local replay recording cannot capture', side + '-record.png')
+                driver.click(window, control('home'))
+                driver.click(window, control('network'))
+            assert not (root / 'local.trace').exists()
+            return
+
+        def choose_file(path):
             driver.activate(window)
             driver.click(window, control('network-load'))
             deadline = time.monotonic() + 12
@@ -155,7 +168,7 @@ def main():
             driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
             driver.chord('Control_L', 'l')
             driver.chord('Control_L', 'a')
-            for char in str(scenario):
+            for char in str(path):
                 driver.key({'/': 'slash', '.': 'period', '-': 'minus'}.get(char, char))
             time.sleep(.5)
             driver.key('Return')
@@ -176,13 +189,17 @@ def main():
                 address('127.0.0.1')
             if name == 'network-host' and args.scenario_from:
                 if args.bad_rules:
+                    invalid = scenario.with_suffix('.oc2save')
+                    invalid.write_bytes(b'unsupported native container')
+                    choose_file(invalid)
+                    expect_failure('TCP/IP requires a classic', 'bad-save.png')
                     rules = scenario.parent / 'RULES.TXT'
                     valid = rules.read_bytes()
                     rules.write_text('@COSMIC\n3\n')
-                    choose_scenario()
+                    choose_file(scenario)
                     expect_failure('Cannot install RULES.TXT.', 'bad-rules.png')
                     rules.write_bytes(valid)
-                choose_scenario()
+                choose_file(scenario)
                 control('network-scenario-level')
                 subprocess.run(['import', '-window', str(window), str(root / 'briefing.png')], check=True)
                 continue
@@ -206,6 +223,8 @@ def main():
 
     try:
         launch('host')
+        if args.reject_record:
+            return
         launch('join')
         time.sleep(2)
         def click(role, name):

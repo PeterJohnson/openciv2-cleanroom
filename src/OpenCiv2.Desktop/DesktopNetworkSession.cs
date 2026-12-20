@@ -71,6 +71,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save, HashSet<string> chatProfiles,
         Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask)
     {
+        if (save != null && !Path.GetExtension(save).Equals(".NET", StringComparison.OrdinalIgnoreCase) &&
+            !Path.GetExtension(save).Equals(".SCN", StringComparison.OrdinalIgnoreCase))
+        { throw new InvalidDataException("TCP/IP requires a classic .NET game or .SCN scenario."); }
         this.attachTask = attachTask;
         this.directory = directory;
         profileName = name;

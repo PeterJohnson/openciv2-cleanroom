@@ -353,7 +353,11 @@ public static class DesktopHost
                 }
                 var chatProfiles = new HashSet<string>(StringComparer.Ordinal);
                 SeamApp.ConfigureNetwork((address, name, game, remote, now, lan, save) =>
-                    new DesktopNetworkSession(address, name, game, remote, now, lan, saveDirectory, save, chatProfiles, networkAutomation),
+                {
+                    if (singlePlayerReplay != null)
+                    { throw new ArgumentException("Local replay recording cannot capture TCP/IP sessions. Restart without --record."); }
+                    return new DesktopNetworkSession(address, name, game, remote, now, lan, saveDirectory, save, chatProfiles, networkAutomation);
+                },
                     (address, now) => new OpenCiv2.Platform.Native.DesktopDiscovery(address, now,
                         captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE")));
                 SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
