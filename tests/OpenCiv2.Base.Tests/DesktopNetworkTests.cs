@@ -735,10 +735,16 @@ public sealed partial class DesktopNetworkTests
     public void IncitedTransfer(bool simultaneous, bool byHost) =>
         RunGeneratedWorld(simultaneous, 0, attack: byHost ? 7 : 9, incite: true);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ConcurrentScenarioBindings(bool publishHostFirst) =>
+        RunGeneratedWorld(true, 0, assets: true, publishHostFirst: publishHostFirst);
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -2316,11 +2322,14 @@ public sealed partial class DesktopNetworkTests
             names[4] = "Café";
             names[5] = "";
             names[33] = "Treasurer";
+            var hostNames = names.ToArray();
+            if (publishHostFirst.HasValue)
+            { hostNames[1] = "Pine"; }
             first.World.Events.Collection.Install(new([
                 new(new(){Trigger=EventTrigger.Turn,Turn=1,Actions=new(){ChangeMoney=true,JustOnce=true,Text=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=37},new(names)),
                 new(new(){Trigger=EventTrigger.Turn,Turn=999},new(names)),
-                new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=a.LocalCivilization,WhomCiv=b.LocalCivilization,
-                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names)),
+                new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=a.LocalCivilization,WhomCiv=publishHostFirst.HasValue ? -2 : b.LocalCivilization,
+                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(hostNames)),
                 new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=-2,WhomCiv=-2,
                     Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=13},new(names))
             ]));
@@ -2390,6 +2399,48 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal("", state.Events.Collection.At(1).Strings[5].Value);
                     Assert.Equal("Treasurer", state.Events.Collection.At(1).Strings[33].Value);
                 }
+            }
+            if (publishHostFirst is bool sendHostFirst)
+            {
+                int hostCiv = a.LocalCivilization, guestCiv = b.LocalCivilization;
+                int hostGold = first.World.Civilizations[hostCiv].Gold;
+                int guestGold = second.World.Civilizations[guestCiv].Gold;
+                var hostEntries = new[] { first.World.Events.Collection.At(2), first.World.Events.Collection.At(3) };
+                var guestEntries = new[] { second.World.Events.Collection.At(2), second.World.Events.Collection.At(3) };
+                void Taken(NetworkTurns peer, string name, int winner, int loser)
+                {
+                    using var action = peer.Gameplay.Lifecycle.Triggers.BeginTaken(() => name, winner, loser, "concurrent/" + name);
+                    Assert.Null(action.Resume());
+                    Assert.NotNull(action.Result);
+                }
+                Taken(local, "Pine", hostCiv, guestCiv);
+                Taken(remote, "Oak", guestCiv, hostCiv);
+                Assert.True(hostEntries[0].Values.Actions.Consumed);
+                Assert.False(hostEntries[1].Values.Actions.Consumed);
+                Assert.False(guestEntries[0].Values.Actions.Consumed);
+                Assert.True(guestEntries[1].Values.Actions.Consumed);
+                int toHost = host.Inbox.Received(37), toGuest = guest.Inbox.Received(37);
+                (sendHostFirst ? local : remote).Synchronize();
+                (sendHostFirst ? remote : local).Synchronize();
+                Until(() => host.Inbox.Received(37) > toHost && guest.Inbox.Received(37) > toGuest);
+                foreach (var (state, entries) in new[] { (first.World, hostEntries), (second.World, guestEntries) })
+                {
+                    Assert.Same(entries[0], state.Events.Collection.At(2));
+                    Assert.Same(entries[1], state.Events.Collection.At(3));
+                    Assert.True(entries[0].Values.Actions.Consumed);
+                    Assert.True(entries[1].Values.Actions.Consumed);
+                    Assert.Equal(guestCiv, entries[0].Values.WhomCiv);
+                    Assert.Equal(guestCiv, entries[1].Values.WhoCiv);
+                    Assert.Equal(hostCiv, entries[1].Values.WhomCiv);
+                }
+                Taken(remote, "Pine", hostCiv, guestCiv);
+                Taken(local, "Oak", guestCiv, hostCiv);
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    Assert.Equal(hostGold + 13, state.Civilizations[hostCiv].Gold);
+                    Assert.Equal(guestGold + 17, state.Civilizations[guestCiv].Gold);
+                }
+                return;
             }
             if (diplomacy)
             {

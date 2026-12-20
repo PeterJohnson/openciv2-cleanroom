@@ -103,9 +103,31 @@ internal static class NetworkEvents
         return true;
     }
 
+    // Simultaneous actions on different records can cross in flight. An
+    // untouched selector pair is stale only if this very entry had that
+    // wildcard pair when installed. Never infer a wildcard from a peer.
+    internal sealed class Bindings
+    {
+        private readonly Dictionary<Event, (int Who, int Whom)> original = new();
+
+        public void Remember(EventState state)
+        {
+            original.Clear();
+            for (int i = 0; i < state.Collection.Count; i++)
+            {
+                var entry = state.Collection.At(i);
+                if (entry.Values.WhoCiv == -2 || entry.Values.WhomCiv == -2)
+                { original.Add(entry, (entry.Values.WhoCiv, entry.Values.WhomCiv)); }
+            }
+        }
+
+        public bool Unbound(Event entry, int who, int whom) =>
+            original.TryGetValue(entry, out var pair) && pair == (who, whom);
+    }
+
     // Compare the complete event definitions before changing anything. Keep
     // local identities, active continuations and all previously consumed bits.
-    internal static bool TryMergeReactive(EventState state, byte[] received)
+    internal static bool TryMergeReactive(EventState state, byte[] received, Bindings bindings)
     {
         byte[] expected = new byte[Size];
         Capture(state, expected);
@@ -123,6 +145,8 @@ internal static class NetworkEvents
             int who = bind && local.WhoCiv == -2 && (uint)record.WhoCiv < 8 ? record.WhoCiv : local.WhoCiv;
             int whom = bind && local.WhomCiv == -2 && (uint)record.WhomCiv < 8 ? record.WhomCiv : local.WhomCiv;
             bool consumed = local.Actions.JustOnce && (record.Actions & mask) != 0;
+            if (bind && !consumed && bindings.Unbound(state.Collection.At(i), record.WhoCiv, record.WhomCiv))
+            { record = record with { WhoCiv = local.WhoCiv, WhomCiv = local.WhomCiv }; }
             if (bind && (consumed || who != local.WhoCiv || whom != local.WhomCiv) && (who == -2 || whom == -2))
             { return false; }
             updates.Add((i, who, whom, consumed));
@@ -148,14 +172,14 @@ internal static class NetworkEvents
         return true;
     }
 
-    public static void Receive(EventState state, ReadOnlySpan<byte> pool, Message message, bool standalone = false)
+    public static void Receive(EventState state, ReadOnlySpan<byte> pool, Message message, Bindings? standalone = null)
     {
         var args = Messages.DecodeArguments(Messages.Encode(message)).Arguments;
         int count = args[1];
         int cursor = Start(count);
         if (args[0] == 0)
         { state.Loaded = false; return; }
-        if (standalone && state.Loaded && state.Collection.Count == count && TryMergeReactive(state, pool.ToArray()))
+        if (standalone != null && state.Loaded && state.Collection.Count == count && TryMergeReactive(state, pool.ToArray(), standalone))
         { return; }
         var entries = new EventInput[count];
         for (int i = 0; i < count; i++)
@@ -177,5 +201,6 @@ internal static class NetworkEvents
         }
         state.Collection.Install(new(entries));
         state.Loaded = true;
+        standalone?.Remember(state);
     }
 }

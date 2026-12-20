@@ -8,6 +8,7 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
+    private readonly NetworkEvents.Bindings eventBindings = new();
     private int eventPass;
     private bool pendingEventChanges;
     private readonly Dictionary<ushort, (LobbyPlayer Seat, byte[] Pool)> pendingPools = [];
@@ -49,7 +50,7 @@ public sealed partial class NetworkTurns
         }
         if (ReferenceEquals(pending.Seat, seat) && message.Arguments[0] == 1 &&
             message.Arguments[1] == World.Events.Collection.Count)
-        { NetworkEvents.TryMergeReactive(World.Events, pending.Pool); }
+        { NetworkEvents.TryMergeReactive(World.Events, pending.Pool, eventBindings); }
     }
 
     void INetworkDecisions.ScenarioLines(IReadOnlyList<string> lines)
@@ -121,6 +122,7 @@ public sealed partial class NetworkTurns
         if (child != null)
         { return new ScenarioTriggerOperation(child, recipient, presentation.Intelligence); }
         eventPass = 0;
+        eventBindings.Remember(World.Events);
         NetworkEvents.Capture(World.Events, events);
         // Section 23 has no difference mirror. Publish consumed actions before
         // another machine can save the world or take over as host.

@@ -105,6 +105,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         World.Globals.TurnCiv = (sbyte)Local;
         World.Multiplayer.PlayerCount = lobby.Count;
         image.Data[23].Backing.AsSpan(0, events.Length).CopyTo(events);
+        eventBindings.Remember(World.Events);
         image.Capture(runtime, events);
         Sections.AllocateMirror(image.Mirror, image.Data, Host);
         if (Host)
@@ -169,7 +170,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ReceiveGuestEvents(sender, packet);
                 break;
             case 37 when !Host && sender == 0:
-                NetworkEvents.Receive(World.Events, incomingEvents ?? events, packet, standalonePool);
+                NetworkEvents.Receive(World.Events, incomingEvents ?? events, packet, standalonePool ? eventBindings : null);
+                if (!standalonePool)
+                { eventBindings.Remember(World.Events); }
                 incomingEvents = null;
                 standalonePool = false;
                 break;
