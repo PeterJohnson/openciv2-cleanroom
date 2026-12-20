@@ -55,7 +55,8 @@ public sealed partial class NetworkTurns
         awaited = lobby.Count - 1;
         transfer = Transfer.Acks;
         TransferMessage = "Waiting for host transfer acknowledgements…";
-        inbox.Header(255, 14);
+        if (!inbox.Header(255, 14))
+        { FailTransfer("Host transfer failed while requesting acknowledgements."); }
     }
 
     private void AcceptTransfer()
@@ -67,7 +68,8 @@ public sealed partial class NetworkTurns
         inbox.ResetCount(22);
         inbox.ResetCount(4);
         Parley.Poll();
-        inbox.Header(0, 16);
+        if (!inbox.Header(0, 16))
+        { FailTransfer("Host transfer failed while acknowledging the request."); }
     }
 
     private void FailTransfer(string message = "Host transfer failed.")
@@ -138,7 +140,11 @@ public sealed partial class NetworkTurns
                     FailTransfer("No human players remain. Host transfer cancelled.");
                     return;
                 }
-                inbox.Header(255, 15);
+                if (!inbox.Header(255, 15))
+                {
+                    FailTransfer("Host transfer failed while confirming departure.");
+                    return;
+                }
                 World.Multiplayer.Saved.ResumeCiv = (byte)((World.Multiplayer.NetworkTurnCiv + 1) % 8);
                 if (!lobby.PromoteFirstRemote())
                 {
@@ -146,15 +152,27 @@ public sealed partial class NetworkTurns
                     return;
                 }
                 image.Capture(runtime, events);
-                image.Changes.Send(lobby.Count, true, false, 2, 0, () => 0, bytes => inbox.Send(255, bytes), _ => { });
-                inbox.Header(255, 22);
-                lobby.PublishList();
+                // N02 advances the mirror even on failure. Complete the scan
+                // but do not authorize promotion after a missing state update.
+                bool sent = true;
+                image.Changes.Send(lobby.Count, true, false, 2, 0, () => 0,
+                    bytes => sent &= inbox.Send(255, bytes), _ => { });
+                if (!sent || !inbox.Header(255, 22) || !lobby.PublishList())
+                {
+                    FailTransfer("Host transfer failed while sending the new game state.");
+                    return;
+                }
                 transferFlush = inbox.BeginFlush(now, 60000);
                 transfer = Transfer.Drain;
                 return;
             case Transfer.Drain:
-                if (transferFlush!.Poll(now) != null)
+                if (transferFlush!.Poll(now) is int pending)
                 {
+                    if (pending != 0)
+                    {
+                        FailTransfer("Host transfer failed while waiting for outgoing data.");
+                        return;
+                    }
                     TransferMessage = "Host transfer sent.";
                     transfer = Transfer.None;
                     RequestStop();
@@ -252,15 +270,21 @@ public sealed partial class NetworkTurns
                     FinishTransfer();
                     return;
                 }
-                NetworkWorldImage.SendOptions(runtime, inbox, 255);
-                lobby.PublishList();
+                if (!NetworkWorldImage.SendOptions(runtime, inbox, 255) || !lobby.PublishList())
+                {
+                    FailTransfer("Host transfer failed while publishing the new roster.");
+                    return;
+                }
                 transferFlush = inbox.BeginFlush(now, 60000);
                 transfer = Transfer.Publish;
                 return;
             case Transfer.Publish:
-                if (transferFlush!.Poll(now) != null)
+                if (transferFlush!.Poll(now) is int remaining)
                 {
-                    FinishTransfer();
+                    if (remaining != 0)
+                    { FailTransfer("Host transfer failed while waiting for the new roster to send."); }
+                    else
+                    { FinishTransfer(); }
                 }
                 return;
         }

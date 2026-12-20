@@ -91,6 +91,13 @@ public sealed partial class DesktopNetworkTests
                 () => { }, () => { }, () => { }, () => { }, () => { });
             Lobby = new(Inbox, host, host ? "127.0.0.1" : address, host ? "Ada" : name)
             {
+                Reopen = (address, _) =>
+                {
+                    if (address != null)
+                    { return false; }
+                    Transport.Initialize(true);
+                    return true;
+                },
                 PollMessages = count => Inbox.Poll(count, false, services),
                 Information = () => new("127.0.0.1", "Simulated game", "Ada") { Open = 1, Width = 80, Height = 50 }
             };
@@ -371,7 +378,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(2, lobby.Count);
     }
 
-    private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false);
+    private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false, bool Successor = false);
 
     [Theory]
     [InlineData(40)]
@@ -380,6 +387,13 @@ public sealed partial class DesktopNetworkTests
     [InlineData(9)]
     public void RejectRunningProfilePacket(int kind) =>
         RunProvider(false, rejectJoin: new((uint)kind, Profile: true));
+
+    [Theory]
+    [InlineData(51)]
+    [InlineData(4)]
+    [InlineData(0)]
+    public void RejectSuccessorPublication(int kind) =>
+        RunProvider(false, rejectJoin: new((uint)kind, Successor: true));
 
     [Fact]
     public void JoinSucceedsWhenExistingPeerRejectsReady() =>
@@ -393,10 +407,28 @@ public sealed partial class DesktopNetworkTests
     public void RejectEventRelink(bool simultaneous, bool resync) =>
         RunProvider(simultaneous, rejectRelink: resync);
 
+    [Theory]
+    [InlineData(false, 14)]
+    [InlineData(false, 16)]
+    [InlineData(false, 15)]
+    [InlineData(false, 21)]
+    [InlineData(false, 22)]
+    [InlineData(false, 4)]
+    [InlineData(false, 0)]
+    [InlineData(true, 14)]
+    [InlineData(true, 16)]
+    [InlineData(true, 15)]
+    [InlineData(true, 21)]
+    [InlineData(true, 22)]
+    [InlineData(true, 4)]
+    [InlineData(true, 0)]
+    public void RejectTransferPacket(bool simultaneous, int kind) =>
+        RunProvider(simultaneous, rejectTransfer: (uint)kind);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
-        bool? rejectRelink = null)
+        bool? rejectRelink = null, uint? rejectTransfer = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -724,17 +756,63 @@ public sealed partial class DesktopNetworkTests
             int ready = guest.Inbox.Received(156);
             var failing = rejectJoin.Existing ? host.Output : link;
             failing.Immediate = true;
-            failing.RejectKind = rejectJoin.Kind;
+            if (!rejectJoin.Successor)
+            { failing.RejectKind = rejectJoin.Kind; }
             setup.Choose(seat, "Pat");
             JoinUntil(() => failing.RejectKind == null && !local.Joining &&
                 guest.Inbox.Received(102) > releases && (setup.Ready || candidate.Inbox.Received(11) > 0));
-            Assert.Equal(rejectJoin.Existing, setup.Ready);
-            Assert.Equal(rejectJoin.Existing ? 1 : 0, candidate.Inbox.Received(156));
+            bool admitted = rejectJoin.Existing || rejectJoin.Successor;
+            Assert.Equal(admitted, setup.Ready);
+            Assert.Equal(admitted ? 1 : 0, candidate.Inbox.Received(156));
             Assert.Equal(holds + 1, guest.Inbox.Received(101));
             Assert.Equal(releases + 1, guest.Inbox.Received(102));
             Assert.False(remote.Joining);
             Assert.False(local.Stopped || remote.Stopped);
             Assert.False(host.Transport.InFlush);
+            if (rejectJoin.Successor)
+            {
+                // Drive the successor through the old host's N01 control
+                // sequence, then reconnect the third peer on its new stream.
+                Assert.True(host.Inbox.Header(1, 14));
+                JoinUntil(() => remote.Transferring);
+                Assert.True(host.Inbox.Header(1, 15));
+                Assert.True(host.Lobby.PromoteFirstRemote());
+                Assert.True(host.Inbox.Header(1, 22));
+                Assert.True(host.Lobby.PublishList());
+                JoinUntil(() => second.World.Multiplayer.NetworkHost);
+                Assert.Equal(1, guest.Lobby.Awaited);
+                var renewed = new SimulatedStream { Immediate = true };
+                candidate.Transport.Initialize(false);
+                candidate.Transport.Connect(candidate.Output, tick, 60000);
+                Assert.Equal(1, guest.Transport.BeginAccept(renewed, tick));
+                tick += 500;
+                guest.Transport.FinishAccept(tick);
+                if (rejectJoin.Kind == 0)
+                {
+                    renewed.Immediate = false;
+                    renewed.Held = true;
+                }
+                else
+                { renewed.RejectKind = rejectJoin.Kind; }
+                for (int i = 0; i < 100 && remote.Transferring; i++)
+                {
+                    tick++;
+                    renewed.Deliver(candidate.Transport, 0, tick);
+                    candidate.Transport.Writable(0);
+                    candidate.Output.Deliver(guest.Transport, 1, tick);
+                    guest.Lobby.PollMessages!(1);
+                    remote.PumpClock();
+                    if (guest.Transport.InFlush)
+                    { tick += 60000; }
+                }
+                Assert.Equal(0, guest.Lobby.Awaited);
+                Assert.Equal(2, guest.Lobby.Count);
+                Assert.Null(renewed.RejectKind);
+                Assert.True(remote.Stopped);
+                Assert.False(remote.Transferring || guest.Transport.InFlush);
+                Assert.Contains("failed", remote.TransferMessage);
+                return;
+            }
             if (rejectJoin.Existing)
             {
                 Assert.Equal(ready, guest.Inbox.Received(156));
@@ -989,6 +1067,58 @@ public sealed partial class DesktopNetworkTests
             if (signal != 0)
             { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
+        }
+        if (rejectTransfer is { } kind)
+        {
+            var failing = kind == 16 ? guest.Output : host.Output;
+            var owner = kind == 16 ? remote : local;
+            bool scheduled = false, armed = false;
+            Until(() =>
+            {
+                if (!armed && (kind is 14 or 16 ? scheduled : local.Transferring))
+                {
+                    armed = true;
+                    if (kind == 0)
+                    { failing.Held = true; }
+                    else
+                    {
+                        failing.Immediate = true;
+                        failing.RejectKind = kind;
+                    }
+                }
+                if (kind == 0 && armed && host.Transport.InFlush)
+                { tick += 60000; }
+                foreach (var (runtime, turns) in new[] { (first, local), (second, remote) })
+                {
+                    turns.PumpClock();
+                    if (owner.Stopped)
+                    { return true; }
+                    if (scheduled && (local.Transferring || remote.Transferring))
+                    { continue; }
+                    var view = turns.Player!.ObserveSinglePlayer()!;
+                    if (view.CanAct)
+                    {
+                        if (turns == local && !scheduled)
+                        {
+                            Assert.True(local.ScheduleTransfer());
+                            scheduled = true;
+                            if (kind is 14 or 16)
+                            { return false; }
+                        }
+                        Advance(runtime, turns, NetworkTurns.EndTurn);
+                    }
+                    else if (view.CanAdvance)
+                    { Advance(runtime, turns, NetworkTurns.Advance); }
+                }
+                return false;
+            });
+            Assert.True(armed);
+            Assert.Null(failing.RejectKind);
+            Assert.False(owner.Transferring);
+            Assert.False(host.Transport.InFlush || guest.Transport.InFlush);
+            Assert.Contains("failed", owner.TransferMessage);
+            Assert.False(second.World.Multiplayer.NetworkHost);
+            return;
         }
         if (rejectRelink is { } resync)
         {
