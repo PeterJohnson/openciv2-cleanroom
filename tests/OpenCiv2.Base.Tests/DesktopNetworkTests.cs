@@ -112,6 +112,52 @@ public sealed class DesktopNetworkTests
         Assert.Equal(1, host.Peers.Count);
     }
 
+    [Fact]
+    public void FindLanGameJoinAndExpire()
+    {
+        var destination = new IPEndPoint(IPAddress.Loopback, 0);
+        using var search = new DesktopDiscovery("127.0.0.1", 0, 0, destination);
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0,
+            lan: true, destination: new(IPAddress.Loopback, search.Port));
+        destination.Port = host.DiscoveryPort;
+        Assert.Null(search.Poll(49));
+        Assert.Null(search.Poll(50));
+        var watch = Stopwatch.StartNew();
+        GameAdvertisement WaitForListing(uint time)
+        {
+            while (true)
+            {
+                Assert.True(watch.ElapsedMilliseconds < 5000, "Discovery timeout");
+                host.Pump(time);
+                if (search.Poll(time) is { } changed)
+                {
+                    return Assert.Single(changed).Info;
+                }
+                Thread.Yield();
+            }
+        }
+        var info = WaitForListing(50);
+        Assert.Equal("Test game", info.Game);
+        Assert.True(info.Selectable());
+        using var client = new DesktopLobby("127.0.0.1", "Lee", "", info.Address, 50, host.Port, 0, lan: true);
+        while (client.Answer == null)
+        {
+            Assert.True(watch.ElapsedMilliseconds < 5000, "ServerAnswer timeout");
+            uint now = 50 + (uint)watch.ElapsedMilliseconds;
+            host.Pump(now);
+            client.Pump(now);
+            Thread.Yield();
+        }
+        Assert.Equal("Ada", client.Answer.Host);
+        host.Phase = 1;
+        Assert.Null(search.Poll(1050));
+        Assert.False(WaitForListing(1050).Selectable());
+        host.Lobby.Handoff = true;
+        Assert.Null(search.Poll(16050));
+        host.Pump(16050);
+        Assert.Empty(search.Poll(16300)!);
+    }
+
     // N01 §§3–7. The same direct IPv4 path as the title menu.
     [Fact]
     public void DirectLobbyExchangesPlayerNodeAndServerAnswer()

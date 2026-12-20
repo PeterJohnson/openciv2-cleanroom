@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
     root = args.output.resolve()
@@ -54,7 +55,11 @@ def main():
         driver.x.XMoveWindow(driver.display, window, 10 if role == "host" else 1300, 100)
         driver.x.XFlush(driver.display)
         driver.wait_placement(window)
-        for name in ('network', 'network-' + role):
+        steps = ('network', 'network-' + role)
+        if args.lan:
+            steps = (('network', 'network-lan', 'network-host') if role == 'host'
+                     else ('network', 'network-find', 'network-connect'))
+        for name in steps:
             control(name)
             time.sleep(.3)
             driver.click(window, control(name))

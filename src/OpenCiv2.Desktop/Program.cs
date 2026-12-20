@@ -350,8 +350,10 @@ public static class DesktopHost
                         };
                     }
                 }
-                SeamApp.ConfigureNetwork((address, name, game, remote, now) =>
-                    new DesktopNetworkSession(address, name, game, remote, now));
+                SeamApp.ConfigureNetwork((address, name, game, remote, now, lan) =>
+                    new DesktopNetworkSession(address, name, game, remote, now, lan),
+                    (address, now) => new OpenCiv2.Platform.Native.DesktopDiscovery(address, now,
+                        captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE")));
                 SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {

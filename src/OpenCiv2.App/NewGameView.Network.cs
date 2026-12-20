@@ -1,6 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using OpenCiv2.Network;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
@@ -16,12 +17,17 @@ public interface INetworkSetup : IDisposable
 }
 
 public delegate INetworkSetup OpenDesktopLobby(
-    string address, string player, string game, string? host, uint now);
+    string address, string player, string game, string? host, uint now, bool lan);
 
 public sealed partial class SeamApp
 {
     internal static OpenDesktopLobby? OpenLobby { get; private set; }
-    public static void ConfigureNetwork(OpenDesktopLobby? open) => OpenLobby = open;
+    internal static Func<string, uint, IGameSearch>? Search { get; private set; }
+    public static void ConfigureNetwork(OpenDesktopLobby? open, Func<string, uint, IGameSearch> search)
+    {
+        OpenLobby = open;
+        Search = search;
+    }
 }
 
 internal sealed partial class NewGameView
@@ -58,15 +64,97 @@ internal sealed partial class NewGameView
         var target = Input("host-address", "Host IPv4 address for joining", "127.0.0.1");
         var status = new TextBlock { Foreground = DesktopTheme.Ink, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         body.Children.Add(status);
-        Button("network-host", "Host", () => Enter(true));
+        var lan = new CheckBox { Content = "Advertise this host on the LAN", Foreground = DesktopTheme.Ink };
+        controls.Add("network-lan", lan);
+        body.Children.Add(lan);
+        Button("network-host", "Host", () => Enter(true, lan.IsChecked == true));
         Button("network-join", "Join", () => Enter(false));
+        Button("network-find", "Find LAN games", Browse);
         Button("home", "Back", Home);
 
-        void Enter(bool host)
+        void Browse()
+        {
+            if (string.IsNullOrWhiteSpace(name.Text) || name.Text.Length > 23 || name.Text.Any(c => c > 255))
+            {
+                status.Text = "Enter a player name up to 23 characters.";
+                return;
+            }
+            IGameSearch search;
+            try
+            {
+                search = SeamApp.Search!(address.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount));
+            }
+            catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException)
+            {
+                status.Text = e.Message;
+                return;
+            }
+            lobbyOwner = search;
+            body.Children.Remove(status);
+            Reset("LAN games", "Choose a game on your local network.");
+            var list = new ListBox { Height = 220 };
+            controls.Add("network-games", list);
+            body.Children.Add(list);
+            status.Text = "Searching…";
+            body.Children.Add(status);
+            GameAdvertisement[] games = [];
+            GameAdvertisement? Selected() => list.SelectedIndex is int i && i >= 0 && i < games.Length ? games[i] : null;
+            Button("network-connect", "Join game", () =>
+            {
+                if (Selected() is { } gameInfo && gameInfo.Selectable() && gameInfo.Version == GameAdvertisement.ClassicVersion)
+                {
+                    target.Text = gameInfo.Address;
+                    CloseLobby();
+                    Enter(false, true);
+                }
+            });
+            Button("back", "Back", NetworkPage);
+            void Update()
+            {
+                var selected = Selected();
+                controls["network-connect"].IsEnabled = selected?.Selectable() == true && selected.Version == GameAdvertisement.ClassicVersion;
+                status.Text = selected == null ? "Searching…" :
+                    $"{selected.Address} · {selected.Width / 2} × {selected.Height} · {selected.Version}\n" +
+                    (selected.Selectable() ? "Open" : "Closed or full");
+            }
+            list.SelectionChanged += (_, _) => Update();
+            Update();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+            lobbyTimer = timer;
+            timer.Tick += (_, _) =>
+            {
+                try
+                {
+                    if (timer != lobbyTimer || search.Poll(unchecked((uint)Environment.TickCount)) is not { } entries)
+                    {
+                        return;
+                    }
+                    var selected = Selected();
+                    var updated = entries.Select(entry => entry.Info).ToArray();
+                    if (games.SequenceEqual(updated))
+                    {
+                        return;
+                    }
+                    games = updated;
+                    list.ItemsSource = games.Select(g => $"{g.Game} · {g.Host}").ToArray();
+                    int old = Array.FindIndex(games, g => g.Game == selected?.Game && g.Host == selected.Host);
+                    list.SelectedIndex = games.Length == 0 ? -1 : Math.Max(0, old);
+                    Update();
+                }
+                catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or ArgumentException)
+                {
+                    CloseLobby();
+                    status.Text = e.Message;
+                }
+            };
+            timer.Start();
+        }
+
+        void Enter(bool host, bool localNetwork = false)
         {
             string player = name.Text?.Trim() ?? "";
             string title = game.Text?.Trim() ?? "";
-            if (player.Length is 0 or > 23 || (host && title.Length == 0) || player.Any(c => c > 255) || title.Any(c => c > 255))
+            if (player.Length is 0 or > 23 || (host && title.Length == 0) || player.Any(c => c > 255) || (host && title.Any(c => c > 255)))
             {
                 status.Text = "Enter a player name up to 23 characters and a game name for hosting.";
                 return;
@@ -74,10 +162,10 @@ internal sealed partial class NewGameView
             try
             {
                 var connection = SeamApp.OpenLobby!(address.Text?.Trim() ?? "", player, title,
-                    host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount));
+                    host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount), localNetwork);
                 lobbyOwner = connection;
                 body.Children.Remove(status);
-                Reset(host ? title : "Joining game", "TCP/IP · Internet");
+                Reset(host ? title : "Joining game", localNetwork ? "TCP/IP · LAN" : "TCP/IP · Internet");
                 status.Text = "Opening connection…";
                 body.Children.Add(status);
                 var setup = connection.Setup;

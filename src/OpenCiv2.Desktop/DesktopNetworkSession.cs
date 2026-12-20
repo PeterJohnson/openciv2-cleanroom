@@ -18,12 +18,12 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     private readonly SessionRuntime runtime;
     public NetworkStart Setup { get; }
 
-    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now)
+    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan)
     {
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
         connection = new(address, name, game, remote, now,
-            captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE"));
+            captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE"), lan: lan);
         runtime = new(new(), new(1));
         try
         {
@@ -40,6 +40,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
 
     public string? Pump(uint now)
     {
+        connection.Phase = (short)Setup.Phase;
         string? status = connection.Pump(now);
         if (status == null || connection.Error != null)
         {

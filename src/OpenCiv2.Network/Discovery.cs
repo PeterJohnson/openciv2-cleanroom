@@ -213,3 +213,9 @@ public sealed class Discovery(string address, MessageSendState sequence, Broadca
         }
     }
 }
+
+public interface IGameSearch : IDisposable
+{
+    /// <summary>Returns a new snapshot only when the game list changed.</summary>
+    IReadOnlyList<Discovery.Entry>? Poll(uint now);
+}

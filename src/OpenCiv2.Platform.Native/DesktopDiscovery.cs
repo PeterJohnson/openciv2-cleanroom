@@ -1,0 +1,56 @@
+using System.Net;
+using OpenCiv2.Base;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Platform.Native;
+
+/// <summary>N01 §5. The LAN search owns only a UDP endpoint. Release it before opening the selected game.</summary>
+public sealed class DesktopDiscovery : IGameSearch
+{
+    private readonly DesktopNetwork network;
+    private readonly Discovery list;
+    private uint next;
+    public int Port => network.DiscoveryPort;
+    internal static string LocalAddress(string address)
+    {
+        var ip = IPAddress.Parse(address);
+        return ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+            ? ip.ToString() : throw new FormatException("Enter a local IPv4 address.");
+    }
+
+    // A game advertising a loopback address is reachable only on this machine.
+    internal static IPEndPoint? LocalBroadcast(string address, int port) =>
+        IPAddress.IsLoopback(IPAddress.Parse(address)) ? new(IPAddress.Parse("127.255.255.255"), port) : null;
+
+    public DesktopDiscovery(string address, uint now, int port = 4994, IPEndPoint? destination = null,
+        string? captureDirectory = null)
+    {
+        address = LocalAddress(address);
+        destination ??= LocalBroadcast(address, port);
+        network = new(false, discoveryPort: port, captureDirectory: captureDirectory);
+        list = new(address, new(), (bytes, _) => network.Broadcast(0, bytes.ToArray(), destination)) { Listing = true };
+        network.BroadcastReceived += (_, packet) => list.Receive(packet.Payload.ToArray(), ticks);
+        next = unchecked(now + 50);
+    }
+
+    private uint ticks;
+    public IReadOnlyList<Discovery.Entry>? Poll(uint now)
+    {
+        ticks = Arithmetic.GameTicksFromMilliseconds(now);
+        network.Pump(now);
+        if (unchecked((int)(now - next)) >= 0)
+        {
+            next = unchecked(now + 250);
+            list.Search();
+            list.Expire(ticks, 15);
+        }
+        if (!list.Dirty)
+        {
+            return null;
+        }
+        list.Dirty = false;
+        return list.Games.ToArray();
+    }
+
+    public void Dispose() => network.Dispose();
+}
