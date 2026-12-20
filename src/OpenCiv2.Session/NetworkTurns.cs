@@ -239,6 +239,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
                 { SpyReport(popup); }
+                else if (popup.Arguments[0] is 45 or 46)
+                { ReceiveCombatTreaty(popup); }
                 else if (popup.Arguments[0] == 34)
                 { Deserted(popup); }
                 else if (popup.Arguments[0] is >= 85 and <= 91)

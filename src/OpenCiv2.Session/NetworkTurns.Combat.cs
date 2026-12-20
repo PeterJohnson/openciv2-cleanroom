@@ -1,4 +1,5 @@
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Network;
@@ -7,6 +8,19 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
+    void INetworkDecisions.CombatTreaty(CombatTreatyNotice warning) =>
+        SendText(warning.Recipient, warning.Kind == CombatTreatyNoticeKind.BreakCeasefire ? 45 : 46,
+            warning.Unit.Slot.Value, 0, [warning.AttackerName]);
+
+    private void ReceiveCombatTreaty(ArgumentMessage message)
+    {
+        if (!ReadText(message, 1, false, out var text, out _))
+        { return; }
+        var kind = message.Arguments[0] == 45 ? CombatTreatyNoticeKind.BreakCeasefire : CombatTreatyNoticeKind.SneakAttack;
+        QueuePopup(() => new EventText(new(Local,
+            new([SinglePlayerCombatPresentation.TreatyText(Current(), kind, text[0])])), recipient));
+    }
+
     private void CombatPacket(int viewer, uint kind, int[] fields, byte[]? payload = null)
     {
         int slot = lobby.Mappings[viewer];

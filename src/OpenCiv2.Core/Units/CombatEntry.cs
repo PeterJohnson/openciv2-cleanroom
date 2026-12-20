@@ -124,8 +124,12 @@ public sealed partial class CombatEntry(GameState world, RuleState ruleState, Co
             {
                 var live = world.Civilizations[e].Treaties[c];
                 bool ceasefire = live.Ceasefire && !live.Peace;
-                notice(new(ceasefire ? CombatTreatyNoticeKind.BreakCeasefire : CombatTreatyNoticeKind.SneakAttack,
-                    e, c, new(combat.Attacker, Unit(combat.Attacker).Token), ceasefire ? CivilizationText.Plural(world, ruleState, c) : CivilizationText.Adjective(world, ruleState, c)));
+                var warning = new CombatTreatyNotice(ceasefire ? CombatTreatyNoticeKind.BreakCeasefire : CombatTreatyNoticeKind.SneakAttack,
+                    e, c, new(combat.Attacker, Unit(combat.Attacker).Token), ceasefire ? CivilizationText.Plural(world, ruleState, c) : CivilizationText.Adjective(world, ruleState, c));
+                if (world.NetworkDecisions is { } network && e != world.Multiplayer.LocalHuman)
+                { network.CombatTreaty(warning); }
+                else
+                { notice(warning); }
             }
             attack = unchecked(attack * 2);
             world.Civilizations[e].LastContactTurn[c] = world.Globals.Turn;

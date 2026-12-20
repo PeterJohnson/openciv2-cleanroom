@@ -145,12 +145,13 @@ public sealed partial class SinglePlayerCombatPresentation(
         NuclearNoticeKind.Intercepted => MovementText.Read(Current, MovementTextKind.NuclearIntercepted, $"The nuclear attack was intercepted by the defenses of {notice.Name}.", new(Name: notice.Name)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
-    public void Treaty(CombatTreatyNotice notice) => Tell(notice.Recipient, notice.Kind switch
+    public void Treaty(CombatTreatyNotice notice) => Tell(notice.Recipient, TreatyText(Current, notice.Kind, notice.AttackerName));
+    internal static string TreatyText(OperationContext context, CombatTreatyNoticeKind kind, string name) => kind switch
     {
-        CombatTreatyNoticeKind.SneakAttack => MovementText.Read(Current, MovementTextKind.TreatySneakAttack, $"The {notice.AttackerName} have launched a sneak attack.", new(Winner: notice.AttackerName)),
-        CombatTreatyNoticeKind.BreakCeasefire => MovementText.Read(Current, MovementTextKind.TreatyBreakCeasefire, $"The {notice.AttackerName} have broken the ceasefire by attacking.", new(Winner: notice.AttackerName)),
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+        CombatTreatyNoticeKind.SneakAttack => MovementText.Read(context, MovementTextKind.TreatySneakAttack, $"The {name} have launched a sneak attack.", new(Winner: name)),
+        CombatTreatyNoticeKind.BreakCeasefire => MovementText.Read(context, MovementTextKind.TreatyBreakCeasefire, $"The {name} have broken the ceasefire by attacking.", new(Winner: name)),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
     public void Promotion(CombatPromotionNotice notice) => Tell(notice.Owner, MovementText.Read(Current, MovementTextKind.Promotion, $"Your {notice.Name} has become a veteran.", new(Name: notice.Name)));
     public void Notice(CombatFinalNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {

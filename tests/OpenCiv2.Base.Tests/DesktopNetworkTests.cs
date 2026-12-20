@@ -480,6 +480,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 0, false, false, 33)]
+    [InlineData(true, 0, false, false, 34)]
+    [InlineData(false, 0, false, false, 36)]
+    [InlineData(true, 0, false, false, 35)]
     [InlineData(false, 0, false, false, 31)]
     [InlineData(true, 0, false, false, 31)]
     [InlineData(false, 0, false, false, 32)]
@@ -878,7 +882,8 @@ public sealed partial class DesktopNetworkTests
         {
             bool byHost = attack % 2 == 1;
             bool bribe = attack is 5 or 6;
-            bool sabotage = attack >= 13, survives = attack is 13 or 14;
+            bool treaty = attack is >= 33 and <= 36;
+            bool sabotage = attack is >= 13 and <= 16, survives = attack is 13 or 14;
             var refuge = new MapPoint(20, 20);
             bool loses = attack is 3 or 4;
             var acting = byHost ? local : remote;
@@ -936,7 +941,8 @@ public sealed partial class DesktopNetworkTests
                 side.World.Civilizations[attacker].Treaties[defender].Contact = true;
                 side.World.Civilizations[defender].Treaties[attacker].Contact = true;
                 side.World.Civilizations[attacker].Treaties[defender].War = true;
-                side.World.Civilizations[defender].Treaties[attacker].War = true;
+                side.World.Civilizations[defender].Treaties[attacker].War = !treaty;
+                side.World.Civilizations[defender].Treaties[attacker].Ceasefire = attack is 35 or 36;
             }
             local.Synchronize();
             Until(() => second.World.Entities.Units.Live(slot));
@@ -1035,6 +1041,23 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal((byte?)attacker, side.World.Map.UnitOwner(target));
                 }
                 return;
+            }
+            if (treaty)
+            {
+                Until(() => dispatched[106] > popups);
+                var victim = (byHost ? remote : local).Player!;
+                var read = victim.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    (byHost ? second : first).AdvanceOne();
+                    read = victim.Result(read.Correlation.Command)!;
+                    Assert.False(read.Status.Terminal(), read.Code);
+                    return read.Interaction != null;
+                });
+                Assert.Contains(attack >= 35 ? "ceasefire" : "sneak attack", read.Interaction!.Spec.Prompt);
+                Assert.True(victim.Reply(read.Interaction.Id, 0).Accepted);
+                Assert.False(victim.Reply(read.Interaction.Id, 0).Accepted);
+                Assert.Equal(before, observerRandom.Draws);
             }
             Assert.True(attackerRandom.Draws > attackStart);
             if (loses)
@@ -1268,7 +1291,7 @@ public sealed partial class DesktopNetworkTests
             bool partisans = attack is 31 or 32;
             if (partisans)
             { attack = attack == 31 ? 7 : 9; }
-            if (attack is >= 7 and <= 12 or >= 17)
+            if (attack is >= 7 and <= 12 or >= 17 and <= 32)
             {
                 bool byHost = attack <= 8 || attack == 11 || attack >= 17 && attack % 2 == 1;
                 bool spy = attack >= 11;
