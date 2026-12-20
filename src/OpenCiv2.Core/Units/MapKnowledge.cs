@@ -29,7 +29,15 @@ public static class MapKnowledge
         }
     }
 
-    // C01 and W04 use direct W01 setters outside revelation batches.
+    // Direct W01 setters outside revelation batches.
+    internal static void ChangeOwner(GameState world, MapPoint point, int owner)
+    {
+        if (world.NetworkMovement is { } network)
+        { network.ChangeOwner(point, owner); }
+        else
+        { world.Map.Mutate(new TileChange.Owner(point, unchecked((byte)owner)), true); }
+    }
+
     internal static void ChangeFeatures(GameState world, MapPoint point, MapFeatures features, bool set)
     {
         var change = new TileChange.Features(point, features, set);

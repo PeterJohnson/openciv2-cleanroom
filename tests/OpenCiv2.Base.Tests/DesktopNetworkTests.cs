@@ -1245,12 +1245,21 @@ public sealed partial class DesktopNetworkTests
                 }
                 var viewer = runtime == first ? remote : local;
                 var drawings = new List<NetworkDrawing>();
+                var owners = new List<ArgumentMessage>();
+                var monitor = runtime == first ? guest.Inbox : host.Inbox;
+                void ObserveOwner(ushort _, Message packet)
+                {
+                    if (packet.Header.Kind == 148)
+                    { owners.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
+                }
                 if (prompts)
                 {
+                    monitor.Dispatch += ObserveOwner;
                     viewer.Draw += drawings.Add;
                     foreach (var side in new[] { world, peer.World })
                     {
                         side.Globals.GameOptions.EnemyMoves = true;
+                        side.Map.TileAt(from).Owner = null;
                         side.Map.Mutate(new TileChange.Revelation(from, world.Globals.HumanPlayers));
                         side.Map.Mutate(new TileChange.Revelation(to, world.Globals.HumanPlayers));
                         side.Entities.Units.At(target.Slot).Visibility = world.Globals.HumanPlayers;
@@ -1263,6 +1272,10 @@ public sealed partial class DesktopNetworkTests
                 if (prompts)
                 {
                     Until(() => drawings.Count != 0);
+                    monitor.Dispatch -= ObserveOwner;
+                    int owner = world.Entities.Units.At(target.Slot).Owner.Value;
+                    Assert.Equal([from.X, from.Y, owner, runtime == first ? 0 : 1, 0, 0], Assert.Single(owners).Arguments);
+                    Assert.Equal((byte)owner, peer.World.Map.TileAt(from).Owner);
                     var drawing = Assert.Single(drawings);
                     Assert.Equal(112u, drawing.Kind);
                     Assert.Equal(from, drawing.Point);

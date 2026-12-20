@@ -110,10 +110,7 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
             unit.MovesUsed = 0;
             if (unit.Orders is not (UnitOrder.Fortifying or UnitOrder.Fortified))
             { unit.Orders = UnitOrder.None; }
-            if (world.NetworkMovement is { } network)
-            { network.ChangeOwner(unit.Position, n); }
-            else
-            { world.Map.TileAt(unit.Position).Owner = (byte)n; }
+            MapKnowledge.ChangeOwner(world, unit.Position, n);
             if (distance != 0)
             { effects.Redraw(unit.Position); }
         }
@@ -177,10 +174,7 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
     private bool ReducePopulation(Operation op, CitySlot city, int mode) => mode == 0 && !op.Restored || City(city).Size > 1;
     private void PrepareAnnouncement(int n, int o, MapPoint center)
     {
-        if (world.NetworkMovement is { } network)
-        { network.ChangeOwner(center, n); }
-        else
-        { world.Map.TileAt(center).Owner = (byte)n; }
+        MapKnowledge.ChangeOwner(world, center, n);
         if (Local == n || Local == o)
         { effects.BarracksSound(); world.NetworkDecisions?.BarracksSound(); }
         MapKnowledge.Remember(world, n, center, immediate: true);

@@ -126,7 +126,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                 var domain = rules.Units[Unit(original).Type.Value].Domain;
                 int owner = unchecked((sbyte)Unit(original).Owner.Value);
                 if (CityQueries.At(world, from) is null)
-                { world.Map.Mutate(new TileChange.Owner(from, unchecked((byte)owner)), synchronize: true); }
+                { MapKnowledge.ChangeOwner(world, from, owner); }
                 movement.LocalHuman = !world.Multiplayer.Saved.AutoplayActive && world.Multiplayer.LocalHuman == owner;
                 if (!world.Map.Geometry.InBounds(to))
                 {
