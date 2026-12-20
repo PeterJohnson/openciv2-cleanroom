@@ -20,6 +20,23 @@ namespace OpenCiv2.Base.Tests;
 public sealed class DesktopNetworkTests
 {
     [Fact]
+    public void OfferLayoutRetainsRightThenLeftAndRejectsBadItemSize()
+    {
+        var offer = new ParleyOffer(OfferMode.Barter, 2, 3, 9, new(OfferKind.Gold, 90),
+            new(OfferKind.Cities, 1, new([500, 2])));
+        var bytes = offer.Packet();
+        Assert.Equal(64, bytes.Length);
+        Assert.Equal(130, bytes[4]);
+        Assert.Equal(9, bytes[32]);
+        Assert.Equal(12, bytes[36]);
+        Assert.Equal(17, bytes[44]);
+        Assert.Equal(20, bytes[48]);
+        Assert.Equal(offer.Packet(true), ParleyOffer.Decode(Messages.Decode(bytes)).Packet(true));
+        bytes[36] = 16;
+        Assert.Throws<OpenCiv2.IO.DecodeException>(() => ParleyOffer.Decode(Messages.Decode(bytes)));
+    }
+
+    [Fact]
     public void RuleBatchPreservesOpaqueBytesAndUsesInstalledNumericFields()
     {
         var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
@@ -570,6 +587,43 @@ public sealed class DesktopNetworkTests
             {
                 if (!transfer && opponents == 0)
                 {
+                    var proposer = local.Parley;
+                    var reviewer = remote.Parley;
+                    int initial = reviewer.Balance;
+                    first.World.Civilizations[a.LocalCivilization].Gold = 100;
+                    local.Synchronize();
+                    Assert.True(proposer.Invite(b.LocalCivilization));
+                    Until(() => reviewer.Stage == Meeting.Invited);
+                    Assert.False(local.CanSave);
+                    reviewer.Answer(true);
+                    Until(() => proposer.Stage == Meeting.Accepted);
+                    proposer.Compose();
+                    Assert.True(proposer.Offer(OfferMode.Gold, new(OfferKind.Gold, 40)));
+                    Until(() => reviewer.Reviewing != null);
+                    Assert.Equal(100, proposer.Balance);
+                    Assert.Equal(initial, reviewer.Balance);
+                    reviewer.Accept();
+                    reviewer.Accept();
+                    Until(() => proposer.Balance == 60 && reviewer.Balance == initial + 40);
+                    var barter = new ParleyOffer(OfferMode.Barter, b.LocalCivilization, a.LocalCivilization, 9,
+                        new(OfferKind.Gold, 20), new(OfferKind.Gold, 30));
+                    Assert.True(reviewer.Offer(barter.Mode, barter.Right, barter.Left));
+                    Until(() => proposer.Reviewing != null);
+                    proposer.Accept();
+                    Until(() => proposer.Balance == 70 && reviewer.Balance == initial + 30);
+                    Assert.True(guest.Inbox.Send(0, barter.Packet(true)));
+                    Assert.True(proposer.Offer(OfferMode.Treaty, new(OfferKind.Treaty, 1)));
+                    Until(() => reviewer.Reviewing != null);
+                    reviewer.Counter();
+                    Until(() => proposer.Stage == Meeting.AwaitOffer);
+                    Assert.Equal(70, proposer.Balance);
+                    Assert.True(reviewer.Offer(OfferMode.ExchangeMaps, new(OfferKind.Maps, 0)));
+                    Until(() => proposer.Reviewing != null);
+                    proposer.Accept();
+                    Until(() => reviewer.Stage == Meeting.AwaitOffer && host.Inbox.Received(134) >= 3);
+                    proposer.Close();
+                    Until(() => !reviewer.Active);
+                    Assert.True(one.ObserveSinglePlayer()!.CanAct);
                     void Ballot(int kind, bool accept)
                     {
                         Until(() => remote.Question != null);
@@ -970,6 +1024,29 @@ public sealed class DesktopNetworkTests
         Assert.Contains("Intercepted", remaining.Chat.History);
         Assert.Contains("Treaty test", remaining.Chat.History);
         first.World.Civilizations[c.LocalCivilization].Treaties[a.LocalCivilization].SpyChat = false;
+        first.World.Civilizations[b.LocalCivilization].Gold = 100;
+        original.Synchronize();
+        Until(() => promoted.Parley.Balance == 100, "initial treasury");
+        int before = remaining.Parley.Balance;
+        Assert.True(promoted.Parley.Invite(c.LocalCivilization));
+        Until(() => remaining.Parley.Stage == Meeting.Invited, "invitation");
+        remaining.Parley.Answer(true);
+        Until(() => promoted.Parley.Stage == Meeting.Accepted, "audience");
+        promoted.Parley.Compose();
+        var gift = new ParleyOffer(OfferMode.Gold, b.LocalCivilization, c.LocalCivilization, 9, new(OfferKind.Gold, 12));
+        Assert.True(promoted.Parley.Offer(gift.Mode, gift.Right));
+        Until(() => remaining.Parley.Reviewing != null, "review");
+        Assert.Equal(0, host.Inbox.Received(130));
+        Assert.True(successor.Inbox.Send(0, gift.Packet(true)));
+        Until(() => host.Inbox.Received(134) == 1, "premature execution");
+        Assert.Equal(100, first.World.Civilizations[b.LocalCivilization].Gold);
+        remaining.Parley.Accept();
+        Until(() => promoted.Parley.Balance == 88 && remaining.Parley.Balance == before + 12, "guest exchange");
+        Assert.True(successor.Inbox.Send(0, gift.Packet(true)));
+        Until(() => host.Inbox.Received(134) == 3, "duplicate execution");
+        Assert.Equal(88, first.World.Civilizations[b.LocalCivilization].Gold);
+        promoted.Parley.Close();
+        Until(() => !remaining.Parley.Active, "close");
         Assert.True(promoted.Chat.Show());
         promoted.Chat.Close();
         void Run(SessionRuntime runtime, NetworkTurns session, string name)

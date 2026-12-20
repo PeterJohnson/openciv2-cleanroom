@@ -82,7 +82,14 @@ internal sealed partial class SinglePlayerView
                 }
             };
             DockPanel.SetDock(mute, Dock.Right);
-            settings.Children.Add(new DockPanel { Children = { mute, target } });
+            var invite = new Button { Content = "Negotiate" };
+            invite.Click += (_, _) =>
+            {
+                if (owner is INetworkSetup { Parley: { } parley } && parley.Invite(id))
+                { chatWindow?.Close(); }
+            };
+            DockPanel.SetDock(invite, Dock.Right);
+            settings.Children.Add(new DockPanel { Children = { invite, mute, target } });
         }
         all.IsCheckedChanged += (_, _) =>
         {

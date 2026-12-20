@@ -39,6 +39,7 @@ public sealed class PeerTransport
     public event Action<int>? Lost;
     public event Action<int>? Retired;
     public event FrameHandler? Secure;
+    public event FrameHandler? Relayed;
 
     public void Connect(ISocketTransport stream, uint now, uint duration)
     {
@@ -299,6 +300,7 @@ public sealed class PeerTransport
         else if (destination < links.Length && links[destination] != null)
         {
             Write((int)destination, frame.Tag, frame.Payload);
+            Relayed?.Invoke(frame);
         }
     }
 

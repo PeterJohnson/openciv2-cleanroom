@@ -66,7 +66,7 @@ class X11:
         self.input.XTestFakeKeyEvent.argtypes = [C.c_void_p, C.c_uint, C.c_int, C.c_ulong]
         self.pid_atom = self.x.XInternAtom(self.display, b'_NET_WM_PID', 0)
 
-    def window_for(self, pid, excluding=None, visible=False):
+    def window_for(self, pid, excluding=None, visible=False, min_height=100):
         pending = [self.root]
         while pending:
             window = pending.pop(); kind, length, after = C.c_ulong(), C.c_ulong(), C.c_ulong(); fmt = C.c_int(); data = C.POINTER(C.c_ubyte)()
@@ -77,7 +77,7 @@ class X11:
                     self.x.XGetGeometry(self.display, window, C.byref(root), C.byref(x), C.byref(y), C.byref(width), C.byref(height), C.byref(border), C.byref(depth))
                     attributes = WindowAttributes()
                     mapped = self.x.XGetWindowAttributes(self.display, window, C.byref(attributes)) and attributes.map_state == 2
-                    if window != excluding and width.value > 100 and height.value > 100 and (mapped or not visible):
+                    if window != excluding and width.value > 100 and height.value > min_height and (mapped or not visible):
                         print(f'Owned native window: {window} ({width.value}x{height.value})', flush=True)
                         return window
             finally:

@@ -31,6 +31,7 @@ public interface INetworkSetup : IDisposable
     bool ProposeOptions(MultiplayerOptionChoices choices);
     void CancelVote();
     bool ReplyVote(NetworkQuestion question, bool accepted);
+    NetworkParley? Parley { get; }
     NetworkChat? Chat { get; }
     string TimerText { get; }
     string? NetworkStatus { get; }

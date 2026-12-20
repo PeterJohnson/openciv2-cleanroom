@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from run_application_native import X11
+from run_application_native import WindowAttributes, X11
 
 
 def main():
@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
+    parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
@@ -84,7 +85,7 @@ def main():
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
             return
-        if args.chat:
+        if args.chat or args.parley:
             click('host', 'network-chat')
         if args.simultaneous:
             click('host', 'network-simultaneous')
@@ -152,17 +153,17 @@ def main():
                     window = windows[role]
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
-                    if (args.chat or args.vote) and role == 'host':
+                    if (args.chat or args.parley or args.vote) and role == 'host':
                         def child_window(index, peer):
                             deadline = time.monotonic() + 10
                             while time.monotonic() < deadline:
                                 time.sleep(.25)
-                                chat = driver.window_for(processes[index].pid, excluding=windows[peer], visible=True)
+                                chat = driver.window_for(processes[index].pid, excluding=windows[peer], visible=True, min_height=65 if args.parley else 100)
                                 if chat:
                                     driver.wait_placement(chat)
                                     return chat
                             raise TimeoutError(f'{peer} did not open its dialog')
-                    if args.chat and role == 'host':
+                    if (args.chat or args.parley) and role == 'host':
                         driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
                         time.sleep(.5)
                         driver.chord('Control_L', 'c')
@@ -170,16 +171,47 @@ def main():
                         first = 'join' if read('join')['chat']['Open'] else 'host'
                         second = 'join' if first == 'host' else 'host'
                         sender = child_window(int(first == 'join'), first)
-                        for y in (28, 510):
-                            driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
-                        for key in ('h', 'i', 'Return'):
-                            driver.key(key)
-                        subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
-                        receiver = child_window(int(second == 'join'), second)
-                        subprocess.run(['import', '-window', str(receiver), str(root / 'received.png')], check=True)
-                        for chat in (receiver, sender):
-                            driver.x.XSetInputFocus(driver.display, chat, 1, 0)
-                            driver.key('Escape')
+                        if args.parley:
+                            def action(peer, stage, x=32, bottom=35):
+                                deadline = time.monotonic() + 10
+                                while read(peer)['meeting']['stage'] != stage:
+                                    if time.monotonic() >= deadline:
+                                        raise TimeoutError(f'{peer} waiting for {stage}, got {read(peer)["meeting"]}')
+                                    time.sleep(.1)
+                                panel = child_window(int(peer == 'join'), peer)
+                                driver.x.XRaiseWindow(driver.display, panel)
+                                driver.x.XSetInputFocus(driver.display, panel, 1, 0)
+                                attrs = WindowAttributes()
+                                driver.x.XGetWindowAttributes(driver.display, panel, ctypes.byref(attrs))
+                                subprocess.run(['import', '-window', str(panel), str(root / (stage + '.png'))], check=True)
+                                driver.click(panel, dict(enabled=True, x=x, y=attrs.height-bottom, width=4, height=4))
+                                return panel
+                            before = {peer: read(peer)['meeting']['Balance'] for peer in windows}
+                            driver.click(sender, dict(enabled=True, x=470, y=62, width=4, height=4))
+                            action(second, 'Invited')
+                            action(first, 'Accepted')
+                            action(first, 'Compose', 50, 103)
+                            time.sleep(.5)
+                            driver.key('1')
+                            action(first, 'Compose')
+                            action(second, 'Review')
+                            action(first, 'AwaitOffer')
+                            time.sleep(.8)
+                            gift = min(1, before[first])
+                            assert read(first)['meeting']['Balance'] == before[first] - gift
+                            assert read(second)['meeting']['Balance'] == before[second] + gift
+                            assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                        else:
+                            for y in (28, 510):
+                                driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
+                            for key in ('h', 'i', 'Return'):
+                                driver.key(key)
+                            subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
+                            receiver = child_window(int(second == 'join'), second)
+                            subprocess.run(['import', '-window', str(receiver), str(root / 'received.png')], check=True)
+                            for chat in (receiver, sender):
+                                driver.x.XSetInputFocus(driver.display, chat, 1, 0)
+                                driver.key('Escape')
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     original = state['play']['Units']
                     positions = [u['Unit']['Position'] for u in original]

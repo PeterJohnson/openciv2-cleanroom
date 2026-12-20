@@ -1602,6 +1602,7 @@ internal sealed partial class SinglePlayerView : UserControl
         owner.NotifyExecutionBoundary();
         RefreshChat();
         RefreshVote();
+        RefreshParley();
         long start = Stopwatch.GetTimestamp();
         // Yield between operations even if the visible enemy step had no
         // animation. Keep rendering, private decisions and timer callbacks live.
@@ -2156,6 +2157,7 @@ internal sealed partial class SinglePlayerView : UserControl
         message = message.Text,
         networkVote = owner is INetworkSetup votes ? new { votes.TimerSeconds, votes.Voting, votes.VoteNotice, votes.CurrentOptions } : null,
         turnTimer = boundPlayer is null ? null : TimerText,
+        meeting = owner is INetworkSetup { Parley: { } parley } ? new { stage = parley.Stage.ToString(), parley.Balance, parley.Notice } : null,
         chat = owner is INetworkSetup { Chat: { } chat } ? new { chat.Open, chat.Unread, contacts = chat.Contacts().Count() } : null,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,

@@ -269,6 +269,15 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
                         break;
                     case Stage.FirstAudience:
                     case Stage.SecondAudience:
+                        if (world.NetworkMovement is { } network && parent.Human(first) && parent.Human(second))
+                        {
+                            stage = Stage.Relations;
+                            int last = world.Civilizations[first].LastContactTurn[second];
+                            if ((!parent.Relation(first, second).Contact || last < 0 || world.Globals.Turn - last > 15)
+                                && network.Meet(first, second))
+                            { return null; }
+                            break;
+                        }
                         bool forward = stage == Stage.FirstAudience;
                         int actor = forward ? first : second, other = forward ? second : first;
                         if (audience is null)

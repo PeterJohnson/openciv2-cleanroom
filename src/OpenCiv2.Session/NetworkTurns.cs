@@ -34,6 +34,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private bool stopped, granted, finished;
     private long rounds;
     private int resume;
+    public NetworkParley Parley { get; }
     public NetworkChat Chat { get; }
     private GameState World => runtime.World;
     private bool Host => World.Multiplayer.NetworkHost;
@@ -49,9 +50,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !Joining && !Voting && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Voting && !Joining && !Transferring && MayContinue;
+        !Parley.Active && !Voting && !Joining && !Transferring && MayContinue;
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -68,6 +69,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         heartbeat = new(inbox, this.milliseconds);
         timer = CreateTimer();
         this.lobby = lobby;
+        Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer);
         Chat = new(runtime, lobby, inbox);
         this.image = image;
         this.recipient = recipient;
@@ -113,6 +115,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         lobby.RunningGame = DescribeGame;
         lobby.PlayingLoss = RecordLoss;
         inbox.Dispatch += Receive;
+        inbox.Relayed += Parley.Observe;
     }
 
     public void Synchronize() => Synchronize(false);
@@ -165,9 +168,19 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 45 when Host:
                 QuitPlayer(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
                 break;
-            case 106 when !Host && sender == 0:
+            case >= 128 and <= 134:
+                Parley.Receive(sender, packet);
+                break;
+            case 116 or 121 when !Host && sender == 0:
+                runtime.Publish();
+                break;
+            case 106:
                 var popup = Messages.DecodeArguments(Messages.Encode(packet));
-                if (popup.Arguments[0] == 83)
+                if (popup.Arguments[0] == 61)
+                { Parley.Request(sender, popup.Arguments[3]); }
+                else if (Host || sender != 0)
+                { break; }
+                else if (popup.Arguments[0] == 83)
                 { LostNotice(popup); }
                 else
                 { ReceiveVote(popup); }
@@ -464,6 +477,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         timer.Dispose();
         lobby.PlayingLoss = null;
         inbox.Dispatch -= Receive;
+        inbox.Relayed -= Parley.Observe;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;
         World.RemoteEntities = null;

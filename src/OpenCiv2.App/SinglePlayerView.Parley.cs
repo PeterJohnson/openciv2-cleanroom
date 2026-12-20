@@ -1,0 +1,174 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using OpenCiv2.Network;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class SinglePlayerView
+{
+    private Window? parleyWindow;
+    private Meeting shownMeeting;
+    private string? parleyMessage;
+
+    private void RefreshParley()
+    {
+        if (owner is not INetworkSetup { Parley: { } meeting } || owner.Stopped || !meeting.Active)
+        {
+            if (owner is INetworkSetup { Parley.Notice: { } notice } && parleyWindow != null)
+            { feedback = notice; }
+            parleyWindow?.Close();
+            return;
+        }
+        if (TopLevel.GetTopLevel(this) is not Window parent ||
+            parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice)
+        { return; }
+        var body = new StackPanel { Margin = new Thickness(16), Spacing = 10 };
+        void Label(string text) => body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
+        var actions = new WrapPanel();
+        void Choice(string name, Action action)
+        {
+            var button = new Button { Content = name, Margin = new Thickness(2) };
+            button.Click += (_, _) => action();
+            actions.Children.Add(button);
+        }
+        shownMeeting = meeting.Stage;
+        parleyMessage = meeting.Notice;
+        if (meeting.Notice != null)
+        { Label(meeting.Notice); }
+        switch (meeting.Stage)
+        {
+            case Meeting.Requesting:
+                Label("Waiting for a reply…");
+                break;
+            case Meeting.Invited:
+                Label($"{meeting.Name} requests an audience.");
+                Choice("Meet", () => meeting.Answer(true));
+                Choice("Decline", () => meeting.Answer(false));
+                break;
+            case Meeting.Accepted:
+                Label("Your audience has been granted.");
+                Choice("Make an offer", meeting.Compose);
+                break;
+            case Meeting.Compose:
+                Label($"Your treasury holds {meeting.Balance} gold.");
+                var mode = new ComboBox { ItemsSource = new[] { "Gift", "Demand", "Barter", "Exchange maps", "Joint war", "Treaty" }, SelectedIndex = 0 };
+                body.Children.Add(mode);
+                var panes = new StackPanel { Spacing = 6 };
+                body.Children.Add(panes);
+                var error = new TextBlock();
+                body.Children.Add(error);
+                Func<OfferItem?>? left = null, right = null;
+                void Rebuild()
+                {
+                    error.Text = "";
+                    panes.Children.Clear();
+                    left = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null) : null;
+                    right = ItemPane(meeting, panes, mode.SelectedIndex is 1 or 2,
+                        mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null });
+                }
+                mode.SelectionChanged += (_, _) => Rebuild();
+                Rebuild();
+                Choice("Send", () =>
+                {
+                    var first = right?.Invoke();
+                    var second = left?.Invoke();
+                    if (first == null || left != null && second == null)
+                    { error.Text = "Choose each item before sending."; return; }
+                    var action = mode.SelectedIndex switch
+                    {
+                        1 => OfferMode.Demand,
+                        2 => OfferMode.Barter,
+                        3 => OfferMode.ExchangeMaps,
+                        4 => OfferMode.JointWar,
+                        5 => OfferMode.Treaty,
+                        _ => first.Kind switch { OfferKind.Gold => OfferMode.Gold, OfferKind.Maps => OfferMode.Maps, _ => OfferMode.Technology }
+                    };
+                    if (!meeting.Offer(action, first, second))
+                    { error.Text = "Could not send this offer."; }
+                });
+                break;
+            case Meeting.AwaitOffer:
+                Label("Waiting for an offer…");
+                break;
+            case Meeting.AwaitResponse:
+                Label("Waiting for a decision…");
+                break;
+            case Meeting.Review when meeting.Reviewing is { } offer:
+                if (offer.Left != null)
+                { Label("You receive " + meeting.Describe(offer.Left)); }
+                Label((offer.Mode switch
+                {
+                    OfferMode.Demand or OfferMode.Barter => "You give ",
+                    OfferMode.ExchangeMaps => "Both exchange ",
+                    OfferMode.Treaty => "Proposed treaty • ",
+                    OfferMode.JointWar => "Both declare ",
+                    _ => "You receive "
+                }) + meeting.Describe(offer.Right));
+                Choice("Accept", meeting.Accept);
+                Choice("Counteroffer", meeting.Counter);
+                Choice("Decline", meeting.Decline);
+                break;
+        }
+        Choice("Leave", meeting.Close);
+        body.Children.Add(actions);
+        if (parleyWindow != null)
+        { parleyWindow.Content = body; return; }
+        parleyWindow = VoteWindow("Negotiations with " + meeting.Name, body);
+        parleyWindow.Closed += (_, _) => { parleyWindow = null; if (meeting.Active && !owner.Stopped) { meeting.Close(); } };
+        parleyWindow.Show(parent);
+    }
+
+    private static Func<OfferItem?> ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only)
+    {
+        if (only == null)
+        { panes.Children.Add(new TextBlock { Text = receiving ? "You request" : "You offer" }); }
+        OfferKind[] kinds = only is { } kind ? [kind] : [OfferKind.Gold, OfferKind.Maps, OfferKind.Advances];
+        var selector = new ComboBox { ItemsSource = kinds, SelectedIndex = 0, IsVisible = only == null };
+        panes.Children.Add(selector);
+        var host = new ContentControl();
+        panes.Children.Add(host);
+        Func<OfferItem?> read = () => null;
+        void Select()
+        {
+            OfferKind selected = kinds[selector.SelectedIndex];
+            if (selected == OfferKind.Gold)
+            {
+                var entry = new TextBox { PlaceholderText = "Gold amount", MaxLength = 10 };
+                host.Content = entry;
+                read = () => int.TryParse(entry.Text, out int value) && value > 0 ? new(selected, value) : null;
+            }
+            else if (selected is OfferKind.Maps or OfferKind.Treaty)
+            {
+                var choice = new ComboBox
+                {
+                    ItemsSource = selected == OfferKind.Maps ? new[] { "Full maps", "Cities and terrain", "Terrain" } :
+                    new[] { "Ceasefire", "Peace", "Alliance", "Cancel treaty" },
+                    SelectedIndex = 0
+                };
+                host.Content = choice;
+                read = () => new(selected, choice.SelectedIndex);
+            }
+            else
+            {
+                var list = new StackPanel();
+                var choices = meeting.Choices(selected, receiving).Select(row => (row.Id, Box: new CheckBox { Content = row.Name })).ToList();
+                foreach (var row in choices)
+                { list.Children.Add(row.Box); }
+                if (choices.Count == 0)
+                { list.Children.Add(new TextBlock { Text = "No available choices" }); }
+                host.Content = new ScrollViewer { Content = list, MaxHeight = 110 };
+                read = () =>
+                {
+                    var ids = choices.Where(row => row.Box.IsChecked == true).Select(row => row.Id).ToArray();
+                    return ids.Length == 0 ? null : new(selected, ids.Length, new(ids));
+                };
+            }
+        }
+        selector.SelectionChanged += (_, _) => Select();
+        Select();
+        return () => read();
+    }
+}

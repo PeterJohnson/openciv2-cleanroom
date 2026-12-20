@@ -17,6 +17,11 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public bool SetupComplete { get; set; }
     public bool Congested => Priority >= 34 || Ordinary >= 301;
     public event Action<ushort, Message>? Dispatch;
+    public event FrameHandler Relayed
+    {
+        add => transport.Relayed += value;
+        remove => transport.Relayed -= value;
+    }
     public event Action? ReleaseDrag;
     public int Received(uint kind) => counts[kind];
     public void Increment(uint kind) => counts[kind] = unchecked(counts[kind] + 1);
