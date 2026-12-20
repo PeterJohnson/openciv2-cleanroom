@@ -535,7 +535,10 @@ public sealed partial class DesktopNetworkTests
         b.Dispose();
         uint now = 0;
         using var local = Play(first, host, a, hostRandom, () => now);
-        using var remote = Play(second, guest, b, guestRandom, () => now);
+        CitySlot? openCity = null;
+        int windowRefreshes = 0;
+        using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
+            city => { Assert.Equal(openCity, city); windowRefreshes++; });
         if (opponents == 0)
         {
             Assert.True(local.Chat.Show());
@@ -1890,9 +1893,30 @@ public sealed partial class DesktopNetworkTests
                     Request(() => client.Attach(secondMember, center) ? 1 : null);
                     Assert.Equal(firstMember, second.World.Entities.Units.At(secondMember).Next);
                     Assert.Equal(0, Request(() => client.Gather(secondMember, false)));
+                    Assert.Equal(0, windowRefreshes);
+                    openCity = citySlot;
+                    void Change(int unit, int x, int y) =>
+                        host.Inbox.Send(1, Messages.EncodeArguments(135, [unit, x, y, 0, 0, 0], [], 0));
+                    Change(-1, -1, -1);
+                    Change(-1, center.X, center.Y);
+                    Change(firstMember.Value, -1, -1);
+                    foreach (int cityId in new[] { -1, 1, 0 })
+                    { host.Inbox.Send(1, Messages.EncodeArguments(136, [cityId, 0, 0, 0, 0, 0], [], 0)); }
+                    int redraw = guest.Inbox.Received(138);
+                    host.Inbox.Header(1, 138);
+                    Until(() => guest.Inbox.Received(138) == redraw + 1);
+                    Assert.Equal(4, windowRefreshes);
+                    first.World.Entities.Cities.At(citySlot).ShieldBox++;
+                    local.Synchronize();
+                    Until(() => windowRefreshes > 4);
+                    Assert.Equal(first.World.Entities.Cities.At(citySlot).ShieldBox, second.World.Entities.Cities.At(citySlot).ShieldBox);
+                    int changes = guest.Inbox.Received(135), homes = guest.Inbox.Received(136);
                     int deletes = guest.Inbox.Received(56);
                     Remove(life.Elimination.BeginEraseStack(life.Loss, firstMember.Value, "stack", life.Incidents), firstMember, secondMember);
                     Assert.Equal(deletes + 2, guest.Inbox.Received(56));
+                    Assert.Equal(changes + 2, guest.Inbox.Received(135));
+                    Assert.Equal(homes, guest.Inbox.Received(136));
+                    openCity = null;
                     var world = first.World;
                     var point = Enumerable.Range(0, world.Map.Geometry.Area).Select(world.Map.Geometry.Coordinates)
                         .First(p => !world.Map.TileAt(p).Ocean && world.Map.CityOrUnitOwner(p) == null);
@@ -2609,7 +2633,8 @@ public sealed partial class DesktopNetworkTests
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock) =>
         Play(runtime, lobby.Inbox, lobby.Lobby, setup, random, clock);
 
-    private static NetworkTurns Play(SessionRuntime runtime, MessageInbox inbox, NetworkLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)
+    private static NetworkTurns Play(SessionRuntime runtime, MessageInbox inbox, NetworkLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock,
+        Func<CitySlot?>? selected = null, Action<CitySlot>? invalidate = null)
     {
         var pack = ClassicContent.Builtin.Load();
         var definitions = NativeRules.Load(pack).Input.Definitions;
@@ -2625,12 +2650,13 @@ public sealed partial class DesktopNetworkTests
             var view = new SinglePlayerGameplayPresentation(current, () => setup.LocalCivilization,
                 _ => 197, _ => throw new InvalidOperationException(), () => { });
             return new(view, view.Cities(() => false, (_, _) => { }, _ => { }, _ => { }),
-                new(current, () => setup.LocalCivilization, () => null, () => { }, _ => { }),
+                new(current, () => setup.LocalCivilization, () => selected?.Invoke(), () => { }, _ => { }),
                 view.Turns.Civilization((_, _) => null, (_, _) => { }),
                 view.Turns.Rounds(() => { }, _ => { }, _ => { }, () => { }, _ => { }, () => { }),
                 () => new(new(0, 0), null), windows.Espionage, windows.Emissary,
                 visit => new("City " + visit.Name, new(1), new CommandValue.City(visit.City), new([0])),
-                _ => throw new InvalidOperationException());
+                _ => throw new InvalidOperationException())
+            { CityWindowOpen = () => selected?.Invoke() != null, InvalidateCity = city => invalidate?.Invoke(city) };
         }
         owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),

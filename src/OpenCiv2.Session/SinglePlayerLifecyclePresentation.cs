@@ -61,7 +61,8 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
     private void Sync() => (Current.World.NetworkMovement ?? throw Network()).Synchronize();
     public void SynchronizeCreation() => Sync();
     public void SynchronizeLoss(MapPoint? redraw) => Sync();
-    private void SynchronizeDeletion(MapPoint position, CitySlot? home) => Sync();
+    private void SynchronizeDeletion(MapPoint position, CitySlot? home) =>
+        (Current.World.NetworkMovement ?? throw Network()).SynchronizeDeletion(position, home);
 
     public void Notice(UnitCreationNotice notice) => Tell(CreationText(notice));
     public void Tutorial(UnitCreationNotice notice, UnitType type)

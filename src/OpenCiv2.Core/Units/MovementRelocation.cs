@@ -27,6 +27,7 @@ public interface INetworkMovement
     void CombatSlide(int viewer, PreparedCombat combat, int direction, CombatSoundCue? sound);
     void Casualty(int viewer, UnitSlot loser, UnitSlot opponent, int year, MapPoint battle);
     void SynchronizeMovement();
+    void SynchronizeDeletion(MapPoint position, CitySlot? home);
     bool? Lock(int civilization, MapPoint from, MapPoint to);
     bool Cleanup(int civilization, MapPoint origin);
     void Synchronize();

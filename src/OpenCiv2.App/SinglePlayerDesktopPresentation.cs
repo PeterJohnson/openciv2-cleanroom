@@ -196,7 +196,15 @@ public sealed class SinglePlayerDesktopPresentation
                 }
             }),
             new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>
-            { if (SelectedCity?.Slot == city) { SelectedCity = null; } if (PendingCity?.Slot == city) { PendingCity = ZoomCity = null; } }),
+            {
+                if (SelectedCity?.Slot == city)
+                {
+                    SelectedCity = null;
+                    CityOpen = CityDirty = false;
+                }
+                if (PendingCity?.Slot == city)
+                { PendingCity = ZoomCity = null; }
+            }),
             effects.Turns.Civilization((_, _) => null) with
             {
                 TakeLaunch = owner =>
@@ -213,6 +221,6 @@ public sealed class SinglePlayerDesktopPresentation
             effects.Turns.Rounds(() => { }, _ => { },
                 _ => { }, () => { }, _ => { }, () => { }),
             () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut)
-        { CityWindowOpen = () => CityOpen, InitializeShip = ShipArt.Initialize };
+        { CityWindowOpen = () => CityOpen, InvalidateCity = _ => CityDirty = true, InitializeShip = ShipArt.Initialize };
     }
 }

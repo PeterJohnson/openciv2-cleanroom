@@ -23,6 +23,7 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
     public Func<bool> UnrestrictedReports { get; init; } = () => false;
     public Func<bool>? InitializeShip { get; init; }
     public Func<bool> CityWindowOpen { get; init; } = () => false;
+    public Action<CitySlot> InvalidateCity { get; init; } = _ => { };
 }
 
 /// <summary>Shared gameplay graph, scoped player commands and presentation context for local games.

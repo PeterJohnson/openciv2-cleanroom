@@ -194,10 +194,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 return;
             case 137:
                 int deleted = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
-                if ((uint)deleted < EntityLimits.Cities)
+                if (deleted is >= 0 and < EntityLimits.Cities)
                 { presentation.Units.CloseCity(new((ushort)deleted)); }
                 break;
             case 135 or 136 or 138:
+                RefreshCityWindow(packet);
                 break;
             case 119:
                 palaceAnswer = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
@@ -276,7 +277,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 21 or 92:
-                image.ReceiveDifferences(runtime, packet, () => { });
+                image.ReceiveDifferences(runtime, packet, () => RefreshCityWindow());
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
                 World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
