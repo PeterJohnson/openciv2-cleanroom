@@ -493,6 +493,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 1, false, false, 59)]
+    [InlineData(true, 1, false, false, 60)]
+    [InlineData(false, 1, false, false, 59)]
+    [InlineData(false, 1, false, false, 60)]
     [InlineData(true, 0, false, false, 55)]
     [InlineData(true, 0, false, false, 56)]
     [InlineData(true, 0, false, false, 57)]
@@ -1683,6 +1687,71 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(survivor.GameClosed);
                 Assert.False(survivor.Transferring);
                 Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
+                return;
+            }
+            if (attack is 59 or 60)
+            {
+                bool byHost = attack == 59;
+                if (!byHost && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var machine = byHost ? first : second;
+                var acting = byHost ? local : remote;
+                var world = machine.World;
+                int ai = Enumerable.Range(1, 7).Single(c => world.Globals.CivsAlive.Contains(c) && !world.Globals.HumanPlayers.Contains(c));
+                int viewer = byHost ? b.LocalCivilization : a.LocalCivilization;
+                var changes = new List<(int Kind, int Fields, int Portrait)>();
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind != 106) { return; }
+                    var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                    changes.Add((fields[0], fields[1], fields[3]));
+                };
+                var observers = new List<GovernmentChangeNotice>();
+                var governments = new GovernmentChanges(world, machine.Process.Rules, acting.Gameplay.Stacks,
+                    _ => Assert.Fail(), _ => Assert.Fail(), observers.Add);
+                world.Globals.RevealMap = 0;
+                world.Civilizations[world.Multiplayer.LocalHuman].Treaties[ai].Embassy = false;
+                world.Civilizations[viewer].Treaties[ai].Embassy = false;
+                ref var nation = ref world.Civilizations[ai];
+                nation.Government = Government.Despotism;
+                nation.Flags.Revolution = false;
+                nation.TaxRate = 6;
+                int science = nation.ScienceRate;
+                governments.Change(ai, 2);
+                Assert.Equal(6, nation.TaxRate);
+                Assert.False(nation.Flags.Revolution);
+                world.Civilizations[viewer].Treaties[ai].Embassy = true;
+                governments.Change(ai, 5);
+                Assert.True(nation.Flags.Revolution);
+                Assert.Equal(2, nation.TaxRate);
+                string title = CivilizationText.Title(world, machine.Process.Rules, ai);
+                string leader = CivilizationText.Leader(world, machine.Process.Rules, ai);
+                governments.Change(ai, 3);
+                Assert.False(nation.Flags.Revolution);
+                Assert.Equal(3, nation.TaxRate);
+                Assert.Empty(observers);
+                world.Globals.RevealMap = 1;
+                governments.Change(ai, 4);
+                Assert.True(Assert.Single(observers).Overthrown);
+                Assert.False(nation.Flags.Revolution);
+                world.Multiplayer.Saved.AutoplayActive = true;
+                nation.Flags.Revolution = true;
+                governments.Change(ai, 6);
+                Assert.Single(observers);
+                Assert.True(nation.Flags.Revolution);
+                Assert.Equal(science, nation.ScienceRate);
+                world.Multiplayer.Saved.AutoplayActive = false;
+                acting.Synchronize();
+                var receiving = byHost ? second : first;
+                Until(() => changes.Count >= 4 && (int)receiving.World.Civilizations[ai].Government == 6);
+                Assert.Equal([(44, 1, 2), (43, 4, 3), (43, 4, 4), (44, 1, 4)], changes);
+                CheckAlerts(byHost, "overthrown", $"{title} {leader}", "changing its government", "overthrown");
+                Assert.True(receiving.World.Civilizations[ai].Flags.Revolution);
+                Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
             if (attack is 47 or 48)
@@ -3186,7 +3255,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, true)]
     [InlineData(false, true, true)]
     [InlineData(true, true, true)]
-    public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer, bool paidHelp = false, bool simultaneous = false)
+    public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer, bool paidHelp = false, bool simultaneous = false) =>
+        ThreePeers(promoteDecidingPlayer, paidHelp, simultaneous, false);
+
+    [Fact]
+    public void GovernmentNoticesVisitRemoteObserversInCivilizationOrder() =>
+        ThreePeers(false, false, false, true);
+
+    private static void ThreePeers(bool promoteDecidingPlayer, bool paidHelp, bool simultaneous, bool governmentNotices)
     {
         uint now = 0;
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
@@ -3221,7 +3297,7 @@ public sealed partial class DesktopNetworkTests
             }
         }
         Until(() => successor.Answer != null && other.Answer != null, "register");
-        a.Start(simultaneous, computerPlayers: paidHelp ? 2 : 0, chatFromStart: true);
+        a.Start(simultaneous, computerPlayers: paidHelp ? 2 : governmentNotices ? 1 : 0, chatFromStart: true);
         Until(() => b.Choosing && c.Choosing, "profile");
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => successor.Lobby.Claimed != 0, "claim one");
@@ -3236,6 +3312,33 @@ public sealed partial class DesktopNetworkTests
         using var promoted = Play(second, successor, b, next, () => now);
         using var remaining = Play(third, other, c, last, () => now);
         turns = [original, promoted, remaining];
+        if (governmentNotices)
+        {
+            var world = first.World;
+            int ai = Enumerable.Range(1, 7).Single(id => world.Globals.CivsAlive.Contains(id) && !world.Globals.HumanPlayers.Contains(id));
+            world.Globals.RevealMap = 1;
+            world.Civilizations[ai].Government = Government.Despotism;
+            world.Civilizations[ai].Flags.Revolution = false;
+            var announcements = new List<GovernmentChangeNotice>();
+            var changes = new GovernmentChanges(world, first.Process.Rules, original.Gameplay.Stacks,
+                _ => Assert.Fail(), _ => Assert.Fail(), announcements.Add);
+            var notices = new Dictionary<int, int>();
+            void Listen(MessageInbox inbox, int viewer) => inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == 106)
+                { notices.Add(viewer, Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+            };
+            Listen(successor.Inbox, b.LocalCivilization);
+            Listen(other.Inbox, c.LocalCivilization);
+            changes.Change(ai, 6);
+            Until(() => notices.Count == 2, "government notices");
+            Assert.True(Assert.Single(announcements).Overthrown);
+            Assert.Equal(43, notices[Math.Min(b.LocalCivilization, c.LocalCivilization)]);
+            Assert.Equal(44, notices[Math.Max(b.LocalCivilization, c.LocalCivilization)]);
+            Assert.True(world.Civilizations[ai].Flags.Revolution);
+            Assert.Equal(2, world.Civilizations[ai].TaxRate);
+            return;
+        }
         first.World.Civilizations[c.LocalCivilization].Treaties[a.LocalCivilization].SpyChat = true;
         Assert.True(original.Chat.Send([b.LocalCivilization], "Treaty test"));
         Until(() => promoted.Chat.Unread == 1 && remaining.Chat.Unread == 1, "interception");

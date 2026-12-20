@@ -7,6 +7,24 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns : INetworkDecisions
 {
+    void INetworkDecisions.GovernmentChanged(int viewer, GovernmentChangeNotice notice, GovernmentAnnouncement names)
+    {
+        if (notice.Overthrown)
+        { SendText(viewer, 44, notice.OldGovernment, 0, [names.Adjective]); }
+        else
+        { SendText(viewer, 43, notice.NewGovernment, 0, [names.Adjective, names.Government, names.Leader, names.Title]); }
+    }
+
+    private void ReceiveGovernmentNotice(ArgumentMessage message)
+    {
+        bool overthrown = message.Arguments[0] == 44;
+        if (!ReadText(message, overthrown ? 1 : 4, false, out var names, out _))
+        { return; }
+        string text = overthrown ? $"The {names[0]} government has been overthrown."
+            : $"The {names[0]} civilization under {names[3]} {names[2]} is changing its government to {names[1]}.";
+        QueuePopup(() => new EventText(new(Local, new([text])), recipient));
+    }
+
     void INetworkDecisions.AllyNotice(DiplomaticWarNotice notice) =>
         SendText(notice.Participant!.Value, notice.Kind == DiplomaticWarNoticeKind.AllyActivated ? 56 : 57,
             0, 0, [notice.First.Plural, notice.Third!.Plural, notice.Second.Plural, ""]);

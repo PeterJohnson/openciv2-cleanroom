@@ -256,6 +256,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveCombatAlert(popup); }
                 else if (popup.Arguments[0] is 41 or 42)
                 { ReceiveNuclearNotice(popup); }
+                else if (popup.Arguments[0] is 43 or 44)
+                { ReceiveGovernmentNotice(popup); }
                 else if (popup.Arguments[0] is 45 or 46)
                 { ReceiveCombatTreaty(popup); }
                 else if (popup.Arguments[0] == 34)

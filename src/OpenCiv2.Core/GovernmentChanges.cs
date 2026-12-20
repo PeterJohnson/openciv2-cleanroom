@@ -10,6 +10,8 @@ namespace OpenCiv2.Core;
 /// before the transition; Overthrown uses the old portrait, Changed the requested portrait.</summary>
 public sealed record GovernmentChangeNotice(int Civilization, int OldGovernment, int NewGovernment, bool Overthrown);
 
+public sealed record GovernmentAnnouncement(string Adjective, string Government, string Leader, string Title);
+
 /// <summary>V02 §§2–4 local government queries and transitions with actual C03 recalculation.
 /// Restricted player selection and rate decisions are required continuations, not implicit choices.</summary>
 public sealed class GovernmentChanges(GameState world, RuleState rules, StackOperations stacks,
@@ -110,6 +112,15 @@ public sealed class GovernmentChanges(GameState world, RuleState rules, StackOpe
         }
         else if (old != government || world.Civilizations[owner].Flags.Revolution)
         {
+            var names = world.NetworkDecisions == null ? null : new GovernmentAnnouncement(
+                CivilizationText.Adjective(world, rules, owner),
+                RuleText.Display(rules.Definitions.Governments[government].Identity.Name),
+                CivilizationText.Leader(world, rules, owner), CivilizationText.Title(world, rules, owner));
+            void SetTax()
+            {
+                int rank = government < 4 ? government : unchecked(government - 1);
+                world.Civilizations[owner].TaxRate = unchecked((byte)(4 - (rank >> 1)));
+            }
             int observer = world.Multiplayer.LocalHuman;
             if (world.Civilizations[observer].Treaties[owner].Embassy
                 || Wonder(observer, WonderIds.UnitedNations) || Wonder(observer, WonderIds.MarcoPolo)
@@ -121,8 +132,26 @@ public sealed class GovernmentChanges(GameState world, RuleState rules, StackOpe
                     announce(new(owner, old, government, overthrown));
                     world.Civilizations[owner].Flags.Revolution = overthrown;
                 }
-                int rank = government < 4 ? government : unchecked(government - 1);
-                world.Civilizations[owner].TaxRate = unchecked((byte)(4 - (rank >> 1)));
+                SetTax();
+            }
+            if (world.NetworkDecisions is { } network && names != null)
+            {
+                bool sent = false;
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
+                {
+                    if (!Human(viewer) || viewer == world.Multiplayer.LocalHuman)
+                    { continue; }
+                    if (world.Globals.RevealMap == 0 && !world.Civilizations[viewer].Treaties[owner].Embassy
+                        && !Wonder(viewer, WonderIds.UnitedNations) && !Wonder(viewer, WonderIds.MarcoPolo))
+                    { continue; }
+                    // Each recipient sees the flag left by the previous notification.
+                    bool overthrown = !world.Civilizations[owner].Flags.Revolution || world.Multiplayer.Saved.AutoplayActive;
+                    network.GovernmentChanged(viewer, new(owner, old, government, overthrown), names);
+                    world.Civilizations[owner].Flags.Revolution = overthrown;
+                    sent = true;
+                }
+                if (sent)
+                { SetTax(); }
             }
         }
         Set(owner, government);
