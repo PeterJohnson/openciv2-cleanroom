@@ -24,6 +24,15 @@ public static class SpaceshipArrival
                 world.SpaceshipWinner = c;
                 world.PendingEndReason = c == world.Multiplayer.LocalHuman ? EndReason.LocalSpace : EndReason.OtherSpace;
             }
+            if (!world.Multiplayer.Saved.AutoplayActive && world.NetworkDecisions is { } network)
+            {
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (viewer != world.Multiplayer.LocalHuman && world.Globals.HumanPlayers.Contains(viewer)
+                        && (c != viewer || world.PendingEndReason == EndReason.None))
+                    { network.Landing(viewer, c); }
+                }
+            }
             return new(c, !world.Multiplayer.Saved.AutoplayActive
                 && (c != world.Multiplayer.LocalHuman || world.PendingEndReason == EndReason.None));
         }

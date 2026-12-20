@@ -24,7 +24,9 @@ public static class SpaceshipLifecycle
         string adjective = CivilizationText.Adjective(world, rules, civilization);
         if (civ.SpaceshipFlags.Launched || civ.SpaceshipFlags.Exists)
         {
-            notice(new(civilization, adjective, civ.SpaceshipFlags.Launched));
+            var loss = new SpaceshipLossNotice(civilization, adjective, civ.SpaceshipFlags.Launched);
+            world.NetworkDecisions?.ShipLost(loss);
+            notice(loss);
         }
         Reset(world, civilization);
     }

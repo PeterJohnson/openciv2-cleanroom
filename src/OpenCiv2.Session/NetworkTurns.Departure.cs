@@ -6,7 +6,8 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
-    public bool GameClosed => Stopped && World.Multiplayer.PlayerHasQuit;
+    private bool reportsClosed;
+    public bool GameClosed => Stopped && (World.Multiplayer.PlayerHasQuit || reportsClosed);
 
     private void RegisterDeparture(string name, bool retire) => runtime.RegisterCommand(new(
         new(1, name, retire ? "Retire after reviewing the game reports." : "Leave this network game after confirmation.",
@@ -39,7 +40,7 @@ public sealed partial class NetworkTurns
              CivilizationText.Leader(World, rules, Local), CivilizationText.Plural(World, rules, Local)]);
         Current().Effect("game.cursor.reset", new([]));
         if (World.Globals.HumanPlayers.With(Local, false).Count == 0)
-        { inbox.Send(0, Messages.EncodeArguments(49, [0, Local, 0, 0, 0, 0], [], 0)); }
+        { lobby.RequestNation(Local, 0, unlock: true); }
         else
         {
             yield return new CivilizationRemovalOperation(Gameplay.Lifecycle.Civilizations.Begin(Local, 0, 0,

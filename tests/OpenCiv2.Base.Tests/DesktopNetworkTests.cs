@@ -493,6 +493,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 61)]
+    [InlineData(true, 0, false, false, 62)]
+    [InlineData(false, 0, false, false, 61)]
+    [InlineData(false, 0, false, false, 62)]
     [InlineData(true, 1, false, false, 59)]
     [InlineData(true, 1, false, false, 60)]
     [InlineData(false, 1, false, false, 59)]
@@ -549,6 +553,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 0, true)]
     [InlineData(false, 1, false, false, 0, false, true)]
     [InlineData(true, 1, false, false, 0, false, true)]
+    [InlineData(true, 0, false, false, 63, false, false, true)]
+    [InlineData(true, 0, false, false, 64, false, false, true)]
+    [InlineData(false, 0, false, false, 63, false, false, true)]
+    [InlineData(false, 0, false, false, 64, false, false, true)]
     [InlineData(false, 0, false, false, 0, false, false, true)]
     [InlineData(true, 0, false, false, 0, false, false, true)]
     [InlineData(false, 0, false, false, 0, false, false, false, true)]
@@ -1372,23 +1380,66 @@ public sealed partial class DesktopNetworkTests
         }
         if (retirement)
         {
-            first.World.Globals.Status.Scenario = true;
-            first.World.Scenario.MaximumTurns = 1;
+            bool landing = attack is 63 or 64;
+            int winner = attack == 63 ? a.LocalCivilization : b.LocalCivilization;
+            if (landing)
+            {
+                ref var nation = ref first.World.Civilizations[winner];
+                nation.SpaceshipFlags.Exists = nation.SpaceshipFlags.Launched = true;
+                nation.SpaceshipLaunchYear = -4050;
+                nation.SpaceshipArrivalYear = -4000;
+            }
+            else
+            {
+                first.World.Globals.Status.Scenario = true;
+                first.World.Scenario.MaximumTurns = 1;
+            }
             Run(first, local, NetworkTurns.Advance);
             Assert.True(local.Stopped);
-            Assert.StartsWith("Scenario ended", outcomes[0]);
-            Assert.Contains("Ada", outcomes[0]);
+            if (landing)
+            {
+                Assert.Equal(winner, first.World.SpaceshipWinner);
+                Assert.True(first.World.Civilizations[winner].SpaceshipFlags.FirstArrivalVictory);
+                Assert.Contains(outcomes, text => text.StartsWith(attack == 63 ? "Arrival at Alpha Centauri" :
+                    "Another civilization reaches Alpha Centauri", StringComparison.Ordinal));
+            }
+            else
+            {
+                Assert.StartsWith("Scenario ended", outcomes[0]);
+                Assert.Contains("Ada", outcomes[0]);
+            }
             int hostReports = outcomes.Count;
             Assert.True(hostReports > 2);
             Until(() => guest.Inbox.Received(107) != 0);
-            Assert.Equal(EndReason.Retirement, second.World.PendingEndReason);
+            Assert.Equal(landing ? attack == 63 ? EndReason.LocalSpace : EndReason.OtherSpace : EndReason.Retirement, second.World.PendingEndReason);
+            if (landing)
+            {
+                Assert.Equal(winner, second.World.SpaceshipWinner);
+                Assert.True(second.World.Civilizations[winner].SpaceshipFlags.Arrived);
+                Assert.True(second.World.Civilizations[winner].SpaceshipFlags.FirstArrivalVictory);
+            }
             Assert.True(second.World.Globals.Status.Won);
             remote.RecordLoss(0);
             remote.PumpClock();
             Assert.False(remote.Stopped);
             Run(second, remote, NetworkTurns.Advance);
-            Assert.Contains("Lee", outcomes[hostReports]);
-            Run(second, remote, NetworkTurns.Advance);
+            if (!landing)
+            {
+                Assert.Contains("Lee", outcomes[hostReports]);
+                Run(second, remote, NetworkTurns.Advance);
+            }
+            else
+            {
+                if (attack == 63)
+                {
+                    Assert.Contains("spaceship has arrived", outcomes[hostReports]);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                Assert.Equal(attack == 63 ? 1 : 0, outcomes.Skip(hostReports).Count(text =>
+                    text.Contains("spaceship has arrived", StringComparison.Ordinal)));
+                Assert.Contains(outcomes.Skip(hostReports), text => text.StartsWith(attack == 64 ? "Arrival at Alpha Centauri" :
+                    "Another civilization reaches Alpha Centauri", StringComparison.Ordinal));
+            }
             Assert.True(remote.Stopped);
             Until(() => host.Inbox.Received(45) == 1);
             Assert.Equal(1, dispatched[107]);
@@ -1396,6 +1447,8 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(0, dispatched[simultaneous ? 139 : 22]);
             Assert.Equal(EndReason.None, second.World.PendingEndReason);
             Assert.Equal(EndReason.None, first.World.PendingEndReason);
+            Assert.True(local.GameClosed);
+            Assert.True(remote.GameClosed);
             return;
         }
         int initialGold = first.World.Civilizations[a.LocalCivilization].Gold;
@@ -1671,6 +1724,10 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(sawNotice);
                 Assert.True(survivor.Player!.ObserveSinglePlayer()!.CanAct);
                 // The final human ends the session without another migration.
+                var lastPeer = hostLeaves ? guest : host;
+                int beforeUnlock = lastPeer.Inbox.Received(42);
+                int claim = 1 << staying.World.Multiplayer.LocalHuman;
+                Assert.NotEqual(0, lastPeer.Lobby.Claimed & claim);
                 var last = survivor.Player.Submit(new(NetworkTurns.Quit, new([])));
                 Until(() =>
                 {
@@ -1686,7 +1743,84 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(CommandStatus.Completed, last.Status);
                 Assert.True(survivor.GameClosed);
                 Assert.False(survivor.Transferring);
+                Assert.Equal(0, lastPeer.Lobby.Claimed & claim);
+                Assert.Equal(0, staying.World.Globals.HumanPlayers.Count);
+                Assert.Equal(beforeUnlock + 2, lastPeer.Inbox.Received(42));
                 Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
+                return;
+            }
+            if (attack is 61 or 62)
+            {
+                bool byHost = attack == 61;
+                if (!byHost && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var machine = byHost ? first : second;
+                var receiving = byHost ? second : first;
+                var observer = (byHost ? remote : local).Player!;
+                var acting = byHost ? local : remote;
+                var world = machine.World;
+                int civ = world.Multiplayer.LocalHuman;
+                var packets = new List<int>();
+                void Track(ushort sender, Message packet)
+                {
+                    if (packet.Header.Kind == 106)
+                    { packets.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                }
+                host.Inbox.Dispatch += Track;
+                guest.Inbox.Dispatch += Track;
+                var random = byHost ? guestRandom : hostRandom;
+                ulong before = random.Draws;
+                world.Globals.FirstLaunchTurn = -1;
+                world.Civilizations[civ].SpaceshipFlags.Exists = true;
+                world.Civilizations[civ].SpaceshipArrivalYear = 2018;
+                acting.Cities.Spaceship.Launch(civ);
+                acting.Synchronize();
+                Until(() => packets.Count > 0 && receiving.World.Civilizations[civ].SpaceshipFlags.Launched);
+                var command = observer.Submit(new(NetworkTurns.Advance, new([])));
+                int step = 0;
+                Until(() =>
+                {
+                    receiving.AdvanceOne();
+                    command = observer.Result(command.Correlation.Command)!;
+                    if (command.Interaction is { } dialog)
+                    {
+                        Assert.True(step < 3);
+                        if (step == 0)
+                        {
+                            Assert.Contains("launched", dialog.Spec.Prompt);
+                            Assert.Contains("2018", dialog.Spec.Prompt);
+                        }
+                        if (step == 1)
+                        { Assert.Equal(new CivilizationSlot((byte)civ), dialog.Spec.SpaceshipLaunch); }
+                        if (step == 2)
+                        {
+                            Assert.Null(dialog.Spec.SpaceshipLaunch);
+                            Assert.Equal([0], dialog.Spec.Choices);
+                        }
+                        step++;
+                        Assert.True(observer.Reply(dialog.Id, 0).Accepted);
+                        Assert.False(observer.Reply(dialog.Id, 0).Accepted);
+                    }
+                    return command.Status.Terminal();
+                });
+                Assert.True(command.Status == CommandStatus.Completed, command.Code);
+                Assert.Equal(3, step);
+                Assert.Equal(world.Globals.Turn, receiving.World.Globals.FirstLaunchTurn);
+                var losses = new List<SpaceshipLossNotice>();
+                SpaceshipLifecycle.Lost(world, machine.Process.Rules, civ, losses.Add);
+                world.Civilizations[civ].SpaceshipFlags.Exists = true;
+                SpaceshipLifecycle.Lost(world, machine.Process.Rules, civ, losses.Add);
+                SpaceshipLifecycle.Lost(world, machine.Process.Rules, civ, losses.Add);
+                acting.Synchronize();
+                Until(() => packets.Count >= 3 && !receiving.World.Civilizations[civ].SpaceshipFlags.Launched);
+                CheckAlerts(byHost, "returning home", "destroyed");
+                Assert.Equal([true, false], losses.Select(item => item.Returning));
+                Assert.Equal([11, 12, 13], packets);
+                Assert.Equal(before, random.Draws);
                 return;
             }
             if (attack is 59 or 60)
@@ -3865,7 +3999,7 @@ public sealed partial class DesktopNetworkTests
                 () => new(new(0, 0), null), windows.Espionage, windows.Emissary,
                 visit => new("City " + visit.Name, new(1), new CommandValue.City(visit.City), new([0])),
                 _ => throw new InvalidOperationException())
-            { CityWindowOpen = () => selected?.Invoke() != null, InvalidateCity = city => invalidate?.Invoke(city) };
+            { InitializeShip = () => true, CityWindowOpen = () => selected?.Invoke() != null, InvalidateCity = city => invalidate?.Invoke(city) };
         }
         owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),

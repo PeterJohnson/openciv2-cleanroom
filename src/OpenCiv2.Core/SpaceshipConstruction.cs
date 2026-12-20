@@ -226,6 +226,7 @@ public sealed partial class SpaceshipConstruction(GameState world, RuleState rul
         }
 
         var notice = new SpaceshipLaunchNotice(owner, CivilizationText.Plural(world, ruleState, owner), world.Civilizations[owner].SpaceshipArrivalYear);
+        world.NetworkDecisions?.Launch(notice);
         if (!Human(owner))
         {
             effects.Launched(notice);

@@ -78,6 +78,7 @@ public sealed partial class NetworkTurns
                 stage = Stage.Close;
                 return new PendingOutcomeOperation(networkHall, Reports);
             case Stage.Close:
+                reportsClosed = true;
                 RequestStop();
                 return null;
             default:

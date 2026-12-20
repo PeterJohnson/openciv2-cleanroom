@@ -108,9 +108,10 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
     }
     public void Destroyed(CivilizationDestroyedNotice notice) =>
         Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilizationDestroyed, $"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.", new(Adjective: notice.Adjective, Name: notice.KillerName)));
-    public void SpaceshipLost(SpaceshipLossNotice notice) => Announce(notice.Returning
-        ? UnitActionText.Read(Current, UnitActionTextKind.SpaceshipReturning, $"{OutcomeText.Date(Current.World, Current.World.Globals.Year)} · The {notice.Adjective} spaceship is returning home.", new(Adjective: notice.Adjective))
-        : UnitActionText.Read(Current, UnitActionTextKind.SpaceshipDestroyed, $"{OutcomeText.Date(Current.World, Current.World.Globals.Year)} · The {notice.Adjective} spaceship has been destroyed.", new(Adjective: notice.Adjective)));
+    public void SpaceshipLost(SpaceshipLossNotice notice) => Announce(ShipLossText(Current, notice.Returning, notice.Adjective));
+    internal static string ShipLossText(OperationContext context, bool returning, string adjective) => returning
+        ? UnitActionText.Read(context, UnitActionTextKind.SpaceshipReturning, $"{OutcomeText.Date(context.World, context.World.Globals.Year)} · The {adjective} spaceship is returning home.", new(Adjective: adjective))
+        : UnitActionText.Read(context, UnitActionTextKind.SpaceshipDestroyed, $"{OutcomeText.Date(context.World, context.World.Globals.Year)} · The {adjective} spaceship has been destroyed.", new(Adjective: adjective));
     public void Schism(CivilWarNotice notice) =>
         Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilWar, $"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.", new(Adjective: notice.ParentAdjective, Other: notice.RebelAdjective)));
     public void Incident(EspionageIncidentNotice notice)
