@@ -18,6 +18,8 @@ public sealed partial class DiplomaticGifts
         private readonly string call;
         private readonly List<Exception> failures = [];
         private GiftPhase phase;
+        private int? transferring;
+        private bool ownershipChanged;
         private GiftGrantPurpose purpose;
         private int benefit;
         private CitySlot? source, target;
@@ -155,11 +157,22 @@ public sealed partial class DiplomaticGifts
                         phase = GiftPhase.Unit;
                         return new DiplomaticGiftDecision.Unit(a, new(units));
                     case GiftPhase.Unit:
-                        int unit = reply!.Value.Selected;
-                        reply = null;
-                        if (unit < 0)
-                        { Cancel(); break; }
-                        Transfer(unit);
+                        if (transferring == null)
+                        {
+                            int unit = reply!.Value.Selected;
+                            reply = null;
+                            if (unit < 0)
+                            { Cancel(); break; }
+                            var rule = parent.Rules.Definitions.Units[World.Entities.Units.Storage[unit].Type.Value];
+                            if ((int)rule.ObsoleteBy >= 0 && parent.Knows(b, (int)rule.ObsoleteBy))
+                            { MilitaryNo(); break; }
+                            transferring = unit;
+                        }
+                        if (!Transfer(transferring.Value))
+                        { return null; }
+                        int accepted = transferring.Value;
+                        transferring = null;
+                        FinishTransfer(accepted);
                         break;
                     case GiftPhase.Grant:
                         var decision = grant!.Resume(reply?.Selected);
@@ -180,24 +193,41 @@ public sealed partial class DiplomaticGifts
             }
             return null;
         }
-        private void Transfer(int unit)
+        // V05 §4. Each guest placement can span several pumps. Ownership
+        // changes exactly once, after detach and before the host attaches.
+        private bool Transfer(int unit)
         {
-            var rule = parent.Rules.Definitions.Units[World.Entities.Units.Storage[unit].Type.Value];
-            if ((int)rule.ObsoleteBy >= 0 && parent.Knows(b, (int)rule.ObsoleteBy))
-            { MilitaryNo(); return; }
-            parent.Stacks.Detach(unit, true);
-            int type = World.Entities.Units.Storage[unit].Type.Value;
-            World.Civilizations[a].UnitsActive[type] = unchecked((byte)(World.Civilizations[a].UnitsActive[type] - 1));
-            World.Entities.Units.Storage[unit].Owner = new((byte)b);
-            World.Entities.Units.Storage[unit].Visibility = default;
-            World.Civilizations[b].UnitsActive[type] = unchecked((byte)(World.Civilizations[b].UnitsActive[type] + 1));
-            parent.Stacks.AttachAtFront(unit, World.Entities.Cities.At(target!.Value).Position, true);
+            var client = World.RemoteEntities;
+            var slot = new UnitSlot((ushort)unit);
+            if (!ownershipChanged)
+            {
+                if (client == null)
+                { parent.Stacks.Detach(unit, true); }
+                else if (!client.Detach(slot))
+                { return false; }
+                int type = World.Entities.Units.Storage[unit].Type.Value;
+                World.Civilizations[a].UnitsActive[type] = unchecked((byte)(World.Civilizations[a].UnitsActive[type] - 1));
+                World.Entities.Units.Storage[unit].Owner = new((byte)b);
+                World.Entities.Units.Storage[unit].Visibility = default;
+                World.Civilizations[b].UnitsActive[type] = unchecked((byte)(World.Civilizations[b].UnitsActive[type] + 1));
+                ownershipChanged = true;
+                if (client != null)
+                { World.NetworkMovement!.SynchronizeMovement(); }
+            }
+            var destination = World.Entities.Cities.At(target!.Value).Position;
+            if (client != null)
+            { return client.Attach(slot, destination); }
+            parent.Stacks.AttachAtFront(unit, destination, true);
+            return true;
+        }
+        private void FinishTransfer(int unit)
+        {
             World.Entities.Units.Storage[unit].Home = null;
-            rule = parent.Rules.Definitions.Units[World.Entities.Units.Storage[unit].Type.Value];
+            var rule = parent.Rules.Definitions.Units[World.Entities.Units.Storage[unit].Type.Value];
             int value = unchecked((sbyte)rule.CostRows * 3);
             if (parent.Knows(b, (int)rule.Prerequisite))
             { value /= 2; }
-            Present(() => parent.Effects.RefreshCity(target.Value));
+            Present(() => parent.Effects.RefreshCity(target!.Value));
             Present(() => parent.Effects.RefreshCity(source!.Value));
             DiplomaticAttitudes.Adjust(World, b, a, unchecked(-value));
             parent.Notice(DiplomaticGiftNoticeKind.Accept, a, b, 2);

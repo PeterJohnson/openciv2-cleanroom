@@ -76,7 +76,7 @@ public sealed partial class DiplomaticGifts
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing
+        public bool CanCapture => transferring == null && !disposed && !faulted && !advancing
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations && (grant?.CanCapture ?? true);
         public DiplomaticGiftState Capture()
         {

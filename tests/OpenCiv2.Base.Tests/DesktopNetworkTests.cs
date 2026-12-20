@@ -41,6 +41,15 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(ParleyGoldEdit.Apply("1234567", 7, null));
     }
 
+    private sealed class GiftEffects : IDiplomaticGiftEffects
+    {
+        public List<CitySlot> Refreshed { get; } = [];
+        public List<DiplomaticGiftNoticeKind> Notices { get; } = [];
+        public void Notice(DiplomaticGiftNotice notice) => Notices.Add(notice.Kind);
+        public void RefreshStatus() { }
+        public void RefreshCity(CitySlot city) => Refreshed.Add(city);
+    }
+
     private sealed class WarOfferEffects : IDiplomaticFavorEffects, INegotiatedMapEffects
     {
         public int Declarations { get; private set; }
@@ -549,6 +558,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 127)]
+    [InlineData(false, 2, false, false, 127)]
+    [InlineData(true, 2, false, false, 128)]
+    [InlineData(false, 2, false, false, 128)]
     [InlineData(true, 2, false, false, 121)]
     [InlineData(false, 2, false, false, 121)]
     [InlineData(true, 2, false, false, 122)]
@@ -2984,7 +2997,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124)
+            if (attack is 47 or 48 or >= 121 and <= 124 or 127 or 128)
             {
                 bool byHost = attack % 2 == 1;
                 if (!byHost && !simultaneous)
@@ -3009,6 +3022,85 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
+                if (attack is 127 or 128)
+                {
+                    var acting = byHost ? local : remote;
+                    var origin = new MapPoint(10, 10);
+                    var destination = new MapPoint(20, 20);
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        state.Entities.Cities.SetEnd(2);
+                        state.Globals.CityEnd = 2;
+                        for (int i = 0; i < 2; ++i)
+                        {
+                            ref var city = ref state.Entities.Cities.Storage[i];
+                            city.Token = new((ushort)(100 + i));
+                            city.Position = i == 0 ? origin : destination;
+                            city.Owner = city.Founder = new((byte)(i == 0 ? actor : ai));
+                            state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
+                            state.Map.TileAt(city.Position).Owner = city.Owner.Value;
+                            city.Size = 3;
+                            city.Name = i == 0 ? "Source" : "Recipient";
+                            state.Civilizations[city.Owner.Value].CityCount = 1;
+                        }
+                        state.Civilizations[ai].Advances = default;
+                        state.Civilizations[ai].NumAdvances = 0;
+                        state.Civilizations[ai].MilitaryStrength = 0;
+                        state.Globals.PowerRank[actor] = 7;
+                        state.Diplomacy.Attitude = 0;
+                    }
+                    var guard = AddUnit(ai, destination);
+                    var escort = AddUnit(actor, origin);
+                    var gift = AddUnit(actor, origin);
+                    first.World.Entities.Units.At(gift).Home = new(0);
+                    local.Synchronize();
+                    Until(() => second.World.Entities.Units.Live(gift));
+                    int sourceCount = world.Civilizations[actor].UnitsActive[2];
+                    int targetCount = world.Civilizations[ai].UnitsActive[2];
+                    var effects = new GiftEffects();
+                    var gifts = new DiplomaticGifts(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
+                        gameplay.Diplomacy.Technology, gameplay.Research.Grants, gameplay.Stacks, effects);
+                    using var operation = gifts.Begin(actor, ai, "network/unit-gift");
+                    Assert.IsType<DiplomaticGiftDecision.Menu>(operation.Resume());
+                    Assert.IsType<DiplomaticGiftDecision.City>(operation.Resume(new(3)));
+                    Assert.IsType<DiplomaticGiftDecision.Unit>(operation.Resume(new(0)));
+                    int detach = host.Inbox.Received(63), attach = host.Inbox.Received(65);
+                    Assert.Null(operation.Resume(new(gift.Value)));
+                    Assert.Equal(byHost, operation.Completed);
+                    if (!byHost)
+                    {
+                        Assert.False(operation.CanCapture);
+                        Assert.Null(operation.Resume());
+                        Until(() => { Assert.Null(operation.Resume()); return world.Entities.Units.At(gift).Owner.Value == ai; });
+                        Assert.False(operation.CanCapture);
+                        Assert.False(operation.Completed);
+                        Assert.Empty(effects.Notices);
+                        Assert.Null(operation.Resume());
+                        Assert.Equal(targetCount + 1, world.Civilizations[ai].UnitsActive[2]);
+                        Until(() => { Assert.Null(operation.Resume()); return operation.Completed; });
+                    }
+                    Assert.Null(operation.Resume());
+                    Assert.True(operation.CanCapture);
+                    Assert.Equal(new CitySlot[] { new(1), new(0) }, effects.Refreshed);
+                    Assert.Equal([DiplomaticGiftNoticeKind.Accept], effects.Notices);
+                    Assert.Equal(detach + (byHost ? 0 : 1), host.Inbox.Received(63));
+                    Assert.Equal(attach + (byHost ? 0 : 1), host.Inbox.Received(65));
+                    acting.Synchronize();
+                    Until(() => new[] { first.World, second.World }.All(state => state.Entities.Units.At(gift).Home == null &&
+                        state.Entities.Units.At(gift).Position == destination));
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        Assert.Equal(ai, state.Entities.Units.At(gift).Owner.Value);
+                        Assert.Equal(sourceCount - 1, state.Civilizations[actor].UnitsActive[2]);
+                        Assert.Equal(targetCount + 1, state.Civilizations[ai].UnitsActive[2]);
+                        Assert.Null(state.Entities.Units.At(escort).Previous);
+                        Assert.Null(state.Entities.Units.At(gift).Previous);
+                        Assert.Equal(guard, state.Entities.Units.At(gift).Next);
+                        Assert.Equal(gift, state.Entities.Units.At(guard).Previous);
+                    }
+                    Assert.Equal(before, observer.Draws);
+                    return;
+                }
                 if (attack >= 121)
                 {
                     int partner = attack <= 122 ? viewer : ai;
